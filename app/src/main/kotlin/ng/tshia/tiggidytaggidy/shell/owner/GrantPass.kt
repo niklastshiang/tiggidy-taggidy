@@ -226,6 +226,8 @@ class GrantWork(
     /** The app left the front: the passes that go on are cancelled, a request sent stays sent. */
     fun stopped() {
         scope.coroutineContext[Job]?.cancelChildren()
+        // A pass cancelled here is not one that ended (SPEC-status 2g).
+        GrantPassOutcome.reset()
     }
 
     /**
@@ -285,15 +287,35 @@ fun grantPass(context: Context, looked: LookedAt = LookedAt()): GrantPass {
  * number of songs that still wait for the app.
  */
 object GrantPassOutcome {
-    @Volatile private var left: Int? = null
+    @Volatile private var state: PassState = PassState.NoneYet
 
     /** A pass began (null) or ended with [songs] still waiting. */
     fun set(songs: Int?) {
-        left = songs
+        state = if (songs == null) PassState.Going else PassState.Ended(songs)
     }
 
+    /** The app came to the front, or a pass was cancelled at the stop: none has ended since. */
+    fun reset() {
+        state = PassState.NoneYet
+    }
+
+    /** What the passes of this process say now (SPEC-status 2g). */
+    fun state(): PassState = state
+
     /** The songs a pass that has ended could not unlock; 0 while one goes on or none has ended. */
-    fun songsLeft(): Int = left ?: 0
+    fun songsLeft(): Int = (state as? PassState.Ended)?.left ?: 0
+}
+
+/**
+ * Where the passes of this process stand (SPEC-status 2g): none since the app came to the front,
+ * one going, or the last one ended with [Ended.left] songs still waiting for the app.
+ */
+sealed interface PassState {
+    data object NoneYet : PassState
+
+    data object Going : PassState
+
+    data class Ended(val left: Int) : PassState
 }
 
 /**

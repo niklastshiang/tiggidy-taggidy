@@ -49,6 +49,7 @@ import ng.tshia.tiggidytaggidy.library.UndoTaker
 import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.library.appGrantTaker
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
@@ -140,7 +141,16 @@ class AcceptAllTest {
         val generations = mutableMapOf<Uri, Long>()
         var opens = 0L
         var granted: (Uri) -> Boolean = { true }
+
+        /** The permission to manage media (SPEC-write-grants, "R4"). */
+        var manage = true
+
+        /** As the system does: a song opens for writing only after a request gave its grant. */
+        var needsGrant = false
         val requests = mutableListOf<List<Uri>>()
+
+        override fun canManageMedia() = manage
+
         val writeOpens = mutableListOf<Uri>()
         val lrcs = mutableMapOf<String, String>()
         private val lrcNames = mutableMapOf<Uri, String>()
@@ -170,6 +180,7 @@ class AcceptAllTest {
 
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             if (!granted(uri)) return null
+            if (needsGrant && uri !in given) return null
             val song = files.getValue(uri)
             if (!song.exists()) throw java.io.FileNotFoundException("gone")
             writeOpens += uri
@@ -412,15 +423,20 @@ class AcceptAllTest {
                 moved = { u, b, a -> Suggestions.moveRows(db, u, b, a) },
             )
 
+        /** The library as the sweep's wiring builds it: the default taker, not by the tap. */
+        var defaultTaker = false
+
         fun library(): Library =
             libraryOf(
-                MediaLibrary(
-                    phone,
-                    queue,
-                    guard(),
-                    settle = {},
-                    grants = GrantTaker(phone, { true }) {},
-                ),
+                if (defaultTaker) MediaLibrary(phone, queue, guard(), settle = {}, atTheTap = false)
+                else
+                    MediaLibrary(
+                        phone,
+                        queue,
+                        guard(),
+                        settle = {},
+                        grants = GrantTaker(phone, { true }) {},
+                    ),
             )
 
         fun accepting(): AcceptSuggestions =
@@ -457,7 +473,7 @@ class AcceptAllTest {
 
         fun starter() = AcceptAllStarter(store(), steps(), { enqueued.incrementAndGet() })
 
-        fun plan() = askAcceptAll(suggestions)
+        fun plan() = askAcceptAll(suggestions, switches)
 
         /** Begins a run for the plan as it is now. */
         fun begin(plan: AcceptAllPlan = plan()): Long = (starter().start(plan) as Started.Run).run
@@ -517,6 +533,9 @@ class AcceptAllTest {
         var mode = WriteMode.AUTOMATIC
         var sweepPermitted = true
 
+        /** The cover switches the plan and the sweep read (review fix F6). */
+        var switches = ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(true, true)
+
         fun sweeper() =
             AutomaticSweep(
                 mode = { mode },
@@ -533,6 +552,7 @@ class AcceptAllTest {
                 },
                 acceptAllAtWork = { store().unfinished() },
                 permitted = { sweepPermitted },
+                switches = { switches },
             )
 
         /** The job's sweep at the start of a run of the job (its run number already counted). */
@@ -1267,7 +1287,7 @@ class AcceptAllTest {
         // The job's step carries the number it had; the run's carry the run's.
         assertEquals(run, f.steps().all().first { it.uri == f.uri(0) }.run)
         assertNotEquals(run, f.steps().all().first { it.uri == f.uri(5) }.run)
-        // "Take back the last run" takes back the run and nothing else.
+        // "Undo the last run" takes back the run and nothing else.
         val taken = f.takeBackLastRun()
         assertEquals(5, taken.takenBack)
         assertEquals(0, taken.not)
@@ -2101,6 +2121,43 @@ class AcceptAllTest {
     // ------------------------------------
 
     @Test
+    fun aCoverRowTheSwitchesDoNotWantIsNeitherPlannedNorSweptAndStaysWaiting() {
+        // Review fix F6: song 0 waits with every item, its cover among them; song 1 waits with a
+        // cover row only. With the cover's switch off the plan holds song 0 without its cover, no
+        // song 1 and no "only differs", and the sweep writes the same and leaves the cover waiting.
+        val f = Fleet(2)
+        val cover =
+            f.suggestions.of(f.uri(0), f.stampOf(0)).first { it.item == SuggestionItem.COVER }
+        val off =
+            if (cover.kind == SuggestionKind.MENDS) {
+                ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = true, improve = false)
+            } else {
+                ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = false, improve = true)
+            }
+        val only =
+            f.suggestions.of(f.uri(1), f.stampOf(1)).first { it.item == SuggestionItem.COVER }
+        f.suggestions.removeAll(f.uri(1), f.stampOf(1))
+        f.suggestions.put(only, picture)
+
+        assertEquals(
+            "both are in the plan while the switches want the cover",
+            2,
+            f.plan().songs.size,
+        )
+        f.switches = off
+        val plan = f.plan()
+        assertEquals(listOf(f.uri(0)), plan.songs.map { it.uri })
+        assertFalse(SuggestionItem.COVER in plan.songs.single().items)
+        assertEquals(0, plan.onlyDiffers)
+
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+        assertEquals("the row stays", setOf(SuggestionItem.COVER), f.waiting(0))
+        assertEquals(setOf(SuggestionItem.COVER), f.waiting(1))
+        f.nothingLeftBehind("sweep")
+    }
+
+    @Test
     fun aSuggestionThatCameBetweenTheCountAndTheSwitchIsWrittenByTheNextJobRun() {
         val f = Fleet(3)
         f.suggestions.removeAll(f.uri(2), f.stampOf(2))
@@ -2288,6 +2345,63 @@ class AcceptAllTest {
         f.steps().nextRun()
         assertEquals(SweepResult(0, 0), f.sweep())
         assertEquals(0, asked)
+    }
+
+    @Test
+    fun theSweepSendsNoRequestWithoutManageMediaKeepsItsSuggestionsAndWritesAfterAPass() {
+        // R4 (SPEC-write-grants): the sweep's library has the default taker. Its own check of the
+        // permission says yes here (the permission went between that check and the write), so the
+        // taker's gate is the only thing between the sweep and the system's dialog.
+        val f = Fleet(1)
+        f.defaultTaker = true
+        f.phone.needsGrant = true
+        f.phone.manage = false
+        val waiting =
+            SongsWaitingForTheApp(
+                f.queue,
+                f.memory,
+                SafetyRows(f.db),
+                f.phone::hasWriteGrant,
+                { WriteMode.AUTOMATIC },
+                sweepable = {
+                    f.suggestions
+                        .waitingKinds()
+                        .filter { it.kind != SuggestionKind.DIFFERS }
+                        .map { it.uri }
+                        .distinct()
+                },
+            )
+        AppOpen.started()
+        try {
+            f.steps().nextRun()
+            assertEquals(SweepResult(0, 1), f.sweep())
+            assertEquals(emptyList<List<Uri>>(), f.phone.requests)
+            assertEquals(0, f.phone.writeOpens.size)
+            assertArrayEquals(f.before.getValue(f.uri(0)), f.bytes(0))
+            assertEquals(all, f.waiting(0))
+            assertEquals(setOf(f.uri(0)), waiting.uris())
+
+            // The owner gives the permission back, the app is open, a pass takes the grant.
+            f.phone.manage = true
+            val pass =
+                GrantPass(
+                    songs = { listOf(f.uri(0)) },
+                    taker = appGrantTaker(f.phone),
+                    queue = f.queue,
+                    mayAsk = { f.phone.manage },
+                    startRun = {},
+                )
+            runBlocking { pass.run() }
+            assertEquals(listOf(listOf(f.uri(0))), f.phone.requests)
+            assertEquals(emptySet<Uri>(), waiting.uris())
+
+            f.steps().nextRun()
+            assertEquals(SweepResult(1, 0), f.sweep())
+            assertEquals(all, f.held(0))
+            assertEquals(emptySet<Uri>(), waiting.uris())
+        } finally {
+            AppOpen.stopped()
+        }
     }
 
     @Test

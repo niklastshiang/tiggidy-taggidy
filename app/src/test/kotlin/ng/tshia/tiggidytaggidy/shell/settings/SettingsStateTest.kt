@@ -323,4 +323,67 @@ class SettingsStateTest {
         assertEquals(ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL, state.writeMode)
         assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), state.requirements.map { it.step })
     }
+
+    @Test
+    fun theRequirementsLeaveTheBarStepOut() {
+        val input =
+            SettingsInput(
+                SettingsSnapshot(),
+                CheckInterval.HOUR_1,
+                emptyMap(),
+                false,
+                Manifest.PINNED,
+                listOf(
+                    StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings),
+                    StepStatus(SetupStep.BAR, false, Fix.ChooseBar),
+                ),
+            )
+        assertEquals(
+            listOf(SetupStep.READ_MEDIA_AUDIO),
+            buildSettingsState(input).requirements.map { it.step },
+        )
+    }
+
+    @Test
+    fun coverQualityDisabledWhenImproveOff() {
+        // SPEC-says-what-it-does 21: the minimum size is asked only while covers are improved.
+        assertEquals(true, buildSettingsState(input()).coverQualityEnabled)
+        val off = buildSettingsState(input(settings = SettingsSnapshot(coverImprove = false)))
+        assertEquals(false, off.coverQualityEnabled)
+        assertEquals(false, off.coverImprove)
+        assertEquals(true, off.coverFill)
+    }
+
+    @Test
+    fun theCoverRowOfTheBarIsTheFillSwitch() {
+        val fillOff =
+            buildSettingsState(
+                input(settings = SettingsSnapshot(coverFill = false, coverImprove = true)),
+            )
+        assertEquals(false, fillOff.bar.single { it.item == BarItem.COVER }.on)
+        val improveOff =
+            buildSettingsState(
+                input(settings = SettingsSnapshot(coverFill = true, coverImprove = false)),
+            )
+        assertEquals(true, improveOff.bar.single { it.item == BarItem.COVER }.on)
+        assertEquals(true, improveOff.coverFill)
+        assertEquals(false, improveOff.coverImprove)
+    }
+
+    @Test
+    fun legendMatchesIsFilled() {
+        // The legend says: bold is what the app fills when it is empty (SPEC-says-what-it-does 14).
+        assertEquals(
+            setOf(
+                BarItem.TITLE,
+                BarItem.ARTIST,
+                BarItem.ALBUM,
+                BarItem.YEAR,
+                BarItem.TRACK_NUMBER,
+                BarItem.COVER,
+                BarItem.BPM,
+            ),
+            BarItem.entries.filter { it.isFilled }.toSet(),
+        )
+    }
 }

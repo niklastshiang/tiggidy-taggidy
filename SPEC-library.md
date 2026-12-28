@@ -42,7 +42,7 @@ data class Song(val uri: Uri, val relativePath: String, val displayName: String,
 New songs reach `pipeline` through `SongSink`, not through a `newSongs()` call: the job decides
 when work may run (plug state, budget), so it pushes songs instead of `pipeline` pulling them
 (2026-11-29, library-6 to library-8). `DONE` marks the song done; `SKIPPED` marks it skipped, and
-skipped songs go back into the queue at the start of the next run, so a file still being changed
+skipped songs go back into the queue at the start of the next run (except those whose remembered answer says nothing is due, SPEC-status F10), so a file still being changed
 is not retried at once (not at the start of a follow-up run, which continues the same work: review
 before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
 handles would queue them all again in every follow-up, never reach the songs behind them and never
@@ -123,6 +123,12 @@ finding 1).
   constraint "unmetered network" only, which needs the `INTERNET` permission (see Setup). It does
   not use the constraint "charging". (The library-1 spike blamed "charging" for a job that did not
   start; the job-start spike found the real cause: the app had no `INTERNET` permission.)
+- **The owner's "Work on songs now" on a network with a data limit** (SPEC-status F6; owner, 2026-12-18, "4. ja, wenn man das explizit aktiviert"; app-shell-84b): the one-time run that "Work on songs now" queues
+  (and its continuations, which stay manual) asks for an unmetered network, like every other run, **unless the owner switched on "Work on songs now may use mobile data"**
+  in the settings (off by default; kept in the settings' preferences as `manual_metered`): then it asks for any connected network (`NetworkType.CONNECTED`). Nothing else changes: the trigger, the periodic job,
+  an automatic follow-up or continuation and the run that waits for the charger keep the constraint "unmetered network" whatever the switch says, and the alignment service never needed a network. The switch is read when the run is queued
+  (the owner's tap, or a manual run's continuation), so a change holds from the next queued run on. **Who can change it:** the owner, by the settings' switch, and nobody else; no run, the service, the status card
+  or a reload writes it, and turning it starts no run (tests: `ManualMeteredTest`, `ManualMeteredSettingTest`, `LibraryWorkerTest`).
 - **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
   user: 15 minutes (the default, WorkManager's minimum), 1 hour, 4 hours, 12 hours, 1 day or 1 week
   (owner, 2026-12-02: up to once a week, fewer steps; 30 minutes and 2 hours went, a stored one
@@ -148,12 +154,47 @@ finding 1).
   the job by the plug, and the two can differ, for instance "full" with the charger already
   gone. Without the wait the run started itself again at once: on the emulator 225 times in 20
   seconds. (15 minutes is Claude's choice: WorkManager's shortest interval, as for the periodic run.)
+- **A song can be put back to work inside another store's transaction** (library-63, SPEC-standings 15): `SongQueue.requeueIn(w, uri)` is
+  `requeue` on the caller's `SQLiteDatabase` (state `QUEUED`, origin and the rest of the row stay; 0 rows for a song the queue does not know), so the owner's
+  take-back of a no deletes the no and queues the song in one commit; only the follow-up run (WorkManager) comes after it.
+- **A retry also while plugged in, and the songs set aside count as work** (library-36, SPEC-status faults F1 and F5; owner,
+  2026-12-18, "5. ja"; built 2026-12-22). (F1) A run that ends **plugged in** while a service did not answer and songs are due
+  for it (`failedAndDue`: a door is closed with names or covers due, or lyrics wait for LRCLIB) queues the same one run that requires
+  charging, **with the 15 minutes' wait** (a run behind itself when it is the charging run: the successor), whatever the run's origin
+  (trigger, periodic, follow-up, charging, manual: Claude's choice). The wait is the bound: the retry comes at most once in 15 minutes, only
+  while a door is closed or lyrics wait, asks only for what is missing, and ends at the first run that finds every door open. The
+  run's journal row says `CHARGING`. **Bounded since the review of 2026-12-23** (SPEC-status, "Review fix F2"): the waits grow
+  (15 minutes, 1 hour, 4 hours) and there is no fourth retry until a run that is not a run for the charger, or progress, resets the count. (F5) A song that is set aside (SPEC-pipeline, "Those three are set aside") counts as work left in
+  `workLeft`, with the filter of `next` (without "work on existing songs" the backlog's set-aside songs do not count): an unplugged run
+  that has only such songs left queues the run for the charger, which hands them over again (a run tries the songs set aside once,
+  when nothing else is queued). A song that waits for the app's write grant is no work here as before (SPEC-write-grants 3). It is no loop:
+  a plugged-in run asks for nothing because of set-aside songs, and the charging run's successor waits 15 minutes.
+
+  | The run ends as | Retry for a service that did not answer | Run for the charger because of set-aside songs |
+  | --- | --- | --- |
+  | handed over, plugged in | the delayed charging run, if a door is closed or lyrics wait | none |
+  | handed over, unplugged | the charging run as before (its own `workLeft`) | counted in `workLeft` |
+  | budget (a continuation is queued) | the delayed charging run besides the continuation | as the run's end says |
+  | only queued, unplugged | as unplugged | counted in `workLeft` |
+  | permission missing | none (nothing was asked) | none |
+  | failed (the run threw) | none (the doors are not known) | none |
+  | stopped (cancelled) | none: the next trigger or the periodic run asks again | none |
+  | killed (the process died) | none: nothing is written, the next trigger or periodic run asks again | the songs stay set aside in the queue and count at the next run |
 - **Long work in job pieces:** lookups, tags and covers run inside the job; alignment runs in the
   foreground service the job starts (SPEC-pipeline, decision 1; allowed with battery optimisation
   off, `spikes/fgs-speed`). The job works in pieces that end well before JobScheduler's 10-minute limit per run; while
   songs are left, the job queues a follow-up run (one-time work, same constraint) until the queue is
   empty. Between songs it re-reads the plug state and stops when unplugged; an unfinished song stays
   queued. Progress is shown in an ordinary notification.
+  Since release 8 (library-34, SPEC-status 2a to 2d and 12): the notification and the status card read one source, `Progress`
+  (`looking` while the songs are not counted, `update(x, y)` from the first moment of the hand-over and after every song that
+  ended). x is the songs of the stretch (a run and its continuations; `RunProgress`, in memory) that ended `DONE` or
+  `SKIPPED`; y is x plus `SongQueue.toHandOver` (queued, not set aside, with the filter of `next`). A song that waits for a grant,
+  one that is set aside and one whose file is gone leave the work and count in neither. An I/O error of a song before any song was
+  finished counts only once the system turns out to work (else the song is set aside). The text is "x of y songs done" (plural by y)
+  with a bar; with no total (the queue cannot be read, or y is 0) the text is "Looking at which songs need work." and the bar has no
+  value, never "0 of 0". An automatic run that is unplugged posts no notification (it hands nothing over); a manual run posts one from the
+  start even if its charge turns out too low. Every run of the job also writes one row to the run journal (SPEC-status 9 to 11).
 
 ### Catch-up run at the start of the process (library-43, owner, 2026-12-21)
 
@@ -242,6 +283,12 @@ finding 1).
     row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
     back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
     version 10, rows of older versions have no checksums).
+    `MediaSource.countInScope(): Int?` (release 8, library-44, SPEC-says-what-it-does 3) counts the in-scope rows of every volume with the same read and scope rule as the index (`rowsModifiedAbove(volume, null)`, `inScope`); null without the read permission, on a null cursor and on any exception but a cancellation, never zero for "do not know". The interface's default answer is null, so a fake that does not count says "unknown" (Claude's choice: the fakes of other tests stay as they are).
+    `QueueDatabase` version 22 (release 8, review fix F3) adds the column `songs.requeues`, how often the owner's "Start over" or "Suggest it after all" put the song back in the queue: a run that ends a song compares it with the value it read when it took the song (SPEC-standings, "Review fix F3"); a row of an older version starts at 0.
+    `QueueDatabase` version 21 (release 8, library-84) adds the column `undo.changes`, the change record of a step (JSON text, null for a step written before; SPEC-changes-shown 1, 10, 12); it is counted in `UndoStore.bytes` and goes with its step.
+    `QueueDatabase` version 20 (release 8, library-33) adds the table `run_journal`, the last 100 runs of the job and the service (SPEC-status 9 to 11).
+    Also release 8, each short, the rules in the delta specs: `Declined.takeBackIn` (library-63, `SPEC-standings.md` 9, 15) deletes the declined answers of one item for one song, only those given while the file said what the view showed, and `SongQueue.requeueIn` puts the song back in the queue inside the caller's transaction, so both happen or neither; `ChangeRecord` (library-85, `ChangeRecord.kt`; `SPEC-changes-shown.md` 1, 2, 10) is built by its builder when a step is written and stored in the step's transaction (the column of version 21), and the read side (library-86, `SPEC-changes-shown.md` 5, 8, 14) gives the newest step with its record, the older steps and the songs of a run in one query; the doors of the outside services and the songs that wait for LRCLIB are one holder for the whole process (`ServiceDoors.shared`, library-35, `SPEC-status.md` 7).
+    `QueueDatabase` version 18 (release 8, lyrics-16) adds the column `later_failures` to `pipeline`, version 19 (lyrics-17) the column `later_day` (SPEC-lyrics-artist-fallback 9).
     `QueueDatabase` version 17 (release 7, library-29) adds `suggestions` and `declined` (SPEC-suggestions 1, 9); the
     names kept moved from `names_kept` into `declined`. The cover's row in `suggestions` also holds `cover_notes`, a nullable JSON text:
     the release of a wrong cover it replaces, the release of a stand-in, and the album's other songs, which the automatic write hands to the
@@ -363,8 +410,10 @@ buttons (owner, 2026-11-29):
 1. `READ_MEDIA_AUDIO` (runtime dialog)
 2. `ACCESS_MEDIA_LOCATION` (runtime dialog)
 3. `MANAGE_MEDIA` (Settings → Media management apps, `ACTION_REQUEST_MANAGE_MEDIA`)
-4. `POST_NOTIFICATIONS` (runtime dialog; required, owner 2026-11-28: progress and the
-   "permission missing" notice depend on it)
+4. `POST_NOTIFICATIONS` (runtime dialog; asked for, owner 2026-11-28: progress and the
+   "permission missing" notice depend on it; **not required since release 8, library-37b**, owner
+   2026-12-18, "3 nur hinweis", confirmed 2026-12-22: without it the app works, only the notices
+   are not shown, and a notice in the app says so; `Requirement.blocksRuns` is false for it)
 5. `INTERNET`, GrapheneOS's Network permission (Settings → the app → Network; owner, 2026-11-29):
    without it no job with a network constraint starts, although `dumpsys` shows the constraint as
    satisfied (`spikes/job-start/RESULTS.md`). On other systems it is always granted.
@@ -385,7 +434,11 @@ library is never touched. Off by default; the release build has no switch.
 **Notification texts** (progress, "permission missing") are written in English as a first version;
 approved by the owner at the checkpoint (owner, 2026-11-29). The app re-checks the state
 on every start and every job run; a missing permission pauses the job and shows a notification
-instead of failing silently.
+instead of failing silently. Since release 8 (library-37b) only a permission that **blocks a run**
+does so (`Requirement.blocksRuns`: Music access, Media location, Media management, Network;
+`PermissionState.blocking`, and `complete` means that none of them is missing); a missing
+notification permission pauses nothing, and the pause notice names only the blocking ones
+(`RunOutcome.PermissionMissing` carries them).
 
 ## Tech Stack
 
@@ -482,7 +535,7 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 
 1. ~~Existing songs~~: decided, the existing library once, then only new songs.
 2. ~~Delay~~: decided, as soon as the phone charges on Wi-Fi, at any time of day.
-3. ~~Notification permission~~: decided, required.
+3. ~~Notification permission~~: decided, required; since release 8 (library-37b) a notice only, it no longer pauses the job (owner, 2026-12-18, "3 nur hinweis").
 4. ~~Spike result~~: known (`spikes/background-write/RESULTS.md`): the write passes from the
    background; the job may not start a `mediaProcessing` service; the "charging" constraint is not
    reliable on the owner's phone.

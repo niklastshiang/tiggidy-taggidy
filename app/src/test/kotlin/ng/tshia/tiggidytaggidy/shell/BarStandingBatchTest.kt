@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.pipeline.SettledItems
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import org.junit.After
@@ -205,7 +206,86 @@ class BarStandingBatchTest {
         val shown = s.shownOn(view)
         assertTrue(shown.meets)
         assertEquals(emptyList<BarItem>(), shown.gaps)
-        assertEquals(MarkState.MISSING_NOT_FILLABLE, shown.stateOf(BarItem.BPM))
+        assertEquals(MarkState.DECLINED, shown.stateOf(BarItem.BPM))
+        assertEquals(setOf(BarItem.BPM), shown.settled)
+    }
+
+    // SPEC-standings 1 and 2: a no has its own mark, and the song still meets the bar.
+
+    @Test
+    fun aDeclinedItemIsDeclinedNotMissing() {
+        declined.decline(TestRows.uri(1), SuggestionItem.BPM, null, "")
+        val (row, view) = song(1, setOf(BarItem.BPM))
+        val shown = barStandings(listOf(row to view), answers()).single().shownOn(view)
+        assertEquals(MarkState.DECLINED, shown.stateOf(BarItem.BPM))
+        assertTrue(shown.marks.none { it.state == MarkState.MISSING_NOT_FILLABLE })
+    }
+
+    @Test
+    fun metBeatsDeclined() {
+        // A no for an item the file meets now: the file says something else, the item is met.
+        declined.decline(TestRows.uri(1), SuggestionItem.BPM, "128", "")
+        val (row, view) = song(1)
+        val shown = barStandings(listOf(row to view), answers()).single().shownOn(view)
+        assertEquals(MarkState.MET, shown.stateOf(BarItem.BPM))
+        assertEquals(emptySet<BarItem>(), shown.settled)
+    }
+
+    @Test
+    fun aNoThatDoesNotHoldReadsMissing() {
+        // The no was given while the file said "sha"; the file says nothing now (""): no longer
+        // the same, so the item is missing again and a gap.
+        declined.decline(TestRows.uri(1), SuggestionItem.COVER, "sha", "sha")
+        val (row, view) = song(1, setOf(BarItem.COVER))
+        val shown = barStandings(listOf(row to view), answers()).single().shownOn(view)
+        assertEquals(MarkState.MISSING_FILLABLE, shown.stateOf(BarItem.COVER))
+        assertEquals(listOf(BarItem.COVER), shown.gaps)
+    }
+
+    @Test
+    fun titleAndArtistAreOneNo() {
+        val (row, view) = song(1, setOf(BarItem.ALBUM))
+        val both =
+            view.copy(
+                marks =
+                    view.marks.map {
+                        if (it.item == BarItem.TITLE || it.item == BarItem.ARTIST) {
+                            Mark(it.item, MarkState.MISSING_FILLABLE)
+                        } else {
+                            it
+                        }
+                    },
+            )
+        declined.decline(
+            TestRows.uri(1),
+            SuggestionItem.NAME,
+            null,
+            SuggestionPlans.said(row, SuggestionItem.NAME) ?: "",
+        )
+        val shown = barStandings(listOf(row to both), answers()).single().shownOn(both)
+        assertEquals(MarkState.DECLINED, shown.stateOf(BarItem.TITLE))
+        assertEquals(MarkState.DECLINED, shown.stateOf(BarItem.ARTIST))
+        // The album is no part of that no.
+        assertEquals(MarkState.MISSING_FILLABLE, shown.stateOf(BarItem.ALBUM))
+    }
+
+    @Test
+    fun aDeclinedSongStillMeetsTheBar() {
+        declined.decline(TestRows.uri(1), SuggestionItem.BPM, null, "")
+        val (row, view) = song(1, setOf(BarItem.BPM))
+        val s = barStandings(listOf(row to view), answers()).single()
+        assertTrue(s.done)
+        assertTrue(s.settledByNo)
+        assertTrue(s.shownOn(view).meets)
+        assertEquals(BarNumbers(1, 0, 1, 0, 0), barNumbers(listOf(s)))
+    }
+
+    @Test
+    fun declinedIsNoGap() {
+        declined.decline(TestRows.uri(1), SuggestionItem.BPM, null, "")
+        val (row, view) = song(1, setOf(BarItem.BPM))
+        val shown = barStandings(listOf(row to view), answers()).single().shownOn(view)
+        assertEquals(emptyList<BarItem>(), shown.gaps)
         assertEquals(setOf(BarItem.BPM), shown.settled)
     }
 

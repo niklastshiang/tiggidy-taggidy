@@ -151,7 +151,7 @@ class ListOrderTest {
 
     @Test
     fun theSwitchAndTheFilterShareARowInEnglish() =
-        theSwitchAndTheFilterShareARow("Only songs that miss something", "By time")
+        theSwitchAndTheFilterShareARow("Only songs with gaps", "By time")
 
     @Test
     @Config(qualifiers = "de-w412dp-h915dp-xhdpi")

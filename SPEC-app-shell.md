@@ -15,7 +15,7 @@ stores and draws them.
 and `Download/` against the owner's bar: new songs on top, grouped by calendar week, the songs that
 were there at the setup below them, foldable into one line. A song opens to its cover, its tags and
 a quality traffic light. The settings say what belongs to the bar, and what the user drops is
-neither counted nor worked on. The actions in V1 are "Synchronise now" (owner, 2026-12-02) and "Retry" for a song with nothing found or a
+neither counted nor worked on. The actions in V1 are "Work on songs now" (owner, 2026-12-02) and "Retry" for a song with nothing found or a
 failure; later came undo (SPEC-undo) and the cover chosen by hand (SPEC-cover 12 to 14), and with release 4 the
 explicit mark (SPEC-explicit), the BPM's ×2, ÷2 and "Use" (SPEC-tempo 5, 6) and the lyrics' clean-up
 (SPEC-lyrics-cleanup).
@@ -26,6 +26,8 @@ The user opens the app to check, not to work: the work happens in the background
 without a tap.
 
 ## Screens
+
+**One activity, once** (fix F24, 2026-12-28): `MainActivity` is `singleTop`. Without it a start whose intent differs from the first one of the task (the installer's "Open", then the launcher; a start by command) put a second activity on the first, each with its own list, and all of them rebuilt the list at every signal: measured on an emulator with 735 songs, the list came after 0.4 s with one activity and after 3 to 12 s with two to five (release 7 the same way, 2 to 8 s). A start now reaches `onNewIntent` of the activity that is there. Test: `MainActivityTest.aStartWithAnotherIntentReachesTheActivityThatIsThere`.
 
 ### First start (setup)
 
@@ -47,7 +49,9 @@ their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 
 - **Since release 7 (app-shell-76):** a step "Shall I just do it, or ask first?" (`SetupStep.WRITE_MODE`) sits between 2 (`ACCESS_MEDIA_LOCATION`) and 3 (`MANAGE_MEDIA`), so the setup has 9 steps (8 on a phone without GrapheneOS's Network step, as before). "Just do it" is preselected; nothing is stored until "Continue"; the step has no "Skip". Titles of the two permission steps read "Allow writing, part 1/2". An installation that updates from release 6 sees none of this and stays automatic (see SPEC-suggestions, app-shell-76).
 - A step can be skipped (except the mode step). A skipped or later revoked requirement shows as a notice at the top of
-  the list, with the button that fixes it; nothing blocks the list.
+  the list, with the button that fixes it; nothing blocks the list. Since release 8 (library-37b) the notifications step is
+  the one requirement that does not pause the app: with notifications off the app works and its notice says only that it
+  cannot tell what it is doing (`Requirement.blocksRuns`; `SPEC-status.md` F4).
 - After two refusals Android no longer shows a runtime dialog (library-5): the button then opens
   the app's settings page.
 - Every step re-reads its state when the app returns to it (as the debug setup screen does).
@@ -81,9 +85,9 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
 - **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
-- **Synchronise now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
-  dialog that says what happens and what it costs (how many songs wait, about 12 minutes of
-  work per song, also without the charger: battery and heat); after "Start" it runs the job's
+- **Work on songs now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
+  dialog that says what happens and what it costs (how many songs wait, and only when some do, about 10 minutes of
+  work per song (the owner's figure since release 8, `sync_cost`; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
   work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
   `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
   loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when
@@ -102,8 +106,8 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   found (asked again on <date>)" and "failed".
 - **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
-  this song, and the legend of the three marks (met; missing, the app fills it; missing, this
-  version cannot fill it yet). The rest of the row opens the song as before; the song view's
+  this song, and the legend of the marks (met; missing, the app fills it; missing, the app tried and cannot add it for
+  this file; declined; low quality; damaged: SPEC-standings F16 and F17). The rest of the row opens the song as before; the song view's
   strip opens the same sheet.
 - **Filter:** "Only songs that miss something" (off by default).
 
@@ -123,7 +127,7 @@ were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and, below the card's lines, what the deep check found, one line per finding (SPEC-quality-check
 rules 2, 3 and 7; "Damage and fake quality: not checked yet (happens at the charger)." until it ran; app-shell-65). A
-missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
+missing item of the bar is marked as in the list. ("Retry" is called "Start over" since release 8 and sits in the song view's menu, no longer in the lyrics card; it is offered by `RememberedMisses`, SPEC-standings 22 and 23; the rule that follows is the older one, which the new read widens.) "Retry" shows for a song whose lyrics state is
 "nothing found" or "failed", and, its lyrics in place or not, for one that was not recognised or
 that was taken back (2026-12-08: SPEC-identify and SPEC-undo promise it, and a song with lyrics
 had no button).
@@ -143,7 +147,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
   rule was a fixed 1000 px: with the new default more songs meet the bar.
 - **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
-  the line "about 10 minutes per song, while charging or with Synchronise now" (SPEC-pipeline, "Checking LRCLIB's
+  the line "about 10 minutes per song, while charging or with Work on songs now" (SPEC-pipeline, "Checking LRCLIB's
   synced lyrics on the phone").
 - **Work: the choice "Just do it" / "Ask first"** (release 7, app-shell-76): a real radio group at the top of the section "Work" showing the present mode; switching back to "Just do it" with suggestions waiting asks first (SPEC-suggestions, app-shell-76).
 - **Grouping of new songs:** week (default), day, month.
@@ -194,10 +198,22 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
     (the texts a package does not carry, each with its source); the checks run it with `--check`,
     so a library that is added, updated or removed without its text turns them red.
 
+### Since release 8 (built on 2026-12-22 and 23, not yet seen on a phone)
+
+The rules are in the five delta specs; what follows says only where each piece sits in the screens and is checked against the code. Names changed with `docs/wording.md` (owner, 2026-12-22): "Synchronise now" is "Work on songs now", "Take back" is "Undo", "Retry" is "Start over"; the older paragraphs above carry the new names where they name a button.
+
+- **The list's top.** One status card says what the app is doing and what it waits for, in thirteen states, with the counts "x of y songs done" for a run (`SPEC-status.md`; `shell/status/StatusCard.kt`, `StatusSlot`). It is hidden when nothing is left (state 10) and before it has been read; the timing and listening states keep the old progress card with its Cancel inside the slot; the amber notice for songs without write access (`GrantsLeftNotice`) shows only where no card is wired (`ListScreen`). The suggestions card of the manual mode says both numbers where they differ: "12 songs have suggestions: 9 can be accepted at once", and how many only differ (`list_sugg_title_both`, `list_sugg_differs`; the counts are `ListState.suggestionSongs` and `writableSongs`, the same that the question of "Accept fills and repairs" writes by); the notification keeps its one number (`list_sugg_title`).
+- **The row and the strip.** The strip has six marks: met, missing and fillable, missing and not fillable, **declined** (two short halves; the song still meets the bar) and **low quality** (a gap that stays; the app cannot change it) and **damaged** (the same drawing and the same gap, with the words of a damaged file: "· file damaged"; `MarkState.DAMAGED`, `SPEC-standings.md` F16) (`MarkState`, `SPEC-standings.md` 1 to 5, 16 to 18). "Missing and not fillable" is also an item whose listening ended for this file without an answer (no tempo, nothing heard, cannot be heard): the mark follows what the app remembers (`SPEC-standings.md` 27a). The line under it takes a tail that is never cut: "· 1 declined", "· 2 more missing", "· low quality" (`RowNote`, `SPEC-standings.md` 26, 27).
+- **The legend** ("What the marks mean", `MarksDialog`) begins with one sentence that says what the bar is, and lists the five marks.
+- **The song view.** A card "Declined by you" lists each declined item with "Suggest it after all", which works at the next run (`SongDeclinedCard`, `TakeBack`, `SPEC-standings.md` 8 to 15). The undo card shows "before → after" for each item the app changed, where the change record exists; a change written by releases 2 to 7 says that what exactly changed was not kept (`SPEC-changes-shown.md` A). The menu ("More") has "Look for suggestions" and "Start over", which asks first, takes the song's claim and keeps the owner's noes (`SongRetry.startOver`, `SPEC-standings.md` D). The dialog of "Undo the last run" lists the run's songs (`SPEC-changes-shown.md` B); a failed model download says why and what to do (C).
+- **The settings.** The cover has two switches, "Fill in missing covers" and "Improve existing covers"; the size buttons are off while the second one is off (`SPEC-says-what-it-does.md` D). The section "Work" has the switch "“Work on songs now” may use mobile data" (off by default, `SPEC-status.md` F6) and, as before, "Also work on existing songs". A section "What the app is doing" shows the details behind the card (`StatusDetailsSection`, `SPEC-status.md` 14). The sub-lines say what "Just do it" really changes (`SPEC-says-what-it-does.md` C).
+- **The setup** has two changes (`SPEC-says-what-it-does.md` A, `SPEC-setup-bar.md`): the mode step carries the switch "Also work on existing songs" and a sentence that says how many songs are on the phone ("This takes many nights" from 100 songs), and a new step, `SetupStep.BAR`, with one row for each item of the bar, sits right after it, before `MANAGE_MEDIA`. The setup so has ten steps (nine without GrapheneOS's Network step). A phone that updates from release 6 or 7 with a finished setup sees neither change.
+- **News after an update:** release 8's entry has five points (`SPEC-whats-new.md`); the window shows it only once the release number is raised to 8.
+
 ## Rules (tested)
 
 - **The bar for a song** is decided by `tags` in Rust from the song's facts and the chosen items
-  (`tags` delta below); per item: met, missing, or not fillable in this version. A song meets the
+  (`tags` delta below); per item: met, missing, or missing and not addable for this file (SPEC-standings F17). A song meets the
   bar when every chosen item is met. Dropped items are left out of the count, the "most common
   gap" and the marks.
 - **A dropped item is not worked on** (owner, 2026-12-02): with "synced lyrics" dropped, `pipeline`
@@ -207,15 +223,15 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   stopped cancels it themselves, with Cancel on the progress card or the notification). In later versions the same holds for
   their items (no mood model with mood dropped).
 - **Undo** (owner, 2026-12-03; SPEC-undo, 10 to 12): a song the app wrote shows a card "Undo"
-  with the day of the write and "Take back change", which asks once; what became of it is said
+  with the day of the write and "Undo change", which asks once; what became of it is said
   on the card. A song taken back reads "Taken back. The app leaves this song alone." on its
   lyrics card, not in the error colour, with Retry; with its lyrics in the file it reads their
-  number of lines, in the normal colour too (only "Nothing found" and "Failed" are errors). The list's bar has "Take back the last run"
+  number of lines, in the normal colour too (only "Nothing found" and "Failed" are errors). The list's bar has "Undo the last run"
   (an icon, only while the last run has steps); its dialog names the number of songs, the result
   is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
   settings have a section "Undo": the room the undo data takes, or that there is none, and
   "Delete undo data" behind a dialog.
-- **Retry** clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover`, `tempo`, `genre_mood` (release 5) and
+- **Retry** (since release 8 "Start over", in the song view's menu, behind a question that says what is lost; it takes the song's claim, keeps the owner's noes and writes nothing at the tap: SPEC-standings D) clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover`, `tempo`, `genre_mood` (release 5) and
   `quality`'s deep check, and drops the covers the swipe found (release 6, SPEC-quality-check 5, SPEC-cover 13), and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once
@@ -227,18 +243,27 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   keeps its group.
 - **The index is refreshed** when a run of `library`'s job finds new or changed rows, after
   `pipeline` writes a song, and when the app comes to the front (rows whose stamp changed since
-  they were read). Gone songs leave the index.
+  they were read). Gone songs leave the index. When the app comes to the front while such a scan still
+  runs, exactly one more follows it, however often that happened (fix F25, 2026-12-28, found by the
+  emulator tests with 750 songs: a song that came meanwhile was missing until the next return). Only
+  coming to the front asks for a scan; the rebuild after a scan does not. Test:
+  `ListControllerTest.aSongThatCameWhileAScanRanIsInTheListAfterIt`.
 - **The open screens follow a run** (owner, 2026-12-03; found on the phone: a new song that
   needed no alignment showed only after the app was left and opened again, and the song view
   kept "Queued for the next run" after the run was over). When a run of `library`'s job ends
-  (the periodic one, the one a new file starts, "Synchronise now", Retry's) and when the
+  (the periodic one, the one a new file starts, "Work on songs now", Retry's) and when the
   alignment service finishes a song, the list and an open song view read their state again,
   without the app being left. One signal inside the app's process is enough; a run in a process
   without a screen has nobody to tell.
 - **An empty list says why** (owner, 2026-12-03): while a requirement the reading needs is
   missing, nothing is read (SPEC-library), so a list without songs shows under the notices
   "Songs are read as soon as everything above is allowed." With every requirement met and still
-  no song: "No songs in Music or Download yet."
+  no song: "No songs in Music or Download yet." Since release 8 (library-37b) the notifications
+  are not a requirement the reading needs (`Requirement.blocksRuns`): a list without songs and with only
+  them off shows "No songs in Music or Download yet." (The sentence naming the blocking permissions is app-shell-131.)
+  Since fix F23 (2026-12-28, seen on a Pixel 9 Pro XL: "No songs" for a minute with 734 songs on the phone) a list
+  without songs whose index scan is going on shows "Reading your songs. The first time this can take a few minutes."
+  (`EmptyReason.READING`); only a scan that has ended says that there are none.
 - **Notifications and channels** (since release 7 the list is): `progress` ("Progress", the job's ongoing line, id 1), `notices` ("Notices", the pause notice id 2, the battery-setting notice id 3 (`Battery.kt`: "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted"), the model notice id 5, the low-battery notice id 6), `alignment` ("Alignment", the foreground service, id 4) and, new, `suggestions` ("Suggestions" / "Vorschläge", low importance, id 7): "n songs have suggestions" in the manual mode, at most one in 24 hours, never while the app is open, without a song name; a tap opens the list with the filter "With suggestions" on from wherever the app is (app-shell-77; the rules, who triggers it and how its number is kept true are in SPEC-suggestions, "As built") and `grants` ("Waiting for you" / "Wartet auf dich", low importance, id 8; `GrantNotice.kt`, `PlatformGrantNotifier`): "%1$d songs wait for you to open the app", posted only at the end of a run of the job or the service or when the app is left, never while the app is open, at most once in 24 hours and not again until the number has grown, without a song name; a tap opens the app, which takes the write grants (SPEC-write-grants, "As built in the third slice", point 4). `POST_NOTIFICATIONS` stays the one permission for all of them; without it, or with a channel switched off, the app shows nothing and breaks nothing.
 - **Texts:** in string resources, English and German (decision 7); the notification texts of
   `library` and `pipeline` move into the same resources.
@@ -363,7 +388,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
 - **Ask first:** a new dependency (navigation, image loading); an experimental Material API
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
 - **Never:** edit tags or lyrics by hand beyond SPEC-cover 12 to 14, SPEC-explicit, SPEC-tempo 6 and
-  SPEC-lyrics-cleanup; start alignment from the app outside "Synchronise now" and
+  SPEC-lyrics-cleanup; start alignment from the app outside "Work on songs now" and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria

@@ -71,7 +71,6 @@ class SongCoverHueTest {
                     override suspend fun cover(song: Song): ByteArray? = byteArrayOf(1)
                 },
             decode = { _, _ -> decodes },
-            retry = {},
             runs = runs,
             hueOf = {
                 asked += it
@@ -103,7 +102,7 @@ class SongCoverHueTest {
         // state again and leave the colours alone.
         controller.show(1080)
         runs.tryEmit(Unit)
-        controller.retry(1080)
+        controller.startOver(1080)
         controller.takeBack(1080)
         controller.show(1080, small)
         assertEquals(250, controller.coverHue.value)

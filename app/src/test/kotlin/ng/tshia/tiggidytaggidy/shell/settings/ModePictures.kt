@@ -163,8 +163,8 @@ abstract class ModePictures(private val lang: String) {
 
     private val workHint: String
         get() =
-            if (lang == "de") "Songtexte von LRCLIB am Handy prüfen"
-            else "Check lyrics from LRCLIB on the phone"
+            if (lang == "de") "Zeiten von LRCLIB am Handy prüfen"
+            else "Check LRCLIB’s times on the phone"
 
     @Test fun setupAutomatic() = every("setup-auto", content = setup(WriteMode.AUTOMATIC))
 

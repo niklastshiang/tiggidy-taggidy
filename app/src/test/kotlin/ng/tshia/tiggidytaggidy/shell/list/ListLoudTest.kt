@@ -62,7 +62,7 @@ class ListLoudTest {
         }
         val without = compose.onNodeWithText("Deine Songs").fetchSemanticsNode().boundsInRoot
         compose.runOnUiThread { state = mainState().copy(lastRunSongs = 2) }
-        compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").assertExists()
+        compose.onNodeWithContentDescription("Letzten Lauf rückgängig machen").assertExists()
         assertEquals(
             without,
             compose.onNodeWithText("Deine Songs").fetchSemanticsNode().boundsInRoot,
@@ -116,7 +116,7 @@ class ListLoudTest {
         assertTrue("$hint needs $needed and has $room", needed <= room)
     }
 
-    @Test fun theGermanHintFits() = theHintFits("Titel, Künstler oder Album")
+    @Test fun theGermanHintFits() = theHintFits("Titel, Interpret oder Album")
 
     @Test
     @Config(qualifiers = "w412dp-h915dp-xhdpi")

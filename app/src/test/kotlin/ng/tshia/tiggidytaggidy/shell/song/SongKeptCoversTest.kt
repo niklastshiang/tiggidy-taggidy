@@ -107,7 +107,6 @@ class SongKeptCoversTest {
                     override suspend fun cover(song: Song) = inFile
                 },
             decode = { bytes, _ -> bitmapOf(bytes) },
-            retry = {},
             hueOf = { it.width * 10 },
             candidates = { _, file ->
                 loads++

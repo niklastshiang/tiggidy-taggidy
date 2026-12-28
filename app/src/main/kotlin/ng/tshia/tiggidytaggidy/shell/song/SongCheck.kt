@@ -10,7 +10,10 @@ import java.util.Locale
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.shell.RED_DAMAGE_PLACES
+import ng.tshia.tiggidytaggidy.shell.isDamaged
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 
 /** One line the song view says about the deep check (SPEC-quality-check, rules 2, 3 and 7). */
@@ -45,14 +48,20 @@ private const val TYPICAL_LIKE_KBPS = 128
 internal fun QualityView.checkFindings(): List<CheckFinding> {
     if (cannotBeChecked) return listOf(CheckFinding.CannotBeChecked)
     val checked = deepCheck as? DeepCheck.Checked ?: return listOf(CheckFinding.NotYet)
+    // A red light for damage says it in one sentence of its own (`cannotChange`): the findings that
+    // only say the same (unreadable, ten or more damaged places) stay out of the card.
+    val sayingItAlready = cannotChange() == R.string.song_quality_damaged_cannot_change
     val found = reasons.mapNotNull {
         when (it) {
             is Reason.LowCutoff -> CheckFinding.Cutoff(it.hz.toInt(), it.likeKbps.toInt())
-            is Reason.Damaged -> CheckFinding.Damaged(it.places.toInt())
-            Reason.Unreadable -> CheckFinding.Unreadable
+            is Reason.Damaged ->
+                if (sayingItAlready && it.places >= RED_DAMAGE_PLACES) null
+                else CheckFinding.Damaged(it.places.toInt())
+            Reason.Unreadable -> if (sayingItAlready) null else CheckFinding.Unreadable
             else -> null
         }
     }
+    if (found.isEmpty() && sayingItAlready) return emptyList()
     return found.ifEmpty {
         listOf(
             // A Vorbis file's cutoff is not measured by design (SPEC-quality-check, rule 7).
@@ -61,6 +70,17 @@ internal fun QualityView.checkFindings(): List<CheckFinding> {
             else CheckFinding.NoneFound,
         )
     }
+}
+
+/**
+ * What the app cannot change about a red light (SPEC-standings 17): the damaged variant for ten or
+ * more damaged places and for a file that cannot be read, the low-quality one for any other red.
+ * Null for green and yellow.
+ */
+internal fun QualityView.cannotChange(): Int? {
+    if (light != Light.RED) return null
+    return if (isDamaged(light, reasons)) R.string.song_quality_damaged_cannot_change
+    else R.string.song_quality_cannot_change
 }
 
 /** The line's words. */

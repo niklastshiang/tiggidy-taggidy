@@ -37,15 +37,22 @@ class LibraryScheduler(private val workManager: WorkManager) {
      * "Synchronise now"; [policy] as for the trigger. A [manual] run, the owner's "Synchronise
      * now", carries [MANUAL_TAG] (a tag belongs to this request only), and the worker's step after
      * the run then lets the alignment service start unplugged too; a follow-up of a manual run is
-     * manual as well.
+     * manual as well. A manual run the owner allowed to use a network with a data limit
+     * (SPEC-status F6, the switch "Work on songs now may use mobile data") asks for [anyNetwork]:
+     * any connected network; every other run waits for one without a data limit.
      */
     fun enqueueFollowUp(
         policy: ExistingWorkPolicy,
         manual: Boolean = false,
         continuation: Boolean = false,
+        anyNetwork: Boolean = false,
     ) {
         val constraints =
-            Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+            Constraints.Builder()
+                .setRequiredNetworkType(
+                    if (anyNetwork) NetworkType.CONNECTED else NetworkType.UNMETERED,
+                )
+                .build()
         val builder =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
@@ -61,9 +68,17 @@ class LibraryScheduler(private val workManager: WorkManager) {
      * charger starts when it comes*), with the job's network rule; a waiting one is left alone. A
      * charging run queues its [successor] behind itself, because a running unique work must not be
      * replaced by itself, and with a delay: WorkManager goes by the battery's status and the run by
-     * the plug, and where they differ it would start itself again at once.
+     * the plug, and where they differ it would start itself again at once. A run that retries a
+     * service that did not answer, or the service's own end with work left, asks for the same wait
+     * with [delayed] (and is kept if one waits, as an undelayed one is): the wait bounds how often
+     * it comes back (library-36, pipeline-30). The wait is [delayMinutes]; the retries of those two
+     * ask for the next of [RetryChain.DELAYS_MINUTES] and stop after the last.
      */
-    fun enqueueWhenCharging(successor: Boolean = false) {
+    fun enqueueWhenCharging(
+        successor: Boolean = false,
+        delayed: Boolean = successor,
+        delayMinutes: Long = SUCCESSOR_DELAY_MINUTES,
+    ) {
         val constraints =
             Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.UNMETERED)
@@ -72,7 +87,7 @@ class LibraryScheduler(private val workManager: WorkManager) {
         val request =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
-                .setInitialDelay(if (successor) SUCCESSOR_DELAY_MINUTES else 0, TimeUnit.MINUTES)
+                .setInitialDelay(if (delayed) delayMinutes else 0, TimeUnit.MINUTES)
                 .addTag(CHARGING_TAG)
                 .build()
         val policy =

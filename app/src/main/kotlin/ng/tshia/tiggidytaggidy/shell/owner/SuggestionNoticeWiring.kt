@@ -8,6 +8,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -92,7 +93,13 @@ fun suggestionNotice(
             PreferencesNoticeMemory(
                 app.getSharedPreferences("suggestion_notice", Context.MODE_PRIVATE),
             ),
-        waiting = suggestions::waitingKinds,
+        // The card's number: a cover row the switches do not want is no suggestion (review fix F6).
+        waiting = {
+            val switches = settingsStore(app).coverSwitches
+            suggestions.waitingKinds().filter {
+                it.item != SuggestionItem.COVER || switches.wants(it.kind)
+            }
+        },
         mode = { settingsStore(app).writeMode },
         appOpen = appOpen,
         liveSongs = { index.all().map { it.uri }.toSet() },

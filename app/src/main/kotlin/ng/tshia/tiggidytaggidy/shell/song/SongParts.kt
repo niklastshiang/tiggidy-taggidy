@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +62,7 @@ import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
 import ng.tshia.tiggidytaggidy.shell.parts.MainButton
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
@@ -319,7 +322,7 @@ private fun ExplicitRow(inFile: Boolean, on: Boolean, onChange: (Boolean) -> Uni
 private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
     val colors = MaterialTheme.colorScheme
     val own = LocalTiggidyColors.current
-    val gap = cell.mark != null && cell.mark != MarkState.MET
+    val gap = cell.mark != null && cell.mark != MarkState.MET && cell.mark != MarkState.DECLINED
     val text = if (gap) own.onGapContainer else colors.onSurface
     val soft = if (gap) own.onGapContainer else colors.onSurfaceVariant
     Row(
@@ -377,7 +380,11 @@ private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
                 }
             }
         }
-        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE && !cell.settled)
+        if (gap)
+            GapPill(
+                cell.mark == MarkState.MISSING_FILLABLE && !cell.settled,
+                cannotAdd = cell.mark == MarkState.MISSING_NOT_FILLABLE,
+            )
         else MarkDot(cell.mark)
     }
 }
@@ -399,19 +406,25 @@ private fun MoodChip(mood: String) {
 }
 
 /**
- * The pill of a missing item: filled when the app can still fill it ([fillable]), outlined when
- * this version cannot. A screen reader hears what the mark said before.
+ * The pill of a missing item: filled when the app can still fill it ([fillable]), outlined when it
+ * cannot. When the app tried for this file and cannot add the item ([cannotAdd], the mark
+ * [MarkState.MISSING_NOT_FILLABLE]) the pill says so, as the card, the strip and the legend do
+ * (SPEC-standings F17). A screen reader hears what the mark said before.
  */
 @Composable
-internal fun GapPill(fillable: Boolean, modifier: Modifier = Modifier) {
+internal fun GapPill(
+    fillable: Boolean,
+    modifier: Modifier = Modifier,
+    cannotAdd: Boolean = false,
+) {
     val own = LocalTiggidyColors.current
     val said =
         stringResource(
-            if (fillable) R.string.song_mark_missing else R.string.song_mark_missing_unfillable,
+            if (cannotAdd) R.string.song_mark_missing_unfillable else R.string.song_mark_missing,
         )
     val shape = RoundedCornerShape(12.dp)
     Text(
-        stringResource(R.string.song_gap),
+        stringResource(if (cannotAdd) R.string.song_gap_unfillable else R.string.song_gap),
         (if (fillable) modifier.background(own.onGapContainer, shape)
             else modifier.border(1.5.dp, own.onGapContainer, shape))
             .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -423,7 +436,10 @@ internal fun GapPill(fillable: Boolean, modifier: Modifier = Modifier) {
     )
 }
 
-/** The round mark of a bar item: filled check, red ring, or dashed ring; nothing when null. */
+/**
+ * The round mark of a bar item: filled check, red ring, dashed ring, or a minus in a grey disc (a
+ * no); nothing when null.
+ */
 @Composable
 internal fun MarkDot(state: MarkState?) {
     val colors = MaterialTheme.colorScheme
@@ -447,8 +463,19 @@ internal fun MarkDot(state: MarkState?) {
                 },
             )
         }
-        MarkState.MISSING_NOT_FILLABLE -> {
-            val said = stringResource(R.string.song_mark_missing_unfillable)
+        MarkState.DECLINED ->
+            Box(dot.background(colors.outline, CircleShape), Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.ic_declined),
+                    contentDescription = stringResource(R.string.song_mark_declined),
+                    Modifier.size(14.dp),
+                    tint = colors.surface,
+                )
+            }
+        MarkState.MISSING_NOT_FILLABLE,
+        MarkState.LOW_QUALITY,
+        MarkState.DAMAGED -> {
+            val said = stringResource(state.spoken)
             Box(
                 dot.dashedOutline(colors.outline, 1.5.dp, 11.dp).clearAndSetSemantics {
                     contentDescription = said
@@ -458,14 +485,23 @@ internal fun MarkDot(state: MarkState?) {
     }
 }
 
+/** The dot's spoken text for the states that are drawn dashed. */
+@get:StringRes
+internal val MarkState.spoken: Int
+    get() =
+        when (this) {
+            MarkState.LOW_QUALITY -> R.string.song_mark_low_quality
+            MarkState.DAMAGED -> R.string.song_mark_damaged
+            else -> R.string.song_mark_missing_unfillable
+        }
+
 /**
  * The lyrics, the view's second act (SPEC-expressive-look, 18): their state, the lines in a part
- * that unfolds, and Retry where it applies.
+ * that unfolds ("Start over" is in the menu, SPEC-standings 22).
  */
 @Composable
 internal fun LyricsCard(
     state: SongState,
-    onRetry: () -> Unit,
     beingAligned: Boolean = false,
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
@@ -535,13 +571,6 @@ internal fun LyricsCard(
                         lines.size,
                     ),
                 onClick = { open = !open },
-            )
-        }
-        if (state.canRetry) {
-            MainButton(
-                stringResource(R.string.song_retry),
-                onRetry,
-                icon = painterResource(R.drawable.ic_retry),
             )
         }
     }
@@ -615,7 +644,7 @@ internal fun QualityCard(quality: QualityView) {
                 )
                 Row {
                     Text(
-                        quality.light.word(),
+                        quality.word(),
                         color = strong,
                         fontSize = 18.sp,
                         lineHeight = 24.sp,
@@ -678,8 +707,19 @@ internal fun QualityCard(quality: QualityView) {
                 lineHeight = 18.sp,
             )
         }
+        quality.cannotChange()?.let {
+            Text(
+                stringResource(it),
+                color = colors.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
     }
 }
+
+/** The test tag of the undo card. */
+internal const val UNDO_CARD = "undo-card"
 
 /**
  * Undo (SPEC-undo, 10): when the app last changed the file ([writtenAt], null: nothing to take
@@ -689,6 +729,7 @@ internal fun QualityCard(quality: QualityView) {
 @Composable
 internal fun UndoCard(
     writtenAt: Long?,
+    card: UndoCardState?,
     result: TakeBackResult?,
     undoneStepAt: Long?,
     onTakeBack: () -> Unit,
@@ -722,6 +763,7 @@ internal fun UndoCard(
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
             .fillMaxWidth()
+            .testTag(UNDO_CARD)
             .background(colors.surfaceContainer, RoundedCornerShape(28.dp))
             .padding(start = 20.dp, end = 18.dp, top = 18.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -749,6 +791,7 @@ internal fun UndoCard(
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
             )
+            card?.let { UndoCardBody(it) }
             MainButton(
                 stringResource(R.string.song_undo_action),
                 onClick = { asking = true },

@@ -2,9 +2,11 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,6 +75,63 @@ class DeclinedTest {
         assertFalse(declined.isDeclined(uri, SuggestionItem.ALBUM, "Hits", "A"))
         assertFalse(declined.isDeclinedAnyway(uri, SuggestionItem.NAME, "n"))
         assertTrue(declined.isDeclined(other, SuggestionItem.ALBUM, "Hits", "A"))
+    }
+
+    private fun takeBack(song: Uri, item: SuggestionItem, said: String): Int =
+        db.writableDatabase.transaction { Declined.takeBackIn(this, song, item, said) }
+
+    @Test
+    fun takingBackDeletesTheNoesOfThatItemWhoseFileSaidWhatTheViewWasShownAllValuesAndNothingElse() {
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", "A")
+        declined.decline(uri, SuggestionItem.ALBUM, "More hits", "A")
+        declined.decline(uri, SuggestionItem.ALBUM, null, "A")
+        declined.decline(uri, SuggestionItem.YEAR, "2001", "1999")
+        declined.decline(other, SuggestionItem.ALBUM, "Hits", "A")
+
+        // A no without a value and two for one value each are all the item's no, as `holds` reads
+        // them.
+        assertEquals(3, takeBack(uri, SuggestionItem.ALBUM, "A"))
+
+        assertFalse(declined.holds(uri, SuggestionItem.ALBUM, null))
+        assertTrue("another item of the song stays", declined.holds(uri, SuggestionItem.YEAR, null))
+        assertTrue("another song stays", declined.holds(other, SuggestionItem.ALBUM, null))
+    }
+
+    @Test
+    fun aNoGivenWhileTheFileSaidSomethingElseIsNotTakenBackOnTheWordOfAViewThatWasBehind() {
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", "newer")
+
+        assertEquals(0, takeBack(uri, SuggestionItem.ALBUM, "older"))
+
+        assertTrue(declined.holds(uri, SuggestionItem.ALBUM, null))
+    }
+
+    @Test
+    fun takingBackWhereNoNoIsLeftCountsZeroAndChangesNothing() {
+        declined.decline(other, SuggestionItem.ALBUM, "Hits", "A")
+
+        assertEquals(0, takeBack(uri, SuggestionItem.ALBUM, "A"))
+        assertEquals("a second tap finds nothing", 0, takeBack(other, SuggestionItem.YEAR, "A"))
+
+        assertTrue(declined.holds(other, SuggestionItem.ALBUM, null))
+        assertEquals(1, declined.all().size)
+    }
+
+    @Test
+    fun takingBackIsPartOfTheCallersTransactionAndGoesWithItWhenItIsRolledBack() {
+        declined.decline(uri, SuggestionItem.NAME, null, "n")
+
+        assertThrows(IllegalStateException::class.java) {
+            db.writableDatabase.transaction {
+                assertEquals(1, Declined.takeBackIn(this, uri, SuggestionItem.NAME, "n"))
+                throw IllegalStateException("the rest of the transaction failed")
+            }
+        }
+
+        assertTrue(
+            "the no is back with the rolled back transaction",
+            declined.holds(uri, SuggestionItem.NAME, null),
+        )
     }
 
     @Test

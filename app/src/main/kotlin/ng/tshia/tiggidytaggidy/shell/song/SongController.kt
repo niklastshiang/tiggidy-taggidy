@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.cover.KeptCovers
 import ng.tshia.tiggidytaggidy.cover.NoKeptCovers
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
@@ -35,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.pipeline.LookedUp
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
@@ -42,6 +44,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.Saw
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
 /** Where a song's values come from; each is read off the main thread. */
@@ -57,11 +60,11 @@ class SongSources(
 /**
  * The state holder of one song's screen, without Compose: builds [SongState] with [builder] off the
  * main thread from [sources], loads the large cover through [covers] and [decode]s it sampled down
- * to the screen's width, and carries out Retry ([retry], then builds again, so the lyrics line
- * reads "queued"). The view's colours come from the cover ([hueOf], SPEC-expressive-look, 15): its
- * hue is found once, from the row's small cover when [show] is given one, else from the large one.
- * The index has no change signal: [show] builds again when the screen comes back and when a run of
- * the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
+ * to the screen's width, and carries out Start over ([starter], then builds again, so the lyrics
+ * line reads "queued"). The view's colours come from the cover ([hueOf], SPEC-expressive-look, 15):
+ * its hue is found once, from the row's small cover when [show] is given one, else from the large
+ * one. The index has no change signal: [show] builds again when the screen comes back and when a
+ * run of the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
  */
 class SongController(
     private val scope: CoroutineScope,
@@ -72,7 +75,11 @@ class SongController(
     private val builder: SongStateBuilder,
     private val covers: CoverSource,
     private val decode: (ByteArray, Int) -> ImageBitmap?,
-    private val retry: (Song) -> Unit,
+    /**
+     * "Start over" for the song (SPEC-standings 21): the song, the stamp of the file the view
+     * showed; what became of it.
+     */
+    private val starter: suspend (Song, FileStamp) -> StartedOver = { _, _ -> StartedOver.Gone },
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBack: suspend (Song) -> TakenBack = { TakenBack(TakeBackResult.NOTHING) },
     private val hueOf: (ImageBitmap) -> Int? = { null },
@@ -102,12 +109,23 @@ class SongController(
     private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
     /** "Look for suggestions" for the song (SPEC-suggestions 17); null: the view has no menu. */
     private val lookup: (suspend (Song) -> LookedUp)? = null,
+    /**
+     * The way back for one declined item (SPEC-standings 9): the song, the stamp of the file the
+     * view showed, the item and what the file said when its no was given.
+     */
+    private val wayBack: suspend (Song, FileStamp, SuggestionItem, String, NoOf) -> WayBack =
+        { _, _, _, _, _ ->
+            WayBack.Gone
+        },
 ) {
-    /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
+    /** True while this song is the one being aligned (SPEC-expressive-look, 6), not heard. */
     val beingAligned: StateFlow<Boolean> =
         aligning
-            .map { it?.uri == uri.toString() }
-            .stateIn(scope, SharingStarted.Eagerly, aligning.value?.uri == uri.toString())
+            .map { it.isTimingOf(uri.toString()) }
+            .stateIn(scope, SharingStarted.Eagerly, aligning.value.isTimingOf(uri.toString()))
+
+    private fun AligningNow?.isTimingOf(uri: String) =
+        this != null && kind == AligningKind.ALIGNING && this.uri == uri
 
     private val undone = MutableStateFlow<TakeBackResult?>(null)
 
@@ -121,6 +139,7 @@ class SongController(
 
     /** "Take back change" was confirmed: takes the newest write back, then builds again. */
     fun takeBack(widthPx: Int) {
+        dropNotes()
         scope.launch {
             val taken =
                 withContext(io + NonCancellable) { sources.entry(uri)?.let { takeBack(it) } }
@@ -421,6 +440,57 @@ class SongController(
         ownChanged()
     }
 
+    private val backNote = MutableStateFlow<WayBack?>(null)
+    private val backing = MutableStateFlow(false)
+
+    /** What became of the last "Suggest it after all" on this screen; null before the first. */
+    val wayBackNote: StateFlow<WayBack?> = backNote
+
+    /** True while a "Suggest it after all" is on its way: its buttons wait. */
+    val wayBackWorking: StateFlow<Boolean> = backing
+
+    /**
+     * "Suggest it after all" was tapped on the line of [declined] (SPEC-standings 9): its no is
+     * taken back for the file the view was built from, then the view is built again. The tap writes
+     * no file and sends no write request; once begun it is carried to its end, and a second tap
+     * meanwhile is ignored.
+     */
+    fun suggestAfterAll(declined: DeclinedItem, widthPx: Int) {
+        val stamp = builtStamp ?: return
+        if (!backing.compareAndSet(false, true)) return
+        dropNotes()
+        scope.launch(NonCancellable) {
+            try {
+                val result =
+                    try {
+                        withContext(io) {
+                            sources.entry(uri)?.let {
+                                wayBack(
+                                    it,
+                                    stamp,
+                                    declined.item,
+                                    declined.fileSaid,
+                                    NoOf.Given(declined.value),
+                                )
+                            } ?: WayBack.Gone
+                        }
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Whatever it was, it came before the commit (what follows it cannot
+                        // throw):
+                        // nothing changed, and it is not "the file is gone" (review fix F8).
+                        Log.w(TAG, "the way back for $uri ended with an error: $e", e)
+                        WayBack.Failed
+                    }
+                backNote.value = result
+            } finally {
+                backing.value = false
+            }
+            show(widthPx)
+        }
+    }
+
     private val card = MutableStateFlow<SuggestionCard?>(null)
     private val writing = AtomicBoolean(false)
     private val looking = AtomicBoolean(false)
@@ -447,6 +517,7 @@ class SongController(
     fun lookForSuggestions(widthPx: Int) {
         val ask = lookup ?: return
         if (!looking.compareAndSet(false, true)) return
+        dropNotes()
         lookNow.value = LookState.Running
         lookJob = scope.launch {
             try {
@@ -465,6 +536,21 @@ class SongController(
                 looking.set(false)
                 if (lookNow.value == LookState.Running) lookNow.value = LookState.Idle
             }
+        }
+    }
+
+    /**
+     * The owner does something new: what the view said of the taps before (the look-up's end, the
+     * way back, "Start over", the card's note) spoke of the song as it was then, and goes
+     * (SPEC-standings, fix F23). A look-up that still runs keeps its line, a card without lines
+     * goes with its note.
+     */
+    private fun dropNotes() {
+        backNote.value = null
+        startedNote.value = null
+        lookNow.update { if (it is LookState.Done) LookState.Idle else it }
+        card.update { old ->
+            old?.copy(note = null)?.takeIf { it.lines.isNotEmpty() || it.working }
         }
     }
 
@@ -577,7 +663,8 @@ class SongController(
         if (!writing.compareAndSet(false, true)) return
         // What the write is told, fixed here on the calling thread: later changes are not in it.
         val saw = sawOf(shown, withOwn)
-        card.update { it?.copy(working = true, note = null) }
+        dropNotes()
+        card.update { it?.copy(working = true) }
         // Not a child of the view's scope: once begun, the tap is carried to its end.
         tapJob =
             scope.launch(NonCancellable) {
@@ -729,10 +816,45 @@ class SongController(
         return decode(bytes, widthPx)?.let { SwipePage(candidate, it, shown) }
     }
 
-    /** Retry was pressed: clears the song's memory, queues it again, then builds again. */
-    fun retry(widthPx: Int) {
-        scope.launch {
-            withContext(io + NonCancellable) { sources.entry(uri)?.let(retry) }
+    private val startedNote = MutableStateFlow<StartedOver?>(null)
+    private val starting = MutableStateFlow(false)
+
+    /** What became of the last "Start over" on this screen; null before the first. */
+    val startOverNote: StateFlow<StartedOver?> = startedNote
+
+    /** True while a "Start over" is on its way: the entry waits. */
+    val startingOver: StateFlow<Boolean> = starting
+
+    /**
+     * "Start over" was confirmed (SPEC-standings 21, 22): the song's memories are forgotten and the
+     * song is queued, for the file the view was built from, under the song's claim; then the view
+     * is built again. The tap writes no file; once begun it is carried to its end, and a second tap
+     * meanwhile is ignored.
+     */
+    fun startOver(widthPx: Int) {
+        val stamp = builtStamp ?: return
+        if (!starting.compareAndSet(false, true)) return
+        dropNotes()
+        scope.launch(NonCancellable) {
+            try {
+                val result =
+                    try {
+                        withContext(io) {
+                            sources.entry(uri)?.let { starter(it, stamp) } ?: StartedOver.Gone
+                        }
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Whatever it was, it came before the commit (what follows it cannot
+                        // throw):
+                        // nothing changed, and it is not "the file is gone" (review fix F8).
+                        Log.w(TAG, "start over for $uri ended with an error: $e", e)
+                        StartedOver.Failed
+                    }
+                startedNote.value = result
+            } finally {
+                starting.value = false
+            }
             show(widthPx)
         }
     }

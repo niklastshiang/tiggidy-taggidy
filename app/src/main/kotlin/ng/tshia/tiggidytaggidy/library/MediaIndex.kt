@@ -3,10 +3,12 @@ package ng.tshia.tiggidytaggidy.library
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import kotlin.coroutines.cancellation.CancellationException
 
 /** One audio row of the media index, before the scope rules are applied. */
 data class MediaRow(
@@ -40,6 +42,14 @@ interface MediaSource {
      * it cannot tell (no cursor, an error): then nothing may be taken for gone.
      */
     fun present(uris: List<Uri>): Set<Uri>? = null
+
+    /**
+     * How many songs of the phone are in scope now, for a sentence that says "the N songs"
+     * (SPEC-says-what-it-does 3); null when that cannot be told (no permission, no cursor, an
+     * error): never a guess and never zero for "do not know". The default is "do not know", for a
+     * source that cannot count.
+     */
+    fun countInScope(): Int? = null
 }
 
 /**
@@ -182,6 +192,29 @@ class MediaStoreSource(private val context: Context) : MediaSource {
 
     override fun present(uris: List<Uri>): Set<Uri>? =
         presentUris(context.contentResolver, uris, includeTrashed = true)
+
+    override fun countInScope(): Int? {
+        // Without the permission every query answers nothing, which says nothing of the library.
+        if (
+            context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            return null
+        }
+        return try {
+            volumes().sumOf { volume ->
+                rowsModifiedAbove(volume, null).count {
+                    inScope(it.relativePath, it.mimeType, it.isPending)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // No cursor, a row that cannot be read, a volume that went: "do not know", not zero.
+            Log.w("TiggidyLibrary", "the songs could not be counted: ${e.javaClass.simpleName}")
+            null
+        }
+    }
 
     override fun exists(uri: Uri): Boolean {
         val args = Bundle()

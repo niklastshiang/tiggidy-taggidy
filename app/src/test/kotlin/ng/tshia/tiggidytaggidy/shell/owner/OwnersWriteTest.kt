@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -20,6 +21,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -349,5 +351,80 @@ class OwnersWriteTest {
     fun aWriteWithoutANameIsNoNewName() {
         mark(true)
         assertEquals(emptyList<Any>(), renamed)
+    }
+
+    // ---- The count of failed further LRCLIB requests (SPEC-lyrics-artist-fallback 9) ----
+
+    /** The owner's write with the real memories, as the song view wires it. */
+    private fun withRealMemories(database: QueueDatabase): OwnersWrite =
+        OwnersWrite(
+            archive,
+            current = { current },
+            keepBefore = { _, _ -> },
+            remember = { _, _, _ -> },
+            rememberTempo = { _, _, _ -> },
+            write = { result ->
+                written += result
+                WriteResult.WRITTEN to after
+            },
+            follow = memoriesFollow(database),
+            newName =
+                NewName(
+                    PipelineMemory(database),
+                    IdentityMemory(database),
+                    CoverMemory(database),
+                    GenreMoodMemory(database),
+                    {},
+                    {},
+                )::written,
+        )
+
+    private fun countedFailures(database: QueueDatabase): Int =
+        database.readableDatabase
+            .rawQuery("SELECT later_failures FROM pipeline WHERE uri = ?", arrayOf(uri.toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) else -1 }
+
+    private fun songWithTwoCountedDays(database: QueueDatabase) {
+        val memory = PipelineMemory(database)
+        memory.beginAttempt(uri, stamp)
+        memory.countFurtherFailure(uri, stamp, 20_000L)
+        memory.countFurtherFailure(uri, stamp, 20_001L)
+        memory.endAttempt(uri)
+        assertEquals(2, countedFailures(database))
+    }
+
+    @Test
+    fun theOwnersNewTitleOrArtistStartsTheCountOverAtTheStampAfterTheWrite() {
+        val database =
+            QueueDatabase(RuntimeEnvironment.getApplication(), "owner-${System.nanoTime()}.db")
+        songWithTwoCountedDays(database)
+        runBlocking { withRealMemories(database).keep(song, stamp, OwnersChoice(names = names)) }
+        // The row went along to the new stamp, and was reset there.
+        assertEquals(0, countedFailures(database))
+        assertEquals(Memory.New, PipelineMemory(database).recall(uri, after))
+        database.close()
+    }
+
+    @Test
+    fun everyOtherChangeOfTheOwnerKeepsTheCountAtTheNewStamp() {
+        // The app's own write of anything but a name must not start the count over (CLAUDE.md,
+        // "Triggers"): the cover, the tempo and the explicit mark, alone and together.
+        val choices =
+            listOf(
+                OwnersChoice(cover = Candidate.BeforeApp(byteArrayOf(2))),
+                OwnersChoice(bpm = 120u),
+                OwnersChoice(explicit = true),
+                OwnersChoice(Candidate.BeforeApp(byteArrayOf(2)), true, 120u),
+            )
+        for ((index, choice) in choices.withIndex()) {
+            val database =
+                QueueDatabase(RuntimeEnvironment.getApplication(), "owner-${System.nanoTime()}.db")
+            songWithTwoCountedDays(database)
+            runBlocking { withRealMemories(database).keep(song, stamp, choice) }
+            assertEquals("choice $index", 2, countedFailures(database))
+            // The row is at the new stamp: it moved along, and the same day counts nothing.
+            assertEquals(null, PipelineMemory(database).countFurtherFailure(uri, after, 20_001L))
+            database.close()
+        }
     }
 }

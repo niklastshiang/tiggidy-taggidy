@@ -230,6 +230,13 @@ interface MediaFiles {
     fun requestWriteAccess(uris: List<Uri>)
 
     /**
+     * Whether the app holds the permission to manage media (SPEC-write-grants, "R4"). Without it a
+     * write request makes the system show its own dialog, so [GrantTaker] sends one only at the
+     * owner's tap. True by default, for a fake that does not say.
+     */
+    fun canManageMedia(): Boolean = true
+
+    /**
      * The URIs among [uris] that the app may write to now, as the system says (SPEC-write-grants
      * 2). No table of the app's own: the answer is asked each time, and is a question, never a
      * promise (the open for writing can still fail).
@@ -289,7 +296,9 @@ class MediaLibrary(
     private val stamps: WrittenStamps,
     private val guard: WriteGuard,
     private val settle: suspend (Long) -> Unit = { delay(it) },
-    private val grants: GrantTaker = appGrantTaker(files),
+    /** The owner's tap started this library's writes (SPEC-write-grants, "R4"). */
+    atTheTap: Boolean = false,
+    private val grants: GrantTaker = appGrantTaker(files, atTheTap),
 ) : Library {
 
     override fun openForReading(song: Song): OpenedSong {
@@ -345,6 +354,7 @@ class MediaLibrary(
                                 null,
                                 result.run,
                                 alongside,
+                                ChangeRecords.lrcItem(null, text),
                             )
                         } catch (e: RuntimeException) {
                             // Without its step (and what comes with it) the `.lrc` is not kept.
@@ -369,6 +379,7 @@ class MediaLibrary(
                                 before,
                                 result.run,
                                 alongside,
+                                ChangeRecords.lrcItem(before, text),
                             )
                         } catch (e: RuntimeException) {
                             if (alongside != null) files.updateLrc(existing.uri, before)
@@ -574,7 +585,13 @@ class MediaLibrary(
                 ) ->
                 try {
                     ticket
-                        .keepStep(result.song.uri, descriptor, result.run, result.alongsideStep)
+                        .keepStep(
+                            result.song.uri,
+                            descriptor,
+                            result.run,
+                            result.alongsideStep,
+                            result.cover,
+                        )
                         ?.let {
                             steps[result.song.uri] = it
                         }
@@ -732,6 +749,8 @@ class MediaStoreFiles(
         val heldSample = presentUris(resolver, sample, includeTrashed = true) ?: return false
         return sample.all { it in heldSample }
     }
+
+    override fun canManageMedia(): Boolean = MediaStore.canManageMedia(context)
 
     override fun requestWriteAccess(uris: List<Uri>) {
         val request = MediaStore.createWriteRequest(resolver, uris)

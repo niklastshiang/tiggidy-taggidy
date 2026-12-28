@@ -40,7 +40,10 @@ fun acceptAllStore(context: Context): AcceptAllStore =
 /** The question's plan from the real suggestions, the index and the queue: one query, no file. */
 fun askAcceptAll(context: Context): AcceptAllPlan {
     val app = context.applicationContext
-    return askAcceptAll(suggestionStore(app, QueueDatabase.shared(app)))
+    return askAcceptAll(
+        suggestionStore(app, QueueDatabase.shared(app)),
+        settingsStore(app).coverSwitches,
+    )
 }
 
 /**
@@ -107,7 +110,7 @@ internal fun acceptAllRunner(context: Context): AcceptAllRunner {
             store = acceptAllStore(app),
             steps = UndoSteps(database),
             suggestions = suggestionStore(app, database),
-            accepting = acceptSuggestions(app, followUp::wanted) {},
+            accepting = acceptSuggestions(app, atTheTap = true, followUp::wanted) {},
             songOf = { songs[it] },
             stampOf = { index.get(it)?.stamp },
             titleOf = { uri ->
@@ -153,7 +156,7 @@ suspend fun sweepWhatWaits(context: Context, mayContinue: () -> Boolean): SweepR
         AutomaticSweep(
             mode = { settingsStore(app).writeMode },
             suggestions = suggestionStore(app, database),
-            accepting = acceptSuggestions(app, followUp::wanted) {},
+            accepting = acceptSuggestions(app, atTheTap = false, followUp::wanted) {},
             songOf = { songs[it] },
             stampOf = { index.get(it)?.stamp },
             leftAlone = { uri, stamp ->
@@ -161,6 +164,7 @@ suspend fun sweepWhatWaits(context: Context, mayContinue: () -> Boolean): SweepR
             },
             acceptAllAtWork = { acceptAllAtWork(app) },
             permitted = { MediaStore.canManageMedia(app) },
+            switches = { settingsStore(app).coverSwitches },
         )
     return try {
         sweep.sweep(mayContinue)

@@ -97,7 +97,6 @@ internal fun FlightShell(
                         songState(teardrop().copy(uri = destination.uri)),
                         cover,
                         onBack = {},
-                        onRetry = {},
                     )
                 }
             },

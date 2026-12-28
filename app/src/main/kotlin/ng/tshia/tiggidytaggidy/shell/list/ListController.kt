@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -37,6 +39,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
+import ng.tshia.tiggidytaggidy.shell.status.StatusController
 
 /** Where the list's values come from; each is read off the main thread. */
 class ListSources(
@@ -52,6 +56,11 @@ class ListSources(
     val lastRunSongs: () -> Int = { 0 },
     /** The number of the last run by the undo store; 0 when none. */
     val lastRunId: () -> Long = { 0L },
+    /**
+     * The songs of run n for the dialog of "Undo the last run"; null: it is not the last run any
+     * more. Empty by default.
+     */
+    val lastRunList: (Long) -> List<RunRow>? = { emptyList() },
     /** What waits and what was declined, for every song at once; nothing by default. */
     val answers: () -> Answers = { Answers.NONE },
     /** Whether the genre-and-mood models are not on the phone and nothing was decided. */
@@ -99,7 +108,22 @@ class ListController(
     private val acceptAll: AcceptAllDesk = AcceptAllDesk.NONE,
     /** "Try again" on the card of songs that could not be unlocked: starts one pass. */
     private val startGrantPass: () -> Unit = {},
+    /** The status card's state holder (SPEC-status); the list tells it what it holds. */
+    private val status: StatusController? = null,
 ) {
+    /** The status card to show above the notices; null: none (SPEC-status 1). */
+    val statusCard: StateFlow<StatusCardState?> = status?.state ?: MutableStateFlow(null)
+
+    /** The list is started and in front, or not: the card listens to a run's signals only then. */
+    fun watchStatus(active: Boolean) {
+        status?.watch(active)
+    }
+
+    /** Reads the card's facts again: a plug or network change, the minute's tick. */
+    fun refreshStatus() {
+        status?.refresh()
+    }
+
     /**
      * The owner's tap on "Try again": one pass of the grants. Nothing else on the list starts one:
      * a build of the state, also after a pass has ended, only reads what it left.
@@ -162,6 +186,8 @@ class ListController(
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<ListState?>(null)
     private val scanning = Mutex()
+    /** The list came to the front and no scan has begun since. */
+    private val scanAsked = AtomicBoolean(false)
     private val fixes = FixTracker(sources.steps, recordRefusal)
 
     /** The list to draw; null until the first build is done. */
@@ -191,6 +217,19 @@ class ListController(
                 .map { now -> now?.let { Triple(it.title, it.n, it.m) } }
                 .distinctUntilChanged()
                 .collect { reload() }
+        }
+        status?.let { card ->
+            scope.launch {
+                state.filterNotNull().collect { shown ->
+                    card.listChanged(
+                        songsPresent = shown.emptyReason == null,
+                        blocked = shown.notices.any { it.step.requirement?.blocksRuns == true },
+                        timing = shown.progress?.kind == AligningKind.ALIGNING,
+                        hearing = shown.progress?.kind == AligningKind.HEARING,
+                        ownerWaits = if (shown.offersSuggestions) shown.suggestionSongs else 0,
+                    )
+                }
+            }
         }
         // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
         scope.launch { runs.collect { reload() } }
@@ -267,17 +306,61 @@ class ListController(
         scope.launch { withContext(io) { guarded { acceptAll.cancel() } } }
     }
 
+    /**
+     * "Undo the last run" in the top bar: asks about the last run as it stands now. The question
+     * carries that run's number, so a run that begins while it is open is never the one taken back
+     * ([confirmTakeBackRun]).
+     */
+    fun askTakeBackLastRun() {
+        scope.launch {
+            val run = withContext(io) { guarded { sources.lastRunId() } } ?: return@launch
+            askRun(run)
+        }
+    }
+
     /** "Take back the last run" on the end card of a run: asks about that run, if it can be. */
     fun askTakeBackRun() {
         val run = currentRun()?.takeIf { it.end != null && it.written > 0 } ?: return
-        scope.launch {
-            val songs = withContext(io) { guarded { songsOfRun(run.run) } }
+        scope.launch { askRun(run.run) }
+    }
+
+    /**
+     * The question about [run]: how many songs it would take back is read at once, the dialog is
+     * shown with that number, and the songs are listed when they are read
+     * ([AcceptAllPart.takeBackList]). No run, or one with no step left, asks nothing and says so. A
+     * list that cannot be read leaves the question with an empty list: the take-back itself still
+     * checks the run and its count.
+     */
+    private suspend fun askRun(run: Long) {
+        val songs = withContext(io) { guarded { songsOfRun(run) } }
+        if (songs == null || songs == 0) {
             acceptPart.update {
-                if (songs == null || songs == 0) {
-                    it.copy(takeBack = null, note = AcceptAllNote.RUN_NOT_LAST)
-                } else {
-                    it.copy(takeBack = TakeBackAsk(run.run, songs), note = null)
+                it.copy(takeBack = null, takeBackList = null, note = AcceptAllNote.RUN_NOT_LAST)
+            }
+            return
+        }
+        acceptPart.update {
+            it.copy(takeBack = TakeBackAsk(run, songs), takeBackList = null, note = null)
+        }
+        val rows =
+            withContext(io) {
+                try {
+                    sources.lastRunList(run)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyList", "list the songs of a run: $e", e)
+                    emptyList()
                 }
+            }
+        acceptPart.update {
+            when {
+                // The question was dismissed or is another one by now: this list is not its.
+                it.takeBack?.run != run -> it
+                // The run is not the last any more: what the dialog said is not true.
+                rows == null ->
+                    it.copy(takeBack = null, takeBackList = null, note = AcceptAllNote.RUN_NOT_LAST)
+                else -> it.copy(takeBackList = rows)
             }
         }
     }
@@ -289,7 +372,7 @@ class ListController(
      */
     fun confirmTakeBackRun() {
         val asked = acceptPart.value.takeBack ?: return
-        acceptPart.update { it.copy(takeBack = null) }
+        acceptPart.update { it.copy(takeBack = null, takeBackList = null) }
         scope.launch {
             val result =
                 withContext(io) {
@@ -314,7 +397,7 @@ class ListController(
 
     /** The question of [askTakeBackRun] was answered "Cancel". */
     fun dismissTakeBackRun() {
-        acceptPart.update { it.copy(takeBack = null) }
+        acceptPart.update { it.copy(takeBack = null, takeBackList = null) }
     }
 
     /** The owner has read how the run ended: its record goes and the card with it. */
@@ -372,19 +455,28 @@ class ListController(
     /**
      * The list came to the front: folds the complete groups (SPEC-long-list 7), shows what is
      * known, runs the index scan (it reads only songs whose stamp changed and drops gone ones), and
-     * builds again. A scan still running is not started twice.
+     * builds again. A scan still running is not started twice; it may have passed the place of a
+     * new song already, so one more follows it, however often the list came to the front meanwhile.
      */
     fun cameToFront() {
         front.set(true)
+        // Before the lock is tried: whoever holds it looks at this once he has let go of it.
+        scanAsked.set(true)
+        // Held before the first build, so that build knows of the scan and an empty list says so.
+        val mine = scanning.tryLock()
         reload()
         scope.launch {
-            if (!scanning.tryLock()) return@launch
-            try {
-                withContext(io) { scan() }
-            } finally {
-                scanning.unlock()
+            var held = mine
+            while (held) {
+                scanAsked.set(false)
+                try {
+                    withContext(io) { scan() }
+                } finally {
+                    scanning.unlock()
+                }
+                reload()
+                held = scanAsked.get() && scanning.tryLock()
             }
-            reload()
         }
         scope.launch { readStored() }
     }
@@ -460,6 +552,7 @@ class ListController(
                     onlySuggestions = onlySuggestions.value,
                     genreMoodOpen = sources.genreMoodOpen(),
                     grantsLeft = sources.grantsLeft(),
+                    reading = scanning.isLocked,
                 ),
             )
         // The last suggestion went: the filter is closed, and stays closed.

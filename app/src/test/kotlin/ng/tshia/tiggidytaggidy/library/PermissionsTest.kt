@@ -144,6 +144,42 @@ class PermissionsTest {
     }
 
     @Test
+    fun onlyFourRequirementsStopARunAndNotificationsIsNotOneOfThem() {
+        assertEquals(
+            listOf(
+                Requirement.READ_MEDIA_AUDIO,
+                Requirement.ACCESS_MEDIA_LOCATION,
+                Requirement.MANAGE_MEDIA,
+                Requirement.INTERNET,
+            ),
+            Requirement.entries.filter { it.blocksRuns },
+        )
+        val none = state()
+        assertEquals(
+            listOf(
+                Requirement.READ_MEDIA_AUDIO,
+                Requirement.ACCESS_MEDIA_LOCATION,
+                Requirement.MANAGE_MEDIA,
+                Requirement.INTERNET,
+            ),
+            none.blocking,
+        )
+        assertEquals(Requirement.entries, none.missing)
+        assertFalse(none.complete)
+    }
+
+    @Test
+    fun withOnlyNotificationsMissingTheStateIsCompleteForTheRunsButStillSaysItIsMissing() {
+        val state =
+            state(
+                *Requirement.entries.filter { it != Requirement.POST_NOTIFICATIONS }.toTypedArray(),
+            )
+        assertEquals(listOf(Requirement.POST_NOTIFICATIONS), state.missing)
+        assertEquals(emptyList<Requirement>(), state.blocking)
+        assertTrue(state.complete)
+    }
+
+    @Test
     fun completeWhenEverythingIsGranted() {
         val state = state(*Requirement.entries.toTypedArray())
         assertTrue(state.missing.isEmpty())

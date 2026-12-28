@@ -48,7 +48,8 @@ class SongSuggestionsGermanTest : SongSuggestionsCases() {
                 if (n == 1) "1 Punkt wartet auf deine Antwort"
                 else "$n Punkte warten auf deine Antwort"
             },
-            undo = "„Änderung zurücknehmen“ weiter unten macht es in einem Schritt rückgängig.",
+            undo =
+                "„Änderung rückgängig machen“ weiter unten macht es in einem Schritt rückgängig.",
             written = "Erledigt: Was du angehakt hast, steht jetzt in der Datei.",
             reasonSwapped = "Titel und Interpret vertauscht",
             reasonMisspelt = "anders geschrieben",

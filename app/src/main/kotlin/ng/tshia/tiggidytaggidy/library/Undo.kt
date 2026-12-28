@@ -47,7 +47,18 @@ data class UndoStep(
     /** The number of the run that wrote (SPEC-undo, 5). */
     val run: Long,
     val createdAt: Long,
+    /**
+     * The change record of the write, JSON text ([ChangeRecord]); null for a step written before
+     * version 21 of the database, and for a step read by [UndoSteps.all], which leaves the column
+     * out so that a sweep does not load the pictures in it.
+     */
+    val changes: String? = null,
+    /** The stamp the song had after the write; null when the media index was late. */
+    val after: FileStamp? = null,
 )
+
+/** The steps of a song older than its newest (SPEC-changes-shown 5): how many, and the oldest. */
+data class EarlierSteps(val count: Int, val oldestAt: Long)
 
 /** What two files have in common and what tells them apart. */
 data class Difference(
@@ -211,6 +222,8 @@ class UndoSteps(
         lrc: Pair<LrcChange, String?>? = null,
         /** The run the step belongs to; null: the one the counter stands at (SPEC-undo, 5). */
         run: Long? = null,
+        /** The change record of the write (JSON), stored in the step's transaction. */
+        changes: String? = null,
     ): Long {
         val row = ContentValues()
         row.put("uri", uri.toString())
@@ -222,6 +235,7 @@ class UndoSteps(
         row.put("sha_after", difference?.shaAfter.orEmpty())
         row.put("lrc", (lrc?.first ?: LrcChange.NONE).name)
         row.put("lrc_text", lrc?.second)
+        row.put("changes", changes)
         val run = run ?: counter(RUN)
         row.put("run", run)
         row.put("created_at", now())
@@ -237,12 +251,24 @@ class UndoSteps(
         }
     }
 
-    /** Says what the write of step [id] did to the `.lrc`. */
-    fun setLrc(id: Long, change: LrcChange, textBefore: String?) {
+    /**
+     * Says what the write of step [id] did to the `.lrc`; [item] is the `.lrc`'s part of the change
+     * record, added to the step's record when it has one (a step without a record gets none: a
+     * record of the `.lrc` alone would claim that nothing else changed).
+     */
+    fun setLrc(id: Long, change: LrcChange, textBefore: String?, item: ChangedItem? = null) {
         val row = ContentValues()
         row.put("lrc", change.name)
         row.put("lrc_text", textBefore)
-        db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
+        db.writableDatabase.transaction {
+            if (item != null) {
+                val current =
+                    rawQuery("SELECT changes FROM $TABLE WHERE id = ?", arrayOf(id.toString()))
+                        .use { if (it.moveToFirst()) it.getString(0) else null }
+                ChangeRecord.parse(current)?.let { row.put("changes", it.with(item).toJson()) }
+            }
+            update(TABLE, row, "id = ?", arrayOf(id.toString()))
+        }
     }
 
     /** Says which stamp the song had after the write of step [id]. */
@@ -254,12 +280,41 @@ class UndoSteps(
         db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
     }
 
-    /** The newest step of [uri], or null. */
+    /** The newest step of [uri] with its change record, or null. */
     fun newest(uri: Uri): UndoStep? =
-        query("WHERE uri = ? ORDER BY id DESC LIMIT 1", arrayOf(uri.toString())).firstOrNull()
+        query("WHERE uri = ? ORDER BY id DESC LIMIT 1", arrayOf(uri.toString()), withChanges = true)
+            .firstOrNull()
 
-    /** Every step, oldest first. */
+    /**
+     * Every step, oldest first, without the change records: a sweep reads them all and has no use
+     * for the pictures in the records.
+     */
     fun all(): List<UndoStep> = query("ORDER BY id", null)
+
+    /** The steps of [uri] older than its newest, or null when there are none. */
+    fun earlier(uri: Uri): EarlierSteps? {
+        val ofSong = query("WHERE uri = ? ORDER BY id", arrayOf(uri.toString()))
+        return if (ofSong.size < 2) null
+        else EarlierSteps(ofSong.size - 1, ofSong.first().createdAt)
+    }
+
+    /**
+     * The newest step of every song whose newest step is of run [run], with the change records, in
+     * one query (SPEC-changes-shown 14, 15).
+     */
+    fun ofRunWithRecords(run: Long): List<UndoStep> =
+        query(
+            "WHERE run = ? AND id = (SELECT MAX(o.id) FROM $TABLE AS o WHERE o.uri = $TABLE.uri) " +
+                "ORDER BY id",
+            arrayOf(run.toString()),
+            withChanges = true,
+        )
+
+    /** The bytes the change records of all steps take (counted in the undo data's room). */
+    fun changesBytes(): Long =
+        db.readableDatabase
+            .rawQuery("SELECT COALESCE(SUM(LENGTH(CAST(changes AS BLOB))), 0) FROM $TABLE", null)
+            .use { if (it.moveToFirst()) it.getLong(0) else 0L }
 
     /** Deletes the step [id]. */
     fun delete(id: Long) {
@@ -335,12 +390,17 @@ class UndoSteps(
         )
     }
 
-    private fun query(tail: String, args: Array<String>?): List<UndoStep> =
+    private fun query(
+        tail: String,
+        args: Array<String>?,
+        withChanges: Boolean = false,
+    ): List<UndoStep> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT id, uri, part, prefix, size_before, size_after, sha_before, sha_after, lrc,
-                    lrc_text, run, created_at
+                    lrc_text, run, created_at, ${if (withChanges) "changes" else "NULL"},
+                    after_size, after_date_modified, after_generation_modified
                 FROM $TABLE $tail
                 """
                     .trimIndent(),
@@ -363,6 +423,9 @@ class UndoSteps(
                                 it.getString(9),
                                 it.getLong(10),
                                 it.getLong(11),
+                                it.getString(12),
+                                if (it.isNull(13)) null
+                                else FileStamp(it.getLong(13), it.getLong(14), it.getLong(15)),
                             ),
                         )
                     }
@@ -458,6 +521,8 @@ class UndoStore(
         after: ParcelFileDescriptor,
         run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
+        /** The change record of the write (JSON), stored in the step's transaction. */
+        changes: String? = null,
     ): Long =
         FileInputStream(before).channel.use { old ->
             // Not closed: closing the channel would close the descriptor under the caller.
@@ -471,7 +536,7 @@ class UndoStore(
                 val name = parts.newName()
                 parts.store(old, difference.prefix, length, name)
                 try {
-                    steps.add(uri, name, difference, alongside, run = run)
+                    steps.add(uri, name, difference, alongside, run = run, changes = changes)
                 } catch (e: RuntimeException) {
                     parts.delete(name)
                     throw e
@@ -490,14 +555,17 @@ class UndoStore(
         textBefore: String?,
         run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
+        /** The `.lrc`'s part of the change record. */
+        item: ChangedItem? = null,
     ) {
         if (change == LrcChange.NONE) return
         if (id != null) {
-            steps.setLrc(id, change, textBefore)
+            steps.setLrc(id, change, textBefore, item)
         } else {
             // The step of its own carries its change from the start: step, change and what comes
             // with them are one transaction.
-            steps.add(uri, null, null, alongside, change to textBefore, run)
+            val record = item?.let { ChangeRecord(listOf(it)).toJson() }
+            steps.add(uri, null, null, alongside, change to textBefore, run, record)
         }
     }
 
@@ -576,7 +644,7 @@ class UndoStore(
         }
 
     /** The bytes the undo data takes. */
-    fun bytes(): Long = parts.bytes() + extras.bytes()
+    fun bytes(): Long = parts.bytes() + extras.bytes() + steps.changesBytes()
 
     internal companion object {
         /**

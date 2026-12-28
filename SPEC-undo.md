@@ -26,7 +26,11 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    - the stamp the song had after the write;
    - the `.lrc` next to the song: that this write created it, or the text it had before this
      write changed it, or that the write did not touch it;
-   - the song's URI, when it was written, and the number of the run (5).
+   - the song's URI, when it was written, and the number of the run (5);
+   - from release 8 on (database version 21), the *change record*: what differs between the song
+     before and after, both sides each, built in the same call and stored in the same transaction
+     as the step (SPEC-changes-shown 1, 2, 10); it goes with the step in every way a step goes,
+     and a write that cannot build it keeps the step without it.
 
    For Ogg and Opus the part is nearly the whole song, because the write renumbers every page;
    nothing special is done for them. A write of the `.lrc` alone (the core does

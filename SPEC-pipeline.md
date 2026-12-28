@@ -62,6 +62,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   and run (one lookup: `/api/get`, `/api/search`, and, from release 7, up to two `/api/search` with one artist name when the whole
   tag brought no synced lyrics, SPEC-lyrics-artist-fallback); its answer is kept with the song for the alignment step. A remembered
   miss (decision 4) is not asked earlier because of that.
+- **One item asked again for the way back** (pipeline-52, release 8, SPEC-standings 11): `AskAgain.forItem(uri, stamp, item)` forgets, for that stamp only, what a miss would hold back from the
+  next run's suggestion of that one item: an identity not found or unsure (name; for album, year and track number also one from before release 7), "no cover found", "lyrics not found", a genre
+  asked for in vain. A found value, a failure, a taken-back song and the memories of other items and stamps stay; mood and tempo have nothing to forget. It runs inside the transaction of the way back.
 - **A song without a title or an artist** (pipeline-21; owner, 2026-12-08) is recognised first
   (SPEC-identify), and the lyrics are then looked up with the title, artist and album the same
   write gives the file; lyrics, tags and cover stay one write. Until then the lookup came first,
@@ -79,13 +82,17 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   it) and is marked in the memory as waiting, with its text.
 - **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
   outcome (`no_lyrics`, `waiting`, `check`, `failed`, `trying`, `taken_back`) and its date, and the LRCLIB text when it is
-  waiting for alignment. A changed file (new stamp) starts over.
+  waiting for alignment. A changed file (new stamp) starts over. The row also holds `later_failures` and `later_day` (release 8,
+  SPEC-lyrics-artist-fallback 9): on how many different days, at most one lookup a day, in a row, a lookup ended `TryLater` only
+  because a further request failed; the third such day keeps the whole tag's result. A new title or artist of the owner starts it over.
 - **Without the battery setting** (decision 2): the job still does the lookups and writes synced
   lyrics; songs that need alignment wait, and the notice "Battery setting needed to align <n>
   songs" says which setting is missing.
 - **Nothing found** (`NotFound`, `NoQuery` without own plain text): the song is `SKIPPED` and asked
   again after 7 days, then after 30 days, then not any more (decision 4); it stays open, and
-  `app-shell` can offer a manual retry.
+  `app-shell` can offer a manual retry. A song whose memory says nothing is due (the day to ask
+  again is not here, or the file failed) stays skipped at the start of the next run and is no work
+  for it (SPEC-status F10; before 2026-12-23 it was taken, ended at once and counted). A song that failed, or whose write the owner took back, is left alone even when tags, cover or names are due (SPEC-status F15): the pipeline reads it for the damage check only.
 - **A service that does not answer** (found on the phone 2026-12-16 in releases 6 and 7; owner: to be
   fixed; replaces what release 3's review and pipeline-15 had: `TryLater` ended the run with nothing of
   the song written, lyrics included, and the song at the front waited out 135 s of MusicBrainz's 503 per
@@ -156,7 +163,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     run and by the song's next pass; no network at all stays the queue's matter); songs due for other reasons
     (lyrics not found, waiting for alignment) are not counted by it. A process that dies loses the note, and
     WorkManager starts a new run anyway. It is no loop: the follow-up is
-    enqueued only by a run that ends unplugged, and it waits for the charger. Otherwise the rest comes at the
+    enqueued by a run that ends unplugged (it waits for the charger) and, since release 8 (library-36, SPEC-library, "A retry also while
+    plugged in"), by a run that ends plugged in while a door is closed or lyrics wait (the same run, 15 minutes later). Otherwise the rest comes at the
     next run: a new song, the interval the owner set (up to a week), or "Synchronise now".
   - **One write, then a second:** how the second write (a later run, finding what the first lacked) can end:
 
@@ -180,6 +188,28 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   2026-12-02): a run the user started with "Synchronise now" in the app (SPEC-app-shell) aligns
   unplugged too, until no song waits, Cancel, or the battery falls to 20 % while unplugged; the
   job's own starts keep the rule.
+  **When the service ends with work left** (release 8, pipeline-30, SPEC-status F2; owner, 2026-12-18, "5. ja"): it asks the job for one
+  run that requires charging, 15 minutes later (`LibraryScheduler.enqueueWhenCharging`, one at a time, kept if one waits), whose step then
+  starts the service again. "Work left" is what the job's step counts for the service: songs waiting for alignment or to check while
+  lyrics are wanted, or songs to hear for their genre (`serviceWorkLeft`). Its ways to end:
+
+  | The service ends as | Run for the charger |
+  | --- | --- |
+  | `EMPTY` (nothing waits that was not tried) | none |
+  | the owner's Cancel (the button's action; the row says `CANCELLED`) | none: the owner stopped it, the next run of the job asks again; the card says so |
+  | the system's time limit (row: `TIME_LIMIT`) | queued, if work is left |
+  | `MODEL`, `NOT_READY` | queued, if work is left (the wait bounds a fault that lasts) |
+  | `UNPLUGGED`, `BATTERY_LOW` | queued, if work is left: it starts when the charger comes (Claude's choice: no other run waits for it) |
+  | the loop threw (`failed`) or the service was destroyed (`cancelled`) | queued, if work is left |
+  | killed (the process died) | none: nothing runs; the next trigger or periodic run asks again |
+  | the foreground start was refused | none (see below: a row says so) |
+
+  Work that cannot be counted (the read threw) is taken as work left: a wasted run costs less than a lost one. A run for the charger that cannot be
+  queued is logged and changes nothing else. The row says `CHARGING` when one was queued. Who can cause a retry: only the end of a service
+  that was started by the job or the owner; the retry itself starts the job, which starts a service only if work is left and the rules of
+  `AfterRun` hold, so a service that ends at once asks for one run every 15 minutes at the most, only while the phone is charging. **Bounded since the review of
+  2026-12-23** (SPEC-status, "Review fix F2"): the job's and the service's retries share one persisted count; the waits grow (15 minutes, 1 hour, 4 hours), there is no
+  fourth until a regular run, a manual run, progress, an empty end or the owner's Cancel resets it.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
 - **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
@@ -222,9 +252,10 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     the system's after all. Who can set a song aside: only the run, at that stop or at a `NOT_READY`. Who brings it
     back: only the run, in the two cases above; `requeueSkipped`, Retry and a changed file do
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
-    as queued everywhere else (the list, the counts); "work left" does not count it, so it does
-    not ask for follow-up runs.
-  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
+    as queued everywhere else (the list, the counts); since release 8 (library-36, SPEC-status F5) "work left"
+    counts it (with the filter of `next`), so an unplugged run that has only such songs left queues the run for the charger (15 minutes' wait for
+    its successor, so it is no loop); a plugged-in run asks for none because of them.
+  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`, but not for good: on the third day with such a failure the whole tag's result is kept, SPEC-lyrics-artist-fallback 9): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.
 
@@ -253,6 +284,14 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   while the option was off (switching it on later checks only what is written from then on).
 - The decision (keep or replace) is a pure function in Rust, tested with the two cases above.
 
+### Release 8 (built 2026-12-22 and 23; the rules are in the delta specs)
+
+- **Cover switches** (pipeline-33, `SPEC-says-what-it-does.md` 19, 24): `TagsAndCover` works on a song's cover only when the matching switch is on, "fill" for a song without a cover and "improve" for one with a cover (`CoverSwitches.wants`); for a song the switches keep it from, nothing is remembered.
+- **Hearing and the journal** (pipeline-29 and 30, `SPEC-status.md` 2, 12, F2, F3): `AligningNow` has a kind (`AligningKind.ALIGNING` or `HEARING`), so the card can say "Listening for the genre"; the service writes a row into the run journal when its loop is over, with the refused start of the foreground service as its own outcome, and asks for one follow-up run where it ends plugged in with work left (except after Cancel).
+- **Ask again for one item** (pipeline-52, `SPEC-standings.md` 11): `AskAgain.forItem` forgets, for one declined item and one file stamp only, the remembered miss that would hold the suggestion back; a found value, a failure and every other item's memory stay.
+- **Start over** keeps the owner's noes (pipeline-28's table, `SPEC-suggestions.md` 9 and 12).
+- **Time per song:** the measured 12 minutes for a 4-minute song above are the spike's; every text of the app says "about 10 minutes per song" (owner, 2026-12-22, `docs/wording.md`).
+
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
@@ -267,7 +306,19 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   and since release 6 the quality verdict and the covers found (SPEC-quality-check, SPEC-cover 13). The deep
   quality check is a step of the job at the charger (`QualityStep`, SPEC-quality-check 1).
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
-  (a state the app's list reads while it is open); the notification stays as it is.
+  (a state the app's list reads while it is open); the notification stays as it is. Since release 8 (pipeline-29,
+  SPEC-status 13) the progress carries a kind: `AligningNow.kind` is `ALIGNING` or `HEARING` (a song heard for its genre; it was
+  published as nothing before). The service also writes one row to the run journal when its loop is over, whatever came
+  of it (SPEC-status 9): `outcome` "ended", "failed" (the loop threw) or "cancelled" (the service was destroyed), `stop` the `LoopEnd`
+  name or `TIME_LIMIT` when the system's time limit ended it. A **refused foreground start** (SPEC-status F3; owner, 2026-12-22) launches no loop and
+  leaves a row with `outcome` "refused" (no `stop`, no run queued): from `AfterRun` when the system refuses to start the service
+  (`ForegroundServiceStartNotAllowedException`) and from the service when it refuses to enter the foreground. The status card says
+  "The system did not let the app start the timing." only while that is the last row of the service and the start is still refused; a row
+  holds no text of the refusal.
+- **The doors for the app (release 8, library-35, SPEC-status 7):** the job's `ServiceBreaker` and `LyricsLater` are the process's one pair
+  (`ServiceDoors.shared`), not a pair per factory, so the status card and the details view read what the last run left: which services are
+  closed, with the reason (`safeReason` only) and the time until the next probe (`ServiceBreaker.closedForMs`), and how many songs wait for
+  LRCLIB. The rules of the doors do not change; a new run still opens each closed door for one probe.
 
 ## Tech Stack
 

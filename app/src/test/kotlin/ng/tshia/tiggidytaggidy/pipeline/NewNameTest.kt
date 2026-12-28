@@ -108,4 +108,53 @@ class NewNameTest {
         assertEquals(emptyList<Song>(), requeued)
         assertEquals(0, started)
     }
+
+    private fun counted(at: FileStamp, days: Int) {
+        memory.beginAttempt(uri, at)
+        repeat(days) { memory.countFurtherFailure(uri, at, 20_000L + it) }
+        memory.endAttempt(uri)
+    }
+
+    private fun furtherFailures(): Int =
+        db.readableDatabase
+            .rawQuery("SELECT later_failures FROM pipeline WHERE uri = ?", arrayOf(uri.toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    @Test
+    fun aNewNameStartsTheCountOfFailedFurtherRequestsOver() {
+        counted(stamp, 2)
+        newName.written(song, stamp)
+        assertEquals(0, furtherFailures())
+        // Its day is forgotten too: the failure of the same day counts again.
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, 20_001L))
+    }
+
+    @Test
+    fun aNewNameStartsNoWorkForASongThatOnlyHadACount() {
+        counted(stamp, 2)
+        newName.written(song, stamp)
+        assertEquals(emptyList<Song>(), requeued)
+        assertEquals(0, started)
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+    }
+
+    @Test
+    fun theCountOfAnotherStampIsNotTouchedOnTheWordOfAStampThatMayBeBehind() {
+        val newer = stamp.copy(generationModified = 43)
+        counted(newer, 2)
+        // A caller that still holds the older stamp finds no row of its own.
+        newName.written(song, stamp)
+        assertEquals(2, furtherFailures())
+    }
+
+    @Test
+    fun theCountOfTheNewNamesStampStartsOverAlsoOnARememberedMiss() {
+        memory.remember(uri, stamp, Memory.NoLyrics(2u, 19_000))
+        counted(stamp, 2)
+        newName.written(song, stamp)
+        // The remembered miss goes (it is forgotten under the old name), the count with its row.
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        assertEquals(0, furtherFailures())
+    }
 }

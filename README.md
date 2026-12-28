@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v7"><strong>It writes again, and asks first if you like</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v8"><strong>It tells you what it did last night</strong></a>
 </p>
 
 <p align="center">
@@ -37,12 +37,12 @@
 
 ## `> WHAT IS THIS`
 
-**Tiggidy Taggidy** is an Android app that finishes the songs you download, by itself. Copy or download a song into `Music/` or `Download/`; a little later it carries synchronised lyrics with a time for every line, the basic tags it lacked, its genre and mood, and a good cover, and your player shows them. Lyrics come from LRCLIB and are timed on the phone when no times exist; genre and mood come from MusicBrainz or are heard on the phone at the charger, and at the charger the app also checks whether a file is what it claims to be. Every change can be taken back, and no audio ever leaves the phone.
+**Tiggidy Taggidy** is an Android app that finishes the songs you download, by itself. Copy or download a song into `Music/` or `Download/`; a little later it carries synchronised lyrics with a time for every line, the basic tags it lacked, its genre and mood, and a good cover, and your player shows them. Lyrics come from LRCLIB and are timed on the phone when no times exist; genre and mood come from MusicBrainz or are heard on the phone at the charger, and at the charger the app also checks whether a file is what it claims to be. Every change can be undone, and no audio ever leaves the phone.
 
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
-place every line. That takes minutes per song.
+place every line. That takes about 10 minutes per song.
 
 It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
@@ -60,18 +60,26 @@ says why ("The spectrum ends at 16.5 kHz, typical of an MP3 at 128 kbps."); it c
 while it decodes and says how many. It only shows this; no file is changed, deleted or re-encoded.
 
 All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Synchronise now** (the tempo and the quality check only on the charger).
+**Work on songs now** (the tempo and the quality check only on the charger). A card at the top of the list says what the
+app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
+service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
+settings, "What the app is doing" shows the details behind it, and a switch lets "Work on songs now" use mobile data (off
+by default).
 
-The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first": the second prepares
-everything and writes only when you accept. In both, what would change something that is already there, such as another album, year or genre
-than the file has, is not written but shown as a suggestion, "before → after", which you tick and accept song by song; **Accept all** takes only what fills a gap or mends a mistake, never such a difference.
-What you untick is not suggested again.
+The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first".
+"Ask first" prepares everything and writes only when you accept. "Just do it" fills gaps right away and also improves
+what is there: it takes "(Official Video)" or "[HD]" and the artist's name at the front out of a title and "- Topic" off
+an artist, replaces a broad genre such as "Electronic" by a precise one, turns a BPM range such as "120-130" into one
+number, and replaces a cover that is too small or belongs to another release. A different album, year or track number is
+never written by itself: in both modes it is shown as a suggestion, "before → after", which you tick and accept song by
+song. **Accept all** in the list takes only what fills a gap or mends a mistake, never such a difference. What you
+decline is not suggested again; in the song, under "Declined by you", "Suggest it after all" brings it back.
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
 year, track number, genre, mood, tempo, cover, file quality. A song without a precise genre gets
 up to three, from MusicBrainz when it knows the recording or its album, else heard on the phone by
 a model while it charges; a song without a mood gets up to three moods heard the same way. The
-quality is judged from the tags and from the audio, and not changed. What the app wrote can be taken back.
+quality is judged from the tags and from the audio, and not changed. What the app wrote can be undone.
 
 ---
 
@@ -89,16 +97,17 @@ quality is judged from the tags and from the audio, and not changed. What the ap
 
 **How it goes**
 
-1. Start the app and walk through the setup: eight steps (nine on GrapheneOS), each one permission or setting with the
-   reason for it. A step can be skipped and fixed later from the list.
-2. In the last two steps, agree to the download of the lyrics' models (441 MB) and of the genre and
+1. Start the app and walk through the setup: up to nine steps (ten on GrapheneOS), each one permission or setting with the
+   reason for it. One step asks whether the app shall just do it or ask first, and whether it also works on the songs
+   already on the phone (from 100 songs on it says that this takes many nights); the next asks which items make up your
+   bar. A step can be skipped and fixed later from the list.
+2. In the last two steps, which come only while your bar needs the models, agree to the download of the lyrics' models (441 MB) and of the genre and
    mood models (113 MB), each once, or skip either: without the first no text is timed on the phone,
    without the second the genre comes only from MusicBrainz and no mood is heard. LRCLIB's timed
    lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
-4. Open the app whenever you like: the list shows each song and what it still lacks. **Synchronise
-   now** starts a run without the charger, down to 20 % battery.
+4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now** starts a run without the charger, down to 20 % battery.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
    or search on COV; leaving from there changes nothing. The covers the swipe found stay with the song,
@@ -106,7 +115,9 @@ quality is judged from the tags and from the audio, and not changed. What the ap
    an earlier change come last, as "Earlier in the file".
 6. In a song you can also mark it as explicit, halve or double its BPM, and take credits and adverts
    out of its lyrics; the settings do the last for all songs. You see the lines before they go.
-7. After an update, the first time you open the app, a window tells what is new in that version, at most three points. It does not
+   "Start over" in the song's menu, offered when the app remembers that it found nothing or failed, makes it look at the
+   song from scratch, after a question; it keeps what you declined.
+7. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
    come after a fresh install; a tick in it, or "News after an update" in the settings, turns it off.
 
 ---
@@ -121,7 +132,7 @@ Read this before you install it.
   as empty), the genre (a genre that is only a broad one such as "Electronic" counts as empty and is
   replaced as a whole) and the mood. Two changes go further: a title loses a part such as "(Official
   Video)" or "[HD]" and the artist's name at its front, and an artist loses a trailing " - Topic".
-  Any other value is never changed unasked. What you change by hand (the explicit mark, the
+  Any other value is never changed unasked. In "Ask first" these changes are suggestions, too. What you change by hand (the explicit mark, the
   BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless it has the same audio format and length as before and
   holds what was meant to be written.
@@ -131,11 +142,14 @@ Read this before you install it.
   Stock Android 17 did not block this on an emulator on 2026-12-21 ([ADR 0007](docs/adr/0007-storage-access.md)).
 - **A cover can be another release's** when the song had none and its own album has none at the
   archive, even a sampler's. The song says which one it is.
-- **Covers are replaced without a question** when they are too small or belong to another release, and
-  made smaller when they are over 1200 pixels or 1 MB. Other pictures in the file (a back cover) stay.
-  Switch "Cover" off in the settings' bar if you do not want that.
-- **What the app wrote can be taken back**, per song or the last run as a whole, as long as
-  the song has not been changed by another program since. The app keeps the part of the
+- **Covers are replaced without a question in "Just do it"** when they are too small or belong to another release, and
+  made smaller when they are over 1200 pixels or 1 MB. Other pictures in the file (a back cover) stay. The settings have
+  two switches: "Fill in missing covers" and "Improve existing covers" (replace and make smaller). Switch the second one
+  off if a cover that is there shall not be touched. Whoever had the cover switched off before release 8 has both off
+  after the update.
+- **What the app wrote can be undone**, per song ("Undo change") or the last run as a whole ("Undo the last run"), as
+  long as the song has not been changed by another program since. The song shows what the app changed, before and after,
+  and "Undo the last run" lists its songs; of a change written before release 8 the details were not kept. The app keeps the part of the
   file its write changed and the cover the song had before, and the covers the swipe found; the settings show how much room that takes, and "Delete undo data" removes it, the covers found too. Keep a
   backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
@@ -146,6 +160,13 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 8 was tried on two phones**, in German and with debug builds. On a Pixel 6 with GrapheneOS, over 54 test songs
+  in three rounds on 2026-12-23: the update over an older build kept everything, and a declined year came back with
+  "Suggest it after all". On a Pixel 9 Pro XL with Android 17 (build 2026121601) on 2026-12-28, as a second app beside
+  release 7 and with changes to one test song only, in three rounds: the setup, the list over 734 songs (there after
+  0.4 to 0.5 s on return), suggestions looked for, declined, brought back, accepted and undone; after the undo the file
+  was byte for byte what it had been. What the rounds found was mended and looked at again. Not tried there: the update from release 7, work at the charger, the models, the notifications. Not seen
+  on a phone: a failed model download, and a long run with "x of y songs done".
 - **Release 7 was tried on two phones and on an emulator.** On a Pixel 9 Pro XL with GrapheneOS build 2026121601,
   which blocks the background request, a release build of the code (before its last changes) was installed over
   release 6: the access for 731 songs was taken without a dialog, and the library that had stood still went on, 49
@@ -166,7 +187,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 7" below).
+  limits of the check were measured on a PC (see "Known in release 8" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -177,7 +198,7 @@ Read this before you install it.
 - **The BPM can be half or double** of what you would count, and three times too high for songs in 6/8
   or 12/8. The song has buttons for half and double.
 - **LRCLIB marks some sung songs as instrumental.** The app then writes the line "♪ Instrumental ♪"
-  into the song; it can be taken back.
+  into the song; it can be undone.
 - **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
   64-bit ARM, Android 15 and older. Opus files and ALAC
   (`.m4a`) get LRCLIB's timed lyrics, tags and covers, but are not timed on the phone, not recognised by
@@ -200,15 +221,17 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
-<summary><b>Known in release 7</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 8</b>: smaller things that are not fixed yet</summary>
 
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
   announced was settled.
-- When LRCLIB answers with a server error or a timeout for one of the further names (the album artist, the first name
-  of the artist tag), the song is asked again at every run, and the list shows nothing about it; three such songs in a
-  row close LRCLIB's door for ten minutes.
-- The rest of the suggestions (a status card, a setup step for the bar) is not in this release.
+- When LRCLIB fails for one of the further names (the album artist, the first name of the artist tag), the song is asked
+  again at later runs; on the third day on which it fails, the app keeps what the whole artist tag gave.
+- The bar of "x of y songs done" can step back when songs that were set aside return in the middle of a run.
+- A cover switch turned off while the app is already looking a song up does not stop the cover of that one song.
+- After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data
+  limit; the card at the top of the list does.
 - A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
@@ -228,7 +251,7 @@ Read this before you install it.
 - A very long song that says how long it is takes its time to check at the charger; one that does not say
   is checked on at most its first 15 minutes.
 - The covers kept for a file that was changed by another program stay in the undo data's room (and are not
-  shown) until you tap Retry or "Delete undo data".
+  shown) until you tap "Start over" or "Delete undo data".
 
 </details>
 
@@ -255,7 +278,7 @@ browser or file manager may install apps.
 
 The setup then asks for what the app needs, one thing per step: access to your music, the
 location stored in media files (Android puts this under "Photos and videos" and wants it before
-an app may change media files without a question each time), whether the app shall just do it or ask first before it changes a file, the right to change media files
+an app may change media files without a question each time), whether the app shall just do it or ask first before it changes a file, which items make up your bar, the right to change media files
 without asking, notifications (for the progress while songs are timed), unrestricted
 battery use, and the model download. On GrapheneOS it also asks for the Network permission.
 
@@ -280,7 +303,7 @@ they are clearly off.
 
 **What it costs on a Pixel 6**, measured with real songs: 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
-only while the phone charges (or when you tap Synchronise now), one at a time, in a service that shows a notification and can be
+only while the phone charges (or when you tap "Work on songs now"), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.
 
 The measurements and how they were made: [`spikes/alignment-quality/RESULTS.md`](spikes/alignment-quality/RESULTS.md),
@@ -373,6 +396,9 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 8:** the app says what it is doing and what it waits for; a song shows what the app changed, before and
+  after; what you declined has its own mark and a way back; two switches for covers; the setup asks what the app shall
+  look after
 - [x] **Release 7:** writing again on GrapheneOS builds that refuse a background app its write access: the app takes
   the access while it is open and goes on writing after you leave it, and one notification says when songs wait for you
   to open it; a mode that asks first, with every change shown as "before → after"; a window that says what is new
@@ -449,7 +475,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 1,366 USD at API prices for releases 1 to 7 (about 380 since release 6)</summary>
+<summary><b>What the AI cost</b>: about 1,529 USD at API prices for releases 1 to 8 (about 163 since release 7)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -459,9 +485,11 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-21 | 110.8 h | 37,284 | 3,066 M | 1,218.72 |
+| linux | 2026-11-28 to 2026-12-23 | 129.6 h | 49,552 | 3,627 M | 1,381.58 |
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
-| **Total** | | 134.6 h | 38,794 | 3,412 M | 1,365.98 |
+| **Total** | | 153.4 h | 51,062 | 3,973 M | 1,528.84 |
+
+Not in the table: the last day of release 8 (2026-12-28), worked in cloud sessions whose logs the script cannot read.
 
 </details>
 

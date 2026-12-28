@@ -67,8 +67,8 @@ class SetupStepScreenTest {
     @Test
     fun aStepWithoutHintShowsItsTextsTheStateAndTheTwoButtons() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
-        compose.onNodeWithText("Step 1 of 9").assertExists()
-        compose.onNodeWithContentDescription("Step 1 of 9").assertExists()
+        compose.onNodeWithText("Step 1 of 10").assertExists()
+        compose.onNodeWithContentDescription("Step 1 of 10").assertExists()
         compose.onNodeWithText("Find your songs").assertExists()
         compose.onNodeWithText("Tiggidy Taggidy reads the songs", substring = true).assertExists()
         compose.onNodeWithText("Not allowed yet").assertExists()
@@ -80,7 +80,7 @@ class SetupStepScreenTest {
     @Test
     fun theMediaLocationStepAlwaysShowsItsHintCard() {
         show(stepState(SetupStep.ACCESS_MEDIA_LOCATION))
-        compose.onNodeWithText("Step 2 of 9").assertExists()
+        compose.onNodeWithText("Step 2 of 10").assertExists()
         compose.onNodeWithText("WHAT ANDROID SHOWS").assertExists()
         compose.onNodeWithText("Photos and videos", substring = true).assertExists()
         compose.onNodeWithText("Choose “Allow all” there.", substring = true).assertExists()
@@ -123,7 +123,7 @@ class SetupStepScreenTest {
         show(stepState(SetupStep.BATTERY))
         compose.onNodeWithText("Battery: Optimised").assertExists()
         compose.onNodeWithText("Set to Unrestricted").assertExists()
-        compose.onNodeWithText("Step 7 of 9").assertExists()
+        compose.onNodeWithText("Step 8 of 10").assertExists()
     }
 
     @Test
@@ -158,7 +158,7 @@ class SetupStepScreenTest {
     fun theGenreMoodStepSaysWhatItDownloadsItsSizeAndItsLicences() {
         show(stepState(SetupStep.GENRE_MOOD_MODELS))
         val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 112_922_657L)
-        compose.onNodeWithText("Step 9 of 9").assertExists()
+        compose.onNodeWithText("Step 10 of 10").assertExists()
         compose.onNodeWithText("Get the genre and mood models").assertExists()
         compose
             .onNodeWithText(
@@ -182,10 +182,10 @@ class SetupStepScreenTest {
     @Config(qualifiers = "de")
     fun theGenreMoodStepIsGerman() {
         show(stepState(SetupStep.GENRE_MOOD_MODELS))
-        compose.onNodeWithText("Schritt 9 von 9").assertExists()
+        compose.onNodeWithText("Schritt 10 von 10").assertExists()
         compose.onNodeWithText("Modelle für Genre und Stimmung").assertExists()
         compose
-            .onNodeWithText("lädt die App einmal drei Modelle: ", substring = true)
+            .onNodeWithText("lädt die App einmal drei Modelle herunter: ", substring = true)
             .assertExists()
         compose
             .onNodeWithText(
@@ -193,9 +193,9 @@ class SetupStepScreenTest {
                     "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
             )
             .assertExists()
-        compose.onNodeWithText("Nicht geladen").assertExists()
+        compose.onNodeWithText("Nicht heruntergeladen").assertExists()
         compose.onNodeWithText("Überspringen").assertExists()
-        compose.onNodeWithText("Laden").assertExists()
+        compose.onNodeWithText("Herunterladen").assertExists()
     }
 
     @Test
@@ -300,7 +300,11 @@ class SetupStepScreenTest {
                 fix = Fix.DownloadModels(441_000_000L, true, true, failure = "HTTP 503"),
             ),
         )
-        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+        compose
+            .onNodeWithText(
+                "Failed: the server is busy. The app tries again by itself. You do not have to do anything.",
+            )
+            .assertExists()
     }
 
     @Test
@@ -329,7 +333,7 @@ class SetupStepScreenTest {
     fun theCountFollowsTheStepsThatApply() {
         val steps = SetupStep.entries - SetupStep.NETWORK
         show(stepState(SetupStep.BATTERY, steps = steps))
-        compose.onNodeWithText("Step 6 of 8").assertExists()
+        compose.onNodeWithText("Step 7 of 9").assertExists()
     }
 
     @Test
@@ -360,7 +364,7 @@ class SetupStepScreenTest {
     @Config(qualifiers = "de")
     fun theTextsAreGermanWithTheGermanLocale() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
-        compose.onNodeWithText("Schritt 1 von 9").assertExists()
+        compose.onNodeWithText("Schritt 1 von 10").assertExists()
         compose.onNodeWithText("Finde deine Songs").assertExists()
         compose.onNodeWithText("Noch nicht erlaubt").assertExists()
         compose.onNodeWithText("Überspringen").assertExists()

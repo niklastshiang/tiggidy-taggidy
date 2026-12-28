@@ -21,3 +21,21 @@ internal fun createVersionThreeIndex(v: SQLiteDatabase) {
     )
     v.execSQL("CREATE INDEX song_index_date_added ON song_index (date_added)")
 }
+
+/**
+ * The `pipeline` table as version 10 of the database had it (with `attempts`, before
+ * `later_failures`), for the tests of the upgrades from a database that the fixture builds without
+ * one.
+ */
+internal fun createVersionTenPipeline(v: SQLiteDatabase) {
+    v.execSQL(
+        """
+        CREATE TABLE pipeline (uri TEXT PRIMARY KEY, size INTEGER NOT NULL,
+            date_modified INTEGER NOT NULL, generation_modified INTEGER NOT NULL,
+            outcome TEXT NOT NULL, misses INTEGER NOT NULL DEFAULT 0,
+            last_day INTEGER NOT NULL DEFAULT 0, text TEXT,
+            since INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0)
+        """
+            .trimIndent(),
+    )
+}

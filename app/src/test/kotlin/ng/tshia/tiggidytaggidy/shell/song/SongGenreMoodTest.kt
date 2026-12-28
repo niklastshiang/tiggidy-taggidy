@@ -63,7 +63,7 @@ class SongGenreMoodTest {
         GenreMoodRecalled(genre = Field(FieldState.Written, genres.toList(), source))
 
     private fun show(state: SongState) {
-        compose.setContent { TiggidyTheme(darkTheme = false) { SongScreen(state, null, {}, {}) } }
+        compose.setContent { TiggidyTheme(darkTheme = false) { SongScreen(state, null, {}) } }
         compose.waitForIdle()
     }
 
@@ -304,7 +304,7 @@ class SongGenreMoodTest {
                 written(GenreSource.HEARD, "Hardstyle"),
             ),
         )
-        compose.onNodeWithText("Auf diesem Telefon gehört").assertExists()
+        compose.onNodeWithText("Auf diesem Handy gehört").assertExists()
         compose.onNodeWithText("Fröhlich").assertExists()
         compose.onNodeWithText("Energisch").assertExists()
         compose.onNodeWithText("Aggressiv").assertExists()
@@ -325,7 +325,9 @@ class SongGenreMoodTest {
         compose.onNodeWithText("Opus files can’t be heard on the phone.").assertExists()
         // The app cannot fill them: the pills are the outlined ones (the BPM's is still open).
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(2)
     }
 
@@ -362,7 +364,7 @@ class SongGenreMoodTest {
         compose.onNodeWithText("Kein Genre").assertExists()
         compose
             .onNodeWithText(
-                "Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt kein Genre.",
+                "Opus-Dateien kann das Handy nicht anhören, und MusicBrainz kennt kein Genre.",
             )
             .assertExists()
         compose.onNodeWithText("Keine Stimmung").assertExists()
@@ -392,7 +394,9 @@ class SongGenreMoodTest {
             .assertExists()
         // A settled reason: the pill is the outlined one (the mood's, with no models, is filled).
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(1)
     }
 
@@ -403,7 +407,9 @@ class SongGenreMoodTest {
         // The genre's pill and the BPM's, which is still open.
         compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(0)
     }
 
@@ -414,7 +420,9 @@ class SongGenreMoodTest {
         // The mood's pill and the BPM's, which is still open.
         compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(0)
     }
 

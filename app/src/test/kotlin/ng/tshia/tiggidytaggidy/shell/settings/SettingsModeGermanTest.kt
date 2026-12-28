@@ -122,7 +122,7 @@ class SettingsModeGermanTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Lücken füllen und Fehler ausbessern ohne Frage; Abweichendes nur vorschlagen",
+                "Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen",
             )
             .assertExists()
         compose.onNode(radio and hasText("Einfach machen")).performClick()
@@ -135,12 +135,12 @@ class SettingsModeGermanTest {
         compose.onNodeWithText("Wieder einfach machen?").assertExists()
         compose
             .onNodeWithText(
-                "Die App schreibt dann in 9 Songs, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und deine Neins gelten weiter.",
+                "Die App schreibt dann in 9 Songs, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und was du abgelehnt hast, bleibt abgelehnt.",
             )
             .assertExists()
         compose
             .onNodeWithText(
-                "Mit „Letzten Lauf zurücknehmen“ holst du alles auf einmal zurück.",
+                "Mit „Letzten Lauf rückgängig machen“ machst du alles auf einmal rückgängig.",
                 substring = true,
             )
             .assertExists()

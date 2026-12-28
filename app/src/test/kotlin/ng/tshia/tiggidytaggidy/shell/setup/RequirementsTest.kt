@@ -34,8 +34,8 @@ class RequirementsTest {
     private fun byStep(statuses: List<StepStatus>) = statuses.associateBy { it.step }
 
     @Test
-    fun everythingMetOnStockAndroidHasEightStepsWithoutTheNetworkStep() {
-        val statuses = stepStatuses(facts().copy(modeChosen = true))
+    fun everythingMetOnStockAndroidHasNineStepsWithoutTheNetworkStep() {
+        val statuses = stepStatuses(facts().copy(modeChosen = true, barChosen = true))
         assertEquals(SetupStep.entries - SetupStep.NETWORK, statuses.map { it.step })
         assertTrue(statuses.all { it.met })
         assertEquals(emptyList<StepStatus>(), missingSteps(statuses))
@@ -149,6 +149,7 @@ class RequirementsTest {
                 SetupStep.READ_MEDIA_AUDIO,
                 SetupStep.ACCESS_MEDIA_LOCATION,
                 SetupStep.WRITE_MODE,
+                SetupStep.BAR,
                 SetupStep.MANAGE_MEDIA,
                 SetupStep.POST_NOTIFICATIONS,
                 SetupStep.NETWORK,

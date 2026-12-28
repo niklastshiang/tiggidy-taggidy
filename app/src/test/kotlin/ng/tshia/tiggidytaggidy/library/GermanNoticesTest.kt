@@ -38,17 +38,28 @@ class GermanNoticesTest {
         ProgressNotifier(context).update(2, 5)
         val n = posted(1)
         assertEquals("Songs werden bearbeitet", text(n, "android.title"))
-        assertEquals("2 fertig, 5 übrig", text(n, "android.text"))
+        assertEquals("2 von 5 Songs fertig", text(n, "android.text"))
         assertEquals("Fortschritt", manager.getNotificationChannel("progress").name.toString())
     }
 
     @Test
+    fun theProgressNotificationIsGermanForOneSongAndWhileLooking() {
+        val notifier = ProgressNotifier(context)
+        notifier.update(0, 1)
+        assertEquals("0 von 1 Song fertig", text(posted(1), "android.text"))
+        notifier.looking(0, handsOver = true)
+        assertEquals(
+            "Die App sieht nach, welche Songs Arbeit brauchen.",
+            text(posted(1), "android.text"),
+        )
+    }
+
+    @Test
     fun thePausedNoticeNamesTheRequirementsInGerman() {
-        PermissionNotifier(context)
-            .show(listOf(Requirement.MANAGE_MEDIA, Requirement.POST_NOTIFICATIONS))
+        PermissionNotifier(context).show(listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET))
         val n = posted(2)
         assertEquals("Tiggidy Taggidy pausiert", text(n, "android.title"))
-        assertEquals("Fehlt: Medienverwaltung, Benachrichtigungen", text(n, "android.text"))
+        assertEquals("Fehlt: Medienverwaltung, Netzwerk", text(n, "android.text"))
         assertEquals("Hinweise", manager.getNotificationChannel("notices").name.toString())
     }
 
@@ -72,12 +83,12 @@ class GermanNoticesTest {
         val notifier = BatteryNotifier(context)
         notifier.show(1)
         assertEquals(
-            "Akkueinstellung nötig, um 1 Song zu synchronisieren",
+            "Akkueinstellung nötig, um 1 Song zu takten",
             text(posted(3), "android.title"),
         )
         notifier.show(4)
         assertEquals(
-            "Akkueinstellung nötig, um 4 Songs zu synchronisieren",
+            "Akkueinstellung nötig, um 4 Songs zu takten",
             text(posted(3), "android.title"),
         )
         assertEquals(
@@ -93,13 +104,13 @@ class GermanNoticesTest {
         val notifier = AlignmentNotifier(context, cancel)
         notifier.aligning("Song", 2, 3, "content://song")
         val n = posted(AlignmentNotifier.ID)
-        assertEquals("Songtexte synchronisieren: Song (2 von 3)", text(n, "android.title"))
+        assertEquals("Songtexte takten: Song (2 von 3)", text(n, "android.title"))
         assertEquals("Abbrechen", n.actions.single().title.toString())
         notifier.modelProblem("x")
         val problem = posted(5)
-        assertEquals("Synchronisierung gestoppt", text(problem, "android.title"))
+        assertEquals("Taktung gestoppt", text(problem, "android.title"))
         assertEquals(
-            "Die Modelle für die Songtexte fehlen oder sind defekt: x",
+            "Die Songtext-Modelle fehlen oder sind defekt: x",
             text(problem, "android.text"),
         )
     }

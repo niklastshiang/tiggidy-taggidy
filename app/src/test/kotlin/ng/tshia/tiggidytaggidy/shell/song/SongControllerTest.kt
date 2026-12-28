@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -38,7 +39,9 @@ class SongControllerTest {
     private var memory: Memory = Memory.Failed
     private val covers = mutableListOf<Song>()
     private val decoded = mutableListOf<Int>()
-    private val retried = mutableListOf<Song>()
+    private val retried = mutableListOf<Pair<Song, FileStamp>>()
+    private var startedAs: StartedOver = StartedOver.Done()
+    private var startFails: Exception? = null
     private val takenBack = mutableListOf<Song>()
     private var takeBackAnswer = TakenBack(TakeBackResult.TAKEN_BACK, writtenAt = 5L)
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -75,7 +78,11 @@ class SongControllerTest {
                 decoded += width
                 decodes
             },
-            retry = { retried += it },
+            starter = { song, stamp ->
+                retried += song to stamp
+                startFails?.let { throw it }
+                startedAs
+            },
             runs = runs,
             takeBack = {
                 whileTakingBack()
@@ -94,6 +101,15 @@ class SongControllerTest {
         aligning.value = AligningNow("Song", 2, 2, 0, 0, TestRows.uri(1).toString())
         assertTrue(controller.beingAligned.value)
         aligning.value = null
+        assertFalse(controller.beingAligned.value)
+    }
+
+    @Test
+    fun aSongThatIsHeardForItsGenreIsNotBeingAligned() {
+        // The hearing has a kind (SPEC-status 13); the song's lyrics card says "aligning" for the
+        // timing only.
+        aligning.value =
+            AligningNow("Song", 1, 1, 0, 0, TestRows.uri(1).toString(), AligningKind.HEARING)
         assertFalse(controller.beingAligned.value)
     }
 
@@ -220,14 +236,56 @@ class SongControllerTest {
     }
 
     @Test
-    fun retryClearsAndQueuesTheSongAndThenBuildsAgain() {
+    fun startOverGoesForTheStampOfTheViewAndThenBuildsAgain() {
         controller.show(1080)
-        assertTrue(controller.state.value!!.canRetry)
+        assertTrue(controller.state.value!!.rememberedMisses)
         memory = Memory.New
         queued = true
-        controller.retry(1080)
-        assertEquals(listOf(entry), retried)
-        assertTrue(!controller.state.value!!.canRetry)
+        controller.startOver(1080)
+        assertEquals(listOf(entry to row!!.stamp), retried)
+        assertEquals(StartedOver.Done(), controller.startOverNote.value)
+        assertFalse(controller.startingOver.value)
+        assertTrue(!controller.state.value!!.rememberedMisses)
+    }
+
+    @Test
+    fun everyEndOfStartOverIsToldAndTheViewIsBuiltAgainAfterEach() {
+        controller.show(1080)
+        for (end in
+            listOf(
+                StartedOver.Busy,
+                StartedOver.Changed,
+                StartedOver.Gone,
+                StartedOver.NoRoom,
+                StartedOver.Failed,
+                StartedOver.Done(waitsForCharger = true),
+            )) {
+            startedAs = end
+            controller.startOver(1080)
+            assertEquals(end, controller.startOverNote.value)
+            assertTrue("built again after $end", controller.state.value!!.rememberedMisses)
+        }
+    }
+
+    @Test
+    fun anUnexpectedErrorOfStartOverEndsFailedAndNeverGone() {
+        // Review fix F8: "Gone" says the file is gone; an error nobody expected is another thing.
+        controller.show(1080)
+        startFails = IllegalStateException("not expected")
+        controller.startOver(1080)
+        assertEquals(StartedOver.Failed, controller.startOverNote.value)
+        assertFalse(controller.startingOver.value)
+        assertTrue("built again", controller.state.value!!.rememberedMisses)
+        startFails = null
+        controller.startOver(1080)
+        assertEquals("the next tap works", StartedOver.Done(), controller.startOverNote.value)
+    }
+
+    @Test
+    fun startOverBeforeTheViewWasBuiltDoesNothing() {
+        controller.startOver(1080)
+        assertEquals(emptyList<Pair<Song, FileStamp>>(), retried)
+        assertNull(controller.startOverNote.value)
     }
 
     @Test
@@ -247,9 +305,11 @@ class SongControllerTest {
     }
 
     @Test
-    fun retryOfASongTheQueueDoesNotHoldDoesNothing() {
+    fun startOverOfASongTheQueueDoesNotHoldDoesNothingAndSaysGone() {
+        controller.show(1080)
         entry = null
-        controller.retry(1080)
-        assertEquals(emptyList<Song>(), retried)
+        controller.startOver(1080)
+        assertEquals(emptyList<Pair<Song, FileStamp>>(), retried)
+        assertEquals(StartedOver.Gone, controller.startOverNote.value)
     }
 }

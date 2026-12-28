@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
@@ -26,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
 import ng.tshia.tiggidytaggidy.shell.shownOn
+import ng.tshia.tiggidytaggidy.shell.suggestionItemOf
 
 /** The values one [ListState] is built from. */
 data class ListInput(
@@ -62,6 +64,8 @@ data class ListInput(
     val genreMoodOpen: Boolean = false,
     /** How many songs a pass could not unlock for writing (SPEC-write-grants). */
     val grantsLeft: Int = 0,
+    /** The index scan of the list is going on: an empty index says nothing yet. */
+    val reading: Boolean = false,
 )
 
 /**
@@ -90,8 +94,9 @@ class ListStateBuilder(
         // and
         // what was declined counted in, for all songs from answers read once.
         val raw: List<Pair<IndexedSong, BarView>> =
-            views.of(sorted, items, input.settings.coverQuality)
-        val standings: List<SongStanding> = barStandings(raw, input.answers)
+            views.of(sorted, items, input.settings.coverQuality, input.settings.coverSwitches)
+        val standings: List<SongStanding> =
+            barStandings(raw, input.answers, input.settings.coverSwitches)
         val checked: List<Pair<IndexedSong, BarView>> = raw.mapIndexed { index, (song, view) ->
             song to standings[index].shownOn(view)
         }
@@ -120,8 +125,16 @@ class ListStateBuilder(
             song.uri to lyricsOf(song, view, input, song.uri in settledLyrics)
         }
 
+        val byUri = standings.associateBy { it.uri }
         val rows = checked.associate { (song, view) ->
-            song.uri to row(song, view, lines.getValue(song.uri), counts.getValue(song.uri), manual)
+            song.uri to
+                row(
+                    song,
+                    view,
+                    lines.getValue(song.uri),
+                    byUri.getValue(song.uri),
+                    manual,
+                )
         }
 
         fun grouped(existing: Boolean, songs: List<Pair<IndexedSong, BarView>>) =
@@ -174,6 +187,7 @@ class ListStateBuilder(
             // The genre-and-mood models are offered by `genreMoodOffer`, which knows more (rule
             // 10).
             notices = missingSteps(input.steps).filter { it.step != SetupStep.GENRE_MOOD_MODELS },
+            // Only the timing has a card here; the status card's "listening" is app-shell-81.
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             mode = input.settings.writeMode,
@@ -189,7 +203,10 @@ class ListStateBuilder(
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             bpmWanted = BarItem.BPM in input.settings.barItems,
+            manualMetered = input.settings.manualMetered,
             emptyReason = emptyReason(input),
+            emptyBlockedBy =
+                if (input.songs.isEmpty()) blockingRequirements(input) else emptyList(),
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunId = input.lastRunId,
@@ -219,15 +236,22 @@ class ListStateBuilder(
 
     /**
      * Why there is no song, null when there is one. Nothing is read while a permission is missing
-     * (`LibraryRun`: `PermissionState.complete`); those are the steps with a requirement, so the
-     * battery and the models do not count.
+     * (`LibraryRun`: `PermissionState.complete`); those are the steps whose requirement blocks a
+     * run ([Requirement.blocksRuns]), so the battery, the models and the notifications do not
+     * count. While the scan reads the songs the list says so, and not that there are none.
      */
     private fun emptyReason(input: ListInput): EmptyReason? =
         when {
             input.songs.isNotEmpty() -> null
-            input.steps.any { !it.met && it.step.requirement != null } ->
-                EmptyReason.WAITING_FOR_PERMISSIONS
+            blockingRequirements(input).isNotEmpty() -> EmptyReason.WAITING_FOR_PERMISSIONS
+            input.reading -> EmptyReason.READING
             else -> EmptyReason.NO_SONGS
+        }
+
+    /** The requirements not met that stop a run, in the order of the steps (SPEC-status 2f). */
+    private fun blockingRequirements(input: ListInput): List<Requirement> =
+        input.steps.mapNotNull { status ->
+            status.step.requirement?.takeIf { !status.met && it.blocksRuns }
         }
 
     /**
@@ -257,10 +281,20 @@ class ListStateBuilder(
         song: IndexedSong,
         view: BarView,
         lyrics: LyricsLine?,
-        suggestions: Int,
+        standing: SongStanding,
         countSuggestions: Boolean,
-    ) =
-        SongRow(
+    ): SongRow {
+        val suggestions = standing.suggestions
+        // The gaps the row's lead does not name (SPEC-standings 26): the lead is chosen as
+        // [rowLine] chooses it, and the lead of the gaps ("Missing: …") or of "Meets the bar"
+        // names them all.
+        val named: Set<BarItem> =
+            when {
+                countSuggestions && suggestions > 0 -> standing.waiting.toSet()
+                lyrics != null -> setOf(BarItem.SYNCED_LYRICS)
+                else -> view.gaps.toSet()
+            }
+        return SongRow(
             uri = song.uri,
             title = song.title?.takeIf { it.isNotBlank() } ?: song.displayName,
             artist = song.artist?.takeIf { it.isNotBlank() },
@@ -272,7 +306,15 @@ class ListStateBuilder(
             explicit = song.explicit,
             suggestions = suggestions,
             countSuggestions = countSuggestions,
+            declined =
+                standing.items
+                    .filter { it.standing == Standing.DECLINED }
+                    .mapNotNull { suggestionItemOf(it.item) }
+                    .toSet()
+                    .size,
+            moreGaps = view.gaps.count { it !in named },
         )
+    }
 
     private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =
         items

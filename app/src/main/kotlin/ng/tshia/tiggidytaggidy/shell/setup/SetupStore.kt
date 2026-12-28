@@ -16,6 +16,14 @@ class SetupStore(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(FINISHED_KEY, false)
         set(value) = prefs.edit { putBoolean(FINISHED_KEY, value) }
 
+    /**
+     * Whether the owner has answered the bar step. Stored, not derived from the bar: all on is also
+     * an answer. An update with a finished setup never sets it and never reads it as "missing".
+     */
+    var barChosen: Boolean
+        get() = prefs.getBoolean(BAR_CHOSEN_KEY, false)
+        set(value) = prefs.edit { putBoolean(BAR_CHOSEN_KEY, value) }
+
     /** How often [step]'s runtime dialog was refused. */
     fun refusals(step: SetupStep): Int = prefs.getInt(refusalKey(step), 0)
 
@@ -26,6 +34,7 @@ class SetupStore(private val prefs: SharedPreferences) {
 
     private companion object {
         const val FINISHED_KEY = "finished"
+        const val BAR_CHOSEN_KEY = "bar_chosen"
     }
 }
 

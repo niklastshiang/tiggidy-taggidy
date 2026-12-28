@@ -192,7 +192,7 @@ class ListRouteTest {
         show()
         compose.onNodeWithText("Title 1").clickTopLeft()
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
         assertEquals(listOf(TestRows.uri(1)), opened)
         assertEquals(1, settings)
         assertEquals(true, controller.state.value!!.onlyMissing)
@@ -210,7 +210,7 @@ class ListRouteTest {
     @Test
     fun theSyncButtonAsksFirstAndStartTheRun() {
         show()
-        compose.onNodeWithContentDescription("Synchronise now").performClick()
+        compose.onNodeWithContentDescription("Work on songs now").performClick()
         assertEquals(0, syncs)
         compose.onNodeWithText("Start").performClick()
         compose.waitForIdle()
@@ -268,11 +268,16 @@ class ListRouteTest {
                 ),
             )
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+        compose
+            .onNodeWithText(
+                "Failed: the server is busy. The app tries again by itself. You do not have to do anything.",
+            )
+            .assertExists()
+        compose.onAllNodesWithText("HTTP 503", substring = true).assertCountEquals(0)
 
         steps = emptyList()
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onAllNodesWithText("Failed: HTTP 503").assertCountEquals(0)
+        compose.onAllNodesWithText("Failed:", substring = true).assertCountEquals(0)
     }
 
     @Test

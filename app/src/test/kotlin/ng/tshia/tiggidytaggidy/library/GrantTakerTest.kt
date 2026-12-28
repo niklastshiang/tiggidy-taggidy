@@ -269,4 +269,47 @@ class GrantTakerTest {
         assertTrue(job.isCancelled)
         assertFalse(release.isCompleted)
     }
+
+    @Test
+    fun withoutTheManageMediaPermissionTheTakerSendsNothingAndTheSongsStayWithoutGrant() =
+        runBlocking {
+            val all = uris(3)
+            store.manageMedia = false
+            assertEquals(emptySet<Uri>(), taker.take(all))
+            assertEquals(emptyList<List<Uri>>(), store.requests)
+            assertEquals(emptyList<Long>(), waits)
+            // The permission comes back: the next visible moment takes them (SPEC-write-grants,
+            // "R4").
+            store.manageMedia = true
+            assertEquals(all.toSet(), taker.take(all))
+            assertEquals(listOf(all), store.requests)
+        }
+
+    @Test
+    fun theOwnersTapSendsTheRequestEvenWithoutThePermissionAndTheSystemShowsItsDialog() =
+        runBlocking {
+            val all = uris(3)
+            store.manageMedia = false
+            val atTheTap = GrantTaker(store, { visible }, atTheTap = true) { waits += it }
+            assertEquals(all.toSet(), atTheTap.take(all))
+            assertEquals(listOf(all), store.requests)
+        }
+
+    @Test
+    fun theTapStillSendsNothingWhenNoWindowIsVisible() = runBlocking {
+        visible = false
+        store.manageMedia = false
+        val atTheTap = GrantTaker(store, { visible }, atTheTap = true) { waits += it }
+        assertEquals(emptySet<Uri>(), atTheTap.take(uris(2)))
+        assertEquals(emptyList<List<Uri>>(), store.requests)
+    }
+
+    @Test
+    fun thePermissionIsAskedBeforeEveryRequestNotOnlyBeforeTheFirst() = runBlocking {
+        // 251 songs are two batches; the owner takes the permission away while the first is out.
+        val all = uris(251)
+        store.onRequest = { store.manageMedia = false }
+        taker.take(all)
+        assertEquals(listOf(all.take(250)), store.requests)
+    }
 }

@@ -99,7 +99,7 @@ class ListSearchTest {
         field().assertIsFocused()
         compose.onNodeWithText("Your songs").assertDoesNotExist()
         compose.onNodeWithText("Last week").assertIsDisplayed()
-        compose.onNodeWithText("Aligning lyrics").assertExists()
+        compose.onNodeWithText("Timing lyrics").assertExists()
     }
 
     @Test
@@ -122,11 +122,11 @@ class ListSearchTest {
         show()
         open()
         field().performTextInput("park")
-        for (text in listOf("Last week", "Aligning lyrics", "Battery setting needed")) {
+        for (text in listOf("Last week", "Timing lyrics", "Battery setting needed")) {
             compose.onNodeWithText(text).assertDoesNotExist()
         }
         compose.onNodeWithText("Existing songs").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Only songs that miss something").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertIsDisplayed()
     }
 
     @Test

@@ -101,3 +101,11 @@ and the German ones beside them. The covers are plain tiles, the songs placehold
 Drawn on 2026-12-15 as plain HTML pages that open in any browser; approved by the owner the same day ("prima").
 `overview.png` shows all of them. Songs and artists are invented, the covers plain tiles; the window's catcher is a
 placeholder until the release.
+
+## Release 8: the strip's mark for "declined" (`release8/`)
+
+Drawn by Claude on 2026-12-22 during the build (app-shell-116, `SPEC-standings.md` rule 3), read as an image before it was built;
+the owner sees it in screenshots afterwards and may change it (plan of release 8, accepted deviation 2). `declined-mark.html`
+holds the drawing as inline SVG (light and dark: the strip, the legend lines, the dot at 22 dp and enlarged), `declined-mark.png`
+its render. The segment is two short filled halves with a gap in the outline colour, the dot a filled circle with a minus, the
+icon `ic_declined` that minus (24 grid, `M7 12h10`, stroke 2.4, round cap).

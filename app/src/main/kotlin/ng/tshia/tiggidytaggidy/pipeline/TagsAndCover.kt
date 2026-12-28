@@ -35,6 +35,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /**
  * `identify` and `cover` in the job (SPEC-identify "pipeline", SPEC-cover "pipeline"): a song is
@@ -66,6 +67,8 @@ class TagsAndCover(
     private val requeue: (Uri) -> Unit,
     private val bar: () -> Set<BarItem>,
     private val minSide: () -> UInt,
+    /** The owner's two cover switches (SPEC-says-what-it-does 17), read for every call. */
+    private val coverSwitches: () -> CoverSwitches = { CoverSwitches(fill = true, improve = true) },
     private val readDetails: (Int) -> SongDetails = ::readSongDetails,
     /** The cover a write would replace: a back cover alone is not the song's cover. */
     private val readCover: (Int) -> ByteArray? = { readCoverToReplace(it) },
@@ -81,7 +84,8 @@ class TagsAndCover(
 
     override fun wanted(): Boolean =
         bar().let { items ->
-            items.any { it in BASIC || it == BarItem.COVER } || genreWanted(items)
+            items.any { it in BASIC || (it == BarItem.COVER && coverSwitches().any) } ||
+                genreWanted(items)
         }
 
     /** Whether songs are recognised for their genre: it is on the bar and the job can fill it. */
@@ -98,10 +102,13 @@ class TagsAndCover(
         val coverWanted = BarItem.COVER in items
         val genreWanted = genreWanted(items)
         if (basicItems.isEmpty() && !coverWanted && !genreWanted) return emptyList()
+        val switches = coverSwitches()
         return allIndexed()
             .filter { row ->
                 val details = row.toDetails()
-                (coverWanted && coverWork(row.uri, row.stamp)) ||
+                (coverWanted &&
+                    switches.wants(row.cover != null) &&
+                    coverWork(row.uri, row.stamp)) ||
                     ((missing(details, basicItems, row.uri, row.stamp).isNotEmpty() ||
                         (genreWanted && missesGenreHere(details, row.uri, row.stamp))) &&
                         identifier.wantsSearch(row.uri, row.stamp))
@@ -118,7 +125,14 @@ class TagsAndCover(
         if (names != null) forgetNameMisses(identities, covers, genres, song.uri, stamp)
         val details = readDetails(fd).named(names)
         val missing = missing(details, basicItems, song.uri, stamp)
-        val coverWork = coverWanted && coverWork(song.uri, stamp)
+        // The cover is read first, and the file's own answer decides which switch asks (the row and
+        // the file may disagree: a back cover alone, a file changed since); a cover that does not
+        // decode is still one that is there. A song the switches do not want gets no cover work and
+        // nothing is remembered for it, so it is due the day a switch goes on.
+        val switches = coverSwitches()
+        val coverAsked = coverWanted && switches.any && coverWork(song.uri, stamp)
+        val current = if (coverAsked) readCover(fd) else null
+        val coverWork = coverAsked && switches.wants(current != null)
         // For its genre alone a song is searched once, not in every run.
         val genreWork =
             genreWanted &&
@@ -128,7 +142,6 @@ class TagsAndCover(
         // A value that cannot be read (a record's "A1", "02.05.1999") is missing for the bar, but
         // the write leaves it alone: it is not asked for, or the check would miss it.
         val toFill = if (missing.isEmpty()) missing else missing intersect emptyFields(fd).toSet()
-        val current = if (coverWork) readCover(fd) else null
         // The file is open only here: the fingerprint is made now, for the lookup in `find`.
         val fingerprint =
             if (identifier.wantsFingerprint(song.uri, stamp)) fingerprintOf(fd) else null
@@ -259,9 +272,12 @@ class TagsAndCover(
         // A cover that is not good itself (not square, too small) is none the album's other songs
         // could take: queued again, each would send all the others round once more.
         if (pictureOf(found.cover)?.let { isGood(it, minSide()) } != true) return
+        val switches = coverSwitches()
         for (other in found.album) {
             val row = indexed(other) ?: continue
             if (hasGoodCover(row)) continue
+            // A song the switches do not want is not queued, and its memory is not touched.
+            if (!switches.wants(row.cover != null)) continue
             // A stand-in is only for songs without a cover: the others would go round for nothing.
             if (found.standIn != null && row.cover != null) continue
             // A cover the owner chose stays theirs (SPEC-cover 13).

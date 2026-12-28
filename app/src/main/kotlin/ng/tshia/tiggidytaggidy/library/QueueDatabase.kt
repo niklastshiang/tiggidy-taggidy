@@ -24,7 +24,13 @@ import android.database.sqlite.SQLiteOpenHelper
  * table: what the deep check found per song and file, and the `covers_found` table: the covers the
  * swipe found for a song, version 17 (library-29) the `suggestions` and `declined` tables
  * (SPEC-suggestions 1 and 9); the title and artist the owner kept (`names_kept`, version 15) move
- * into `declined`.
+ * into `declined`, version 18 (lyrics-16) the `later_failures` column of `pipeline`: the lookups of
+ * a song's file that ended "try later" because a further request failed
+ * (SPEC-lyrics-artist-fallback 9), version 19 (lyrics-17) its `later_day`: the day of the last one,
+ * version 20 (library-33) the `run_journal` table: one row for each run of the job and of the
+ * service ([RunJournal], SPEC-status 9), version 21 (library-84) the column `undo.changes`: the
+ * change record of a step, JSON text (SPEC-changes-shown 1), version 22 (review fix F3) the column
+ * `songs.requeues`: how often the owner's taps put the song back in the queue (SPEC-standings 15).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -45,7 +51,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 kept_size INTEGER,
                 kept_date_modified INTEGER,
                 kept_generation_modified INTEGER,
-                set_aside INTEGER NOT NULL DEFAULT 0
+                set_aside INTEGER NOT NULL DEFAULT 0,
+                requeues INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -65,6 +72,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createCoversFound(db)
         createSuggestions(db)
         createDeclined(db)
+        createRunJournal(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -81,6 +89,12 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         }
         if (oldVersion in 2..5) {
             db.execSQL("ALTER TABLE pipeline ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+        }
+        if (oldVersion in 2..17) {
+            db.execSQL("ALTER TABLE pipeline ADD COLUMN later_failures INTEGER NOT NULL DEFAULT 0")
+        }
+        if (oldVersion in 2..18) {
+            db.execSQL("ALTER TABLE pipeline ADD COLUMN later_day INTEGER NOT NULL DEFAULT 0")
         }
         if (oldVersion < 7) createSafety(db)
         if (oldVersion < 8) {
@@ -117,6 +131,49 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             createDeclined(db)
             if (oldVersion >= 15) moveNamesKept(db)
         }
+        if (oldVersion < 20) createRunJournal(db)
+        // A step written before has no record (SPEC-changes-shown 12); a database older than 9
+        // got the column with its table.
+        if (oldVersion in 9..20) db.execSQL("ALTER TABLE undo ADD COLUMN changes TEXT")
+        // How often the owner's taps put a song back in the queue (SPEC-standings 15); a row of
+        // an older version starts at 0.
+        if (oldVersion < 22) {
+            db.execSQL("ALTER TABLE songs ADD COLUMN requeues INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    /**
+     * The last runs of the job and of the service (SPEC-status 9): when, how they ended, how many
+     * songs were done and left, what was queued after them. Names of enums, numbers and the names
+     * of services only; the counts are null where they could not be read.
+     */
+    private fun createRunJournal(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE run_journal (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                started INTEGER NOT NULL,
+                ended INTEGER NOT NULL,
+                manual INTEGER NOT NULL,
+                outcome TEXT NOT NULL,
+                stop TEXT,
+                done INTEGER NOT NULL,
+                queued INTEGER,
+                to_align INTEGER,
+                to_check INTEGER,
+                tempo INTEGER,
+                quality INTEGER,
+                genre_mood INTEGER,
+                set_aside INTEGER,
+                waiting_for_app INTEGER,
+                follow_up TEXT NOT NULL,
+                why_not TEXT,
+                closed TEXT NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -365,7 +422,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 lrc TEXT NOT NULL,
                 lrc_text TEXT,
                 run INTEGER NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                changes TEXT
             )
             """
                 .trimIndent(),
@@ -411,6 +469,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * LRCLIB's lines as LRC text in the text column; it needs no column of its own. [attempts]
      * counts the attempts made on this file that have not ended (SPEC-pipeline, "One song never
      * stops the others"); an outcome `trying` is such a count on a song with no outcome.
+     * [later_failures] counts the lookups of this file that ended "try later" only because a
+     * further request failed, at most one a day (SPEC-lyrics-artist-fallback 9); a `trying` row
+     * stays while it is above 0. [later_day] is the day of the last one counted (0: none).
      */
     private fun createPipeline(db: SQLiteDatabase) {
         db.execSQL(
@@ -425,7 +486,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 last_day INTEGER NOT NULL DEFAULT 0,
                 text TEXT,
                 since INTEGER NOT NULL DEFAULT 0,
-                attempts INTEGER NOT NULL DEFAULT 0
+                attempts INTEGER NOT NULL DEFAULT 0,
+                later_failures INTEGER NOT NULL DEFAULT 0,
+                later_day INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -484,7 +547,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 17
+        private const val VERSION = 22
 
         @Volatile private var shared: QueueDatabase? = null
 

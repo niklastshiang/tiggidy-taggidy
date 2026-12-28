@@ -153,6 +153,29 @@ class LibrarySchedulerTest {
     }
 
     @Test
+    fun aDelayedChargingRunWaitsFifteenMinutesWithoutBeingASuccessorAndIsKeptOnce() {
+        scheduler.enqueueWhenCharging(delayed = true)
+        val info = infos(LibraryScheduler.CHARGING_WORK).single()
+        assertEquals(15 * 60_000L, info.initialDelayMillis)
+        assertTrue(info.constraints.requiresCharging())
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        // Not a successor: a waiting one is kept and none is queued behind it.
+        scheduler.enqueueWhenCharging(delayed = true)
+        assertEquals(info.id, infos(LibraryScheduler.CHARGING_WORK).single().id)
+    }
+
+    @Test
+    fun aChargingRunStaysUndelayedUnlessAskedAndASuccessorIsAlwaysDelayed() {
+        scheduler.enqueueWhenCharging()
+        assertEquals(0L, infos(LibraryScheduler.CHARGING_WORK).single().initialDelayMillis)
+        scheduler.enqueueWhenCharging(successor = true)
+        assertEquals(
+            15 * 60_000L,
+            infos(LibraryScheduler.CHARGING_WORK).maxOf { it.initialDelayMillis },
+        )
+    }
+
+    @Test
     fun aChargingRunQueuesBehindTheOneThatIsRunning() {
         scheduler.enqueueWhenCharging()
         scheduler.enqueueWhenCharging(successor = true)

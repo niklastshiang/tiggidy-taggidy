@@ -10,10 +10,16 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -22,6 +28,8 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.tempo.Heard
+import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -71,7 +79,7 @@ class SongStateBuilderTest {
         assertEquals(listOf(TimedLine(1000u, "one"), TimedLine(4000u, "two")), state.lyrics.synced)
         assertEquals("one\ntwo", state.lyrics.plain)
         assertNull(state.lyrics.line)
-        assertFalse(state.canRetry)
+        assertFalse(state.rememberedMisses)
     }
 
     @Test
@@ -108,6 +116,148 @@ class SongStateBuilderTest {
     }
 
     @Test
+    fun aDeclinedItemIsDeclinedInTheSongViewAndNoGapAndTheSongStillMeetsTheBar() {
+        // SPEC-standings 1, 2, 7: the song view tells a no as the list does.
+        val row = TestRows.complete(1).copy(bpm = null)
+        val no =
+            DeclinedNo(
+                row.uri,
+                SuggestionItem.BPM,
+                SuggestionPlans.said(row, SuggestionItem.BPM) ?: "",
+            )
+        val view = songState(row, declined = listOf(no))
+        assertEquals(MarkState.DECLINED, view.marks.single { it.item == BarItem.BPM }.state)
+        assertEquals(emptyList<BarItem>(), view.gaps)
+        assertTrue(view.meetsBar)
+        // Without the no, or with a no of another song, or of what the file no longer says, the
+        // item is a gap as before.
+        val other = DeclinedNo(TestRows.uri(2), SuggestionItem.BPM, no.fileSaid)
+        val stale = no.copy(fileSaid = "128")
+        for (noes in listOf(emptyList(), listOf(other), listOf(stale))) {
+            val plain = songState(row, declined = noes)
+            assertEquals(
+                MarkState.MISSING_FILLABLE,
+                plain.marks.single { it.item == BarItem.BPM }.state,
+            )
+            assertEquals(listOf(BarItem.BPM), plain.gaps)
+            assertFalse(plain.meetsBar)
+        }
+    }
+
+    private fun noOf(row: IndexedSong, item: SuggestionItem) =
+        DeclinedNo(row.uri, item, SuggestionPlans.said(row, item) ?: "")
+
+    @Test
+    fun theDeclinedListHasOneEntryPerDeclinedItemInTheBarsOrderAndTitleAndArtistOnce() {
+        // SPEC-standings 8: one line for every item whose no holds, the name once.
+        val row = TestRows.bare(2)
+        val items =
+            listOf(
+                SuggestionItem.GENRE,
+                SuggestionItem.NAME,
+                SuggestionItem.YEAR,
+                SuggestionItem.LYRICS,
+            )
+        val view = songState(row, declined = items.map { noOf(row, it) })
+        assertEquals(
+            listOf(
+                SuggestionItem.NAME,
+                SuggestionItem.YEAR,
+                SuggestionItem.GENRE,
+                SuggestionItem.LYRICS,
+            ),
+            view.declined.map { it.item },
+        )
+        assertEquals(
+            DeclinedItem(SuggestionItem.NAME, SuggestionPlans.said(row, SuggestionItem.NAME) ?: ""),
+            view.declined.first(),
+        )
+        assertEquals(emptyList<DeclinedItem>(), songState(row).declined)
+        // A no that does not hold (the file says something else now) or of another song: no line.
+        val stale = noOf(row, SuggestionItem.YEAR).copy(fileSaid = "1066")
+        val other = noOf(row, SuggestionItem.ALBUM).copy(uri = TestRows.uri(9))
+        assertEquals(
+            emptyList<DeclinedItem>(),
+            songState(row, declined = listOf(stale, other)).declined,
+        )
+    }
+
+    @Test
+    fun noDeclinedLineWhileTheItemIsOffTheBar() {
+        // SPEC-standings 12a: a mark exists only for an item the bar has on; no mark, no line.
+        val row = TestRows.bare(2)
+        for (bar in BarItem.entries) {
+            val item = ng.tshia.tiggidytaggidy.shell.suggestionItemOf(bar) ?: continue
+            val no = noOf(row, item)
+            val on = songState(row, declined = listOf(no))
+            assertEquals("$bar on", listOf(item), on.declined.map { it.item })
+            val off =
+                songState(
+                    row,
+                    declined = listOf(no),
+                    settings = SettingsSnapshot(barItems = BarItem.entries - bar),
+                )
+            // Title and artist are one item: the line stays while the other of the two is on.
+            val expected =
+                if (bar == BarItem.TITLE || bar == BarItem.ARTIST) listOf(item) else emptyList()
+            assertEquals("$bar off", expected, off.declined.map { it.item })
+        }
+        val both =
+            songState(
+                row,
+                declined = listOf(noOf(row, SuggestionItem.NAME)),
+                settings =
+                    SettingsSnapshot(barItems = BarItem.entries - BarItem.TITLE - BarItem.ARTIST),
+            )
+        assertEquals(emptyList<DeclinedItem>(), both.declined)
+    }
+
+    @Test
+    fun noDeclinedLineForTheCoverWhileItsSwitchForThisSongIsOff() {
+        // SPEC-standings 12a, the four pairs of the two switches, a song with and without a cover.
+        for (withCover in listOf(false, true)) {
+            for (fill in listOf(false, true)) {
+                for (improve in listOf(false, true)) {
+                    val row =
+                        if (withCover) {
+                            TestRows.bare(2).copy(cover = CoverInfo(500u, 500u, "image/jpeg"))
+                        } else {
+                            TestRows.bare(2)
+                        }
+                    val settings =
+                        SettingsSnapshot(
+                            coverFill = fill,
+                            coverImprove = improve,
+                            coverQuality = CoverQuality.HUGE,
+                        )
+                    val no = noOf(row, SuggestionItem.COVER)
+                    val view = songState(row, declined = listOf(no), settings = settings)
+                    val listed = view.declined.any { it.item == SuggestionItem.COVER }
+                    assertEquals(
+                        "cover=$withCover fill=$fill improve=$improve",
+                        if (withCover) improve else fill,
+                        listed,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aNoComesBackWhenTheSwitchIsSwitchedOn() {
+        // The no is not deleted by a switch (SPEC-says-what-it-does 22): same noes, switch on.
+        val row = TestRows.bare(2)
+        val noes = listOf(noOf(row, SuggestionItem.COVER), noOf(row, SuggestionItem.BPM))
+        val off = songState(row, declined = noes, settings = SettingsSnapshot(coverFill = false))
+        assertEquals(listOf(SuggestionItem.BPM), off.declined.map { it.item })
+        val on = songState(row, declined = noes, settings = SettingsSnapshot(coverFill = true))
+        assertEquals(
+            listOf(SuggestionItem.COVER, SuggestionItem.BPM),
+            on.declined.map { it.item },
+        )
+    }
+
+    @Test
     fun theCoverMarkFollowsTheCoverQualityButTheTagRowShowsTheRealSize() {
         val row = TestRows.complete(1).copy(cover = CoverInfo(700u, 700u, "image/jpeg"))
         fun cover(quality: CoverQuality) =
@@ -129,16 +279,16 @@ class SongStateBuilderTest {
     @Test
     fun retryIsOfferedForNothingFoundAndFailedOnly() {
         val row = TestRows.bare(1)
-        fun canRetry(memory: Memory, queued: Boolean = false): Boolean {
+        fun offered(memory: Memory, queued: Boolean = false): Boolean {
             memories[row.uri] = memory
-            return state(row, queued).canRetry
+            return state(row, queued).rememberedMisses
         }
-        assertTrue(canRetry(Memory.NoLyrics(1u, 20_000)))
-        assertTrue(canRetry(Memory.NoLyrics(3u, 20_000)))
-        assertTrue(canRetry(Memory.Failed))
-        assertFalse(canRetry(Memory.Waiting("text")))
-        assertFalse(canRetry(Memory.New))
-        assertFalse(canRetry(Memory.New, queued = true))
+        assertTrue(offered(Memory.NoLyrics(1u, 20_000)))
+        assertTrue(offered(Memory.NoLyrics(3u, 20_000)))
+        assertTrue(offered(Memory.Failed))
+        assertFalse(offered(Memory.Waiting("text")))
+        assertFalse(offered(Memory.New))
+        assertFalse(offered(Memory.New, queued = true))
         assertEquals(LyricsLine.Queued, state(row, queued = true).lyrics.line)
     }
 
@@ -148,7 +298,7 @@ class SongStateBuilderTest {
         memories[row.uri] = Memory.Failed
         val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertNull(state(row, settings = dropped).lyrics.line)
-        assertFalse(state(row, settings = dropped).canRetry)
+        assertFalse(state(row, settings = dropped).rememberedMisses)
         memories.clear()
         val off = SettingsSnapshot(workOnExisting = false)
         assertNull(state(row, queued = true, settings = off).lyrics.line)
@@ -219,7 +369,7 @@ class SongStateBuilderTest {
     fun aSongTheOwnerTookBackSaysSoAndCanBeRetried() {
         val state = songState(TestRows.bare(1), Memory.Failed, takenBack = true)
         assertEquals(LyricsLine.TakenBack, state.lyrics.line)
-        assertEquals(true, state.canRetry)
+        assertEquals(true, state.rememberedMisses)
         // Without the note it is a failed song as before.
         assertEquals(LyricsLine.Failed, songState(TestRows.bare(1), Memory.Failed).lyrics.line)
     }
@@ -231,20 +381,76 @@ class SongStateBuilderTest {
     }
 
     @Test
+    fun theUndoCardIsTheOneTheSourceGivesAndItsDateIsTheOneOfTheStep() {
+        assertEquals(null, songState(TestRows.complete(1)).undoCard)
+        val card = undoCardOf(textItem(ng.tshia.tiggidytaggidy.library.ChangeItem.TITLE, "a", "b"))
+        val state = songState(TestRows.complete(1), undoCard = card)
+        assertEquals(card, state.undoCard)
+        assertEquals(card.writtenAt, state.undoWrittenAt)
+    }
+
+    @Test
     fun aSongWithItsLyricsCanBeRetriedWhenItWasNotRecognisedOrTakenBack() {
         // The text under "Not recognised" names Retry, and there was no button.
-        fun canRetry(identity: Recalled, takenBack: Boolean = false): Boolean {
+        fun offered(identity: Recalled, takenBack: Boolean = false): Boolean {
             val builder =
                 SongStateBuilder({ _, _ -> takenBack }, identity = { _, _ -> identity }) { _, _ ->
                     Memory.New
                 }
             val row = TestRows.complete(1)
-            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).canRetry
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).rememberedMisses
         }
-        assertTrue(canRetry(Recalled.NotFound(1u, 20_000)))
-        assertTrue(canRetry(Recalled.Unsure("why")))
-        assertTrue(canRetry(Recalled.New, takenBack = true))
-        assertFalse(canRetry(Recalled.New))
+        assertTrue(offered(Recalled.NotFound(1u, 20_000)))
+        assertTrue(offered(Recalled.Unsure("why")))
+        assertTrue(offered(Recalled.New, takenBack = true))
+        assertFalse(offered(Recalled.New))
+    }
+
+    @Test
+    fun aSongIsOfferedStartOverForTheMissesOfCoverTempoAndGenreMoodToo() {
+        fun offered(
+            cover: CoverRecalled = CoverRecalled.New,
+            tempo: TempoRecalled = TempoRecalled(),
+            genreMood: GenreMoodRecalled = GenreMoodRecalled(),
+        ): Boolean {
+            val builder =
+                SongStateBuilder(
+                    cover = { _, _ -> cover },
+                    tempo = { _, _ -> tempo },
+                    genreMood = { _, _ -> genreMood },
+                ) { _, _ ->
+                    Memory.New
+                }
+            val row = TestRows.complete(1)
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).rememberedMisses
+        }
+        assertFalse(offered())
+        assertTrue(offered(cover = CoverRecalled.NoneFound(1u, 20_000)))
+        assertTrue(offered(tempo = TempoRecalled(Heard.NoTempo)))
+        assertTrue(offered(genreMood = GenreMoodRecalled(mood = Field.nothingHeard())))
+        assertTrue(offered(genreMood = GenreMoodRecalled(genre = Field.cannotBeHeard())))
+        assertFalse(offered(tempo = TempoRecalled(Heard.Unsupported)))
+        assertFalse(offered(genreMood = GenreMoodRecalled(mood = Field.found(listOf("Dark")))))
+    }
+
+    @Test
+    fun theStripSaysWhatTheAppRemembersItCannotFill() {
+        fun marks(tempo: TempoRecalled, genreMood: GenreMoodRecalled) =
+            SongStateBuilder(tempo = { _, _ -> tempo }, genreMood = { _, _ -> genreMood }) { _, _ ->
+                    Memory.New
+                }
+                .let {
+                    val row = TestRows.complete(1).copy(mood = null, bpm = null)
+                    it.build(row, queueEntry(row), false, SettingsSnapshot()).marks
+                }
+                .associate { it.item to it.state }
+        val open = marks(TempoRecalled(), GenreMoodRecalled())
+        assertEquals(MarkState.MISSING_FILLABLE, open[BarItem.BPM])
+        assertEquals(MarkState.MISSING_FILLABLE, open[BarItem.MOOD])
+        val heard =
+            marks(TempoRecalled(Heard.NoTempo), GenreMoodRecalled(mood = Field.nothingHeard()))
+        assertEquals(MarkState.MISSING_NOT_FILLABLE, heard[BarItem.BPM])
+        assertEquals(MarkState.MISSING_NOT_FILLABLE, heard[BarItem.MOOD])
     }
 
     @Test

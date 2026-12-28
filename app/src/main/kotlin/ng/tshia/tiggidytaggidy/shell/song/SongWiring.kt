@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -35,11 +36,13 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
-import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
+import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
@@ -62,8 +65,10 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
@@ -75,6 +80,15 @@ fun songController(
     uri: Uri,
     scope: CoroutineScope,
     io: CoroutineDispatcher = Dispatchers.IO,
+    /** The media store the way back reads the file's stamp from; the system's by default. */
+    files: MediaFiles = MediaStoreFiles(context.applicationContext),
+    /** The follow-up run after a way back: one run of the job, as Start over asks for it. */
+    startFollowUp: () -> Unit = {
+        LibraryScheduler(WorkManager.getInstance(context.applicationContext))
+            .enqueueFollowUp(ExistingWorkPolicy.KEEP)
+    },
+    /** Whether the phone is plugged in now; the job hands songs over only then. */
+    pluggedIn: () -> Boolean = { readPluggedIn(context.applicationContext) },
 ): SongController {
     val app = context.applicationContext
     val database = QueueDatabase.shared(app)
@@ -82,10 +96,15 @@ fun songController(
     val queue = SongQueue(database)
     val memory = PipelineMemory(database)
     val settings = settingsStore(app)
+    // The card reads the steps and the file's stamp and nothing else: it takes nothing back.
+    val cards =
+        undoTaker(app, takingBack = {}, moved = { _, _, _ -> }, working = { false }, files = files)
     val coversFound = CoversFound(database, File(app.filesDir, "covers/found"))
     val lyricsThere = itemsThere(app, database)
     val retry =
         SongRetry(
+            MediaLibrary(files, queue, writeGuard(app)),
+            database,
             memory,
             IdentityMemory(database),
             CoverMemory(database),
@@ -94,14 +113,38 @@ fun songController(
             GenreMoodMemory(database),
             coversFound,
             suggestionStore(app, database),
-            Declined(database),
             queue,
-            LibraryScheduler(WorkManager.getInstance(app)),
+            startFollowUp,
+            ActiveWrites.PROCESS::whileIdle,
+            pluggedIn,
+            io,
         )
     val lookup =
         songLookup(app, database, queue) { work ->
             lookupClaim({ AlignmentProgress.now.value != null }, { acceptAllAtWork(app) }, work)
         }
+    // The way back reads the file's stamp through the library and writes only the database: its
+    // library never asks for write access (SPEC-standings 12, 14).
+    val takeBackNo =
+        TakeBack(
+            library = MediaLibrary(files, queue, writeGuard(app)),
+            database = database,
+            queue = queue,
+            askAgain =
+                AskAgain(
+                    memory,
+                    IdentityMemory(database),
+                    CoverMemory(database),
+                    GenreMoodMemory(database),
+                ),
+            suggestions = suggestionStore(app, database),
+            held = ActiveWrites.PROCESS::whileIdle,
+            followUp = startFollowUp,
+            pluggedIn = pluggedIn,
+            leftAlone = memory::isLeftAlone,
+            judge = { differs(app, database).sync(it) },
+            io = io,
+        )
     return SongController(
         scope = scope,
         io = io,
@@ -121,18 +164,24 @@ fun songController(
         builder =
             SongStateBuilder(
                 takenBack = memory::isTakenBack,
-                undoWrittenAt = { UndoSteps(database).newest(it)?.createdAt },
+                undoCard = { uri -> cards.cardOf(uri)?.let(UndoCardState::of) },
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,
                 examined = QualityMemory(database)::recall,
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },
+                declined = Declined(database)::of,
+                waiting = { song ->
+                    suggestionStore(app, database).of(song.uri, song.stamp).map {
+                        WaitingKind(it.uri, it.stamp, it.item, it.kind)
+                    }
+                },
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
         decode = ::decodeCover,
-        retry = retry::retry,
+        starter = retry::startOver,
         takeBack = { song -> OwnersWrites.inTurn { songUndo(app).takeBack(song) } },
         hueOf = ::coverHueOf,
         aligning = AlignmentProgress.now,
@@ -152,12 +201,13 @@ fun songController(
         desk =
             suggestionDesk(
                 suggestionStore(app, database),
-                lazy { acceptSuggestions(app) },
+                lazy { acceptSuggestions(app, atTheTap = true, files = files) },
                 differs(app, database)::sync,
                 RunSignal::emit,
             ),
         kept = coversFound,
         beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,
+        wayBack = takeBackNo::takeBack,
         lookup = { song ->
             // In the owner's turn, in the place of a run of the job, never beside the alignment or
             // "Accept all" (SPEC-suggestions 17); the screens read again when it is over.
@@ -238,7 +288,7 @@ private suspend fun writeOwnersChoice(
     val database = QueueDatabase.shared(app)
     val queue = SongQueue(database)
     val song = queue.all().firstOrNull { it.uri == uri } ?: return false
-    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app), atTheTap = true)
     val owners = ownersWrite(app, database, queue, library)
     val result = owners.keep(song, row.stamp, choice) ?: return false
     songIndexer(app).update(song)
@@ -255,10 +305,18 @@ private suspend fun writeOwnersChoice(
  */
 fun acceptSuggestions(
     app: Context,
+    /**
+     * The owner's tap starts the writes (the song view, "Accept all"); false for the automatic
+     * sweep, which sends no write request without the permission to manage media
+     * (SPEC-write-grants, "R4").
+     */
+    atTheTap: Boolean,
     /** The new-name lookups are to run: by default one follow-up run of the job, at once. */
     startFollowUp: () -> Unit = {
         LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
     },
+    /** The media store the file's stamp and bytes are read from; the system's by default. */
+    files: MediaFiles = MediaStoreFiles(app),
     /** Tells the screens that a song changed, after the index has read it again. */
     signal: () -> Unit = RunSignal::emit,
 ): AcceptSuggestions {
@@ -266,7 +324,7 @@ fun acceptSuggestions(
     val queue = SongQueue(database)
     val index = SongIndex(database)
     val active = ActiveWrites.PROCESS
-    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    val library = MediaLibrary(files, queue, writeGuard(app), atTheTap = atTheTap)
     return AcceptSuggestions(
         library = library,
         suggestions = suggestionStore(app, database),

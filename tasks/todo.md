@@ -3,6 +3,24 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 8: begun on 2026-12-21 (the plan: `tasks/plan-release-8.md`)
+
+- [ ] The interview on the theme "the lyrics" (owner, 2026-12-17), then `docs/intent/release-8.md`, confirmed by the
+      owner before any spec. What it has to settle, and the facts it rests on: the plan.
+- [x] Built before it, both decided by the owner on 2026-12-19: app-shell-98 (no write request without `MANAGE_MEDIA`
+      but at the owner's tap) and lyrics-16 (the bound for a further LRCLIB request that fails at every run); a spike
+      on Opus decoding. Each built and reviewed by subagents; not seen on a phone.
+- [x] Six questions to the owner from that work, answered on 2026-12-21 ("ja." to Claude's recommendations) and built
+      the same day: app-shell-99, lyrics-17, Opus not built now (the plan).
+- [x] The app from its user's view (owner, 2026-12-21): the first round by reading is `docs/user-view-release-8.md`. The
+      owner went through it with Claude on 2026-12-22 and said "ja" to each of nine recommendations; the decisions are
+      in the plan ("Decided for release 8"). Nothing of them is specified or built yet.
+- [x] The specs for those decisions were confirmed (owner, 2026-12-22, "Ja" at one checkpoint: `SPEC-status.md`, `SPEC-says-what-it-does.md`, `SPEC-setup-bar.md`, `SPEC-standings.md`, `SPEC-changes-shown.md`, `docs/wording.md`) and the build of 2026-12-22 and 23 is done: phases 1 to 8 of `tasks/plan-release-8.md` (about sixty tasks, app-shell-100 to 150 and the modules' tasks), each with its tests first; the shipped specs, the strings parity check, the draft of release 8's "what is new" entry and the README draft (`tasks/release-8-readme-draft.md`) are written. **Built, not seen:** nothing of it has been on a phone. Open (the plan's last list, "Open phone and eyes steps"): the 14 steps of `docs/user-view-release-8.md`, the status card and the setup on the Pixel 6 and 9, the cover gate and the change records over real files of several sources, the upgrade from release 7's database, the owner's reading of the new texts, the pictures, the news entry (draft) and the README draft; one open point of the code: the list card's button still says "Accept all".
+- [ ] The second round of the user's view on a phone: the 14 steps of the document; step 5 decides A8.
+
+- [ ] The release (2026-12-28): what is done and what waits for the owner is in the plan, "Towards the release". The
+      interview is moved to a later release (Claude's reading of the owner's "das interview machen wir später").
+
 ## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
 
 - [x] The title, settled by the owner on 2026-12-21: "Release v7: It writes again, and asks first if you like" (the owner's choice of four, "1."; the first proposal, "GrapheneOS shut the door, so the app uses the window", he turned down: "passt, außer der Catcher"). The README's release entries and the removal of the doubled usage record: "passt".
@@ -2779,7 +2797,8 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       Also for release 8 (owner, 2026-12-19): asking LRCLIB again earlier after a remembered miss, or a "look again"
       by hand; it changes SPEC-pipeline decision 4 (7 and 30 days), which lyrics-15 (release 7, one artist name) leaves
       as it is.
-      Also (owner, 2026-12-19, "wie du gesagt hast"): a bound for a further LRCLIB request (lyrics-15) that fails at
+      Built on 2026-12-21 as lyrics-16 (`tasks/plan-release-8.md`):
+      (owner, 2026-12-19, "wie du gesagt hast"): a bound for a further LRCLIB request (lyrics-15) that fails at
       every run: after three runs the whole tag's result is kept (plain lyrics go to the alignment). Needs a count
       per file (CLAUDE.md, "Memories"); SPEC-lyrics-artist-fallback rule 5.
 - [ ] **Reproducible builds, a trial** (2026-12-17, after release 7): the release APK built in two separate
@@ -2936,7 +2955,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ### Before or with the first features
 
-- [ ] Opus decoding: a short spike, MediaCodec or libopus (ADR 0002).
+- [x] (2026-12-21) Opus decoding: a short spike, MediaCodec or libopus (ADR 0002). Done as `spikes/opus-decoding/RESULTS.md`
+      (libopus and pure-Rust decoders measured, MediaCodec only read); whether it is built is the owner's question,
+      `tasks/plan-release-8.md`.
 - [ ] The timing spike ran as a program over USB, not as an app: Android's limits on memory and
       background work are untested.
 - [ ] `lofty`'s `SYLT` support and the fingerprint library (Chromaprint or `rusty-chromaprint`)

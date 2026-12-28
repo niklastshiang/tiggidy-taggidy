@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
@@ -277,6 +278,11 @@ fun waitingForTheApp(
             suggestionStore(app, database)
                 .waitingKinds()
                 .filter { it.kind != SuggestionKind.DIFFERS }
+                // A cover row the switches do not want is not written (review fix F6).
+                .filter {
+                    it.item != SuggestionItem.COVER ||
+                        settingsStore(app).coverSwitches.wants(it.kind)
+                }
                 // The answer is per song, not per suggestion row.
                 .distinctBy { it.uri }
                 .filterNot {

@@ -54,7 +54,7 @@ private class Heard : RowListener {
 }
 
 private object SilentProgress : Progress {
-    override fun update(done: Int, left: Int) = Unit
+    override fun update(done: Int, total: Int) = Unit
 
     override fun clear() = Unit
 }

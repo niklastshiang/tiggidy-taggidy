@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.GrantPath
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
@@ -14,6 +15,12 @@ enum class SetupStep(val requirement: Requirement?) {
      * "Shall I just do it, or ask first?" (SPEC-suggestions 18): before any file can be written.
      */
     WRITE_MODE(null),
+
+    /**
+     * "What should the app look after?" (SPEC-setup-bar): the bar's items, asked before the
+     * permissions.
+     */
+    BAR(null),
     MANAGE_MEDIA(Requirement.MANAGE_MEDIA),
     POST_NOTIFICATIONS(Requirement.POST_NOTIFICATIONS),
 
@@ -60,6 +67,12 @@ data class SetupFacts(
     val genreMoodFailure: String? = null,
     /** The owner has chosen between "Just do it" and "Ask first" (stored). */
     val modeChosen: Boolean = false,
+    /**
+     * The items on the bar as the settings store holds them (the cover while either switch is on).
+     */
+    val bar: Set<BarItem> = BarItem.entries.toSet(),
+    /** The owner has answered the bar step (`bar_chosen`, stored in the setup's own store). */
+    val barChosen: Boolean = false,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -69,6 +82,9 @@ sealed interface Fix {
 
     /** The choice between "Just do it" and "Ask first": the screen holds the choice. */
     data object ChooseMode : Fix
+
+    /** The choice of the bar's items: the screen holds the choice. */
+    data object ChooseBar : Fix
 
     /** Open Settings, "Media management apps". */
     data object ManageMediaSettings : Fix
@@ -123,15 +139,28 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                 SetupStep.MODELS -> facts.modelsReady
                 SetupStep.GENRE_MOOD_MODELS -> facts.genreMoodReady
                 SetupStep.WRITE_MODE -> facts.modeChosen
+                SetupStep.BAR -> facts.barChosen
                 else -> facts.permissions.granted[requirement] == true
             }
         if (step == SetupStep.NETWORK && !facts.permissions.grapheneOs && met) {
+            return@mapNotNull null
+        }
+        // A model step applies only while the bar asks for what it downloads (SPEC-setup-bar 6).
+        if (step == SetupStep.MODELS && BarItem.SYNCED_LYRICS !in facts.bar) {
+            return@mapNotNull null
+        }
+        if (
+            step == SetupStep.GENRE_MOOD_MODELS &&
+                BarItem.SUBGENRE !in facts.bar &&
+                BarItem.MOOD !in facts.bar
+        ) {
             return@mapNotNull null
         }
         val fix: Fix =
             when {
                 step == SetupStep.BATTERY -> Fix.AppSettings
                 step == SetupStep.WRITE_MODE -> Fix.ChooseMode
+                step == SetupStep.BAR -> Fix.ChooseBar
                 step == SetupStep.MODELS ->
                     Fix.DownloadModels(
                         facts.modelBytes,
@@ -161,8 +190,9 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
 /**
  * The steps that are not met: the list's notices, each with what fixes it. The mode step is not
  * one: an update from release 6 never saw it and stays automatic, and the owner is asked once, in
- * the setup (SPEC-suggestions 18).
+ * the setup (SPEC-suggestions 18). Nor is the bar step: an update keeps its bar and never saw it
+ * (SPEC-setup-bar 8).
  */
 fun missingSteps(statuses: List<StepStatus>): List<StepStatus> = statuses.filter {
-    !it.met && it.step != SetupStep.WRITE_MODE
+    !it.met && it.step != SetupStep.WRITE_MODE && it.step != SetupStep.BAR
 }

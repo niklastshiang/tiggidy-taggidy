@@ -2,12 +2,16 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.work.Configuration
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.Candidate
@@ -21,17 +25,27 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.LrcFile
+import ng.tshia.tiggidytaggidy.library.LrcPlacement
+import ng.tshia.tiggidytaggidy.library.MediaFiles
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
+import ng.tshia.tiggidytaggidy.library.SafetyCopies
+import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.WriteGuard
+import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -71,6 +85,62 @@ class SongRetryTest {
     private lateinit var suggestions: Suggestions
     private lateinit var declined: Declined
 
+    /** The media store as the library meets it: the file's stamp now, or gone. */
+    private var fileNow: FileStamp? = null
+    private var openFails = false
+    private var plugged = true
+    private var pluggedThrows = false
+    private var writeRequests = 0
+    private var openedForWriting = 0
+
+    private val files =
+        object : MediaFiles {
+            override fun stamp(uri: Uri): FileStamp? = fileNow
+
+            override fun canSee() = true
+
+            override fun openRead(uri: Uri): ParcelFileDescriptor {
+                if (openFails) throw IOException("cannot be opened for the moment")
+                val file = File(folder, "a.mp3").apply { writeBytes(byteArrayOf(1)) }
+                return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+
+            override fun requestWriteAccess(uris: List<Uri>) {
+                writeRequests++
+            }
+
+            override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
+            override fun openWrite(uri: Uri): ParcelFileDescriptor? {
+                openedForWriting++
+                return null
+            }
+
+            override fun findLrc(placement: LrcPlacement): LrcFile? = null
+
+            override fun createLrc(placement: LrcPlacement, text: String): Uri? = null
+
+            override fun updateLrc(uri: Uri, text: String) = Unit
+
+            override fun readLrc(uri: Uri): String? = null
+        }
+
+    /** The process's claims: a job, the service, an undo or another tap holds one by claiming. */
+    private val active = ActiveWrites()
+
+    private val library by lazy {
+        MediaLibrary(
+            files,
+            { _, _ -> },
+            WriteGuard(
+                SafetyCopies(File(folder, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            ),
+            settle = {},
+        )
+    }
+
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
 
@@ -88,11 +158,14 @@ class SongRetryTest {
         qualities = QualityMemory(db)
         genreMoods = GenreMoodMemory(db)
         folder = File(context.filesDir, "retry-found-${System.nanoTime()}")
+        folder.mkdirs()
         found = CoversFound(db, folder)
         suggestions = Suggestions(db, File(folder, "suggestions"))
         declined = Declined(db)
         retry =
             SongRetry(
+                library,
+                db,
                 memory,
                 identities,
                 covers,
@@ -101,13 +174,25 @@ class SongRetryTest {
                 genreMoods,
                 found,
                 suggestions,
-                declined,
                 queue,
-                LibraryScheduler(manager),
+                { LibraryScheduler(manager).enqueueFollowUp(ExistingWorkPolicy.KEEP) },
+                active::whileIdle,
+                pluggedIn = {
+                    if (pluggedThrows) error("the plug cannot be read")
+                    plugged
+                },
             )
+        fileNow = row.stamp
         queue.enqueue("external_primary", listOf(song), 1)
         queue.markDone(song)
     }
+
+    private fun startOver(at: FileStamp = row.stamp): StartedOver = runBlocking {
+        retry.startOver(song, at)
+    }
+
+    private fun followUps() =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
 
     @After
     fun cleanUp() {
@@ -123,9 +208,9 @@ class SongRetryTest {
     @Test
     fun retryClearsTheMemoryRequeuesTheSongAndStartsOneRun() {
         memory.remember(song.uri, row.stamp, Memory.NoLyrics(1u, 20_000))
-        assertTrue(state().canRetry)
+        assertTrue(state().rememberedMisses)
 
-        retry.retry(song)
+        assertEquals(StartedOver.Done(), startOver())
 
         assertEquals(Memory.New, memory.recall(song.uri, row.stamp))
         assertEquals(QueueState.QUEUED, queue.state(song))
@@ -134,7 +219,187 @@ class SongRetryTest {
         assertTrue(work.state == WorkInfo.State.ENQUEUED || work.state == WorkInfo.State.BLOCKED)
         val after = state()
         assertEquals(LyricsLine.Queued, after.lyrics.line)
-        assertFalse(after.canRetry)
+        assertFalse(after.rememberedMisses)
+    }
+
+    @Test
+    fun busy_aJobAServiceAnUndoOrAnotherTapHoldsTheSongSoNothingIsForgotten() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(2u, 20_000))
+        declined.decline(song.uri, SuggestionItem.ALBUM, "X", "")
+        assertTrue(active.claimWrite(song.uri))
+
+        assertEquals(StartedOver.Busy, startOver())
+
+        assertEquals(Memory.Failed, memory.recall(song.uri, row.stamp))
+        assertTrue(identities.recall(song.uri, row.stamp) is Recalled.NotFound)
+        assertTrue(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertEquals(QueueState.DONE, queue.state(song))
+        assertTrue("no run is asked for", followUps().isEmpty())
+        active.releaseWrite(song.uri)
+        assertEquals("the claim is free again", StartedOver.Done(), startOver())
+    }
+
+    @Test
+    fun changed_aViewThatMayBeBehindForgetsNothingAndQueuesNothing() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        val behind = row.stamp.copy(size = row.stamp.size + 1)
+
+        // The view's stamp is not the file's (the file changed, or the view is behind).
+        assertEquals(StartedOver.Changed, startOver(at = behind))
+        fileNow = behind
+        assertEquals(StartedOver.Changed, startOver())
+
+        assertEquals(Memory.Failed, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.DONE, queue.state(song))
+        assertTrue(followUps().isEmpty())
+    }
+
+    @Test
+    fun gone_aFileThatIsNotThereOrCannotBeOpenedChangesNothing() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        fileNow = null
+        assertEquals("not in the media store", StartedOver.Gone, startOver())
+        fileNow = row.stamp
+        openFails = true
+        assertEquals("cannot be opened for the moment", StartedOver.Gone, startOver())
+
+        assertEquals(Memory.Failed, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.DONE, queue.state(song))
+        assertTrue(followUps().isEmpty())
+    }
+
+    private fun coverSuggestion() =
+        Suggestion(
+            song.uri,
+            row.stamp,
+            SuggestionItem.COVER,
+            SuggestionKind.FILLS,
+            null,
+            "",
+            "archive",
+            true,
+        )
+
+    private fun pictures() = File(folder, "suggestions").listFiles()?.size ?: 0
+
+    @Test
+    fun theSuggestedPicturesGoAfterTheCommitAndStayWithTheirRowsWhenTheTransactionRollsBack() {
+        suggestions.put(coverSuggestion(), byteArrayOf(1, 2, 3))
+        assertEquals(1, pictures())
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        // The queue's table is unusable: the suggestions are forgotten first, the requeue fails.
+        db.writableDatabase.execSQL("ALTER TABLE songs RENAME TO songs_away")
+
+        assertEquals(StartedOver.NoRoom, startOver())
+
+        // The rows are back with the rollback, and so is the picture they name.
+        assertEquals(1, suggestions.all(song.uri).size)
+        assertEquals(1, pictures())
+        assertTrue(
+            suggestions.of(song.uri, row.stamp).single().after.let {
+                File(folder, "suggestions/$it").isFile
+            },
+        )
+        db.writableDatabase.execSQL("ALTER TABLE songs_away RENAME TO songs")
+
+        assertEquals(StartedOver.Done(), startOver())
+
+        assertTrue(suggestions.all(song.uri).isEmpty())
+        assertEquals("the file goes after the commit", 0, pictures())
+    }
+
+    @Test
+    fun gone_aSongTheQueueDoesNotKnowForgetsNothingAndPromisesNoLook() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+        queue.remove(song)
+        // remove() dropped the pipeline memory with the row; put it back as a kill between the
+        // queue's removal and the rest would leave the other stores.
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+
+        assertEquals(StartedOver.Gone, startOver())
+
+        assertTrue(identities.recall(song.uri, row.stamp) is Recalled.NotFound)
+        assertEquals(null, queue.state(song))
+        assertTrue("no run is asked for", followUps().isEmpty())
+    }
+
+    @Test
+    fun whatFollowsTheCommitCannotTurnTheNoteIntoAFailure() {
+        // Review fix F8: after the commit the song is queued and the memories are gone, so the
+        // note must not say "nothing was changed": a cleanup that throws, or a plug that cannot be
+        // read, ends Done.
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        db.writableDatabase.execSQL("ALTER TABLE covers_found RENAME TO covers_found_away")
+        pluggedThrows = true
+
+        assertEquals(StartedOver.Done(), startOver())
+
+        assertEquals(Memory.New, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(1, followUps().size)
+    }
+
+    @Test
+    fun noRoom_aDatabaseErrorRollsBackEverythingTheTransactionDid() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+        tempos.remember(song.uri, row.stamp, Heard.Measured(98.0))
+        // The queue's table is unusable: the memories are forgotten first and the requeue fails.
+        db.writableDatabase.execSQL("ALTER TABLE songs RENAME TO songs_away")
+
+        assertEquals(StartedOver.NoRoom, startOver())
+
+        assertEquals(Memory.Failed, memory.recall(song.uri, row.stamp))
+        assertTrue(identities.recall(song.uri, row.stamp) is Recalled.NotFound)
+        assertEquals(Heard.Measured(98.0), tempos.recall(song.uri, row.stamp).heard)
+        assertTrue("no run is asked for", followUps().isEmpty())
+    }
+
+    @Test
+    fun theTapWritesNothingAndAsksForNoWriteAccessInEitherMode() {
+        // "Just do it" writes in the run that follows, for any song, never at the tap: the tap has
+        // no write path at all (SPEC-standings 24), so what the system saw is nothing.
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        assertEquals(StartedOver.Done(), startOver())
+        assertEquals(0, writeRequests)
+        assertEquals(0, openedForWriting)
+    }
+
+    @Test
+    fun aSongInEveryStateOfTheQueueIsWorkLeftAfterwardsAndTheRunIsAskedForOnce() {
+        for (state in listOf(QueueState.DONE, QueueState.SKIPPED, QueueState.QUEUED)) {
+            db.writableDatabase.execSQL("UPDATE songs SET state = ?", arrayOf(state.name))
+            memory.remember(song.uri, row.stamp, Memory.Failed)
+            assertEquals(StartedOver.Done(), startOver())
+            assertEquals("from $state", QueueState.QUEUED, queue.state(song))
+            assertTrue("the next run takes it", song.uri in queue.next(10).map { it.uri })
+        }
+        assertEquals(1, followUps().size)
+    }
+
+    @Test
+    fun theFollowUpRunIsAskedForAfterTheCommitNotInsideTheTransactionAndTheNoteSaysTheCharger() {
+        var seen: Pair<Boolean, QueueState?>? = null
+        // The scheduler is the real one; what it was asked for is read after the call.
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        plugged = false
+        assertEquals(StartedOver.Done(waitsForCharger = true), startOver())
+        seen = db.writableDatabase.inTransaction() to queue.state(song)
+        assertEquals(false to QueueState.QUEUED, seen)
+        assertEquals(1, followUps().size)
+    }
+
+    @Test
+    fun aSongTheJobLeftAloneAfterAnUndoIsBroughtBackToWork() {
+        // The taken-back write: the job and the service leave the song alone until Start over.
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        queue.markSkipped(song)
+        assertEquals(StartedOver.Done(), startOver())
+        assertEquals(Memory.New, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(LyricsLine.Queued, state().lyrics.line)
     }
 
     @Test
@@ -143,7 +408,7 @@ class SongRetryTest {
         covers.remember(song.uri, row.stamp, CoverRecalled.KeptByOwner)
         tempos.remember(song.uri, row.stamp, Heard.Measured(98.0))
         tempos.rememberOwners(song.uri, row.stamp, 196u)
-        retry.retry(song)
+        startOver()
         assertEquals(TempoRecalled(), tempos.recall(song.uri, row.stamp))
         assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
         assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
@@ -156,7 +421,7 @@ class SongRetryTest {
         val found = DeepCheck.Checked(16_100u, 0u, false)
         qualities.remember(song.uri, row.stamp, found)
         qualities.rememberUnsupported(other, row.stamp)
-        retry.retry(song)
+        startOver()
         assertEquals(Examined.NotYet, qualities.recall(song.uri, row.stamp))
         assertEquals(Examined.Unsupported, qualities.recall(other, row.stamp))
     }
@@ -168,7 +433,7 @@ class SongRetryTest {
         val front = Kept(Candidate.FromArchive(byteArrayOf(1), "release/r", "LP", 1990, false))
         found.remember(song.uri, row.stamp, listOf(front))
         found.remember(other, row.stamp, listOf(front))
-        retry.retry(song)
+        startOver()
         assertEquals(0, found.recall(song.uri, row.stamp).size)
         assertEquals(1, found.recall(other, row.stamp).size)
         assertEquals(1, folder.listFiles()!!.size)
@@ -182,16 +447,16 @@ class SongRetryTest {
             genre = Field.cannotBeHeard(),
             mood = Field.found(listOf("Dark")),
         )
-        retry.retry(song)
+        startOver()
         assertEquals(GenreMoodRecalled(), genreMoods.recall(song.uri, row.stamp))
     }
 
     @Test
     fun aSecondRetryDoesNotStackRuns() {
         memory.remember(song.uri, row.stamp, Memory.Failed)
-        retry.retry(song)
+        startOver()
         memory.remember(song.uri, row.stamp, Memory.Failed)
-        retry.retry(song)
+        startOver()
         assertEquals(
             1,
             manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
@@ -201,21 +466,21 @@ class SongRetryTest {
     @Test
     fun aWaitingTextGoesToo() {
         memory.remember(song.uri, row.stamp, Memory.Waiting("la la"))
-        retry.retry(song)
+        startOver()
         assertTrue(memory.waiting().isEmpty())
     }
 
     @Test
-    fun aNameTheOwnerKeptIsForgottenByRetryLikeEveryNo() {
-        // Release 5 kept it through Retry; SPEC-suggestions 9 says that Retry forgets the noes.
+    fun aNameTheOwnerKeptStaysThroughStartOverLikeEveryNo() {
+        // Release 8 (SPEC-standings 20, SPEC-suggestions 9): Start over keeps the noes again.
         val kept = NamesKept(db)
         kept.keep(song.uri, "Band", "Song")
-        retry.retry(song)
-        assertFalse(kept.isKept(song.uri, "Band", "Song"))
+        startOver()
+        assertTrue(kept.isKept(song.uri, "Band", "Song"))
     }
 
     @Test
-    fun theSuggestionsAndTheNoesOfTheSongGoWithRetry() {
+    fun theSuggestionsOfTheSongGoWithStartOverAndItsNoesStay() {
         val other = TestRows.uri(2)
         for (uri in listOf(song.uri, other)) {
             suggestions.put(
@@ -232,9 +497,9 @@ class SongRetryTest {
             )
             declined.decline(uri, SuggestionItem.ALBUM, "X", "")
         }
-        retry.retry(song)
+        startOver()
         assertTrue(suggestions.all(song.uri).isEmpty())
-        assertFalse(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertTrue(declined.holds(song.uri, SuggestionItem.ALBUM, null))
         assertEquals(1, suggestions.all(other).size)
         assertTrue(declined.holds(other, SuggestionItem.ALBUM, null))
     }
@@ -267,7 +532,7 @@ class SongRetryTest {
             }
         differs.sync(song.uri)
         assertEquals(setOf(song.uri), songsWithSuggestions(index.all(), suggestions))
-        retry.retry(song)
+        startOver()
         // The row went with Retry, the memory too: the line is gone at once, and a sync keeps it
         // so.
         assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))

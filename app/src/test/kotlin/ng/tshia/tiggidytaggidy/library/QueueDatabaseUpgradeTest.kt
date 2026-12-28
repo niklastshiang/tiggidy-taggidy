@@ -20,11 +20,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * Versions 15 to 17 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
+ * Versions 15 to 22 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
  * owner kept (SPEC-names 8) in release 5, the tables `quality_check` (SPEC-quality-check 1, 5) and
  * `covers_found` (SPEC-cover 13) in release 6, the tables `suggestions` and `declined`
  * (SPEC-suggestions 1, 9) in release 7, to which the names kept moved; added to a database that has
- * songs in it.
+ * songs in it; the columns `pipeline.later_failures` and `pipeline.later_day`
+ * (SPEC-lyrics-artist-fallback 9) in release 8, and the table `run_journal` (SPEC-status 9,
+ * library-33), and the column `undo.changes` (SPEC-changes-shown 1, library-84).
  */
 @RunWith(RobolectricTestRunner::class)
 class QueueDatabaseUpgradeTest {
@@ -51,8 +53,13 @@ class QueueDatabaseUpgradeTest {
         }
 
     @Test
-    fun aNewDatabaseHasTheTablesOfVersionSeventeen() {
-        assertEquals(17, db.readableDatabase.version)
+    fun aNewDatabaseHasTheTablesOfVersionTwentyTwo() {
+        assertEquals(22, db.readableDatabase.version)
+        // How often the owner's taps put a song back in the queue (review fix F3).
+        assertEquals(
+            "requeues INTEGER notnull=1 pk=0",
+            columns(db, "songs").last(),
+        )
         assertEquals(emptyList<String>(), columns(db, "names_kept"))
         assertEquals(
             listOf(
@@ -125,6 +132,52 @@ class QueueDatabaseUpgradeTest {
             ),
             columns(db, "covers_found"),
         )
+        // The change record of a step: JSON text, null for a step of an older version.
+        assertEquals(
+            listOf(
+                "id INTEGER notnull=0 pk=1",
+                "uri TEXT notnull=1 pk=0",
+                "part TEXT notnull=0 pk=0",
+                "prefix INTEGER notnull=1 pk=0",
+                "size_before INTEGER notnull=1 pk=0",
+                "size_after INTEGER notnull=1 pk=0",
+                "sha_before TEXT notnull=1 pk=0",
+                "sha_after TEXT notnull=1 pk=0",
+                "after_size INTEGER notnull=0 pk=0",
+                "after_date_modified INTEGER notnull=0 pk=0",
+                "after_generation_modified INTEGER notnull=0 pk=0",
+                "lrc TEXT notnull=1 pk=0",
+                "lrc_text TEXT notnull=0 pk=0",
+                "run INTEGER notnull=1 pk=0",
+                "created_at INTEGER notnull=1 pk=0",
+                "changes TEXT notnull=0 pk=0",
+            ),
+            columns(db, "undo"),
+        )
+        assertEquals(
+            listOf(
+                "id INTEGER notnull=0 pk=1",
+                "kind TEXT notnull=1 pk=0",
+                "started INTEGER notnull=1 pk=0",
+                "ended INTEGER notnull=1 pk=0",
+                "manual INTEGER notnull=1 pk=0",
+                "outcome TEXT notnull=1 pk=0",
+                "stop TEXT notnull=0 pk=0",
+                "done INTEGER notnull=1 pk=0",
+                "queued INTEGER notnull=0 pk=0",
+                "to_align INTEGER notnull=0 pk=0",
+                "to_check INTEGER notnull=0 pk=0",
+                "tempo INTEGER notnull=0 pk=0",
+                "quality INTEGER notnull=0 pk=0",
+                "genre_mood INTEGER notnull=0 pk=0",
+                "set_aside INTEGER notnull=0 pk=0",
+                "waiting_for_app INTEGER notnull=0 pk=0",
+                "follow_up TEXT notnull=1 pk=0",
+                "why_not TEXT notnull=0 pk=0",
+                "closed TEXT notnull=1 pk=0",
+            ),
+            columns(db, "run_journal"),
+        )
     }
 
     private fun count(table: String): Long =
@@ -141,6 +194,11 @@ class QueueDatabaseUpgradeTest {
         val w = db.writableDatabase
         w.execSQL("DROP TABLE suggestions")
         w.execSQL("DROP TABLE declined")
+        w.execSQL("DROP TABLE run_journal")
+        w.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        w.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
         w.execSQL(namesKeptAsVersionFifteenMadeIt)
         prepare()
         w.version = 16
@@ -169,7 +227,7 @@ class QueueDatabaseUpgradeTest {
             db.writableDatabase.execSQL("INSERT INTO names_kept VALUES ('$two', 'U', 'B')")
         }
 
-        assertEquals(17, db.readableDatabase.version)
+        assertEquals(22, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         assertEquals(
@@ -197,7 +255,7 @@ class QueueDatabaseUpgradeTest {
     @Test
     fun theUpgradeFromVersionSixteenWithNothingKeptAddsBothTablesEmpty() {
         upgradeFromSixteen {}
-        assertEquals(17, db.readableDatabase.version)
+        assertEquals(22, db.readableDatabase.version)
         assertEquals(0L, count("declined"))
         assertEquals(0L, count("suggestions"))
         assertEquals(emptyList<String>(), columns(db, "names_kept"))
@@ -227,11 +285,16 @@ class QueueDatabaseUpgradeTest {
         w.execSQL("DROP TABLE covers_found")
         w.execSQL("DROP TABLE suggestions")
         w.execSQL("DROP TABLE declined")
+        w.execSQL("DROP TABLE run_journal")
+        w.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        w.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
         w.version = 15
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(17, db.readableDatabase.version)
+        assertEquals(22, db.readableDatabase.version)
         assertEquals(
             before - "names_kept",
             (before - "names_kept").keys.associateWith { count(it) },
@@ -258,13 +321,215 @@ class QueueDatabaseUpgradeTest {
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS covers_found")
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS suggestions")
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS declined")
+        db.writableDatabase.execSQL("DROP TABLE run_journal")
+        db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
+        db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
         db.writableDatabase.version = 14
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(17, db.readableDatabase.version)
+        assertEquals(22, db.readableDatabase.version)
         assertEquals(listOf(uri), SongQueue(db).all().map { it.uri })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         for ((table, expected) in fresh) assertEquals(table, expected, columns(db, table))
+    }
+
+    @Test
+    fun aNewDatabaseHasTheCountOfFurtherFailuresInPipeline() {
+        assertTrue(
+            "later_failures INTEGER notnull=1 pk=0" in columns(db, "pipeline"),
+        )
+        assertTrue("later_day INTEGER notnull=1 pk=0" in columns(db, "pipeline"))
+    }
+
+    @Test
+    fun theUpgradeFromVersionSeventeenAddsTheCountToEveryRowAsZero() {
+        val memory = PipelineMemory(db)
+        memory.remember(uri, stamp, Memory.Waiting("words"))
+        val two = Uri.parse("content://media/external/audio/media/2")
+        memory.remember(two, stamp, Memory.NoLyrics(2u, 20_000))
+        val w = db.writableDatabase
+        w.execSQL("DROP TABLE run_journal")
+        w.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        w.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
+        w.version = 17
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(22, db.readableDatabase.version)
+        assertEquals(2L, count("pipeline"))
+        val again = PipelineMemory(db)
+        assertEquals(Memory.Waiting("words"), again.recall(uri, stamp))
+        assertEquals(Memory.NoLyrics(2u, 20_000), again.recall(two, stamp))
+        assertEquals(
+            listOf(0, 0),
+            db.readableDatabase
+                .rawQuery("SELECT later_failures FROM pipeline ORDER BY uri", null)
+                .use { rows ->
+                    generateSequence { if (rows.moveToNext()) rows.getInt(0) else null }.toList()
+                },
+        )
+        // And the count works on the upgraded database, one failure a day.
+        again.beginAttempt(uri, stamp)
+        assertEquals(0, again.countFurtherFailure(uri, stamp, 20_000L))
+        assertEquals(1, again.countFurtherFailure(uri, stamp, 20_001L))
+    }
+
+    @Test
+    fun theUpgradeFromVersionEighteenKeepsTheCountAndGivesEveryRowNoDay() {
+        val memory = PipelineMemory(db)
+        val two = Uri.parse("content://media/external/audio/media/2")
+        memory.beginAttempt(uri, stamp)
+        memory.countFurtherFailure(uri, stamp, 20_000L)
+        memory.countFurtherFailure(uri, stamp, 20_001L)
+        memory.endAttempt(uri)
+        memory.remember(two, stamp, Memory.NoLyrics(2u, 19_000))
+        val w = db.writableDatabase
+        w.execSQL("DROP TABLE run_journal")
+        w.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        w.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        w.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
+        w.version = 18
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(22, db.readableDatabase.version)
+        val again = PipelineMemory(db)
+        assertEquals(Memory.NoLyrics(2u, 19_000), again.recall(two, stamp))
+        assertEquals(
+            listOf(2 to 0L, 0 to 0L),
+            db.readableDatabase
+                .rawQuery("SELECT later_failures, later_day FROM pipeline ORDER BY uri", null)
+                .use { rows ->
+                    generateSequence {
+                        if (rows.moveToNext()) rows.getInt(0) to rows.getLong(1) else null
+                    }
+                        .toList()
+                },
+        )
+        // The count goes on from the two counted, on any day.
+        again.beginAttempt(uri, stamp)
+        assertEquals(2, again.countFurtherFailure(uri, stamp, 20_001L))
+    }
+
+    @Test
+    fun theUpgradeFromVersionNineteenKeepsEveryTableAndAddsTheJournalEmpty() {
+        val two = Uri.parse("content://media/external/audio/media/2")
+        SongQueue(db)
+            .enqueue("external", listOf(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)), 7)
+        TempoMemory(db).remember(uri, stamp, Heard.Measured(98.0))
+        QualityMemory(db).remember(uri, stamp, DeepCheck.Checked(16_100u, 1u, false))
+        PipelineMemory(db).remember(two, stamp, Memory.NoLyrics(2u, 19_000))
+        db.writableDatabase.execSQL(
+            "INSERT INTO undo (uri, part, prefix, size_before, size_after, sha_before, sha_after, " +
+                "lrc, run, created_at) VALUES ('$uri', 'p', 1, 2, 3, 'aa', 'bb', 'none', 1, 5)",
+        )
+        db.writableDatabase.execSQL("INSERT INTO counters VALUES ('run', 4)")
+        val tables = listOf("songs", "tempo", "quality_check", "pipeline", "undo", "counters")
+        val before = tables.associateWith { count(it) }
+        val w = db.writableDatabase
+        w.execSQL("DROP TABLE run_journal")
+        w.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        w.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        w.version = 19
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(22, db.readableDatabase.version)
+        assertEquals(before, tables.associateWith { count(it) })
+        assertEquals(Memory.NoLyrics(2u, 19_000), PipelineMemory(db).recall(two, stamp))
+        assertEquals(0L, count("run_journal"))
+        // And the journal works on the upgraded database.
+        val journal = RunJournal(db)
+        assertTrue(
+            journal.append(
+                JournalRow(JournalKind.JOB, 1, 2, manual = false, outcome = "QueuedOnly"),
+            ),
+        )
+        assertEquals(1, journal.last(5).size)
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwentyKeepsEveryTableAndReadsAnOldStepWithoutARecord() {
+        SongQueue(db)
+            .enqueue("external", listOf(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)), 7)
+        PipelineMemory(db).remember(uri, stamp, Memory.NoLyrics(2u, 19_000))
+        db.writableDatabase.execSQL(
+            "INSERT INTO undo (uri, part, prefix, size_before, size_after, sha_before, sha_after, " +
+                "after_size, lrc, lrc_text, run, created_at) VALUES ('$uri', 'p', 1, 2, 3, 'aa', " +
+                "'bb', 9, 'CHANGED', 'old', 4, 5)",
+        )
+        db.writableDatabase.execSQL("INSERT INTO counters VALUES ('run', 4)")
+        RunJournal(db)
+            .append(JournalRow(JournalKind.JOB, 1, 2, manual = false, outcome = "QueuedOnly"))
+        val tables = listOf("songs", "pipeline", "undo", "counters", "run_journal")
+        val before = tables.associateWith { count(it) }
+        db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        db.writableDatabase.version = 20
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(22, db.readableDatabase.version)
+        assertEquals(before, tables.associateWith { count(it) })
+        val old = UndoSteps(db).newest(uri)!!
+        assertEquals("p", old.part)
+        assertEquals("old", old.lrcText)
+        assertEquals(null, old.changes)
+        // The step written by the new code keeps its record next to the old one.
+        UndoSteps(db).add(uri, "q", null, changes = """{"v":1}""")
+        assertEquals("""{"v":1}""", UndoSteps(db).newest(uri)!!.changes)
+        assertEquals(null, UndoSteps(db).all().first().changes)
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwentyOneKeepsEverySongAndStartsItsCounterAtZero() {
+        val queue = SongQueue(db)
+        val other = Uri.parse("content://media/external/audio/media/2")
+        queue.enqueue(
+            "external",
+            listOf(
+                Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1),
+                Song(other, "Music/", "b.mp3", "audio/mpeg", 1, 2),
+            ),
+            7,
+        )
+        queue.markDone(Song(other, "Music/", "b.mp3", "audio/mpeg", 1, 2))
+        queue.setAside(listOf(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)))
+        PipelineMemory(db).remember(uri, stamp, Memory.NoLyrics(2u, 19_000))
+        val tables = listOf("songs", "pipeline", "undo", "counters", "run_journal")
+        val before = tables.associateWith { count(it) }
+        // The old table as version 21 made it: without the column.
+        db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        db.writableDatabase.version = 21
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(22, db.readableDatabase.version)
+        assertEquals(before, tables.associateWith { count(it) })
+        val again = SongQueue(db)
+        assertEquals(
+            QueueState.QUEUED,
+            again.state(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)),
+        )
+        assertEquals(
+            QueueState.DONE,
+            again.state(Song(other, "Music/", "b.mp3", "audio/mpeg", 1, 2)),
+        )
+        assertEquals(1, again.setAsideCount())
+        assertEquals(0, again.requeues(uri))
+        assertEquals(0, again.requeues(other))
+        assertEquals(Memory.NoLyrics(2u, 19_000), PipelineMemory(db).recall(uri, stamp))
+        // The counter works on the upgraded database.
+        db.writableDatabase.beginTransaction()
+        assertEquals(1, again.requeueIn(db.writableDatabase, other))
+        db.writableDatabase.setTransactionSuccessful()
+        db.writableDatabase.endTransaction()
+        assertEquals(1, again.requeues(other))
+        assertEquals(0, again.requeues(uri))
     }
 }

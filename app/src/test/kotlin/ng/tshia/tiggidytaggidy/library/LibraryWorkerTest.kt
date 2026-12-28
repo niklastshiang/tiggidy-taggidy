@@ -11,6 +11,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BarItem
@@ -54,7 +55,7 @@ private class NoSource(private val failing: () -> Boolean) : MediaSource {
 }
 
 private object NoProgress : Progress {
-    override fun update(done: Int, left: Int) = Unit
+    override fun update(done: Int, total: Int) = Unit
 
     override fun clear() = Unit
 }
@@ -113,6 +114,12 @@ class LibraryWorkerTest {
     private var workLeft = false
     private val events = mutableListOf<String>()
     private var restoreFails = false
+    private val rows = mutableListOf<JournalRow>()
+    private var journalWrite: (JournalRow) -> Unit = { rows += it }
+    private var counts: () -> JournalCounts = { JournalCounts(queued = 3) }
+    private var doors: () -> List<String> = { emptyList() }
+    private var failedDue = false
+    private var wall = 1_000L
 
     @Before
     fun setUp() {
@@ -127,9 +134,14 @@ class LibraryWorkerTest {
 
     @After
     fun cleanUp() {
+        // The doors and the note of waiting lyrics are the process's (library-35).
+        ng.tshia.tiggidytaggidy.pipeline.ServiceDoors.shared.lyricsLater.clear()
+        ng.tshia.tiggidytaggidy.pipeline.ServiceDoors.shared.breaker.reset()
         db.close()
         context.deleteDatabase(name)
     }
+
+    private var meteredAllowed = false
 
     private fun build(vararg tags: String) =
         TestListenableWorkerBuilder<LibraryWorker>(context)
@@ -165,6 +177,12 @@ class LibraryWorkerTest {
                                 events += "restore"
                                 if (restoreFails) error("no grant")
                             },
+                            journal = { journalWrite(it) },
+                            leftNow = { counts() },
+                            closedDoors = { doors() },
+                            failedAndDue = { failedDue },
+                            meteredAllowed = { meteredAllowed },
+                            wallClock = { wall.also { wall += 500 } },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -289,6 +307,32 @@ class LibraryWorkerTest {
         assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
         assertTrue(LibraryScheduler.MANUAL_TAG in tags)
     }
+
+    private fun followUpNetwork() = followUps().single().constraints.requiredNetworkType
+
+    @Test
+    fun theContinuationOfAManualRunWaitsForAnUnmeteredNetworkWithTheSwitchOff() = runBlocking {
+        budgetRunsOut()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
+    }
+
+    @Test
+    fun theContinuationOfAManualRunMayUseAnyNetworkWithTheSwitchOn() = runBlocking {
+        meteredAllowed = true
+        budgetRunsOut()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(androidx.work.NetworkType.CONNECTED, followUpNetwork())
+    }
+
+    @Test
+    fun theContinuationOfAnAutomaticRunStaysOnAnUnmeteredNetworkWhateverTheSwitchSays() =
+        runBlocking {
+            meteredAllowed = true
+            budgetRunsOut()
+            build().doWork()
+            assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
+        }
 
     @Test
     fun retryAndSynchroniseNowFollowUpsAreNoContinuationAndQueueSkippedSongsAgain() = runBlocking {
@@ -444,6 +488,300 @@ class LibraryWorkerTest {
         }
         build().doWork()
         assertEquals(1, chargingRuns().size)
+    }
+
+    private val fifteenMinutes = 15 * 60_000L
+
+    private fun aSong(id: Int, generation: Long) =
+        Song(
+            android.net.Uri.parse("content://media/external/audio/media/$id"),
+            "Music/",
+            "t$id.mp3",
+            "audio/mpeg",
+            1_000L,
+            generation,
+        )
+
+    // library-36, F1: the ways a run can end, each with what it queues for a service that did not
+    // answer (SPEC-library, "A retry also while plugged in").
+
+    @Test
+    fun aRunThatEndsPluggedInWhileAServiceDidNotAnswerQueuesTheDelayedRunForTheCharger() =
+        runBlocking {
+            failedDue = true
+            build().doWork()
+            val run = chargingRuns().single()
+            assertTrue(run.constraints.requiresCharging())
+            assertTrue(LibraryScheduler.CHARGING_TAG in run.tags)
+            assertEquals(fifteenMinutes, run.initialDelayMillis)
+            assertEquals(JournalFollowUp.CHARGING, last().followUp)
+            assertNull(last().whyNot)
+            // The same run again does not queue a second one.
+            build(LibraryScheduler.TRIGGER_TAG).doWork()
+            assertEquals(1, chargingRuns().size)
+        }
+
+    @Test
+    fun noRetryWhileEveryDoorIsOpenAndNoLyricsWait() = runBlocking {
+        failedDue = false
+        build().doWork()
+        assertEquals(0, chargingRuns().size)
+        assertEquals(JournalFollowUp.NONE, last().followUp)
+        assertEquals(JournalWhyNot.PLUGGED, last().whyNot)
+    }
+
+    @Test
+    fun theRetryOfTheChargingRunQueuesBehindItselfAndWaitsToo() = runBlocking {
+        failedDue = true
+        build().doWork()
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        val runs = chargingRuns()
+        assertEquals(2, runs.size)
+        // The second retry of the chain waits longer than the first (review fix F2).
+        assertEquals(
+            listOf(fifteenMinutes, 60 * 60_000L),
+            runs.map { it.initialDelayMillis }.sorted(),
+        )
+    }
+
+    private val seenRuns = mutableSetOf<java.util.UUID>()
+
+    private fun allKnown(queued: Int) = JournalCounts(queued, 0, 0, 0, 0, 0, 0, 0)
+
+    /** The waits, in minutes, of the runs queued since the last call. */
+    private fun newWaits(): List<Long> =
+        chargingRuns()
+            .filter { seenRuns.add(it.id) }
+            .sortedBy { it.id }
+            .map { it.initialDelayMillis / 60_000L }
+
+    @Test
+    fun theRetriesOfAServiceThatStaysDownGrowInWaitAndEndAfterThree() = runBlocking {
+        failedDue = true
+        build().doWork()
+        val waits = newWaits().toMutableList()
+        repeat(5) {
+            build(LibraryScheduler.CHARGING_TAG).doWork()
+            waits += newWaits()
+        }
+        assertEquals(listOf(15L, 60L, 240L), waits)
+        assertEquals(JournalFollowUp.NONE, last().followUp)
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+    }
+
+    @Test
+    fun progressAManualRunAPeriodicRunAndARetryThatFindsNothingStartTheCountAgain() = runBlocking {
+        failedDue = true
+        counts = { allKnown(queued = 3) }
+        build().doWork()
+        assertEquals(listOf(15L), newWaits())
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(60L), newWaits())
+        // Fewer songs left than at the last retry: the next wait is the first again.
+        counts = { allKnown(queued = 1) }
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(15L), newWaits())
+        counts = { allKnown(queued = 3) }
+        // A manual run, a periodic run (no tag), a trigger run and a continuation each start the
+        // count again, also when the retries were used up.
+        val starts = listOf(LibraryScheduler.MANUAL_TAG, null, LibraryScheduler.TRIGGER_TAG)
+        for (tag in starts) {
+            repeat(4) { build(LibraryScheduler.CHARGING_TAG).doWork() }
+            newWaits()
+            assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+            // The retry that waited has run by now (a waiting one would be kept).
+            manager.cancelUniqueWork(LibraryScheduler.CHARGING_WORK).result.get()
+            if (tag == null) build().doWork() else build(tag).doWork()
+            assertEquals(listOf(15L), newWaits())
+        }
+        // A retry that finds every door open ends the chain.
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        newWaits()
+        failedDue = false
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        failedDue = true
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(15L), newWaits())
+    }
+
+    @Test
+    fun songsStayWorkLeftAndTheNextPeriodicRunHandsThemOverWhenTheRetriesAreUsedUp() = runBlocking {
+        failedDue = true
+        build().doWork()
+        repeat(4) { build(LibraryScheduler.CHARGING_TAG).doWork() }
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+        // A song arrives; the periodic run looks at it although no retry is queued any more.
+        source = FiveSongs()
+        var handed = 0
+        sink = SongSink {
+            handed++
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertTrue(handed > 0)
+    }
+
+    @Test
+    fun theJobAndTheServiceShareOneCountAndCannotKeepEachOtherAlive() = runBlocking {
+        failedDue = true
+        counts = { allKnown(queued = 3) }
+        build().doWork()
+        // The service asks twice more (a loop that fails at once), as a run of the job started it.
+        val services = mutableListOf<ng.tshia.tiggidytaggidy.pipeline.JournalingService>()
+        repeat(3) {
+            val controller =
+                org.robolectric.Robolectric.buildService(
+                        ng.tshia.tiggidytaggidy.pipeline.JournalingService::class.java,
+                    )
+                    .create()
+            val service = controller.get()
+            service.workLeft = true
+            service.left = ng.tshia.tiggidytaggidy.pipeline.counts(queued = 3)
+            service.gate.complete(ng.tshia.tiggidytaggidy.pipeline.LoopEnd.MODEL)
+            controller.startCommand(0, 1)
+            kotlinx.coroutines.withTimeout(5_000) { service.running?.join() }
+            services += service
+        }
+        assertEquals(listOf(listOf(60L), listOf(240L), emptyList()), services.map { it.delays })
+        // The job's own retry finds the count used up too.
+        newWaits()
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(emptyList<Long>(), newWaits())
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+    }
+
+    @Test
+    fun aManualRunThatEndsPluggedInWhileAServiceDidNotAnswerAsksAgainToo() = runBlocking {
+        failedDue = true
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(fifteenMinutes, chargingRuns().single().initialDelayMillis)
+        assertEquals(JournalFollowUp.CHARGING, last().followUp)
+    }
+
+    @Test
+    fun aRunThatRanOutOfBudgetQueuesItsContinuationAndTheRetry() = runBlocking {
+        failedDue = true
+        budgetRunsOut()
+        build().doWork()
+        assertEquals(1, followUps().size)
+        assertEquals(1, chargingRuns().size)
+        assertEquals(JournalFollowUp.FOLLOW_UP, last().followUp)
+    }
+
+    @Test
+    fun noRetryWhileAPermissionIsMissingOrTheRunFailed() = runBlocking {
+        failedDue = true
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        permissions = PermissionState(Requirement.entries.associateWith { true }, false)
+        failing = true
+        build().doWork()
+        assertEquals(0, chargingRuns().size)
+    }
+
+    @Test
+    fun aRunThatWasCancelledQueuesNoRetry() {
+        source = FiveSongs()
+        failedDue = true
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        sink = SongSink {
+            entered.complete(Unit)
+            kotlinx.coroutines.CompletableDeferred<Unit>().await()
+            SinkResult.DONE
+        }
+        runBlocking {
+            val job = launch { build().doWork() }
+            entered.await()
+            job.cancelAndJoin()
+        }
+        assertEquals(0, chargingRuns().size)
+    }
+
+    // library-36, F5: the songs set aside are work left, with the filter of the queue's next.
+
+    @Test
+    fun workLeftCountsASongSetAsideWithTheFilterOfNext() {
+        queue.enqueue("v", listOf(aSong(1, 1)), 1L)
+        queue.enqueue("v", listOf(aSong(2, 2)), 2L)
+        queue.markDone(aSong(2, 2))
+        queue.setAside(listOf(aSong(1, 1)))
+        // Song 1 is backlog (the first fill), set aside, and the only one left.
+        assertTrue(workLeft(queue, true) { 0 })
+        assertFalse(workLeft(queue, false) { 0 })
+        queue.enqueue("v", listOf(aSong(3, 3)), 3L)
+        queue.setAside(listOf(aSong(3, 3)))
+        assertTrue(workLeft(queue, false) { 0 })
+        queue.returnSetAside()
+        queue.markDone(aSong(1, 1))
+        queue.markDone(aSong(3, 3))
+        assertFalse(workLeft(queue, true) { 0 })
+    }
+
+    @Test
+    fun aSongThatWaitsForTheAppsGrantIsNoWorkLeft() {
+        queue.enqueue("v", listOf(aSong(1, 1)), 1L)
+        queue.markWaiting(aSong(1, 1))
+        assertFalse(workLeft(queue, true) { 0 })
+    }
+
+    @Test
+    fun theFactorysWorkLeftCountsASongSetAsideAndNotOneThatWaitsForTheApp() {
+        val factory = LibraryWorkerFactory(context)
+        queue.enqueue("v", listOf(aSong(1, 1)), 1L)
+        queue.markDone(aSong(1, 1))
+        queue.enqueue("v", listOf(aSong(2, 2)), 2L)
+        queue.setAside(listOf(aSong(2, 2)))
+        assertTrue(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = false
+        // Song 2 is new, so the setting does not leave it out.
+        assertTrue(factory.workLeft(db))
+        queue.returnSetAside()
+        queue.markWaiting(aSong(2, 2))
+        assertFalse(factory.workLeft(db))
+    }
+
+    @Test
+    fun anUnpluggedRunWithOnlySongsSetAsideQueuesTheRunForTheChargerAndThatRunTriesThemAgain() =
+        runBlocking {
+            queue.enqueue("v", listOf(aSong(1, 1)), 1L)
+            queue.setAside(listOf(aSong(1, 1)))
+            workLeft = workLeft(queue, true) { 0 }
+            plugged = false
+            build().doWork()
+            assertTrue(chargingRuns().single().constraints.requiresCharging())
+            assertEquals(JournalFollowUp.CHARGING, last().followUp)
+            // The charger comes: the run finds nothing else queued and tries the song once more;
+            // a song that arrives in this state is handed over first (the way back to work).
+            plugged = true
+            queue.enqueue("v", listOf(aSong(2, 2)), 2L)
+            val seen = mutableListOf<String>()
+            sink = SongSink {
+                seen += it.displayName
+                SinkResult.DONE
+            }
+            build(LibraryScheduler.CHARGING_TAG).doWork()
+            assertEquals(listOf("t2.mp3", "t1.mp3"), seen)
+            assertEquals(QueueState.DONE, queue.state(aSong(1, 1)))
+            // Plugged in at its end, the charging run asks for nothing because of such songs.
+            assertEquals(1, chargingRuns().size)
+        }
+
+    @Test
+    fun aRunPluggedInWithSongsSetAsideAsksForNoRunBecauseOfThem() = runBlocking {
+        queue.enqueue("v", listOf(aSong(1, 1)), 1L)
+        queue.setAside(listOf(aSong(1, 1)))
+        workLeft = workLeft(queue, true) { 0 }
+        sink = SongSink { SinkResult.SKIPPED }
+        build().doWork()
+        assertEquals(0, chargingRuns().size)
+    }
+
+    @Test
+    fun theFactorysRetryAsksForTheServicesAnswerAndTheNoteOfWaitingLyrics() {
+        val factory = LibraryWorkerFactory(context)
+        assertFalse(factory.failedNow())
+        factory.lyricsLater.add(aSong(1, 1).uri)
+        assertTrue(factory.failedNow())
     }
 
     @Test
@@ -804,5 +1142,170 @@ class LibraryWorkerTest {
         build().doWork()
         assertEquals(0, notice.cleared)
         assertTrue(notice.shown.isEmpty())
+    }
+
+    private fun last() = rows.last()
+
+    @Test
+    fun aRowForTheRunThatFoundAPermissionMissing() = runBlocking {
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        val row = last()
+        assertEquals(JournalKind.JOB, row.kind)
+        assertEquals("PermissionMissing", row.outcome)
+        assertNull(row.stop)
+        assertEquals(JournalFollowUp.NONE, row.followUp)
+        assertEquals(JournalWhyNot.PERMISSION_MISSING, row.whyNot)
+        assertEquals(1_000L, row.started)
+        assertTrue(row.ended > row.started)
+    }
+
+    @Test
+    fun aRowForARunThatOnlyQueuedAndWaitsForTheCharger() = runBlocking {
+        plugged = false
+        workLeft = true
+        build().doWork()
+        assertEquals("QueuedOnly", last().outcome)
+        assertEquals(JournalFollowUp.CHARGING, last().followUp)
+        assertNull(last().whyNot)
+        assertEquals(JournalCounts(queued = 3), last().left)
+    }
+
+    @Test
+    fun aRowSaysWhyNoRunWasQueued() = runBlocking {
+        plugged = false
+        workLeft = false
+        build().doWork()
+        assertEquals(JournalWhyNot.NOTHING_LEFT, last().whyNot)
+        plugged = true
+        workLeft = true
+        build().doWork()
+        assertEquals(JournalWhyNot.PLUGGED, last().whyNot)
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(JournalWhyNot.MANUAL, last().whyNot)
+        assertTrue(last().manual)
+        assertFalse(rows.first().manual)
+    }
+
+    @Test
+    fun aRowForARunThatEndedEmptyBudgetUnpluggedAndNotReady() = runBlocking {
+        source = FiveSongs()
+        build().doWork()
+        assertEquals("HandedOver", last().outcome)
+        assertEquals("EMPTY", last().stop)
+        assertEquals(5, last().done)
+
+        sink = SongSink {
+            clock += 2_000L
+            SinkResult.DONE
+        }
+        queue.requeueDone(queue.all().map { it.uri })
+        build().doWork()
+        assertEquals("BUDGET", last().stop)
+        assertEquals(1, last().done)
+        assertEquals(JournalFollowUp.FOLLOW_UP, last().followUp)
+
+        clock = 0
+        sink = SongSink {
+            plugged = false
+            SinkResult.DONE
+        }
+        workLeft = true
+        build().doWork()
+        assertEquals("UNPLUGGED", last().stop)
+        assertEquals(JournalFollowUp.CHARGING, last().followUp)
+
+        plugged = true
+        sink = SongSink { SinkResult.NOT_READY }
+        build().doWork()
+        assertEquals("SINK_NOT_READY", last().stop)
+        assertEquals(0, last().done)
+    }
+
+    @Test
+    fun aRowForARunThatThrewSaysFailed() = runBlocking {
+        failing = true
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals("failed", last().outcome)
+        assertNull(last().stop)
+        assertEquals(JournalWhyNot.RUN_FAILED, last().whyNot)
+        assertEquals(0, last().done)
+    }
+
+    @Test
+    fun aRunThatWasCancelledLeavesARowSayingSo() {
+        // Claude's choice: a cancelled coroutine can still write, a killed process cannot.
+        source = FiveSongs()
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        sink = SongSink {
+            entered.complete(Unit)
+            kotlinx.coroutines.CompletableDeferred<Unit>().await()
+            SinkResult.DONE
+        }
+        runBlocking {
+            val job = launch { build().doWork() }
+            entered.await()
+            job.cancelAndJoin()
+        }
+        assertEquals("cancelled", last().outcome)
+    }
+
+    @Test
+    fun aRunKilledBeforeItsEndLeavesNoRow() = runBlocking {
+        source = FiveSongs()
+        val journal = RunJournal(db)
+        val during = mutableListOf<Int>()
+        sink = SongSink {
+            during += journal.last(10).size
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertEquals(listOf(0, 0, 0, 0, 0), during)
+    }
+
+    @Test
+    fun aJournalThatCannotBeWrittenLeavesTheRunsResultAsItWas() = runBlocking {
+        source = FiveSongs()
+        journalWrite = { error("disk full") }
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals(1, afterRuns)
+        assertEquals(5, queue.all().count { queue.state(it) == QueueState.DONE })
+        assertTrue(triggers().isNotEmpty())
+    }
+
+    @Test
+    fun aCountThatCannotBeReadIsUnknownAndTheDoorsAreNamed() = runBlocking {
+        counts = { error("db down") }
+        doors = { listOf("LRCLIB", "AcoustID") }
+        build().doWork()
+        assertEquals(JournalCounts(), last().left)
+        assertEquals(listOf("LRCLIB", "AcoustID"), last().closed)
+        doors = { error("breaker") }
+        build().doWork()
+        assertEquals(emptyList<String>(), last().closed)
+    }
+
+    @Test
+    fun noRowHoldsATitleOrAUri() = runBlocking {
+        source = FiveSongs()
+        val real = RunJournal(db)
+        journalWrite = { real.append(it) }
+        doors = { listOf("LRCLIB") }
+        build().doWork()
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        val texts = mutableListOf<String>()
+        db.readableDatabase.rawQuery("SELECT * FROM run_journal", null).use { c ->
+            while (c.moveToNext()) {
+                for (i in 0 until c.columnCount) {
+                    if (c.getType(i) == android.database.Cursor.FIELD_TYPE_STRING) {
+                        texts += c.getString(i)
+                    }
+                }
+            }
+        }
+        assertTrue(texts.isNotEmpty())
+        assertTrue(texts.joinToString("|"), texts.all { it.matches(Regex("[A-Za-z_,]*")) })
+        assertEquals(2, real.last(10).size)
     }
 }

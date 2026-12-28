@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.settings.failedNextStep
+import ng.tshia.tiggidytaggidy.shell.settings.failedReason
 
 /** The texts and the icon of one setup step, all from resources (the drawing, `Setup.dc.html`). */
 internal data class StepTexts(
@@ -58,6 +60,17 @@ internal val SetupStep.texts: StepTexts
                     null,
                     null,
                     R.drawable.ic_setup_mode,
+                )
+            SetupStep.BAR ->
+                StepTexts(
+                    R.string.setup_bar_title,
+                    R.string.setup_bar_text,
+                    R.string.setup_continue,
+                    R.string.setup_bar_state_off,
+                    R.string.setup_bar_state_on,
+                    null,
+                    null,
+                    R.drawable.ic_setup_bar,
                 )
             SetupStep.MANAGE_MEDIA ->
                 StepTexts(
@@ -150,7 +163,7 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
 fun Fix.DownloadModels.progressText(): String {
     val context = LocalContext.current
     return when {
-        failure != null -> stringResource(R.string.settings_model_failed, failure)
+        failure != null -> failedReason(failure) + ". " + failedNextStep(failure)
         onDisk > 0 ->
             stringResource(
                 R.string.setup_models_state_downloading,

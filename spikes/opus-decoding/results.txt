@@ -1,0 +1,186 @@
+# Raw output of the spike, 2026-12-21 (this PC, release build, x86_64; see RESULTS.md)
+
+## decode ENGINE FILE REFERENCE: pure-Rust candidates against libopus 1.6 through ffmpeg 9.0.3 (run.sh)
+== chord-stereo-192-audio.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=6.7207 speed=4x ref_frames=1152000 max_diff=0.000034 (frame 240704) rms_diff=0.0000092 snr_db=85.2
+opus-pure chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=0.0691 speed=347x ref_frames=1152000 max_diff=0.000000 (frame 480736) rms_diff=0.0000000 snr_db=137.1
+rusty-opus chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=0.0733 speed=327x ref_frames=1152000 max_diff=0.000000 (frame 480736) rms_diff=0.0000000 snr_db=137.1
+opuscule chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=0.0949 speed=253x ref_frames=1152000 max_diff=0.000005 (frame 50) rms_diff=0.0000001 snr_db=126.4
+opus-rs chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=0.0766 speed=313x ref_frames=1152000 max_diff=0.000000 (frame 480736) rms_diff=0.0000000 snr_db=137.1
+== chord-stereo-48-10ms-lowdelay.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=3.3167 speed=7x ref_frames=1152000 max_diff=0.000023 (frame 912941) rms_diff=0.0000089 snr_db=85.5
+opus-pure chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=0.0261 speed=919x ref_frames=1152000 max_diff=0.000000 (frame 361121) rms_diff=0.0000000 snr_db=138.2
+rusty-opus chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=0.0312 speed=769x ref_frames=1152000 max_diff=0.000000 (frame 361121) rms_diff=0.0000000 snr_db=138.2
+opuscule chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=0.0397 speed=605x ref_frames=1152000 max_diff=0.000006 (frame 49) rms_diff=0.0000001 snr_db=122.1
+opus-rs chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=0.0322 speed=746x ref_frames=1152000 max_diff=0.000000 (frame 361121) rms_diff=0.0000000 snr_db=138.2
+== chord-stereo-64-20ms.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=6.6960 speed=4x ref_frames=1152000 max_diff=0.000038 (frame 240704) rms_diff=0.0000092 snr_db=85.2
+opus-pure chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=0.0441 speed=544x ref_frames=1152000 max_diff=0.000000 (frame 499572) rms_diff=0.0000000 snr_db=137.6
+rusty-opus chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=0.0629 speed=382x ref_frames=1152000 max_diff=0.000000 (frame 499572) rms_diff=0.0000000 snr_db=137.6
+opuscule chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=0.0773 speed=310x ref_frames=1152000 max_diff=0.000005 (frame 52) rms_diff=0.0000001 snr_db=126.6
+opus-rs chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=0.0635 speed=378x ref_frames=1152000 max_diff=0.000000 (frame 499572) rms_diff=0.0000000 snr_db=137.6
+== chord-stereo-64-2p5ms.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=1.2246 speed=20x ref_frames=1152000 max_diff=0.000017 (frame 922496) rms_diff=0.0000088 snr_db=85.6
+opus-pure chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=0.0801 speed=300x ref_frames=1152000 max_diff=0.000000 (frame 865664) rms_diff=0.0000000 snr_db=139.3
+rusty-opus chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=0.1214 speed=198x ref_frames=1152000 max_diff=0.000000 (frame 865664) rms_diff=0.0000000 snr_db=139.3
+opuscule chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=0.1304 speed=184x ref_frames=1152000 max_diff=0.000009 (frame 1032400) rms_diff=0.0000018 snr_db=99.4
+opus-rs chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=0.0848 speed=283x ref_frames=1152000 max_diff=0.004931 (frame 291336) rms_diff=0.0003490 snr_db=53.7
+== chord-stereo-64-60ms.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=10.6182 speed=2x ref_frames=1152000 max_diff=0.000039 (frame 240706) rms_diff=0.0000092 snr_db=85.2
+opus-pure chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=0.0421 speed=570x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.6
+rusty-opus chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=0.0506 speed=474x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.6
+opuscule chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=0.0593 speed=405x ref_frames=1152000 max_diff=0.000005 (frame 52) rms_diff=0.0000001 snr_db=126.5
+opus-rs chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=0.0518 speed=463x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.6
+== chord-stereo-64-vbrOff.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=10.1157 speed=2x ref_frames=1152000 max_diff=0.000035 (frame 240707) rms_diff=0.0000092 snr_db=85.2
+opus-pure chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=0.0440 speed=546x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.8
+rusty-opus chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=0.0440 speed=545x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.8
+opuscule chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=0.0545 speed=441x ref_frames=1152000 max_diff=0.000005 (frame 52) rms_diff=0.0000001 snr_db=126.5
+opus-rs chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=0.0570 speed=421x ref_frames=1152000 max_diff=0.000000 (frame 456409) rms_diff=0.0000000 snr_db=137.8
+== chord-stereo-96-audio.opus  (reference: 2304000 values)
+opus-decoder chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=6.9469 speed=3x ref_frames=1152000 max_diff=0.000034 (frame 1057640) rms_diff=0.0000092 snr_db=85.2
+opus-pure chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=0.0316 speed=760x ref_frames=1152000 max_diff=0.000000 (frame 528039) rms_diff=0.0000000 snr_db=137.5
+rusty-opus chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=0.0361 speed=665x ref_frames=1152000 max_diff=0.000000 (frame 528039) rms_diff=0.0000000 snr_db=137.5
+opuscule chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=0.0463 speed=518x ref_frames=1152000 max_diff=0.000005 (frame 50) rms_diff=0.0000001 snr_db=126.6
+opus-rs chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=0.0377 speed=636x ref_frames=1152000 max_diff=0.000000 (frame 528039) rms_diff=0.0000000 snr_db=137.5
+== odd-stereo-96.opus  (reference: 961316 values)
+opus-decoder odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=2.8411 speed=4x ref_frames=480658 max_diff=0.000025 (frame 769) rms_diff=0.0000090 snr_db=89.9
+opus-pure odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=0.0159 speed=631x ref_frames=480658 max_diff=0.000000 (frame 5539) rms_diff=0.0000000 snr_db=139.4
+rusty-opus odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=0.0212 speed=472x ref_frames=480658 max_diff=0.000000 (frame 5539) rms_diff=0.0000000 snr_db=139.4
+opuscule odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=0.0210 speed=477x ref_frames=480658 max_diff=0.000005 (frame 674) rms_diff=0.0000002 snr_db=124.7
+opus-rs odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=0.0178 speed=561x ref_frames=480658 max_diff=0.000000 (frame 5539) rms_diff=0.0000000 snr_db=139.4
+== six-5p1-256.opus  (reference: 2880000 values)
+opus-decoder six-5p1-256.opus: frames=0 (symphonia says 480312) errors=501 nonfinite=0 peak=0.000 decode_s=0.0009 speed=0x ref_frames=480000 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf first_error=[packet 0: invalid packet]
+opus-pure six-5p1-256.opus: frames=480000 (symphonia says 480312) errors=0 nonfinite=0 peak=0.317 decode_s=0.0414 speed=241x ref_frames=480000 max_diff=0.000000 (frame 210201) rms_diff=0.0000000 snr_db=133.8
+rusty-opus six-5p1-256.opus: frames=480000 (symphonia says 480312) errors=0 nonfinite=0 peak=0.317 decode_s=0.0658 speed=152x ref_frames=480000 max_diff=0.000000 (frame 210201) rms_diff=0.0000000 snr_db=133.8
+opuscule six-5p1-256.opus: frames=480000 (symphonia says 480312) errors=0 nonfinite=0 peak=0.317 decode_s=0.0605 speed=165x ref_frames=480000 max_diff=0.000004 (frame 16050) rms_diff=0.0000001 snr_db=125.7
+opus-rs six-5p1-256.opus: frames=480000 (symphonia says 480312) errors=0 nonfinite=0 peak=0.317 decode_s=0.0583 speed=172x ref_frames=480000 max_diff=0.000000 (frame 210201) rms_diff=0.0000000 snr_db=133.8
+== speech-mono-12-8k.opus  (reference: 685452 values)
+opus-decoder speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0075 speed=1910x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opus-pure speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0050 speed=2838x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+rusty-opus speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0064 speed=2221x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opuscule speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0082 speed=1733x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opus-rs speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0076 speed=1879x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+== speech-mono-16-voip.opus  (reference: 685450 values)
+opus-decoder speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=1.9825 speed=7x ref_frames=685450 max_diff=0.008278 (frame 276152) rms_diff=0.0001745 snr_db=52.4
+opus-pure speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=0.0116 speed=1236x ref_frames=685450 max_diff=0.000000 (frame 111843) rms_diff=0.0000000 snr_db=145.9
+rusty-opus speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=0.0142 speed=1003x ref_frames=685450 max_diff=0.000000 (frame 111843) rms_diff=0.0000000 snr_db=145.9
+opuscule speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=0.0165 speed=867x ref_frames=685450 max_diff=0.000001 (frame 112162) rms_diff=0.0000000 snr_db=137.0
+opus-rs speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=0.0146 speed=979x ref_frames=685450 max_diff=0.000000 (frame 111843) rms_diff=0.0000000 snr_db=145.9
+== speech-mono-32-voip-16k.opus  (reference: 685449 values)
+opus-decoder speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0130 speed=1100x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opus-pure speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0092 speed=1546x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+rusty-opus speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0093 speed=1532x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opuscule speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0156 speed=915x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+opus-rs speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0145 speed=984x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+== sweep-mono-64-audio.opus  (reference: 1152000 values)
+opus-decoder sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=3.3155 speed=7x ref_frames=1152000 max_diff=0.000051 (frame 617033) rms_diff=0.0000103 snr_db=90.7
+opus-pure sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=0.0220 speed=1089x ref_frames=1152000 max_diff=0.000001 (frame 959061) rms_diff=0.0000001 snr_db=132.7
+rusty-opus sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=0.0239 speed=1004x ref_frames=1152000 max_diff=0.000001 (frame 959061) rms_diff=0.0000001 snr_db=132.7
+opuscule sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=0.0290 speed=828x ref_frames=1152000 max_diff=0.000006 (frame 1151765) rms_diff=0.0000002 snr_db=126.8
+opus-rs sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=0.0250 speed=960x ref_frames=1152000 max_diff=0.000001 (frame 959061) rms_diff=0.0000001 snr_db=132.7
+== sweep-stereo-128-audio.opus  (reference: 2304000 values)
+opus-decoder sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=6.2694 speed=4x ref_frames=1152000 max_diff=0.000048 (frame 870465) rms_diff=0.0000102 snr_db=90.8
+opus-pure sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=0.0493 speed=487x ref_frames=1152000 max_diff=0.000001 (frame 146556) rms_diff=0.0000001 snr_db=132.9
+rusty-opus sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=0.0536 speed=448x ref_frames=1152000 max_diff=0.000001 (frame 146556) rms_diff=0.0000001 snr_db=132.9
+opuscule sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=0.0682 speed=352x ref_frames=1152000 max_diff=0.000006 (frame 9321) rms_diff=0.0000004 snr_db=118.2
+opus-rs sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=0.0566 speed=424x ref_frames=1152000 max_diff=0.000001 (frame 1035933) rms_diff=0.0000001 snr_db=132.8
+== sweep-stereo-24-voip.opus  (reference: 2304000 values)
+opus-decoder sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=6.1402 speed=4x ref_frames=1152000 max_diff=0.357875 (frame 137090) rms_diff=0.0133982 snr_db=27.9
+opus-pure sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=0.0239 speed=1003x ref_frames=1152000 max_diff=0.000047 (frame 122742) rms_diff=0.0000002 snr_db=126.7
+rusty-opus sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=0.0285 speed=841x ref_frames=1152000 max_diff=0.000001 (frame 926037) rms_diff=0.0000001 snr_db=133.4
+opuscule sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=0.0368 speed=653x ref_frames=1152000 max_diff=0.000007 (frame 209045) rms_diff=0.0000002 snr_db=125.9
+opus-rs sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=0.0312 speed=769x ref_frames=1152000 max_diff=0.000001 (frame 885893) rms_diff=0.0000001 snr_db=133.4
+== tiny-mono-32.opus  (reference: 2400 values)
+opus-decoder tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0032 speed=16x ref_frames=2400 max_diff=0.000015 (frame 122) rms_diff=0.0000053 snr_db=94.5
+opus-pure tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0001 speed=474x ref_frames=2400 max_diff=0.000000 (frame 43) rms_diff=0.0000000 snr_db=178.7
+rusty-opus tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0001 speed=501x ref_frames=2400 max_diff=0.000000 (frame 43) rms_diff=0.0000000 snr_db=178.7
+opuscule tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0001 speed=377x ref_frames=2400 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=161.3
+opus-rs tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0001 speed=377x ref_frames=2400 max_diff=0.000000 (frame 43) rms_diff=0.0000000 snr_db=178.7
+
+## libopus 1.6.1 through opusic-sys (bundled), the same comparison
+libopus chord-stereo-192-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.615 decode_s=0.0580 speed=414x ref_frames=1152000 max_diff=0.000000 (frame 480736) rms_diff=0.0000000 snr_db=139.6
+libopus chord-stereo-48-10ms-lowdelay.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.652 decode_s=0.0296 speed=811x ref_frames=1152000 max_diff=0.000000 (frame 361121) rms_diff=0.0000000 snr_db=139.8
+libopus chord-stereo-64-20ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.620 decode_s=0.0280 speed=858x ref_frames=1152000 max_diff=0.000000 (frame 1000) rms_diff=0.0000000 snr_db=139.7
+libopus chord-stereo-64-2p5ms.opus: frames=1152000 (symphonia says 1152120) errors=0 nonfinite=0 peak=0.795 decode_s=0.0615 speed=390x ref_frames=1152000 max_diff=0.000000 (frame 1008166) rms_diff=0.0000000 snr_db=140.4
+libopus chord-stereo-64-60ms.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.635 decode_s=0.0287 speed=837x ref_frames=1152000 max_diff=0.000000 (frame 624387) rms_diff=0.0000000 snr_db=139.7
+libopus chord-stereo-64-vbrOff.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.649 decode_s=0.0341 speed=703x ref_frames=1152000 max_diff=0.000000 (frame 735) rms_diff=0.0000000 snr_db=139.8
+libopus chord-stereo-96-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.630 decode_s=0.0414 speed=580x ref_frames=1152000 max_diff=0.000000 (frame 192759) rms_diff=0.0000000 snr_db=139.7
+libopus odd-stereo-96.opus: frames=480658 (symphonia says 480970) errors=0 nonfinite=0 peak=0.413 decode_s=0.0141 speed=708x ref_frames=480658 max_diff=0.000000 (frame 22398) rms_diff=0.0000000 snr_db=140.0
+libopus six-5p1-256.opus: frames=480000 (symphonia says 480312) errors=0 nonfinite=0 peak=0.317 decode_s=0.0476 speed=210x ref_frames=480000 max_diff=0.000000 (frame 307137) rms_diff=0.0000000 snr_db=140.2
+libopus speech-mono-12-8k.opus: frames=685452 (symphonia says 685764) errors=0 nonfinite=0 peak=0.459 decode_s=0.0081 speed=1766x ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+libopus speech-mono-16-voip.opus: frames=685450 (symphonia says 685762) errors=0 nonfinite=0 peak=0.472 decode_s=0.0149 speed=961x ref_frames=685450 max_diff=0.000000 (frame 180111) rms_diff=0.0000000 snr_db=149.5
+libopus speech-mono-32-voip-16k.opus: frames=685449 (symphonia says 685761) errors=0 nonfinite=0 peak=0.457 decode_s=0.0134 speed=1064x ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+libopus sweep-mono-64-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.514 decode_s=0.0219 speed=1095x ref_frames=1152000 max_diff=0.000000 (frame 1121322) rms_diff=0.0000000 snr_db=137.5
+libopus sweep-stereo-128-audio.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.573 decode_s=0.0573 speed=419x ref_frames=1152000 max_diff=0.000000 (frame 1085838) rms_diff=0.0000000 snr_db=137.3
+libopus sweep-stereo-24-voip.opus: frames=1152000 (symphonia says 1152312) errors=0 nonfinite=0 peak=0.906 decode_s=0.0385 speed=623x ref_frames=1152000 max_diff=0.000000 (frame 1137324) rms_diff=0.0000000 snr_db=137.6
+libopus tiny-mono-32.opus: frames=2400 (symphonia says 2712) errors=0 nonfinite=0 peak=0.408 decode_s=0.0001 speed=757x ref_frames=2400 max_diff=0.000000 (frame 122) rms_diff=0.0000000 snr_db=172.3
+## libopus through symphonia-adapter-libopus 0.3.0 and Symphonia's AudioDecoder interface (gapless on)
+symphonia+adapter chord-stereo-192-audio.opus: channels=2 frames=1152000 demux+decode_s=0.0477 ref_frames=1152000 max_diff=0.000000 (frame 480736) rms_diff=0.0000000 snr_db=139.6
+symphonia+adapter chord-stereo-48-10ms-lowdelay.opus: channels=2 frames=1152000 demux+decode_s=0.0335 ref_frames=1152000 max_diff=0.000000 (frame 361121) rms_diff=0.0000000 snr_db=139.8
+symphonia+adapter chord-stereo-64-20ms.opus: channels=2 frames=1152000 demux+decode_s=0.0319 ref_frames=1152000 max_diff=0.000000 (frame 1000) rms_diff=0.0000000 snr_db=139.7
+symphonia+adapter chord-stereo-64-2p5ms.opus: channels=2 frames=1152000 demux+decode_s=0.0492 ref_frames=1152000 max_diff=0.000000 (frame 1008166) rms_diff=0.0000000 snr_db=140.4
+symphonia+adapter chord-stereo-64-60ms.opus: channels=2 frames=1152000 demux+decode_s=0.0299 ref_frames=1152000 max_diff=0.000000 (frame 624387) rms_diff=0.0000000 snr_db=139.7
+symphonia+adapter chord-stereo-64-vbrOff.opus: channels=2 frames=1152000 demux+decode_s=0.0289 ref_frames=1152000 max_diff=0.000000 (frame 735) rms_diff=0.0000000 snr_db=139.8
+symphonia+adapter chord-stereo-96-audio.opus: channels=2 frames=1152000 demux+decode_s=0.0378 ref_frames=1152000 max_diff=0.000000 (frame 192759) rms_diff=0.0000000 snr_db=139.7
+symphonia+adapter odd-stereo-96.opus: channels=2 frames=480658 demux+decode_s=0.0140 ref_frames=480658 max_diff=0.000000 (frame 22398) rms_diff=0.0000000 snr_db=140.0
+symphonia+adapter speech-mono-12-8k.opus: channels=1 frames=685452 demux+decode_s=0.0080 ref_frames=685452 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+symphonia+adapter speech-mono-16-voip.opus: channels=1 frames=685450 demux+decode_s=0.0142 ref_frames=685450 max_diff=0.000000 (frame 180111) rms_diff=0.0000000 snr_db=149.5
+symphonia+adapter speech-mono-32-voip-16k.opus: channels=1 frames=685449 demux+decode_s=0.0121 ref_frames=685449 max_diff=0.000000 (frame 0) rms_diff=0.0000000 snr_db=inf
+symphonia+adapter sweep-mono-64-audio.opus: channels=1 frames=1152000 demux+decode_s=0.0217 ref_frames=1152000 max_diff=0.000000 (frame 1121322) rms_diff=0.0000000 snr_db=137.5
+symphonia+adapter sweep-stereo-128-audio.opus: channels=2 frames=1152000 demux+decode_s=0.0496 ref_frames=1152000 max_diff=0.000000 (frame 1085838) rms_diff=0.0000000 snr_db=137.3
+symphonia+adapter sweep-stereo-24-voip.opus: channels=2 frames=1152000 demux+decode_s=0.0291 ref_frames=1152000 max_diff=0.000000 (frame 1137324) rms_diff=0.0000000 snr_db=137.6
+symphonia+adapter tiny-mono-32.opus: channels=1 frames=2400 demux+decode_s=0.0001 ref_frames=2400 max_diff=0.000000 (frame 122) rms_diff=0.0000000 snr_db=172.3
+## fuzz: 4000 mutated packets per run (bit flips, cuts, random bytes)
+libopus chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.1s
+libopus sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.1s
+libopus speech-mono-16-voip.opus: fuzz 4000 packets: ok=3493 err=507 panics=0 non-finite-output=0 in 0.1s
+libopus six-5p1-256.opus: fuzz 4000 packets: ok=2158 err=1842 panics=0 non-finite-output=0 in 0.2s
+libopus chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3479 err=521 panics=0 non-finite-output=0 in 0.1s
+opus-pure chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.1s
+opus-pure sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.2s
+opus-pure speech-mono-16-voip.opus: fuzz 4000 packets: ok=3493 err=507 panics=0 non-finite-output=0 in 0.1s
+opus-pure six-5p1-256.opus: fuzz 4000 packets: ok=2173 err=1827 panics=0 non-finite-output=0 in 0.3s
+opus-pure chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3479 err=521 panics=0 non-finite-output=0 in 0.1s
+rusty-opus chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.1s
+rusty-opus sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 0.1s
+rusty-opus speech-mono-16-voip.opus: fuzz 4000 packets: ok=3493 err=507 panics=0 non-finite-output=0 in 0.1s
+rusty-opus six-5p1-256.opus: fuzz 4000 packets: ok=2158 err=1842 panics=0 non-finite-output=0 in 0.2s
+rusty-opus chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3479 err=521 panics=0 non-finite-output=0 in 0.1s
+opuscule chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3512 err=488 panics=0 non-finite-output=0 in 0.2s
+opuscule sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3512 err=488 panics=0 non-finite-output=0 in 0.2s
+opuscule speech-mono-16-voip.opus: fuzz 4000 packets: ok=3492 err=508 panics=0 non-finite-output=0 in 0.1s
+opuscule six-5p1-256.opus: fuzz 4000 packets: ok=2158 err=1842 panics=0 non-finite-output=0 in 0.3s
+opuscule chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3478 err=522 panics=0 non-finite-output=0 in 0.1s
+opus-rs chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3515 err=485 panics=0 non-finite-output=0 in 0.1s
+opus-rs sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3515 err=485 panics=0 non-finite-output=0 in 0.2s
+opus-rs speech-mono-16-voip.opus: fuzz 4000 packets: ok=3495 err=505 panics=0 non-finite-output=0 in 0.1s
+opus-rs six-5p1-256.opus: fuzz 4000 packets: ok=2158 err=1842 panics=0 non-finite-output=0 in 0.3s
+opus-rs chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3481 err=519 panics=0 non-finite-output=0 in 0.1s
+opus-decoder chord-stereo-64-20ms.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 17.9s
+opus-decoder sweep-stereo-24-voip.opus: fuzz 4000 packets: ok=3513 err=487 panics=0 non-finite-output=0 in 28.4s
+opus-decoder speech-mono-16-voip.opus: fuzz 4000 packets: ok=3493 err=507 panics=0 non-finite-output=0 in 12.1s
+opus-decoder six-5p1-256.opus: fuzz 4000 packets: ok=0 err=4000 panics=0 non-finite-output=0 in 0.0s
+opus-decoder chord-stereo-64-2p5ms.opus: fuzz 4000 packets: ok=3479 err=521 panics=0 non-finite-output=0 in 1.4s
+## stripped release binary of the bench per engine, bytes (android-sizes.sh; none = Symphonia's Ogg demuxer only)
+aarch64-linux-android none 570512
+aarch64-linux-android libopus 732216
+aarch64-linux-android opus-decoder 759976
+aarch64-linux-android opus-pure 835784
+aarch64-linux-android rusty-opus 872488
+aarch64-linux-android opuscule 736168
+aarch64-linux-android opus-rs 846192
+armv7-linux-androideabi none 444384
+armv7-linux-androideabi libopus 567296
+armv7-linux-androideabi opus-decoder 581528
+armv7-linux-androideabi opus-pure 632504
+armv7-linux-androideabi rusty-opus 640392
+armv7-linux-androideabi opuscule 566008
+armv7-linux-androideabi opus-rs 638320
+x86_64-linux-android none 617760
+x86_64-linux-android libopus 806688
+x86_64-linux-android opus-decoder 845024
+x86_64-linux-android opus-pure 937208
+x86_64-linux-android rusty-opus 965816
+x86_64-linux-android opuscule 813248
+x86_64-linux-android opus-rs 957168

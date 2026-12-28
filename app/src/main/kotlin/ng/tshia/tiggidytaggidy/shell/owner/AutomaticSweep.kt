@@ -5,9 +5,11 @@ import android.util.Log
 import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /** What one [AutomaticSweep] did: songs [written], and songs that [kept] their suggestions. */
 data class SweepResult(val written: Int, val kept: Int)
@@ -47,6 +49,8 @@ class AutomaticSweep(
     private val acceptAllAtWork: () -> Boolean,
     /** Whether the app may write into the music files at all. */
     private val permitted: () -> Boolean,
+    /** The cover switches: a cover row they do not want is not written (review fix F6). */
+    private val switches: () -> CoverSwitches = { CoverSwitches(fill = true, improve = true) },
 ) {
     private fun mayWrite() = mode() == WriteMode.AUTOMATIC && !acceptAllAtWork()
 
@@ -58,13 +62,18 @@ class AutomaticSweep(
         if (!mayWrite() || !permitted()) return SweepResult(0, 0)
         var written = 0
         var kept = 0
-        for (planned in askAcceptAll(suggestions).songs) {
+        for (planned in askAcceptAll(suggestions, switches()).songs) {
             if (!mayStartAnother() || !mayWrite()) break
             val uri = planned.uri
             val song = songOf(uri) ?: continue
             val stamp = stampOf(uri) ?: continue
             if (leftAlone(uri, stamp)) continue
-            val rows = suggestions.of(uri, stamp).filter { it.kind != SuggestionKind.DIFFERS }
+            val wanted = switches()
+            val rows =
+                suggestions
+                    .of(uri, stamp)
+                    .filter { it.kind != SuggestionKind.DIFFERS }
+                    .filter { it.item != SuggestionItem.COVER || wanted.wants(it.kind) }
             if (rows.isEmpty()) continue
             val keys =
                 rows.mapNotNull { row -> accepting.keyOf(row)?.let { row.item to it } }.toMap()

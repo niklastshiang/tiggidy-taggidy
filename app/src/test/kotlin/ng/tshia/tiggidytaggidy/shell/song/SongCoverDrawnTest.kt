@@ -1,19 +1,25 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.io.File
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -44,25 +50,30 @@ class SongCoverDrawnTest {
             .asImageBitmap()
 
     /** The song view with the file's cover alone, swiped to the end. */
-    private fun showEnd(topInset: Dp = 0.dp) {
+    private fun showEnd(topInset: Dp = 0.dp, fontScale: Float = 1f) {
         val state = songState(teardrop())
         val swipe = SwipeView(listOf(SwipePage(null, red, null)), null)
         compose.setContent {
-            TiggidyTheme(darkTheme = false) {
-                SongScreen(state, red, {}, {}, swipe = swipe, topInset = topInset)
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                TiggidyTheme(darkTheme = false) {
+                    SongScreen(state, red, {}, swipe = swipe, topInset = topInset)
+                }
             }
         }
         compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
         compose.waitForIdle()
     }
 
+    /** Each text is whole on one line: nothing wrapped, ellipsised or cut. */
     private fun assertWhole(vararg texts: String) {
         showEnd()
         for (text in texts) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
             val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
-            val paragraph = results.single().multiParagraph
+            val layout = results.single()
+            val paragraph = layout.multiParagraph
             assertEquals("$text lines", 1, paragraph.lineCount)
             assertTrue(
                 "$text needs ${paragraph.maxIntrinsicWidth} px of ${paragraph.width}",
@@ -71,14 +82,87 @@ class SongCoverDrawnTest {
         }
     }
 
+    /**
+     * The end of the swipe at font scale 2.0, into `app/build/pictures/app-shell-148/` for the eye.
+     */
+    private fun picture(language: String) {
+        showEnd(topInset = 40.dp, fontScale = 2f)
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("build/pictures/app-shell-148").apply { mkdirs() }
+        File(dir, "$language-cover-swipe-end-scale2.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        assertTrue(image.width > 0 && image.height > 200)
+    }
+
     @Test
     fun englishTextsAreWhole() =
-        assertWhole("Picture from file", "Search on COV", "The cover in the file stays")
+        assertWhole(
+            "Picture from file",
+            "Covers on COV (browser)",
+            "The cover in the file stays",
+        )
+
+    /**
+     * At twice the font size the tile labels may wrap but are never cut: no line ellipsised, no
+     * more than two lines, the text inside its tile and the tile inside the screen.
+     */
+    private fun assertNotCutAtTwiceTheFontSize(vararg texts: String) {
+        showEnd(topInset = 40.dp, fontScale = 2f)
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        for (text in texts) {
+            val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            val results = mutableListOf<TextLayoutResult>()
+            val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            val layout = results.single()
+            assertTrue(
+                "$text is ellipsised",
+                (0 until layout.lineCount).none { layout.isLineEllipsized(it) },
+            )
+            assertTrue("$text needs more than two lines", layout.lineCount <= 2)
+            assertEquals(text.length, layout.layoutInput.text.length)
+            val box = node.boundsInRoot
+            val tile = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+            assertTrue(
+                "$text sticks out of its tile: $box in $tile",
+                box.top >= tile.top - 1 &&
+                    box.bottom <= tile.bottom + 1 &&
+                    box.left >= tile.left - 1 &&
+                    box.right <= tile.right + 1,
+            )
+            assertTrue(
+                "$text lies outside the screen: $box in $root",
+                box.top >= root.top &&
+                    box.bottom <= root.bottom &&
+                    box.left >= root.left &&
+                    box.right <= root.right,
+            )
+        }
+    }
+
+    @Test
+    fun theEnglishTileLabelsAreNotCutAtTwiceTheFontSize() =
+        assertNotCutAtTwiceTheFontSize("Picture from file", "Covers on COV (browser)")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanTileLabelsAreNotCutAtTwiceTheFontSize() =
+        assertNotCutAtTwiceTheFontSize("Bild aus Datei", "Cover auf COV (Browser)")
+
+    @Test fun theEnglishEndAtTwiceTheFontSizeIsDrawn() = picture("en")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanEndAtTwiceTheFontSizeIsDrawn() = picture("de")
 
     @Test
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
     fun germanTextsAreWhole() =
-        assertWhole("Bild aus Datei", "Auf COV suchen", "Das Cover in der Datei bleibt")
+        assertWhole(
+            "Bild aus Datei",
+            "Cover auf COV (Browser)",
+            "Das Cover in der Datei bleibt",
+        )
 
     @Test
     fun atTheEndTheRightQuarterOfTheLastCoverStaysInView() {
@@ -99,7 +183,7 @@ class SongCoverDrawnTest {
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val cover = compose.onNodeWithTag("cover").fetchSemanticsNode().boundsInRoot
         val pick = bounds("Picture from file")
-        val cov = bounds("Search on COV")
+        val cov = bounds("Covers on COV (browser)")
         val dp = cover.width / 412
         val drawn = compose.onNodeWithTag("cover").captureToImage().toPixelMap()
         assertEquals(pick.top - 40 * dp, cover.bottom - cov.bottom, 2f)
@@ -131,7 +215,7 @@ class SongCoverDrawnTest {
         val state = songState(teardrop())
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(state, red, {}, {}, swipe = SwipeView(pages, null, picks = 1))
+                SongScreen(state, red, {}, swipe = SwipeView(pages, null, picks = 1))
             }
         }
         compose.onNodeWithText("Your own picture").assertExists()

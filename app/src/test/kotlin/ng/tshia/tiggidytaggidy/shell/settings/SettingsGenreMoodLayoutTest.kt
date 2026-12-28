@@ -107,8 +107,14 @@ class SettingsGenreMoodLayoutTest {
             "Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, " +
                 "Music Technology Group, Barcelona.",
         )
-        compose.onNodeWithText("Von MusicBrainz, sonst am Ladekabel gehört").performScrollTo()
-        assertWhole("Von MusicBrainz, sonst am Ladekabel gehört")
+        compose
+            .onNodeWithText(
+                "Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.",
+            )
+            .performScrollTo()
+        assertWhole(
+            "Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.",
+        )
         val licence =
             compose.onNodeWithText("Frei für nicht-kommerzielle Nutzung", substring = true)
         val delete = compose.onNodeWithText("Modelle löschen")
@@ -118,8 +124,8 @@ class SettingsGenreMoodLayoutTest {
     @Test
     fun theConsentsTextsAreWholeAndInsideTheDialog() {
         show()
-        compose.onAllNodesWithText("Laden")[0].performScrollTo().performClick()
-        assertWhole("Modelle für Genre und Stimmung laden?")
+        compose.onAllNodesWithText("Herunterladen")[0].performScrollTo().performClick()
+        assertWhole("Modelle für Genre und Stimmung herunterladen?")
         assertWhole("Music Technology Group, Universitat Pompeu Fabra")
         assertWhole("CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · nicht kommerziell")
         assertWhole(

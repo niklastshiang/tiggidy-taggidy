@@ -25,6 +25,13 @@ enum class QueueState {
     WAITING_FOR_GRANT,
 }
 
+/**
+ * The one definition of a song a run can take now: queued, not set aside, and of the origin the run
+ * works on. [SongQueue.next] takes from it and [SongQueue.toHandOver] counts it (the run's y,
+ * SPEC-status 2a), so the two cannot differ. Arguments: see [SongQueue.takeableArgs].
+ */
+private const val TAKEABLE = "state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')"
+
 /** The persistent song queue: new songs first, then the backlog (SPEC-library). */
 class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
@@ -72,18 +79,12 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             .rawQuery(
                 """
                 SELECT uri, relative_path, display_name, mime_type, duration_ms, generation_added
-                FROM songs WHERE state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')
+                FROM songs WHERE $TAKEABLE
                 ORDER BY CASE origin WHEN ? THEN 0 ELSE 1 END, generation_added, uri
                 LIMIT ?
                 """
                     .trimIndent(),
-                arrayOf(
-                    QueueState.QUEUED.name,
-                    Origin.NEW.name,
-                    if (includeBacklog) "1" else "0",
-                    Origin.NEW.name,
-                    limit.toString(),
-                ),
+                takeableArgs(includeBacklog) + arrayOf(Origin.NEW.name, limit.toString()),
             )
             .use { cursor ->
                 buildList {
@@ -228,6 +229,69 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     /** Puts [song] back in the queue; its origin stays. */
     fun requeue(song: Song) = setState(song, QueueState.QUEUED)
 
+    /**
+     * How many times the owner's taps put the song at [uri] back in the queue ([requeueIn]), or
+     * null when the queue does not know it. A run reads it when it takes the song and gives it to
+     * [end] (SPEC-standings 10, 15 and part D).
+     */
+    fun requeues(uri: Uri): Int? = requeuesIn(db.readableDatabase, uri)
+
+    private fun requeuesIn(from: SQLiteDatabase, uri: Uri): Int? =
+        from.rawQuery("SELECT requeues FROM songs WHERE uri = ?", arrayOf(uri.toString())).use {
+            if (it.moveToFirst()) it.getInt(0) else null
+        }
+
+    /**
+     * Ends the run's or the service's turn with [song]: sets [state] only when the owner's taps did
+     * not put the song back in the queue since the run took it ([seen], read by [requeues] at the
+     * take; null: no check), in one statement that compares the counter. When they did, the song
+     * stays queued, whatever the run learned about it is dropped by [discard] in the same
+     * transaction (what the run remembered for the old state must not put back what the tap
+     * forgot), and the answer is false: the song is work left, not an ended one. A song the queue
+     * does not know any more is true, and nothing is done.
+     */
+    fun end(song: Song, state: QueueState, seen: Int?, discard: (Uri) -> Unit = {}): Boolean {
+        if (seen == null) {
+            setState(song, state)
+            return true
+        }
+        return db.writableDatabase.transaction {
+            val row = ContentValues()
+            row.put("state", state.name)
+            val changed =
+                update(
+                    "songs",
+                    row,
+                    "uri = ? AND requeues = ?",
+                    arrayOf(song.uri.toString(), "$seen"),
+                )
+            if (changed > 0 || requeuesIn(this, song.uri) == null) {
+                true
+            } else {
+                discard(song.uri)
+                false
+            }
+        }
+    }
+
+    /**
+     * For a turn that does not end a queue state (the alignment service's): when the owner's taps
+     * put [uri] back in the queue since [seen], [discard] drops what the turn remembered, in one
+     * transaction with the check; true when nothing changed.
+     */
+    fun settle(uri: Uri, seen: Int?, discard: (Uri) -> Unit): Boolean {
+        if (seen == null) return true
+        return db.writableDatabase.transaction {
+            val now = requeuesIn(this, uri)
+            if (now == null || now == seen) {
+                true
+            } else {
+                discard(uri)
+                false
+            }
+        }
+    }
+
     /** Puts the song at [uri] back in the queue, when the queue knows it; its origin stays. */
     fun requeue(uri: Uri) {
         val row = ContentValues()
@@ -235,11 +299,64 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         db.writableDatabase.update("songs", row, "uri = ?", arrayOf(uri.toString()))
     }
 
-    /** Puts every skipped song back in the queue. */
-    fun requeueSkipped() {
+    /**
+     * The owner's tap puts the song back in the queue inside the caller's transaction on [w]
+     * (SPEC-standings 15): the song at [uri] goes back to work with the rest of that transaction,
+     * or not at all; its origin stays, and its counter ([requeues]) goes up in the same statement.
+     * Says how many rows changed: 0 when the queue does not know the song.
+     */
+    fun requeueIn(w: android.database.sqlite.SQLiteDatabase, uri: Uri): Int {
+        // Counted: a run that holds the song since before the tap sees that it must not end it.
+        val statement =
+            w.compileStatement(
+                "UPDATE songs SET state = ?, requeues = requeues + 1 WHERE uri = ?",
+            )
+        statement.bindString(1, QueueState.QUEUED.name)
+        statement.bindString(2, uri.toString())
+        return statement.executeUpdateDelete()
+    }
+
+    /**
+     * Puts every skipped song back in the queue, except those at [except]: a song whose remembered
+     * answer says nothing is due stays skipped, and is not work.
+     */
+    fun requeueSkipped(except: Set<Uri> = emptySet()) {
         val row = ContentValues()
         row.put("state", QueueState.QUEUED.name)
-        db.writableDatabase.update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
+        db.writableDatabase.transaction {
+            // The ones left alone are named first, then put back: there are few, and a list in the
+            // statement could grow past SQLite's limit of variables.
+            val kept = except.filter { uri ->
+                rawQuery(
+                        "SELECT 1 FROM songs WHERE uri = ? AND state = ?",
+                        arrayOf(uri.toString(), QueueState.SKIPPED.name),
+                    )
+                    .use { it.moveToFirst() }
+            }
+            update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
+            val back = ContentValues()
+            back.put("state", QueueState.SKIPPED.name)
+            for (uri in kept) update("songs", back, "uri = ?", arrayOf(uri.toString()))
+        }
+    }
+
+    /**
+     * Sets the songs at [uris] that are queued back to skipped, in one transaction: songs the job
+     * leaves alone are no work for a run (SPEC-status, review fix F15). Only a queued row changes.
+     */
+    fun skipQueued(uris: Collection<Uri>) {
+        val row = ContentValues()
+        row.put("state", QueueState.SKIPPED.name)
+        db.writableDatabase.transaction {
+            for (uri in uris) {
+                update(
+                    "songs",
+                    row,
+                    "uri = ? AND state = ?",
+                    arrayOf(uri.toString(), QueueState.QUEUED.name),
+                )
+            }
+        }
     }
 
     /**
@@ -269,6 +386,56 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             .rawQuery("SELECT uri FROM songs WHERE state = ?", arrayOf(QueueState.QUEUED.name))
             .use { cursor ->
                 buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
+
+    /**
+     * The URIs of the queued songs, those set aside included, with the filter of [next]: the songs
+     * a run for the charger would try (SPEC-status 5).
+     */
+    fun queuedWork(includeBacklog: Boolean = true): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri FROM songs WHERE state = ? AND (origin = ? OR ? = '1')",
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                ),
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
+
+    /**
+     * How many songs [next] can still take: queued, not set aside, and new ones only without
+     * [includeBacklog] (the run's y, SPEC-status 2a).
+     */
+    fun toHandOver(includeBacklog: Boolean = true): Int =
+        db.readableDatabase
+            .rawQuery("SELECT COUNT(*) FROM songs WHERE $TAKEABLE", takeableArgs(includeBacklog))
+            .use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+
+    /**
+     * How many songs are set aside: still queued, but left out of [next]; with the filter of [next]
+     * ([includeBacklog] false leaves the backlog's out).
+     */
+    fun setAsideCount(includeBacklog: Boolean = true): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 1 " +
+                    "AND (origin = ? OR ? = '1')",
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                ),
+            )
+            .use {
+                it.moveToFirst()
+                it.getInt(0)
             }
 
     /** Number of songs waiting in the queue. */
@@ -360,6 +527,9 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             )
         }
     }
+
+    private fun takeableArgs(includeBacklog: Boolean): Array<String> =
+        arrayOf(QueueState.QUEUED.name, Origin.NEW.name, if (includeBacklog) "1" else "0")
 
     private fun setState(song: Song, state: QueueState) {
         val row = ContentValues()

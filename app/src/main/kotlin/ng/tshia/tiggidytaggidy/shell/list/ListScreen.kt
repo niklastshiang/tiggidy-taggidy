@@ -61,12 +61,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
+import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the top bar with
@@ -89,7 +92,7 @@ fun ListScreen(
     onCancel: () -> Unit,
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
-    onTakeBackLastRun: () -> Unit = {},
+    onAskTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
@@ -108,6 +111,8 @@ fun ListScreen(
     onDownloadGenreMood: () -> Unit = {},
     onTryGrantsAgain: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
+    pluggedIn: () -> Boolean = { false },
+    statusCard: StatusCardState? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -115,6 +120,7 @@ fun ListScreen(
         SyncDialog(
             state,
             lowWithoutCharger = remember { lowWithoutCharger() },
+            charging = remember { pluggedIn() },
             onStart = {
                 syncing = false
                 onStartSync()
@@ -122,19 +128,13 @@ fun ListScreen(
             onDismiss = { syncing = false },
         )
     }
-    var takingBack by remember { mutableStateOf(false) }
-    if (takingBack) {
-        LastRunDialog(
-            state.lastRunSongs,
-            onConfirm = {
-                takingBack = false
-                onTakeBackLastRun()
-            },
-            onDismiss = { takingBack = false },
-        )
-    }
     state.accept.takeBack?.let {
-        LastRunDialog(it.songs, onConfirm = onConfirmTakeBackRun, onDismiss = onDismissTakeBackRun)
+        LastRunDialog(
+            it.songs,
+            state.accept.takeBackList,
+            onConfirm = onConfirmTakeBackRun,
+            onDismiss = onDismissTakeBackRun,
+        )
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
@@ -144,7 +144,7 @@ fun ListScreen(
         if (field == null) {
             TopBar(
                 lastRun = state.lastRunSongs > 0,
-                onTakeBack = { takingBack = true },
+                onTakeBack = onAskTakeBackLastRun,
                 onSearch = {
                     opening = true
                     search.open()
@@ -202,6 +202,7 @@ fun ListScreen(
                         state.showsSuggestionsCard,
                         state.emptyReason != null,
                         state.progress != null,
+                        statusCard != null && statusCard !is StatusCardState.Done,
                     )
                     .count { it }
         // What the owner meets first among the songs: when it changes (a song or a group arrives
@@ -252,6 +253,14 @@ fun ListScreen(
             ) {
                 item(key = "head") {
                     Column(Modifier.animateItem(null, placement, null)) {
+                        StatusSlot(
+                            statusCard,
+                            onWorkNow = { syncing = true },
+                            onLookThrough = onLookThrough,
+                            onTryAgain = onTryGrantsAgain,
+                        ) {
+                            state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        }
                         state.genreMoodOffer?.let {
                             GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
                         }
@@ -259,7 +268,8 @@ fun ListScreen(
                             key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                         }
                         if (state.storageShort) StorageShortNotice()
-                        if (state.grantsLeft > 0)
+                        // The status card says it (state 13); the notice stays where none is wired.
+                        if (state.grantsLeft > 0 && statusCard == null)
                             GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
                         state.lastRunResult?.let { result -> LastRunLine(result) }
                         state.ownersNote?.let { note -> OwnersLine(note) }
@@ -274,8 +284,11 @@ fun ListScreen(
                                 onTakeBack = onAskTakeBackRun,
                             )
                         }
-                        state.emptyReason?.let { reason -> EmptyText(reason) }
-                        state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        state.emptyReason?.let { reason -> EmptyText(reason, state.emptyBlockedBy) }
+                        // Without a status card the progress card keeps its old place.
+                        if (statusCard == null) {
+                            state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        }
                     }
                 }
                 val look = RowLook(placement, justDone)
@@ -653,14 +666,24 @@ internal fun CardBody(last: Boolean, content: @Composable () -> Unit) {
 
 /** The sentence of a list without songs, under the notices. */
 @Composable
-private fun EmptyText(reason: EmptyReason) {
+private fun EmptyText(reason: EmptyReason, blockedBy: List<Requirement>) {
     Text(
-        stringResource(
-            when (reason) {
-                EmptyReason.WAITING_FOR_PERMISSIONS -> R.string.list_empty_waiting
-                EmptyReason.NO_SONGS -> R.string.list_empty_none
-            },
-        ),
+        when (reason) {
+            EmptyReason.WAITING_FOR_PERMISSIONS -> {
+                val names = blockedBy.map { stringResource(it.label) }
+                val joined =
+                    if (names.size < 2) names.joinToString("")
+                    else
+                        stringResource(
+                            R.string.list_empty_names_and,
+                            names.dropLast(1).joinToString(", "),
+                            names.last(),
+                        )
+                stringResource(R.string.list_empty_waiting, joined)
+            }
+            EmptyReason.READING -> stringResource(R.string.list_empty_reading)
+            EmptyReason.NO_SONGS -> stringResource(R.string.list_empty_none)
+        },
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 16.sp,

@@ -91,7 +91,8 @@ class SuggestionsKindsTest {
         declined.decline(TestRows.uri(2), SuggestionItem.YEAR, null, "1999")
         assertEquals(
             setOf(
-                DeclinedNo(TestRows.uri(1), SuggestionItem.ALBUM, "Old album"),
+                DeclinedNo(TestRows.uri(1), SuggestionItem.ALBUM, "Old album", "A"),
+                DeclinedNo(TestRows.uri(1), SuggestionItem.ALBUM, "Old album", "B"),
                 DeclinedNo(TestRows.uri(2), SuggestionItem.YEAR, "1999"),
             ),
             declined.all().toSet(),

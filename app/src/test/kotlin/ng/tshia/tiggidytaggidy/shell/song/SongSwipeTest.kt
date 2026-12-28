@@ -27,6 +27,7 @@ import org.robolectric.RobolectricTestRunner
 /** The cover swipe's state in the song's controller (SPEC-cover 12 and 14, expressive-look 15). */
 @RunWith(RobolectricTestRunner::class)
 class SongSwipeTest {
+    private var snapshot = SettingsSnapshot()
     private var row = TestRows.complete(1)
     private val entry = Song(row.uri, "Music/", "file1.flac", "audio/flac", 1L, 1L)
 
@@ -62,14 +63,13 @@ class SongSwipeTest {
             scope = CoroutineScope(Dispatchers.Unconfined),
             io = Dispatchers.Unconfined,
             uri = row.uri,
-            sources = SongSources({ row }, { entry }, { false }, { SettingsSnapshot() }),
+            sources = SongSources({ row }, { entry }, { false }, { snapshot }),
             builder = SongStateBuilder { _: Uri, _: FileStamp -> Memory.New },
             covers =
                 object : CoverSource {
                     override suspend fun cover(song: Song) = byteArrayOf(1)
                 },
             decode = { bytes, _ -> if (bytes[0] in undecodable) null else bitmapOf(bytes) },
-            retry = {},
             hueOf = { it.width * 10 },
             candidates = { row, inFile ->
                 loads += row to inFile
@@ -83,6 +83,25 @@ class SongSwipeTest {
                 keptPictures += picture
             },
         )
+    }
+
+    @Test
+    fun ignoresBothSwitches() {
+        // SPEC-says-what-it-does 19: the owner's own swipe is not gated by either cover switch.
+        snapshot =
+            SettingsSnapshot(
+                barItems =
+                    ng.tshia.tiggidytaggidy.core.BarItem.entries -
+                        ng.tshia.tiggidytaggidy.core.BarItem.COVER,
+                coverFill = false,
+                coverImprove = false,
+            )
+        controller.show(1080)
+        controller.loadSwipe(1080)
+        assertEquals(3, controller.swipe.value!!.pages.size)
+        controller.settle(2)
+        controller.leave()
+        assertTrue(kept.single() is Candidate.FromArchive)
     }
 
     @Test

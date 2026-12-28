@@ -5,8 +5,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The song being aligned: song [n] of [m], [title], with [done] of [total] steps finished; [uri] is
- * the song's, so that its own screen can tell (SPEC-expressive-look, 6).
+ * What the service does with a song: its lyrics are timed, or its genre is heard (SPEC-status 13).
+ */
+enum class AligningKind {
+    ALIGNING,
+    HEARING,
+}
+
+/**
+ * The song being aligned or heard: song [n] of [m], [title], with [done] of [total] steps finished;
+ * [uri] is the song's, so that its own screen can tell (SPEC-expressive-look, 6); [kind] says
+ * which.
  */
 data class AligningNow(
     val title: String,
@@ -15,6 +24,7 @@ data class AligningNow(
     val done: Int,
     val total: Int,
     val uri: String? = null,
+    val kind: AligningKind = AligningKind.ALIGNING,
 )
 
 /**
@@ -41,8 +51,9 @@ class PublishingNotice(private val inner: AlignmentNotice) : AlignmentNotice by 
     }
 
     override fun hearing(title: String, n: Int, m: Int, uri: String) {
-        // The card says "aligning"; a song that is heard for its genre is not shown as aligned.
-        AlignmentProgress.set(null)
+        // A song that is heard for its genre is published with its kind: it is not "timed"
+        // (SPEC-status 13).
+        AlignmentProgress.set(AligningNow(title, n, m, 0, 0, uri, AligningKind.HEARING))
         inner.hearing(title, n, m, uri)
     }
 

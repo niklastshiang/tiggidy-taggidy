@@ -55,7 +55,6 @@ class SongExplicitTest {
                     override suspend fun cover(song: Song) = null
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
-            retry = {},
             candidates = { _, _ -> Candidates(listOf(before), null) },
             pictureSize = { null },
             keep = { choice, _ -> kept += choice },
@@ -174,7 +173,7 @@ class SongExplicitTest {
         val line =
             compose
                 .onNodeWithText(
-                    "Wird übernommen, wenn du die Ansicht verlässt",
+                    "Wird verwendet, wenn du die Ansicht verlässt",
                     useUnmergedTree = true,
                 )
                 .fetchSemanticsNode()

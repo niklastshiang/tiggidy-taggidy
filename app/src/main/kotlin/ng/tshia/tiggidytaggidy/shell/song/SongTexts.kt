@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.isDamaged
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 import ng.tshia.tiggidytaggidy.shell.list.formatter
 import ng.tshia.tiggidytaggidy.shell.nameRes
@@ -54,7 +55,15 @@ internal fun QualityLine.text(): String {
     return if (rest.isEmpty()) codec.label() else "${codec.label()} $rest"
 }
 
-/** The word of the quality card: Good, OK or Low. */
+/**
+ * The word of the quality card's headline: the light's word, except for a red light that says
+ * damaged (SPEC-standings 16): then it is "Damaged", as the row, the strip and the legend say.
+ */
+@Composable
+internal fun QualityView.word(): String =
+    if (isDamaged(light, reasons)) stringResource(R.string.song_quality_damaged) else light.word()
+
+/** The word of a light: Good, OK or Low. */
 @Composable
 internal fun Light.word(): String =
     stringResource(
@@ -104,7 +113,12 @@ private fun LyricsLine.cardText(locale: Locale): String =
         LyricsLine.TakenBack -> stringResource(R.string.song_lyrics_taken_back)
     }
 
-/** "7 of 11 · mood and BPM cannot be filled in this version yet" (what [marks] say). */
+/**
+ * "6 of 7 · meets the bar · cover declined by you" (what [marks] say, in this order, SPEC-standings
+ * 5): the count of the items met; what waits for the owner's answer, and then nothing else; "meets
+ * the bar" when every item is met or declined; the declined items by name; low quality; what no
+ * version can fill.
+ */
 @Composable
 internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     val locale = currentLocale()
@@ -114,20 +128,41 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     if (waiting > 0) {
         return "$count · " + pluralStringResource(R.plurals.song_bar_waiting, waiting, waiting)
     }
-    val stuck = marks.filter { it.state == MarkState.MISSING_NOT_FILLABLE }.map { it.item }
-    val names = stuck.map { stringResource(it.nameRes) }
-    return when {
-        names.isNotEmpty() ->
-            "$count · " +
-                pluralStringResource(
-                    R.plurals.song_bar_unfillable,
-                    names.size,
-                    ListFormatter.getInstance(locale).format(names),
-                )
-        met == marks.size && marks.isNotEmpty() ->
-            "$count · " + stringResource(R.string.song_bar_meets)
-        else -> count
+    @Composable
+    fun names(state: MarkState) =
+        marks.filter { it.state == state }.map { it.item }.map { stringResource(it.nameRes) }
+    val declined = names(MarkState.DECLINED)
+    val stuck = names(MarkState.MISSING_NOT_FILLABLE)
+    val parts = mutableListOf(count)
+    if (
+        marks.isNotEmpty() &&
+            marks.all { it.state == MarkState.MET || it.state == MarkState.DECLINED }
+    ) {
+        parts += stringResource(R.string.song_bar_meets)
     }
+    if (declined.isNotEmpty()) {
+        parts +=
+            pluralStringResource(
+                R.plurals.song_bar_declined,
+                declined.size,
+                ListFormatter.getInstance(locale).format(declined),
+            )
+    }
+    if (marks.any { it.state == MarkState.LOW_QUALITY }) {
+        parts += stringResource(R.string.song_bar_low_quality)
+    }
+    if (marks.any { it.state == MarkState.DAMAGED }) {
+        parts += stringResource(R.string.song_bar_damaged)
+    }
+    if (stuck.isNotEmpty()) {
+        parts +=
+            pluralStringResource(
+                R.plurals.song_bar_unfillable,
+                stuck.size,
+                ListFormatter.getInstance(locale).format(stuck),
+            )
+    }
+    return parts.joinToString(" · ")
 }
 
 /** The channel count in words: "2 (stereo)". */

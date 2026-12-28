@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.clickTopLeft
@@ -74,13 +76,17 @@ class ListScreenTest {
     }
 
     private var lastRuns = 0
+    private var asks = 0
     private var lowWithoutCharger = false
 
     private fun show(state: ListState, dark: Boolean = false) {
+        // The question of "Undo the last run" comes from the controller; here the state takes its
+        // place: asking shows it, confirming or cancelling clears it.
+        val shown = mutableStateOf(state)
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
                 ListScreen(
-                    state,
+                    shown.value,
                     loader,
                     onOpenSong = { opened += it },
                     onOpenSettings = { settings++ },
@@ -89,7 +95,24 @@ class ListScreenTest {
                     onFix = { fixed += it },
                     onCancel = { cancelled++ },
                     onStartSync = { syncs++ },
-                    onTakeBackLastRun = { lastRuns++ },
+                    onAskTakeBackLastRun = {
+                        asks++
+                        shown.value =
+                            shown.value.copy(
+                                accept =
+                                    AcceptAllPart(
+                                        takeBack = TakeBackAsk(7, shown.value.lastRunSongs),
+                                        takeBackList = emptyList(),
+                                    ),
+                            )
+                    },
+                    onConfirmTakeBackRun = {
+                        lastRuns++
+                        shown.value = shown.value.copy(accept = AcceptAllPart())
+                    },
+                    onDismissTakeBackRun = {
+                        shown.value = shown.value.copy(accept = AcceptAllPart())
+                    },
                     lowWithoutCharger = { lowWithoutCharger },
                 )
             }
@@ -101,14 +124,14 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithContentDescription("Only songs that miss something").assertExists()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertExists()
         compose.onNodeWithText("This week").assertExists()
         compose.onNodeWithText("3 songs").assertExists()
         compose.onNodeWithText("Last week").assertExists()
         compose.onNodeWithText("2 songs").assertExists()
         compose.onNodeWithText("Teardrop").assertExists()
         compose.onNodeWithText("Massive Attack").assertExists()
-        compose.onNodeWithText("Lyrics: waiting for alignment").assertExists()
+        compose.onNodeWithText("Lyrics: waiting for timing").assertExists()
         compose.onNodeWithText("Missing: mood, BPM").assertExists()
         compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
         compose.onNodeWithText("Meets the bar").assertExists()
@@ -131,7 +154,7 @@ class ListScreenTest {
     @Test
     fun aLyricsLineThatGivesUpIsFollowedByTheDayItIsAskedAgain() {
         show(mainState().copy(progress = null))
-        compose.onNodeWithText("Lyrics: nothing found · asked again on Dec 9").assertExists()
+        compose.onNodeWithText("Lyrics: nothing found · looked up again on Dec 9").assertExists()
     }
 
     @Test
@@ -183,7 +206,7 @@ class ListScreenTest {
         compose.onNodeWithText("Starboy").assertExists()
         compose.onNodeWithText("10 songs · 4 meet the bar").assertExists()
         compose.onNodeWithContentDescription("Hide existing songs").assertExists()
-        compose.onNodeWithContentDescription("Only songs that miss something").assertIsSelected()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertIsSelected()
     }
 
     @Test
@@ -219,9 +242,9 @@ class ListScreenTest {
     fun theProgressCardShowsTheSongTheCountAndCancel() {
         show(aligningAngel())
         // The count is the card's largest text; a screen reader hears the sentence it stands for.
-        compose.onNodeWithContentDescription("Aligning lyrics · 1 of 3").assertExists()
+        compose.onNodeWithContentDescription("Timing lyrics · 1 of 3").assertExists()
         compose.onNodeWithText("1/3", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Aligning lyrics").assertExists()
+        compose.onNodeWithText("Timing lyrics").assertExists()
         compose.onNodeWithText("Angel").assertExists()
         compose.onNodeWithContentDescription("Progress: 33%").assertExists()
         compose.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).performClick()
@@ -254,17 +277,15 @@ class ListScreenTest {
     @Test
     fun theFilterIsATargetOf48dp() {
         show(mainState())
-        compose
-            .onNodeWithContentDescription("Only songs that miss something")
-            .assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithContentDescription("Only songs with gaps").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theProgressCardIsInGermanToo() {
         show(mainState())
-        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
-        compose.onNodeWithText("Songtexte synchronisieren").assertExists()
+        compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
+        compose.onNodeWithText("Songtexte takten").assertExists()
     }
 
     private fun emptyState(reason: EmptyReason?) =
@@ -280,13 +301,47 @@ class ListScreenTest {
     fun anEmptyListWaitingForPermissionsSaysSoUnderTheNotices() {
         show(
             emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
-                .copy(notices = listOf(notice(SetupStep.READ_MEDIA_AUDIO))),
+                .copy(
+                    notices = listOf(notice(SetupStep.READ_MEDIA_AUDIO)),
+                    emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO),
+                ),
         )
         compose.onNodeWithText("Music access needed").assertExists()
-        compose
-            .onNodeWithText("Songs are read as soon as everything above is allowed.")
-            .assertExists()
+        compose.onNodeWithText("Songs are read as soon as Music access is allowed.").assertExists()
         compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+    }
+
+    @Test
+    fun theEmptyListNamesSeveralPermissionsWithCommasAndAnAnd() {
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy =
+                        listOf(
+                            Requirement.READ_MEDIA_AUDIO,
+                            Requirement.ACCESS_MEDIA_LOCATION,
+                            Requirement.INTERNET,
+                        ),
+                ),
+        )
+        compose
+            .onNodeWithText(
+                "Songs are read as soon as Music access, Media location and Network is allowed.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun theEmptyListNamesTwoPermissionsWithAnAnd() {
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy = listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET),
+                ),
+        )
+        compose
+            .onNodeWithText("Songs are read as soon as Media management and Network is allowed.")
+            .assertExists()
     }
 
     @Test
@@ -294,8 +349,17 @@ class ListScreenTest {
         show(emptyState(EmptyReason.NO_SONGS))
         compose.onNodeWithText("No songs in Music or Download yet.").assertExists()
         compose
-            .onAllNodesWithText("Songs are read as soon as everything above is allowed.")
+            .onAllNodesWithText("Songs are read as soon as", substring = true)
             .assertCountEquals(0)
+    }
+
+    @Test
+    fun anEmptyListWhoseSongsAreBeingReadDoesNotSayThereAreNone() {
+        show(emptyState(EmptyReason.READING))
+        compose
+            .onNodeWithText("Reading your songs. The first time this can take a few minutes.")
+            .assertExists()
+        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
     }
 
     @Test
@@ -326,9 +390,16 @@ class ListScreenTest {
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanEmptyListSpeaksGerman() {
-        show(emptyState(EmptyReason.WAITING_FOR_PERMISSIONS))
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO, Requirement.INTERNET),
+                ),
+        )
         compose
-            .onNodeWithText("Songs werden gelesen, sobald alles oben erlaubt ist.")
+            .onNodeWithText(
+                "Songs werden gelesen, sobald Zugriff auf Musik und Netzwerk erlaubt ist.",
+            )
             .assertExists()
     }
 
@@ -480,7 +551,7 @@ class ListScreenTest {
             )) {
             compose.onNodeWithText(title).assertExists()
         }
-        compose.onNodeWithText("3 songs wait for their lyrics to be aligned.").assertExists()
+        compose.onNodeWithText("3 songs wait for their lyrics to be timed.").assertExists()
         val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
         compose
             .onNodeWithText("$size, only on a network without a data limit (usually Wi-Fi).")
@@ -490,7 +561,9 @@ class ListScreenTest {
         compose
             .onNodeWithText("Needed to write lyrics, tags and covers in the background.")
             .assertExists()
-        compose.onNodeWithText("The app cannot tell you what it is doing.").assertExists()
+        compose
+            .onNodeWithText("The app works without them, but it cannot tell you what it is doing.")
+            .assertExists()
         compose.onNodeWithText("Lyrics, tags and covers cannot be looked up.").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(SetupStep.MODELS, fixed.single().step)
@@ -500,7 +573,7 @@ class ListScreenTest {
     fun theBatteryNoticeWithNobodyWaitingSaysWhatTheSettingIs() {
         show(mainState().copy(notices = listOf(notice(SetupStep.BATTERY)), progress = null))
         compose
-            .onNodeWithText("Lyrics are aligned only with the battery setting “Unrestricted”.")
+            .onNodeWithText("Lyrics are timed only with the battery setting “Unrestricted”.")
             .assertExists()
         compose.onNodeWithText("Fix").performClick()
         assertEquals(listOf(SetupStep.BATTERY), fixed.map { it.step })
@@ -518,7 +591,7 @@ class ListScreenTest {
     fun theButtonsReportTheirTaps() {
         show(mainState().copy(progress = null))
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
         compose.onNodeWithText("Around the World").clickTopLeft()
         assertEquals(1, settings)
         assertEquals(1, filter)
@@ -579,8 +652,19 @@ class ListScreenTest {
         compose.onAllNodesWithText("Met").assertCountEquals(8 + 1)
         compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(1 + 1)
         compose
-            .onAllNodesWithText("Missing, this version cannot fill it yet")
+            .onAllNodesWithText("Missing. The app tried and cannot add it for this file.")
             .assertCountEquals(2 + 1)
+        // The legend names the declined mark too, once (SPEC-standings 4).
+        compose
+            .onAllNodesWithText(
+                "Declined by you. The app leaves it alone; the song still meets the bar.",
+            )
+            .assertCountEquals(1)
+        compose
+            .onAllNodesWithText(
+                "Sound quality is low. The app cannot change that; only a better file can.",
+            )
+            .assertCountEquals(1)
         compose.onNodeWithText("Legend").assertExists()
         compose.onNodeWithText("Close").performClick()
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
@@ -634,27 +718,34 @@ class ListScreenTest {
         compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
         compose.onAllNodesWithText("Fehlt, die App kann es ergänzen").assertCountEquals(2)
         compose
-            .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
+            .onAllNodesWithText(
+                "Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.",
+            )
             .assertCountEquals(3)
+        compose
+            .onAllNodesWithText(
+                "Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.",
+            )
+            .assertCountEquals(1)
         compose.onNodeWithText("Schließen").performClick()
     }
 
     private fun openSync(
         state: ListState = mainState().copy(progress = null),
-        button: String = "Synchronise now",
+        button: String = "Work on songs now",
     ) {
         show(state)
         compose.onNodeWithContentDescription(button).performClick()
     }
 
     private fun openGermanSync(state: ListState = mainState().copy(progress = null)) =
-        openSync(state, "Jetzt synchronisieren")
+        openSync(state, "Jetzt bearbeiten")
 
     @Test
     fun theSyncButtonSitsLeftOfSettingsAndOpensTheDialogWithoutStarting() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithText("Synchronise now").assertExists()
+        compose.onNodeWithText("Work on songs now").assertExists()
         assertEquals(0, syncs)
     }
 
@@ -663,17 +754,19 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose
             .onNodeWithText(
-                "The app looks for new songs, looks up their lyrics, missing tags and covers, and aligns the lyrics of the songs that wait for it.",
+                "The app looks for new songs, looks up their lyrics, missing tags and covers, and times the lyrics of the songs that wait for it.",
             )
             .assertExists()
-        compose.onNodeWithText("3 songs are waiting for alignment.").assertExists()
+        compose.onNodeWithText("3 songs are waiting for timing.").assertExists()
         compose
             .onNodeWithText(
-                "Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.",
+                "Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.",
             )
             .assertExists()
         compose
-            .onNodeWithText("It stops when the battery reaches 20 % and the phone is not charging.")
+            .onNodeWithText(
+                "The app stops when the battery reaches 20 % and the phone is not charging.",
+            )
             .assertExists()
         compose.onAllNodesWithText("The lyrics models", substring = true).assertCountEquals(0)
     }
@@ -681,16 +774,14 @@ class ListScreenTest {
     @Test
     fun oneWaitingSongIsInTheSingular() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 1))
-        compose.onNodeWithText("1 song is waiting for alignment.").assertExists()
+        compose.onNodeWithText("1 song is waiting for timing.").assertExists()
     }
 
     @Test
     fun withNoSongWaitingTheDialogSaysSoInsteadOfACount() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 0))
-        compose.onNodeWithText("No song is waiting for alignment yet.").assertExists()
-        compose
-            .onAllNodesWithText("are waiting for alignment", substring = true)
-            .assertCountEquals(0)
+        compose.onNodeWithText("No song is waiting for timing yet.").assertExists()
+        compose.onAllNodesWithText("are waiting for timing", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -699,7 +790,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, notices = listOf(models)))
         compose
             .onNodeWithText(
-                "The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.",
+                "The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.",
             )
             .assertExists()
     }
@@ -709,7 +800,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, notices = listOf(notice(SetupStep.BATTERY))))
         compose
             .onNodeWithText(
-                "Nothing will be aligned: the battery setting “Unrestricted” is missing.",
+                "Nothing will be timed: the battery setting “Unrestricted” is missing.",
             )
             .assertExists()
     }
@@ -751,11 +842,11 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.",
+                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.",
             )
             .assertExists()
         compose
-            .onAllNodesWithText("It stops when the battery", substring = true)
+            .onAllNodesWithText("The app stops when the battery", substring = true)
             .assertCountEquals(0)
     }
 
@@ -794,7 +885,7 @@ class ListScreenTest {
         openGermanSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und synchronisiert wird auch nichts.",
+                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und getaktet wird auch nichts.",
             )
             .assertExists()
     }
@@ -802,7 +893,7 @@ class ListScreenTest {
     @Test
     fun whenNothingIsMissingTheDialogHasNoSuchSentence() {
         openSync(mainState().copy(progress = null))
-        compose.onAllNodesWithText("Nothing will be aligned", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Nothing will be timed", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("switched off", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("not downloaded", substring = true).assertCountEquals(0)
     }
@@ -818,10 +909,10 @@ class ListScreenTest {
                     lyricsWanted = false,
                 ),
         )
-        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
+        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
         compose
             .onNodeWithText(
-                "Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
+                "Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
             )
             .assertExists()
         compose
@@ -850,14 +941,12 @@ class ListScreenTest {
     @Test
     fun whileAnAlignmentRunsTheDialogSaysSoAndOffersNothingToStart() {
         openSync(mainState())
-        compose
-            .onNodeWithText("Songs are being aligned right now.", substring = true)
-            .assertExists()
+        compose.onNodeWithText("Lyrics are being timed right now.", substring = true).assertExists()
         compose.onAllNodesWithText("Start").assertCountEquals(0)
         compose.onNodeWithText("Close").performClick()
         assertEquals(0, syncs)
         compose
-            .onAllNodesWithText("Songs are being aligned right now.", substring = true)
+            .onAllNodesWithText("Lyrics are being timed right now.", substring = true)
             .assertCountEquals(0)
     }
 
@@ -866,10 +955,10 @@ class ListScreenTest {
     fun theGermanDialogSpeaksGerman() {
         val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, false))
         show(mainState().copy(progress = null, notices = listOf(models), waitingForAlignment = 2))
-        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
-        compose.onNodeWithText("2 Songs warten auf die Synchronisierung.").assertExists()
+        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
+        compose.onNodeWithText("2 Songs warten auf die Taktung.").assertExists()
         compose
-            .onNodeWithText("Bei 20 % Akku hört es auf, wenn das Handy nicht lädt.")
+            .onNodeWithText("Bei 20 % Akku hört die App auf, wenn das Handy nicht lädt.")
             .assertExists()
         compose
             .onNodeWithText("Songtext-Modelle sind nicht heruntergeladen", substring = true)
@@ -901,20 +990,18 @@ class ListScreenTest {
         compose.onNodeWithText("Diese Woche").assertExists()
         compose.onNodeWithText("Letzte Woche").assertExists()
         compose.onNodeWithText("3 Songs").assertExists()
-        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
+        compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
         compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
-        compose.onNodeWithText("Songtext: wartet auf Synchronisierung").assertExists()
+        compose.onNodeWithText("Songtext: wartet auf Taktung").assertExists()
         compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Unbekannter Interpret").assertExists()
         compose
             .onNodeWithText("724 Songs · 310 erfüllen die Messlatte · häufigste Lücke: Stimmung")
             .assertExists()
         compose.onNodeWithText("Akkueinstellung nötig").assertExists()
-        compose
-            .onNodeWithText("1 Song wartet auf die Synchronisierung seines Songtexts.")
-            .assertExists()
+        compose.onNodeWithText("1 Song wartet auf die Taktung seines Songtexts.").assertExists()
         compose.onNodeWithText("Beheben").assertExists()
         compose
             .onNodeWithContentDescription("8 von 11 Punkten der Messlatte erfüllt")
@@ -924,38 +1011,39 @@ class ListScreenTest {
     @Test
     fun withoutStepsOfALastRunTheListDoesNotOfferToTakeItBack() {
         show(mainState().copy(progress = null))
-        compose.onAllNodesWithContentDescription("Take back the last run").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Undo the last run").assertCountEquals(0)
     }
 
     @Test
     fun theLastRunIsTakenBackOnlyAfterTheDialogNamedItsSongs() {
         show(mainState().copy(progress = null, lastRunSongs = 12))
-        compose.onNodeWithContentDescription("Take back the last run").performClick()
-        compose.onNodeWithText("Take back the last run?").assertExists()
+        compose.onNodeWithContentDescription("Undo the last run").performClick()
+        compose.onNodeWithText("Undo the last run?").assertExists()
         compose
             .onNodeWithText(
                 "12 songs become what they were before the last run. The app then leaves " +
-                    "them alone until you tap Retry on them.",
+                    "them alone until you tap Start over on them.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, lastRuns)
-        compose.onNodeWithContentDescription("Take back the last run").performClick()
-        compose.onNodeWithText("Take back").performClick()
+        compose.onNodeWithContentDescription("Undo the last run").performClick()
+        assertEquals(2, asks)
+        compose.onNodeWithText("Undo").performClick()
         assertEquals(1, lastRuns)
-        compose.onAllNodesWithText("Take back the last run?").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo the last run?").assertCountEquals(0)
     }
 
     @Test
     fun whatBecameOfTheLastRunIsSaidInOneLine() {
         show(mainState().copy(progress = null, lastRunResult = LastRunResult(12, 1)))
-        compose.onNodeWithText("12 songs taken back, 1 could not be").assertExists()
+        compose.onNodeWithText("12 songs undone, 1 could not be").assertExists()
     }
 
     @Test
     fun aLastRunThatWentBackWholeSaysOnlyThat() {
         show(mainState().copy(progress = null, lastRunResult = LastRunResult(1, 0)))
-        compose.onNodeWithText("1 song taken back").assertExists()
+        compose.onNodeWithText("1 song undone").assertExists()
     }
 
     @Test
@@ -966,10 +1054,10 @@ class ListScreenTest {
                 .copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
         )
         compose
-            .onNodeWithText("3 Songs zurückgenommen, 2 ließen sich nicht zurücknehmen")
+            .onNodeWithText("3 Songs rückgängig gemacht, 2 ließen sich nicht rückgängig machen")
             .assertExists()
-        compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").performClick()
-        compose.onNodeWithText("Letzten Lauf zurücknehmen?").assertExists()
+        compose.onNodeWithContentDescription("Letzten Lauf rückgängig machen").performClick()
+        compose.onNodeWithText("Letzten Lauf rückgängig machen?").assertExists()
     }
 
     @Test

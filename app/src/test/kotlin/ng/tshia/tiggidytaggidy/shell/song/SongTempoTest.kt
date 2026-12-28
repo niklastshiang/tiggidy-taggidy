@@ -1,18 +1,23 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.core.BarItem
@@ -33,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -61,7 +67,6 @@ class SongTempoTest {
                     override suspend fun cover(song: Song) = null
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
-            retry = {},
             keep = { choice, _ -> kept += choice },
         )
     }
@@ -182,8 +187,9 @@ class SongTempoTest {
         recalled = TempoRecalled(Heard.NoTempo)
         show()
         text("No tempo found").assertExists()
-        // An outlined pill: the app cannot fill it.
-        button("Missing, cannot be filled in this version").assertExists()
+        // An outlined pill that says what the card says: the app tried and cannot add it.
+        button("Missing. The app tried and cannot add it for this file.").assertExists()
+        text("Cannot be added").assertExists()
         button("Half: 60").assertDoesNotExist()
         recalled = TempoRecalled(Heard.Unsupported)
         compose.runOnIdle { controller.show(1080) }
@@ -204,7 +210,7 @@ class SongTempoTest {
 
     @Test
     fun aMeasurementThatIsNotInTheFileIsOffered() {
-        // After "Take back change", or a field with text that is no number.
+        // After "Undo change", or a field with text that is no number.
         row = row.copy(bpm = null)
         recalled = TempoRecalled(Heard.Measured(98.0))
         show()
@@ -261,10 +267,10 @@ class SongTempoTest {
         recalled = TempoRecalled(Heard.Measured(198.0))
         show()
         assertEquals(1, lines("Gemessen: 198"))
-        assertEquals(1, lines("198 übernehmen"))
+        assertEquals(1, lines("198 verwenden"))
         button("Halbieren: 60").performClick()
         // Beside the buttons the long line has two.
-        assertTrue(lines("Wird übernommen, wenn du die Ansicht verlässt") <= 2)
+        assertTrue(lines("Wird verwendet, wenn du die Ansicht verlässt") <= 2)
     }
 
     @Test
@@ -274,5 +280,25 @@ class SongTempoTest {
         recalled = TempoRecalled(Heard.Unsupported)
         show()
         assertTrue(lines("Dieses Format lässt sich nicht messen") <= 2)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h2400dp-xhdpi")
+    fun theGermanPillOfAValueTheAppCannotAddFitsOnOneLineAtDoubleTextSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        row = row.copy(bpm = null)
+        recalled = TempoRecalled(Heard.NoTempo)
+        show()
+        assertEquals(1, lines("Nicht ergänzbar"))
+        button("Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.")
+            .assertExists()
+        val dir = File("build/pictures/review-fix-f17").apply { mkdirs() }
+        File(dir, "de-tempo-pill-scale2.png").outputStream().use {
+            compose
+                .onRoot()
+                .captureToImage()
+                .asAndroidBitmap()
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 }

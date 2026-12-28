@@ -11,18 +11,29 @@ import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.WaitingKind
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
-import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.shownOn
+import ng.tshia.tiggidytaggidy.shell.standingOf
+import ng.tshia.tiggidytaggidy.shell.suggestionItemOf
+import ng.tshia.tiggidytaggidy.shell.unfillableItems
+import ng.tshia.tiggidytaggidy.shell.withNotFillable
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -35,6 +46,8 @@ class SongStateBuilder(
     private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /** When the newest write of a song that can be taken back was made, or null. */
     private val undoWrittenAt: (Uri) -> Long? = { null },
+    /** What the undo card says of the song's newest step, or null (SPEC-changes-shown 3). */
+    private val undoCard: (Uri) -> UndoCardState? = { null },
     /** What `identify` remembers of the song as the file is. */
     private val identity: (Uri, FileStamp) -> Recalled = { _, _ -> Recalled.New },
     /** What `cover` remembers of the song as the file is. */
@@ -49,6 +62,13 @@ class SongStateBuilder(
     },
     /** Whether the mood models are on the phone. */
     private val moodModelsReady: () -> Boolean = { true },
+    /** The owner's noes for a song (SPEC-standings 1): an item with one that holds is declined. */
+    private val declined: (Uri) -> List<DeclinedNo> = { emptyList() },
+    /**
+     * The suggestions that wait for the file as it is, as the list reads them (review fix F6): the
+     * song's "meets the bar" is the list's, which counts a waiting fill or mend as missing.
+     */
+    private val waiting: (IndexedSong) -> List<WaitingKind> = { emptyList() },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -65,7 +85,37 @@ class SongStateBuilder(
         val found = examined(row.uri, row.stamp)
         val deep = (found as? Examined.Done)?.deep ?: DeepCheck.NotChecked
         val verdict = qualityVerdict(row.file, deep)
-        val view = barView(row, settings.barItems, settings.coverQuality, deep = deep)
+        val tempoRecalled = tempo(row.uri, row.stamp)
+        val genreMoodRecalled = genreMood(row.uri, row.stamp)
+        // What the app remembers it cannot fill is no promise on the strip, as in the list.
+        val view =
+            barView(
+                    row,
+                    settings.barItems,
+                    settings.coverQuality,
+                    deep = deep,
+                    switches = settings.coverSwitches,
+                )
+                .withNotFillable(unfillableItems(tempoRecalled, genreMoodRecalled))
+        // The owner's noes put into the view as the list does, so that both tell one thing: what
+        // waits is the card's (the screen marks it), what was declined is a mark of its own and
+        // no gap (SPEC-standings 1, 2 and 7).
+        val standing = run {
+            val noes = declined(row.uri)
+            val waits = waiting(row)
+            if (noes.isEmpty() && waits.isEmpty()) {
+                null
+            } else {
+                standingOf(row, view, waits, noes, settings.coverSwitches)
+            }
+        }
+        val shown = standing?.shownOn(view) ?: view
+        // The card "Declined by you" lists every no that still holds for the file as it is,
+        // whatever
+        // the standing of its item: a missing item with a no, and an item the file meets with one
+        // (a year it has, another one suggested and declined). One line per no, title and artist as
+        // one item (SPEC-standings 8); an item the bar has off has no mark and so no line (12a).
+        val declinedItems = declinedLines(row, view, declined(row.uri), settings.coverSwitches)
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =
@@ -79,6 +129,7 @@ class SongStateBuilder(
                 null
             }
         val file = row.file
+        val card = undoCard(row.uri)
         val recalled = identity(row.uri, row.stamp)
         val facts = facts(row, recalled)
         return SongState(
@@ -103,9 +154,10 @@ class SongStateBuilder(
                     bpm = row.bpm?.toInt(),
                 ),
             lyrics = LyricsView(row.lyrics, row.syncedLines, row.plainText, line),
-            marks = view.marks,
-            gaps = view.gaps,
-            meetsBar = view.meets,
+            declined = declinedItems,
+            marks = shown.marks,
+            gaps = shown.gaps,
+            meetsBar = shown.meets,
             quality =
                 QualityView(
                     // The row keeps the metadata's light; the check can only lower it.
@@ -127,23 +179,25 @@ class SongStateBuilder(
                     deepCheck = verdict.deepCheck,
                     cannotBeChecked = found == Examined.Unsupported,
                 ),
-            canRetry =
-                line is LyricsLine.NothingFound ||
-                    line is LyricsLine.Failed ||
-                    line is LyricsLine.TakenBack ||
-                    // With its lyrics in place a song has no such line, and Retry is the only way
-                    // to have it recognised again (SPEC-identify) or worked on after an undo.
-                    facts.any { it is SongFact.NotRecognised || it is SongFact.Unsure } ||
+            rememberedMisses =
+                RememberedMisses.of(
+                    line,
                     takenBack(row.uri, row.stamp),
-            undoWrittenAt = undoWrittenAt(row.uri),
+                    recalled,
+                    cover(row.uri, row.stamp),
+                    tempoRecalled,
+                    genreMoodRecalled,
+                ),
+            undoWrittenAt = card?.writtenAt ?: undoWrittenAt(row.uri),
+            undoCard = card,
             facts = facts,
             explicit = row.explicit,
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
-            tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
+            tempo = tempoView(row.bpm, tempoRecalled),
             genreMood =
                 genreMoodView(
-                    genreMood(row.uri, row.stamp),
+                    genreMoodRecalled,
                     row.genre,
                     row.mood,
                     genreMissing = missesGenre(row.toDetails()),
@@ -205,3 +259,33 @@ class SongStateBuilder(
 /** The core's reasons for `Unsure` (`core/src/identify/choose.rs`), word for word. */
 private const val SOUND_AND_TAGS_DIFFER = "the sound and the tags name different recordings"
 private const val ONLY_WITHOUT_VERSION = "a recording matches only without the version in brackets"
+
+/**
+ * The lines of the card "Declined by you" (SPEC-standings 8): every no of [noes] that holds for the
+ * file as [row] has it now (the file says what it said when the no was given) and whose item the
+ * [view] has a mark for (an item the bar has off has no line, 12a), one line per no, in the bar's
+ * order and then by value, without a value first. The item's standing does not matter: the owner's
+ * no for a year the file has (a *differs* he turned down) holds like the no for a gap.
+ */
+internal fun declinedLines(
+    row: IndexedSong,
+    view: BarView,
+    noes: List<DeclinedNo>,
+    switches: CoverSwitches,
+): List<DeclinedItem> {
+    // The cover is on the bar for this song only while the switch of its case is on (a song with a
+    // cover: improve, one without: fill); with it off the cover is "met" by any cover, no mark of a
+    // gap and no line (12a).
+    val order =
+        view.marks
+            .mapNotNull { suggestionItemOf(it.item) }
+            .filter { it != SuggestionItem.COVER || switches.wants(row.cover != null) }
+            .distinct()
+    return noes
+        .filter { it.item in order && it.fileSaid == (SuggestionPlans.said(row, it.item) ?: "") }
+        .map { DeclinedItem(it.item, it.fileSaid, it.value) }
+        .distinct()
+        .sortedWith(
+            compareBy({ order.indexOf(it.item) }, { it.value.orEmpty() }, { it.value != null }),
+        )
+}

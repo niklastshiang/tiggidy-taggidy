@@ -8,9 +8,15 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunProgress
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.storageShort
@@ -46,6 +52,10 @@ import ng.tshia.tiggidytaggidy.shell.setup.firstScan
 import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
+import ng.tshia.tiggidytaggidy.shell.status.StatusController
+import ng.tshia.tiggidytaggidy.shell.status.StatusReader
+import ng.tshia.tiggidytaggidy.shell.status.realStatusSources
+import ng.tshia.tiggidytaggidy.shell.unfillableFrom
 
 /** What the owner opened stays open until the process ends (SPEC-long-list 8). */
 private val processFolds = GroupFolds()
@@ -92,6 +102,14 @@ fun listController(
                 storageShort = short::isShort,
                 lastRunSongs = taker::songsOfLastRun,
                 lastRunId = taker::lastRunId,
+                lastRunList = { run ->
+                    val known = queue.all().associateBy { it.uri }
+                    taker
+                        .songsOfRunList(run) { known[it] }
+                        ?.let { songs ->
+                            runRows(songs, known, index.all().associateBy { it.uri })
+                        }
+                },
                 answers = {
                     val suggestions = suggestionStore(app, database)
                     Answers(suggestions.waitingKinds(), Declined(database).all())
@@ -104,7 +122,7 @@ fun listController(
                 memory::recall,
                 takenBack = memory::isTakenBack,
                 folds = processFolds,
-                views = BarViews(QualityMemory(database)::deep),
+                views = BarViews(QualityMemory(database)::deep, unfillableFrom(database)),
             ),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,
@@ -120,8 +138,30 @@ fun listController(
         acceptAll = realAcceptAllDesk(app),
         // Only the owner's tap starts a pass from the list; it runs on the pass's own scope.
         startGrantPass = { GrantWorks.of(app).visible() },
+        status =
+            StatusController(
+                scope,
+                io,
+                StatusReader(realStatusSources(app)),
+                triggers = statusTriggers(),
+            ),
     )
 }
+
+/**
+ * What makes the status card read its facts again besides the list (SPEC-status 5): a run's end,
+ * and the run's progress, at most once a second.
+ */
+private fun statusTriggers(): Flow<Unit> =
+    merge(
+        RunSignal.ended,
+        RunProgress.shared.state.transform {
+            emit(Unit)
+            delay(PROGRESS_REST_MS)
+        },
+    )
+
+private const val PROGRESS_REST_MS = 1_000L
 
 /** "Accept all" on the real suggestions, files and WorkManager (library-32). */
 fun realAcceptAllDesk(app: Context): AcceptAllDesk {

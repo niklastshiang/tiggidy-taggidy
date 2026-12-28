@@ -90,7 +90,7 @@ internal fun TempoRow(
     val current = choice ?: inFile?.let { TempoChoice(it) }
     val changed = current != null && current.bpm != inFile
     val mark = state.marks.firstOrNull { it.item == BarItem.BPM }?.state
-    val gap = current == null && mark != null && mark != MarkState.MET
+    val gap = current == null && mark != null && mark != MarkState.MET && mark != MarkState.DECLINED
     val soft = if (gap) own.onGapContainer else colors.onSurfaceVariant
     val text = if (gap) own.onGapContainer else colors.onSurface
     Column(
@@ -159,7 +159,13 @@ internal fun TempoRow(
             } else if (gap) {
                 // Filled while the app can still fill it: not when there is nothing to measure.
                 val open = state.tempo.heard == Heard.NotYet || state.tempo.offer != null
-                GapPill(open && mark == MarkState.MISSING_FILLABLE, Modifier.padding(end = 4.dp))
+                GapPill(
+                    open && mark == MarkState.MISSING_FILLABLE,
+                    Modifier.padding(end = 4.dp),
+                    cannotAdd = mark == MarkState.MISSING_NOT_FILLABLE,
+                )
+            } else if (current == null && mark == MarkState.DECLINED) {
+                MarkDot(mark)
             }
         }
         val offer = state.tempo.offer

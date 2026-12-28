@@ -38,16 +38,16 @@ class PermissionNotifierTest {
     @Test
     fun showPostsOneNoticeWithTheMissingNames() {
         grant()
-        notifier.show(listOf(Requirement.MANAGE_MEDIA, Requirement.POST_NOTIFICATIONS))
+        notifier.show(listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET))
         val notification = posted().single()
         assertEquals("notices", notification.channelId)
         assertEquals("Tiggidy Taggidy is paused", text(notification, "android.title"))
         assertEquals(
-            "Missing: Media management, Notifications",
+            "Missing: Media management, Network",
             text(notification, "android.text"),
         )
         assertEquals(
-            "Missing: Media management, Notifications",
+            "Missing: Media management, Network",
             text(notification, "android.bigText"),
         )
         assertTrue(notification.flags and Notification.FLAG_AUTO_CANCEL != 0)
@@ -55,6 +55,20 @@ class PermissionNotifierTest {
         val channel = manager.getNotificationChannel("notices")
         assertEquals("Notices", channel.name.toString())
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+    }
+
+    @Test
+    fun theNoticeNamesOnlyTheBlockingOnes() {
+        grant()
+        notifier.show(listOf(Requirement.POST_NOTIFICATIONS, Requirement.MANAGE_MEDIA))
+        assertEquals("Missing: Media management", text(posted().single(), "android.text"))
+    }
+
+    @Test
+    fun withNothingThatBlocksNoNoticeIsPosted() {
+        grant()
+        notifier.show(listOf(Requirement.POST_NOTIFICATIONS))
+        assertTrue(posted().isEmpty())
     }
 
     @Test
@@ -108,7 +122,7 @@ class PermissionNotifierTest {
         assertTrue(posted().isEmpty())
         assertTrue(
             ShadowLog.getLogsForTag("TiggidyLibrary").any {
-                it.msg == "paused, missing: MANAGE_MEDIA, POST_NOTIFICATIONS"
+                it.msg == "paused, missing: MANAGE_MEDIA"
             },
         )
     }

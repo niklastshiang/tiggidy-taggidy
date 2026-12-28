@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
+import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.work.CoroutineWorker
@@ -9,6 +10,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
@@ -16,8 +18,10 @@ import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
+import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
@@ -56,63 +60,228 @@ class LibraryWorker(
     private val restoreWrites: suspend () -> Unit = {},
     /** The end of the run, for the notification about suggestions (app-shell-77). */
     private val runEnded: () -> Unit = {},
+    /** Writes the row of the run's end (SPEC-status 9). */
+    private val journal: (JournalRow) -> Unit = {},
+    /** How many songs are left, in the groups of the journal. */
+    private val leftNow: () -> JournalCounts = { JournalCounts() },
+    /** The names of the services whose door is closed now. */
+    private val closedDoors: () -> List<String> = { emptyList() },
+    /**
+     * Whether a service did not answer in this run and songs are due for it ([failedAndDue] of the
+     * factory): a run that ends plugged in then asks again later (library-36, SPEC-library).
+     */
+    private val failedAndDue: () -> Boolean = { false },
+    /** Whether the owner allowed a manual run to use a network with a data limit (F6). */
+    private val meteredAllowed: () -> Boolean = { false },
+    private val wallClock: () -> Long = System::currentTimeMillis,
+    /** The count of the retries asked for a service that did not answer (SPEC-status F1). */
+    private val chain: RetryChain = RetryChain.of(context),
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val manual = LibraryScheduler.MANUAL_TAG in tags
         val continuation = LibraryScheduler.CONTINUATION_TAG in tags
+        val started = wallClock()
         var outcome: RunOutcome? = null
+        var ending = Ending.FAILED
+        var followUp = JournalFollowUp.NONE
+        var whyNot: JournalWhyNot? = null
         try {
-            undoUnfinishedWrites()
-            outcome = newRun().run(manual, continuation)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "library run failed: ${e.message}", e)
-        } finally {
-            // The index is refreshed by now (the run's row listener); open screens read again.
-            RunSignal.emit()
-            // The run is over, whatever came of it: the one place the job may announce. Nothing it
-            // does may turn the run into a failed one.
+            // Every run that is not itself a retry starts the count again (SPEC-status F1).
+            if (LibraryScheduler.CHARGING_TAG !in tags) resetChain()
             try {
-                runEnded()
+                undoUnfinishedWrites()
+                outcome = newRun().run(manual, continuation)
+                ending = Ending.RAN
             } catch (e: CancellationException) {
+                ending = Ending.CANCELLED
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "the notice at the end of the run failed: $e", e)
-            }
-        }
-        when (outcome) {
-            null -> Unit
-            is RunOutcome.PermissionMissing -> notice.show(outcome.missing)
-            else -> {
-                notice.clear()
-                // `pipeline`'s step after a run: the battery notice, the alignment service.
-                afterRun(manual)
-                if (!manual && !pluggedIn() && workLeft()) {
-                    scheduler.enqueueWhenCharging(successor = LibraryScheduler.CHARGING_TAG in tags)
+                Log.w(TAG, "library run failed: ${e.message}", e)
+            } finally {
+                // The index is refreshed by now (the run's row listener); open screens read again.
+                RunSignal.emit()
+                // The run is over, whatever came of it: the one place the job may announce. Nothing
+                // it does may turn the run into a failed one.
+                try {
+                    runEnded()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "the notice at the end of the run failed: $e", e)
                 }
             }
-        }
-        if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
-            // A running unique work must not be replaced by itself.
-            val policy =
-                if (LibraryScheduler.FOLLOW_UP_TAG in tags) {
-                    ExistingWorkPolicy.APPEND_OR_REPLACE
-                } else {
-                    ExistingWorkPolicy.KEEP
+            when (outcome) {
+                null -> whyNot = if (ending == Ending.FAILED) JournalWhyNot.RUN_FAILED else null
+                is RunOutcome.PermissionMissing -> {
+                    notice.show(outcome.missing)
+                    whyNot = JournalWhyNot.PERMISSION_MISSING
                 }
-            scheduler.enqueueFollowUp(policy, manual, continuation = true)
+                else -> {
+                    notice.clear()
+                    // `pipeline`'s step after a run: the battery notice, the alignment service.
+                    afterRun(manual)
+                    val plugged = pluggedIn()
+                    if (!manual && !plugged && workLeft()) {
+                        scheduler.enqueueWhenCharging(
+                            successor = LibraryScheduler.CHARGING_TAG in tags,
+                        )
+                        followUp = JournalFollowUp.CHARGING
+                    } else if (plugged && serviceDidNotAnswer()) {
+                        // A service that did not answer is asked again, later each time and at
+                        // most three times in a row, whatever the run's origin (library-36,
+                        // SPEC-status F1; the count is [RetryChain]).
+                        val wait = nextRetry()
+                        if (wait != null) {
+                            scheduler.enqueueWhenCharging(
+                                successor = LibraryScheduler.CHARGING_TAG in tags,
+                                delayed = true,
+                                delayMinutes = wait,
+                            )
+                            followUp = JournalFollowUp.CHARGING
+                        } else {
+                            whyNot = JournalWhyNot.RETRIES_USED
+                        }
+                    } else {
+                        if (plugged) resetChain()
+                        whyNot =
+                            when {
+                                manual -> JournalWhyNot.MANUAL
+                                plugged -> JournalWhyNot.PLUGGED
+                                else -> JournalWhyNot.NOTHING_LEFT
+                            }
+                    }
+                }
+            }
+            if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
+                // A running unique work must not be replaced by itself.
+                val policy =
+                    if (LibraryScheduler.FOLLOW_UP_TAG in tags) {
+                        ExistingWorkPolicy.APPEND_OR_REPLACE
+                    } else {
+                        ExistingWorkPolicy.KEEP
+                    }
+                // A manual run goes on over a network with a data limit only when the owner allowed
+                // it (SPEC-status F6); every other run waits for one without.
+                scheduler.enqueueFollowUp(
+                    policy,
+                    manual,
+                    continuation = true,
+                    anyNetwork = manual && meteredAllowed(),
+                )
+                followUp = JournalFollowUp.FOLLOW_UP
+                whyNot = null
+            }
+            if (LibraryScheduler.TRIGGER_TAG in tags) {
+                // The trigger work is running now, so it must not be replaced by itself.
+                scheduler.enqueueTrigger(ExistingWorkPolicy.APPEND_OR_REPLACE)
+            } else {
+                // A periodic run brings back a trigger that was lost (KEEP leaves a waiting one
+                // alone).
+                scheduler.enqueueTrigger(ExistingWorkPolicy.KEEP)
+            }
+            return Result.success()
+        } finally {
+            writeJournal(started, manual, outcome, ending, followUp, whyNot)
         }
-        if (LibraryScheduler.TRIGGER_TAG in tags) {
-            // The trigger work is running now, so it must not be replaced by itself.
-            scheduler.enqueueTrigger(ExistingWorkPolicy.APPEND_OR_REPLACE)
-        } else {
-            // A periodic run brings back a trigger that was lost (KEEP leaves a waiting one alone).
-            scheduler.enqueueTrigger(ExistingWorkPolicy.KEEP)
+    }
+
+    /**
+     * The wait of the next retry; null when the chain is used up. A count that cannot be kept asks
+     * as the first.
+     */
+    private fun nextRetry(): Long? =
+        try {
+            chain.next(
+                try {
+                    leftNow().total()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the songs left could not be counted for the retry: $e", e)
+                    null
+                },
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be kept: $e", e)
+            RetryChain.DELAYS_MINUTES.first()
         }
-        return Result.success()
+
+    private fun resetChain() {
+        try {
+            chain.reset()
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be reset: $e", e)
+        }
+    }
+
+    /** [failedAndDue]; a read that throws says no (the next trigger asks again), and is logged. */
+    private fun serviceDidNotAnswer(): Boolean =
+        try {
+            failedAndDue()
+        } catch (e: Exception) {
+            Log.w(TAG, "whether a service did not answer could not be read: $e", e)
+            false
+        }
+
+    private enum class Ending {
+        RAN,
+        FAILED,
+        CANCELLED,
+    }
+
+    /**
+     * The row of this run's end (SPEC-status 9, 10). Nothing in it may fail the run: the counts and
+     * the doors that cannot be read are unknown, and a write that fails is logged.
+     */
+    private fun writeJournal(
+        started: Long,
+        manual: Boolean,
+        outcome: RunOutcome?,
+        ending: Ending,
+        followUp: JournalFollowUp,
+        whyNot: JournalWhyNot?,
+    ) {
+        try {
+            val counts =
+                try {
+                    leftNow()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the songs left could not be counted for the journal: $e", e)
+                    JournalCounts()
+                }
+            val closed =
+                try {
+                    closedDoors()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the closed services could not be read for the journal: $e", e)
+                    emptyList()
+                }
+            val handed = outcome as? RunOutcome.HandedOver
+            journal(
+                JournalRow(
+                    kind = JournalKind.JOB,
+                    started = started,
+                    ended = wallClock(),
+                    manual = manual,
+                    outcome =
+                        when {
+                            outcome is RunOutcome.PermissionMissing -> "PermissionMissing"
+                            outcome is RunOutcome.QueuedOnly -> "QueuedOnly"
+                            outcome is RunOutcome.HandedOver -> "HandedOver"
+                            ending == Ending.CANCELLED -> "cancelled"
+                            else -> "failed"
+                        },
+                    stop = handed?.stop?.name,
+                    done = handed?.done ?: 0,
+                    left = counts,
+                    followUp = followUp,
+                    whyNot = whyNot,
+                    closed = closed,
+                ),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "the run journal could not be written: $e", e)
+        }
     }
 
     /**
@@ -143,15 +312,20 @@ class LibraryWorker(
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val database by lazy { QueueDatabase.shared(context) }
     private val queue by lazy { SongQueue(database) }
-    private val progress by lazy { ProgressNotifier(context) }
+    private val progress by lazy { ProgressToAll(RunProgress.shared, ProgressNotifier(context)) }
+    private val journal by lazy { RunJournal(database) }
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
     private val indexer by lazy { songIndexer(context) }
-    /** The services that did not answer in this run; a new run asks them again. */
-    private val breaker by lazy { ServiceBreaker() }
-    /** The songs whose lyrics wait for a service that did not answer in this run. */
-    internal val lyricsLater = LyricsLater()
+    /**
+     * The doors of the services and the songs that wait for LRCLIB: the process's one holder, so
+     * that the status card reads what a run left (SPEC-status 7). A new run resets them
+     * ([startOfRun]).
+     */
+    internal val doors = ServiceDoors.shared
+    private val breaker by lazy { doors.breaker }
+    internal val lyricsLater = doors.lyricsLater
     private val extras by lazy { songExtras(context, database, queue, breaker) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
@@ -231,6 +405,15 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         }
     }
 
+    /**
+     * Whether a service did not answer in the run that just ended and songs are due for it
+     * ([failedAndDue] over the process's doors): the run's retry while plugged in asks it.
+     */
+    internal fun failedNow(): Boolean {
+        val asleep = queue.waitingUris()
+        return failedAndDue(breaker, lyricsLater) { extras.due() - asleep }
+    }
+
     /** What a new run does before it looks at a song. */
     internal fun startOfRun() {
         UndoSteps(database).nextRun()
@@ -240,6 +423,18 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         // Also the doors of the outside services (GenreMoodStep.newRun).
         extras.newRun()
     }
+
+    /**
+     * The songs whose damage check is due and can be done now: only while the phone is plugged in
+     * (as `QualityStep` checks), so an unplugged run does not take a left-alone song for a check it
+     * cannot do (SPEC-status 2a, review fix F15).
+     */
+    private fun damageCheckDue(context: Context, database: QueueDatabase): Set<Uri> =
+        if (readPluggedIn(context)) {
+            qualityDue(database).songs(existingSongsStore(context).workOnExisting).toSet()
+        } else {
+            emptySet()
+        }
 
     /** One run of the job on the real dependencies; [permissions] is a parameter for tests. */
     internal fun libraryRun(
@@ -262,6 +457,15 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { (extras.due() + namesDue.songs()).distinct() },
             sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
             hasGrant = { MediaStoreFiles(context).hasWriteGrant(it) },
+            stretchDone = RunProgress.shared::stretchDone,
+            restarted = forgetForRestart(context, database),
+            // Other work on a song (tags, cover, names) is [moreToDo]: the run keeps those. A file
+            // not yet checked for damage is read once even when it failed (SPEC-quality-check 8).
+            notDue = {
+                memory.notDue(LocalDate.now().toEpochDay()) - damageCheckDue(context, database)
+            },
+            // The pipeline reads a failed or taken-back song for its damage check and nothing else.
+            leftAlone = { memory.leftAlone() - damageCheckDue(context, database) },
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
@@ -284,6 +488,13 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { workLeft() },
             { restoreInterruptedWrites(context) },
             { noticeRunEnded(context) },
+            journal = { journal.append(it) },
+            leftNow = { songsLeftNow(context, database) },
+            closedDoors = {
+                doors.closed().map { it.service.name }
+            },
+            failedAndDue = { failedNow() },
+            meteredAllowed = { settingsStore(context).manualMetered },
         ) { manual ->
             afterRun.run(manual)
         }
@@ -293,11 +504,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
 /**
  * Whether songs are left for a run that has a charger: any song queued (new ones only without
  * [includeBacklog]), or [waiting] songs, which `pipeline` counts (the songs waiting for their
- * lyrics, those to check and those to measure).
+ * lyrics, those to check and those to measure). A song set aside counts too (SPEC-library, "A retry
+ * also while plugged in"; SPEC-status F5), with the same filter: the run for the charger tries it
+ * again, and its successor's wait bounds how often.
  */
 fun workLeft(
     queue: SongQueue,
     includeBacklog: Boolean,
     failedAndDue: () -> Boolean = { false },
     waiting: () -> Int,
-): Boolean = queue.next(1, includeBacklog).isNotEmpty() || waiting() > 0 || failedAndDue()
+): Boolean =
+    queue.next(1, includeBacklog).isNotEmpty() ||
+        queue.setAsideCount(includeBacklog) > 0 ||
+        waiting() > 0 ||
+        failedAndDue()

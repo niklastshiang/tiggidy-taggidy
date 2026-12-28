@@ -79,7 +79,12 @@ class ListSuggestionsTest {
     @Test
     fun theCardSaysHowManySongsHaveSuggestionsAndThatNothingIsWritten() {
         show(manual())
-        compose.onNodeWithText("12 songs have suggestions").assertExists()
+        compose
+            .onNodeWithText("12 songs have suggestions: 9 can be accepted at once.")
+            .assertExists()
+        compose
+            .onNodeWithText("3 change something that is already there; you look at those yourself.")
+            .assertExists()
         compose
             .onNodeWithText(
                 "The app has prepared everything and has not written anything into your files yet.",
@@ -105,9 +110,46 @@ class ListSuggestionsTest {
     }
 
     @Test
+    fun theCardKeepsItsOldTextWhereBothNumbersAreEqual() {
+        show(manual(songs = 4, writable = 4))
+        compose.onNodeWithText("4 songs have suggestions").assertExists()
+        compose.onNodeWithText("can be accepted at once", substring = true).assertDoesNotExist()
+        compose
+            .onNodeWithText("change something that is already there", substring = true)
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun theCardSaysOneSongInTheSingularWhereTheNumbersDiffer() {
+        show(manual(songs = 2, writable = 1))
+        compose
+            .onNodeWithText("2 songs have suggestions: 1 can be accepted at once.")
+            .assertExists()
+        compose
+            .onNodeWithText(
+                "1 changes something that is already there; you look at that one yourself.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun oneSongWithOnlyADifferenceNamesItInTheSingular() {
+        show(manual(songs = 1, writable = 0))
+        compose.onNodeWithText("1 song has suggestions").assertExists()
+        compose
+            .onNodeWithText(
+                "1 changes something that is already there; you look at that one yourself.",
+            )
+            .assertExists()
+    }
+
+    @Test
     fun withOnlyDifferencesWaitingThereIsNoAcceptAll() {
         show(manual(songs = 3, writable = 0))
         compose.onNodeWithText("3 songs have suggestions").assertExists()
+        compose
+            .onNodeWithText("3 change something that is already there; you look at those yourself.")
+            .assertExists()
         compose.onNodeWithText("Look through").assertExists()
         compose.onNodeWithText("Accept all").assertDoesNotExist()
     }
@@ -140,7 +182,7 @@ class ListSuggestionsTest {
     @Test
     fun theQuestionNamesTheTrueNumbersAndWhereTheRunIsTakenBack() {
         show(manual().copy(accept = AcceptAllPart(question = AcceptAllNumbers(9, 3))))
-        compose.onNodeWithText("Accept all suggestions?").assertExists()
+        compose.onNodeWithText("Accept the fills and repairs?").assertExists()
         compose
             .onNodeWithText(
                 "The app writes into 9 songs what is ticked: it fills gaps and repairs mistakes.",
@@ -151,9 +193,7 @@ class ListSuggestionsTest {
                 "For 3 more songs it would change something that is already there; you look at those yourself.",
             )
             .assertExists()
-        compose
-            .onNodeWithText("“Take back the last run” brings everything back at once.")
-            .assertExists()
+        compose.onNodeWithText("“Undo the last run” undoes everything at once.").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(listOf("no"), taps)
     }
@@ -183,7 +223,7 @@ class ListSuggestionsTest {
     fun confirmingTheQuestionStartsTheRun() {
         // Nothing to write for the card, so its own button does not hide the dialog's.
         show(manual(writable = 0).copy(accept = AcceptAllPart(question = AcceptAllNumbers(9, 0))))
-        compose.onNodeWithText("Accept all").performClick()
+        compose.onNodeWithText("Accept fills and repairs").performClick()
         assertEquals(listOf("confirm"), taps)
     }
 
@@ -228,7 +268,7 @@ class ListSuggestionsTest {
             .onNodeWithText("2 songs are gone or cannot be opened.", substring = true)
             .assertExists()
         compose.onNodeWithText("1 song was changed by another app", substring = true).assertExists()
-        compose.onNodeWithText("Take back the last run").assertHasClickAction()
+        compose.onNodeWithText("Undo the last run").assertHasClickAction()
         compose.onNodeWithText("OK").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(listOf("dismiss"), taps)
     }
@@ -241,7 +281,7 @@ class ListSuggestionsTest {
         )
         compose.onNodeWithText("Nothing was written").assertExists()
         compose.onNodeWithText("0 songs were written.").assertExists()
-        compose.onNodeWithText("Take back the last run").assertDoesNotExist()
+        compose.onNodeWithText("Undo the last run").assertDoesNotExist()
     }
 
     @Test
@@ -325,7 +365,7 @@ class ListSuggestionsTest {
         // A later run of the job (number 9) is what the undo would take back, not this one.
         show(manual().copy(accept = AcceptAllPart(run = ended), lastRunSongs = 2, lastRunId = 9))
         compose.onNodeWithText("7 songs were written.").assertExists()
-        compose.onNodeWithText("Take back the last run").assertDoesNotExist()
+        compose.onNodeWithText("Undo the last run").assertDoesNotExist()
     }
 
     @Test
@@ -340,7 +380,7 @@ class ListSuggestionsTest {
                         ),
                 ),
         )
-        compose.onNodeWithText("Take back the last run?").assertExists()
+        compose.onNodeWithText("Undo the last run?").assertExists()
     }
 
     @Test

@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
@@ -17,12 +18,12 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 internal val BarItem.subLine: Int
     get() =
         when (this) {
-            BarItem.TITLE,
-            BarItem.ARTIST,
             BarItem.ALBUM,
             BarItem.TRACK_NUMBER -> R.string.settings_sub_fills
+            BarItem.TITLE -> R.string.settings_sub_title
+            BarItem.ARTIST -> R.string.settings_sub_artist
             BarItem.YEAR -> R.string.settings_sub_year
-            BarItem.COVER -> R.string.settings_sub_cover
+            BarItem.COVER -> R.string.settings_cover_fill_sub
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
             BarItem.MOOD -> R.string.settings_sub_mood
             BarItem.BPM -> R.string.settings_sub_bpm
@@ -31,8 +32,10 @@ internal val BarItem.subLine: Int
         }
 
 /**
- * Whether the item's sub-line says the app fills it (drawn in the primary colour): the basic tags
- * and the cover since release 3, the BPM since release 4.
+ * Whether the item is drawn bold in the primary colour: the app fills it from the tags' own lookups
+ * or measures it when it is empty (the basic tags and the cover since release 3, the BPM since
+ * release 4). The others are looked up or heard with a model, or only checked. The settings' legend
+ * (`settings_bar_legend`) says so in words and describes this set and nothing more.
  */
 internal val BarItem.isFilled: Boolean
     get() =
@@ -47,10 +50,8 @@ internal val BarItem.isFilled: Boolean
                 BarItem.BPM,
             )
 
-/** The sub-line of [item]'s switch; the cover's names the minimum size [quality] asks for. */
-@Composable
-internal fun BarItem.subLineText(quality: CoverQuality): String =
-    if (this == BarItem.COVER) stringResource(subLine, quality.minPx) else stringResource(subLine)
+/** The sub-line of the item's switch. */
+@Composable internal fun BarItem.subLineText(): String = stringResource(subLine)
 
 /** The size under a cover quality's name, "800 × 800". */
 @Composable
@@ -127,6 +128,7 @@ internal val SetupStep.requirementName: Int
             SetupStep.READ_MEDIA_AUDIO -> R.string.requirement_read_media_audio
             SetupStep.ACCESS_MEDIA_LOCATION -> R.string.requirement_access_media_location
             SetupStep.WRITE_MODE -> R.string.mode_group
+            SetupStep.BAR -> R.string.settings_bar_title
             SetupStep.MANAGE_MEDIA -> R.string.requirement_manage_media
             SetupStep.POST_NOTIFICATIONS -> R.string.requirement_post_notifications
             SetupStep.NETWORK -> R.string.requirement_internet
@@ -134,6 +136,23 @@ internal val SetupStep.requirementName: Int
             SetupStep.MODELS -> R.string.settings_models_title
             SetupStep.GENRE_MOOD_MODELS -> R.string.settings_genre_mood_title
         }
+
+/**
+ * The state under a requirement's name in the settings list. The name is already above it, so the
+ * network and the battery say only the state, not "Network: on" again (setup keeps the long form
+ * under its long title).
+ */
+@StringRes
+internal fun SetupStep.requirementState(met: Boolean): Int =
+    when (this) {
+        SetupStep.NETWORK ->
+            if (met) R.string.settings_requirement_network_state_on
+            else R.string.settings_requirement_network_state_off
+        SetupStep.BATTERY ->
+            if (met) R.string.settings_requirement_battery_state_on
+            else R.string.settings_requirement_battery_state_off
+        else -> if (met) texts.stateOn else texts.stateOff
+    }
 
 /** A model's name. */
 @get:StringRes
@@ -145,6 +164,13 @@ internal val ModelGroup.nameRes: Int
             ModelGroup.MOOD -> R.string.settings_gm_mood
             ModelGroup.GENRE -> R.string.settings_gm_genre
         }
+
+/**
+ * What to do about a failed download, as the second sentence of the row; null when it did not fail.
+ */
+@Composable
+internal fun ModelRow.nextStep(): String? =
+    (condition as? ModelCondition.Failed)?.let { failedNextStep(it.reason) }
 
 /** "356 MB · Ready", "85 MB · Not downloaded": the size, then where the model stands. */
 @Composable
@@ -162,8 +188,7 @@ internal fun ModelRow.line(): String {
                     Formatter.formatShortFileSize(context, condition.done),
                     Formatter.formatShortFileSize(context, condition.total),
                 )
-            is ModelCondition.Failed ->
-                stringResource(R.string.settings_model_failed, condition.reason)
+            is ModelCondition.Failed -> failedReason(condition.reason)
         }
     return stringResource(
         R.string.settings_model_line,

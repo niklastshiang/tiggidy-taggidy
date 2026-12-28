@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** The rule behind the dialog of "Synchronise now": at the floor or under it, unplugged. */
+/** The rule behind the dialog of "Work on songs now": at the floor or under it, unplugged. */
 @RunWith(RobolectricTestRunner::class)
 class LowWithoutChargerTest {
     private fun status(percent: Int, plugged: Int) =

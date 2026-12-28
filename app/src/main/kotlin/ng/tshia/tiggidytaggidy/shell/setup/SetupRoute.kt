@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +43,11 @@ fun SetupRoute(
         remember(flow, context, dialog) {
             FixLauncher(context.packageName, dialog::launch, context::startActivity, flow::consent)
         }
-    ComesToFrontEffect(onTop) { flow.reread() }
+    var returns by remember { mutableIntStateOf(0) }
+    ComesToFrontEffect(onTop) {
+        flow.reread()
+        returns++
+    }
 
     val state by flow.current.collectAsState()
     val downloading =
@@ -52,6 +58,13 @@ fun SetupRoute(
     val progress by flow.scanProgress.collectAsState()
     val chosenMode by flow.chosenMode.collectAsState()
     val modeNotSaved by flow.modeNotSaved.collectAsState()
+    val chosenBar by flow.chosenBar.collectAsState()
+    val barNotSaved by flow.barNotSaved.collectAsState()
+    val existingOn by flow.existingOn.collectAsState()
+    val songCount by flow.songCount.collectAsState()
+    // The number is read when the mode step opens and when the app comes back to the setup.
+    val atModeStep = (state as? SetupState.AtStep)?.current?.step == SetupStep.WRITE_MODE
+    LaunchedEffect(atModeStep, returns) { if (atModeStep) flow.readSongCount() }
     when (val shown = state) {
         is SetupState.AtStep ->
             SetupStepScreen(
@@ -63,6 +76,14 @@ fun SetupRoute(
                 onSelectMode = flow::selectMode,
                 onConfirmMode = { scope.launch { flow.confirmMode() } },
                 modeNotSaved = modeNotSaved,
+                existingOn = existingOn,
+                songCount = songCount,
+                onSelectExisting = flow::selectExisting,
+                bar = chosenBar,
+                onSelectBar = flow::selectBar,
+                onSelectCoverImprove = flow::selectCoverImprove,
+                onConfirmBar = { scope.launch { flow.confirmBar() } },
+                barNotSaved = barNotSaved,
             )
         SetupState.Scanning -> ScanScreen(progress ?: ScanProgress(0, 0), modifier)
         SetupState.Done -> LaunchedEffect(Unit) { onDone() }

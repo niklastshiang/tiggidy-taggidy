@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,18 +16,67 @@ import ng.tshia.tiggidytaggidy.R
 
 /** Shows how far the background job has got. */
 interface Progress {
-    /** [done] songs are finished in this run, [left] are still queued. */
-    fun update(done: Int, left: Int)
+    /**
+     * The run holds the lock and has not counted its songs yet (or cannot): [done] songs of its
+     * stretch are finished. [handsOver]: it may hand songs over, so the notification shows too.
+     */
+    fun looking(done: Int, handsOver: Boolean) = Unit
+
+    /** [done] songs of the stretch are finished; [total] is [done] plus what can still be taken. */
+    fun update(done: Int, total: Int)
 
     /** The run is over; the progress goes away. */
     fun clear()
 }
 
-/** [Progress] as one ordinary, ongoing, quiet notification (no foreground service). */
-class ProgressNotifier(private val context: Context) : Progress {
+/**
+ * [Progress] as one ordinary, ongoing, quiet notification (no foreground service). Android sheds
+ * the notifications of an app that posts too many ("Package enqueue rate is 6.14. Shedding"), and a
+ * run that ends song after song with no work posted one after every song: the posting is limited to
+ * one a second ([minGapMs], by [now]). The first value of a run and the last one (all songs ended)
+ * are always posted; `clear` always removes the notification. What the run knows is not limited:
+ * `RunProgress` keeps every value, only the posting skips.
+ */
+class ProgressNotifier(
+    private val context: Context,
+    private val now: () -> Long = SystemClock::elapsedRealtime,
+    private val minGapMs: Long = MIN_GAP_MS,
+) : Progress {
     private val manager = NotificationManagerCompat.from(context)
 
-    override fun update(done: Int, left: Int) {
+    /** When the notification was last posted in this run; null before the first post. */
+    private var postedAt: Long? = null
+
+    override fun looking(done: Int, handsOver: Boolean) {
+        // A run that only brings the queue up to date hands nothing over: no notification.
+        if (!handsOver) return
+        // Posted always (twice in a run at most) and it makes the next value the first of the run.
+        postedAt = null
+        post(context.getString(R.string.progress_looking)) { setProgress(0, 0, true) }
+    }
+
+    /** Whether a value may be posted now: the first of the run, the last, or a second later. */
+    private fun due(last: Boolean): Boolean {
+        val at = now()
+        val before = postedAt
+        if (!last && before != null && at - before < minGapMs) return false
+        postedAt = at
+        return true
+    }
+
+    override fun update(done: Int, total: Int) {
+        if (!due(last = done >= total)) return
+        val text =
+            context.resources.getQuantityString(
+                R.plurals.notification_progress_text,
+                total,
+                done,
+                total,
+            )
+        post(text) { setProgress(total, done, false) }
+    }
+
+    private fun post(text: String, bar: NotificationCompat.Builder.() -> Unit) {
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -42,25 +92,25 @@ class ProgressNotifier(private val context: Context) : Progress {
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_progress_title))
-                .setContentText(
-                    context.resources.getQuantityString(
-                        R.plurals.notification_progress_text,
-                        done,
-                        done,
-                        left,
-                    ),
-                )
+                .setContentText(text)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .apply(bar)
                 .build()
         manager.notify(ID, notification)
     }
 
-    override fun clear() = manager.cancel(ID)
+    override fun clear() {
+        postedAt = null
+        manager.cancel(ID)
+    }
 
-    private companion object {
-        const val CHANNEL = "progress"
-        const val ID = 1
+    companion object {
+        /** The least time between two postings of one run. */
+        const val MIN_GAP_MS = 1_000L
+
+        private const val CHANNEL = "progress"
+        private const val ID = 1
     }
 }
 
@@ -81,13 +131,15 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
     private val manager = NotificationManagerCompat.from(context)
 
     override fun show(missing: List<Requirement>) {
-        val names = missing.joinToString(", ") { context.getString(it.label) }
+        val blocking = missing.filter { it.blocksRuns }
+        if (blocking.isEmpty()) return
+        val names = blocking.joinToString(", ") { context.getString(it.label) }
         val text = context.getString(R.string.notification_paused_text, names)
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
         if (!granted) {
-            Log.w(TAG, "paused, missing: ${missing.joinToString(", ") { it.name }}")
+            Log.w(TAG, "paused, missing: ${blocking.joinToString(", ") { it.name }}")
             return
         }
         manager.createNotificationChannel(

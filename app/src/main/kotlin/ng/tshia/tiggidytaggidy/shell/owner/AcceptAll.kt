@@ -31,6 +31,7 @@ import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WorkBudget
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /**
  * "Accept all" (SPEC-suggestions 10, library-32), below the screens: the question's numbers
@@ -77,10 +78,19 @@ private fun sha256(text: String): String =
  * of music is opened. A song counts only at the stamp the index holds for it; a song out of scope,
  * gone, or whose file changed since (its rows are inert) is not counted at all.
  */
-fun askAcceptAll(suggestions: Suggestions): AcceptAllPlan {
+fun askAcceptAll(
+    suggestions: Suggestions,
+    switches: CoverSwitches = CoverSwitches(fill = true, improve = true),
+): AcceptAllPlan {
     var onlyDiffers = 0
     val songs = mutableListOf<PlannedSong>()
-    for ((uri, rows) in suggestions.waitingInTheIndex().groupBy { it.uri }) {
+    // A cover row the switches do not want is no suggestion of the card and no write of the plan
+    // (review fix F6): the card's numbers, this plan and the automatic sweep agree.
+    val waiting =
+        suggestions.waitingInTheIndex().filter {
+            it.item != SuggestionItem.COVER || switches.wants(it.kind)
+        }
+    for ((uri, rows) in waiting.groupBy { it.uri }) {
         val writes = rows.filter { it.kind != SuggestionKind.DIFFERS }
         if (writes.isEmpty()) {
             onlyDiffers++

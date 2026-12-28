@@ -68,17 +68,26 @@ internal fun SuggestionsCard(
         run != null && run.end == null -> RunCard(run, accept.cancelling, onCancel)
         run != null -> EndCard(run, canTakeBack, onTakeBack, onDismiss)
         state.offersSuggestions ->
-            OfferCard(state.suggestionSongs, state.writableSongs > 0, onLookThrough, onAcceptAll)
+            OfferCard(
+                state.suggestionSongs,
+                state.writableSongs,
+                onLookThrough,
+                onAcceptAll,
+            )
     }
     accept.note?.let { NoteLine(it) }
 }
 
-/** The manual mode's card: how many songs have suggestions, and the two ways on. */
+/**
+ * The manual mode's card: how many songs have suggestions, and the two ways on. Where fewer songs
+ * can be written at once than have suggestions ([writable], the number the question of "Accept
+ * fills and repairs" writes into), the card says both numbers and how many only differ.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OfferCard(
     songs: Int,
-    canAcceptAll: Boolean,
+    writable: Int,
     onLookThrough: () -> Unit,
     onAcceptAll: () -> Unit,
 ) {
@@ -106,7 +115,11 @@ private fun OfferCard(
                 )
             }
             Text(
-                pluralStringResource(R.plurals.list_sugg_title, songs, songs),
+                if (writable in 1 until songs) {
+                    pluralStringResource(R.plurals.list_sugg_title_both, songs, songs, writable)
+                } else {
+                    pluralStringResource(R.plurals.list_sugg_title, songs, songs)
+                },
                 Modifier.weight(1f).semantics { heading() },
                 color = colors.onPrimaryContainer,
                 fontSize = 20.sp,
@@ -120,6 +133,18 @@ private fun OfferCard(
             fontSize = 14.sp,
             lineHeight = 20.sp,
         )
+        if (writable < songs) {
+            Text(
+                pluralStringResource(
+                    R.plurals.list_sugg_differs,
+                    songs - writable,
+                    songs - writable,
+                ),
+                color = colors.onPrimaryContainer,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+        }
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -137,7 +162,7 @@ private fun OfferCard(
                 )
             }
             // With nothing to write (only differences wait) the button is not offered.
-            if (canAcceptAll) {
+            if (writable > 0) {
                 Button(
                     onClick = onAcceptAll,
                     Modifier.heightIn(min = 48.dp),

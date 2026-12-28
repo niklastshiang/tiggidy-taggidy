@@ -124,6 +124,48 @@ class AfterRunTest {
         )
     }
 
+    @Test
+    fun aRefusedStartIsToldToTheJournalWithTheRunsKindAndNothingElseIsRefused() {
+        val refusals = mutableListOf<Boolean>()
+        fun step(start: (Boolean) -> Unit) =
+            AfterRun(
+                BatteryCheck({ 1 }, { true }, notice),
+                { true },
+                { true },
+                start,
+                refused = { refusals += it },
+            )
+        assertFalse(step { throw IllegalStateException("not allowed") }.run(manual = true))
+        assertFalse(step { throw IllegalStateException("not allowed") }.run())
+        assertEquals(listOf(true, false), refusals)
+        assertTrue(step {}.run())
+        // Not started for want of anything to do, models or the plug: no refusal, no row.
+        assertFalse(
+            AfterRun(
+                    BatteryCheck({ 0 }, { true }, notice),
+                    { true },
+                    { true },
+                    { error("not expected") },
+                    refused = { refusals += it },
+                )
+                .run(),
+        )
+        assertEquals(listOf(true, false), refusals)
+    }
+
+    @Test
+    fun aJournalThatFailsDoesNotChangeWhatARefusedStartAnswers() {
+        val step =
+            AfterRun(
+                BatteryCheck({ 1 }, { true }, notice),
+                { true },
+                { true },
+                { throw IllegalStateException("not allowed") },
+                refused = { error("disk full") },
+            )
+        assertFalse(step.run())
+    }
+
     private data class Case(
         val align: Int,
         val hear: Int,

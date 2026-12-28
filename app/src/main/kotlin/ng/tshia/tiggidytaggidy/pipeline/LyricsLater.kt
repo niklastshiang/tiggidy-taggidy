@@ -29,4 +29,7 @@ class LyricsLater {
     @Synchronized fun clear() = songs.clear()
 
     @Synchronized fun isEmpty(): Boolean = songs.isEmpty()
+
+    /** How many songs wait for an answer. */
+    @Synchronized fun size(): Int = songs.size
 }

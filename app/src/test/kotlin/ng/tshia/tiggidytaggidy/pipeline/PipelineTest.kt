@@ -797,4 +797,196 @@ class PipelineTest {
         assertEquals(SinkResult.SKIPPED, process { Step.Skip("because") })
         assertEquals(Memory.NoLyrics(1u, DAY), remembered())
     }
+
+    // A further request that fails at every run (SPEC-lyrics-artist-fallback 9).
+
+    private fun furtherFailed(whole: Found) {
+        lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503", whole)
+    }
+
+    /** Two failing runs, on two days, end "try later": the song stays new and due. */
+    private fun twoDaysEndTryLater() {
+        repeat(2) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+            assertTrue(!lyricsLater.isEmpty())
+            today++
+        }
+    }
+
+    @Test
+    fun onTheThirdDayOfAFailedFurtherRequestThePlainLyricsGoOnToTheAlignment() {
+        furtherFailed(Found.Plain("from lrclib"))
+        twoDaysEndTryLater()
+        // The third counted failure keeps the whole tag's result, not the fourth.
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("from lrclib"), remembered())
+        assertEquals(3, lrclib.asked.size)
+        assertTrue(lyricsLater.isEmpty())
+    }
+
+    @Test
+    fun onTheThirdDayOfAFailedFurtherRequestNothingFoundBecomesTheRememberedMiss() {
+        furtherFailed(Found.NotFound)
+        twoDaysEndTryLater()
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.NoLyrics(1u, today), remembered())
+        assertTrue(lyricsLater.isEmpty())
+    }
+
+    @Test
+    fun onTheThirdDayOfAFailedFurtherRequestTheInstrumentalMarkerIsWritten() {
+        furtherFailed(Found.Instrumental)
+        twoDaysEndTryLater()
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(1, library.batches.size)
+        assertEquals(Memory.New, remembered())
+    }
+
+    @Test
+    fun aFailureOfTheWholeTagIsNeverCounted() {
+        lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503")
+        repeat(8) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+        }
+        // The eight did not count: the further failures start from nothing.
+        furtherFailed(Found.Plain("p"))
+        twoDaysEndTryLater()
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
+
+    @Test
+    fun anAnsweredLookupInBetweenStartsTheCountOver() {
+        furtherFailed(Found.Plain("p"))
+        repeat(2) {
+            process()
+            today++
+        }
+        // Answered, but nothing of it could be written: no outcome replaces the row.
+        lrclib.answer = LookupResult.Answer(Found.Instrumental)
+        library.outcome = WriteResult.CHANGED
+        process()
+        library.outcome = WriteResult.WRITTEN
+        furtherFailed(Found.Plain("p"))
+        twoDaysEndTryLater()
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
+
+    @Test
+    fun theCountIsOfTheFileAChangeFromOutsideStartsItOver() {
+        furtherFailed(Found.Plain("p"))
+        repeat(2) {
+            process()
+            today++
+        }
+        val changed = FileStamp(12, 22, 32)
+        library.stamp = changed
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.New, memory.recall(song.uri, changed))
+    }
+
+    @Test
+    fun theCountMovesWithTheAppsOwnWriteOfTheFile() {
+        furtherFailed(Found.Plain("p"))
+        repeat(2) {
+            process()
+            today++
+        }
+        // The app's own doing moved the stamp (a write of tags, a safety copy put back).
+        memory.follow(song.uri, STAMP, AFTER_WRITE)
+        library.stamp = AFTER_WRITE
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("p"), memory.recall(song.uri, AFTER_WRITE))
+    }
+
+    @Test
+    fun aSongWhoseFurtherRequestFailsOnThreeDaysWaitsForTheAlignmentOnTheThirdWithTheRealClient() {
+        val http =
+            object : LrclibHttp {
+                val urls = mutableListOf<String>()
+
+                override fun get(url: String, userAgent: String): HttpReply {
+                    urls += url
+                    return when {
+                        "/api/get" in url ->
+                            HttpReply(
+                                200,
+                                """{"duration":184,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":null}""",
+                            )
+                        url.endsWith("artist_name=Matstubs") -> HttpReply(503, "")
+                        else -> HttpReply(404, "{}")
+                    }
+                }
+            }
+        val client = LrclibClient(http, { 0L }, {}, userAgent = "UA/1")
+        val breaker = ServiceBreaker()
+        val guarded = breaker.guardingLyrics(client::lookup)
+        lookup = Lookup { title, artist, album, durationMs, albumArtist ->
+            breaker.reset()
+            guarded.lookup(title, artist, album, durationMs, albumArtist)
+        }
+        tags = goNuts
+        twoDaysEndTryLater()
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("we run it up\nall night long"), remembered())
+        // Each run asked the further name once (the album artist and the first name are one).
+        assertEquals(3, http.urls.count { it.endsWith("artist_name=Matstubs") })
+    }
+
+    @Test
+    fun anOutageOverManyLookupsOfOneDayCountsOnce() {
+        furtherFailed(Found.Plain("p"))
+        // Downloads, "Work on songs now", follow-ups: every lookup fails, all on one day.
+        repeat(6) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+        }
+        assertEquals(6, lrclib.asked.size)
+        // One day counted so far: the second day still ends "try later", the third keeps.
+        today++
+        process()
+        assertEquals(Memory.New, remembered())
+        today++
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
+
+    @Test
+    fun aClockSetBackCountsThatDayOnceAndNeverBlocksTheCount() {
+        furtherFailed(Found.Plain("p"))
+        today = DAY + 10
+        process()
+        // Set back by ten days: it counts, once.
+        today = DAY
+        process()
+        process()
+        assertEquals(Memory.New, remembered())
+        // Two are counted, the third counted failure keeps whatever day it is.
+        today = DAY + 1
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
+
+    @Test
+    fun anAnsweredLookupForgetsTheDayOfTheCountToo() {
+        furtherFailed(Found.Plain("p"))
+        process()
+        // Answered the same day, but nothing of it could be written: no outcome replaces the row.
+        lrclib.answer = LookupResult.Answer(Found.Instrumental)
+        library.outcome = WriteResult.CHANGED
+        process()
+        library.outcome = WriteResult.WRITTEN
+        furtherFailed(Found.Plain("p"))
+        // The failure of this day counts again, as the first.
+        process()
+        today++
+        process()
+        assertEquals(Memory.New, remembered())
+        today++
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
 }

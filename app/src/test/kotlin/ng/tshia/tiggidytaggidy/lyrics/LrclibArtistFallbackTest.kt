@@ -182,9 +182,12 @@ class LrclibArtistFallbackTest {
             LookupResult.Answer(Found.Instrumental),
             run(one(record(instrumental = true))),
         )
-        assertEquals(LookupResult.TryLater("HTTP 503"), run(HttpReply(503, "")))
-        assertEquals(LookupResult.TryLater("network: x"), run(IOException("x")))
-        assertEquals(LookupResult.TryLater("429 Too Many Requests"), run(HttpReply(429, "", "5")))
+        assertEquals(LookupResult.TryLater("HTTP 503", Found.NotFound), run(HttpReply(503, "")))
+        assertEquals(LookupResult.TryLater("network: x", Found.NotFound), run(IOException("x")))
+        assertEquals(
+            LookupResult.TryLater("429 Too Many Requests", Found.NotFound),
+            run(HttpReply(429, "", "5")),
+        )
         assertEquals(LookupResult.Answer(Found.NotFound), run(notFound))
         // Any other status says something about that request only.
         assertEquals(LookupResult.Answer(Found.NotFound), run(HttpReply(400, "no")))
@@ -201,9 +204,18 @@ class LrclibArtistFallbackTest {
         assertTrue(answer(run(one(syncedBy("Duo A")))) is Found.Synced)
         assertEquals(whole, run(one(record(instrumental = true))))
         // A failure of the further request is "try later": the plain lyrics are found again.
-        assertEquals(LookupResult.TryLater("HTTP 503"), run(HttpReply(503, "")))
-        assertEquals(LookupResult.TryLater("network: x"), run(IOException("x")))
-        assertEquals(LookupResult.TryLater("429 Too Many Requests"), run(HttpReply(429, "", "5")))
+        assertEquals(
+            LookupResult.TryLater("HTTP 503", Found.Plain("one\ntwo")),
+            run(HttpReply(503, "")),
+        )
+        assertEquals(
+            LookupResult.TryLater("network: x", Found.Plain("one\ntwo")),
+            run(IOException("x")),
+        )
+        assertEquals(
+            LookupResult.TryLater("429 Too Many Requests", Found.Plain("one\ntwo")),
+            run(HttpReply(429, "", "5")),
+        )
         // Any other status is no failure: the plain lyrics stay.
         assertEquals(whole, run(HttpReply(400, "no")))
     }
@@ -211,14 +223,17 @@ class LrclibArtistFallbackTest {
     @Test
     fun aFailureOfTheFirstFurtherRequestMeansNoMoreRequests() {
         val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), HttpReply(503, "")))
-        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(fake, "A, B", "E"))
+        assertEquals(
+            LookupResult.TryLater("HTTP 503", Found.Plain("one\ntwo")),
+            lookup(fake, "A, B", "E"),
+        )
         assertEquals(2, fake.urls.size)
     }
 
     @Test
     fun nothingThenAFailureOfTheSecondFurtherRequestIsTryLater() {
         val fake = Fake(mutableListOf(notFound, nothing, nothing, HttpReply(502, "")))
-        assertEquals(LookupResult.TryLater("HTTP 502"), lookup(fake, "A, B", "E"))
+        assertEquals(LookupResult.TryLater("HTTP 502", Found.NotFound), lookup(fake, "A, B", "E"))
         assertEquals(4, fake.urls.size)
     }
 
@@ -233,17 +248,17 @@ class LrclibArtistFallbackTest {
                     IOException("x"),
                 ),
             )
-        assertEquals(LookupResult.TryLater("network: x"), lookup(fake, "A, B", "E"))
+        assertEquals(LookupResult.TryLater("network: x", Found.NotFound), lookup(fake, "A, B", "E"))
     }
 
     @Test
     fun anInstrumentalFlagAndAFailureOfTheOtherFurtherRequestIsTryLaterInBothOrders() {
         val instrumental = one(record(instrumental = true, artist = "E"))
         val first = Fake(mutableListOf(notFound, nothing, instrumental, HttpReply(503, "")))
-        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(first, "A, B", "E"))
+        assertEquals(LookupResult.TryLater("HTTP 503", Found.NotFound), lookup(first, "A, B", "E"))
         assertEquals(4, first.urls.size)
         val second = Fake(mutableListOf(notFound, nothing, HttpReply(503, ""), instrumental))
-        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(second, "A, B", "E"))
+        assertEquals(LookupResult.TryLater("HTTP 503", Found.NotFound), lookup(second, "A, B", "E"))
         assertEquals(3, second.urls.size)
     }
 
@@ -302,7 +317,7 @@ class LrclibArtistFallbackTest {
         val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), HttpReply(429, "", "10")))
         val client = client(fake)
         assertEquals(
-            LookupResult.TryLater("429 Too Many Requests"),
+            LookupResult.TryLater("429 Too Many Requests", Found.Plain("one\ntwo")),
             client.lookup("S", "A, B", null, 186_000, null),
         )
         assertTrue(client.lookup("S2", "A, B", null, 186_000, null) is LookupResult.TryLater)
@@ -318,5 +333,37 @@ class LrclibArtistFallbackTest {
         assertEquals(List(4) { "UA/1" }, fake.agents)
         assertEquals(listOf(10_000L, 10_500L, 11_000L, 11_500L), fake.times)
         assertEquals(listOf(500L, 500L, 500L), sleeps)
+    }
+
+    @Test
+    fun aFailureOfTheWholeTagCarriesNoWholeResult() {
+        for (reply in
+            listOf<Any>(HttpReply(503, ""), HttpReply(429, "", "5"), IOException("down"))) {
+            val failed =
+                lookup(Fake(mutableListOf(reply)), albumArtist = "Duo") as LookupResult.TryLater
+            assertEquals(null, failed.whole)
+        }
+        // The second request of the whole tag, the search, failing is a failure of the whole tag
+        // too.
+        val search = lookup(Fake(mutableListOf(notFound, HttpReply(503, ""))), albumArtist = "Duo")
+        assertEquals(null, (search as LookupResult.TryLater).whole)
+    }
+
+    @Test
+    fun aFailureOfAFurtherRequestCarriesTheWholeTagsResultPlainOrNothing() {
+        val instrumental = HttpReply(200, record(instrumental = true))
+        // The instrumental marker of the whole tag ends the asking: no further request at all.
+        val ended = lookup(Fake(mutableListOf(instrumental)), "A, B", "E")
+        assertEquals(LookupResult.Answer(Found.Instrumental), ended)
+        val plain =
+            lookup(
+                Fake(mutableListOf(HttpReply(200, goNutsPlain), nothing, IOException("x"))),
+                "A, B",
+                "E",
+            )
+        assertEquals(Found.Plain("one\ntwo"), (plain as LookupResult.TryLater).whole)
+        val none =
+            lookup(Fake(mutableListOf(notFound, nothing, nothing, HttpReply(500, ""))), "A, B", "E")
+        assertEquals(Found.NotFound, (none as LookupResult.TryLater).whole)
     }
 }

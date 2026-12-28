@@ -178,7 +178,7 @@ class SettingsRouteTest {
         files =
             mapOf("mms.onnx" to FileState.Failed("HTTP 503"), "mms_vocab.json" to FileState.Missing)
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("${size(total)} · Failed: HTTP 503").assertExists()
+        compose.onNodeWithText("${size(total)} · Failed: the server is busy").assertExists()
 
         files =
             mapOf(
@@ -249,7 +249,7 @@ class SettingsRouteTest {
         assertEquals(CoverQuality.HUGE, store.coverQuality)
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertFalse(store.workOnExisting)
-        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
+        compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
         assertTrue(store.checkLyrics)
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)

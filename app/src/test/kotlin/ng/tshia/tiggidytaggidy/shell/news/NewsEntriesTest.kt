@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.news
 
 import ng.tshia.tiggidytaggidy.BuildConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,7 +19,7 @@ class NewsEntriesTest {
         }
         entries.forEach {
             if (it.points.isEmpty() || it.points.size > NewsEntry.MAX_POINTS) {
-                add("release ${it.release} has ${it.points.size} points, one to three are allowed")
+                add("release ${it.release} has ${it.points.size} points, one to five are allowed")
             }
         }
         if (entries.map { it.release } != entries.map { it.release }.sorted().distinct()) {
@@ -38,9 +39,24 @@ class NewsEntriesTest {
         assertEquals(1, problems(99, NEWS_ENTRIES).count { "no entry" in it })
         assertEquals(0, problems(FIRST_NEWS_RELEASE - 1, emptyList()).size)
         assertTrue(problems(7, listOf(NewsEntry(7, 0, emptyList()))).isNotEmpty())
-        assertTrue(problems(7, listOf(NewsEntry(7, 0, List(4) { point }))).isNotEmpty())
+        assertEquals(emptyList<String>(), problems(7, listOf(NewsEntry(7, 0, List(5) { point }))))
+        assertTrue(problems(7, listOf(NewsEntry(7, 0, List(6) { point }))).isNotEmpty())
         val two = listOf(NewsEntry(8, 0, listOf(point)), NewsEntry(7, 0, listOf(point)))
         assertTrue(problems(8, two).any { "order" in it })
+    }
+
+    @Test
+    fun release8HasItsEntryReadyButTheWindowDoesNotShowItBeforeTheNumberIsRaised() {
+        val eight = NEWS_ENTRIES.firstOrNull { it.release == 8 }
+        assertNotNull("release 8 has no entry", eight)
+        assertEquals(5, eight!!.points.size)
+        // The build of release 7 (code 8): an owner on release 6 gets 7 only, never 8.
+        val now = decideNews(current = 8, opened = null, true, true, NEWS_ENTRIES)
+        assertEquals(listOf(7), now.show.map { it.release })
+        assertTrue(decideNews(current = 8, opened = 8, true, true, NEWS_ENTRIES).show.isEmpty())
+        // The build of release 8 (code 9): an owner who updates from 7 gets 8 only.
+        val later = decideNews(current = 9, opened = 8, true, true, NEWS_ENTRIES)
+        assertEquals(listOf(8), later.show.map { it.release })
     }
 
     @Test

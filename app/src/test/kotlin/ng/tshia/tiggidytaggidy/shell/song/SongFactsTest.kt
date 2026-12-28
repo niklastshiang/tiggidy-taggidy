@@ -163,7 +163,7 @@ class SongFactsTest {
         val song = songState(teardrop())
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(song.copy(facts = facts.value), null, {}, {})
+                SongScreen(song.copy(facts = facts.value), null, {})
             }
         }
     }
@@ -210,12 +210,23 @@ class SongFactsTest {
     }
 
     @Test
+    @Config(qualifiers = "de")
+    fun notRecognisedSaysInGermanWhereStartOverIs() {
+        show(SongFact.NotRecognised)
+        compose
+            .onNodeWithText(
+                "Keine Aufnahme bei MusicBrainz passt zu Titel, Interpret und Länge. „Neu beginnen“ im Menü fragt erneut.",
+            )
+            .assertExists()
+    }
+
+    @Test
     fun notRecognisedAndUnsureSayWhy() {
         show(SongFact.NotRecognised)
         compose.onNodeWithText("Not recognised").assertExists()
         compose
             .onNodeWithText(
-                "No recording at MusicBrainz matches the title, artist and length. Retry asks again.",
+                "No recording at MusicBrainz matches the title, artist and length. “Start over” in the menu asks again.",
             )
             .assertExists()
         show(SongFact.Unsure(UnsureWhy.SOUND_AND_TAGS_DIFFER))

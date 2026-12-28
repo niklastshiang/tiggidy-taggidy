@@ -55,6 +55,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.list.Strip
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
@@ -65,15 +66,18 @@ import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
  * A song as drawn in `docs/drawings/Song.dc.html`: the cover as large as the width allows with the
  * back button on it, title and artist, the strip of the bar with its line, then the tags, the
  * lyrics and the quality as cards. Stateless apart from which parts are unfolded: [cover] is the
- * decoded cover (null: the plain tile), [onRetry] is Retry of the lyrics card.
+ * decoded cover (null: the plain tile), [onStartOver] is "Start over" of the menu, offered where
+ * the app remembers a miss.
  */
 @Composable
 fun SongScreen(
     state: SongState,
     cover: ImageBitmap?,
     onBack: () -> Unit,
-    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onStartOver: (() -> Unit)? = null,
+    startOverNote: StartedOver? = null,
+    startingOver: Boolean = false,
     undoResult: TakeBackResult? = null,
     undoneStepAt: Long? = null,
     onTakeBack: () -> Unit = {},
@@ -94,12 +98,26 @@ fun SongScreen(
     onAccept: () -> Unit = {},
     onDeclineAll: () -> Unit = {},
     onAllow: () -> Unit = {},
+    wayBackNote: WayBack? = null,
+    wayBackWorking: Boolean = false,
+    onWayBack: (DeclinedItem) -> Unit = {},
     look: LookState = LookState.Idle,
     onLook: (() -> Unit)? = null,
     quietSign: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
+    var confirmingStartOver by rememberSaveable { mutableStateOf(false) }
+    val startOver = onStartOver.takeIf { state.rememberedMisses }
+    if (confirmingStartOver && startOver != null) {
+        StartOverDialog(
+            onConfirm = {
+                confirmingStartOver = false
+                startOver()
+            },
+            onDismiss = { confirmingStartOver = false },
+        )
+    }
     if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
     val scroll = rememberScrollState()
     // The screen paints its own ground: in a cover's colours it is not the shell's.
@@ -168,10 +186,12 @@ fun SongScreen(
                     )
                 }
                 // The song view's menu lies opposite the back button (SPEC-suggestions 17).
-                onLook?.let {
+                if (onLook != null || startOver != null) {
                     SongMenu(
                         look,
-                        it,
+                        onLook,
+                        startOver?.let { { confirmingStartOver = true } },
+                        startingOver,
                         Modifier.align(Alignment.TopEnd)
                             .padding(end = 12.dp, top = 8.dp + topInset),
                     )
@@ -244,6 +264,7 @@ fun SongScreen(
                 )
             }
             LookNote(look)
+            StartOverNote(startOverNote)
             suggestions?.let {
                 SuggestionsCard(
                     it,
@@ -256,10 +277,11 @@ fun SongScreen(
                     quietSign = quietSign,
                 )
             }
+            DeclinedCard(state.declined, wayBackNote, wayBackWorking, onWayBack)
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
-            LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
+            LyricsCard(state, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
-            UndoCard(state.undoWrittenAt, undoResult, undoneStepAt, onTakeBack)
+            UndoCard(state.undoWrittenAt, state.undoCard, undoResult, undoneStepAt, onTakeBack)
             QualityCard(state.quality)
             Spacer(Modifier.height(16.dp))
         }

@@ -34,6 +34,11 @@ internal class GrantStore : MediaFiles {
     /** Of a request, only the first [only] URIs are granted; null: all. */
     var only: Int? = null
 
+    /** The permission to manage media (SPEC-write-grants, "R4"). */
+    var manageMedia = true
+
+    override fun canManageMedia() = manageMedia
+
     override fun hasWriteGrant(uris: List<Uri>): Set<Uri> {
         looks++
         pending?.let { (batch, at) ->

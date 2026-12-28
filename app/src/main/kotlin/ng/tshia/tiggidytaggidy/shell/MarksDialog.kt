@@ -34,13 +34,16 @@ internal val MarkState.words: Int
             MarkState.MET -> R.string.song_mark_met
             MarkState.MISSING_FILLABLE -> R.string.marks_fillable
             MarkState.MISSING_NOT_FILLABLE -> R.string.marks_unfillable
+            MarkState.DECLINED -> R.string.marks_declined
+            MarkState.LOW_QUALITY -> R.string.marks_low_quality
+            MarkState.DAMAGED -> R.string.marks_damaged
         }
 
 /**
  * "What the marks mean" (SPEC-app-shell, *The list*): every chosen item of the bar of the song
  * called [songTitle] by name, with its state and the mark the strip draws for it, and below them
- * the legend of the three marks in words. An `AlertDialog`, because `ModalBottomSheet` carries
- * `@ExperimentalMaterial3Api` in material3 1.5.0.
+ * the legend of the marks in words; its first line says what "the bar" is. An `AlertDialog`,
+ * because `ModalBottomSheet` carries `@ExperimentalMaterial3Api` in material3 1.5.0.
  */
 @Composable
 fun MarksDialog(songTitle: String, marks: List<Mark>, onDismiss: () -> Unit) {
@@ -57,6 +60,12 @@ fun MarksDialog(songTitle: String, marks: List<Mark>, onDismiss: () -> Unit) {
                 Modifier.verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                Text(
+                    stringResource(R.string.marks_bar_sentence),
+                    Modifier.padding(bottom = 8.dp),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
                 Text(
                     songTitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

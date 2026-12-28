@@ -77,7 +77,7 @@ class ListAcceptAllTest {
         LastRunResult(lastSongs, 0).takeIf { run == lastId }
     }
 
-    /** What "Take back the last run" of the top bar gives. */
+    /** What "Undo the last run" of the top bar gives. */
     @Volatile private var takingBackLast: () -> LastRunResult = { LastRunResult(lastSongs, 0) }
 
     /** The controller's scope, ended and joined before the io pool is closed. */

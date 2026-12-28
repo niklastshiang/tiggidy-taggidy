@@ -2,7 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -34,6 +36,17 @@ data class SongRow(
     val suggestions: Int = 0,
     /** The manual mode: the row says the number in words; else only the small sign is drawn. */
     val countSuggestions: Boolean = false,
+    /**
+     * How many suggestion items the owner declined and the file still says what it said then
+     * (SPEC-standings 27): title and artist are one item. The row's tail says it.
+     */
+    val declined: Int = 0,
+    /**
+     * How many gaps the row's lead does not name (SPEC-standings 26): all but the lyrics where the
+     * lyrics' state leads, all but the items that wait where the suggestions' note leads; the
+     * quality counts. 0 where the lead is "Meets the bar" or "Missing: …", which name them all.
+     */
+    val moreGaps: Int = 0,
 )
 
 /**
@@ -73,12 +86,22 @@ data class ExistingPart(
 )
 
 /** The progress card while the alignment service runs: song [n] of [m], [done] of [total] steps. */
-data class ProgressCard(val title: String, val n: Int, val m: Int, val done: Int, val total: Int)
+data class ProgressCard(
+    val title: String,
+    val n: Int,
+    val m: Int,
+    val done: Int,
+    val total: Int,
+    val kind: AligningKind = AligningKind.ALIGNING,
+)
 
 /** Why a list without any song is empty (SPEC-app-shell, *An empty list says why*). */
 enum class EmptyReason {
     /** A requirement the reading needs is missing, so nothing is read yet. */
     WAITING_FOR_PERMISSIONS,
+
+    /** The songs are being read right now, so nobody knows yet whether there are any. */
+    READING,
 
     /** Everything is allowed and the phone has no song in Music or Download. */
     NO_SONGS,
@@ -99,8 +122,15 @@ data class ListState(
     val lyricsWanted: Boolean = true,
     /** Whether the BPM is on the bar: it is measured only with the charger (SPEC-tempo 7). */
     val bpmWanted: Boolean = true,
+    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    val manualMetered: Boolean = false,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
+    /**
+     * With [EmptyReason.WAITING_FOR_PERMISSIONS], the requirements that block the reading and are
+     * not met, in the order of the steps; the empty list's sentence names them (SPEC-status 2f).
+     */
+    val emptyBlockedBy: List<Requirement> = emptyList(),
     /** The last write was refused for lack of room for the safety copy (library-15). */
     val storageShort: Boolean = false,
     /** How many songs "Take back the last run" would take back; 0: it is not offered. */
@@ -172,4 +202,4 @@ data class ListState(
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */
 data class LastRunResult(val takenBack: Int, val not: Int)
 
-internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)
+internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total, kind)

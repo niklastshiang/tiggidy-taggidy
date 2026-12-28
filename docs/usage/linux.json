@@ -482,28 +482,80 @@
       }
     },
     "2026-12-21": {
-      "active_minutes": 224,
+      "active_minutes": 345,
       "models": {
         "<synthetic>": {
-          "responses": 1707,
+          "responses": 2703,
           "input": 0,
           "output": 0,
           "cache_read": 0,
           "cache_write": 0
         },
         "claude-fable-5-2": {
-          "responses": 204,
-          "input": 446,
-          "output": 170139,
-          "cache_read": 39506069,
-          "cache_write": 585940
+          "responses": 247,
+          "input": 538,
+          "output": 215770,
+          "cache_read": 46851078,
+          "cache_write": 698278
         },
         "claude-sonnet-5-5": {
-          "responses": 287,
-          "input": 576,
-          "output": 229731,
-          "cache_read": 22693694,
-          "cache_write": 1345339
+          "responses": 657,
+          "input": 1316,
+          "output": 578257,
+          "cache_read": 70220580,
+          "cache_write": 2926800
+        }
+      }
+    },
+    "2026-12-22": {
+      "active_minutes": 581,
+      "models": {
+        "<synthetic>": {
+          "responses": 4640,
+          "input": 0,
+          "output": 0,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "claude-fable-5-2": {
+          "responses": 82,
+          "input": 194,
+          "output": 86176,
+          "cache_read": 13037604,
+          "cache_write": 362270
+        },
+        "claude-sonnet-5-5": {
+          "responses": 1625,
+          "input": 3262,
+          "output": 1707549,
+          "cache_read": 292328470,
+          "cache_write": 5910715
+        }
+      }
+    },
+    "2026-12-23": {
+      "active_minutes": 395,
+      "models": {
+        "<synthetic>": {
+          "responses": 3349,
+          "input": 0,
+          "output": 0,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "claude-fable-5-2": {
+          "responses": 63,
+          "input": 132,
+          "output": 55602,
+          "cache_read": 17146731,
+          "cache_write": 860981
+        },
+        "claude-sonnet-5-5": {
+          "responses": 924,
+          "input": 1848,
+          "output": 646654,
+          "cache_read": 164750623,
+          "cache_write": 3756451
         }
       }
     }

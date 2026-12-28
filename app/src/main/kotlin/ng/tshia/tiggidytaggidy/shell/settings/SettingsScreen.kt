@@ -68,6 +68,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsSection
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /**
@@ -95,6 +97,8 @@ fun SettingsScreen(
     onDeleteModels: () -> Unit,
     onFix: (StepStatus) -> Unit,
     modifier: Modifier = Modifier,
+    onCoverFill: (Boolean) -> Unit = {},
+    onCoverImprove: (Boolean) -> Unit = {},
     onDeleteUndo: () -> Unit = {},
     onDownloadGenreMood: () -> Unit = {},
     onDeleteGenreMood: () -> Unit = {},
@@ -107,6 +111,8 @@ fun SettingsScreen(
     onCancelModeSwitch: () -> Unit = {},
     onNewsWanted: (Boolean) -> Unit = {},
     onWhatIsNew: () -> Unit = {},
+    details: StatusDetails? = null,
+    onManualMetered: (Boolean) -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -120,16 +126,32 @@ fun SettingsScreen(
         ScreenTop(stringResource(R.string.title_settings), onBack)
         Section(R.string.settings_bar_title, Modifier.padding(top = 12.dp, bottom = 2.dp))
         SectionHint(R.string.settings_bar_hint)
+        SectionHint(R.string.settings_bar_legend)
+        // The cover has two switches (fill, improve) instead of one: its item's row is the first,
+        // the second follows it.
+        val rows = state.bar.size + 1
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            state.bar.forEachIndexed { index, switch ->
+            var index = 0
+            for (switch in state.bar) {
+                val cover = switch.item == BarItem.COVER
                 SwitchRow(
-                    switch.item.label(),
-                    switch.item.subLineText(state.coverQuality),
+                    if (cover) stringResource(R.string.settings_cover_fill)
+                    else switch.item.label(),
+                    switch.item.subLineText(),
                     switch.on,
-                    onChange = { onBar(switch.item, it) },
-                    shape = segmentedShape(index, state.bar.size),
+                    onChange = { if (cover) onCoverFill(it) else onBar(switch.item, it) },
+                    shape = segmentedShape(index++, rows),
                     fills = switch.item.isFilled,
                 )
+                if (cover) {
+                    SwitchRow(
+                        stringResource(R.string.settings_cover_improve),
+                        stringResource(R.string.settings_cover_improve_sub),
+                        state.coverImprove,
+                        onChange = onCoverImprove,
+                        shape = segmentedShape(index++, rows),
+                    )
+                }
             }
         }
         Section(R.string.settings_cover_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
@@ -139,8 +161,18 @@ fun SettingsScreen(
             state.coverQuality,
             { it.label },
             onCoverQuality,
+            enabled = state.coverQualityEnabled,
         ) {
             it.sizeText()
+        }
+        if (!state.coverQualityEnabled) {
+            Text(
+                stringResource(R.string.settings_cover_quality_note),
+                Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
         }
         Section(R.string.settings_grouping_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         ChoiceButtons(
@@ -171,6 +203,15 @@ fun SettingsScreen(
                 onChange = onCheckLyrics,
             )
             IntervalSlider(state.interval, onInterval)
+            SwitchRow(
+                stringResource(R.string.settings_work_metered),
+                stringResource(
+                    if (state.manualMetered) R.string.settings_work_metered_on
+                    else R.string.settings_work_metered_off,
+                ),
+                state.manualMetered,
+                onChange = onManualMetered,
+            )
         }
         state.acoustId?.let { view ->
             Section(R.string.settings_acoustid_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
@@ -236,6 +277,7 @@ fun SettingsScreen(
                 }
             }
         }
+        details?.let { StatusDetailsSection(it, state.models + state.genreMood.rows) }
         Section(R.string.settings_setup_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             state.requirements.forEachIndexed { index, status ->
@@ -416,6 +458,7 @@ private fun <T> ChoiceButtons(
     label: (T) -> Int,
     onChange: (T) -> Unit,
     perRow: Int = options.size,
+    enabled: Boolean = true,
     sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -441,6 +484,7 @@ private fun <T> ChoiceButtons(
                         checked = option == selected,
                         onCheckedChange = { if (it) onChange(option) },
                         Modifier.weight(1f).heightIn(min = 52.dp),
+                        enabled = enabled,
                         shapes = shapes,
                         colors =
                             ToggleButtonDefaults.colors(
@@ -585,6 +629,15 @@ internal fun ModelRowView(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                 )
+                row.nextStep()?.let {
+                    Text(
+                        it,
+                        Modifier.padding(top = 2.dp),
+                        color = colors.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
             }
             if (offersDownload) {
                 Button(
@@ -630,7 +683,7 @@ private fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit, shap
         Column(Modifier.weight(1f)) {
             Text(stringResource(status.step.requirementName), fontSize = 16.sp, lineHeight = 22.sp)
             Text(
-                stringResource(if (status.met) texts.stateOn else texts.stateOff),
+                stringResource(status.step.requirementState(status.met)),
                 color = if (status.met) colors.onSurfaceVariant else colors.error,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,

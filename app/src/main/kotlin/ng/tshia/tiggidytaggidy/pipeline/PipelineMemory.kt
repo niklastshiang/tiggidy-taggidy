@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.askAgainOn
 
 /**
  * A song waiting for alignment: the song as queued, the file it was read as, the text and the
@@ -67,6 +68,62 @@ class PipelineMemory(private val db: QueueDatabase) {
                 ),
             )
             .use { if (it.moveToFirst()) it.toMemory() else Memory.New }
+
+    /**
+     * The songs whose remembered answer leaves nothing to do on [today] (epoch day): the file
+     * failed or the owner took the app's write back (both wait for the file to change), or LRCLIB
+     * found nothing and is not asked again yet or any more ([askAgainOn]). Only where the memory is
+     * for the file as the index has it now: a changed file is work again. Other work on these songs
+     * (tags, cover, names) is not weighed here; the caller sets it against its own list.
+     */
+    fun notDue(today: Long): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT p.uri, p.outcome, p.misses, p.last_day FROM pipeline p
+                JOIN song_index i ON i.uri = p.uri AND i.size = p.size
+                    AND i.date_modified = p.date_modified
+                    AND i.generation_modified = p.generation_modified
+                WHERE p.outcome IN (?, ?, ?)
+                """
+                    .trimIndent(),
+                arrayOf(FAILED, TAKEN_BACK, NO_LYRICS),
+            )
+            .use { cursor ->
+                buildSet {
+                    while (cursor.moveToNext()) {
+                        val notDue =
+                            cursor.getString(1) != NO_LYRICS ||
+                                askAgainOn(cursor.getLong(2).toUInt(), cursor.getLong(3))?.let {
+                                    it.toEpochDay() > today
+                                } != false
+                        if (notDue) add(Uri.parse(cursor.getString(0)))
+                    }
+                }
+            }
+
+    /**
+     * The songs the job leaves alone whatever else is due: the file failed, or the owner took the
+     * app's write back (both wait for the file to change), where the memory is for the file as the
+     * index has it. The pipeline reads such a song for its damage check and does nothing else, so
+     * its tags, cover and names are no work for a run (SPEC-status, review fix F15).
+     */
+    fun leftAlone(): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT p.uri FROM pipeline p
+                JOIN song_index i ON i.uri = p.uri AND i.size = p.size
+                    AND i.date_modified = p.date_modified
+                    AND i.generation_modified = p.generation_modified
+                WHERE p.outcome IN (?, ?)
+                """
+                    .trimIndent(),
+                arrayOf(FAILED, TAKEN_BACK),
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
 
     /** Remembers [memory] for [uri] as the file is ([stamp]); [Memory.New] forgets the song. */
     fun remember(uri: Uri, stamp: FileStamp, memory: Memory) {
@@ -127,12 +184,16 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
-     * The step of [uri] has ended, whatever its result: nothing is counted any more, and a row that
-     * only held the count goes.
+     * The step of [uri] has ended, whatever its result: no attempt is counted any more, and a row
+     * that only held the attempts goes (one that holds a count of further failures stays).
      */
     fun endAttempt(uri: Uri) {
         db.writableDatabase.transaction {
-            delete(TABLE, "uri = ? AND outcome = ?", arrayOf(uri.toString(), TRYING))
+            delete(
+                TABLE,
+                "uri = ? AND outcome = ? AND later_failures = 0",
+                arrayOf(uri.toString(), TRYING),
+            )
             execSQL(
                 "UPDATE $TABLE SET attempts = 0 WHERE uri = ? AND attempts <> 0",
                 arrayOf(uri.toString()),
@@ -160,14 +221,19 @@ class PipelineMemory(private val db: QueueDatabase) {
     fun takeBackAttempt(uri: Uri) {
         db.writableDatabase.transaction {
             val args = arrayOf(uri.toString())
-            val (outcome, counted) =
-                rawQuery("SELECT outcome, attempts FROM $TABLE WHERE uri = ?", args).use {
-                    if (it.moveToFirst()) it.getString(0) to it.getInt(1) else return@transaction
-                }
+            val (outcome, counted, later) =
+                rawQuery(
+                        "SELECT outcome, attempts, later_failures FROM $TABLE WHERE uri = ?",
+                        args,
+                    )
+                    .use {
+                        if (it.moveToFirst()) Triple(it.getString(0), it.getInt(1), it.getInt(2))
+                        else return@transaction
+                    }
             // A parked song lost its count when it was parked; the attempt that parked it was the
             // last one allowed.
             val left = if (outcome == FAILED) MAX_ATTEMPTS - 1 else maxOf(counted - 1, 0)
-            if (left == 0 && (outcome == TRYING || outcome == FAILED)) {
+            if (left == 0 && later == 0 && (outcome == TRYING || outcome == FAILED)) {
                 delete(TABLE, "uri = ?", args)
                 return@transaction
             }
@@ -177,6 +243,53 @@ class PipelineMemory(private val db: QueueDatabase) {
             update(TABLE, row, "uri = ?", args)
         }
     }
+
+    /**
+     * Counts one lookup of [uri], for the file as it is ([stamp]), that ended "try later" only
+     * because a further request failed (SPEC-lyrics-artist-fallback 9), on the day [day], and
+     * returns how many were counted before it. At most one a day: null, and nothing written, when a
+     * failure is counted for [day] already (a day that differs from the stored one counts, also an
+     * earlier one, so a clock set back cannot block the count) or when there is no row of this
+     * stamp. The count sits on the song's row; the end of the step keeps a row that holds nothing
+     * else.
+     */
+    fun countFurtherFailure(uri: Uri, stamp: FileStamp, day: Long): Int? =
+        db.writableDatabase.transaction {
+            val args = stampArgs(uri, stamp)
+            val (before, last) =
+                rawQuery("SELECT later_failures, later_day FROM $TABLE WHERE $STAMPED", args).use {
+                    if (it.moveToFirst()) it.getInt(0) to it.getLong(1) else return@transaction null
+                }
+            if (last == day) return@transaction null
+            execSQL(
+                "UPDATE $TABLE SET later_failures = later_failures + 1, later_day = ? WHERE $STAMPED",
+                arrayOf(day.toString()) + args,
+            )
+            before
+        }
+
+    /**
+     * A lookup of [uri] was answered, or the song has a new name, for the file as it is ([stamp]):
+     * the count starts over, and so does its day.
+     */
+    fun resetFurtherFailures(uri: Uri, stamp: FileStamp) {
+        db.writableDatabase.execSQL(
+            """
+            UPDATE $TABLE SET later_failures = 0, later_day = 0
+            WHERE $STAMPED AND (later_failures <> 0 OR later_day <> 0)
+            """
+                .trimIndent(),
+            stampArgs(uri, stamp),
+        )
+    }
+
+    private fun stampArgs(uri: Uri, stamp: FileStamp) =
+        arrayOf(
+            uri.toString(),
+            stamp.size.toString(),
+            stamp.dateModified.toString(),
+            stamp.generationModified.toString(),
+        )
 
     /** The attempts counted for [uri] as the file is ([stamp]); null when there is no row. */
     private fun attempts(uri: Uri, stamp: FileStamp): Int? =
@@ -304,6 +417,13 @@ class PipelineMemory(private val db: QueueDatabase) {
                 )
                 .use { it.moveToFirst() }
         }
+
+    /**
+     * Whether the job leaves [uri] alone as the file is ([stamp]): it failed, or the owner took the
+     * app's write back. [leftAlone] says the same for every song of the index.
+     */
+    fun isLeftAlone(uri: Uri, stamp: FileStamp): Boolean =
+        recall(uri, stamp) == Memory.Failed || isTakenBack(uri, stamp)
 
     /**
      * Drops what is remembered for [uri], except a check of the file as it is ([stamp]): a song
@@ -544,6 +664,8 @@ class PipelineMemory(private val db: QueueDatabase) {
         const val MAX_ATTEMPTS = 3
 
         private const val TABLE = "pipeline"
+        private const val STAMPED =
+            "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?"
         private const val NO_LYRICS = "no_lyrics"
         private const val WAITING = "waiting"
         private const val CHECK = "check"

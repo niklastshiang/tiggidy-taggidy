@@ -61,7 +61,10 @@ cut short would agree with.
 
 - **Formats:** MP3, FLAC, Ogg Vorbis, AAC-LC in MP4/M4A and in ADTS, through Symphonia. Opus is
   not in V1 (owner, 2026-11-29): `Unsupported`: the song is neither aligned nor
-  fingerprinted; LRCLIB's synced lyrics, tags and cover are still written into it. Anything else → `Unsupported`; a file Symphonia cannot open → `Unreadable`.
+  fingerprinted; LRCLIB's synced lyrics, tags and cover are still written into it. Decoding Opus was
+  tried in a spike on 2026-12-21 (`spikes/opus-decoding/RESULTS.md`) and is not built (owner, 2026-12-21,
+  "ja." to Claude's recommendation not to build it now: 3 of about 1800 songs, which get tags, cover and
+  LRCLIB's lyrics today); see Decisions, 1. Anything else → `Unsupported`; a file Symphonia cannot open → `Unreadable`.
 - **Channels:** more than one channel is mixed to mono by the average of the channels (Speech); a
   mono source is duplicated to both channels (Separation).
 - **Resampling:** `rubato`'s FFT resampler for the fixed ratio (44.1 or 48 kHz → 16 kHz, other
@@ -160,6 +163,12 @@ core/tests/audio_*.rs        decoding generated files
 ## Decisions (owner, 2026-11-29)
 
 1. **No Opus in V1** (option A). The owner's library on the PC (`~/Musik`): 1281 MP3, 493 FLAC,
-   20 M4A, 3 Opus. Opus files are `Unsupported` and skipped; a later version may add the pure-Rust
-   decoder `opus-decoder` (0.1.1 on 2026-11-29) after a spike.
+   20 M4A, 3 Opus. Opus files are `Unsupported` and skipped. This decision stands: the spike of
+   2026-12-21 (`spikes/opus-decoding/RESULTS.md`) tried decoding Opus and it is not built (owner,
+   2026-12-21, "ja." to Claude's recommendation not to build it now: 3 of about 1800 songs, which get tags,
+   cover and LRCLIB's lyrics today). The pure-Rust decoder `opus-decoder` (0.1.1), named here on 2026-11-29
+   as the candidate, is not usable: on the spike's 16 generated files it failed the 5.1 file (every packet
+   "invalid") and differed audibly from libopus on the 24 kbit/s stereo file. If Opus is built later, the
+   spike's recommendation is libopus through `symphonia-adapter-libopus`, which needs cmake in the
+   container and in CI (the container has none today).
 2. `rubato` approved as a dependency.

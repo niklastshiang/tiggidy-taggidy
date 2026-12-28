@@ -5,6 +5,7 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -18,14 +19,26 @@ class ProgressNotifierTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val manager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    private var clock = 0L
     private lateinit var notifier: ProgressNotifier
 
     @Before
     fun setUp() {
-        notifier = ProgressNotifier(context)
+        // A clock that goes a second on at every look: these tests are about what one posting says.
+        notifier =
+            ProgressNotifier(
+                context,
+                {
+                    clock += 1_000
+                    clock
+                },
+            )
     }
 
     private fun posted() = shadowOf(manager).allNotifications
+
+    private fun extra(n: android.app.Notification, key: String) =
+        n.extras.getCharSequence(key).toString()
 
     @Test
     fun updatePostsOneOngoingQuietNotification() {
@@ -33,14 +46,8 @@ class ProgressNotifierTest {
         notifier.update(2, 5)
         val notification = posted().single()
         assertEquals("progress", notification.channelId)
-        assertEquals(
-            "Working on songs",
-            notification.extras.getCharSequence("android.title").toString(),
-        )
-        assertEquals(
-            "2 done, 5 left",
-            notification.extras.getCharSequence("android.text").toString(),
-        )
+        assertEquals("Working on songs", extra(notification, "android.title"))
+        assertEquals("2 of 5 songs done", extra(notification, "android.text"))
         assertTrue(notification.flags and android.app.Notification.FLAG_ONGOING_EVENT != 0)
         assertEquals(1, shadowOf(manager).activeNotifications.single().id)
         val channel = manager.getNotificationChannel("progress")
@@ -49,14 +56,96 @@ class ProgressNotifierTest {
     }
 
     @Test
+    fun theTextIsSingularForOneSong() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notifier.update(0, 1)
+        assertEquals("0 of 1 song done", extra(posted().single(), "android.text"))
+    }
+
+    @Test
+    fun theBarIsDeterminateWithATotalAndNotWithout() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notifier.update(2, 5)
+        val bar = posted().single().extras
+        assertEquals(2, bar.getInt("android.progress"))
+        assertEquals(5, bar.getInt("android.progressMax"))
+        assertFalse(bar.getBoolean("android.progressIndeterminate"))
+
+        notifier.looking(2, handsOver = true)
+        val looking = posted().single()
+        assertEquals("Looking at which songs need work.", extra(looking, "android.text"))
+        assertTrue(looking.extras.getBoolean("android.progressIndeterminate"))
+    }
+
+    @Test
+    fun aRunThatHandsNothingOverPostsNoNotificationWhileItLooks() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notifier.looking(0, handsOver = false)
+        assertTrue(posted().isEmpty())
+    }
+
+    @Test
     fun laterUpdatesReplaceTheSameNotification() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         notifier.update(1, 4)
-        notifier.update(2, 3)
-        assertEquals(
-            "2 done, 3 left",
-            posted().single().extras.getCharSequence("android.text").toString(),
-        )
+        notifier.update(2, 4)
+        assertEquals("2 of 4 songs done", extra(posted().single(), "android.text"))
+    }
+
+    @Test
+    fun aRunThatEndsSongsAtOnceIsPostedAboutOnceASecondWithItsFirstAndLastValue() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        var clock = 10_000L
+        val throttled = ProgressNotifier(context, { clock })
+        fun text() = extra(posted().single(), "android.text")
+        // Eight songs ended within 35 ms each, as the eight with a remembered miss did.
+        throttled.looking(0, handsOver = true)
+        assertEquals("Looking at which songs need work.", text())
+        val seen = mutableListOf<String>()
+        for (done in 0..8) {
+            clock += 35
+            throttled.update(done, 8)
+            seen += text()
+        }
+        // The first value of the songs is posted at once, the ones inside the second are not, the
+        // last is.
+        assertEquals(List(8) { "0 of 8 songs done" }, seen.take(8))
+        assertEquals("8 of 8 songs done", seen.last())
+    }
+
+    @Test
+    fun theValuesInTheSecondAreNotPostedAndTheNextAfterItIs() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        var clock = 0L
+        val throttled = ProgressNotifier(context, { clock })
+        throttled.update(1, 10)
+        assertEquals("1 of 10 songs done", extra(posted().single(), "android.text"))
+        clock = 400
+        throttled.update(2, 10)
+        clock = 999
+        throttled.update(3, 10)
+        assertEquals("1 of 10 songs done", extra(posted().single(), "android.text"))
+        clock = 1_000
+        throttled.update(4, 10)
+        assertEquals("4 of 10 songs done", extra(posted().single(), "android.text"))
+        clock = 1_100
+        throttled.update(5, 10)
+        assertEquals("4 of 10 songs done", extra(posted().single(), "android.text"))
+    }
+
+    @Test
+    fun clearRemovesItAndTheNextRunPostsItsFirstValueAtOnce() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        var clock = 0L
+        val throttled = ProgressNotifier(context, { clock })
+        throttled.update(1, 10)
+        throttled.update(2, 10)
+        throttled.clear()
+        assertTrue(posted().isEmpty())
+        // A new run a moment later: its first value is posted, though the last post was recent.
+        clock = 50
+        throttled.update(0, 3)
+        assertEquals("0 of 3 songs done", extra(posted().single(), "android.text"))
     }
 
     @Test

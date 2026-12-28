@@ -127,7 +127,7 @@ class AlignmentServiceTest {
         val service = start()
         val foreground = shadowOf(service).lastForegroundNotification
         assertEquals(
-            "Aligning lyrics",
+            "Timing lyrics",
             foreground.extras.getCharSequence(Notification.EXTRA_TITLE).toString(),
         )
         assertEquals(1, service.loops)

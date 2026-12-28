@@ -168,7 +168,7 @@ class SettingsGenreMoodTest {
     fun whenConsentWasGivenDownloadStartsAtOnce() {
         val failed = ModelCondition.Failed("HTTP 503")
         show(state(section(genre = failed, consented = true)))
-        compose.onNodeWithText("${size(maestBytes)} · Failed: HTTP 503").assertExists()
+        compose.onNodeWithText("${size(maestBytes)} · Failed: the server is busy").assertExists()
         compose.onAllNodesWithText("Download")[1].performClick()
         assertEquals(1, genreMoodDownloads)
         compose.onAllNodesWithText("Download the genre and mood models?").assertCountEquals(0)
@@ -238,19 +238,19 @@ class SettingsGenreMoodTest {
         compose.onNodeWithText("Modelle für Genre und Stimmung").assertExists()
         compose.onNodeWithText("Stimmung (EffNet und Stimmungsmodell)").assertExists()
         compose.onNodeWithText("${size(moodBytes)} · Bereit").assertExists()
-        compose.onNodeWithText("${size(maestBytes)} · Nicht geladen").assertExists()
+        compose.onNodeWithText("${size(maestBytes)} · Nicht heruntergeladen").assertExists()
         compose
             .onNodeWithText(
                 "Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, " +
                     "Music Technology Group, Barcelona.",
             )
             .assertExists()
-        compose.onNodeWithText("Laden").performClick()
-        compose.onNodeWithText("Modelle für Genre und Stimmung laden?").assertExists()
+        compose.onNodeWithText("Herunterladen").performClick()
+        compose.onNodeWithText("Modelle für Genre und Stimmung herunterladen?").assertExists()
         compose
             .onNodeWithText(
-                "Damit hört die App Genre und Stimmung auf dem Telefon selbst. " +
-                    "Nichts von deiner Musik verlässt das Telefon.",
+                "Damit hört die App Genre und Stimmung auf dem Handy selbst. " +
+                    "Nichts von deiner Musik verlässt das Handy.",
             )
             .assertExists()
         compose.onNodeWithText("Größe").assertExists()
@@ -276,8 +276,8 @@ class SettingsGenreMoodTest {
         compose.onNodeWithText("Modelle für Genre und Stimmung löschen?").assertExists()
         compose
             .onNodeWithText(
-                "${size(all)} werden frei. Genre und Stimmung werden erst wieder auf dem Telefon " +
-                    "gehört, wenn die Modelle neu geladen sind.",
+                "${size(all)} werden frei. Genre und Stimmung werden erst wieder auf dem Handy " +
+                    "gehört, wenn die Modelle neu heruntergeladen sind.",
             )
             .assertExists()
     }

@@ -324,6 +324,18 @@ class SettingsController(
         reload()
     }
 
+    /** The switch "Fill in missing covers" was turned. */
+    fun setCoverFill(on: Boolean) {
+        store.coverFill = on
+        reload()
+    }
+
+    /** The switch "Improve existing covers" was turned. */
+    fun setCoverImprove(on: Boolean) {
+        store.coverImprove = on
+        reload()
+    }
+
     /** A grouping was chosen. */
     fun setGrouping(grouping: Grouping) {
         store.grouping = grouping
@@ -366,6 +378,12 @@ class SettingsController(
     /** "News after an update" was turned (SPEC-whats-new 4, 5). */
     fun setNewsWanted(on: Boolean) {
         store.newsWanted = on
+        reload()
+    }
+
+    /** "Work on songs now may use mobile data" was turned (SPEC-status F6). */
+    fun setManualMetered(on: Boolean) {
+        store.manualMetered = on
         reload()
     }
 

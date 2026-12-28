@@ -183,6 +183,33 @@ class UndoTakeBackTest {
         File(dir, "safety").list().orEmpty().toList() + File(dir, "undo").list().orEmpty().toList()
 
     @Test
+    fun takeBackLeavesTheCoverSwitchesAlone() {
+        // SPEC-says-what-it-does 23 (CLAUDE.md "Triggers"): the app's own undo is no owner's
+        // change.
+        val settings = ng.tshia.tiggidytaggidy.shell.settings.settingsStore(context)
+        settings.coverFill = false
+        settings.coverImprove = true
+        val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val before = prefs.all.toMap()
+        val touched = mutableListOf<String?>()
+        val listener =
+            android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                touched += key
+            }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        assertEquals(emptyList<String?>(), touched)
+        assertEquals(before, prefs.all.toMap())
+        assertEquals(
+            ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = false, improve = true),
+            ng.tshia.tiggidytaggidy.shell.settings.settingsStore(context).coverSwitches,
+        )
+    }
+
+    @Test
     fun aWriteTakenBackGivesTheFileByteForByteAndItsLrcGoes() {
         for (bytes in listOf(silentMp3Bytes(), minimalFlacBytes())) {
             file.writeBytes(bytes)
@@ -873,9 +900,11 @@ class UndoTakeBackTest {
         write(one, "[00:01.00]one")
         write(two, "[00:01.00]one\n[00:02.00]two")
         val store = UndoStore(parts, steps)
-        val expected = File(dir, "undo").listFiles()!!.sumOf { it.length() }
-        assertTrue(expected > 0)
-        assertEquals(expected, store.bytes())
+        // The room counts the parts and the change records of the steps (SPEC-changes-shown 10).
+        val ofParts = File(dir, "undo").listFiles()!!.sumOf { it.length() }
+        assertTrue(ofParts > 0)
+        assertTrue(steps.changesBytes() > 0)
+        assertEquals(ofParts + steps.changesBytes(), store.bytes())
         store.clear()
         assertEquals(0L, store.bytes())
         assertEquals(emptyList<UndoStep>(), steps.all())

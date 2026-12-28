@@ -8,10 +8,12 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 
 /** The tags a song's screen lists (SPEC-app-shell, *A song*), as the index row holds them. */
 data class SongTagsView(
@@ -108,6 +110,16 @@ sealed interface SongFact {
     data class CoverStandIn(val release: String) : SongFact
 }
 
+/**
+ * A no of the song that holds, as the card "Declined by you" lists it (SPEC-standings 8): the
+ * suggestion [item] (title and artist are one item), what the file said when the view was read and
+ * what was declined, [value] (null: whatever was suggested for the item). The take-back names the
+ * three, so that it deletes this very no of this very state of the file and no other. The no may be
+ * for an item the file meets (a year it has, which another is suggested for) as well as for one it
+ * misses.
+ */
+data class DeclinedItem(val item: SuggestionItem, val fileSaid: String, val value: String? = null)
+
 /** The cover's size in pixels, as the tags report it. */
 data class CoverSize(val width: Int, val height: Int)
 
@@ -115,8 +127,8 @@ data class CoverSize(val width: Int, val height: Int)
  * Everything a song's screen draws except the large cover, which is loaded separately
  * ([CoverSource]). [heading] is the title, else the file name; [thumbnail] is the cache file of the
  * small cover; [hasCover] says whether there is one to load, [coverSize] how large it is (null when
- * the file does not say). [canRetry] is true for "nothing found", "failed", "taken back" and a song
- * not recognised or not for sure.
+ * the file does not say). [rememberedMisses] is true when the app remembers a miss or a failure for
+ * the song as the file is ([RememberedMisses], SPEC-standings 23): "Start over" is offered then.
  */
 data class SongState(
     val uri: Uri,
@@ -130,12 +142,14 @@ data class SongState(
     val gaps: List<BarItem>,
     val meetsBar: Boolean,
     val quality: QualityView,
-    val canRetry: Boolean,
+    val rememberedMisses: Boolean,
     /**
      * When the app last wrote the file in a way that can be taken back (epoch milliseconds); null
      * when there is nothing to take back (SPEC-undo, 10).
      */
     val undoWrittenAt: Long? = null,
+    /** What the undo card says of the newest step (SPEC-changes-shown 3); null: no step. */
+    val undoCard: UndoCardState? = null,
     /** The card under the bar; empty when `identify` and `cover` have not seen the song. */
     val facts: List<SongFact> = emptyList(),
     /** The file is marked as explicit (SPEC-explicit 3). */
@@ -148,4 +162,9 @@ data class SongState(
     val tempo: TempoView = TempoView(),
     /** Where the genre came from and why genre or mood is empty (SPEC-genre-mood 12 and 16). */
     val genreMood: GenreMoodView = GenreMoodView(),
+    /**
+     * The items whose no holds and that the bar has on (SPEC-standings 8 and 12a), in the bar's
+     * order, title and artist as one; the card "Declined by you" lists them.
+     */
+    val declined: List<DeclinedItem> = emptyList(),
 )

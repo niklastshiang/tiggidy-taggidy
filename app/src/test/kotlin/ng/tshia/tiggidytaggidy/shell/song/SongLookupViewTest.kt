@@ -24,7 +24,8 @@ class SongLookupViewTest : SongLookupCases() {
             noAnswer = { "$it did not answer. Try again later." },
             busy =
                 "The app is working on other songs right now. Try again in a moment. Nothing was changed.",
-            leftAlone = "The app leaves this song alone for now. Retry brings it back.",
+            leftAlone =
+                "The app leaves this song alone for now. “Start over” in the menu brings it back.",
             notAllowed = "The app is not allowed to change music files yet. Nothing was changed.",
             gone = "This song is not on the phone any more.",
             failed = "The lookup did not work. Try again later.",

@@ -30,6 +30,9 @@ import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
 import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsReader
+import ng.tshia.tiggidytaggidy.shell.status.realStatusDetailsSources
 
 /** The settings' state holder on the real stores, scheduler and model files. */
 fun settingsController(
@@ -107,4 +110,12 @@ fun settingsController(
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     /** The settings on the real system. */
     val controller: SettingsController = settingsController(application, viewModelScope)
+
+    /** The section "What the app is doing", read on the real system. */
+    val details =
+        StatusDetailsController(
+            viewModelScope,
+            Dispatchers.IO,
+            StatusDetailsReader(realStatusDetailsSources(application)),
+        )
 }
