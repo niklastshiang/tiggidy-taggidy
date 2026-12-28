@@ -252,7 +252,7 @@ private fun Change(item: CardItem) {
                 UndoCardTexts.side(resources, item.item, item.before),
                 after,
             )
-    val name = stringResource(item.name)
+    val name = stringResource(item.name).replaceFirstChar(Char::titlecase)
     val primary = MaterialTheme.colorScheme.primary
     Text(
         buildAnnotatedString {

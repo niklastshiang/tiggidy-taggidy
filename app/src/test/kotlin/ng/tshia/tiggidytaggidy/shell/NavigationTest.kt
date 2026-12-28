@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell
 
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.core.net.toUri
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -68,6 +69,43 @@ class NavigationTest {
         val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
         val restored = Navigator.Saver.restore(saved!!)!!
         assertEquals(navigator.entries, restored.entries)
+    }
+
+    @Test
+    fun thePlacesOfTheBarNeverPileUpAndBackLeadsToTheList() {
+        val navigator = Navigator(listOf(Destination.List))
+        navigator.showPlace(Destination.Log)
+        navigator.showPlace(Destination.Settings)
+        navigator.open(Destination.SettingsPage(SettingsPlace.LOOK))
+        navigator.showPlace(Destination.Log)
+        assertEquals(listOf(Destination.List, Destination.Log), navigator.entries)
+        navigator.showPlace(Destination.Log)
+        assertEquals(listOf(Destination.List, Destination.Log), navigator.entries)
+        navigator.back()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    @Test
+    fun thePlaceOfTheListIsShownByLeavingWhatIsAboveIt() {
+        val navigator = Navigator(listOf(Destination.List))
+        navigator.showPlace(Destination.Settings)
+        navigator.showPlace(Destination.List)
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    @Test
+    fun theLogAndEveryPageOfTheSettingsAreSavedAndRestored() {
+        val navigator = Navigator(listOf(Destination.List))
+        navigator.open(Destination.Log)
+        SettingsPlace.entries.forEach { navigator.open(Destination.SettingsPage(it)) }
+        val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
+        assertEquals(navigator.entries, Navigator.Saver.restore(saved!!)!!.entries)
+    }
+
+    @Test
+    fun aPageThisVersionDoesNotHaveReadsAsTheTiles() {
+        val restored = Navigator.Saver.restore(listOf("list", "settings:GONE"))!!
+        assertEquals(listOf(Destination.List, Destination.Settings), restored.entries)
     }
 
     @Test

@@ -262,7 +262,8 @@ abstract class ListSuggestionsPictures(private val lang: String) {
                 .copy(
                     accept =
                         AcceptAllPart(
-                            run = AcceptAllState(7, 3, 3, emptyMap(), null, null, AcceptAllEnd.DONE),
+                            run =
+                                AcceptAllState(7, 3, 3, emptyMap(), null, null, AcceptAllEnd.DONE),
                         ),
                     lastRunSongs = 3,
                     lastRunId = 7,
