@@ -114,7 +114,8 @@ class SettingsNewsTest {
         show(wanted = true)
         compose.onNodeWithText("News after an update").performScrollTo().assertIsOn()
         compose.onNodeWithText("What is new").performScrollTo()
-        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+        // Not the bounds: they are empty for what is scrolled off the screen.
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
         val heading = compose.onNodeWithText("About").fetchSemanticsNode()
         assertTrue(heading.config.getOrNull(SemanticsProperties.Heading) != null)
         assertTrue(top("About") < top("What is new"))
