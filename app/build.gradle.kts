@@ -189,6 +189,26 @@ tasks.withType<Test>().configureEach {
         "jna.library.path",
         rootProject.layout.projectDirectory.dir("target/debug").asFile.path,
     )
+    // Gradle's build cache hands out an earlier result when no input it knows of has changed. It
+    // does not see into the core behind the path above, nor what tests read as text from `src`.
+    inputs
+        .dir(rootProject.layout.projectDirectory.dir("core"))
+        .withPropertyName("rustCore")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs
+        .files(
+            listOf("Cargo.toml", "Cargo.lock", "rust-toolchain.toml").map {
+                rootProject.layout.projectDirectory.file(it)
+            },
+        )
+        .withPropertyName("rustBuild")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs
+        .dir(layout.projectDirectory.dir("src"))
+        .withPropertyName("sourcesReadAsText")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    // CI's machine has four cores and nothing else to do, and one JVM uses about one of them.
+    if (providers.environmentVariable("CI").isPresent) maxParallelForks = 3
     // A failed test is named in the log with its message: CI keeps no report (2026-12-03, a run
     // failed with "1130 tests completed, 1 failed" and nothing said which).
     // Under `--quiet`, which scripts/check.sh uses, only the `quiet` level's settings count: the
