@@ -1,8 +1,9 @@
 # Implementation Plan: release 10, faster, more tags, better words
 
 Begun on 2026-12-28, stacked on release 9 (`claude/project-thread-ifqxfz`). The owner's words: "v10 für Geschwindigkeit und weitere
-Tags und bessere Texte". Each of the three has its own branch and pull request; this file holds the tags. The release number is
-raised with the release, not here.
+Tags und bessere Texte". Each part was built on a branch of its own; on 2026-12-28 the four that were ready (#9, #10, #11, #12)
+were brought together on one branch and checked as a whole. Speed is still to come: it waits for measurements on the owner's
+machine. The release number is raised with the release, not here.
 
 ## More tags (`SPEC-more-tags.md`, drawing `docs/drawings/release10/`)
 
@@ -25,6 +26,15 @@ The owner's idea of 2026-12-28; its own branch and pull request, stacked on the 
 
 Its phone steps are in the spec.
 
+## The texts (`SPEC-music-tone.md`)
+
+- [x] 30 texts with a touch of music, chosen by the owner on 2026-12-28; the page "What the app is doing" keeps the plain ones.
+
+## Cover sizes (`SPEC-cover-steps.md`)
+
+- [x] **app-shell-160**, **cover-7**: steps of 500, 800 and 1000 px, and the songs due for a larger one.
+- [x] **app-shell-161**, **cover-8**: the upper limit as a setting, off at first.
+
 ## Open phone and eyes steps
 
 - [ ] Time and heat of the loudness measurement beside the tempo's; whether the two should share the decoding.
@@ -33,3 +43,6 @@ Its phone steps are in the spec.
       other programs made.
 - [ ] Switching the items on with a full library: how many songs become due, and how the run gets through them.
 - [ ] The bar with fourteen segments in the list at font scale 1 and 2.
+- [ ] The longer titles of the setup, the status card and the cover swipe at font scale 1 and 2 (`SPEC-music-tone.md`).
+- [ ] The number on Songs (`SPEC-new-songs-badge.md`) and the cover sizes (`SPEC-cover-steps.md`): the lists at the end of the specs.
+- [ ] The upgrade from release 9's database (version 23 to 25 in one step) with the owner's library.

@@ -6,9 +6,9 @@ from the kickoff follows below.
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 
 - [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
-      app-shell-159, cover-7).
+      app-shell-160, cover-7).
 - [x] Large covers are made smaller only when the owner turns it on, to 1200, 1500 or 2000 px, without a limit of bytes
-      (app-shell-160, cover-8).
+      (app-shell-161, cover-8).
 - [ ] Release notes of release 10: who never chose a step gets 800 px instead of 600, so songs that were done can be missing a cover again,
       and in "Just do it" the app replaces those covers where it finds larger ones. Making large covers smaller is off after the update, for everybody.
 - [ ] On a phone: the list at the end of the spec.
@@ -2919,7 +2919,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       before the first swipe, the moving loading shape while the search runs, then one dot per cover
       found; the end is a "+", filled when the owner is there. After release 4; SPEC-cover 12 first.
 
-- [ ] Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
+- [x] (release 10, app-shell-158, `SPEC-music-tone.md`; not yet seen on a phone) Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
       anpassen"): the app's texts a little funnier, written for people with a soft spot for
       music. Both languages. A change of texts: the owner sees the new wording before it is
       built.

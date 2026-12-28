@@ -84,7 +84,7 @@ class SettingsTilesTest {
                 "Not connected",
                 "Original, by week",
                 "Takes ${size(216_000_000L)}",
-                "Nothing at the moment",
+                "The studio is quiet",
                 "Not allowed: 1",
                 "Version ${BuildConfig.VERSION_NAME}",
             )
@@ -231,7 +231,7 @@ class SettingsTilesTest {
         compose.waitForIdle()
         val busy =
             RuntimeEnvironment.getApplication().getString(R.string.status_details_service_busy)
-        assertEquals(listOf("", "Nothing at the moment", "A run is at work", busy), lines.toList())
+        assertEquals(listOf("", "The studio is quiet", "Busy in the studio", busy), lines.toList())
         assertEquals(listOf(false, true, true), cases.drop(1).map { it!!.atWork })
     }
 

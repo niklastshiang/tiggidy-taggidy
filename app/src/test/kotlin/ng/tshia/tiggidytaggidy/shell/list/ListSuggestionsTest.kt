@@ -171,9 +171,7 @@ class ListSuggestionsTest {
     @Test
     fun withoutSuggestionsThePlaceSaysThatNoneWaitsAndHasNoCard() {
         show(manual(songs = 0, writable = 0))
-        compose
-            .onNodeWithText("No song is waiting for your answer.", substring = true)
-            .assertExists()
+        compose.onNodeWithText("No requests from the audience.", substring = true).assertExists()
         compose.onNodeWithText("have suggestions", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Accept all").assertDoesNotExist()
     }

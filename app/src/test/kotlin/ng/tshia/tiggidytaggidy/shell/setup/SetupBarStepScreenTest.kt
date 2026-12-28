@@ -101,7 +101,7 @@ class SetupBarStepScreenTest {
     @Test
     fun theStepAsksTheQuestionAndShowsItsPlaceAndItsText() {
         show()
-        compose.onNodeWithText("What should the app look after?").assertExists()
+        compose.onNodeWithText("What does a song need to get on your stage?").assertExists()
         compose.onNodeWithText("Step 4 of 10").assertExists()
         compose
             .onNodeWithText(
@@ -176,7 +176,7 @@ class SetupBarStepScreenTest {
 
     @Test
     fun theHintAppearsExactlyWhenAllAreOff() {
-        val nothing = "With everything switched off the app does nothing."
+        val nothing = "With everything switched off the app has the night off and does nothing."
         show()
         compose.onAllNodesWithText(nothing).assertCountEquals(0)
     }
@@ -185,7 +185,9 @@ class SetupBarStepScreenTest {
     fun theHintShowsWhenAllAreOffAndContinueStaysAllowed() {
         show(BarChoice(emptySet(), improve = false))
         compose
-            .onNodeWithText("With everything switched off the app does nothing.")
+            .onNodeWithText(
+                "With everything switched off the app has the night off and does nothing.",
+            )
             .performScrollTo()
             .assertIsDisplayed()
         compose.onNodeWithText("Continue").performClick()
@@ -196,7 +198,9 @@ class SetupBarStepScreenTest {
     fun fillOffWithImproveOnIsNotEverythingOff() {
         show(BarChoice(emptySet(), improve = true))
         compose
-            .onAllNodesWithText("With everything switched off the app does nothing.")
+            .onAllNodesWithText(
+                "With everything switched off the app has the night off and does nothing.",
+            )
             .assertCountEquals(0)
     }
 
@@ -204,7 +208,9 @@ class SetupBarStepScreenTest {
     fun oneSwitchOnIsNotEverythingOff() {
         show(BarChoice(setOf(BarItem.QUALITY), improve = false))
         compose
-            .onAllNodesWithText("With everything switched off the app does nothing.")
+            .onAllNodesWithText(
+                "With everything switched off the app has the night off and does nothing.",
+            )
             .assertCountEquals(0)
     }
 
@@ -264,7 +270,7 @@ class SetupBarStepScreenTest {
     @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
     fun theStepSpeaksGerman() {
         show()
-        compose.onNodeWithText("Worum soll sich die App kümmern?").assertExists()
+        compose.onNodeWithText("Was braucht ein Song, um bei dir aufzutreten?").assertExists()
         compose.onNodeWithText("Schritt 4 von 10").assertExists()
         compose
             .onNodeWithText(
@@ -309,7 +315,7 @@ class SetupBarStepScreenTest {
     fun theGermanHintAndTheGermanFailureNote() {
         show(BarChoice(emptySet(), improve = false), notSaved = true)
         compose
-            .onNodeWithText("Ist alles ausgeschaltet, tut die App nichts.")
+            .onNodeWithText("Ist alles ausgeschaltet, hat die App frei und tut nichts.")
             .performScrollTo()
             .assertIsDisplayed()
         compose

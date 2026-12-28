@@ -62,9 +62,9 @@ use: no new database version, which `SPEC-more-tags.md` raises in the same relea
 
 ## Tasks
 
-- [x] **app-shell-159**: the sizes of the steps.
+- [x] **app-shell-160**: the sizes of the steps.
 - [x] **cover-7**: the step a cover was done for, and the songs due for a larger one.
-- [x] **app-shell-160**: the switch "Make large covers smaller" and its three sizes; the swipe names the size chosen.
+- [x] **app-shell-161**: the switch "Make large covers smaller" and its three sizes; the swipe names the size chosen.
 - [x] **cover-8**: the limit from the settings, no limit of bytes, and the songs due for a limit.
 
 ## Not seen on a phone yet
