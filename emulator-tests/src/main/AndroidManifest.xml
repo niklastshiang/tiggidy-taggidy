@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The tests read the app's own texts, so that they follow a changed sentence. -->
+    <queries>
+        <package android:name="ng.tshia.tiggidytaggidy" />
+    </queries>
+
+</manifest>
