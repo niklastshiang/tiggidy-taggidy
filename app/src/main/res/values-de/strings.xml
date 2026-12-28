@@ -1361,4 +1361,44 @@
     <string name="news_7_2_text">Jede Änderung siehst du als „vorher → nachher“ und hakst an, was du willst.</string>
     <string name="news_7_3_title">Einmal öffnen genügt</string>
     <string name="news_7_3_text">GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich.</string>
+
+    <!-- Die Suche in den Einstellungen (SPEC-settings-search) -->
+    <string name="settings_search_button">Einstellungen durchsuchen</string>
+    <string name="settings_search_hint">Einstellung suchen</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d Einstellung</item>
+        <item quantity="other">%1$d Einstellungen</item>
+    </plurals>
+    <string name="settings_search_none">„%1$s“ steht in keiner Einstellung</string>
+    <string name="settings_search_none_songs">Songs suchst du mit der Lupe auf „Songs“.</string>
+    <string name="settings_cover_limit_note">Gilt, solange „Zu große Cover verkleinern“ an ist.</string>
+    <!-- Nie zu sehen: Wörter, die man für eine Einstellung eintippt, obwohl sie in der App anders heißt.
+         Dem Sinn nach übersetzt, nicht Wort für Wort; Leerzeichen trennen die Wörter. -->
+    <string name="find_artist">Künstler Sänger Band Musiker</string>
+    <string name="find_year">Datum Erscheinungsjahr Veröffentlichung</string>
+    <string name="find_track">Tracknummer Reihenfolge</string>
+    <string name="find_disc">Disc</string>
+    <string name="find_cover">Bild Albumcover Artwork</string>
+    <string name="find_cover_size">Bild Artwork Größe Auflösung Pixel Speicherplatz</string>
+    <string name="find_genre">Musikrichtung Stil</string>
+    <string name="find_mood">Gefühl Laune Mood</string>
+    <string name="find_bpm">Tempo Takt Geschwindigkeit</string>
+    <string name="find_loudness">leise laut Volume ReplayGain</string>
+    <string name="find_lyrics">Lyrics Karaoke Text Zeiten</string>
+    <string name="find_quality">Bitrate MP3 verlustfrei</string>
+    <string name="find_models">Speicherplatz Download KI WLAN</string>
+    <string name="find_mode">automatisch manuell Vorschläge erlauben</string>
+    <string name="find_existing">alte Bibliothek alle Akku</string>
+    <string name="find_interval">Zeit Zeitplan Intervall Häufigkeit Akku Hintergrund</string>
+    <string name="find_metered">WLAN Internet Datenvolumen Mobilfunk Roaming 5G</string>
+    <string name="find_leave_out">ignorieren ausschließen ausblenden Ordner WhatsApp Hörbücher Podcasts</string>
+    <string name="find_acoustid">Fingerabdruck erkennen Shazam Konto Schlüssel</string>
+    <string name="find_colours">Design Thema Theme dunkel hell Akzent bunt</string>
+    <string name="find_grouping">sortieren Liste Ansicht Reihenfolge</string>
+    <string name="find_undo">Speicherplatz wiederherstellen Verlauf</string>
+    <string name="find_running">Status Fortschritt läuft Hintergrund Akku</string>
+    <string name="find_setup">Berechtigung Zugriff erlauben</string>
+    <string name="find_battery">Batterie Strom Hintergrund Berechtigung</string>
+    <string name="find_news">Version Update Änderungen</string>
+    <string name="find_licences">Open Source Quelltext Recht Bibliotheken</string>
 </resources>

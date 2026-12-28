@@ -1375,4 +1375,44 @@
     <string name="news_7_2_text">You see every change as “before → after” and tick what you want.</string>
     <string name="news_7_3_title">Opening it once is enough</string>
     <string name="news_7_3_text">Newer GrapheneOS versions let the app write only after it was open. A notification reminds you after new downloads.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Search the settings</string>
+    <string name="settings_search_hint">Find a setting</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
+    </plurals>
+    <string name="settings_search_none">“%1$s” is in no setting</string>
+    <string name="settings_search_none_songs">You search songs with the magnifying glass on “Songs”.</string>
+    <string name="settings_cover_limit_note">Used while “Make large covers smaller” is on.</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">singer band musician performer</string>
+    <string name="find_year">date release</string>
+    <string name="find_track">position order</string>
+    <string name="find_disc">CD</string>
+    <string name="find_cover">picture image artwork album art</string>
+    <string name="find_cover_size">picture image artwork size resolution pixels storage space</string>
+    <string name="find_genre">style music</string>
+    <string name="find_mood">feeling emotion</string>
+    <string name="find_bpm">tempo beat speed</string>
+    <string name="find_loudness">volume ReplayGain loud quiet</string>
+    <string name="find_lyrics">karaoke text words timing</string>
+    <string name="find_quality">bitrate MP3 lossless</string>
+    <string name="find_models">storage space download AI Wi-Fi</string>
+    <string name="find_mode">automatic manual suggestions permission</string>
+    <string name="find_existing">old library all backlog battery</string>
+    <string name="find_interval">time schedule interval frequency battery background</string>
+    <string name="find_metered">Wi-Fi internet data plan roaming cellular 5G</string>
+    <string name="find_leave_out">ignore exclude hide folder WhatsApp audiobooks podcasts</string>
+    <string name="find_acoustid">fingerprint recognise identify Shazam account key</string>
+    <string name="find_colours">theme design color dark light accent</string>
+    <string name="find_grouping">sort list view order</string>
+    <string name="find_undo">storage space restore history revert</string>
+    <string name="find_running">status progress background battery</string>
+    <string name="find_setup">permission access allow</string>
+    <string name="find_battery">power background permission</string>
+    <string name="find_news">version update changelog</string>
+    <string name="find_licences">open source legal license libraries</string>
 </resources>

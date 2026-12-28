@@ -68,4 +68,4 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 
 ## Out of scope
 
-A search in the settings; a filter in the log; keeping changes after an undo.
+A search in the settings (since release 12: `SPEC-settings-search.md`); a filter in the log; keeping changes after an undo.

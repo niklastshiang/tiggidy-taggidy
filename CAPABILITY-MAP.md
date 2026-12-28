@@ -53,7 +53,7 @@ Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three 
 
 Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs. `SPEC-cover-steps.md` (`app-shell`, `cover`, `pipeline`): larger minimum sizes for covers and the upper limit as a setting, off at first. `SPEC-music-tone.md` (`app-shell`, `library`, `pipeline`): the words of the app, playful in rare moments, a light touch in daily ones, plain where it matters.
 
-Release 12 (owner, 2026-12-28; in work): no new module. `SPEC-rounder-font.md` (`app-shell`): the app is set in Nunito.
+Release 12 (owner, 2026-12-28; in work): no new module. `SPEC-rounder-font.md` (`app-shell`): the app is set in Nunito. `SPEC-settings-search.md` (`app-shell`): a search in the settings, with the switches in what it finds.
 
 ## V1
 

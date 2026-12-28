@@ -66,6 +66,9 @@ class SettingsController(
     private val actions: SettingsActions,
     private val fixes: FixTracker,
 ) {
+    /** The settings' search; it changes nothing by itself and is written nowhere. */
+    val search = SettingsSearch()
+
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<SettingsState?>(null)
 

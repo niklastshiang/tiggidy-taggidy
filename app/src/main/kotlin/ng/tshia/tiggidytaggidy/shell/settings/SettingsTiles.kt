@@ -1,5 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +20,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -36,13 +46,15 @@ import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
+import ng.tshia.tiggidytaggidy.shell.list.SearchField
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 
 /**
  * The settings as tiles (SPEC-settings-tiles 1 and 2; `docs/drawings/release9/`): each shows with a
  * picture and one line how it is set, and [onOpen]s its page. [counts] are the numbers on the bar's
- * badges, [onPlace] a tap on another place of the bar.
+ * badges, [onPlace] a tap on another place of the bar. While [search] is open what it finds stands
+ * in place of the tiles and works there with [actions] (SPEC-settings-search).
  */
 @Composable
 fun SettingsTiles(
@@ -53,39 +65,119 @@ fun SettingsTiles(
     counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     onTop: Boolean = true,
+    search: SettingsSearch = remember { SettingsSearch() },
+    actions: PageActions = PageActions(),
+    modeSwitch: ModeSwitch = ModeSwitch(),
 ) {
     val large = LocalDensity.current.fontScale > LARGE
+    val openPage = { place: SettingsPlace, setting: Int? ->
+        search.opensPage(setting)
+        onOpen(place)
+    }
+    var opening by remember { mutableStateOf(false) }
+    val tiles = rememberScrollState()
+    val field = search.field.input
     Box(modifier.fillMaxSize()) {
-        Column(
-            Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 12.dp, bottom = BarRoom),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        if (field != null) {
+            Column(Modifier.fillMaxSize()) {
+                SearchField(
+                    field,
+                    focused = opening,
+                    onClose = search.field::close,
+                    hint = stringResource(R.string.settings_search_hint),
+                )
+                SideEffect { opening = false }
+                BackHandler(enabled = onTop, onBack = search.field::close)
+                val typed = search.field.typed.orEmpty()
+                val words = typedWords(typed)
+                if (words.isEmpty()) {
+                    TileRows(state, details, large, tiles, Modifier.padding(top = 10.dp)) {
+                        openPage(it, null)
+                    }
+                } else {
+                    SettingHits(
+                        typed,
+                        words,
+                        SettingScope(state, actions, modeSwitch, details),
+                        openPage,
+                    )
+                }
+            }
+            return@Box
+        }
+        TileRows(
+            state,
+            details,
+            large,
+            tiles,
+            title = {
+                Title {
+                    opening = true
+                    search.field.open()
+                }
+            },
         ) {
-            HeroText(
-                stringResource(R.string.title_settings),
-                Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 10.dp),
+            openPage(it, null)
+        }
+        PlacesBar(Place.SETTINGS, counts, onPlace, onTop)
+    }
+}
+
+/** The name of the place and the way into the search. */
+@Composable
+private fun Title(onSearch: () -> Unit) {
+    Row(
+        Modifier.padding(start = 8.dp, top = 16.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        HeroText(stringResource(R.string.title_settings), Modifier.weight(1f))
+        IconButton(onClick = onSearch) {
+            Icon(
+                painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.settings_search_button),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            for (row in tileRows(state, large)) {
-                Row(
-                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (place in row) {
-                        Tile(
-                            place,
-                            state,
-                            details,
-                            beside = row.size == 1 && !large,
-                            Modifier.weight(1f).fillMaxHeight(),
-                        ) {
-                            onOpen(place)
-                        }
+        }
+    }
+}
+
+/** The tiles, scrolled with [scroll], under the [title]; [onOpen] opens one. */
+@Composable
+private fun TileRows(
+    state: SettingsState,
+    details: StatusDetails?,
+    large: Boolean,
+    scroll: ScrollState,
+    modifier: Modifier = Modifier,
+    title: @Composable () -> Unit = {},
+    onOpen: (SettingsPlace) -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            .padding(start = 12.dp, end = 12.dp, bottom = BarRoom),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        title()
+        for (row in tileRows(state, large)) {
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (place in row) {
+                    Tile(
+                        place,
+                        state,
+                        details,
+                        beside = row.size == 1 && !large,
+                        Modifier.weight(1f).fillMaxHeight(),
+                    ) {
+                        onOpen(place)
                     }
                 }
             }
         }
-        PlacesBar(Place.SETTINGS, counts, onPlace, onTop)
     }
 }
 

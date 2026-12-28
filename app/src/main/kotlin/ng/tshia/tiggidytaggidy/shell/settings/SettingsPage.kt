@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -38,13 +40,10 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.WriteMode
-import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.SectionHint
-import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
-import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
@@ -89,7 +88,8 @@ const val PAGE_PICTURE_TAG = "page-picture"
 /**
  * One page of the settings (SPEC-settings-tiles 3; `docs/drawings/release9/`): the way back, the
  * tile's name, its picture as it is set now, and the settings of [place]. Stateless: every change
- * is reported at once ([actions]); only the unreleased slider and the dialogs are kept here.
+ * is reported at once ([actions]); only the unreleased slider and the dialogs are kept here. The
+ * setting [ringed] was found by the search and has a ring for a moment; then [onRingShown].
  */
 @Composable
 fun SettingsPage(
@@ -100,6 +100,8 @@ fun SettingsPage(
     modifier: Modifier = Modifier,
     modeSwitch: ModeSwitch = ModeSwitch(),
     details: StatusDetails? = null,
+    ringed: Int? = null,
+    onRingShown: () -> Unit = {},
 ) {
     Column(
         modifier
@@ -109,7 +111,9 @@ fun SettingsPage(
     ) {
         ScreenTop(stringResource(place.title), onBack, PageTitleSteps)
         PageHead(place) { PlacePicture(place, state, details, it) }
-        PlaceContent(place, state, actions, modeSwitch, details)
+        CompositionLocalProvider(LocalRinged provides ringed?.let { Ringed(it, onRingShown) }) {
+            PlaceContent(place, state, actions, modeSwitch, details)
+        }
     }
 }
 
@@ -137,11 +141,13 @@ internal fun PlaceContent(
     modeSwitch: ModeSwitch = ModeSwitch(),
     details: StatusDetails? = null,
 ) {
+    val scope = SettingScope(state, actions, modeSwitch, details)
     when (place) {
-        SettingsPlace.BAR -> BarPage(state, actions)
-        SettingsPlace.COVER -> CoverPage(state, actions)
-        SettingsPlace.LYRICS -> LyricsPage(state, actions)
-        SettingsPlace.WORK -> WorkPage(state, actions, modeSwitch)
+        SettingsPlace.BAR -> BarPage(scope)
+        SettingsPlace.COVER,
+        SettingsPlace.LOOK -> PlainPage(place, scope)
+        SettingsPlace.LYRICS -> LyricsPage(scope)
+        SettingsPlace.WORK -> WorkPage(scope)
         // It has a page of its own, which is lazy: LeaveOutPage.
         SettingsPlace.LEAVE_OUT -> Unit
         SettingsPlace.GENRE_MOOD ->
@@ -150,109 +156,85 @@ internal fun PlaceContent(
             state.acoustId?.let {
                 AcoustIdSection(it, actions.acoustId, Modifier.padding(top = 14.dp))
             }
-        SettingsPlace.LOOK -> LookPage(state, actions)
         SettingsPlace.UNDO -> UndoPage(state, actions.deleteUndo)
         SettingsPlace.RUNNING ->
             details?.let { StatusDetailsSection(it, state.models + state.genreMood.rows) }
         SettingsPlace.SETUP -> SetupPage(state, actions.fix)
-        SettingsPlace.ABOUT -> AboutPage(state, actions)
+        SettingsPlace.ABOUT -> AboutPage(scope)
     }
 }
 
 /** The bar's switches; the cover's is "Fill in missing covers", the other one is on its page. */
 @Composable
-private fun BarPage(state: SettingsState, actions: PageActions) {
+private fun BarPage(scope: SettingScope) {
     Spacer(Modifier.height(14.dp))
     SectionHint(R.string.settings_bar_hint)
     SectionHint(R.string.settings_bar_legend)
+    val items = settingsOn(SettingsPlace.BAR)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        state.bar.forEachIndexed { index, switch ->
-            val cover = switch.item == BarItem.COVER
-            SwitchRow(
-                if (cover) stringResource(R.string.settings_cover_fill) else switch.item.label(),
-                switch.item.subLineText(),
-                switch.on,
-                onChange = { if (cover) actions.coverFill(it) else actions.bar(switch.item, it) },
-                shape = segmentedShape(index, state.bar.size),
-                fills = switch.item.isFilled,
-            )
+        items.forEachIndexed { index, setting ->
+            PageSwitch(setting, scope, shape = segmentedShape(index, items.size))
         }
     }
 }
 
+/** The page [place] of settings that stand apart: a switch as a row, choices under their name. */
 @Composable
-private fun CoverPage(state: SettingsState, actions: PageActions) {
-    SwitchRow(
-        stringResource(R.string.settings_cover_improve),
-        stringResource(R.string.settings_cover_improve_sub),
-        state.coverImprove,
-        onChange = actions.coverImprove,
-        shape = segmentedShape(0, 1),
-        modifier = Modifier.padding(top = 14.dp),
-    )
-    Section(R.string.settings_cover_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    ChoiceButtons(
-        R.string.settings_cover_title,
-        CoverQuality.entries,
-        state.coverQuality,
-        { it.label },
-        actions.coverQuality,
-        enabled = state.coverQualityEnabled,
-    ) {
-        it.sizeText()
+private fun PlainPage(place: SettingsPlace, scope: SettingScope) {
+    settingsOn(place).forEachIndexed { index, setting ->
+        when (val control = setting.control) {
+            is Control.Toggle ->
+                PageSwitch(
+                    setting,
+                    scope,
+                    Modifier.padding(top = if (index == 0) 14.dp else 24.dp),
+                    segmentedShape(0, 1),
+                )
+            is Control.Panel -> {
+                val top = if (index == 0) 18.dp else 24.dp
+                Section(setting.name, Modifier.padding(top = top, bottom = 8.dp))
+                control.draw(scope)
+            }
+            is Control.Way -> Unit
+        }
     }
-    if (!state.coverQualityEnabled) {
-        Text(
-            stringResource(R.string.settings_cover_quality_note),
-            Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-        )
-    }
-    SwitchRow(
-        stringResource(R.string.settings_cover_shrink),
-        stringResource(R.string.settings_cover_shrink_sub),
-        state.coverShrink,
-        onChange = actions.coverShrink,
-        shape = segmentedShape(0, 1),
-        modifier = Modifier.padding(top = 24.dp),
-    )
-    Section(R.string.settings_cover_limit_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    ChoiceButtons(
-        R.string.settings_cover_limit_title,
-        CoverLimit.entries,
-        state.coverLimit,
-        { it.label },
-        actions.coverLimit,
-        enabled = state.coverShrink,
-    )
+}
+
+/** The switch of [setting]; nothing for a setting that is none. */
+@Composable
+private fun PageSwitch(
+    setting: Setting,
+    scope: SettingScope,
+    modifier: Modifier = Modifier,
+    shape: Shape? = null,
+) {
+    val toggle = setting.control as? Control.Toggle ?: return
+    SettingSwitch(setting, toggle, scope, modifier, shape)
 }
 
 @Composable
-private fun LyricsPage(state: SettingsState, actions: PageActions) {
+private fun LyricsPage(scope: SettingScope) {
+    val state = scope.state
+    val actions = scope.actions
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.padding(top = 14.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        SwitchRow(
-            stringResource(R.string.settings_work_check),
-            stringResource(R.string.settings_work_check_sub),
-            state.checkLyrics,
-            onChange = actions.checkLyrics,
-            shape = segmentedShape(0, 2),
-        )
+        for (setting in settingsOn(SettingsPlace.LYRICS)) {
+            PageSwitch(setting, scope, shape = segmentedShape(0, 2))
+        }
         LinkRow(
             stringResource(R.string.clean_up_title),
             stringResource(R.string.clean_up_sub),
             segmentedShape(1, 2),
             actions.cleanUp,
+            Modifier.ringedAs(R.string.clean_up_title, segmentedShape(1, 2)),
         )
     }
     Section(R.string.settings_models_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    SettingsCard {
+    SettingsCard(Modifier.ringedAs(R.string.settings_models_title, CardShape)) {
         for (row in state.models) {
             ModelRowView(
                 row,
@@ -309,54 +291,28 @@ private fun LyricsPage(state: SettingsState, actions: PageActions) {
     }
 }
 
+/** The mode, and under it the other settings of the work on one card. */
 @Composable
-private fun WorkPage(state: SettingsState, actions: PageActions, modeSwitch: ModeSwitch) {
+private fun WorkPage(scope: SettingScope) {
     Spacer(Modifier.height(14.dp))
     SectionHint(R.string.settings_mode_text)
-    WriteModeChoice(state.writeMode, actions.writeMode, WriteModeStyle.SETTINGS)
-    modeSwitch.note?.let { ModeNoteLine(it, Modifier.padding(top = 8.dp)) }
-    modeSwitch.question?.let {
-        ModeQuestionDialog(it, actions.confirmModeSwitch, actions.cancelModeSwitch)
-    }
+    val (mode, others) = settingsOn(SettingsPlace.WORK).partition { it.name == R.string.mode_group }
+    for (setting in mode) (setting.control as? Control.Panel)?.draw?.invoke(scope)
     SettingsCard(Modifier.padding(top = 12.dp)) {
-        SwitchRow(
-            stringResource(R.string.settings_work_existing),
-            stringResource(R.string.settings_work_existing_sub),
-            state.workOnExisting,
-            onChange = actions.workOnExisting,
-        )
-        IntervalSlider(state.interval, actions.interval)
-        SwitchRow(
-            stringResource(R.string.settings_work_metered),
-            stringResource(
-                if (state.manualMetered) R.string.settings_work_metered_on
-                else R.string.settings_work_metered_off,
-            ),
-            state.manualMetered,
-            onChange = actions.manualMetered,
-        )
+        for (setting in others) {
+            PageSwitch(setting, scope)
+            (setting.control as? Control.Panel)?.draw?.invoke(scope)
+        }
     }
-}
-
-@Composable
-private fun LookPage(state: SettingsState, actions: PageActions) {
-    Section(R.string.settings_colours_title, Modifier.padding(top = 18.dp, bottom = 8.dp))
-    ColoursSection(state.colours, state.colourBlock, actions.colours, actions.colourBlock)
-    Section(R.string.settings_grouping_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    ChoiceButtons(
-        R.string.settings_grouping_title,
-        listOf(Grouping.WEEK, Grouping.DAY, Grouping.MONTH),
-        state.grouping,
-        { it.label },
-        actions.grouping,
-    )
 }
 
 @Composable
 private fun UndoPage(state: SettingsState, onDelete: () -> Unit) {
     var deleting by rememberSaveable { mutableStateOf(false) }
     val size = Formatter.formatShortFileSize(LocalContext.current, state.undoBytes)
-    SettingsCard(Modifier.padding(top = 14.dp)) {
+    SettingsCard(
+        Modifier.padding(top = 14.dp).ringedAs(R.string.settings_undo_delete, CardShape),
+    ) {
         Text(
             if (state.hasUndoData) stringResource(R.string.settings_undo_room, size)
             else stringResource(R.string.settings_undo_none),
@@ -394,34 +350,37 @@ private fun SetupPage(state: SettingsState, onFix: (StepStatus) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         state.requirements.forEachIndexed { index, status ->
-            RequirementRow(status, onFix, segmentedShape(index, state.requirements.size))
+            val shape = segmentedShape(index, state.requirements.size)
+            RequirementRow(
+                status,
+                onFix,
+                shape,
+                Modifier.ringedAs(status.step.requirementName, shape),
+            )
         }
     }
 }
 
 @Composable
-private fun AboutPage(state: SettingsState, actions: PageActions) {
+private fun AboutPage(scope: SettingScope) {
     LinkRow(
         stringResource(R.string.licences_title),
         stringResource(R.string.settings_licences_sub),
         segmentedShape(0, 1),
-        actions.licences,
-        Modifier.padding(top = 14.dp),
+        scope.actions.licences,
+        Modifier.padding(top = 14.dp).ringedAs(R.string.licences_title, segmentedShape(0, 1)),
     )
     Section(R.string.news_settings_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        SwitchRow(
-            stringResource(R.string.news_settings_switch),
-            stringResource(R.string.news_settings_switch_sub),
-            state.newsWanted,
-            onChange = actions.newsWanted,
-            shape = segmentedShape(0, 2),
-        )
+        for (setting in settingsOn(SettingsPlace.ABOUT)) {
+            PageSwitch(setting, scope, shape = segmentedShape(0, 2))
+        }
         LinkRow(
             stringResource(R.string.news_settings_open),
             stringResource(R.string.news_settings_open_sub),
             segmentedShape(1, 2),
-            actions.whatIsNew,
+            scope.actions.whatIsNew,
+            Modifier.ringedAs(R.string.news_settings_open, segmentedShape(1, 2)),
         )
     }
 }
@@ -465,3 +424,6 @@ private fun DeleteDialog(
 
 /** The sizes a page's title tries: smaller than the hero of a place in the bar. */
 internal val PageTitleSteps = listOf(34.sp, 28.sp, 24.sp)
+
+/** The outline of a [SettingsCard]. */
+private val CardShape = RoundedCornerShape(28.dp)
