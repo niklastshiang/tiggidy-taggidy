@@ -7,7 +7,10 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -367,10 +370,16 @@ private fun PlaceItem(
     val said = if (place == Place.SONGS) R.plurals.place_songs_new else R.plurals.group_count
     val counted = if (count > 0) pluralStringResource(said, count, count) else null
     val pop = rememberPop(count)
-    // A round corner would cut the badge that lies in it.
-    val shape = RoundedCornerShape(24.dp, if (badge == null) 24.dp else 9.dp, 24.dp, 24.dp)
+    val touches = remember { MutableInteractionSource() }
     Layout(
         content = {
+            // Only the touch is cut to the round shape: the badge lies in the item's corner, and a
+            // clip of the whole item cut it (SPEC-new-songs-badge 5).
+            Box(
+                Modifier.layoutId(Part.TOUCH)
+                    .clip(RoundedCornerShape(24.dp))
+                    .indication(touches, LocalIndication.current),
+            )
             PlaceIcon(
                 place,
                 if (on) colors.onPrimary else colors.onSurfaceVariant,
@@ -399,15 +408,22 @@ private fun PlaceItem(
                 )
             }
         },
-        Modifier.clip(shape)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
+        Modifier.selectable(
+                selected,
+                interactionSource = touches,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            )
             .clearAndSetSemantics {
                 contentDescription = name
                 counted?.let { stateDescription = it }
             },
     ) { parts, constraints ->
-        val loose = Constraints()
-        val placed = parts.associate { it.layoutId to it.measure(loose) }
+        val whole = Constraints.fixed(constraints.maxWidth, constraints.maxHeight)
+        val placed = parts.associate {
+            it.layoutId to it.measure(if (it.layoutId == Part.TOUCH) whole else Constraints())
+        }
         val icon = placed.getValue(Part.ICON)
         val name = placed[Part.NAME]
         val number = placed[Part.BADGE]
@@ -416,6 +432,7 @@ private fun PlaceItem(
         val inset = (height - icon.width) / 2
         val iconX = inset + minOf(6.dp.roundToPx(), width - height)
         layout(width, height) {
+            placed.getValue(Part.TOUCH).placeRelative(0, 0)
             icon.placeRelative(iconX, (height - icon.height) / 2)
             // Without room for the name the item is the icon's square, and it stays out.
             if (name != null && width > height) {
@@ -426,10 +443,14 @@ private fun PlaceItem(
                     (height - number.height) / 2,
                 )
             } else {
-                number?.placeRelative(
-                    maxOf(0, width - number.width - 2.dp.roundToPx()),
-                    2.dp.roundToPx(),
-                )
+                val edge = 2.dp.roundToPx()
+                // In large type "99+" is wider than the item: it gets smaller, and stays whole.
+                number?.placeRelativeWithLayer(width - number.width - edge, edge) {
+                    val fit = minOf(1f, (width - 2f * edge) / number.width)
+                    scaleX = fit
+                    scaleY = fit
+                    transformOrigin = TransformOrigin(1f, 0f)
+                }
             }
         }
     }
@@ -458,6 +479,7 @@ private fun rememberPop(count: Int): () -> Float {
 
 /** What a place's item is made of, for its layout. */
 private enum class Part {
+    TOUCH,
     ICON,
     NAME,
     BADGE,

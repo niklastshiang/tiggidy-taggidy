@@ -7,10 +7,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.ControllerScopeRule
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
@@ -51,6 +51,7 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class SongWiringTest {
     @get:Rule val sharedDatabase = SharedDatabaseRule()
+    @get:Rule(order = 1) val controllers = ControllerScopeRule()
 
     private val app: Application = RuntimeEnvironment.getApplication()
     private val row = TestRows.bare(1)
@@ -64,7 +65,7 @@ class SongWiringTest {
         songController(
             app,
             uri,
-            CoroutineScope(Dispatchers.Unconfined),
+            controllers.scope,
             Dispatchers.Unconfined,
             files,
             pluggedIn = { pluggedIn },
