@@ -419,6 +419,13 @@ class PipelineMemory(private val db: QueueDatabase) {
         }
 
     /**
+     * Whether the job leaves [uri] alone as the file is ([stamp]): it failed, or the owner took the
+     * app's write back. [leftAlone] says the same for every song of the index.
+     */
+    fun isLeftAlone(uri: Uri, stamp: FileStamp): Boolean =
+        recall(uri, stamp) == Memory.Failed || isTakenBack(uri, stamp)
+
+    /**
      * Drops what is remembered for [uri], except a check of the file as it is ([stamp]): a song
      * found done keeps its check until the service has made it (a check of an older file goes).
      */

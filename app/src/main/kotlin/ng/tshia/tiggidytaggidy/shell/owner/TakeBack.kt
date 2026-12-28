@@ -40,6 +40,11 @@ sealed interface WayBack {
          * says so and promises no later run (review fix F18).
          */
         val suggestionBack: Boolean = false,
+        /**
+         * The app leaves the song alone (it failed, or the owner took its change back), so no run
+         * would look for [item]: the note says so and names "Start over" (review fix F22).
+         */
+        val leftAlone: Boolean = false,
     ) : WayBack
 
     /**
@@ -112,6 +117,13 @@ class TakeBack(
     private val followUp: () -> Unit = {},
     /** Whether the phone is plugged in now: the job hands songs over only then. */
     private val pluggedIn: () -> Boolean = { true },
+    /** Whether the job leaves the song alone at this stamp: no run looks at it then (F22). */
+    private val leftAlone: (Uri, FileStamp) -> Boolean = { _, _ -> false },
+    /**
+     * Judges at once, from what is remembered and without a request, what differs for a song that
+     * is left alone: no run comes that would do it (F22).
+     */
+    private val judge: (Uri) -> Unit = {},
     /** Where the file and database work runs. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -196,11 +208,12 @@ class TakeBack(
                     gone
                 }
             if (deleted > 0) {
+                val alone = isLeftAlone(song.uri, shown)
                 // Read after the commit, under the claim: a kept row of the item that no other no
                 // of it hides is the suggestion the view shows again at once.
                 val back = suggestionShows(song, shown, item, fileSaid)
-                lookAgain(forgot || !back)
-                WayBack.Done(item, suggestionBack = back)
+                lookAgain(!alone && (forgot || !back))
+                WayBack.Done(item, suggestionBack = back, leftAlone = alone && !back)
             } else {
                 WayBack.AlreadyGone
             }
@@ -211,6 +224,28 @@ class TakeBack(
             Log.w(TAG, "the no of ${song.uri} could not be taken back, nothing is changed: $e", e)
             WayBack.NoRoom
         }
+    }
+
+    /**
+     * Whether the song is left alone, and then what differs is judged now. It runs after the
+     * commit, so nothing may throw: a read that fails is "no", as if the song were any other.
+     */
+    private fun isLeftAlone(uri: Uri, shown: FileStamp): Boolean {
+        val alone =
+            try {
+                leftAlone(uri, shown)
+            } catch (e: Exception) {
+                Log.w(TAG, "whether $uri is left alone could not be read: $e", e)
+                false
+            }
+        if (alone) {
+            try {
+                judge(uri)
+            } catch (e: Exception) {
+                Log.w(TAG, "what differs for $uri could not be judged: $e", e)
+            }
+        }
+        return alone
     }
 
     /**

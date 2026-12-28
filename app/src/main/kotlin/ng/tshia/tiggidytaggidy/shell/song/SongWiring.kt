@@ -141,6 +141,8 @@ fun songController(
             held = ActiveWrites.PROCESS::whileIdle,
             followUp = startFollowUp,
             pluggedIn = pluggedIn,
+            leftAlone = memory::isLeftAlone,
+            judge = { differs(app, database).sync(it) },
             io = io,
         )
     return SongController(

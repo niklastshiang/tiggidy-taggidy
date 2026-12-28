@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
@@ -135,8 +136,15 @@ class TakeBackTest {
                 if (pluggedThrows) error("the plug cannot be read")
                 plugged
             },
+            leftAlone = pipeline::isLeftAlone,
+            judge = { judge() },
         )
     }
+
+    private val pipeline = PipelineMemory(db)
+
+    /** What the judging of a left-alone song does. */
+    private var judge: () -> Unit = {}
 
     /** What the follow-up run does when it is started; counted by its calls. */
     private var followUps: () -> Unit = {}
@@ -383,6 +391,66 @@ class TakeBackTest {
     @Test
     fun aNoWhoseSuggestionWasRemovedIsLookedForAgainAndTheNoteSaysNoSuggestionIsBack() {
         ending()
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+
+        assertEquals(WayBack.Done(SuggestionItem.YEAR), tap(SuggestionItem.YEAR))
+
+        assertEquals(1, followUpsStarted)
+    }
+
+    @Test
+    fun aSongTheAppLeavesAloneIsPromisedNoRun() {
+        // The run keeps such a song out of the queue (LibraryRun, F15): a promise would be false.
+        for (failed in listOf(true, false)) {
+            ending()
+            followUpsStarted = 0
+            if (failed) pipeline.remember(uri, shown, Memory.Failed)
+            else pipeline.rememberTakenBack(uri, shown)
+            declined.decline(uri, SuggestionItem.COVER, null, said)
+
+            assertEquals(
+                "failed: $failed",
+                WayBack.Done(SuggestionItem.COVER, leftAlone = true),
+                tap(SuggestionItem.COVER),
+            )
+
+            assertEquals("no run is asked for", 0, followUpsStarted)
+            assertTrue("the no is gone all the same", noes().isEmpty())
+        }
+    }
+
+    @Test
+    fun aDifferenceOfALeftAloneSongIsJudgedAtOnceAndIsBack() {
+        ending()
+        pipeline.rememberTakenBack(uri, shown)
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        judge = { keptSuggestion(SuggestionItem.YEAR) }
+
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, suggestionBack = true),
+            tap(SuggestionItem.YEAR),
+        )
+
+        assertEquals(0, followUpsStarted)
+    }
+
+    @Test
+    fun aJudgingThatThrowsLeavesTheTapDone() {
+        ending()
+        pipeline.rememberTakenBack(uri, shown)
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        judge = { error("cannot be judged") }
+
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, leftAlone = true),
+            tap(SuggestionItem.YEAR),
+        )
+    }
+
+    @Test
+    fun aFailureOfAnotherStateOfTheFileDoesNotLeaveTheSongAlone() {
+        ending()
+        pipeline.remember(uri, shown.copy(size = shown.size + 1), Memory.Failed)
         declined.decline(uri, SuggestionItem.YEAR, "2009", said)
 
         assertEquals(WayBack.Done(SuggestionItem.YEAR), tap(SuggestionItem.YEAR))

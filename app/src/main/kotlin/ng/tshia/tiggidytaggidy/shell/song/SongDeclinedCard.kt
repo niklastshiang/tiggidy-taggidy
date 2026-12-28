@@ -128,6 +128,8 @@ internal fun WayBack.text(): String =
         is WayBack.Done ->
             if (suggestionBack) {
                 stringResource(R.string.song_declined_done_back)
+            } else if (leftAlone) {
+                stringResource(R.string.song_look_left_alone)
             } else {
                 stringResource(
                     if (waitsForCharger) R.string.song_declined_done_charger

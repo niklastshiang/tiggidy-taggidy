@@ -56,6 +56,18 @@ class SongDeclinedSentencesTest {
     }
 
     @Test
+    fun aSongThatIsLeftAlonePromisesNoRunAndNamesStartOver() {
+        val texts = said(WayBack.Done(SuggestionItem.COVER, leftAlone = true))
+        assertEquals(
+            listOf(
+                "Die App lässt diesen Song vorerst in Ruhe. " +
+                    "Mit „Neu beginnen“ im Menü kommt er zurück.",
+            ),
+            texts,
+        )
+    }
+
+    @Test
     fun aSuggestionThatIsBackSaysSoForEveryItemAndPromisesNoRun() {
         val items = SuggestionItem.entries
         val texts = said(*items.map { WayBack.Done(it, suggestionBack = true) }.toTypedArray())
