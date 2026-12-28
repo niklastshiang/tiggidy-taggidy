@@ -252,17 +252,18 @@ class SongStateBuilder(
             ONLY_WITHOUT_VERSION -> UnsureWhy.ONLY_WITHOUT_VERSION
             else -> UnsureWhy.OTHER
         }
+}
 
-    private fun qualityLine(row: IndexedSong): QualityLine {
-        val file = row.file
-        val lossless = file.codec == Codec.FLAC || file.codec == Codec.ALAC
-        return QualityLine(
-            codec = file.codec,
-            bitDepth = if (lossless) file.bitDepth?.toInt() else null,
-            sampleRateHz = if (lossless) file.sampleRateHz?.toInt() else null,
-            bitrateKbps = if (lossless) null else file.audioBitrateKbps?.toInt(),
-        )
-    }
+/** What a file is, as one line: a lossless one by its depth and rate, any other by its bitrate. */
+internal fun qualityLine(row: IndexedSong): QualityLine {
+    val file = row.file
+    val lossless = file.codec == Codec.FLAC || file.codec == Codec.ALAC
+    return QualityLine(
+        codec = file.codec,
+        bitDepth = if (lossless) file.bitDepth?.toInt() else null,
+        sampleRateHz = if (lossless) file.sampleRateHz?.toInt() else null,
+        bitrateKbps = if (lossless) null else file.audioBitrateKbps?.toInt(),
+    )
 }
 
 /** The core's reasons for `Unsure` (`core/src/identify/choose.rs`), word for word. */

@@ -1,0 +1,99 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Release 12: Doppelte Songs finden</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#8d8b94;font-family:Roboto,'Roboto Flex','Segoe UI','Noto Sans','DejaVu Sans',sans-serif;display:flex;flex-wrap:wrap;gap:32px;width:1400px}
+figure{margin:0}figcaption{font-size:20px;font-weight:700;color:#fff;margin:0 0 12px 8px}
+.p{--pr:#5B4AB8;--op:#fff;--pc:#E4DFFF;--opc:#2A1C85;--sc:#D5CFF0;--osc:#1C1B21;--bg:#FCF8FF;--on:#1C1B21;--ov:#48464F;--c:#F0ECF9;--ch:#E5E0EE;--ol:#79767F;--olv:#C9C5D0;--good:#1B6E3C;
+position:relative;width:412px;height:915px;overflow:hidden;background:var(--bg);color:var(--on);border-radius:36px}
+.p.d{--pr:#C6BFFF;--op:#2D1F88;--pc:#44399F;--opc:#E4DFFF;--sc:#48464F;--osc:#E5E1E9;--bg:#141318;--on:#E5E1E9;--ov:#C9C5D0;--c:#201F25;--ch:#2B292F;--ol:#938F99;--olv:#48464F;--good:#86D6A0}
+.st{height:40px;padding:11px 26px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+h1{font-size:45px;line-height:50px;font-weight:800;color:var(--pr);margin:0;letter-spacing:-1px}
+.in{padding:0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{position:relative;border-radius:28px;background:var(--c);overflow:hidden;height:158px}
+.t.w{grid-column:1/3;height:126px}.t.first{height:172px;background:var(--pc);color:var(--opc)}
+.t.look{background:var(--sc);color:var(--osc)}
+.t b{position:absolute;left:18px;font-size:18px;line-height:22px;font-weight:700;bottom:32px}
+.t i{position:absolute;left:18px;right:12px;bottom:13px;font-style:normal;font-size:13px;line-height:17px;color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t.first i,.t.look i{color:inherit;opacity:.8}
+.t.w b{bottom:auto;top:40px}.t.w i{bottom:auto;top:65px;right:auto;width:170px;white-space:normal}
+.t.first b{top:20px;font-size:24px;line-height:28px}.t.first i{top:51px;font-size:14px;width:300px}
+.t svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.bar{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}
+.nav{flex:1;height:64px;border-radius:32px;background:var(--ch);padding:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0002}
+.nav span{height:48px;min-width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ov);position:relative}
+.nav .on{background:var(--pr);color:var(--op);padding:0 18px;font-size:15px;font-weight:650}
+.act{width:64px;height:64px;border-radius:22px;background:var(--pc);color:var(--opc);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0002}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,var(--bg) 60%)}
+.hg{position:absolute;bottom:9px;left:140px;width:132px;height:5px;border-radius:3px;background:var(--on);opacity:.75}
+.bd{position:absolute;top:4px;right:6px;background:var(--pr);color:var(--op);font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
+.r{background:var(--c);min-height:62px;border-radius:6px;padding:8px 16px;display:flex;align-items:center;gap:12px;margin-bottom:3px}
+.r.a{border-radius:28px 28px 6px 6px}.r.z{border-radius:6px 6px 28px 28px}.r.a.z{border-radius:28px}
+.r div{flex:1;font-size:16px;line-height:22px}.r small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pr);position:relative;flex:none}.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--op)}
+.sw.off{background:var(--ch);border:2px solid var(--ol)}.sw.off:after{right:auto;left:6px;top:6px;width:16px;height:16px;background:var(--ol)}
+.head{position:relative;background:var(--pc);color:var(--opc);border-radius:32px;height:200px;margin-bottom:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;height:64px;font-size:26px;font-weight:750;color:var(--pr)}
+.top u{width:44px;height:44px;border-radius:22px;background:var(--c);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--on)}
+.song{background:var(--c);border-radius:6px;padding:12px;display:flex;gap:14px;margin-bottom:3px}
+.cv{width:52px;height:52px;border-radius:14px;flex:none}.song b{font-size:16px;font-weight:600;display:block}.song small{font-size:13px;color:var(--ov);display:block}
+.s{display:flex;gap:3px;margin:7px 0 4px}.s span{flex:1;height:6px;border-radius:3px;background:var(--pr)}.s .m{background:none;border:1.5px solid var(--ol)}
+.pill{height:44px;border-radius:22px;background:var(--ch);padding:0 18px;display:inline-flex;align-items:center;font-size:15px;font-weight:600}.pill.on{background:var(--pr);color:var(--op)}
+.ch{display:flex;gap:3px}.ch span{flex:1;height:52px;background:var(--ch);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}.ch span:first-child{border-radius:26px 8px 8px 26px}.ch span:last-child{border-radius:8px 26px 26px 8px}.ch .on{background:var(--pr);color:var(--op);border-radius:26px!important}
+h2{font-size:20px;line-height:26px;color:var(--pr);margin:18px 8px 8px;font-weight:720}
+.f{border:2px solid var(--olv);border-radius:20px;padding:7px 16px 8px;margin-bottom:8px;font-size:17px;line-height:22px}.f small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.bt{height:48px;border-radius:24px;background:var(--pr);color:var(--op);padding:0 22px;display:inline-flex;align-items:center;font-size:15px;font-weight:650;gap:8px}
+.bt.o{background:none;color:var(--pr);border:2px solid var(--olv)}
+.card{background:var(--c);border-radius:32px;padding:18px 18px 16px 20px;margin-bottom:12px}.card b{font-size:18px;line-height:24px;display:block}.card p{font-size:14px;line-height:20px;margin:4px 0 14px;color:var(--ov)}
+.x{width:24px;height:24px;border-radius:7px;background:var(--pr);color:var(--op);flex:none;display:flex;align-items:center;justify-content:center}.x.n{background:none;border:2px solid var(--ol)}
+.okk{color:var(--good);font-weight:600}.old{color:var(--ov)}
+.foot{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}.foot .bt{flex:1;justify-content:center;height:56px;border-radius:28px}
+.menu{position:absolute;right:16px;top:98px;width:270px;background:var(--ch);border-radius:20px;padding:8px 0;box-shadow:0 4px 16px #0003}.menu div{padding:13px 18px;font-size:16px}.menu .on{background:var(--pc);color:var(--opc);font-weight:600}
+.two{display:flex;position:relative;width:64px;height:56px;flex:none}.two .cv{position:absolute}.two .cv+.cv{left:14px;top:8px;box-shadow:0 0 0 3px var(--c)}
+.rd{width:24px;height:24px;border-radius:12px;border:2px solid var(--ol);flex:none}.rd.y{border:7px solid var(--pr)}
+.v{background:var(--c);border-radius:28px;padding:14px 16px;margin-bottom:8px;border:2px solid transparent}.v.y{background:var(--pc);border-color:var(--pr)}
+.v .h{display:flex;gap:12px;align-items:center}.v b{font-size:17px;display:block;line-height:22px}.v small{font-size:13px;line-height:18px;color:var(--ov);display:block}
+.tb{display:grid;grid-template-columns:86px 1fr;font-size:14px;line-height:21px;margin:10px 0 0 36px;column-gap:8px}.tb i{font-style:normal;color:var(--ov)}.tb .g1{color:var(--good);font-weight:650}
+.tag{display:inline-block;background:var(--pr);color:var(--op);font-size:12px;font-weight:700;border-radius:10px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.scr{position:absolute;inset:0;background:#0007}.dlg{position:absolute;left:28px;right:28px;top:270px;background:var(--bg);border-radius:32px;padding:26px 24px 20px}.dlg b{font-size:23px;line-height:29px;display:block}.dlg p{font-size:15px;line-height:22px;color:var(--ov);margin:12px 0 0}
+.no{display:flex;gap:12px;padding:11px 16px;background:var(--c);border-radius:6px;margin-bottom:3px;align-items:center}.no div{flex:1;font-size:15px;line-height:20px;font-weight:600}.no small{display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--ov)}
+</style></head><body><script>
+const I={songs:'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',sugg:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4',set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5',run:'M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5',back:'M20 12H4M11 5l-7 7 7 7',log:'M12 7v5l3.5 2M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4h-4',find:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21'};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${`<path d="${I[n]}"/>`}</svg>`;
+const st='<div class="st"><span>09:00</span><span>100 %</span></div>';
+const nav=(k,n=9)=>`<div class="fade"></div><div class="bar"><div class="nav">${[['songs','Songs'],['sugg','Vorschläge'],['log','Log'],['set','Einstellungen']].map(([i,l])=>i==k?`<span class="on">${ic(i)}${l}</span>`:`<span>${ic(i)}${i=='sugg'&&n?`<em class="bd" style="font-style:normal">${n}</em>`:''}</span>`).join('')}</div>${k=='set'||k=='log'?'':`<div class="act">${ic('run',26)}</div>`}</div><div class="hg"></div>`;
+const V=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}">${b}</svg>`;
+
+I.check='M5 12.5l4.5 4.5L19 7.5';I.more='M12 5.5v.01M12 12v.01M12 18.5v.01';I.x='M6 6l12 12M18 6L6 18';
+const hd=(t,more)=>`<div class="top"><u>${ic('back')}</u><span style="flex:1">${t}</span>${more?`<span style="color:var(--on);margin-right:10px">${ic('more')}</span>`:''}</div>`;
+const cv=(a,b,s=52)=>`<div class="cv" style="width:${s}px;height:${s}px;background:linear-gradient(140deg,${a},${b})"></div>`;
+const hg='<div class="hg"></div>';
+
+const c1=['#e07a5f','#7b2d4b'],c2=['#3d8f8f','#1f3a5f'],c3=['#7a5cc8','#2b2350'],c4=['#c99a2e','#5c3a12'];
+const two=c=>`<div class="two">${cv(...c,46)}${cv(...c,46)}</div>`;
+const A='border-radius:28px 28px 6px 6px',Z='border-radius:6px 6px 28px 28px',O='border-radius:28px';
+const chev='<span style="font-size:24px;color:var(--ov)">›</span>';
+const row=(c,t,a,s,z)=>`<div class="song" style="${z};align-items:center">${two(c)}<div style="flex:1"><b>${t}</b><small>${a}</small><small>${s}</small></div>${chev}</div>`;
+const sr=(c,t,a,s,z)=>`<div class="song" style="${z};align-items:center">${cv(...c)}<div style="flex:1"><b>${t}</b><small>${a}</small><small style="color:var(--pr);font-weight:600">${s}</small></div>${chev}</div>`;
+const p1=`${st}<div class="in"><h1 style="margin:14px 8px 18px">Vorschläge</h1>
+<div class="song" style="${O};background:var(--pc);color:var(--opc);align-items:center;margin-bottom:14px;padding:16px">${two(c1)}<div style="flex:1"><b style="font-size:18px">3 Songs liegen doppelt</b><small style="color:inherit;opacity:.85">Du entscheidest, was bleibt.</small></div>${chev}</div>
+${sr(c2,'Nordlicht','Mira Sund','Jahr, Cover',A)}${sr(c3,'Glasdach','Die Halbinsel','Titel, Interpret','')}${sr(c4,'Tag am Kanal','Oskar Wehn','Cover',Z)}</div>${nav('sugg',6)}`;
+const p2=`${st}<div class="in">${hd('Doppelte Songs')}<p style="font-size:15px;line-height:21px;color:var(--ov);margin:0 8px 6px">Gleicher Klang, gleiche Länge, gleiche Fassung. Die App löscht nichts von selbst.</p>
+<h2>Doppelt</h2>${row(c1,'Papierboote','Lina Falter','FLAC und MP3',A)}${row(c4,'Kanten','Oskar Wehn','2-mal MP3, einmal „track07_final“',Z)}
+<h2>Auf zwei Alben</h2>${row(c2,'Nordlicht','Mira Sund','Single und „Winterkarte“',O)}<p style="font-size:14px;line-height:20px;color:var(--ov);margin:8px 8px 0">Hier fehlt beim Löschen ein Song auf einem Album. Deshalb empfiehlt die App nichts.</p>
+<h2>Beide behalten</h2><div class="r a z"><div>2 Paare<small>Die App fragt hier nicht mehr.</small></div>${chev}</div></div>${hg}`;
+const ver=(y,n,p,rows,tag)=>`<div class="v ${y?'y':''}"><div class="h"><span class="rd ${y?'y':''}"></span><div><b>${n}${tag?'<span class="tag">Empfohlen</span>':''}</b><small>${p}</small></div></div><div class="tb">${rows.map(([a,b,g])=>`<i>${a}</i><span class="${g?'g1':''}">${b}</span>`).join('')}</div></div>`;
+const cmp=`${hd('Welche bleibt?')}<div style="display:flex;gap:14px;align-items:center;margin:0 6px 14px">${cv(...c1,72)}<div><div style="font-size:22px;line-height:27px;font-weight:750">Papierboote</div><div style="font-size:15px;color:var(--ov)">Lina Falter · 3:42</div></div></div>
+${ver(1,'FLAC','Music/Lina Falter/',[['Qualität','verlustfrei',1],['Größe','24,8 MB'],['Songtext','synchronisiert',1],['Messlatte','11 von 11',1],['Dabei seit','3. März 2026']],1)}
+${ver(0,'MP3, 128 kbit/s','Download/',[['Qualität','niedrige Bitrate'],['Größe','3,6 MB'],['Songtext','fehlt'],['Messlatte','8 von 11'],['Dabei seit','19. Dez. 2026']])}
+<p style="font-size:14px;line-height:20px;color:var(--ov);margin:10px 8px">Der Klang stimmt überein. Tippe eine Datei an, um die andere Wahl zu treffen.</p>`;
+const foot=`<div class="foot"><span class="bt o" style="padding:0 8px">Beide behalten</span><span class="bt" style="padding:0 8px">Nur diese behalten</span></div>`;
+const p3=`${st}<div class="in">${cmp}</div>${foot}${hg}`;
+const p4=`${st}<div class="in">${cmp}</div>${foot}<div class="scr"></div><div class="dlg"><b>MP3 in den Papierkorb?</b><p>Download/Papierboote.mp3 wandert in den Papierkorb von Android und wird dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</p><p>Playlists, die diese Datei nennen, finden sie dann nicht mehr.</p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px"><span class="bt o" style="border:0;padding:0 14px">Abbrechen</span><span class="bt">In den Papierkorb</span></div></div>${hg}`;
+const p5=`${st}<div class="in"><h1 style="margin:14px 8px 14px">Log</h1><h2>Heute</h2><div class="card" style="border-radius:28px"><div style="display:flex;gap:14px;align-items:center">${cv(...c1)}<div><b>Papierboote</b><small style="font-size:13px;color:var(--ov)">Lina Falter · 14:20</small></div></div><p style="margin:12px 0 14px">Doppelte Datei in den Papierkorb gelegt: Download/Papierboote.mp3</p><span class="bt o">Zurückholen</span></div></div>${nav('log',5)}`;
+const no=(t,s,k)=>`<div class="no" style="${k}"><div>${t}<small>${s}</small></div></div>`;
+const p6=`<div class="in" style="padding-top:26px"><h2 style="margin-top:0">Alles davon muss stimmen</h2>${no('Der Klang','Auf dem Handy verglichen, ohne Internet',A)}${no('Die Länge','Höchstens 2 Sekunden Unterschied','')}${no('Die Fassung','Dieselben Zusätze in Titel, Album und Dateiname',Z)}
+<h2>Gilt nie als doppelt</h2>${no('Papierboote · Papierboote (Live)','ebenso Akustik, Demo, Instrumental, Karaoke',A)}${no('Papierboote · Papierboote (Remix)','ebenso Radio Edit, Extended, Sped Up, Slowed','')}${no('Papierboote · Papierboote (2024 Remaster)','auch wenn nur das Album „Remaster“ heißt','')}${no('Explicit · Clean','wenn eine Datei so markiert ist',Z)}
+<h2>Klang nicht vergleichbar</h2>${no('Zum Beispiel Opus','Steht nur mit gleichem Namen da, mit dem Hinweis „Klang nicht verglichen“ und ohne Empfehlung',O)}</div>`;
+document.body.innerHTML=[['1 Karte in den Vorschlägen',p1],['2 Alle Paare',p2],['3 Vergleichen und wählen',p3],['4 Nachfrage vor dem Papierkorb',p4],['5 Zurückholen im Log',p5],['6 Die Regeln (keine Ansicht)',p6]].map(([c,h])=>`<figure><figcaption>${c}</figcaption><div class="p">${h}</div></figure>`).join('');
+</script></body></html>

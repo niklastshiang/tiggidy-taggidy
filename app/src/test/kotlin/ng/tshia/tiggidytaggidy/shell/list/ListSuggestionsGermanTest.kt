@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesOffer
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllEnd
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllNumbers
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
@@ -41,7 +42,11 @@ class ListSuggestionsGermanTest {
 
     private val taps = mutableListOf<String>()
 
-    private fun show(state: ListState, fontScale: Float = 1f) {
+    private fun show(
+        state: ListState,
+        fontScale: Float = 1f,
+        duplicates: DuplicatesOffer = DuplicatesOffer(),
+    ) {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
@@ -62,6 +67,7 @@ class ListSuggestionsGermanTest {
                         onDismissQuestion = { taps += "no" },
                         onCancelAcceptAll = { taps += "cancel" },
                         onDismissAcceptAll = { taps += "dismiss" },
+                        duplicates = duplicates,
                     )
                 }
             }
@@ -262,5 +268,20 @@ class ListSuggestionsGermanTest {
             "1 Song: Das Handy hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.",
             text,
         )
+    }
+
+    @Test
+    fun theSongsThatAreThereTwiceStandAmongTheSuggestions() {
+        // SPEC-duplicates 12: also with nothing else to decide, and at the largest font.
+        val offer = DuplicatesOffer(3) { taps += "duplicates" }
+        show(manual(songs = 0, writable = 0), 2f, offer)
+        compose.onNodeWithText("3 Songs liegen doppelt").performClick()
+        assertEquals(listOf("duplicates"), taps)
+    }
+
+    @Test
+    fun theCardOfTheDuplicatesIsNotAboveTheWholeList() {
+        show(manual().copy(onlySuggestions = false), duplicates = DuplicatesOffer(3))
+        compose.onNodeWithText("3 Songs liegen doppelt").assertDoesNotExist()
     }
 }

@@ -32,6 +32,12 @@ sealed interface Destination {
     /** What the app changed, and when (SPEC-settings-tiles 15). */
     data object Log : Destination
 
+    /** The songs that are there twice (SPEC-duplicates 13). */
+    data object Duplicates : Destination
+
+    /** Which file of a song stays: the group the file at [uri] is in (SPEC-duplicates 14). */
+    data class WhichStays(val uri: Uri) : Destination
+
     /** The clean-up of every song's lyrics (SPEC-lyrics-cleanup 12). */
     data object CleanUp : Destination
 
@@ -111,6 +117,8 @@ class Navigator(start: List<Destination>) {
         private const val SONG = "song:"
         private const val ASSIGN = "assign:"
         private const val CLEAN_UP = "clean-up"
+        private const val DUPLICATES = "duplicates"
+        private const val WHICH_STAYS = "which-stays:"
         private const val LICENCES = "licences"
         private const val LICENCE = "licence:"
 
@@ -124,6 +132,8 @@ class Navigator(start: List<Destination>) {
                 is Destination.Song -> SONG + destination.uri
                 is Destination.Assign -> ASSIGN + destination.uri
                 Destination.CleanUp -> CLEAN_UP
+                Destination.Duplicates -> DUPLICATES
+                is Destination.WhichStays -> WHICH_STAYS + destination.uri
                 Destination.Licences -> LICENCES
                 is Destination.Licence -> LICENCE + destination.id
             }
@@ -137,6 +147,9 @@ class Navigator(start: List<Destination>) {
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
                 text.startsWith(ASSIGN) -> Destination.Assign(text.removePrefix(ASSIGN).toUri())
                 text == CLEAN_UP -> Destination.CleanUp
+                text == DUPLICATES -> Destination.Duplicates
+                text.startsWith(WHICH_STAYS) ->
+                    Destination.WhichStays(text.removePrefix(WHICH_STAYS).toUri())
                 text == LICENCES -> Destination.Licences
                 text.startsWith(LICENCE) -> Destination.Licence(text.removePrefix(LICENCE))
                 else -> Destination.List

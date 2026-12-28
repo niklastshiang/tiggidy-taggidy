@@ -23,6 +23,13 @@ import ng.tshia.tiggidytaggidy.shell.assign.AssignViewModel
 import ng.tshia.tiggidytaggidy.shell.backup.BackupViewModel
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesNote
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesRoute
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesUpToDate
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesViewModel
+import ng.tshia.tiggidytaggidy.shell.duplicates.TrashRequests
+import ng.tshia.tiggidytaggidy.shell.duplicates.WhichStaysRoute
+import ng.tshia.tiggidytaggidy.shell.duplicates.duplicatesOffer
 import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
 import ng.tshia.tiggidytaggidy.shell.licences.LicencesRoute
 import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
@@ -62,6 +69,7 @@ class MainActivity : ComponentActivity() {
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
     private val log: LogViewModel by viewModels()
+    private val duplicates: DuplicatesViewModel by viewModels()
 
     /**
      * Counts the taps on the notification about suggestions that were not handled yet
@@ -94,7 +102,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 .collectAsState(BarCounts())
-        return counts
+        val twice by duplicates.controller.state.collectAsState()
+        return counts.copy(suggestions = counts.suggestions + (twice?.sets?.size ?: 0))
     }
 
     override fun onStart() {
@@ -170,6 +179,8 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     list = { onTop ->
+                        DuplicatesUpToDate(duplicates.controller, onTop)
+                        val twice by duplicates.controller.state.collectAsState()
                         ListRoute(
                             list.controller,
                             thumbnails,
@@ -178,6 +189,8 @@ class MainActivity : ComponentActivity() {
                             onOpenSettings = { showPlace(Place.SETTINGS) },
                             onTop = onTop,
                             onOpenLog = { showPlace(Place.LOG) },
+                            duplicates =
+                                duplicatesOffer(twice) { navigator.open(Destination.Duplicates) },
                         )
                     },
                     song = { destination, onTop ->
@@ -229,7 +242,28 @@ class MainActivity : ComponentActivity() {
                             backup = backup.controller,
                         )
                     },
+                    duplicates = { onTop ->
+                        DuplicatesRoute(
+                            duplicates.controller,
+                            thumbnails,
+                            onBack = backs::onBackPressed,
+                            onOpen = { navigator.open(Destination.WhichStays(it)) },
+                            onTop = onTop,
+                        )
+                    },
+                    whichStays = { destination, onTop ->
+                        WhichStaysRoute(
+                            duplicates.controller,
+                            destination.uri,
+                            thumbnails,
+                            onBack = backs::onBackPressed,
+                            onDone = { navigator.back() },
+                            onTop = onTop,
+                        )
+                    },
                     log = { onTop ->
+                        DuplicatesUpToDate(duplicates.controller, onTop)
+                        val twice by duplicates.controller.state.collectAsState()
                         LogRoute(
                             log.controller,
                             thumbnails,
@@ -237,6 +271,8 @@ class MainActivity : ComponentActivity() {
                             onTop = onTop,
                             counts = barCounts(),
                             onPlace = showPlace,
+                            onBringBack = duplicates.controller::bringBack,
+                            bringBackFailed = twice?.note == DuplicatesNote.FAILED,
                         )
                     },
                     cleanUp = { onTop ->
@@ -251,6 +287,10 @@ class MainActivity : ComponentActivity() {
                     },
                     licence = { LicenceRoute(texts, it.id, onBack = backs::onBackPressed) },
                 )
+                // Above the screens: the answer comes whichever of them is there by then.
+                if (navigator.current != Destination.Setup) {
+                    TrashRequests(duplicates.controller)
+                }
                 NewsRoute(newsController)
             }
         }

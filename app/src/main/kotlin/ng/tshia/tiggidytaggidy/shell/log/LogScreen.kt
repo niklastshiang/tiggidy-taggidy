@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -46,10 +48,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.duplicates.Whereabouts
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
@@ -79,11 +83,22 @@ fun LogRoute(
     onTop: Boolean,
     counts: BarCounts,
     onPlace: (Place) -> Unit,
+    onBringBack: (Uri) -> Unit = {},
+    bringBackFailed: Boolean = false,
 ) {
     ComesToFrontEffect(onTop) { controller.reload() }
     LaunchedEffect(controller, onTop) { if (onTop) controller.follow() }
     val state by controller.state.collectAsState()
-    LogScreen(state, thumbnails, onOpenSong, counts, onPlace, onTop)
+    LogScreen(
+        state,
+        thumbnails,
+        onOpenSong,
+        counts,
+        onPlace,
+        onTop,
+        onBringBack,
+        bringBackFailed,
+    )
 }
 
 /**
@@ -98,11 +113,16 @@ fun LogScreen(
     counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     onTop: Boolean = true,
+    onBringBack: (Uri) -> Unit = {},
+    bringBackFailed: Boolean = false,
 ) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = BarRoom)) {
             item(key = "head") { Head() }
             if (state == null) return@LazyColumn
+            if (bringBackFailed) {
+                item(key = "failed") { Note(stringResource(R.string.duplicates_failed)) }
+            }
             if (state.unreadable) {
                 item(key = "unreadable") { Note(stringResource(R.string.log_unreadable)) }
             } else if (state.days.isEmpty()) {
@@ -110,13 +130,13 @@ fun LogScreen(
             }
             for (day in state.days) {
                 item(key = "day:${day.label}") { DayHeader(day) }
-                itemsIndexed(day.entries, key = { _, entry -> entry.step.id }) { index, entry ->
-                    Entry(
-                        entry,
-                        thumbnails,
-                        segmentedShape(index, day.entries.size),
-                        onOpenSong,
-                    )
+                val rows = day.rows
+                itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
+                    val shape = segmentedShape(index, rows.size)
+                    when (row) {
+                        is LogRow.Change -> Entry(row.entry, thumbnails, shape, onOpenSong)
+                        is LogRow.Trash -> TrashedEntry(row.file, shape, onBringBack)
+                    }
                 }
             }
             if (state.more) {
@@ -168,6 +188,73 @@ private fun DayHeader(day: LogDay) {
     )
 }
 
+private val LogRow.key: Any
+    get() =
+        when (this) {
+            is LogRow.Change -> entry.step.id
+            is LogRow.Trash -> "trash:${file.uri}"
+        }
+
+/**
+ * A duplicate file in the trash: what it was, when it went, and its way back while there is one.
+ */
+@Composable
+private fun TrashedEntry(file: LogTrashed, shape: Shape, onBringBack: (Uri) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    Column(
+        Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surfaceContainer)
+            .testTag(LOG_ENTRY_TAG)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            file.title,
+            color = colors.onSurface,
+            fontSize = 16.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight(600),
+        )
+        val time = DateFormat.getTimeFormat(context).format(Date(file.at))
+        Text(
+            listOfNotNull(file.artist?.takeIf { it.isNotBlank() }, time).joinToString(" · "),
+            color = colors.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
+        Text(
+            stringResource(R.string.log_trashed, file.path),
+            color = colors.onSurface,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
+        when (file.where) {
+            Whereabouts.IN_TRASH -> {
+                val spoken = stringResource(R.string.leave_out_bring_back_song, file.title)
+                OutlinedButton(
+                    { onBringBack(file.uri) },
+                    Modifier.semantics { contentDescription = spoken },
+                ) {
+                    Text(stringResource(R.string.leave_out_bring_back), fontSize = 15.sp)
+                }
+            }
+            Whereabouts.GONE ->
+                Text(
+                    stringResource(R.string.log_trash_gone),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            // Nothing is claimed of a file the system cannot tell about.
+            Whereabouts.THERE,
+            Whereabouts.UNKNOWN -> Unit
+        }
+    }
+}
+
 /** One write: the song, the time, and what became of what; a tap opens the song. */
 @Composable
 private fun Entry(
@@ -192,7 +279,7 @@ private fun Entry(
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Cover(entry.thumbnail, thumbnails)
+        SmallCover(entry.thumbnail, thumbnails)
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -275,7 +362,12 @@ private fun Change(item: CardItem) {
 
 /** The song's cover as it is now, or a note where it has none or is gone. */
 @Composable
-private fun Cover(name: String?, loader: ThumbnailLoader) {
+internal fun SmallCover(
+    name: String?,
+    loader: ThumbnailLoader,
+    modifier: Modifier = Modifier,
+    size: Dp = 52.dp,
+) {
     val image by produceState<ImageBitmap?>(null, name) { value = name?.let { loader.load(it) } }
     val shape = RoundedCornerShape(14.dp)
     val shown = image
@@ -283,13 +375,13 @@ private fun Cover(name: String?, loader: ThumbnailLoader) {
         Image(
             shown,
             contentDescription = null,
-            Modifier.size(52.dp).clip(shape),
+            modifier.size(size).clip(shape),
             contentScale = ContentScale.Crop,
         )
         return
     }
     val ground: Color = MaterialTheme.colorScheme.surfaceContainerHigh
-    Box(Modifier.size(52.dp).background(ground, shape), Alignment.Center) {
+    Box(modifier.size(size).background(ground, shape), Alignment.Center) {
         Icon(
             painterResource(R.drawable.ic_setup_music),
             contentDescription = null,

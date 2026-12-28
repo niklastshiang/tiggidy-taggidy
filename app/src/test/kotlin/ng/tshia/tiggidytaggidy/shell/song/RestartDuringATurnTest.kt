@@ -16,6 +16,8 @@ import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.duplicates.TrashedFile
+import ng.tshia.tiggidytaggidy.duplicates.TrashedFiles
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.AcoustIdKeys
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -58,6 +60,7 @@ import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.shell.duplicates.readBackIn
 import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
@@ -328,6 +331,34 @@ class RestartDuringATurnTest {
             assertEquals(which.name, 1, outcome.done)
             assertEquals(which.name, QueueState.DONE, queue.state(song))
         }
+
+    @Test
+    fun aSongThatWentToTheTrashAndCameBackDuringATurnIsNotEndedByIt() {
+        // SPEC-duplicates 19: the turn took the song before it went, and ends after it is back.
+        var looks = 0
+        val outcome =
+            run(
+                SongSink {
+                    looks++
+                    if (looks == 1) {
+                        rememberTheOldMiss()
+                        queue.remove(song)
+                        val trashed = TrashedFiles(db)
+                        trashed.ask(listOf(TrashedFile(uri, "T", null, "Music/track1.mp3")), 1)
+                        trashed.back(trashed.all().single().id)
+                        runBlocking { readBackIn(db, source, listOf(uri)) {} }
+                        clock += 2_000
+                    }
+                    SinkResult.DONE
+                },
+            )
+        outcome as RunOutcome.HandedOver
+        assertEquals("not an ended song", 0, outcome.done)
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertTrue("it is work left", theSongIsWorkLeft())
+        assertTrue("what the old turn learned is gone", !theOldMissIsRemembered())
+        assertEquals("no news to the owner", emptySet<Uri>(), queue.unseen())
+    }
 
     @Test
     fun aSongTheRunSkippedOrThatThrewIsLeftQueuedByATapToo() = forEachTap { which ->

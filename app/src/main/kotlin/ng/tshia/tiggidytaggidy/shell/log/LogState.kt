@@ -4,6 +4,7 @@ import android.net.Uri
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import ng.tshia.tiggidytaggidy.duplicates.Whereabouts
 import ng.tshia.tiggidytaggidy.library.ChangeRecord
 import ng.tshia.tiggidytaggidy.library.ChangeValue
 import ng.tshia.tiggidytaggidy.library.UndoStep
@@ -62,8 +63,43 @@ data class LogEntry(
         get() = !gone && !leftOut
 }
 
-/** The entries of one day, newest first. */
-data class LogDay(val label: GroupLabel, val entries: List<LogEntry>)
+/** A duplicate file the owner put into the trash (SPEC-duplicates 19), and [where] it is now. */
+data class LogTrashed(
+    val uri: Uri,
+    val at: Long,
+    val title: String,
+    val artist: String?,
+    val path: String,
+    val where: Whereabouts,
+)
+
+/** The entries of one day, newest first, and the files that went to the trash on it. */
+data class LogDay(
+    val label: GroupLabel,
+    val entries: List<LogEntry>,
+    val trashed: List<LogTrashed> = emptyList(),
+) {
+    /** Both together, newest first. */
+    val rows: List<LogRow>
+        get() =
+            (entries.map { LogRow.Change(it) } + trashed.map { LogRow.Trash(it) })
+                .sortedByDescending { it.at }
+}
+
+/** One row of a day. */
+sealed interface LogRow {
+    val at: Long
+
+    data class Change(val entry: LogEntry) : LogRow {
+        override val at
+            get() = entry.step.at
+    }
+
+    data class Trash(val file: LogTrashed) : LogRow {
+        override val at
+            get() = file.at
+    }
+}
 
 /**
  * What the log shows: the [days], newest first; whether there are [more] changes than it shows; and
@@ -85,30 +121,39 @@ class LogSources(
     val names: () -> Map<Uri, String>,
     /** The file name of a song that was left out; null for every other. */
     val leftOut: (Uri) -> String? = { null },
+    /** The files that went to the trash and are not back, the newest first. */
+    val trashed: () -> List<LogTrashed> = { emptyList() },
 )
 
 /** Reads the log's state from [sources]; the days are those of [clock]'s time zone. */
 fun readLog(sources: LogSources, clock: Clock, limit: Int = LOG_LIMIT): LogState {
     // One more than is shown says whether there are more.
     val read = sources.steps(limit + 1)
-    if (read.isEmpty()) return LogState()
+    val trashed = sources.trashed().take(limit)
+    if (read.isEmpty() && trashed.isEmpty()) return LogState()
     val songs = sources.songs().associateBy { it.uri }
     val names = sources.names()
     // Asked once per song, and only for those nobody else names.
     val out = read.map { it.uri }.distinct().filter { it !in songs && it !in names }
     val leftOut = out.mapNotNull { uri -> sources.leftOut(uri)?.let { uri to it } }.toMap()
     val today = LocalDate.now(clock)
-    val days =
+    val dayOf = { at: Long -> Instant.ofEpochMilli(at).atZone(clock.zone).toLocalDate() }
+    val steps =
         read
             .take(limit)
             .sortedWith(compareByDescending<LogStep> { it.at }.thenByDescending { it.id })
-            .groupBy { Instant.ofEpochMilli(it.at).atZone(clock.zone).toLocalDate() }
-            .map { (date, steps) ->
-                LogDay(
-                    groupLabel(Grouping.DAY, date, today),
-                    steps.map { entry(it, songs[it.uri], names[it.uri], leftOut[it.uri]) },
-                )
-            }
+            .groupBy { dayOf(it.at) }
+    val files = trashed.groupBy { dayOf(it.at) }
+    val days =
+        (steps.keys + files.keys).sortedDescending().map { date ->
+            LogDay(
+                groupLabel(Grouping.DAY, date, today),
+                steps[date].orEmpty().map {
+                    entry(it, songs[it.uri], names[it.uri], leftOut[it.uri])
+                },
+                files[date].orEmpty(),
+            )
+        }
     return LogState(days, more = read.size > limit)
 }
 

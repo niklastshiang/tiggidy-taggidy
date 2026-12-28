@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesOffer
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.WatchPlugAndNetwork
@@ -36,6 +37,7 @@ fun ListRoute(
     onTop: Boolean,
     modifier: Modifier = Modifier,
     onOpenLog: () -> Unit = {},
+    duplicates: DuplicatesOffer = DuplicatesOffer(),
 ) {
     val context = LocalContext.current
     val dialog =
@@ -97,6 +99,7 @@ fun ListRoute(
             lowWithoutCharger = { readLowWithoutCharger(context) },
             pluggedIn = { readPluggedIn(context) },
             statusCard = statusCard,
+            duplicates = duplicates,
         )
     }
 }

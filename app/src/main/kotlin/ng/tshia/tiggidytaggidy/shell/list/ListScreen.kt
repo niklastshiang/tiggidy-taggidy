@@ -71,6 +71,8 @@ import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesCard
+import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesOffer
 import ng.tshia.tiggidytaggidy.shell.egg.KNOCK_PAUSE_MS
 import ng.tshia.tiggidytaggidy.shell.egg.Knocks
 import ng.tshia.tiggidytaggidy.shell.egg.LocalEgg
@@ -127,6 +129,8 @@ fun ListScreen(
     lowWithoutCharger: () -> Boolean = { false },
     pluggedIn: () -> Boolean = { false },
     statusCard: StatusCardState? = null,
+    /** How many songs are there twice, a cover of one, and the way to them (SPEC-duplicates 12). */
+    duplicates: DuplicatesOffer = DuplicatesOffer(),
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -212,7 +216,9 @@ fun ListScreen(
             val placement = if (moving != null && motionAllowed(context)) spatial else snap()
             val justDone = rememberJustDone(state, onTop)
             if (suggestions) {
-                SuggestionsLine(state.suggestionSongs)
+                // With only duplicates to decide on, "nothing" would be wrong.
+                if (state.suggestionSongs > 0 || duplicates.songs == 0)
+                    SuggestionsLine(state.suggestionSongs)
             } else {
                 OrderAndFilter(state.order, onOrder, state.onlyMissing, byOwner(onToggleFilter))
             }
@@ -232,6 +238,7 @@ fun ListScreen(
                             state.lastRunResult != null,
                             state.ownersNote != null,
                             state.showsSuggestionsCard,
+                            suggestions && duplicates.songs > 0,
                             state.emptyReason != null,
                             state.progress != null,
                             statusCard != null && statusCard !is StatusCardState.Done,
@@ -317,6 +324,9 @@ fun ListScreen(
                                 if (state.grantsLeft > 0 && statusCard == null)
                                     GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
                             }
+                            if (suggestions && duplicates.songs > 0) {
+                                DuplicatesCard(duplicates, thumbnails)
+                            }
                             state.lastRunResult?.let { result -> LastRunLine(result) }
                             state.ownersNote?.let { note -> OwnersLine(note) }
                             if (state.showsSuggestionsCard) {
@@ -368,7 +378,7 @@ fun ListScreen(
         if (search.input == null) {
             PlacesBar(
                 if (suggestions) Place.SUGGESTIONS else Place.SONGS,
-                BarCounts(state.arrived.size, state.suggestionSongs),
+                BarCounts(state.arrived.size, state.suggestionSongs + duplicates.songs),
                 onPlace = {
                     when (it) {
                         Place.SONGS -> onShowSongs()

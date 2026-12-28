@@ -20,6 +20,60 @@
     <string name="suggestions_none">No requests from the audience. When the app finds something that you should decide, the song is here.</string>
     <string name="log_sub">What the app changed in your songs.</string>
     <string name="log_none">Still a blank record. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
+    <string name="log_trashed">Duplicate file moved to the trash: %1$s</string>
+    <string name="log_trash_gone">No longer in the trash.</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d song is there twice</item>
+        <item quantity="other">%1$d songs are there twice</item>
+    </plurals>
+    <string name="duplicates_card_text">You decide what stays.</string>
+    <string name="duplicates_title">Duplicate songs</string>
+    <string name="duplicates_what">Same sound, same length, same version. The app deletes nothing by itself.</string>
+    <string name="duplicates_none">No doubles in the line-up. New songs are compared after a run while charging.</string>
+    <string name="duplicates_twice">Twice</string>
+    <string name="duplicates_albums">On two albums</string>
+    <string name="duplicates_albums_hint">If one of these goes, an album misses a song. So the app recommends nothing.</string>
+    <string name="duplicates_kept">Kept both</string>
+    <string name="duplicates_kept_line">The app does not ask about these any more.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d pair</item>
+        <item quantity="other">%1$d pairs</item>
+    </plurals>
+    <string name="duplicates_show">Show the pairs</string>
+    <string name="duplicates_hide">Hide the pairs</string>
+    <string name="duplicates_ask_again">Ask again</string>
+    <string name="duplicates_ask_again_song">Ask about %1$s again</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Sound not compared</string>
+    <string name="duplicates_which">Which one stays?</string>
+    <string name="duplicates_recommended">Recommended</string>
+    <string name="duplicates_quality">Quality</string>
+    <string name="duplicates_size">Size</string>
+    <string name="duplicates_album">Album</string>
+    <string name="duplicates_lyrics">Lyrics</string>
+    <string name="duplicates_bar">Bar</string>
+    <string name="duplicates_since">Here since</string>
+    <string name="duplicates_hint">The sound is the same. Tap a file to choose the other one.</string>
+    <string name="duplicates_hint_by_name">The sound could not be compared, only title, artist and length are the same. Listen to both before you decide.</string>
+    <string name="duplicates_keep_both">Keep both</string>
+    <string name="duplicates_keep_all">Keep all</string>
+    <string name="duplicates_keep_one">Keep only this</string>
+    <string name="duplicates_changed">One of the files has changed or is being worked on. Nothing was moved.</string>
+    <string name="duplicates_failed">Android did not move the file. It is where it was.</string>
+    <string name="duplicates_trash">Move to trash</string>
+    <string name="duplicates_trash_one">Move the %1$s to the trash?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">Move %1$d file to the trash?</item>
+        <item quantity="other">Move %1$d files to the trash?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s goes to Android’s trash and is deleted there after a while. Until then you can bring it back in the log.</item>
+        <item quantity="other">%1$s go to Android’s trash and are deleted there after a while. Until then you can bring them back in the log.</item>
+    </plurals>
+    <plurals name="duplicates_trash_playlists">
+        <item quantity="one">Playlists that name this file will not find it then.</item>
+        <item quantity="other">Playlists that name these files will not find them then.</item>
+    </plurals>
     <string name="log_unreadable">The log could not be read. Open it again later.</string>
     <plurals name="log_more">
         <item quantity="one">Only the newest %1$d change is shown.</item>

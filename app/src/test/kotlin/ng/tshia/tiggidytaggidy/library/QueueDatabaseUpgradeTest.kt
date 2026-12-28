@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.backup.RestoreSteps
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TrackGain
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.loudness.Measured
@@ -37,8 +38,8 @@ import org.robolectric.RuntimeEnvironment
  * (SPEC-lyrics-artist-fallback 9) in release 8, and the table `run_journal` (SPEC-status 9,
  * library-33), and the column `undo.changes` (SPEC-changes-shown 1, library-84); the table
  * `loudness` and the columns for it and the disc (SPEC-more-tags) and the column `songs.seen`
- * (SPEC-new-songs-badge) in release 10, and the tables `restore_waiting` and `restore_step`
- * (SPEC-backup) in release 12.
+ * (SPEC-new-songs-badge) in release 10; the tables `restore_waiting` and `restore_step`
+ * (SPEC-backup) and those of the duplicates (SPEC-duplicates) in release 12.
  */
 @RunWith(RobolectricTestRunner::class)
 class QueueDatabaseUpgradeTest {
@@ -639,16 +640,37 @@ class QueueDatabaseUpgradeTest {
         val now = listOf("restore_waiting", "restore_step").associateWith { columns(db, it) }
         val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 8)
         SongQueue(db).enqueue("external", listOf(song), 7, mapOf(uri to stamp))
+        dropDuplicates(db.writableDatabase)
         dropRestore(db.writableDatabase)
         db.writableDatabase.version = 25
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(26, db.readableDatabase.version)
+        assertEquals(27, db.readableDatabase.version)
         assertEquals(now, now.keys.associateWith { columns(db, it) })
         assertEquals(listOf(song), SongQueue(db).all())
         assertEquals(emptyList<RestoreStep>(), RestoreSteps(db).all())
         AwaitedSongs(db).replace(listOf(BackupSong("Music/", "b.mp3", 9, 9)))
         assertEquals(listOf("b.mp3"), AwaitedSongs(db).names())
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwentySixAddsTheDuplicatesTables() {
+        val tables = listOf("sound_print", "kept_duplicates", "trashed")
+        val now = tables.associateWith { columns(db, it) }
+        val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)
+        SongQueue(db).enqueue("external", listOf(song), 7)
+        dropDuplicates(db.writableDatabase)
+        db.writableDatabase.version = 26
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(27, db.readableDatabase.version)
+        assertEquals(now, tables.associateWith { columns(db, it) })
+        assertEquals(listOf(song), SongQueue(db).all())
+        for (table in tables) assertEquals(0L, count(table))
+        val prints = SoundPrintMemory(db)
+        prints.remember(uri, stamp, byteArrayOf(1))
+        assertTrue(prints.knows(uri, stamp))
     }
 }

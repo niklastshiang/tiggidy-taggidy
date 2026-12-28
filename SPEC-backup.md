@@ -15,6 +15,7 @@ key and its password) follow his addition of the same day and he has not seen th
    - whether AcoustID was connected, and the key itself only by rule 5.
 2. **What is not:** the music, `.lrc` files, undo data, log, models, permissions, what waits as a suggestion, counts and memories of
    failed searches. The app's own AcoustID key is never in it.
+   Also not in it, and open for the owner to decide: which songs he keeps both of (`SPEC-duplicates.md`, 13); a new phone asks about them again.
 3. **A song is described** by folder, file name, size in bytes and length, as the media index has them at saving, with title and artist
    for a song left out by itself. What is remembered for an older state of a file is not written. A song that is not on the phone at
    that moment (a card that is out) is not in the backup.

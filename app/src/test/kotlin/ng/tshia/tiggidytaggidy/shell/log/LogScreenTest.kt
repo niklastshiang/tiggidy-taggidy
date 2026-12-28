@@ -9,11 +9,14 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.duplicates.Whereabouts
 import ng.tshia.tiggidytaggidy.library.ChangeItem
 import ng.tshia.tiggidytaggidy.library.ChangeRecord
 import ng.tshia.tiggidytaggidy.library.ChangeValue
@@ -31,6 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -43,8 +47,9 @@ class LogScreenTest {
 
     private val opened = mutableListOf<Uri>()
     private val places = mutableListOf<Place>()
+    private val back = mutableListOf<Uri>()
 
-    private fun show(state: LogState?) {
+    private fun show(state: LogState?, bringBackFailed: Boolean = false) {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 LogScreen(
@@ -52,6 +57,8 @@ class LogScreenTest {
                     ThumbnailLoader { null },
                     onOpenSong = { opened += it },
                     onPlace = { places += it },
+                    onBringBack = { back += it },
+                    bringBackFailed = bringBackFailed,
                 )
             }
         }
@@ -178,5 +185,28 @@ class LogScreenTest {
         compose.onNodeWithContentDescription("Log").assertIsSelected()
         compose.onNodeWithContentDescription("Songs").performClick()
         assertEquals(listOf(Place.SONGS), places)
+    }
+
+    @Test
+    fun aFileInTheTrashIsNamedAndHasItsWayBackWhileThereIsOne() {
+        fun file(id: Int, where: Whereabouts) =
+            LogTrashed(TestRows.uri(id), id * 1_000L, "Song $id", "Lina", "Download/$id.mp3", where)
+        val files =
+            listOf(
+                file(1, Whereabouts.IN_TRASH),
+                file(2, Whereabouts.GONE),
+                file(3, Whereabouts.UNKNOWN),
+            )
+        show(LogState(listOf(LogDay(GroupLabel.Today, emptyList(), files))), true)
+        for (id in 1..3) {
+            compose.onNodeWithText("Download/$id.mp3", substring = true).assertExists()
+        }
+        // Only one can come back, only one is gone for good; of the third nothing is claimed.
+        compose.onAllNodesWithText("Bring back").assertCountEquals(1)
+        val app = RuntimeEnvironment.getApplication()
+        compose.onAllNodesWithText(app.getString(R.string.log_trash_gone)).assertCountEquals(1)
+        compose.onNodeWithText(app.getString(R.string.duplicates_failed)).assertExists()
+        compose.onNodeWithText("Bring back").performClick()
+        assertEquals(listOf(TestRows.uri(1)), back)
     }
 }

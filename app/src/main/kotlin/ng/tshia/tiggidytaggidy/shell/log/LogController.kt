@@ -16,6 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.duplicates.MediaStoreTrash
+import ng.tshia.tiggidytaggidy.duplicates.SystemTrash
+import ng.tshia.tiggidytaggidy.duplicates.TrashedFiles
+import ng.tshia.tiggidytaggidy.duplicates.Whereabouts
 import ng.tshia.tiggidytaggidy.library.LeftOut
 import ng.tshia.tiggidytaggidy.library.MediaStoreSource
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -81,12 +85,27 @@ fun logSources(context: Context): LogSources {
     val queue = SongQueue(database)
     val media = MediaStoreSource(context.applicationContext)
     val leftOut = LeftOut(database)
+    val trash = MediaStoreTrash(context.applicationContext)
     return LogSources(
         steps = { limit -> undo.newestFirst(limit, ::logStep) },
         songs = SongIndex(database)::all,
         names = { queue.all().associate { it.uri to it.displayName } },
         leftOut = { leftOut.songOf(it, media)?.displayName },
+        trashed = { logTrashed(TrashedFiles(database), trash) },
     )
+}
+
+/** What the log says of the files the owner put away: not of one that is at its place again. */
+internal fun logTrashed(files: TrashedFiles, system: SystemTrash): List<LogTrashed> {
+    val rows = files.all().filter { it.done }
+    if (rows.isEmpty()) return emptyList()
+    val where = system.where(rows.map { it.file.uri })
+    return rows
+        .map {
+            val now = where[it.file.uri] ?: Whereabouts.UNKNOWN
+            LogTrashed(it.file.uri, it.at, it.file.title, it.file.artist, it.file.path, now)
+        }
+        .filter { it.where != Whereabouts.THERE }
 }
 
 /** Holds the [LogController] across a turn of the screen. */

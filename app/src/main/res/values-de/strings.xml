@@ -19,6 +19,60 @@
     <string name="suggestions_none">Gerade keine Wünsche aus dem Publikum. Findet die App etwas, das du entscheiden sollst, steht der Song hier.</string>
     <string name="log_sub">Was die App an deinen Songs geändert hat.</string>
     <string name="log_none">Noch eine leere Platte. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
+    <string name="log_trashed">Doppelte Datei in den Papierkorb gelegt: %1$s</string>
+    <string name="log_trash_gone">Liegt nicht mehr im Papierkorb.</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d Song liegt doppelt</item>
+        <item quantity="other">%1$d Songs liegen doppelt</item>
+    </plurals>
+    <string name="duplicates_card_text">Du entscheidest, was bleibt.</string>
+    <string name="duplicates_title">Doppelte Songs</string>
+    <string name="duplicates_what">Gleicher Klang, gleiche Länge, gleiche Fassung. Die App löscht nichts von selbst.</string>
+    <string name="duplicates_none">Keine Doppelgänger im Programm. Neue Songs werden nach einem Lauf am Ladegerät verglichen.</string>
+    <string name="duplicates_twice">Doppelt</string>
+    <string name="duplicates_albums">Auf zwei Alben</string>
+    <string name="duplicates_albums_hint">Hier fehlt beim Löschen ein Song auf einem Album. Deshalb empfiehlt die App nichts.</string>
+    <string name="duplicates_kept">Beide behalten</string>
+    <string name="duplicates_kept_line">Die App fragt hier nicht mehr.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d Paar</item>
+        <item quantity="other">%1$d Paare</item>
+    </plurals>
+    <string name="duplicates_show">Paare zeigen</string>
+    <string name="duplicates_hide">Paare ausblenden</string>
+    <string name="duplicates_ask_again">Wieder fragen</string>
+    <string name="duplicates_ask_again_song">Bei %1$s wieder fragen</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Klang nicht verglichen</string>
+    <string name="duplicates_which">Welche bleibt?</string>
+    <string name="duplicates_recommended">Empfohlen</string>
+    <string name="duplicates_quality">Qualität</string>
+    <string name="duplicates_size">Größe</string>
+    <string name="duplicates_album">Album</string>
+    <string name="duplicates_lyrics">Songtext</string>
+    <string name="duplicates_bar">Messlatte</string>
+    <string name="duplicates_since">Dabei seit</string>
+    <string name="duplicates_hint">Der Klang stimmt überein. Tippe eine Datei an, um die andere Wahl zu treffen.</string>
+    <string name="duplicates_hint_by_name">Der Klang ließ sich nicht vergleichen, nur Titel, Interpret und Länge stimmen überein. Hör beide an, bevor du entscheidest.</string>
+    <string name="duplicates_keep_both">Beide behalten</string>
+    <string name="duplicates_keep_all">Alle behalten</string>
+    <string name="duplicates_keep_one">Nur diese behalten</string>
+    <string name="duplicates_changed">Eine der Dateien hat sich geändert oder wird gerade bearbeitet. Es wurde nichts verschoben.</string>
+    <string name="duplicates_failed">Android hat die Datei nicht verschoben. Sie liegt, wo sie war.</string>
+    <string name="duplicates_trash">In den Papierkorb</string>
+    <string name="duplicates_trash_one">%1$s in den Papierkorb?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">%1$d Datei in den Papierkorb?</item>
+        <item quantity="other">%1$d Dateien in den Papierkorb?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s wandert in den Papierkorb von Android und wird dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
+        <item quantity="other">%1$s wandern in den Papierkorb von Android und werden dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
+    </plurals>
+    <plurals name="duplicates_trash_playlists">
+        <item quantity="one">Playlists, die diese Datei nennen, finden sie dann nicht mehr.</item>
+        <item quantity="other">Playlists, die diese Dateien nennen, finden sie dann nicht mehr.</item>
+    </plurals>
     <string name="log_unreadable">Das Log ließ sich nicht lesen. Öffne es später noch einmal.</string>
     <plurals name="log_more">
         <item quantity="one">Gezeigt wird nur die neueste %1$d Änderung.</item>
