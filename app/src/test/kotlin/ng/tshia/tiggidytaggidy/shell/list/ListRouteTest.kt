@@ -213,6 +213,10 @@ class ListRouteTest {
         assertEquals(1, songs())
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         assertEquals(0, songs())
+        // Back to the front: seen is seen. (The rule cannot end on a stopped activity either.)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(0, songs())
     }
 
     @Test
