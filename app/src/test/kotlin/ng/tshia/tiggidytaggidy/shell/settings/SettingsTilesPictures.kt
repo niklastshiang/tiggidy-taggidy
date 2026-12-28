@@ -179,3 +179,48 @@ class SettingsTilesPicturesEnglish : SettingsTilesPictures("en")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
 class SettingsTilesPicturesGerman : SettingsTilesPictures("de")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "es-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesSpanish : SettingsTilesPictures("es")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "fr-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesFrench : SettingsTilesPictures("fr")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "it-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesItalian : SettingsTilesPictures("it")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "nl-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesDutch : SettingsTilesPictures("nl")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "pl-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesPolish : SettingsTilesPictures("pl")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "pt-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesPortuguese : SettingsTilesPictures("pt")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "ro-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesRomanian : SettingsTilesPictures("ro")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "tr-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesTurkish : SettingsTilesPictures("tr")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "uk-w412dp-h2400dp-xhdpi")
+class SettingsTilesPicturesUkrainian : SettingsTilesPictures("uk")

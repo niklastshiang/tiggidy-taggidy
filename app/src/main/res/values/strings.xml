@@ -1163,6 +1163,8 @@
     <string name="about_report">Report a bug</string>
     <string name="about_report_sub">Opens GitHub, with the version and the phone’s model filled in</string>
     <string name="about_report_text">Version: %1$s\nPhone: %2$s\nAndroid: %3$s</string>
+    <string name="settings_report_title">Report a mistake in the texts</string>
+    <string name="settings_report_sub">An AI wrote the texts. Something reads wrong? Say so on GitHub.</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_source_sub">All of it is open, under the GPL 3.0</string>
     <string name="about_telegram">Telegram channel</string>
@@ -1628,6 +1630,7 @@
     <string name="find_news">version update changelog</string>
     <string name="find_licences">open source legal license libraries</string>
     <string name="find_report">issue problem error crash feedback help</string>
+    <string name="find_texts">translation language spelling typo wording</string>
     <string name="find_telegram">news contact chat</string>
     <string name="find_sources">source database data thanks</string>
 </resources>

@@ -1,0 +1,33 @@
+name: Mistake in the app's texts
+description: A text of the app reads wrong, is cut off or is translated badly.
+title: "Texts: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app's texts are written and translated by an AI and are not all read by native speakers yet. Thank you for helping.
+        Write in any language you like.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The app fills in its code, for example fr.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the app
+      description: Settings, "About the app".
+  - type: textarea
+    id: text
+    attributes:
+      label: The text as it is now
+      description: Copy it or describe where it stands. A screenshot is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: How it should read
+      description: And, if you like, why.

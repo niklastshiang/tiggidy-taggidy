@@ -1,6 +1,6 @@
 # Implementation Plan: release 12
 
-Begun on 2026-12-28 on top of release 10's branch (#13). Nothing of it goes to `main` before releases 10 and 11. This plan holds the parts as they
+Begun on 2026-12-28 on top of release 10's branch (#13), since the evening with release 11's (#19). Nothing of it goes to `main` before releases 10 and 11. This plan holds the parts as they
 came together on one branch: #14 (songs that are there twice), #15 (a search in the settings, `SPEC-settings-search.md`), #16 (the new look,
 `SPEC-rounder-font.md` and `SPEC-lively-look.md`) and #17 (back up and restore). Their open phone steps are at the end of each spec.
 
@@ -20,5 +20,11 @@ Confirmed by the owner on 2026-12-28 ("passt"), the way to the trash included.
 - [x] **duplicates-2**: the memory of the fingerprints and the listening in the file check (database version 27).
 - [x] **duplicates-3**: the trash, the way back, and what is remembered of both.
 - [x] **app-shell-164**: the card, the two pages, the question, the log.
+
+## Release 11 taken over (`SPEC-languages.md`)
+
+- [x] **app-shell-174**: release 11's branch (#19) merged; the 200 new texts and search words in the nine languages, the words for
+      backup and duplicates in `docs/wording.md`; "Report a mistake in the texts" on the new page "About" and in the search; the new
+      pages and the search measured in every language.
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

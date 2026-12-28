@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +28,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.openPage
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 
 private const val SOURCE = "https://github.com/niklastshiang/tiggidy-taggidy"
@@ -40,6 +40,8 @@ internal enum class AboutLink(
     val url: String,
 ) {
     REPORT(R.string.about_report, R.string.about_report_sub, "$SOURCE/issues/new"),
+    /** Its address is [textsUrl]'s: it holds the language and the version. */
+    TEXTS(R.string.settings_report_title, R.string.settings_report_sub, "$SOURCE/issues/new"),
     CODE(R.string.about_source, R.string.about_source_sub, SOURCE),
     TELEGRAM(R.string.about_telegram, R.string.about_telegram_sub, "https://t.me/tshia_ng"),
     MUSICBRAINZ(R.string.about_mb, R.string.about_mb_sub, "https://musicbrainz.org"),
@@ -48,7 +50,7 @@ internal enum class AboutLink(
     ACOUSTID(R.string.about_acoustid, R.string.about_acoustid_sub, "https://acoustid.org"),
 }
 
-private val JoinIn = listOf(AboutLink.REPORT, AboutLink.CODE, AboutLink.TELEGRAM)
+private val JoinIn = listOf(AboutLink.REPORT, AboutLink.TEXTS, AboutLink.CODE, AboutLink.TELEGRAM)
 private val Thanks = AboutLink.entries - JoinIn.toSet()
 
 /**
@@ -97,6 +99,7 @@ private fun Links(links: List<AboutLink>, context: Context) {
             "${Build.MANUFACTURER} ${Build.MODEL}",
             Build.VERSION.RELEASE,
         )
+    val language = screenLocale.language
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         links.forEachIndexed { index, link ->
             val shape = segmentedShape(index, links.size)
@@ -105,7 +108,12 @@ private fun Links(links: List<AboutLink>, context: Context) {
                 stringResource(link.line),
                 shape,
                 onClick = {
-                    val url = if (link == AboutLink.REPORT) reportUrl(link.url, facts) else link.url
+                    val url =
+                        when (link) {
+                            AboutLink.REPORT -> reportUrl(link.url, facts)
+                            AboutLink.TEXTS -> textsUrl(language, BuildConfig.VERSION_NAME)
+                            else -> link.url
+                        }
                     val _ = openPage(context, url)
                 },
                 Modifier.ringedAs(link.title, shape),
@@ -119,10 +127,17 @@ private fun Links(links: List<AboutLink>, context: Context) {
 internal fun reportUrl(form: String, facts: String): String =
     "$form?body=" + Uri.encode("\n\n\n---\n$facts")
 
+/**
+ * GitHub's form for a mistake in the texts (`.github/ISSUE_TEMPLATE/translation.yml`), with what
+ * the app knows filled in. Nothing is sent before the owner sends the form there.
+ */
+internal fun textsUrl(language: String, version: String): String =
+    "$SOURCE/issues/new?template=translation.yml&language=$language&version=$version"
+
 @Composable
 private fun Tokens() {
     val colors = MaterialTheme.colorScheme
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = screenLocale
     val billions =
         NumberFormat.getNumberInstance(locale)
             .apply {

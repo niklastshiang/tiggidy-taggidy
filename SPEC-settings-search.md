@@ -40,9 +40,9 @@ The word typed and the language only. A setting that is switched stays where it 
 ## Testing Strategy
 
 - `SettingsFindTest`: rules 8 and 9 on plain words; German, Turkish, Polish, Ukrainian.
-- `SettingsListTest`: rule 11, in English and German; no setting twice; every setting has a name in both languages.
+- `SettingsListTest`: rule 11, in every language; no setting twice.
 - `SettingsSearchTest`: rules 1 to 4 and 6 on the screen: a switch, a choice, the question of the mode, a way to a page and back.
-- `SettingsSearchLayoutTest`: native graphics, English and German, font scale 1 and 2, nothing cut.
+- `SettingsSearchLayoutTest`: native graphics, every language, font scale 1 and 2, nothing cut.
 
 ## Open phone steps
 

@@ -1152,6 +1152,8 @@
     <string name="about_report">Fehler melden</string>
     <string name="about_report_sub">Öffnet GitHub, Version und Handymodell sind schon eingetragen</string>
     <string name="about_report_text">Version: %1$s\nHandy: %2$s\nAndroid: %3$s</string>
+    <string name="settings_report_title">Fehler in den Texten melden</string>
+    <string name="settings_report_sub">Eine KI hat die Texte geschrieben. Etwas klingt falsch? Sag es auf GitHub.</string>
     <string name="about_source">Quelltext auf GitHub</string>
     <string name="about_source_sub">Alles offen, unter GPL 3.0</string>
     <string name="about_telegram">Telegram-Kanal</string>
@@ -1614,6 +1616,7 @@
     <string name="find_news">Version Update Änderungen</string>
     <string name="find_licences">Open Source Quelltext Recht Bibliotheken</string>
     <string name="find_report">Issue Problem Absturz Bug Feedback Hilfe</string>
+    <string name="find_texts">Übersetzung Sprache Rechtschreibung Tippfehler Formulierung</string>
     <string name="find_telegram">Neuigkeiten Kontakt Chat</string>
     <string name="find_sources">Quelle Datenbank Daten Dank</string>
 </resources>

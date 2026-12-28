@@ -26,6 +26,8 @@ import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
+import ng.tshia.tiggidytaggidy.shell.parts.asLabel
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.parts.title
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
@@ -414,6 +416,7 @@ private fun aboutLink(link: AboutLink) =
         line(link.line),
         when (link) {
             AboutLink.REPORT -> R.string.find_report
+            AboutLink.TEXTS -> R.string.find_texts
             AboutLink.CODE -> R.string.find_licences
             AboutLink.TELEGRAM -> R.string.find_telegram
             AboutLink.MUSICBRAINZ,
@@ -449,8 +452,7 @@ private fun PanelNote(@StringRes text: Int) {
 }
 
 /** The setting's name as it is written: with a capital at its start. */
-@Composable
-internal fun Setting.nameText(): String = stringResource(name).replaceFirstChar(Char::titlecase)
+@Composable internal fun Setting.nameText(): String = asLabel(stringResource(name), screenLocale)
 
 /** The switch [toggle] of [setting], on its page or, with the [words] typed, in the search. */
 @Composable

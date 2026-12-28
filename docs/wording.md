@@ -735,12 +735,43 @@ Texts changed after the third phone round (Pixel 6); one new term.
 
 The concepts above stay. On top of them, `SPEC-music-tone.md` says where a text may be playful (rare moments), where it has only a light touch from the world of music (what is seen daily) and where it stays plain (errors, permissions, writing and undoing, buttons). 30 texts changed. The status card's titles are now "Songs in the studio" / "Songs sind im Studio" for a run (concept 1 named "Working on songs") and "All in tune" / "Alles im Takt" when nothing is left (concept 10 named "Everything is done"); its sentence "x of y songs done" stays.
 
+## Release 11: the words in nine more languages
+
+Claude's choice, one word per concept and language (`SPEC-languages.md` 3). Undoing a change and cancelling something that runs are
+two words in each. The person is addressed informally.
+
+| Language | song | cover | lyrics | mood | the bar | run | undo / cancel | Start over | Work on songs now | Just do it / Ask first |
+|---|---|---|---|---|---|---|---|---|---|---|
+| French | morceau | pochette | paroles | ambiance | critères | passage | défaire / annuler | Recommencer | Traiter maintenant | Agir directement / Demander d’abord |
+| Italian | brano | copertina | testo | atmosfera | criteri | passata | ripristinare / annullare | Ricomincia | Elabora ora | Agisci subito / Chiedi prima |
+| Spanish | canción | portada | letra | ambiente | criterios | pasada | deshacer / cancelar | Empezar de nuevo | Procesar ahora | Actuar sin más / Preguntar antes |
+| Polish | utwór | okładka | tekst | nastrój | wymagania | przebieg | cofnąć / anulować | Zacznij od nowa | Przetwórz teraz | Po prostu działaj / Najpierw pytaj |
+| Romanian | piesă | copertă | versuri | atmosferă | criterii | rulare | a desface / a anula | Ia-o de la capăt | Prelucrează acum | Fă-o direct / Întreabă întâi |
+| Dutch | nummer | hoes | songtekst | sfeer | eisen | ronde | ongedaan maken / annuleren | Opnieuw beginnen | Nu bewerken | Gewoon doen / Eerst vragen |
+| Portuguese | música | capa | letra | ambiente | critérios | execução | anular / cancelar | Recomeçar | Tratar agora | Fazer logo / Perguntar primeiro |
+| Turkish | şarkı | kapak | şarkı sözleri | ruh hâli | ölçütler | çalışma | geri almak / iptal | Baştan başla | Şimdi işle | Hemen yap / Önce sor |
+| Ukrainian | пісня | обкладинка | текст | настрій | вимоги | запуск | відкотити / скасувати | Почати спочатку | Обробити зараз | Просто роби / Спершу питай |
+
 ## Release 12: backup (2026-12-28), Claude's choice, for the owner to see
 
 - **Backup / Sicherung** (new concept): the file. "Save" / "Sichern, speichern" makes one, "Open" / "Öffnen" reads one, **"Restore" / "Wiederherstellen"** takes it over. Not "export" / "import".
 - "Undo" / "Rückgängig" (concept 5) also takes a restore back.
 - An **open folder / offener Ordner** is one that is left out and has no songs on this phone yet. It is "chosen" / "gewählt" or "there is no such folder any more" / "den gibt es nicht mehr".
 - A song of the backup is "found" / "gefunden" or "not here yet" / "noch nicht da", never "missing" or "lost".
+
+The same words in the other languages. "Restore" is never the word for undoing.
+
+| Language | backup | restore | duplicate songs | trash | password |
+|---|---|---|---|---|---|
+| French | sauvegarde | restaurer | morceaux en double | corbeille | mot de passe |
+| Italian | backup | recuperare | brani doppi | cestino | password |
+| Spanish | copia (de seguridad) | restaurar | canciones repetidas | papelera | contraseña |
+| Polish | kopia (zapasowa) | przywrócić | podwójne utwory | kosz | hasło |
+| Romanian | copie (de rezervă) | a restaura | piese duble | coș de gunoi | parolă |
+| Dutch | back-up | herstellen | dubbele nummers | prullenbak | wachtwoord |
+| Portuguese | cópia (de segurança) | restaurar | músicas repetidas | lixo | palavra-passe |
+| Turkish | yedek | geri yüklemek | yinelenen şarkılar | çöp kutusu | parola |
+| Ukrainian | (резервна) копія | відновити | дублікати пісень | кошик | пароль |
 
 ## The test that will hold the list
 

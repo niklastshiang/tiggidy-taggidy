@@ -114,6 +114,11 @@ class WordingTest {
             "clean_up_take_back" to "last_run_button",
             "last_run_text" to "song_retry",
             "settings_work_check_sub" to "sync_title",
+            "settings_cover_limit_note" to "settings_cover_shrink",
+            "settings_search_none_songs" to "place_songs",
+            "backup_folder_open_sub" to "mode_manual_title",
+            "backup_open_note" to "mode_manual_title",
+            "backup_out_undo" to "settings_undo_title",
         )
 
     private fun texts(dir: String): Map<String, List<String>> {
@@ -137,7 +142,12 @@ class WordingTest {
         return found
     }
 
-    private val languages = mapOf("en" to "values", "de" to "values-de")
+    /** The rules are English and German; the quoted names are checked in every language. */
+    private val languages =
+        mapOf("en" to "values", "de" to "values-de") +
+            listOf("es", "fr", "it", "nl", "pl", "pt", "ro", "tr", "uk").associateWith {
+                "values-$it"
+            }
 
     /** "language:key" to what is wrong with it. */
     private fun violations(): Map<String, List<String>> {

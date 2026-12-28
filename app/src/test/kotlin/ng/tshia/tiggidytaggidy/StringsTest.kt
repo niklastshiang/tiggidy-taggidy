@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 
-/** English and German define the same texts (SPEC-app-shell, decision 7). */
+/** Every language defines the same texts (SPEC-app-shell, decision 7; SPEC-languages 6). */
 class StringsTest {
     private fun names(dir: String, tag: String): Set<String> {
         val file = File("src/main/res/$dir/strings.xml")
@@ -23,17 +23,53 @@ class StringsTest {
     }
 
     @Test
-    fun bothLanguagesDefineTheSameStrings() {
-        val english = names("values", "string")
-        assertTrue(english.isNotEmpty())
-        assertEquals(english, names("values-de", "string"))
+    fun everyLanguageHasItsFormsNamedAndItsFileOfTexts() {
+        val dirs =
+            File("src/main/res")
+                .listFiles { dir -> File(dir, "strings.xml").exists() }
+                .orEmpty()
+                .map { it.name }
+                .toSet()
+        assertEquals(PLURAL_FORMS.keys, dirs)
     }
 
     @Test
-    fun bothLanguagesDefineTheSamePlurals() {
+    fun everyLanguageDefinesTheSameStrings() {
+        val english = names("values", "string")
+        assertTrue(english.isNotEmpty())
+        for (dir in PLURAL_FORMS.keys) assertEquals(dir, english, names(dir, "string"))
+    }
+
+    @Test
+    fun everyLanguageDefinesTheSamePlurals() {
         val english = names("values", "plurals")
         assertTrue(english.isNotEmpty())
-        assertEquals(english, names("values-de", "plurals"))
+        for (dir in PLURAL_FORMS.keys) assertEquals(dir, english, names(dir, "plurals"))
+    }
+
+    /** A text of three words or more that is the English one was forgotten, or is a name. */
+    @Test
+    fun noTextWasLeftInEnglish() {
+        val names =
+            setOf(
+                "about_caa",
+                "licences_app_sub",
+                "settings_gm_consent_from_value",
+                "song_sugg_source_cover_archive",
+                "song_swipe_archive",
+            )
+        val word = Regex("\\p{L}{2,}")
+        val english =
+            textsOf("values", names("values", "string") + names("values", "plurals"))
+                .filterValues { texts -> texts.any { word.findAll(it).count() >= 3 } }
+        assertTrue("the names are texts of three words", english.keys.containsAll(names))
+        for (dir in PLURAL_FORMS.keys - "values") {
+            val same =
+                textsOf(dir, english.keys).filter { (key, texts) ->
+                    texts.any { it in english.getValue(key) }
+                }
+            assertEquals(dir, names, same.keys)
+        }
     }
 
     /** The text of every string and plural item of [dir] whose key is in [keys]. */
@@ -184,7 +220,7 @@ class StringsTest {
         Regex("%(?:\\d\\$)?[sdf]").findAll(text).map { it.value }.sorted().toList()
 
     @Test
-    fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
+    fun everyStringHasThePlaceholdersOfTheEnglishOneInEveryLanguage() {
         fun placeholders(dir: String): Map<String, List<String>> {
             val file = File("src/main/res/$dir/strings.xml")
             val nodes =
@@ -197,16 +233,17 @@ class StringsTest {
                 node.getAttribute("name") to placeholdersOf(node.textContent)
             }
         }
-        assertEquals(placeholders("values"), placeholders("values-de"))
+        val english = placeholders("values")
+        for (dir in PLURAL_FORMS.keys) assertEquals(dir, english, placeholders(dir))
     }
 
     /**
      * The plurals too (release 8 added plurals with two arguments, such as list_sugg_title_both):
-     * both languages give the same forms (quantities) for a key, and each form the same
-     * placeholders.
+     * every language gives all of its own forms (quantities) for a key and no other, and each form
+     * the placeholders of the English one.
      */
     @Test
-    fun everyPluralHasTheSameFormsAndPlaceholdersInGerman() {
+    fun everyPluralHasTheFormsOfItsLanguageAndThePlaceholdersOfTheEnglishOne() {
         fun forms(dir: String): Map<String, Map<String, List<String>>> {
             val file = File("src/main/res/$dir/strings.xml")
             val nodes =
@@ -226,13 +263,26 @@ class StringsTest {
         }
         val english = forms("values")
         assertTrue(english.isNotEmpty())
-        assertEquals(english, forms("values-de"))
+        for ((dir, quantities) in PLURAL_FORMS) {
+            val here = forms(dir)
+            assertEquals(dir, english.keys, here.keys)
+            for ((key, items) in here) {
+                assertEquals("$dir/$key", quantities, items.keys)
+                // "The one song" may leave its number out where English does, but only in a
+                // language whose form "one" is the number 1 alone: in Ukrainian it is 21 too.
+                val one = if (dir in ONE_IS_ONE) "one" else "other"
+                val expected = items.mapValues { (form, _) ->
+                    english.getValue(key).getValue(if (form == "one") one else "other")
+                }
+                assertEquals("$dir/$key", expected, items)
+            }
+        }
     }
 
     @Test
-    fun theNewCardAndBarTextsExistWithTheirArgumentsInBothLanguages() {
+    fun theNewCardAndBarTextsExistWithTheirArgumentsInEveryLanguage() {
         // The two-number card (the notification keeps list_sugg_title and its one number).
-        for (dir in listOf("values", "values-de")) {
+        for (dir in PLURAL_FORMS.keys) {
             val both =
                 textsOf(
                     dir,
@@ -249,5 +299,26 @@ class StringsTest {
                 placeholdersOf(textsOf(dir, setOf("list_sugg_title")).values.single()[0]),
             )
         }
+    }
+
+    private companion object {
+        /** The app's languages by folder, and the plural forms Unicode's CLDR gives each. */
+        val PLURAL_FORMS: Map<String, Set<String>> =
+            mapOf(
+                "values" to setOf("one", "other"),
+                "values-de" to setOf("one", "other"),
+                "values-es" to setOf("one", "many", "other"),
+                "values-fr" to setOf("one", "many", "other"),
+                "values-it" to setOf("one", "many", "other"),
+                "values-nl" to setOf("one", "other"),
+                "values-pl" to setOf("one", "few", "many", "other"),
+                "values-pt" to setOf("one", "many", "other"),
+                "values-ro" to setOf("one", "few", "other"),
+                "values-tr" to setOf("one", "other"),
+                "values-uk" to setOf("one", "few", "many", "other"),
+            )
+
+        /** The languages whose form "one" may do without the number. */
+        val ONE_IS_ONE = setOf("values", "values-de", "values-nl")
     }
 }

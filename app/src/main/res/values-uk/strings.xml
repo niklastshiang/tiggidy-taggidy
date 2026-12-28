@@ -1,0 +1,1830 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_settings">Налаштування</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Пісні</string>
+    <string name="place_suggestions">Пропозиції</string>
+    <string name="place_log">Журнал</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d нова пісня</item>
+        <item quantity="few">%1$d нові пісні</item>
+        <item quantity="many">%1$d нових пісень</item>
+        <item quantity="other">%1$d нових пісень</item>
+    </plurals>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d пісня чекає на твоє «так» чи «ні».</item>
+        <item quantity="few">%1$d пісні чекають на твоє «так» чи «ні».</item>
+        <item quantity="many">%1$d пісень чекають на твоє «так» чи «ні».</item>
+        <item quantity="other">%1$d пісень чекають на твоє «так» чи «ні».</item>
+    </plurals>
+    <string name="suggestions_none">Публіка нічого не замовляє. Коли застосунок знайде щось, що маєш вирішити ти, пісня з’явиться тут.</string>
+    <string name="log_sub">Що застосунок змінив у твоїх піснях.</string>
+    <string name="log_none">Платівка ще порожня. Щойно застосунок змінить пісню, тут буде видно, коли і що. Відкочене звідси зникає.</string>
+    <string name="log_trashed">Дублікат переміщено в кошик: %1$s</string>
+    <string name="log_trash_gone">У кошику його вже немає.</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d пісня є двічі</item>
+        <item quantity="few">%1$d пісні є двічі</item>
+        <item quantity="many">%1$d пісень є двічі</item>
+        <item quantity="other">%1$d пісень є двічі</item>
+    </plurals>
+    <string name="duplicates_card_text">Тобі вирішувати, що лишиться.</string>
+    <string name="duplicates_title">Дублікати пісень</string>
+    <string name="duplicates_what">Те саме звучання, та сама тривалість, та сама версія. Сам застосунок нічого не видаляє.</string>
+    <string name="duplicates_none">Жодних двійників у програмі. Нові пісні порівнюються після запуску під час заряджання.</string>
+    <string name="duplicates_twice">Двічі</string>
+    <string name="duplicates_albums">На двох альбомах</string>
+    <string name="duplicates_albums_hint">Якщо одна зникне, в альбомі бракуватиме пісні. Тому застосунок нічого не радить.</string>
+    <string name="duplicates_kept">Залишено обидві</string>
+    <string name="duplicates_kept_line">Про ці застосунок більше не питає.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d пара</item>
+        <item quantity="few">%1$d пари</item>
+        <item quantity="many">%1$d пар</item>
+        <item quantity="other">%1$d пар</item>
+    </plurals>
+    <string name="duplicates_show">Показати пари</string>
+    <string name="duplicates_hide">Сховати пари</string>
+    <string name="duplicates_ask_again">Питати знову</string>
+    <string name="duplicates_ask_again_song">Питати знову про %1$s</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Звучання не порівняно</string>
+    <string name="duplicates_which">Що лишиться?</string>
+    <string name="duplicates_recommended">Рекомендовано</string>
+    <string name="duplicates_quality">Якість</string>
+    <string name="duplicates_size">Розмір</string>
+    <string name="duplicates_album">Альбом</string>
+    <string name="duplicates_lyrics">Текст</string>
+    <string name="duplicates_bar">Вимоги</string>
+    <string name="duplicates_since">Додано</string>
+    <string name="duplicates_hint">Звучання однакове. Торкнись файлу, щоб вибрати інший.</string>
+    <string name="duplicates_hint_by_name">Звучання не вдалося порівняти, збігаються лише назва, виконавець і тривалість. Послухай обидва файли, перш ніж вирішити.</string>
+    <string name="duplicates_keep_both">Залишити обидві</string>
+    <string name="duplicates_keep_all">Залишити всі</string>
+    <string name="duplicates_keep_one">Залишити лише цю</string>
+    <string name="duplicates_changed">Один із файлів змінився або саме обробляється. Нічого не переміщено.</string>
+    <string name="duplicates_failed">Android не перемістив файл. Він там, де й був.</string>
+    <string name="duplicates_trash">Перемістити в кошик</string>
+    <string name="duplicates_trash_one">Перемістити файл %1$s у кошик?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">Перемістити %1$d файл у кошик?</item>
+        <item quantity="few">Перемістити %1$d файли в кошик?</item>
+        <item quantity="many">Перемістити %1$d файлів у кошик?</item>
+        <item quantity="other">Перемістити %1$d файлів у кошик?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s потрапить у кошик Android і згодом буде там видалено. Доти файл можна повернути в журналі.</item>
+        <item quantity="few">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+        <item quantity="many">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+        <item quantity="other">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+    </plurals>
+    <plurals name="duplicates_trash_playlists">
+        <item quantity="one">Списки відтворення з цим файлом більше його не знайдуть.</item>
+        <item quantity="few">Списки відтворення з цими файлами більше їх не знайдуть.</item>
+        <item quantity="many">Списки відтворення з цими файлами більше їх не знайдуть.</item>
+        <item quantity="other">Списки відтворення з цими файлами більше їх не знайдуть.</item>
+    </plurals>
+    <string name="log_unreadable">Не вдалося прочитати журнал. Відкрий його ще раз пізніше.</string>
+    <plurals name="log_more">
+        <item quantity="one">Показано лише %1$d найновішу зміну.</item>
+        <item quantity="few">Показано лише %1$d найновіші зміни.</item>
+        <item quantity="many">Показано лише %1$d найновіших змін.</item>
+        <item quantity="other">Показано лише %1$d найновіших змін.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Обкладинка</string>
+    <string name="tile_genre_mood">Жанр, настрій</string>
+    <string name="tile_look">Вигляд</string>
+    <string name="tile_running">Що відбувається</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">%1$d вимога, увімкнена</item>
+        <item quantity="few">%1$d вимоги, усі ввімкнені</item>
+        <item quantity="many">%1$d вимог, усі ввімкнені</item>
+        <item quantity="other">%1$d вимог, усі ввімкнені</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">Увімкнені вимоги: %1$d з %2$d</item>
+        <item quantity="few">Увімкнені вимоги: %1$d з %2$d</item>
+        <item quantity="many">Увімкнені вимоги: %1$d з %2$d</item>
+        <item quantity="other">Увімкнені вимоги: %1$d з %2$d</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Наявні обкладинки лишаються</string>
+    <string name="tile_models_ready">Моделі готові</string>
+    <string name="tile_models_missing">Моделі не завантажено</string>
+    <string name="tile_models_waiting">Завантаження не завершено</string>
+    <string name="tile_models_failed">Не вдалося завантажити</string>
+    <string name="tile_work_line">%1$s, інтервал: %2$s</string>
+    <string name="tile_acoustid_none">Не під’єднано</string>
+    <string name="tile_look_week">%1$s, за тижнями</string>
+    <string name="tile_look_day">%1$s, за днями</string>
+    <string name="tile_look_month">%1$s, за місяцями</string>
+    <string name="tile_undo_room">Займає %1$s</string>
+    <string name="tile_leave_out">Виключене</string>
+    <string name="tile_leave_out_none">Нічого не виключено</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d папка</item>
+        <item quantity="few">%1$d папки</item>
+        <item quantity="many">%1$d папок</item>
+        <item quantity="other">%1$d папок</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d пісня</item>
+        <item quantity="few">%1$d пісні</item>
+        <item quantity="many">%1$d пісень</item>
+        <item quantity="other">%1$d пісень</item>
+    </plurals>
+    <string name="leave_out_both">%1$s і %2$s</string>
+    <string name="leave_out_what">Того, що тут вимкнено, більше не буде у списку, і застосунок його не чіпатиме. Файли лишаються як є.</string>
+    <string name="leave_out_failed">Не вдалося зберегти. Усе лишилося, як було.</string>
+    <string name="leave_out_folders_title">Папки</string>
+    <string name="leave_out_unreadable">Зараз папки не читаються. Тут лише Music, Download і те, що виключено.</string>
+    <string name="leave_out_is_out">Виключено: %1$s</string>
+    <string name="leave_out_out">Виключено</string>
+    <string name="leave_out_with">Виключено разом із %1$s</string>
+    <string name="leave_out_show">Показати вкладені папки</string>
+    <string name="leave_out_hide">Сховати вкладені папки</string>
+    <string name="leave_out_songs_title">Окремі пісні</string>
+    <string name="leave_out_songs_hint">Окрему пісню можна виключити в її меню.</string>
+    <string name="leave_out_bring_back">Повернути</string>
+    <string name="leave_out_bring_back_song">Повернути: %1$s</string>
+    <string name="tile_backup">Резервна копія</string>
+    <string name="tile_backup_none">Ще не збережено</string>
+    <string name="tile_backup_last">Остання: %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d папка ще відкрита</item>
+        <item quantity="few">%1$d папки ще відкриті</item>
+        <item quantity="many">%1$d папок ще відкриті</item>
+        <item quantity="other">%1$d папок ще відкриті</item>
+    </plurals>
+    <string name="backup_save_title">Зберегти</string>
+    <string name="backup_save_text">Один файл з усім, що ти вирішуєш у застосунку. Куди його покласти, обираєш ти. Застосунок нікуди його не надсилає.</string>
+    <string name="backup_key">Зберегти й ключ AcoustID</string>
+    <string name="backup_key_sub">Тоді копії потрібен пароль</string>
+    <string name="backup_password">Пароль</string>
+    <string name="backup_password_again">Пароль ще раз</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Щонайменше %1$d символ.</item>
+        <item quantity="few">Щонайменше %1$d символи.</item>
+        <item quantity="many">Щонайменше %1$d символів.</item>
+        <item quantity="other">Щонайменше %1$d символів.</item>
+    </plurals>
+    <string name="backup_password_differs">Паролі відрізняються.</string>
+    <string name="backup_password_hint">Добре запам’ятай його: без пароля цю копію не відкриє ніхто, навіть ми.</string>
+    <string name="backup_save">Зберегти копію</string>
+    <string name="backup_saved">Копію збережено.</string>
+    <string name="backup_not_saved">Не вдалося зберегти копію. Обери для неї інше місце.</string>
+    <string name="backup_restore">Відновити</string>
+    <string name="backup_restore_text">Спершу показує, що є у файлі. Твої музичні файли не зміняться.</string>
+    <string name="backup_open">Відкрити копію</string>
+    <string name="backup_failed">Не вийшло. Твої музичні файли не змінено.</string>
+    <string name="backup_not_restored">Не вдалося відновити копію. Усе лишилося, як було.</string>
+    <string name="backup_undone">Усе знову так, як було до відновлення.</string>
+    <string name="backup_busy">Хвилинку…</string>
+    <string name="backup_in_title">Що в ній є</string>
+    <string name="backup_in_settings">Твої налаштування</string>
+    <string name="backup_in_settings_sub">Вимоги, обкладинки, робота, вигляд</string>
+    <string name="backup_in_left_out">Що ти виключаєш</string>
+    <string name="backup_in_left_out_sub">Папки й окремі пісні</string>
+    <string name="backup_in_songs">Що стосується твоїх пісень</string>
+    <string name="backup_in_songs_sub">Розпізнані пісні, власні обкладинки й темпи, відхилені пропозиції, залишені дублікати</string>
+    <string name="backup_out_title">Чого в ній немає</string>
+    <string name="backup_out_music">Музика, обкладинки й тексти</string>
+    <string name="backup_out_music_sub">Папки з музикою скопіюй окремо, разом із файлами .lrc</string>
+    <string name="backup_out_undo">Твої дані для «Відкотити»</string>
+    <string name="backup_out_undo_sub">Вони належать до файлів на цьому телефоні</string>
+    <string name="backup_back_all">Усе повернулося</string>
+    <string name="backup_back_almost">Майже все повернулося</string>
+    <string name="backup_back_text">Копію від %1$s відновлено. Твої музичні файли не змінено.</string>
+    <string name="backup_missing_title">Чого ще бракує</string>
+    <string name="backup_connect_sub">На старому телефоні його було під’єднано</string>
+    <string name="backup_connect">Під’єднати</string>
+    <string name="backup_folder_open_sub">Доти діє «Спершу питай»</string>
+    <string name="backup_choose_folder">Обрати папку</string>
+    <string name="backup_choose_folder_for">Обрати папку для %1$s</string>
+    <string name="backup_choose_title">Де тут %1$s?</string>
+    <string name="backup_choose_text">Замість неї буде виключено папку, яку ти обереш.</string>
+    <string name="backup_choose_gone">Цієї папки вже немає</string>
+    <string name="backup_choose_none">Застосунок ще не бачить жодної папки з піснями.</string>
+    <string name="backup_waiting_sub">Додадуться самі, щойно будуть на телефоні</string>
+    <string name="backup_waiting_show">Показати</string>
+    <string name="backup_waiting_hide">Сховати</string>
+    <string name="backup_undo_title">Краще, як було?</string>
+    <string name="backup_undo_text">Застосунок пам’ятає, які налаштування мав цей телефон до відновлення.</string>
+    <string name="backup_undo">Відкотити</string>
+    <string name="backup_of">Копія від %1$s</string>
+    <string name="backup_from">З версії %1$d, %2$s</string>
+    <string name="backup_locked">З версії %1$d, з паролем</string>
+    <string name="backup_unlock_title">Пароль копії</string>
+    <string name="backup_unlock_text">Його задано під час збереження.</string>
+    <string name="backup_wrong">Пароль неправильний.</string>
+    <string name="backup_unlock">Далі</string>
+    <string name="backup_all_settings">Усі налаштування</string>
+    <string name="backup_all_settings_sub">Вони замінять ті, що на цьому телефоні.</string>
+    <string name="backup_all_settings_mode">Вони замінять ті, що на цьому телефоні, зокрема «%1$s».</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">Ця версія не знає %1$d налаштування, тож його пропущено.</item>
+        <item quantity="few">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+        <item quantity="many">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+        <item quantity="other">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+    </plurals>
+    <string name="backup_with_key">Ключ теж у копії</string>
+    <string name="backup_connect_later">Потім під’єднати знову</string>
+    <string name="backup_folder_here">Тут вона теж є</string>
+    <string name="backup_folder_not_here">Тут її немає</string>
+    <string name="backup_folder_chosen">Тут це %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d окрема пісня</item>
+        <item quantity="few">%1$d окремі пісні</item>
+        <item quantity="many">%1$d окремих пісень</item>
+        <item quantity="other">%1$d окремих пісень</item>
+    </plurals>
+    <string name="backup_single_found">Знайдено: %1$d</string>
+    <string name="backup_open_note">Поки якась папка відкрита, застосунок працює в режимі «Спершу питай». Так він не пише в пісні, які ти виключаєш.</string>
+    <string name="backup_songs_title">Пісні</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">Знайдено: %1$d з %2$d</item>
+        <item quantity="few">Знайдено: %1$d з %2$d</item>
+        <item quantity="many">Знайдено: %1$d з %2$d</item>
+        <item quantity="other">Знайдено: %1$d з %2$d</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Навіть якщо тепер вони в інших папках</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d ще немає тут</item>
+        <item quantity="few">%1$d ще немає тут</item>
+        <item quantity="many">%1$d ще немає тут</item>
+        <item quantity="other">%1$d ще немає тут</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">Застосунок пам’ятає їх, доки ти їх не скопіюєш</string>
+    <string name="backup_songs_none">Для жодної пісні немає чого відновлювати</string>
+    <string name="backup_cancel">Скасувати</string>
+    <string name="backup_newer_title">Ця копія новіша за твій застосунок</string>
+    <string name="backup_newer_text">Вона з версії %1$d, а тут версія %2$s. Спершу онови застосунок. Доти тут усе лишиться, як є.</string>
+    <string name="backup_newer_get">Отримати нову версію</string>
+    <string name="backup_damaged_title">Цей файл пошкоджено</string>
+    <string name="backup_damaged_text">Бракує частини, можливо, його скопійовано не повністю. Нічого не змінено.</string>
+    <string name="backup_not_one_title">Це не резервна копія</string>
+    <string name="backup_not_one_text">Цей файл не з Tiggidy Taggidy. Нічого не змінено.</string>
+    <string name="backup_unreadable_title">Цей файл неможливо прочитати</string>
+    <string name="backup_unreadable_text">Можливо, він у хмарі, а мережі немає. Нічого не змінено.</string>
+    <string name="backup_no_songs_title">Застосунок не бачить твоїх пісень</string>
+    <string name="backup_no_songs_text">Щоб знайти їх знову, йому потрібен доступ до музики. Дозволь це в налаштуваннях Android. Нічого не змінено.</string>
+    <string name="backup_open_other">Відкрити інший файл</string>
+    <string name="backup_welcome_title">Ми вже знайомі?</string>
+    <string name="backup_welcome_text">З копією зі старого телефону все продовжиться з того самого місця.</string>
+    <string name="backup_welcome_hint">Android спершу попросить доступ до музики, щоб застосунок знову знайшов твої пісні. Решта налаштування буде потім.</string>
+    <string name="backup_welcome_without">Почати без копії</string>
+    <string name="song_leave_out">Виключити цю пісню</string>
+    <string name="song_leave_out_hint">Більше не показувати й не чіпати. Файл лишається.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Розпізнати пісню</string>
+    <string name="assign_field_title">Назва</string>
+    <string name="assign_field_artist">Виконавець</string>
+    <string name="assign_search">Шукати</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d результат у MusicBrainz</item>
+        <item quantity="few">%1$d результати у MusicBrainz</item>
+        <item quantity="many">%1$d результатів у MusicBrainz</item>
+        <item quantity="other">%1$d результатів у MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Жодного хіта в MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz зараз недоступний. Перевір мережу й пошукай ще раз.</string>
+    <string name="assign_same_length">така сама тривалість</string>
+    <string name="assign_longer">на %1$d\u00A0с довша</string>
+    <string name="assign_shorter">на %1$d\u00A0с коротша</string>
+    <string name="assign_name_title">Нічого не підходить?</string>
+    <string name="assign_name_text">Тоді застосунок запише лише назву й виконавця, точно як введено вище.</string>
+    <string name="assign_name_use">Узяти лише назву</string>
+    <string name="assign_writes">Ось що запише застосунок</string>
+    <string name="assign_nothing">Усе це вже є у файлі</string>
+    <string name="assign_hint">Назва й виконавець позначені завжди, решта лише тоді, коли її бракувало. Потім застосунок шукає піджанр, настрій і текст за новою назвою.</string>
+    <string name="assign_album">Альбом</string>
+    <string name="assign_year">Рік</string>
+    <string name="assign_track">Номер треку</string>
+    <string name="assign_cover">Обкладинка</string>
+    <string name="assign_empty">порожньо</string>
+    <string name="assign_no_cover">немає</string>
+    <string name="assign_old_cover">попередня</string>
+    <string name="assign_cover_of">з альбому %1$s</string>
+    <string name="assign_another">Інший результат</string>
+    <string name="assign_use">Узяти</string>
+
+    <string name="tile_undo_none">Немає даних</string>
+    <string name="tile_running_none">У студії тихо</string>
+    <string name="tile_running_job">У студії триває робота</string>
+    <string name="tile_setup_done">Усе дозволено</string>
+    <string name="tile_setup_open">Не дозволено: %1$d</string>
+    <string name="tile_about_version">Версія %1$s</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Доступ до музики</string>
+    <string name="requirement_access_media_location">Місце медіафайлів</string>
+    <string name="requirement_manage_media">Керування медіафайлами</string>
+    <string name="requirement_post_notifications">Сповіщення</string>
+    <string name="requirement_internet">Мережа</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Перебіг</string>
+    <string name="channel_notices">Підказки</string>
+    <string name="channel_alignment">Синхронізація</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Пропозиції</string>
+    <string name="channel_grants">Чекає на тебе</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d пісня чекає, поки ти відкриєш застосунок</item>
+        <item quantity="few">%1$d пісні чекають, поки ти відкриєш застосунок</item>
+        <item quantity="many">%1$d пісень чекають, поки ти відкриєш застосунок</item>
+        <item quantity="other">%1$d пісень чекають, поки ти відкриєш застосунок</item>
+    </plurals>
+    <string name="notification_grants_text">Android дає застосунку записувати у твої пісні, лише поки він відкритий.</string>
+    <string name="notification_suggestions_text">Переглянь і прийми, що хочеш. У твої файли нічого не записано.</string>
+    <string name="notification_progress_title">Пісні в студії</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">Оброблено пісень: %1$d з %2$d</item>
+        <item quantity="few">Оброблено пісень: %1$d з %2$d</item>
+        <item quantity="many">Оброблено пісень: %1$d з %2$d</item>
+        <item quantity="other">Оброблено пісень: %1$d з %2$d</item>
+    </plurals>
+    <string name="progress_looking">Застосунок перевіряє, яким пісням треба до студії.</string>
+    <string name="status_paused_title">Призупинено</string>
+    <string name="status_paused_text">Поки не надано дозволів, указаних вище, застосунок зовсім не працює, навіть не шукає нових пісень.</string>
+    <string name="status_working_title">Пісні в студії</string>
+    <plurals name="status_working_text">
+        <item quantity="one">Оброблено пісень: %1$d з %2$d.</item>
+        <item quantity="few">Оброблено пісень: %1$d з %2$d.</item>
+        <item quantity="many">Оброблено пісень: %1$d з %2$d.</item>
+        <item quantity="other">Оброблено пісень: %1$d з %2$d.</item>
+    </plurals>
+    <string name="status_charger_title">Далі на зарядці</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d пісня чекає. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="few">%1$d пісні чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="many">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="other">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+    </plurals>
+    <string name="status_network_title">Далі в мережі без обмеження трафіку</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d пісня чекає. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+        <item quantity="few">%1$d пісні чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+        <item quantity="many">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+        <item quantity="other">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+    </plurals>
+    <string name="status_both_title">Далі на зарядці й у мережі без обмеження трафіку</string>
+    <string name="status_done_title">Усе налаштовано</string>
+    <string name="status_done_last">Остання перевірка: %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Наступна перевірка приблизно через %1$d хвилину.</item>
+        <item quantity="few">Наступна перевірка приблизно через %1$d хвилини.</item>
+        <item quantity="many">Наступна перевірка приблизно через %1$d хвилин.</item>
+        <item quantity="other">Наступна перевірка приблизно через %1$d хвилин.</item>
+    </plurals>
+    <string name="status_done_never">Застосунок ще нічого не перевіряв.</string>
+    <string name="status_unknown_title">Невідомо, що робить застосунок</string>
+    <string name="status_unknown_text">Подивись у налаштуваннях, розділ «Що відбувається».</string>
+    <string name="status_work_now">Обробити зараз</string>
+    <string name="status_stopped_title">Зупинено на %1$d %% заряду</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d пісня ще чекає. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="few">%1$d пісні ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="many">%1$d пісень ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="other">%1$d пісень ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+    </plurals>
+    <string name="status_silent_title">Немає відповіді: %1$s</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d пісня чекає на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
+        <item quantity="few">%1$d пісні чекають на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
+        <item quantity="many">%1$d пісень чекають на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
+        <item quantity="other">%1$d пісень чекають на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">приблизно через %1$d хвилину</item>
+        <item quantity="few">приблизно через %1$d хвилини</item>
+        <item quantity="many">приблизно через %1$d хвилин</item>
+        <item quantity="other">приблизно через %1$d хвилин</item>
+    </plurals>
+    <string name="status_asks_charging">коли телефон заряджатиметься</string>
+    <string name="status_asks_other">коли з’явиться нова пісня або ти торкнешся «Обробити зараз»</string>
+    <string name="status_access_title">Запит доступу на запис</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Застосунок просить в Android доступ на запис для %1$d пісні.</item>
+        <item quantity="few">Застосунок просить в Android доступ на запис для %1$d пісень.</item>
+        <item quantity="many">Застосунок просить в Android доступ на запис для %1$d пісень.</item>
+        <item quantity="other">Застосунок просить в Android доступ на запис для %1$d пісень.</item>
+    </plurals>
+    <string name="status_owner_title">Тепер твій вихід</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d пісня має пропозиції.</item>
+        <item quantity="few">%1$d пісні мають пропозиції.</item>
+        <item quantity="many">%1$d пісень мають пропозиції.</item>
+        <item quantity="other">%1$d пісень мають пропозиції.</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy призупинено</string>
+    <string name="notification_paused_text">Бракує: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Щоб синхронізувати %1$d пісню, потрібне налаштування батареї</item>
+        <item quantity="few">Щоб синхронізувати %1$d пісні, потрібне налаштування батареї</item>
+        <item quantity="many">Щоб синхронізувати %1$d пісень, потрібне налаштування батареї</item>
+        <item quantity="other">Щоб синхронізувати %1$d пісень, потрібне налаштування батареї</item>
+    </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">Щоб обробити %1$d пісню, потрібне налаштування батареї</item>
+        <item quantity="few">Щоб обробити %1$d пісні, потрібне налаштування батареї</item>
+        <item quantity="many">Щоб обробити %1$d пісень, потрібне налаштування батареї</item>
+        <item quantity="other">Щоб обробити %1$d пісень, потрібне налаштування батареї</item>
+    </plurals>
+    <string name="notification_battery_text">Налаштування → Додатки → Tiggidy Taggidy → Батарея: Без обмежень</string>
+    <string name="notification_low_battery_title">Синхронізацію призупинено на %1$d %% заряду</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d пісня ще чекає. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="few">%1$d пісні ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="many">%1$d пісень ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+        <item quantity="other">%1$d пісень ще чекають. Під’єднай телефон до зарядки або запусти знову.</item>
+    </plurals>
+    <string name="notification_aligning">Синхронізація текстів</string>
+    <string name="notification_aligning_song">Синхронізація текстів: %1$s (%2$d з %3$d)</string>
+    <string name="notification_hearing_song">Жанр на слух: %1$s (%2$d з %3$d)</string>
+    <string name="notification_cancel">Скасувати</string>
+    <string name="notification_models_title">Синхронізацію зупинено</string>
+    <string name="notification_models_text">Моделей для текстів бракує або вони пошкоджені: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Крок %1$d з %2$d</string>
+    <string name="setup_skip">Пропустити</string>
+    <string name="setup_continue">Далі</string>
+    <string name="setup_action_app_settings">Відкрити налаштування застосунку</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Твої пісні виходять на сцену</string>
+    <string name="setup_music_text">Tiggidy Taggidy читає пісні в Music і Download, щоб побачити, чого кожній бракує.</string>
+    <string name="setup_music_action">Дозволити доступ до музики</string>
+    <string name="setup_music_state_off">Ще не дозволено</string>
+    <string name="setup_music_state_on">Дозволено</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Дозволити запис, частина 1</string>
+    <string name="setup_location_text">Разом із наступним кроком це дає застосунку записувати тексти, теги й обкладинки у твої пісні, не питаючи про кожен файл.</string>
+    <string name="setup_location_hint_label">Що показує Android</string>
+    <string name="setup_location_hint">Вікно питає про «фото й відео». Так Android називає цей дозвіл; застосунок чіпає лише пісні. Обери там повний доступ.</string>
+    <string name="setup_location_action">Дозволити</string>
+    <string name="setup_location_state_off">Ще не дозволено</string>
+    <string name="setup_location_state_on">Дозволено</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Дозволити запис, частина 2</string>
+    <string name="setup_manage_text">Увімкни керування медіафайлами для Tiggidy Taggidy, щоб тексти, теги й обкладинки могли записуватися у фоні.</string>
+    <string name="setup_manage_hint_label">На GrapheneOS</string>
+    <string name="setup_manage_hint">GrapheneOS спершу показує власне вікно. Підтвердь його, а потім увімкни застосунок у списку.</string>
+    <string name="setup_manage_action">Відкрити налаштування</string>
+    <string name="setup_manage_state_off">Вимкнено</string>
+    <string name="setup_manage_state_on">Увімкнено</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Показувати, що відбувається</string>
+    <string name="setup_notifications_text">Сповіщення видно, поки синхронізуються тексти, і воно каже, коли бракує якогось налаштування.</string>
+    <string name="setup_notifications_action">Дозволити сповіщення</string>
+    <string name="setup_notifications_state_off">Ще не дозволено</string>
+    <string name="setup_notifications_state_on">Дозволено</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Дозволити доступ до мережі</string>
+    <string name="setup_network_text">Тексти надходять із LRCLIB, теги з MusicBrainz, обкладинки з Cover Art Archive; моделі для текстів завантажуються один раз. Не вимикай дозвіл на мережу.</string>
+    <string name="setup_network_hint_label">Лише на GrapheneOS</string>
+    <string name="setup_network_hint">Storage Scopes не працює з цим застосунком. Не вмикай цю функцію.</string>
+    <string name="setup_network_state_off">Мережа: вимкнено</string>
+    <string name="setup_network_state_on">Мережа: увімкнено</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Працювати під час заряджання</string>
+    <string name="setup_battery_text">Синхронізація тексту триває близько 10 хвилин на пісню. У фоні Android дозволяє це лише з налаштуванням батареї «Без обмежень».</string>
+    <string name="setup_battery_action">Установити «Без обмежень»</string>
+    <string name="setup_battery_state_off">Батарея: Оптимізовано</string>
+    <string name="setup_battery_state_on">Батарея: Без обмежень</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Завантажити моделі для текстів</string>
+    <string name="setup_models_text">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_action">Завантажити</string>
+    <string name="setup_models_state_off">Не завантажено</string>
+    <string name="setup_models_state_waiting">Чекає на мережу без обмеження трафіку</string>
+    <string name="setup_models_state_downloading">Завантаження: %1$s з %2$s</string>
+    <string name="setup_models_state_on">Завантажено</string>
+    <string name="setup_genre_mood_title">Моделі жанру й настрою</string>
+    <string name="setup_genre_mood_text">Щоб розпізнавати жанр і настрій на слух на самому телефоні, застосунок один раз завантажує три моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_genre_mood_licence">Від Music Technology Group, Барселона; вільні для некомерційного використання (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Саундчек: хто в гурті?</string>
+    <string name="scan_of">з %1$d</string>
+    <string name="scan_progress">Перебіг: %1$d з %2$d</string>
+    <string name="scan_text">Кожна пісня з Music і Download один раз виходить на сцену, щоб застосунок побачив, що в неї є і чого бракує.</string>
+    <string name="scan_hint">Можна вийти із застосунку. Саундчек триває у фоні, а список буде тут, коли ти повернешся.</string>
+
+    <!-- The list -->
+    <string name="list_title">Твої пісні</string>
+    <string name="list_filter">Лише неповні пісні</string>
+    <string name="list_filter_short">Неповні</string>
+    <string name="list_order">Порядок</string>
+    <string name="list_order_time">За часом</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">відверта</string>
+    <string name="letter_bar">Літера</string>
+    <string name="letter_other">Цифри, знаки й інші писемності</string>
+    <string name="list_fix">Виправити</string>
+    <string name="list_download">Завантажити</string>
+    <string name="list_cancel">Скасувати</string>
+    <string name="list_empty_waiting">Пісні буде прочитано, щойно буде дозволено: %1$s.</string>
+    <string name="list_empty_names_and">%1$s і %2$s</string>
+    <string name="list_empty_reading">Саундчек ще триває: застосунок читає твої пісні. Першого разу це може забрати кілька хвилин.</string>
+    <string name="list_empty_none">У залі тиша: у Music і Download ще немає пісень. Завантаж якусь, і концерт почнеться.</string>
+    <string name="list_progress_title">Синхронізація текстів · %1$d з %2$d</string>
+    <string name="list_progress_description">Перебіг: %1$d%%</string>
+    <string name="list_progress_label">Синхронізація текстів</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Жанр на слух · %1$d з %2$d</string>
+    <string name="list_hearing_label">Жанр на слух</string>
+
+    <!-- The search in the list -->
+    <string name="search_button">Шукати</string>
+    <string name="search_hint">Назва, виконавець або альбом</string>
+    <string name="search_close">Закрити пошук</string>
+    <string name="search_none">«%1$s» сьогодні не виступає</string>
+    <string name="search_none_filter">Увімкнено «%1$s», тому серед пісень, що відповідають вимогам, пошуку немає.</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">Потрібен доступ до музики</string>
+    <string name="notice_music_text">Без нього застосунок не бачить твоїх пісень.</string>
+    <string name="notice_location_title">Потрібне місце медіафайлів</string>
+    <string name="notice_location_text">Потрібне, щоб записувати у твої пісні без запитань.</string>
+    <string name="notice_manage_title">Потрібне керування медіафайлами</string>
+    <string name="notice_manage_text">Потрібне, щоб записувати тексти, теги й обкладинки у фоні.</string>
+    <string name="notice_notifications_title">Сповіщення вимкнено</string>
+    <string name="notice_notifications_text">Застосунок працює і без них, але не може сказати тобі, що робить.</string>
+    <string name="notice_network_title">Мережу вимкнено</string>
+    <string name="notice_network_text">Тексти, теги й обкладинки неможливо шукати.</string>
+    <string name="notice_battery_title">Потрібне налаштування батареї</string>
+    <string name="notice_battery_text">Тексти синхронізуються лише з налаштуванням батареї «Без обмежень».</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">%1$d пісня чекає на синхронізацію тексту.</item>
+        <item quantity="few">%1$d пісні чекають на синхронізацію тексту.</item>
+        <item quantity="many">%1$d пісень чекають на синхронізацію тексту.</item>
+        <item quantity="other">%1$d пісень чекають на синхронізацію тексту.</item>
+    </plurals>
+    <string name="notice_models_title">Моделі для текстів не завантажено</string>
+    <string name="notice_models_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="list_genre_mood_title">Жанр і настрій</string>
+    <string name="list_genre_mood_text">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, лише без обмеження трафіку.</string>
+    <string name="list_not_now">Не зараз</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">Не вдалося відкрити для запису %1$d пісню</item>
+        <item quantity="few">Не вдалося відкрити для запису %1$d пісні</item>
+        <item quantity="many">Не вдалося відкрити для запису %1$d пісень</item>
+        <item quantity="other">Не вдалося відкрити для запису %1$d пісень</item>
+    </plurals>
+    <string name="list_grants_left_text">Android не надав застосунку доступу на запис. Відкрий застосунок знову або спробуй зараз.</string>
+    <string name="list_grants_try_again">Спробувати ще раз</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Цей тиждень</string>
+    <string name="group_last_week">Минулий тиждень</string>
+    <string name="group_week">Тиждень %1$d · %2$d</string>
+    <string name="group_today">Сьогодні</string>
+    <string name="group_yesterday">Учора</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d пісня</item>
+        <item quantity="few">%1$d пісні</item>
+        <item quantity="many">%1$d пісень</item>
+        <item quantity="other">%1$d пісень</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">Пісні: %1$d з %2$d</item>
+        <item quantity="few">Пісні: %1$d з %2$d</item>
+        <item quantity="many">Пісні: %1$d з %2$d</item>
+        <item quantity="other">Пісні: %1$d з %2$d</item>
+    </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d пісня · відповідає вимогам</item>
+        <item quantity="few">%1$d пісні · усі відповідають вимогам</item>
+        <item quantity="many">%1$d пісень · усі відповідають вимогам</item>
+        <item quantity="other">%1$d пісень · усі відповідають вимогам</item>
+    </plurals>
+    <string name="group_show">Показати пісні</string>
+    <string name="group_hide">Сховати пісні</string>
+    <string name="group_folded">Згорнуто</string>
+    <string name="group_open">Розгорнуто</string>
+    <string name="existing_title">Наявні пісні</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d пісня</item>
+        <item quantity="few">%1$d пісні</item>
+        <item quantity="many">%1$d пісень</item>
+        <item quantity="other">%1$d пісень</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d відповідає вимогам</item>
+        <item quantity="few">%1$d відповідають вимогам</item>
+        <item quantity="many">%1$d відповідають вимогам</item>
+        <item quantity="other">%1$d відповідають вимогам</item>
+    </plurals>
+    <string name="existing_gap">найчастіше бракує: %1$s</string>
+    <string name="existing_show">Показати наявні пісні</string>
+    <string name="existing_hide">Сховати наявні пісні</string>
+    <string name="row_unknown_artist">Невідомий виконавець</string>
+    <string name="row_meets">Відповідає вимогам</string>
+    <string name="row_missing">Бракує: %1$s</string>
+    <string name="row_low_quality">Низька якість звуку</string>
+    <string name="row_low_quality_tail">низька якість звуку</string>
+    <string name="row_damaged">Файл пошкоджено</string>
+    <string name="row_damaged_tail">файл пошкоджено</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">відхилено: %1$d</item>
+        <item quantity="few">відхилено: %1$d</item>
+        <item quantity="many">відхилено: %1$d</item>
+        <item quantity="other">відхилено: %1$d</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">бракує ще: %1$d</item>
+        <item quantity="few">бракує ще: %1$d</item>
+        <item quantity="many">бракує ще: %1$d</item>
+        <item quantity="other">бракує ще: %1$d</item>
+    </plurals>
+    <string name="row_lyrics_waiting">Текст: чекає на синхронізацію</string>
+    <string name="row_lyrics_nothing">Текст: нічого не знайдено</string>
+    <string name="row_lyrics_nothing_again">Текст: нічого не знайдено · новий пошук %1$s</string>
+    <string name="row_lyrics_failed">Текст: помилка</string>
+    <string name="row_lyrics_queued">Текст: у черзі</string>
+    <string name="row_lyrics_taken_back">Текст: після відкоту не чіпається</string>
+    <string name="last_run_button">Відкотити останній запуск</string>
+    <string name="last_run_title">Відкотити останній запуск?</string>
+    <plurals name="last_run_text">
+        <item quantity="one">%1$d пісня знову буде такою, як до останнього запуску. Потім застосунок не чіпатиме її, поки ти не торкнешся в ній «Почати спочатку».</item>
+        <item quantity="few">%1$d пісні знову будуть такими, як до останнього запуску. Потім застосунок не чіпатиме їх, поки ти не торкнешся в них «Почати спочатку».</item>
+        <item quantity="many">%1$d пісень знову будуть такими, як до останнього запуску. Потім застосунок не чіпатиме їх, поки ти не торкнешся в них «Почати спочатку».</item>
+        <item quantity="other">%1$d пісень знову будуть такими, як до останнього запуску. Потім застосунок не чіпатиме їх, поки ти не торкнешся в них «Почати спочатку».</item>
+    </plurals>
+    <string name="last_run_confirm">Відкотити</string>
+    <string name="last_run_row_changed">Змінено: %1$s</string>
+    <string name="last_run_row_no_details">Подробиць не збережено</string>
+    <string name="last_run_row_gone">її вже немає на телефоні</string>
+    <string name="last_run_loading">Читання пісень…</string>
+    <plurals name="last_run_done">
+        <item quantity="one">Відкочено %1$d пісню</item>
+        <item quantity="few">Відкочено %1$d пісні</item>
+        <item quantity="many">Відкочено %1$d пісень</item>
+        <item quantity="other">Відкочено %1$d пісень</item>
+    </plurals>
+    <plurals name="last_run_done_not">
+        <item quantity="one">%1$s, не вдалося відкотити: %2$d</item>
+        <item quantity="few">%1$s, не вдалося відкотити: %2$d</item>
+        <item quantity="many">%1$s, не вдалося відкотити: %2$d</item>
+        <item quantity="other">%1$s, не вдалося відкотити: %2$d</item>
+    </plurals>
+    <plurals name="row_bar_description">
+        <item quantity="one">Виконані вимоги: %1$d з %2$d</item>
+        <item quantity="few">Виконані вимоги: %1$d з %2$d</item>
+        <item quantity="many">Виконані вимоги: %1$d з %2$d</item>
+        <item quantity="other">Виконані вимоги: %1$d з %2$d</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">назва</string>
+    <string name="bar_item_artist">виконавець</string>
+    <string name="bar_item_album">альбом</string>
+    <string name="bar_item_album_artist">виконавець альбому</string>
+    <string name="bar_item_year">рік</string>
+    <string name="bar_item_track_number">номер треку</string>
+    <string name="bar_item_disc_number">номер диска</string>
+    <string name="bar_item_cover">обкладинка</string>
+    <string name="bar_item_subgenre">піджанр</string>
+    <string name="bar_item_mood">настрій</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">гучність</string>
+    <string name="bar_item_synced_lyrics">синхронізований текст</string>
+    <string name="bar_item_quality">якість</string>
+
+    <!-- A song -->
+    <string name="song_back">Назад</string>
+    <string name="song_tag_genre">Жанр</string>
+    <string name="song_missing_value">Бракує</string>
+    <string name="song_no_cover">Ще без обкладинки</string>
+    <string name="song_gap">Бракує</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Розмір невідомий</string>
+    <string name="sync_button">Обробити зараз</string>
+    <string name="sync_title">Обробити зараз</string>
+    <string name="sync_what">Застосунок шукає нові пісні, їхні тексти, а також теги й обкладинки, яких бракує, і синхронізує тексти пісень, що на це чекають.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d пісня чекає на синхронізацію.</item>
+        <item quantity="few">%1$d пісні чекають на синхронізацію.</item>
+        <item quantity="many">%1$d пісень чекають на синхронізацію.</item>
+        <item quantity="other">%1$d пісень чекають на синхронізацію.</item>
+    </plurals>
+    <string name="sync_none">Ще жодна пісня не чекає на синхронізацію.</string>
+    <string name="sync_cost">Синхронізація пісні триває близько 10 хвилин, також без зарядки. Це витрачає заряд і нагріває телефон.</string>
+    <string name="sync_stop">Застосунок зупиниться, коли заряд упаде до %1$d %%, а телефон не заряджатиметься.</string>
+    <string name="sync_no_models">Моделі для текстів не завантажено. Без них немає синхронізації, лише пошук нових пісень, текстів, тегів і обкладинок.</string>
+    <string name="sync_no_battery">Нічого не буде синхронізовано: бракує налаштування батареї «Без обмежень».</string>
+    <string name="sync_no_lyrics">Синхронізовані тексти вимкнено у вимогах, тому працює лише пошук нових пісень, їхніх тегів і обкладинок.</string>
+    <string name="sync_bpm">BPM і якість перевіряються, лише поки телефон заряджається. Без зарядки їх пропускають.</string>
+    <string name="sync_bpm_loudness">BPM, гучність і якість перевіряються, лише поки телефон заряджається. Без зарядки їх пропускають.</string>
+    <string name="sync_loudness">Гучність і якість перевіряються, лише поки телефон заряджається. Без зарядки їх пропускають.</string>
+    <string name="sync_quality">Якість перевіряється, лише поки телефон заряджається. Без зарядки її пропускають.</string>
+    <string name="sync_low_battery">Коли заряду %1$d %% або менше й немає зарядки, застосунок лише шукає нові пісні. Він не завантажує текстів, тегів чи обкладинок і нічого не синхронізує.</string>
+    <string name="sync_running">Зараз синхронізуються тексти. Щоб зупинити, торкнись «Скасувати» на картці перебігу або в сповіщенні.</string>
+    <string name="sync_running_hearing">Застосунок зараз слухає пісню, щоб визначити жанр. Щоб зупинити, торкнись «Скасувати» на картці перебігу або в сповіщенні.</string>
+    <string name="sync_start">Почати</string>
+    <string name="sync_metered_off">Пошук текстів, тегів і обкладинок чекає на мережу без обмеження трафіку; пісні, що чекають на синхронізацію, почнуться відразу.</string>
+    <string name="sync_metered_on">Пошук текстів, тегів і обкладинок може використовувати мережу з обмеженням трафіку, бо це дозволено в налаштуваннях.</string>
+    <string name="dialog_close">Закрити</string>
+    <string name="marks_title">Що означають позначки</string>
+    <string name="marks_bar_sentence">Вимоги: це все, що потрібно пісні, тобто пункти, обрані в налаштуваннях у розділі «Твої вимоги». Пісня, у якої вони всі є, відповідає вимогам.</string>
+    <string name="marks_legend">Пояснення</string>
+    <string name="marks_fillable">Бракує, застосунок може доповнити</string>
+    <string name="marks_unfillable">Бракує. Застосунок пробував і не може додати цього до цього файлу.</string>
+    <string name="marks_declined">Відхилено тобою. Застосунок цього не чіпає; пісня все одно відповідає вимогам.</string>
+    <string name="marks_low_quality">Низька якість звуку. Застосунок не може цього змінити; допоможе лише кращий файл.</string>
+    <string name="marks_damaged">Файл пошкоджено. Застосунок не може його полагодити; допоможе лише інша копія.</string>
+    <string name="song_mark_met">Виконано</string>
+    <string name="song_mark_declined">Відхилено тобою</string>
+    <string name="song_mark_low_quality">Низька якість звуку</string>
+    <string name="song_mark_damaged">Файл пошкоджено</string>
+    <string name="song_mark_missing">Бракує</string>
+    <string name="song_mark_missing_unfillable">Бракує. Застосунок пробував і не може додати цього до цього файлу.</string>
+    <string name="song_gap_unfillable">Неможливо додати</string>
+    <string name="song_bar_count">%1$d з %2$d</string>
+    <string name="song_bar_meets">відповідає вимогам</string>
+    <string name="song_bar_low_quality">низька якість звуку</string>
+    <string name="song_bar_damaged">файл пошкоджено</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">відхилено тобою: %1$s</item>
+        <item quantity="few">відхилено тобою: %1$s</item>
+        <item quantity="many">відхилено тобою: %1$s</item>
+        <item quantity="other">відхилено тобою: %1$s</item>
+    </plurals>
+    <string name="song_quality_cannot_change">Низька якість звуку. Застосунок не може цього змінити; допоможе лише кращий файл.</string>
+    <string name="song_quality_damaged_cannot_change">Файл пошкоджено. Застосунок не може його полагодити; допоможе лише інша копія.</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">неможливо додати до цього файлу: %1$s</item>
+        <item quantity="few">неможливо додати до цього файлу: %1$s</item>
+        <item quantity="many">неможливо додати до цього файлу: %1$s</item>
+        <item quantity="other">неможливо додати до цього файлу: %1$s</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d рядок, із часом: %2$d</item>
+        <item quantity="few">%1$d рядки, із часом: %2$d</item>
+        <item quantity="many">%1$d рядків, із часом: %2$d</item>
+        <item quantity="other">%1$d рядків, із часом: %2$d</item>
+    </plurals>
+    <string name="song_lyrics_waiting">Чекає на синхронізацію</string>
+    <string name="song_lyrics_aligning">Зараз синхронізується</string>
+    <string name="song_lyrics_nothing">Нічого не знайдено</string>
+    <string name="song_lyrics_nothing_again">Нічого не знайдено · новий пошук %1$s</string>
+    <string name="song_lyrics_failed">Помилка</string>
+    <string name="song_lyrics_queued">У черзі на наступний запуск</string>
+    <string name="song_lyrics_instrumental">Інструментальна</string>
+    <string name="song_lyrics_plain">Звичайний текст, без часу</string>
+    <string name="song_lyrics_none">Немає тексту</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">Показати %1$d рядок</item>
+        <item quantity="few">Показати усі %1$d рядки</item>
+        <item quantity="many">Показати усі %1$d рядків</item>
+        <item quantity="other">Показати усі %1$d рядків</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Показати менше рядків</string>
+    <string name="song_lyrics_taken_back">Відкочено. Застосунок не чіпає цієї пісні.</string>
+    <string name="song_retry">Почати спочатку</string>
+    <string name="song_retry_hint">Забуває, що застосунок знайшов і чого не знайшов для цієї пісні.</string>
+    <string name="song_retry_title">Почати з цією піснею спочатку?</string>
+    <string name="song_retry_text">Застосунок забуде, що знайшов, чого не знайшов і які пропозиції чекають для цієї пісні. Потім під час наступного запуску шукатиме знову. Відхилене лишиться відхиленим.</string>
+    <string name="song_retry_confirm">Почати спочатку</string>
+    <string name="song_retry_done">Застосунок забув, що знайшов для цієї пісні, і шукатиме знову під час наступного запуску.</string>
+    <string name="song_retry_done_charger">Застосунок забув, що знайшов для цієї пісні, і шукатиме знову, коли телефон наступного разу заряджатиметься.</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Очистити тексти</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Очистити текст</string>
+    <string name="clean_up_sub">Знаходить у текстах пісень відомості про авторів і рекламу. Спершу видно кожен рядок.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d рядок містить відомості про авторів або рекламу</item>
+        <item quantity="few">%1$d рядки містять відомості про авторів або рекламу</item>
+        <item quantity="many">%1$d рядків містять відомості про авторів або рекламу</item>
+        <item quantity="other">%1$d рядків містять відомості про авторів або рекламу</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d рядок зникне</item>
+        <item quantity="few">%1$d рядки зникнуть</item>
+        <item quantity="many">%1$d рядків зникнуть</item>
+        <item quantity="other">%1$d рядків зникнуть</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d рядок зміниться</item>
+        <item quantity="few">%1$d рядки зміняться</item>
+        <item quantity="many">%1$d рядків зміняться</item>
+        <item quantity="other">%1$d рядків зміняться</item>
+    </plurals>
+    <string name="clean_up_before">До</string>
+    <string name="clean_up_after">Після</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Зникне: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Це можна відкотити на сторінці пісні.</string>
+    <string name="clean_up_confirm">Очистити</string>
+    <string name="clean_up_song_done">Текст очищено.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">Не вдалося очистити текст: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d пісня має у тексті відомості про авторів або рекламу. Зніми позначку з пісні, щоб лишити її як є.</item>
+        <item quantity="few">%1$d пісні мають у тексті відомості про авторів або рекламу. Зніми позначку з пісні, щоб лишити її як є.</item>
+        <item quantity="many">%1$d пісень мають у тексті відомості про авторів або рекламу. Зніми позначку з пісні, щоб лишити її як є.</item>
+        <item quantity="other">%1$d пісень мають у тексті відомості про авторів або рекламу. Зніми позначку з пісні, щоб лишити її як є.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">Очистити %1$d пісню</item>
+        <item quantity="few">Очистити %1$d пісні</item>
+        <item quantity="many">Очистити %1$d пісень</item>
+        <item quantity="other">Очистити %1$d пісень</item>
+    </plurals>
+    <string name="clean_up_none_ticked">Жодної пісні не позначено</string>
+    <string name="clean_up_running">Очищення</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">Пісні: %1$d з %2$d</item>
+        <item quantity="few">Пісні: %1$d з %2$d</item>
+        <item quantity="many">Пісні: %1$d з %2$d</item>
+        <item quantity="other">Пісні: %1$d з %2$d</item>
+    </plurals>
+    <string name="clean_up_stop">Зупинити після цієї пісні</string>
+    <string name="clean_up_stopping">Зупиниться після цієї пісні</string>
+    <string name="clean_up_leave_hint">Можна залишити цю сторінку, очищення триває.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">Очищено %1$d пісню</item>
+        <item quantity="few">Очищено %1$d пісні</item>
+        <item quantity="many">Очищено %1$d пісень</item>
+        <item quantity="other">Очищено %1$d пісень</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">Пропущено %1$d пісню: %2$s.</item>
+        <item quantity="few">Пропущено %1$d пісні: %2$s.</item>
+        <item quantity="many">Пропущено %1$d пісень: %2$s.</item>
+        <item quantity="other">Пропущено %1$d пісень: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">«Відкотити останній запуск» у списку відкочує все очищення.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d пісня ще має у тексті відомості про авторів або рекламу.</item>
+        <item quantity="few">%1$d пісні ще мають у тексті відомості про авторів або рекламу.</item>
+        <item quantity="many">%1$d пісень ще мають у тексті відомості про авторів або рекламу.</item>
+        <item quantity="other">%1$d пісень ще мають у тексті відомості про авторів або рекламу.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Чистий запис</string>
+    <string name="clean_up_empty_text">У текстах твоїх пісень немає ні відомостей про авторів, ні реклами.</string>
+    <string name="clean_up_looking">Перегляд текстів</string>
+    <string name="settings_lyrics_title">Тексти</string>
+    <string name="song_undo_label">Відкотити</string>
+    <string name="song_undo_written">Застосунок змінив цей файл: %1$s.</string>
+    <string name="song_undo_before">До: %1$s</string>
+    <string name="song_undo_after">Після: %1$s</string>
+    <string name="song_undo_cover_before">Обкладинка до</string>
+    <string name="song_undo_cover_after">Обкладинка після</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d рядок, без часу</item>
+        <item quantity="few">%1$d рядки, без часу</item>
+        <item quantity="many">%1$d рядків, без часу</item>
+        <item quantity="other">%1$d рядків, без часу</item>
+    </plurals>
+    <string name="song_undo_explicit_on">позначено як відверту</string>
+    <string name="song_undo_explicit_off">не позначено як відверту</string>
+    <string name="song_undo_item_lrc">Файл із текстом</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Після цієї можна відкотити ще %1$d попередню зміну застосунку (найдавніша: %2$s).</item>
+        <item quantity="few">Після цієї можна відкотити ще %1$d попередні зміни застосунку, одну за одною (найдавніша: %2$s).</item>
+        <item quantity="many">Після цієї можна відкотити ще %1$d попередніх змін застосунку, одну за одною (найдавніша: %2$s).</item>
+        <item quantity="other">Після цієї можна відкотити ще %1$d попередніх змін застосунку, одну за одною (найдавніша: %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Відтоді файл міг змінитися через тебе або інший застосунок. Застосунок перевірить це перед відкотом.</string>
+    <string name="song_undo_no_details">Що саме змінилося під час цієї зміни, не збережено.</string>
+    <string name="song_undo_nothing_visible">Застосунок записав файл заново, але жодне видиме значення не відрізняється.</string>
+    <string name="song_undo_action">Відкотити зміну</string>
+    <string name="song_undo_title">Відкотити зміну?</string>
+    <string name="song_undo_text">Файл знову буде таким, як до зміни (%1$s).</string>
+    <string name="song_undo_confirm">Відкотити</string>
+    <string name="song_undo_cancel">Скасувати</string>
+    <string name="song_undo_done">Зміну відкочено: %1$s.</string>
+    <string name="song_undo_changed">Файл змінено поза застосунком, його неможливо відкотити.</string>
+    <string name="song_undo_no_room">Замало місця, щоб відкотити зміну.</string>
+    <string name="song_undo_failed">Не вдалося відкотити.</string>
+    <string name="song_undo_busy">Застосунок зараз працює над піснями. Спробуй після цього.</string>
+    <string name="song_quality_good">Топ</string>
+    <string name="song_quality_ok">Добре</string>
+    <string name="song_quality_low">Низька</string>
+    <string name="song_quality_damaged">Пошкоджено</string>
+    <string name="song_quality_show">Показати подробиці</string>
+    <string name="song_quality_hide">Сховати подробиці</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d біт</item>
+        <item quantity="few">%1$d біти</item>
+        <item quantity="many">%1$d біт</item>
+        <item quantity="other">%1$d біт</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbps</string>
+    <string name="song_codec_other">Інший</string>
+    <string name="song_fact_format">Формат</string>
+    <string name="song_fact_codec">Кодек</string>
+    <string name="song_fact_bitrate">Бітрейт</string>
+    <string name="song_fact_sample_rate">Частота дискретизації</string>
+    <string name="song_fact_bit_depth">Розрядність</string>
+    <string name="song_fact_channels">Канали</string>
+    <string name="song_fact_duration">Тривалість</string>
+    <string name="song_fact_size">Розмір файлу</string>
+    <string name="song_fact_path">Шлях</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (моно)</string>
+    <string name="song_channels_stereo">2 (стерео)</string>
+    <string name="song_swipe_tap">Торкнись обкладинки, щоб узяти її</string>
+    <string name="song_swipe_choose">Узяти цю обкладинку</string>
+    <string name="song_swipe_used">Цю обкладинку буде взято, коли ти вийдеш із цієї сторінки</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">змінено обкладинку</string>
+    <string name="owners_change_explicit_on">позначено як відверту</string>
+    <string name="owners_change_explicit_off">більше не позначено як відверту</string>
+    <string name="owners_change_not">%1$s: не вдалося записати зміни: %2$s</string>
+    <string name="owners_change_bpm">змінено BPM</string>
+    <string name="bpm_change_not">%1$s: не вдалося записати BPM: %2$s</string>
+    <string name="owners_change_name">змінено назву</string>
+    <string name="owners_change_album">змінено дані альбому</string>
+    <string name="name_change_not">%1$s: не вдалося записати назву: %2$s</string>
+    <string name="song_tempo_half">Половина: %1$d</string>
+    <string name="song_tempo_double">Удвічі: %1$d</string>
+    <string name="song_tempo_measured">Виміряно: %1$d</string>
+    <string name="song_tempo_use">Узяти %1$d</string>
+    <string name="song_tempo_none">Темпу не знайдено</string>
+    <string name="song_tempo_unsupported">Цей формат неможливо виміряти</string>
+    <string name="song_genre_from_musicbrainz">З MusicBrainz</string>
+    <string name="song_genre_heard">Розпізнано на слух на цьому телефоні</string>
+    <string name="song_genre_none">Немає жанру</string>
+    <string name="song_genre_cannot_be_heard">Телефон не може слухати файли Opus, а MusicBrainz не знає жанру.</string>
+    <string name="song_genre_nothing_heard">Закоротка або пошкоджена, щоб її слухати, а MusicBrainz не знає жанру.</string>
+    <string name="song_mood_none">Немає настрою</string>
+    <string name="song_mood_not_yet">Ще немає</string>
+    <string name="song_mood_cannot_be_heard">Телефон не може слухати файли Opus.</string>
+    <string name="song_mood_nothing_heard">Закоротка або пошкоджена, щоб її слухати.</string>
+    <string name="song_mood_needs_models">Потрібні моделі жанру й настрою</string>
+    <string name="explicit_change_not">%1$s: не вдалося записати позначку «Відверта»: %2$s</string>
+    <string name="song_explicit">Відверта</string>
+    <string name="song_used_on_leaving">Буде взято, коли ти вийдеш із цієї сторінки</string>
+    <string name="cover_change_not">%1$s: не вдалося записати обкладинку: %2$s</string>
+    <string name="cover_change_why_picture">не вдалося отримати або прочитати зображення</string>
+    <string name="cover_change_why_changed">файл тим часом змінився</string>
+    <string name="cover_change_why_gone">файлу більше немає</string>
+    <string name="cover_change_why_refused">доступу на запис не надано</string>
+    <string name="cover_change_why_failed">запис не вдався, файл повернуто до попереднього стану</string>
+    <string name="cover_change_why_room">замало місця або пісня зайнята; спробуй пізніше</string>
+    <string name="cover_change_why_unsupported">цей тип файлу такого не вміщує</string>
+    <string name="song_swipe_in_file">У файлі</string>
+    <string name="song_swipe_no_cover">Без обкладинки</string>
+    <string name="song_swipe_before">До застосунку</string>
+    <string name="song_swipe_earlier">Раніше у файлі</string>
+    <string name="song_swipe_archive">Cover Art Archive</string>
+    <string name="song_swipe_compilation">%1$s · збірка</string>
+    <string name="song_swipe_own">Твоє власне зображення</string>
+    <string name="song_swipe_own_large">%1$s · зменшено до %2$d px</string>
+    <string name="song_swipe_end">Інше зображення</string>
+    <string name="song_swipe_stays">Обкладинка у файлі лишається</string>
+    <string name="song_swipe_pick">Зображення з файлу</string>
+    <string name="song_swipe_cov">Обкладинки на COV (браузер)</string>
+    <string name="song_swipe_cov_back">Зображення з COV збережено? Візьми його через «Зображення з файлу».</string>
+    <string name="song_swipe_loading">Перебираємо платівки в пошуках обкладинок</string>
+    <string name="song_swipe_unreachable">Архів недоступний, його обкладинок бракує</string>
+    <string name="song_swipe_not_recognised">Не розпізнано, тому обкладинок з архіву немає</string>
+    <string name="song_swipe_dots">%1$d з %2$d</string>
+    <string name="song_fact_by_tags">Розпізнано за тегами</string>
+    <string name="song_fact_by_sound">Розпізнано за звуком</string>
+    <string name="song_fact_by_both">Розпізнано за звуком і тегами</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. У тегу назви було «%2$s».</string>
+    <string name="song_fact_not_recognised">Не розпізнано</string>
+    <string name="song_fact_not_recognised_text">Жоден запис у MusicBrainz не збігається за назвою, виконавцем і тривалістю. «Почати спочатку» в меню запитає знову.</string>
+    <string name="song_fact_unsure">Розпізнано непевно</string>
+    <string name="song_fact_unsure_differ">Звук і теги вказують на різні пісні. Нічого не записано.</string>
+    <string name="song_fact_unsure_version">Запис збігається лише без версії в дужках. Нічого не записано.</string>
+    <string name="song_fact_unsure_other">Нічого не записано.</string>
+    <string name="song_fact_cover_replaced">Обкладинку замінено</string>
+    <string name="song_fact_cover_replaced_text">Попередня була з альбому %1$s.</string>
+    <string name="song_fact_cover_from">Обкладинка з альбому %1$s</string>
+    <string name="song_fact_cover_from_text">В архіві немає обкладинки для видання цієї пісні, тому лишається ця.</string>
+    <string name="song_fact_cover_stand_in_text">Для альбому цієї пісні обкладинки не було, тому застосунок узяв цю.</string>
+    <string name="song_check_cutoff_red">Спектр закінчується на %1$s kHz, що типово для MP3 %2$d kbps.</string>
+    <string name="song_check_cutoff_yellow">Спектр закінчується на %1$s kHz; можливо, це колишній MP3 %2$d kbps.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Пошкоджено: %1$d місце не читається.</item>
+        <item quantity="few">Пошкоджено: %1$d місця не читаються.</item>
+        <item quantity="many">Пошкоджено: %1$d місць не читаються.</item>
+        <item quantity="other">Пошкоджено: %1$d місць не читаються.</item>
+    </plurals>
+    <string name="song_check_unreadable">Файл неможливо прочитати.</string>
+    <string name="song_check_none">Пошкодження й фальшива якість: нічого не знайдено.</string>
+    <string name="song_check_none_unmeasured">Пошкодження й фальшива якість: нічого не знайдено; спектр не вдалося виміряти.</string>
+    <string name="song_check_not_yet">Пошкодження й фальшива якість: ще не перевірено (це робиться під час заряджання).</string>
+    <string name="song_check_cannot">Пошкодження й фальшива якість: у цьому форматі неможливо перевірити.</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Твої вимоги</string>
+    <string name="settings_bar_hint">Що потрібно пісні, щоб відповідати вимогам. Вимкнене не рахується й не обробляється.</string>
+    <string name="settings_sub_fills">Застосунок може доповнити, якщо порожньо</string>
+    <string name="settings_sub_title">Доповнюється, якщо порожня. Прибираються «(Official Video)», «[HD]» і виконавець на початку.</string>
+    <string name="settings_cover_fill">Додавати обкладинки, яких бракує</string>
+    <string name="settings_cover_fill_sub">Шукає обкладинку для пісні без неї, часом з іншого видання альбому.</string>
+    <string name="settings_cover_improve">Поліпшувати наявні обкладинки</string>
+    <string name="settings_cover_improve_sub">Замінює обкладинку, яка замала, не квадратна або з іншого видання.</string>
+    <string name="settings_cover_quality_note">Діє, поки ввімкнено «Поліпшувати наявні обкладинки».</string>
+    <string name="settings_sub_artist">Доповнюється, якщо порожньо. « - Topic» наприкінці прибирається.</string>
+    <string name="settings_bar_legend">Жирним: застосунок доповнює, якщо порожньо. Сірим: шукається, розпізнається на слух або лише перевіряється.</string>
+    <string name="settings_sub_year">Застосунок може доповнити, якщо порожньо: рік альбому</string>
+    <string name="settings_sub_subgenre">З MusicBrainz, а якщо немає, розпізнається на слух під час заряджання. Загальний жанр на кшталт «Electronic» замінюється.</string>
+    <string name="settings_sub_bpm">Вимірюється під час заряджання, якщо бракує або вказано діапазон на кшталт «120–130».</string>
+    <string name="settings_sub_album_artist">Доповнюється, якщо порожньо: чий увесь альбом. Так альбоми з гостями тримаються разом.</string>
+    <string name="settings_sub_disc">Доповнюється, якщо порожньо: на якому диску альбому ця пісня.</string>
+    <string name="settings_sub_loudness">Вимірюється під час заряджання. Програвачі, що знають ReplayGain, тоді грають усі пісні однаково гучно. Сама музика не змінюється.</string>
+    <string name="settings_sub_mood">Розпізнається на слух під час заряджання, якщо порожньо</string>
+    <string name="settings_sub_lyrics">Шукається або синхронізується на телефоні</string>
+    <string name="settings_sub_quality">Низька якість не відповідає вимогам</string>
+    <string name="settings_cover_title">Якість обкладинки</string>
+    <string name="settings_cover_okay">Згодиться</string>
+    <string name="settings_cover_nice">Гарна</string>
+    <string name="settings_cover_huge">Величезна</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Зменшувати великі обкладинки</string>
+    <string name="settings_cover_shrink_sub">Нові обкладинки, а наявні, поки ввімкнено «Поліпшувати наявні обкладинки». Вимкнено: застосунок не змінює обкладинку через завеликий розмір.</string>
+    <string name="settings_cover_limit_title">Найдовша сторона</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
+    <string name="settings_grouping_title">Групувати нові пісні за</string>
+    <string name="settings_grouping_week">Тиждень</string>
+    <string name="settings_grouping_day">День</string>
+    <string name="settings_grouping_month">Місяць</string>
+    <string name="settings_colours_title">Кольори</string>
+    <string name="settings_colours_original">Оригінал</string>
+    <string name="settings_colours_own">Власний колір</string>
+    <string name="settings_colours_material_you">Material You</string>
+    <string name="settings_hue_red">Червоний</string>
+    <string name="settings_hue_orange">Помаранчевий</string>
+    <string name="settings_hue_amber">Бурштиновий</string>
+    <string name="settings_hue_olive">Оливковий</string>
+    <string name="settings_hue_green">Зелений</string>
+    <string name="settings_hue_mint">М’ятний</string>
+    <string name="settings_hue_teal">Бірюзовий</string>
+    <string name="settings_hue_cyan">Блакитний</string>
+    <string name="settings_hue_blue">Синій</string>
+    <string name="settings_hue_violet">Фіалковий</string>
+    <string name="settings_hue_purple">Фіолетовий</string>
+    <string name="settings_hue_pink">Рожевий</string>
+    <string name="settings_work_title">Робота</string>
+    <string name="settings_work_existing">Обробляти також наявні пісні</string>
+    <string name="settings_work_existing_sub">Нові пісні завжди мають перевагу. Велика колекція платівок потребує багатьох ночей на зарядці.</string>
+    <string name="settings_work_check">Перевіряти час із LRCLIB на телефоні</string>
+    <string name="settings_work_check_sub">Близько 10 хвилин на пісню, лише під час заряджання або з «Обробити зараз»</string>
+    <string name="settings_interval_title">Шукати нові пісні також з інтервалом</string>
+    <string name="settings_interval_15">15 хв</string>
+    <string name="settings_interval_60">1 год</string>
+    <string name="settings_interval_240">4 год</string>
+    <string name="settings_interval_720">12 год</string>
+    <string name="settings_interval_1440">1 день</string>
+    <string name="settings_interval_10080">1 тиж.</string>
+    <string name="settings_work_metered">«Обробити зараз» може використовувати мобільний трафік</string>
+    <string name="settings_work_metered_off">Вимкнено: пошук чекає на мережу без обмеження трафіку.</string>
+    <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
+    <string name="settings_models_title">Моделі для текстів</string>
+    <string name="settings_model_aligner">Синхронізація (MMS)</string>
+    <string name="settings_model_separation">Відокремлення вокалу (Demucs)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Готово</string>
+    <string name="settings_model_missing">Не завантажено</string>
+    <string name="settings_model_partial">Завантажено %1$s з %2$s</string>
+    <string name="settings_model_failed">Помилка: %1$s</string>
+    <string name="model_problem_missing">на сервері немає цього файлу</string>
+    <string name="model_problem_missing_next">Застосунок не може цього виправити. Він час від часу пробує знову, а новіша версія, можливо, знає нове місце.</string>
+    <string name="model_problem_busy">сервер перевантажено</string>
+    <string name="model_problem_busy_next">Застосунок сам спробує ще раз. Робити нічого не треба.</string>
+    <string name="model_problem_wrong">це не той файл, якого очікували</string>
+    <string name="model_problem_wrong_next">Застосунок його викинув. Торкнись «Завантажити», щоб спробувати ще раз. Якщо знову не вийде, допоможе лише оновлення застосунку.</string>
+    <string name="model_problem_interrupted">завантаження перервано</string>
+    <string name="model_problem_interrupted_next">Те, що вже надійшло, збережено. Застосунок сам продовжить, щойно буде мережа без обмеження трафіку.</string>
+    <string name="model_problem_space">замало місця</string>
+    <string name="model_problem_space_next">Звільни місце на телефоні. Потім застосунок сам продовжить.</string>
+    <string name="model_problem_other">завантаження не вдалося</string>
+    <string name="model_problem_other_next">Застосунок сам спробує ще раз. Якщо й далі не виходитиме, може допомогти новіша версія застосунку.</string>
+    <string name="settings_model_delete">Видалити моделі</string>
+    <string name="settings_consent_title">Завантажити моделі для текстів?</string>
+    <string name="settings_consent_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Завантаження почнеться, коли буде така мережа.</string>
+    <string name="notice_storage_short">Мало місця: пісні неможливо змінювати</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. htdemucs: код MIT, ліцензія ваг незрозуміла, можливо, некомерційна.</string>
+    <string name="settings_delete_title">Видалити моделі для текстів?</string>
+    <string name="settings_delete_text">Звільниться %1$s. Тексти неможливо буде синхронізувати на телефоні, поки моделі не буде завантажено знову.</string>
+    <string name="settings_delete_confirm">Видалити</string>
+    <string name="settings_genre_mood_title">Моделі жанру й настрою</string>
+    <string name="settings_gm_mood">Настрій (EffNet і модель настрою)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Вільні для некомерційного використання: CC BY-NC-ND 4.0 і CC BY-NC-SA 4.0, Music Technology Group, Барселона.</string>
+    <string name="settings_gm_consent_title">Завантажити моделі жанру й настрою?</string>
+    <string name="settings_gm_consent_text">З ними застосунок розпізнає жанр і настрій на слух на самому телефоні. Твоя музика не залишає телефону.</string>
+    <string name="settings_gm_consent_size">Розмір</string>
+    <string name="settings_gm_consent_from">Від</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Ліцензія</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · некомерційна</string>
+    <string name="settings_gm_consent_wifi">Лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Моделі можна будь-коли видалити.</string>
+    <string name="settings_gm_delete_title">Видалити моделі жанру й настрою?</string>
+    <string name="settings_gm_delete_text">Звільниться %1$s. Жанр і настрій не розпізнаватимуться на телефоні, поки моделі не буде завантажено знову.</string>
+    <string name="settings_undo_title">Відкотити</string>
+    <string name="settings_undo_room">Дані для відкоту змін займають %1$s.</string>
+    <string name="settings_undo_none">Немає даних для відкоту. Нічого неможливо відкотити.</string>
+    <string name="settings_undo_delete">Видалити дані для відкоту</string>
+    <string name="settings_undo_delete_title">Видалити дані для відкоту?</string>
+    <string name="settings_undo_delete_text">Звільниться %1$s. Те, що застосунок змінив дотепер, уже неможливо буде відкотити, а знайдені для пісень обкладинки буде забуто.</string>
+    <string name="settings_status_title">Що робить застосунок</string>
+    <string name="status_details_phone">Телефон</string>
+    <string name="status_details_charger">Зарядка</string>
+    <string name="status_details_plugged">Під’єднано</string>
+    <string name="status_details_unplugged">Не під’єднано</string>
+    <string name="status_details_charge">Рівень заряду</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Налаштування батареї «Без обмежень»</string>
+    <string name="status_details_yes">Так</string>
+    <string name="status_details_no">Ні</string>
+    <string name="status_details_network">Мережа</string>
+    <string name="status_details_net_none">Немає</string>
+    <string name="status_details_net_metered">З обмеженням трафіку</string>
+    <string name="status_details_net_unmetered">Без обмеження трафіку</string>
+    <string name="status_details_net_permission">Дозвіл на мережу</string>
+    <string name="status_details_allowed">Дозволено</string>
+    <string name="status_details_not_allowed">Не дозволено</string>
+    <string name="status_details_unknown">Неможливо прочитати</string>
+    <string name="status_details_jobs">Запуски</string>
+    <string name="status_details_job_trigger">Коли з’являються пісні</string>
+    <string name="status_details_job_periodic">Регулярна перевірка</string>
+    <string name="status_details_job_follow_up">Продовження</string>
+    <string name="status_details_job_charging">Запуск на зарядці</string>
+    <string name="status_details_job_not_queued">Нічого не заплановано</string>
+    <string name="status_details_job_enqueued">Чекає на початок</string>
+    <string name="status_details_job_running">Триває зараз</string>
+    <string name="status_details_job_blocked">Чекає на інший запуск</string>
+    <string name="status_details_job_charger">Чекає на зарядку</string>
+    <string name="status_details_job_network">Чекає на мережу без обмеження трафіку</string>
+    <string name="status_details_job_both">Чекає на зарядку й мережу без обмеження трафіку</string>
+    <string name="status_details_every">Інтервал: %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">наступний приблизно через %1$d хвилину</item>
+        <item quantity="few">наступний приблизно через %1$d хвилини</item>
+        <item quantity="many">наступний приблизно через %1$d хвилин</item>
+        <item quantity="other">наступний приблизно через %1$d хвилин</item>
+    </plurals>
+    <string name="status_details_service">Синхронізація і слухання</string>
+    <string name="status_details_service_busy">Працює над піснею</string>
+    <string name="status_details_service_idle">Не працює</string>
+    <string name="status_details_journal">Останні запуски</string>
+    <string name="status_details_journal_none">Ще не записано жодного запуску.</string>
+    <string name="status_details_kind_job">Запуск</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Пісні оброблено</string>
+    <string name="status_details_out_nothing">Немає роботи</string>
+    <string name="status_details_out_queued">Лише пошук нових пісень</string>
+    <string name="status_details_out_permission">Зупинено: бракує дозволу</string>
+    <string name="status_details_out_cancelled">Скасовано</string>
+    <string name="status_details_out_failed">Помилка</string>
+    <string name="status_details_out_ended">Завершено</string>
+    <string name="status_details_out_refused">Система не дала застосунку його почати</string>
+    <string name="status_details_stopped">Кінець запуску: %1$s</string>
+    <string name="status_details_stop_empty">роботи більше немає</string>
+    <string name="status_details_stop_budget">обмеження часу запуску</string>
+    <string name="status_details_stop_unplugged">телефон від’єднано від зарядки</string>
+    <string name="status_details_stop_not_ready">файл не був готовий</string>
+    <string name="status_details_stop_battery">низький заряд</string>
+    <string name="status_details_stop_cancelled">скасовано тобою</string>
+    <string name="status_details_stop_model">бракує моделей</string>
+    <string name="status_details_stop_time_limit">обмеження часу системи</string>
+    <string name="status_details_row_done">Оброблено пісень: %1$d</string>
+    <string name="status_details_row_left">Чекають на запуск: %1$d</string>
+    <string name="status_details_row_manual">Запущено тобою</string>
+    <string name="status_details_row_follow_up">Заплановано продовження</string>
+    <string name="status_details_row_charging">Заплановано запуск на зарядці</string>
+    <string name="status_details_why_plugged">Запуску на зарядці не заплановано: телефон уже заряджається, а регулярний запуск і так відбудеться.</string>
+    <string name="status_details_why_nothing">Наступний запуск не потрібен: роботи більше немає.</string>
+    <string name="status_details_why_manual">Наступного запуску не заплановано: цей запущено тобою.</string>
+    <string name="status_details_why_permission">Наступного запуску не заплановано: бракує дозволу, тому застосунок не може працювати далі.</string>
+    <string name="status_details_why_failed">Наступного запуску не заплановано: цей не вдався. Застосунок перевірить знову під час наступного регулярного запуску.</string>
+    <string name="status_details_why_retries_used">Наступного запуску не заплановано: сервіс не відповів тричі поспіль. Застосунок запитає знову під час наступного регулярного запуску.</string>
+    <string name="status_details_row_closed">Немає відповіді: %1$s</string>
+    <string name="status_details_left">Що лишилося</string>
+    <string name="status_details_left_total">Пісні, з якими є робота</string>
+    <string name="status_details_left_queued">Чекають на запуск</string>
+    <string name="status_details_left_align">Чекають на синхронізацію</string>
+    <string name="status_details_left_check">Синхронізовано, чекають на перевірку</string>
+    <string name="status_details_left_tempo">Чекають на BPM</string>
+    <string name="status_details_left_loudness">Чекають на гучність</string>
+    <string name="status_details_left_quality">Чекають на перевірку якості</string>
+    <string name="status_details_left_genre">Чекають на жанр і настрій</string>
+    <string name="status_details_left_aside">Відкладено</string>
+    <string name="status_details_access">Доступ на запис</string>
+    <string name="status_details_waiting_songs">Пісні, що чекають на застосунок</string>
+    <string name="status_details_pass">Запит до Android</string>
+    <string name="status_details_pass_none">Ще не було, відколи застосунок на екрані</string>
+    <string name="status_details_pass_going">Триває</string>
+    <string name="status_details_pass_ended_none">Завершено, пісень не лишилося</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Завершено, досі без доступу: %1$d</item>
+        <item quantity="few">Завершено, досі без доступу: %1$d</item>
+        <item quantity="many">Завершено, досі без доступу: %1$d</item>
+        <item quantity="other">Завершено, досі без доступу: %1$d</item>
+    </plurals>
+    <string name="status_details_doors">Сервіси</string>
+    <string name="settings_requirement_network_state_off">Вимкнено</string>
+    <string name="settings_requirement_network_state_on">Увімкнено</string>
+    <string name="settings_requirement_battery_state_off">Оптимізовано</string>
+    <string name="settings_requirement_battery_state_on">Без обмежень</string>
+    <string name="status_service_musicbrainz_genres">Жанри MusicBrainz</string>
+    <string name="status_details_door_open">Доступний</string>
+    <string name="status_details_door_probing">Запитує знову</string>
+    <string name="status_details_door_closed">Не відповідає: %1$s</string>
+    <string name="status_details_door_closed_plain">Зараз не відповідає</string>
+    <string name="status_details_models">Моделі</string>
+    <string name="settings_setup_title">Початкове налаштування</string>
+    <string name="settings_requirement_done">Готово</string>
+    <string name="settings_requirement_battery">Батарея</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Розпізнавати пісні за звуком</string>
+    <string name="settings_acoustid_why">Для пісень із хибними тегами або без них. Застосунок надсилає на acoustid.org відбиток перших двох хвилин, тривалість пісні й твій ключ, але ніколи саму пісню; під час під’єднання також модель телефону. Там потрібен безкоштовний обліковий запис.</string>
+    <string name="settings_acoustid_none">Не під’єднано · пісні розпізнаються лише за тегами або назвою файлу</string>
+    <string name="settings_acoustid_expired">Не під’єднано: термін дії посилання минув до підтвердження</string>
+    <string name="settings_acoustid_declined">Не під’єднано: посилання відхилено</string>
+    <string name="settings_acoustid_not_accepted">Не під’єднано: AcoustID більше не приймає ключа</string>
+    <string name="settings_acoustid_unreachable">AcoustID недоступний. Спробуй пізніше.</string>
+    <string name="settings_acoustid_connect">Під’єднати AcoustID</string>
+    <string name="settings_acoustid_connect_again">Під’єднати знову</string>
+    <string name="settings_acoustid_paste">Вставити ключ</string>
+    <string name="settings_acoustid_waiting">Чекає на твоє підтвердження</string>
+    <string name="settings_acoustid_waiting_text">Підтвердь Tiggidy Taggidy на acoustid.org, увійшовши у свій обліковий запис. Застосунок сам це помітить.</string>
+    <string name="settings_acoustid_open_again">Відкрити посилання знову</string>
+    <string name="settings_acoustid_cancel">Скасувати</string>
+    <string name="settings_acoustid_connected">Під’єднано</string>
+    <string name="settings_acoustid_ending">Ключ закінчується на …%1$s</string>
+    <string name="settings_acoustid_connected_text">Тепер пісні розпізнаються і за звуком.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">%1$d досі не знайдена пісня отримає новий шанс під час наступного запуску.</item>
+        <item quantity="few">%1$d досі не знайдені пісні отримають новий шанс під час наступного запуску.</item>
+        <item quantity="many">%1$d досі не знайдених пісень отримають новий шанс під час наступного запуску.</item>
+        <item quantity="other">%1$d досі не знайдених пісень отримають новий шанс під час наступного запуску.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Вилучити ключ</string>
+    <string name="settings_acoustid_paste_title">Встав свій ключ AcoustID</string>
+    <string name="settings_acoustid_paste_text">acoustid.org показує його на сторінці ключа API після входу.</string>
+    <string name="settings_acoustid_paste_label">Твій ключ</string>
+    <string name="settings_acoustid_paste_refused">AcoustID не приймає цього ключа. Перевір його на acoustid.org.</string>
+    <string name="settings_acoustid_paste_save">Зберегти</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">Про застосунок</string>
+    <string name="settings_licences_sub">Застосунок, його бібліотеки й моделі</string>
+    <string name="about_join">Долучайся</string>
+    <string name="about_report">Повідомити про помилку</string>
+    <string name="about_report_sub">Відкриває GitHub, версію та модель телефону вже вписано</string>
+    <string name="about_report_text">Версія: %1$s\nТелефон: %2$s\nAndroid: %3$s</string>
+    <string name="settings_report_title">Повідомити про помилку перекладу</string>
+    <string name="settings_report_sub">Українською переклав ШІ. Щось звучить не так? Напиши на GitHub.</string>
+    <string name="about_source">Код на GitHub</string>
+    <string name="about_source_sub">Усе відкрите, за ліцензією GPL 3.0</string>
+    <string name="about_telegram">Канал у Telegram</string>
+    <string name="about_telegram_sub">@tshia_ng повідомить, коли вийде нова версія</string>
+    <string name="about_thanks">Подяка</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Назви, альбоми, роки й жанри</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Обкладинки</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Тексти з часом</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Розпізнає пісні за звучанням</string>
+    <string name="about_ai">Створено з ШІ</string>
+    <string name="about_tokens">%1$s млрд токенів</string>
+    <string name="about_tokens_what">Стільки витратив Claude на версії від 1 до %1$d. %2$d %% із цього становить контекст, знову й знову прочитаний із кешу.</string>
+    <string name="about_tokens_until">Пораховано до %1$s. Роботи в хмарі тут немає, тож насправді більше.</string>
+    <string name="licences_title">Ліцензії</string>
+    <string name="licences_app">Цей застосунок</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Не є частиною застосунку; завантажуються за твоєю згодою.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, некомерційно</string>
+    <string name="licences_model_htdemucs">Код MIT, ліцензія ваг незрозуміла, можливо, некомерційна</string>
+    <string name="licences_gm_hint">Не є частиною застосунку; за твоєю згодою завантажуються без змін із github.com/niklastshiang/models і перевіряються за SHA-256.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: «Music Representation Learning Based on Editorial Metadata from Discogs», ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · вихідний шар MTG-Jamendo для настрою й теми на EffNet</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · квантовано й перетворено на ONNX користувачем Xenova, не авторами · Alonso-Jiménez, Serra, Bogdanov: «Efficient Supervised Training of Audio Transformers for Music Representation Learning», ISMIR 2023</string>
+    <string name="licences_libraries">Бібліотеки</string>
+    <string name="licences_libraries_hint">Вбудовані в застосунок, від A до Z. Торкнись якоїсь, щоб прочитати її ліцензію.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, як заявлено</string>
+    <string name="licences_page">Сторінка проєкту</string>
+    <string name="licences_no_text">Ця бібліотека не публікує тексту ліцензії. У її Cargo.toml указано ліцензію %1$s.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Спокійний</string>
+    <string name="mood_cool">Крутий</string>
+    <string name="mood_dark">Похмурий</string>
+    <string name="mood_deep">Глибокий</string>
+    <string name="mood_dramatic">Драматичний</string>
+    <string name="mood_dream">Мрійливий</string>
+    <string name="mood_emotional">Емоційний</string>
+    <string name="mood_energetic">Енергійний</string>
+    <string name="mood_epic">Епічний</string>
+    <string name="mood_fun">Веселий</string>
+    <string name="mood_funny">Смішний</string>
+    <string name="mood_groovy">Ґрувовий</string>
+    <string name="mood_happy">Щасливий</string>
+    <string name="mood_heavy">Важкий</string>
+    <string name="mood_hopeful">Сповнений надії</string>
+    <string name="mood_inspiring">Надихальний</string>
+    <string name="mood_love">Любов</string>
+    <string name="mood_meditative">Медитативний</string>
+    <string name="mood_melancholic">Меланхолійний</string>
+    <string name="mood_motivational">Мотиваційний</string>
+    <string name="mood_party">Вечірка</string>
+    <string name="mood_positive">Позитивний</string>
+    <string name="mood_powerful">Потужний</string>
+    <string name="mood_relaxing">Розслабливий</string>
+    <string name="mood_romantic">Романтичний</string>
+    <string name="mood_sad">Сумний</string>
+    <string name="mood_sexy">Сексуальний</string>
+    <string name="mood_soft">М’який</string>
+    <string name="mood_upbeat">Бадьорий</string>
+    <string name="mood_uplifting">Піднесений</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Агресивний</string>
+    <string name="mood_relaxed">Розслаблений</string>
+    <!-- The card "Suggestions" of the song view (SPEC-suggestions 8; drawing release7/song-manual.html) -->
+    <string name="song_sugg_title">Пропозиції</string>
+    <plurals name="song_sugg_ticked">
+        <item quantity="one">Позначено %1$d з %2$d. До файлу потрапить лише позначене.</item>
+        <item quantity="few">Позначено %1$d з %2$d. До файлу потрапить лише позначене.</item>
+        <item quantity="many">Позначено %1$d з %2$d. До файлу потрапить лише позначене.</item>
+        <item quantity="other">Позначено %1$d з %2$d. До файлу потрапить лише позначене.</item>
+    </plurals>
+    <string name="song_sugg_nothing_ticked">Нічого не позначено, тож до файлу нічого не потрапить.</string>
+    <string name="song_sugg_fills">доповнює</string>
+    <string name="song_sugg_mends">виправляє</string>
+    <string name="song_sugg_differs">змінює наявне</string>
+    <string name="song_sugg_item_title_and_artist">Назва й виконавець</string>
+    <string name="song_sugg_item_lyrics">Текст</string>
+    <string name="song_sugg_now">Зараз: %1$s</string>
+    <string name="song_sugg_suggested">Пропозиція: %1$s</string>
+    <string name="song_sugg_empty">порожньо</string>
+    <string name="song_sugg_no_lyrics">немає</string>
+    <string name="song_sugg_no_cover">немає</string>
+    <string name="song_sugg_lyrics_synced">синхронізований</string>
+    <string name="song_sugg_lyrics_plain">звичайний, без часу</string>
+    <string name="song_sugg_lyrics_instrumental">інструментальна</string>
+    <plurals name="song_sugg_read">
+        <item quantity="one">Прочитати %1$d рядок</item>
+        <item quantity="few">Прочитати %1$d рядки</item>
+        <item quantity="many">Прочитати %1$d рядків</item>
+        <item quantity="other">Прочитати %1$d рядків</item>
+    </plurals>
+    <string name="song_sugg_lyrics_title">Запропонований текст</string>
+    <string name="song_sugg_lyrics_close">Закрити</string>
+    <string name="song_sugg_px">%1$d × %2$d px</string>
+    <string name="song_sugg_source_reason">%1$s · %2$s</string>
+    <string name="song_sugg_reason_swapped">схоже, назву й виконавця переплутано</string>
+    <string name="song_sugg_reason_misspelt">інше написання</string>
+    <string name="song_sugg_reason_heard">Розпізнано за звуком · теги кажуть інше</string>
+    <string name="song_sugg_cover_now">Поточна обкладинка</string>
+    <string name="song_sugg_cover_new">Запропонована обкладинка</string>
+    <string name="song_sugg_source">Джерело: %1$s</string>
+    <string name="song_sugg_source_lrclib">LRCLIB</string>
+    <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
+    <string name="song_sugg_source_musicbrainz_album">MusicBrainz · той самий альбом «%1$s»</string>
+    <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_measured">Виміряно на твоєму телефоні</string>
+    <string name="song_sugg_source_heard">Розпізнано на слух на твоєму телефоні</string>
+    <string name="song_sugg_source_aligned">Синхронізовано на твоєму телефоні</string>
+    <string name="song_sugg_source_cleaning">Очищено застосунком</string>
+    <string name="song_sugg_source_instrumental">Позначено застосунком як інструментальну</string>
+    <string name="song_sugg_own">Твій власний вибір на цій сторінці замінює цю пропозицію.</string>
+    <string name="song_sugg_accept">Прийняти</string>
+    <string name="song_sugg_decline_all">Відхилити все</string>
+    <string name="song_sugg_working">Хвилинку…</string>
+    <string name="song_sugg_allow">Дозволити</string>
+    <string name="song_sugg_foot">Непозначене лишиться у файлі як є, і застосунок більше цього не пропонуватиме. «Відкотити зміну» нижче відкочує все за один раз.</string>
+    <string name="song_sugg_foot_own">Змінене на цій сторінці записується разом із цим.</string>
+    <string name="song_sugg_done">Готово: позначене вже у файлі.</string>
+    <string name="song_sugg_done_own">Змінене на цій сторінці теж там.</string>
+    <string name="song_sugg_done_declined">Того, з чого знято позначку, застосунок більше не пропонуватиме.</string>
+    <string name="song_sugg_done_waiting">Інші пропозиції ще чекають на твою відповідь.</string>
+    <string name="song_sugg_undo_offered">«Відкотити зміну» нижче відкочує це за один раз.</string>
+    <string name="song_sugg_lrc_only">Збережено лише текст, як файл .lrc поруч із піснею: цей тип файлу не вміщує решти, тож вона лишається пропозицією.</string>
+    <string name="song_sugg_lrc_only_own">Змінене на цій сторінці теж не вдалося записати.</string>
+    <string name="song_sugg_card_changed">Пропозиції змінилися під час перегляду. Застосунок прочитав їх знову й зберіг твої позначки там, де рядок той самий. Нічого не записано.</string>
+    <string name="song_sugg_behind">Ця сторінка на крок відставала від файлу. Застосунок прочитав пісню знову; переглянь пропозиції ще раз. Нічого не записано.</string>
+    <string name="song_sugg_changed">Відколи знайдено ці пропозиції, файл змінено тобою або іншим застосунком. Їх уже немає, і для застосунку пісня знову нова. Нічого не записано.</string>
+    <string name="song_sugg_gone">Файлу немає або його зараз неможливо відкрити. Нічого не записано.</string>
+    <string name="song_sugg_refused">Застосунок ще не має дозволу змінювати музичні файли. Дозволь це й знову торкнись «Прийняти». Нічого не записано.</string>
+    <string name="song_sugg_busy">Застосунок зараз працює над цією піснею. Трохи згодом знову торкнись «Прийняти». Нічого не записано.</string>
+    <string name="song_sugg_no_room">На телефоні замало місця для резервної копії. Нічого не записано.</string>
+    <string name="song_sugg_failed">Записати не вдалося, файл такий, як був. Пропозиції досі тут.</string>
+    <string name="song_sugg_unclear">Запис завершився помилкою, і застосунок не знає, що тепер у файлі. Він прочитав файл знову; його буде перевірено під час наступного запуску застосунку.</string>
+    <string name="song_sugg_nothing_waiting">Для цієї пісні вже нічого не чекає. Нічого не записано.</string>
+    <string name="song_sugg_none_ticked">Нічого не було позначено. Нічого не записано.</string>
+    <string name="song_sugg_picture_missing">Обрану обкладинку вже неможливо прочитати. Нічого не записано.</string>
+    <string name="song_sugg_unsupported">Застосунок не може записувати файли цього типу, і немає тексту, щоб покласти поруч. Нічого не записано.</string>
+    <string name="song_sugg_declined">Відхилено. Застосунок більше цього не пропонуватиме, поки вміст файлу лишається тим самим. Повернути можна в розділі «Відхилено тобою».</string>
+    <string name="song_declined_title">Відхилено тобою</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
+    <string name="song_declined_text">Застосунок більше цього не пропонує, поки вміст файлу лишається тим самим.</string>
+    <string name="song_declined_back">Усе ж запропонувати</string>
+    <string name="song_declined_back_for">Усе ж запропонувати %1$s</string>
+    <string name="song_declined_acc_name">назву й виконавця</string>
+    <string name="song_declined_acc_album">альбом</string>
+    <string name="song_declined_acc_year">рік</string>
+    <string name="song_declined_acc_track">номер треку</string>
+    <string name="song_declined_acc_cover">обкладинку</string>
+    <string name="song_declined_acc_lyrics">текст</string>
+    <string name="song_declined_acc_genre">жанр</string>
+    <string name="song_declined_acc_mood">настрій</string>
+    <string name="song_declined_acc_bpm">BPM</string>
+    <string name="song_declined_acc_album_artist">виконавця альбому</string>
+    <string name="song_declined_acc_disc">номер диска</string>
+    <string name="song_declined_acc_loudness">гучність</string>
+    <string name="song_declined_done_back">Пропозиція повернулася.</string>
+    <string name="song_declined_done">Застосунок знову перевірить %1$s під час наступного запуску.</string>
+    <string name="song_declined_done_charger">Застосунок знову перевірить %1$s, коли телефон наступного разу заряджатиметься.</string>
+    <string name="song_declined_gone">Цієї відмови вже й так не було.</string>
+    <string name="song_declined_changed">Файл тим часом змінився. Тут нічого не змінено.</string>
+    <string name="song_declined_failed">Не вийшло. Нічого не змінено.</string>
+    <string name="song_declined_busy">Застосунок зараз працює над цією піснею. Спробуй трохи згодом. Нічого не змінено.</string>
+    <string name="song_sugg_declined_waiting">Новіші пропозиції ще чекають на твою відповідь.</string>
+    <plurals name="song_bar_waiting">
+        <item quantity="one">%1$d пункт чекає на твою відповідь</item>
+        <item quantity="few">%1$d пункти чекають на твою відповідь</item>
+        <item quantity="many">%1$d пунктів чекають на твою відповідь</item>
+        <item quantity="other">%1$d пунктів чекають на твою відповідь</item>
+    </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Більше</string>
+    <string name="song_look">Шукати пропозиції</string>
+    <string name="song_look_hint">Шукає зараз, з тим, що застосунок пам’ятає.</string>
+    <string name="song_look_running">Пошук…</string>
+    <string name="song_look_note_running">Застосунок шукає пропозиції для цієї пісні.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">Знайдено %1$d пропозицію.</item>
+        <item quantity="few">Знайдено %1$d пропозиції.</item>
+        <item quantity="many">Знайдено %1$d пропозицій.</item>
+        <item quantity="other">Знайдено %1$d пропозицій.</item>
+    </plurals>
+    <string name="song_look_written">Застосунок записав знайдене у файл.</string>
+    <string name="song_look_unanswered">Немає відповіді: %1$s, тож чогось може бракувати.</string>
+    <string name="song_look_nothing">Без виходу на біс: нічого нового запропонувати.</string>
+    <string name="song_look_no_network">Немає мережі, тож пошуку не було.</string>
+    <string name="song_look_no_answer">Немає відповіді: %1$s. Спробуй пізніше.</string>
+    <string name="song_look_busy">Застосунок зараз працює над іншими піснями. Спробуй трохи згодом. Нічого не змінено.</string>
+    <string name="song_look_left_alone">Застосунок поки що не чіпає цієї пісні. «Почати спочатку» в меню поверне її.</string>
+    <string name="song_look_not_allowed">Застосунок ще не має дозволу змінювати музичні файли. Нічого не змінено.</string>
+    <string name="song_look_gone">Цієї пісні вже немає на телефоні.</string>
+    <string name="song_look_failed">Пошук не вдався. Спробуй пізніше.</string>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d пропозиція</item>
+        <item quantity="few">%1$d пропозиції</item>
+        <item quantity="many">%1$d пропозицій</item>
+        <item quantity="other">%1$d пропозицій</item>
+    </plurals>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d пісня має пропозиції</item>
+        <item quantity="few">%1$d пісні мають пропозиції</item>
+        <item quantity="many">%1$d пісень мають пропозиції</item>
+        <item quantity="other">%1$d пісень мають пропозиції</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d пісня має пропозиції, відразу можна прийняти: %2$d.</item>
+        <item quantity="few">%1$d пісні мають пропозиції, відразу можна прийняти: %2$d.</item>
+        <item quantity="many">%1$d пісень мають пропозиції, відразу можна прийняти: %2$d.</item>
+        <item quantity="other">%1$d пісень мають пропозиції, відразу можна прийняти: %2$d.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d змінила б те, що вже є; її переглянь самостійно.</item>
+        <item quantity="few">%1$d змінили б те, що вже є; їх переглянь самостійно.</item>
+        <item quantity="many">%1$d змінили б те, що вже є; їх переглянь самостійно.</item>
+        <item quantity="other">%1$d змінили б те, що вже є; їх переглянь самостійно.</item>
+    </plurals>
+    <string name="list_sugg_text">Застосунок усе підготував і ще нічого не записав у твої файли.</string>
+    <string name="list_sugg_look">Переглянути</string>
+    <string name="list_sugg_accept_all">Прийняти все</string>
+    <string name="list_accept_title">Прийняти доповнення й виправлення?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d пісню</item>
+        <item quantity="few">%1$d пісні</item>
+        <item quantity="many">%1$d пісень</item>
+        <item quantity="other">%1$d пісень</item>
+    </plurals>
+    <string name="list_accept_write">Застосунок запише позначене в %1$s: додасть, чого бракує, і виправить помилки.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">Ще в %1$d пісні він змінив би те, що вже є; її переглянь самостійно.</item>
+        <item quantity="few">Ще в %1$d піснях він змінив би те, що вже є; їх переглянь самостійно.</item>
+        <item quantity="many">Ще в %1$d піснях він змінив би те, що вже є; їх переглянь самостійно.</item>
+        <item quantity="other">Ще в %1$d піснях він змінив би те, що вже є; їх переглянь самостійно.</item>
+    </plurals>
+    <string name="list_accept_undo">«%1$s» відкочує все за один раз.</string>
+    <string name="list_accept_confirm">Прийняти доповнення й виправлення</string>
+    <string name="list_accept_label">Запис пропозицій</string>
+    <string name="list_accept_progress_title">Запис пропозицій · пісня %1$d з %2$d</string>
+    <string name="list_accept_idle">Зараз почнемо: раз, два, три…</string>
+    <string name="list_accept_cancelling">Застосунок закінчить пісню, яку саме записує, і зупиниться. Це може трохи тривати.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Пропозиції прийнято</string>
+    <string name="list_accept_end_done_none">Нічого не записано</string>
+    <string name="list_accept_end_cancelled">Зупинено</string>
+    <string name="list_accept_end_no_write_access">Застосунок не може змінювати твою музику</string>
+    <string name="list_accept_end_no_room">Замало місця</string>
+    <string name="list_accept_end_battery_low">Зупинено: низький заряд</string>
+    <string name="list_accept_end_unreadable">Запуск не міг тривати далі</string>
+    <string name="list_accept_end_interrupted">Запуск переривався надто часто</string>
+    <string name="list_accept_why_done">З кожною піснею запуску все вирішено.</string>
+    <string name="list_accept_why_cancelled">Його зупинено тобою. Записане лишається; решта пісень ще чекає.</string>
+    <string name="list_accept_why_no_write_access">Застосунок не має (або вже не має) дозволу змінювати твої музичні файли, тому зупинився. Записане лишається; решта пісень ще чекає.</string>
+    <string name="list_accept_why_no_room">На телефоні більше немає місця для резервних копій, тому застосунок зупинився. Записане лишається; решта пісень ще чекає.</string>
+    <string name="list_accept_why_battery_low">Телефон не заряджається, а заряд низький, тому застосунок зупинився. Записане лишається; решта пісень ще чекає.</string>
+    <string name="list_accept_why_unreadable">Застосунок не зміг прочитати власний план цього запуску, тому зупинився. Записане лишається, і його можна відкотити; решта пісень ще чекає.</string>
+    <string name="list_accept_why_interrupted">Запуск раз по раз переривався без поступу, тому застосунок зупинився. Записане лишається; решта пісень ще чекає.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">Не записано %1$d пісню:</item>
+        <item quantity="few">Не записано %1$d пісні:</item>
+        <item quantity="many">Не записано %1$d пісень:</item>
+        <item quantity="other">Не записано %1$d пісень:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">До %1$d пісні черга не дійшла; її пропозиції ще чекають.</item>
+        <item quantity="few">До %1$d пісень черга не дійшла; їхні пропозиції ще чекають.</item>
+        <item quantity="many">До %1$d пісень черга не дійшла; їхні пропозиції ще чекають.</item>
+        <item quantity="other">До %1$d пісень черга не дійшла; їхні пропозиції ще чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">Записано %1$d пісню.</item>
+        <item quantity="few">Записано %1$d пісні.</item>
+        <item quantity="many">Записано %1$d пісень.</item>
+        <item quantity="other">Записано %1$d пісень.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d пісня отримала лише текст, як файл .lrc поруч.</item>
+        <item quantity="few">%1$d пісні отримали лише текст, як файли .lrc поруч.</item>
+        <item quantity="many">%1$d пісень отримали лише текст, як файли .lrc поруч.</item>
+        <item quantity="other">%1$d пісень отримали лише текст, як файли .lrc поруч.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">Для %1$d пісні вже не було чого записувати: тим часом надійшла відповідь.</item>
+        <item quantity="few">Для %1$d пісень вже не було чого записувати: тим часом надійшла відповідь.</item>
+        <item quantity="many">Для %1$d пісень вже не було чого записувати: тим часом надійшла відповідь.</item>
+        <item quantity="other">Для %1$d пісень вже не було чого записувати: тим часом надійшла відповідь.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d пісня отримала після запитання інші пропозиції; вони чекають на твою відповідь.</item>
+        <item quantity="few">%1$d пісні отримали після запитання інші пропозиції; вони чекають на твою відповідь.</item>
+        <item quantity="many">%1$d пісень отримали після запитання інші пропозиції; вони чекають на твою відповідь.</item>
+        <item quantity="other">%1$d пісень отримали після запитання інші пропозиції; вони чекають на твою відповідь.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d пісню змінено тобою або іншим застосунком; її пропозицій уже немає, і застосунок вважає її новою.</item>
+        <item quantity="few">%1$d пісні змінено тобою або іншим застосунком; їхніх пропозицій уже немає, і застосунок вважає їх новими.</item>
+        <item quantity="many">%1$d пісень змінено тобою або іншим застосунком; їхніх пропозицій уже немає, і застосунок вважає їх новими.</item>
+        <item quantity="other">%1$d пісень змінено тобою або іншим застосунком; їхніх пропозицій уже немає, і застосунок вважає їх новими.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d пісні немає або її неможливо відкрити.</item>
+        <item quantity="few">%1$d пісень немає або їх неможливо відкрити.</item>
+        <item quantity="many">%1$d пісень немає або їх неможливо відкрити.</item>
+        <item quantity="other">%1$d пісень немає або їх неможливо відкрити.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d пісня: Android не дозволив зміни; її пропозиції чекають.</item>
+        <item quantity="few">%1$d пісні: Android не дозволив зміни; їхні пропозиції чекають.</item>
+        <item quantity="many">%1$d пісень: Android не дозволив зміни; їхні пропозиції чекають.</item>
+        <item quantity="other">%1$d пісень: Android не дозволив зміни; їхні пропозиції чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d пісню весь час використовував застосунок; її пропозиції чекають.</item>
+        <item quantity="few">%1$d пісні весь час використовував застосунок; їхні пропозиції чекають.</item>
+        <item quantity="many">%1$d пісень весь час використовував застосунок; їхні пропозиції чекають.</item>
+        <item quantity="other">%1$d пісень весь час використовував застосунок; їхні пропозиції чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d пісня: телефон ще не помітив останньої зміни файлу, тому застосунок її не чіпав; її пропозиції чекають.</item>
+        <item quantity="few">%1$d пісні: телефон ще не помітив останньої зміни файлів, тому застосунок їх не чіпав; їхні пропозиції чекають.</item>
+        <item quantity="many">%1$d пісень: телефон ще не помітив останньої зміни файлів, тому застосунок їх не чіпав; їхні пропозиції чекають.</item>
+        <item quantity="other">%1$d пісень: телефон ще не помітив останньої зміни файлів, тому застосунок їх не чіпав; їхні пропозиції чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d пісня: немає місця для резервної копії; її пропозиції чекають.</item>
+        <item quantity="few">%1$d пісні: немає місця для резервної копії; їхні пропозиції чекають.</item>
+        <item quantity="many">%1$d пісень: немає місця для резервної копії; їхні пропозиції чекають.</item>
+        <item quantity="other">%1$d пісень: немає місця для резервної копії; їхні пропозиції чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">Не вдалося записати %1$d пісню; файл такий, як був, а її пропозиції чекають.</item>
+        <item quantity="few">Не вдалося записати %1$d пісні; файли такі, як були, а їхні пропозиції чекають.</item>
+        <item quantity="many">Не вдалося записати %1$d пісень; файли такі, як були, а їхні пропозиції чекають.</item>
+        <item quantity="other">Не вдалося записати %1$d пісень; файли такі, як були, а їхні пропозиції чекають.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d пісня завершилася помилкою, і застосунок не знає, що у файлі; він перевірить це під час наступного запуску.</item>
+        <item quantity="few">%1$d пісні завершилися помилкою, і застосунок не знає, що у файлах; він перевірить це під час наступного запуску.</item>
+        <item quantity="many">%1$d пісень завершилися помилкою, і застосунок не знає, що у файлах; він перевірить це під час наступного запуску.</item>
+        <item quantity="other">%1$d пісень завершилися помилкою, і застосунок не знає, що у файлах; він перевірить це під час наступного запуску.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d пісня має тип файлу, який застосунок не може записувати; її пропозиції чекають.</item>
+        <item quantity="few">%1$d пісні мають тип файлу, який застосунок не може записувати; їхні пропозиції чекають.</item>
+        <item quantity="many">%1$d пісень мають тип файлу, який застосунок не може записувати; їхні пропозиції чекають.</item>
+        <item quantity="other">%1$d пісень мають тип файлу, який застосунок не може записувати; їхні пропозиції чекають.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">Один запуск уже триває; картка показує, як далеко він зайшов.</string>
+    <string name="list_accept_note_nothing_to_write">Уже не чекає нічого, що застосунок міг би записати. Нічого не запущено.</string>
+    <string name="list_accept_note_could_not_start">Не вдалося почати запуск. Нічого не записано.</string>
+    <string name="list_accept_note_run_not_last">Цей запуск уже не найновіший, тому нічого не відкочено.</string>
+    <string name="list_accept_note_could_not_ask">Застосунок не зміг прочитати, що чекає. Нічого не запущено.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Застосунку просто робити чи спершу питати?</string>
+    <string name="setup_mode_text">Обери, як застосунок працює з твоїми музичними файлами.</string>
+    <string name="setup_mode_state_off">Ще не обрано</string>
+    <string name="setup_mode_state_on">Обрано</string>
+    <string name="mode_group">Як працює застосунок</string>
+    <string name="mode_auto_title">Просто роби</string>
+    <string name="mode_manual_title">Спершу питай</string>
+    <string name="setup_mode_auto_text">Застосунок відразу додає, чого бракує, і поліпшує наявне: назви, виконавців, жанри й обкладинки. Інші зміни він лише пропонує.</string>
+    <string name="setup_mode_manual_text">Застосунок усе готує і записує лише за твоєю згодою.</string>
+    <string name="setup_mode_note_auto">Застосунок сам змінює твої музичні файли. Він доповнює теги, обкладинки й тексти, а також поліпшує наявне. Кожна зміна має в пісні «%1$s». Це можна змінити пізніше в налаштуваннях.</string>
+    <string name="setup_mode_note_manual">Застосунок змінює твої музичні файли, лише коли ти щось приймаєш: теги, обкладинки й тексти. Кожна зміна має в пісні «%1$s». Це можна змінити пізніше в налаштуваннях.</string>
+    <string name="setup_existing_note_unknown">Пісні, які вже є на телефоні, теж обробляються. Це триває багато ночей.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">%1$d пісню, яка вже є на телефоні, теж буде оброблено. Це триватиме багато ночей.</item>
+        <item quantity="few">%1$d пісні, які вже є на телефоні, теж буде оброблено. Це триватиме багато ночей.</item>
+        <item quantity="many">%1$d пісень, які вже є на телефоні, теж буде оброблено. Це триватиме багато ночей.</item>
+        <item quantity="other">%1$d пісень, які вже є на телефоні, теж буде оброблено. Це триватиме багато ночей.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">%1$d пісню, яка вже є на телефоні, теж буде оброблено.</item>
+        <item quantity="few">%1$d пісні, які вже є на телефоні, теж буде оброблено.</item>
+        <item quantity="many">%1$d пісень, які вже є на телефоні, теж буде оброблено.</item>
+        <item quantity="other">%1$d пісень, які вже є на телефоні, теж буде оброблено.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Обробляються лише нові пісні. Це можна змінити пізніше в налаштуваннях.</string>
+    <string name="setup_bar_title">Що потрібно пісні, щоб вийти на твою сцену?</string>
+    <string name="setup_bar_text">Обери, що потрібно пісні, щоб відповідати вимогам. Вимкнене не перевіряється й не обробляється.</string>
+    <string name="setup_bar_state_off">Ще не обрано</string>
+    <string name="setup_bar_state_on">Обрано</string>
+    <string name="setup_bar_line_album">Шукає альбом, якщо його бракує.</string>
+    <string name="setup_bar_line_year">Шукає рік, якщо його бракує.</string>
+    <string name="setup_bar_line_track">Шукає номер треку, якщо його бракує.</string>
+    <string name="setup_bar_line_mood">Розпізнає настрій пісні на слух. Потрібно завантажити моделі.</string>
+    <string name="setup_bar_line_lyrics">Знаходить тексти з часом або синхронізує їх на телефоні. Потрібно завантажити моделі.</string>
+    <string name="setup_bar_line_quality">Указує на пісні низької якості.</string>
+    <string name="setup_bar_note">Це можна змінити пізніше в налаштуваннях, розділ «Твої вимоги».</string>
+    <string name="setup_bar_nothing">Коли все вимкнено, у застосунку вільний вечір, і він нічого не робить.</string>
+    <string name="settings_mode_text">Застосунку просто робити чи спершу питати? Він змінює твої музичні файли лише так, як тут обрано.</string>
+    <string name="settings_mode_auto_sub">Без запитань додає, чого бракує, і поліпшує назви, виконавців, жанри й обкладинки; інші зміни лише пропонуються</string>
+    <string name="settings_mode_manual_sub">Усе готує і нічого не записує без твоєї згоди</string>
+    <string name="settings_mode_q_title">Повернутися до «Просто роби»?</string>
+    <string name="settings_mode_q_text">Тоді застосунок запише підготовлене в %1$s: додасть, чого бракує, і виправить помилки. Те, що змінило б наявне, лишиться пропозицією, а відхилене лишиться відхиленим.</string>
+    <string name="settings_mode_q_confirm">Перемкнути</string>
+    <string name="settings_mode_note_manual">Відтепер застосунок нічого не записує сам. Пісню, яка записується саме в цю мить, ще буде завершено.</string>
+    <string name="settings_mode_note_manual_run">Відтепер застосунок нічого не записує сам. Пісню, яка записується саме в цю мить, ще буде завершено, а запуск «Прийняти все» триватиме, поки не закінчиться або ти не скасуєш його у списку.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">Застосунок зараз записує в %1$d пісню. Список показує, як далеко він зайшов.</item>
+        <item quantity="few">Застосунок зараз записує в %1$d пісні. Список показує, як далеко він зайшов.</item>
+        <item quantity="many">Застосунок зараз записує в %1$d пісень. Список показує, як далеко він зайшов.</item>
+        <item quantity="other">Застосунок зараз записує в %1$d пісень. Список показує, як далеко він зайшов.</item>
+    </plurals>
+    <string name="settings_mode_note_running">Триває запуск «Прийняти все». Застосунок лишається на «Спершу питай»; перемкни знову, коли він закінчиться.</string>
+    <string name="settings_mode_note_could_not_ask">Застосунок не зміг порахувати, що чекає, тому лишається на «Спершу питай».</string>
+    <string name="settings_mode_note_could_not_start">Застосунок не зміг почати запис, тому лишається на «Спершу питай». Нічого не записано.</string>
+    <string name="settings_mode_note_could_not_save">Не вдалося зберегти вибір, тому застосунок лишається, як був.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">За твоєю згодою застосунок записує в %d пісню, але «Просто роби» не вдалося зберегти: застосунок лишається на «Спершу питай».</item>
+        <item quantity="few">За твоєю згодою застосунок записує в %d пісні, але «Просто роби» не вдалося зберегти: застосунок лишається на «Спершу питай».</item>
+        <item quantity="many">За твоєю згодою застосунок записує в %d пісень, але «Просто роби» не вдалося зберегти: застосунок лишається на «Спершу питай».</item>
+        <item quantity="other">За твоєю згодою застосунок записує в %d пісень, але «Просто роби» не вдалося зберегти: застосунок лишається на «Спершу питай».</item>
+    </plurals>
+    <string name="setup_mode_not_saved">Не вдалося зберегти вибір. Спробуй ще раз.</string>
+    <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
+    <string name="news_label">Нове у версії %1$d</string>
+    <string name="news_tick">Повідомити знову після наступного оновлення</string>
+    <string name="news_close">Зрозуміло</string>
+    <string name="news_settings_switch">Новини після оновлення</string>
+    <string name="news_settings_switch_sub">Під час першого відкриття версії вікно розповідає, що в ній нового</string>
+    <string name="news_settings_open">Що нового</string>
+    <string name="news_settings_open_sub">Знову показує новини цієї версії</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Налаштування, щойно викладені плиткою.</string>
+    <string name="news_9_1_title">Налаштування плитками</string>
+    <string name="news_9_1_text">Кожна плитка показує зображенням і рядком, як налаштовано цю частину. Дотик її відкриває.</string>
+    <string name="news_9_2_title">Панель унизу</string>
+    <string name="news_9_2_text">Пісні, Пропозиції, Журнал і Налаштування за один дотик. «Обробити зараз» є кнопкою поруч.</string>
+    <string name="news_9_3_title">Журнал</string>
+    <string name="news_9_3_text">День за днем показує, що застосунок змінив у твоїх піснях, до і після.</string>
+    <string name="news_9_4_title">Розпізнай пісню власноруч</string>
+    <string name="news_9_4_text">Якщо застосунок не розпізнав пісню, знайди її та обери правильний результат. Кнопка на сторінці пісні.</string>
+    <string name="news_9_5_title">Виключене</string>
+    <string name="news_9_5_text">Застосунок більше не чіпає папок і пісень, які ти виключаєш. Це є в налаштуваннях і в меню пісні.</string>
+    <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
+    <string name="news_8_1_title">Що робить застосунок</string>
+    <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>
+    <string name="news_8_2_title">Відхилено тобою</string>
+    <string name="news_8_2_text">Відхилене чекає в пісні, у розділі «Відхилено тобою». «Усе ж запропонувати» повертає його; «Почати спочатку» в меню пісні починає з нуля.</string>
+    <string name="news_8_3_title">Що змінив застосунок</string>
+    <string name="news_8_3_text">Пісня показує, що змінив застосунок, до і після. Кожну зміну можна відкотити.</string>
+    <string name="news_8_4_title">Два перемикачі для обкладинок</string>
+    <string name="news_8_4_text">У налаштуваннях «Додавати обкладинки, яких бракує» і «Поліпшувати наявні обкладинки» тепер два перемикачі.</string>
+    <string name="news_8_5_title">Що змінює «Просто роби»</string>
+    <string name="news_8_5_text">Тепер налаштування кажуть, що насправді змінює «Просто роби», ще до ввімкнення.</string>
+    <string name="news_7_catcher">Застосунок знову записує, а якщо хочеш, спершу питає.</string>
+    <string name="news_7_1_title">Спершу питай</string>
+    <string name="news_7_1_text">Застосунок усе готує і записує лише за твоєю згодою. Це обирається в налаштуваннях, розділ «Робота».</string>
+    <string name="news_7_2_title">Пропозиції</string>
+    <string name="news_7_2_text">Кожну зміну видно як «до → після», і ти позначаєш, що хочеш.</string>
+    <string name="news_7_3_title">Досить відкрити один раз</string>
+    <string name="news_7_3_text">Новіші версії GrapheneOS дають застосунку записувати лише після того, як його відкрито. Після нових завантажень про це нагадає сповіщення.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: збився ритм"</item>
+        <item>"[    0.013] mixer: бас важчий, ніж дозволено"</item>
+        <item>"[    0.021] ПОМИЛКА 0x00000808 у pryspiv.so"</item>
+        <item>"[    0.034] пам’ять: нав’язливу мелодію не зупинити"</item>
+        <item>"[    0.055] обкладинка: ображено 11 пікселів з 11"</item>
+        <item>"[    0.089] УВАГА: невідомий танцюрист у системі"</item>
+        <item>"[    0.144] настрій: веселий → ПАНІКА"</item>
+        <item>"[    0.233] firewall: підспівував"</item>
+        <item>"[    0.377] ядро: 3-й куплет не знайдено"</item>
+        <item>"[    0.610] СИСТЕМУ ЗУПИНЕНО"</item>
+    </string-array>
+    <string name="egg_title">ТЕБЕ ПОЗНАЧЕНО ТЕГОМ</string>
+    <string-array name="egg_hack">
+        <item>&gt; з’єднання з репетиційної … відкрито</item>
+        <item>&gt; пароль «1234ритм» … правильний</item>
+        <item>&gt; улюблені пісні, за які соромно … знайдено 47</item>
+        <item>&gt; усі обкладинки стають котиками …</item>
+    </string-array>
+    <string name="egg_fooled">Це був жарт!</string>
+    <string name="egg_fooled_line">Усе на місці. З твоїми піснями все гаразд.</string>
+    <string name="egg_ended">Просто жарт. З твоїми піснями все гаразд.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Шукати в налаштуваннях</string>
+    <string name="settings_search_hint">Знайти налаштування</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d налаштування</item>
+        <item quantity="few">%1$d налаштування</item>
+        <item quantity="many">%1$d налаштувань</item>
+        <item quantity="other">%1$d налаштувань</item>
+    </plurals>
+    <string name="settings_search_none">«%1$s» немає в жодному налаштуванні</string>
+    <string name="settings_search_none_songs">Пісні шукай лупою в розділі «Пісні».</string>
+    <string name="settings_cover_limit_note">Діє, поки ввімкнено «Зменшувати великі обкладинки».</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">співак співачка гурт музикант артист</string>
+    <string name="find_year">дата випуск реліз</string>
+    <string name="find_track">номер трек позиція порядок</string>
+    <string name="find_disc">CD диск</string>
+    <string name="find_cover">зображення картинка фото artwork</string>
+    <string name="find_cover_size">зображення картинка розмір роздільність пікселі місце сховище</string>
+    <string name="find_genre">стиль музика</string>
+    <string name="find_mood">почуття емоції mood</string>
+    <string name="find_bpm">темп ритм швидкість</string>
+    <string name="find_loudness">гучність ReplayGain голосно тихо</string>
+    <string name="find_lyrics">караоке слова lyrics синхронізація</string>
+    <string name="find_quality">бітрейт MP3 без втрат</string>
+    <string name="find_models">місце сховище завантаження ШІ Wi-Fi</string>
+    <string name="find_mode">автоматично вручну пропозиції дозвіл</string>
+    <string name="find_existing">старі бібліотека усі батарея</string>
+    <string name="find_interval">час розклад інтервал частота батарея фон</string>
+    <string name="find_metered">Wi-Fi інтернет тариф мобільні дані роумінг 5G</string>
+    <string name="find_leave_out">ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
+    <string name="find_acoustid">відбиток розпізнати Shazam обліковий запис ключ</string>
+    <string name="find_colours">тема дизайн колір темна світла акцент</string>
+    <string name="find_grouping">сортувати список вигляд порядок</string>
+    <string name="find_backup">бекап експорт імпорт перенести новий телефон зберегти відновити файл пароль</string>
+    <string name="find_undo">місце сховище відновити скасувати історія</string>
+    <string name="find_running">стан перебіг фон батарея</string>
+    <string name="find_setup">дозвіл доступ дозволити</string>
+    <string name="find_battery">живлення акумулятор фон дозвіл</string>
+    <string name="find_news">версія оновлення зміни</string>
+    <string name="find_licences">open source код право ліцензія бібліотеки</string>
+    <string name="find_report">проблема збій баг відгук допомога</string>
+    <string name="find_texts">переклад мова правопис одруківка</string>
+    <string name="find_telegram">новини контакт чат</string>
+    <string name="find_sources">джерело база даних дякую</string>
+</resources>

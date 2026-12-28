@@ -66,6 +66,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.CardItem
 import ng.tshia.tiggidytaggidy.shell.parts.CardSide
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardTexts
+import ng.tshia.tiggidytaggidy.shell.parts.asLabel
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 
 /** The tag of one entry of the log, for tests. */
@@ -343,7 +345,7 @@ private fun Change(item: CardItem) {
                 UndoCardTexts.side(resources, item.item, item.before),
                 after,
             )
-    val name = stringResource(item.name).replaceFirstChar(Char::titlecase)
+    val name = asLabel(stringResource(item.name), screenLocale)
     val primary = MaterialTheme.colorScheme.primary
     Text(
         buildAnnotatedString {

@@ -111,6 +111,42 @@ class SettingsListTest {
     fun everythingThatTakesATapIsFoundInGerman() = everythingIsFound()
 
     @Test
+    @Config(qualifiers = "es-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInSpanish() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "fr-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInFrench() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "it-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInItalian() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "nl-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInDutch() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "pl-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInPolish() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "pt-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInPortuguese() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "ro-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInRomanian() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "tr-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInTurkish() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "uk-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInUkrainian() = everythingIsFound()
+
+    @Test
     fun noSettingIsThereTwiceAndEveryPageHasOne() {
         assertEquals(settingsList.size, settingsList.map { it.place to it.name }.toSet().size)
         assertEquals(SettingsPlace.entries.toList(), settingsList.map { it.place }.distinct())

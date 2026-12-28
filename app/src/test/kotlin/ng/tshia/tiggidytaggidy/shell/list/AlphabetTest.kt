@@ -78,7 +78,7 @@ class AlphabetTest {
     }
 
     @Test
-    fun digitsSignsAndOtherScriptsStandTogetherAtTheEnd() {
+    fun digitsSignsAndOtherScriptsStandTogetherAtTheEndAfterTheCyrillicLetters() {
         val letters =
             order(
                     song("宇多田ヒカル", "x"),
@@ -88,7 +88,7 @@ class AlphabetTest {
                     song("Кино", "x"),
                 )
                 .map { it.first() }
-        assertEquals(listOf('Z', '#', '#', '#', '#'), letters)
+        assertEquals(listOf('Z', 'К', '#', '#', '#'), letters)
     }
 
     @Test
@@ -103,15 +103,28 @@ class AlphabetTest {
                 "E\u0301milie" to 'E',
                 "(What's the Story)" to '#',
                 "" to '#',
+                "їжак" to 'Ї',
+                "И\u0306орж" to 'Й',
+                "Ёлка" to 'Е',
+                "Ґанок" to 'Ґ',
+                "Αλφα" to '#',
             )) {
             assertEquals(text, letter, letterOf(text))
         }
     }
 
     @Test
+    fun theUkrainianLettersStandInTheOrderOfTheirAlphabet() {
+        val alphabet = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"
+        val songs = alphabet.map { song("${it}а", "x") }.shuffled(Random(3))
+        assertEquals(alphabet, alphabetical(songs) { it }.map { it.first }.joinToString(""))
+    }
+
+    @Test
     fun everySongIsThereOnceAndALetterIsOneRun() {
         val random = Random(11)
-        val some = listOf(null, "", "Ä", "a", "Đ", "ð", "þ", "Œ", "z", "9", "ж", "ı", "I", "É")
+        val latin = listOf("Ä", "a", "Đ", "ð", "þ", "Œ", "z", "ı", "I", "É")
+        val some = latin + listOf(null, "", "9", "ж", "й", "и", "Ї", "ё", "ґ")
         repeat(100) {
             val songs = List(30) { song(some.random(random), some.random(random)) }
             val sorted = alphabetical(songs) { it }
