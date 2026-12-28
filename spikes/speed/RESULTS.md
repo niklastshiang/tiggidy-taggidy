@@ -1,7 +1,9 @@
 # Spike speed: can the timing of lyrics be much faster at the same quality?
 
 Asked by the owner on 2026-11-29 and again for release 10; the way chosen on 2026-12-28: all three
-steps below, tested first, and only what stays as exact is built. **Open: neither test has run yet.**
+steps below, tested first, and only what stays as exact is built. **The accuracy test has run
+(2026-12-28, *Results*). The cross-check of other songs' texts has run too: wrong texts pass the app's
+guards with every way tried there, the app's own included. Open: the phone test.**
 
 ## Where the time goes (a song of 4 minutes, Pixel 6, in the foreground service)
 
@@ -59,4 +61,62 @@ fast the app will be.
 
 ## Results
 
-None yet.
+### Accuracy, 2026-12-28, on the owner's computer
+
+All 12 songs and all 12 ways (`work/accuracy.md`). The timing limits are over the 11 songs without
+Run This Town (602 lines) and the four hard electronic songs alone (144 lines):
+
+| Way | within 1 s | more than 3 s off | electronic: within 1 s | electronic: more than 3 s off | highest agreement with another song's text | separation, s per minute of song |
+|---|---|---|---|---|---|---|
+| demucs (the app's way) | 86.9 % | 7.5 % | 84.0 % | 13.2 % | 0.37 | 18.9 |
+| overlap10 | 87.9 % | 6.6 % | 86.8 % | 11.1 % | 0.37 | 16.2 |
+| htd | 88.4 % | 5.6 % | 85.4 % | 11.1 % | 0.43 | 4.9 |
+| htd-skip40 | 89.7 % | 3.8 % | 90.3 % | 5.6 % | 0.43 | 4.9 |
+
+- **Line times:** every way met both limits, over the 11 songs and over the electronic ones.
+- **Guards, own text:** no way let a song fall below 0.4 agreement or 0.05 confidence.
+- **Guards, another song's text:** this is the only limit any way missed.
+  - `overlap10` met it. It is the only tested way that met every limit set before the test (but see the
+    cross-check below).
+  - `htd`, also with each of the three skips, missed it by one song: Tilidin with the next song's text
+    reaches 0.435, against 0.239 with `demucs`.
+  - `demucs` with pieces left out (30, 40 and 50 dB) missed it by one song, Willst du (0.48), and so
+    did `overlap10` with pieces left out (0.52).
+
+### Cross-check: the texts of all other songs
+
+The test above tries one other song's text per song, the next one. After seeing that result we
+decided on an additional look: every song against the texts of all 11 others (132 pairs), for
+`demucs`, `overlap10`, `htd` and `htd-skip40`, with agreement and confidence, since the app writes
+only when both floors are reached. It was not set before the test, and it changes no limit above.
+
+```sh
+toolbox run -c tiggidy bash -c 'source scripts/env.sh; spikes/speed/wrong_texts.sh'  # work/wrong-texts.md
+```
+
+Run on 2026-12-28 on the owner's computer (`work/wrong-texts.md`):
+
+| Way | pairs | pass both limits (written wrongly) | highest agreement | below 0.4 with `demucs`, not with this way |
+|---|---|---|---|---|
+| demucs (the app's way) | 132 | 9 | 0.571 | - |
+| overlap10 | 132 | 8 | 0.686 | 4 |
+| htd | 132 | 10 | 0.662 | 6 |
+| htd-skip40 | 132 | 6 | 0.662 | 4 |
+
+- Every pair at or over 0.4 agreement also passes the confidence limit: that limit stopped none of them.
+- The app's own way lets wrong texts through about as often as the others. On these 12 songs the ways
+  cannot be told apart by it. The first test's single wrong text per song could not show this.
+- Taken pair by pair, the limit set before the test (another song's text stays below 0.4 wherever it
+  does with `demucs`) is missed by `overlap10`, `htd` and `htd-skip40` alike.
+- By the limits as set and measured before, `htd` still did not pass. Whether to build it is the
+  owner's decision, not taken yet.
+
+Limits of this evidence: 12 songs. The texts were whole texts of other songs, while the app fetches a
+text by the song's name, so how often it meets a wrong text was not measured.
+
+Open: whether the app's guard should be stricter. That is its own piece of work; no new limit is
+proposed here.
+
+### Phone
+
+`phone.sh` has not run.
