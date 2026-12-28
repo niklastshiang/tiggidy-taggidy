@@ -421,7 +421,8 @@ class ListAcceptAllTest {
         val asked = await { it.accept.takeBack != null }
         assertEquals(TakeBackAsk(7, 3), asked.accept.takeBack)
         controller.confirmTakeBackRun()
-        val done = await { it.lastRunResult != null }
+        // The result and the question reach the state by two flows, in either order.
+        val done = await { it.lastRunResult != null && it.accept.takeBack == null }
         assertEquals(LastRunResult(3, 0), done.lastRunResult)
         assertNull(done.accept.takeBack)
         // The run is taken back: its card goes, and so does its record (SPEC-suggestions 10).

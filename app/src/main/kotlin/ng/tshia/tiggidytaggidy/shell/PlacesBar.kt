@@ -7,11 +7,12 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -54,6 +56,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -74,7 +77,8 @@ enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: I
 
 /**
  * What the bars of all screens share: where the pill is, the index of a [Place] or between two
- * while it moves, and how far the icon of the place chosen last has moved.
+ * while it moves, how far the icon of the place chosen last has moved, and how much of the button
+ * beside the bar is there.
  */
 class BarGlide {
     /** The one movement of the chosen place's icon, 0 to 1; 1 at rest (SPEC-lively-look 6). */
@@ -86,6 +90,12 @@ class BarGlide {
 
     internal fun at(place: Place): Animatable<Float, AnimationVector1D> =
         position ?: Animatable(place.ordinal.toFloat()).also { position = it }
+
+    private var work: Animatable<Float, AnimationVector1D>? = null
+
+    /** The button beside the bar: 1 there, 0 gone; the first bar shows it as it is. */
+    internal fun work(there: Boolean): Animatable<Float, AnimationVector1D> =
+        work ?: Animatable(if (there) 1f else 0f).also { work = it }
 }
 
 /** The pill's place, shared by the bars of all screens. */
@@ -152,54 +162,112 @@ fun BoxScope.PlacesBar(
             )
         },
     )
-    Row(
+    val glide = LocalBarGlide.current
+    val works = onWork != null
+    val button = remember(glide) { glide.work(works) }
+    val motion = motionAllowed(LocalContext.current)
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    LaunchedEffect(works, onTop, motion) {
+        val target = if (works) 1f else 0f
+        if (!onTop) return@LaunchedEffect
+        if (motion) button.animateTo(target, spec) else button.snapTo(target)
+    }
+    val there = {
+        if (motion) button.value.coerceIn(0f, 1f) else if (works) 1f else 0f
+    }
+    // On a place without the button it is still seen while it goes.
+    val seen by remember(button) { derivedStateOf { button.value > 0f } }
+    Layout(
+        content = {
+            Surface(
+                Modifier.testTag(PLACES_BAR_TAG),
+                shape = RoundedCornerShape(32.dp),
+                color = colors.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+            ) {
+                Places(selected, counts, onPlace, onTop, works, there)
+            }
+            if (works || motion && seen) WorkButton(onWork, taps, onWorkPlaced, there)
+        },
         Modifier.align(Alignment.BottomCenter)
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
             .widthIn(max = 480.dp)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Surface(
-            Modifier.weight(1f).height(BAR_HEIGHT).testTag(PLACES_BAR_TAG),
-            shape = RoundedCornerShape(32.dp),
-            color = colors.surfaceContainerHigh,
-            shadowElevation = 3.dp,
-        ) {
-            Places(selected, counts, onPlace, onTop)
+    ) { parts, constraints ->
+        val height = BAR_HEIGHT.roundToPx()
+        val width = constraints.maxWidth - workRoom(there())
+        val bar = parts.first().measure(Constraints.fixed(width, height))
+        val beside = parts.getOrNull(1)?.measure(Constraints.fixed(height, height))
+        layout(constraints.maxWidth, height) {
+            bar.placeRelative(0, 0)
+            beside?.placeRelative(width + WORK_GAP.roundToPx(), 0)
         }
-        if (onWork != null) {
-            val turned by
-                animateFloatAsState(
-                    TAP_TURN * taps,
-                    MaterialTheme.motionScheme.fastSpatialSpec(),
-                    label = "taps",
-                )
-            Surface(
-                onClick = onWork,
-                Modifier.onPlaced(onWorkPlaced).size(BAR_HEIGHT),
-                shape = RoundedCornerShape(22.dp),
-                color = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer,
-                shadowElevation = 3.dp,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painterResource(R.drawable.ic_sync),
-                        contentDescription = stringResource(R.string.sync_button),
-                        Modifier.size(26.dp).graphicsLayer { rotationZ = turned },
-                    )
-                }
+    }
+}
+
+/** What the bar leaves for the button and the gap before it when [there] of it is there. */
+private fun Density.workRoom(there: Float): Int =
+    ((BAR_HEIGHT + WORK_GAP).toPx() * there).roundToInt()
+
+/**
+ * The button "Work on songs now". It grows out of the bar's end and goes back there, as far as
+ * [there] says (SPEC-lively-look 7a); while it goes, on a place without it, [onWork] is null and it
+ * is only a picture.
+ */
+@Composable
+private fun WorkButton(
+    onWork: (() -> Unit)?,
+    taps: Int,
+    onPlaced: (LayoutCoordinates) -> Unit,
+    there: () -> Float,
+) {
+    val colors = MaterialTheme.colorScheme
+    val turned by
+        animateFloatAsState(
+            TAP_TURN * taps,
+            MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "taps",
+        )
+    Surface(
+        onClick = { onWork?.invoke() },
+        Modifier.onPlaced(onPlaced)
+            .graphicsLayer {
+                transformOrigin = TransformOrigin(0f, HALF)
+                scaleX = there()
+                scaleY = there()
+                alpha = there()
             }
+            .then(if (onWork == null) Modifier.clearAndSetSemantics {} else Modifier),
+        enabled = onWork != null,
+        shape = RoundedCornerShape(22.dp),
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+        shadowElevation = 3.dp,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(R.drawable.ic_sync),
+                contentDescription = stringResource(R.string.sync_button),
+                Modifier.size(26.dp).graphicsLayer { rotationZ = turned },
+            )
         }
     }
 }
 
 /**
  * The four places in a row; the one the pill is at is as wide as its name needs. The pill lies
- * under them, in one piece, and glides from one to the next (SPEC-lively-look 5).
+ * under them, in one piece, and glides from one to the next (SPEC-lively-look 5). [works]: this
+ * place has the button beside the bar, of which [there] is there now.
  */
 @Composable
-private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit, onTop: Boolean) {
+private fun Places(
+    selected: Place,
+    counts: BarCounts,
+    onPlace: (Place) -> Unit,
+    onTop: Boolean,
+    works: Boolean,
+    there: () -> Float,
+) {
     val glide = LocalBarGlide.current
     val position = remember(glide) { glide.at(selected) }
     val motion = motionAllowed(LocalContext.current)
@@ -248,7 +316,10 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
     ) { parts, constraints ->
         val items = parts.drop(1)
         val side = ITEM.roundToPx()
-        val room = constraints.maxWidth - side * items.size
+        // Whether a name fits is told by the bar's width at rest, not by the one on the way: a
+        // name does not come or go in the middle of the movement.
+        val widest = constraints.maxWidth + workRoom(there()) - side * items.size
+        val rest = widest - if (works) workRoom(1f) else 0
         // Beside the icon's own square: the name, the gap before it and the pill's ends.
         val extras = widths.mapIndexed { index, width ->
             val badge = badgeWidths[index]
@@ -258,6 +329,7 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
         val placed = items.mapIndexed { index, item ->
             val near = (1f - abs(position.value - index)).coerceIn(0f, 1f)
             // A name that does not fit, with its number, is left out, never cut (6).
+            val room = if (index == selected.ordinal) rest else widest
             val extra = if (extras[index] <= room) (extras[index] * near).roundToInt() else 0
             item.measure(Constraints.fixed(side + extra, side))
         }
@@ -298,10 +370,16 @@ private fun PlaceItem(
     val said = if (place == Place.SONGS) R.plurals.place_songs_new else R.plurals.group_count
     val counted = if (count > 0) pluralStringResource(said, count, count) else null
     val pop = rememberPop(count)
-    // A round corner would cut the badge that lies in it.
-    val shape = RoundedCornerShape(24.dp, if (badge == null) 24.dp else 9.dp, 24.dp, 24.dp)
+    val touches = remember { MutableInteractionSource() }
     Layout(
         content = {
+            // Only the touch is cut to the round shape: the badge lies in the item's corner, and a
+            // clip of the whole item cut it (SPEC-new-songs-badge 5).
+            Box(
+                Modifier.layoutId(Part.TOUCH)
+                    .clip(RoundedCornerShape(24.dp))
+                    .indication(touches, LocalIndication.current),
+            )
             PlaceIcon(
                 place,
                 if (on) colors.onPrimary else colors.onSurfaceVariant,
@@ -330,15 +408,22 @@ private fun PlaceItem(
                 )
             }
         },
-        Modifier.clip(shape)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
+        Modifier.selectable(
+                selected,
+                interactionSource = touches,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            )
             .clearAndSetSemantics {
                 contentDescription = name
                 counted?.let { stateDescription = it }
             },
     ) { parts, constraints ->
-        val loose = Constraints()
-        val placed = parts.associate { it.layoutId to it.measure(loose) }
+        val whole = Constraints.fixed(constraints.maxWidth, constraints.maxHeight)
+        val placed = parts.associate {
+            it.layoutId to it.measure(if (it.layoutId == Part.TOUCH) whole else Constraints())
+        }
         val icon = placed.getValue(Part.ICON)
         val name = placed[Part.NAME]
         val number = placed[Part.BADGE]
@@ -347,6 +432,7 @@ private fun PlaceItem(
         val inset = (height - icon.width) / 2
         val iconX = inset + minOf(6.dp.roundToPx(), width - height)
         layout(width, height) {
+            placed.getValue(Part.TOUCH).placeRelative(0, 0)
             icon.placeRelative(iconX, (height - icon.height) / 2)
             // Without room for the name the item is the icon's square, and it stays out.
             if (name != null && width > height) {
@@ -357,10 +443,14 @@ private fun PlaceItem(
                     (height - number.height) / 2,
                 )
             } else {
-                number?.placeRelative(
-                    maxOf(0, width - number.width - 2.dp.roundToPx()),
-                    2.dp.roundToPx(),
-                )
+                val edge = 2.dp.roundToPx()
+                // In large type "99+" is wider than the item: it gets smaller, and stays whole.
+                number?.placeRelativeWithLayer(width - number.width - edge, edge) {
+                    val fit = minOf(1f, (width - 2f * edge) / number.width)
+                    scaleX = fit
+                    scaleY = fit
+                    transformOrigin = TransformOrigin(1f, 0f)
+                }
             }
         }
     }
@@ -389,6 +479,7 @@ private fun rememberPop(count: Int): () -> Float {
 
 /** What a place's item is made of, for its layout. */
 private enum class Part {
+    TOUCH,
     ICON,
     NAME,
     BADGE,
@@ -415,6 +506,7 @@ private fun Badge(text: String, onPill: Boolean, modifier: Modifier) {
 
 private val BadgeStyle =
     TextStyle(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+private val WORK_GAP = 8.dp
 private val BADGE_ENDS = 6.dp
 private val BADGE_GAP = 6.dp
 

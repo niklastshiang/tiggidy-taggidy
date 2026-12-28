@@ -1,14 +1,21 @@
 package ng.tshia.tiggidytaggidy.shell
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,16 +25,20 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import java.io.File
+import kotlin.math.abs
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,6 +47,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -54,12 +66,14 @@ class PlacesBarTest {
     private var new by mutableStateOf(0)
     private val taps = mutableListOf<Place>()
     private var works = 0
+    private var primary = 0
 
     private fun show(scale: Float = 1f, work: Boolean = true) {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
                 TiggidyTheme(darkTheme = false) {
+                    primary = MaterialTheme.colorScheme.primary.toArgb()
                     Box(Modifier.fillMaxSize()) {
                         PlacesBar(
                             place,
@@ -197,6 +211,88 @@ class PlacesBarTest {
         assertTrue("it is seen on its way: $seen", between.size > 3)
     }
 
+    /** The bars of two screens, as the shell has them: only the songs' one has the button. */
+    private fun showScreens() {
+        compose.setContent {
+            CompositionLocalProvider(LocalBarGlide provides remember { BarGlide() }) {
+                TiggidyTheme(darkTheme = false) {
+                    Box(Modifier.fillMaxSize()) {
+                        key(place) {
+                            val work = { works += 1 }.takeIf { place == Place.SONGS }
+                            PlacesBar(place, BarCounts(), onPlace = {}, onWork = work)
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun barWidth() = compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot().width
+
+    /** The bar's widths, picture by picture, while the screen goes to [to]. */
+    private fun widthsOnTheWay(to: Place): List<Dp> {
+        compose.mainClock.autoAdvance = false
+        place = to
+        val widths = mutableListOf<Dp>()
+        repeat(100) {
+            compose.mainClock.advanceTimeByFrame()
+            widths += barWidth()
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        return widths
+    }
+
+    @Test
+    fun theButtonBesideTheBarGoesAndComesSoftly() {
+        showScreens()
+        val beside = barWidth()
+        val button = "Work on songs now"
+        for ((to, end) in listOf(Place.LOG to beside + 72.dp, Place.SONGS to beside)) {
+            val start = barWidth()
+            val widths = widthsOnTheWay(to)
+            assertEquals("no jump at the start", start.value, widths.first().value, 12f)
+            val between = widths.filter { it > beside + 6.dp && it < beside + 66.dp }
+            assertTrue("$to: the bar changes in steps: $widths", between.size > 3)
+            assertEquals(end.value, barWidth().value, 1f)
+        }
+        compose.onNodeWithContentDescription(button).performClick()
+        assertEquals(1, works)
+    }
+
+    @Test
+    fun theButtonIsOnlyAPictureWhileItGoes() {
+        showScreens()
+        val beside = barWidth()
+        val at = compose.onNodeWithContentDescription("Work on songs now").getBoundsInRoot()
+        compose.mainClock.autoAdvance = false
+        place = Place.LOG
+        var frames = 0
+        while (barWidth() < beside + 10.dp && frames++ < 60) compose.mainClock.advanceTimeByFrame()
+        assertTrue("on its way: ${barWidth()}", barWidth() in beside + 10.dp..beside + 60.dp)
+        compose.onNodeWithContentDescription("Work on songs now").assertDoesNotExist()
+        compose.onRoot().performTouchInput {
+            click(Offset(at.left.toPx() + 20.dp.toPx(), (at.top + 32.dp).toPx()))
+        }
+        assertEquals(0, works)
+        picture("button-on-its-way")
+    }
+
+    @Test
+    fun withAnimationsRemovedTheButtonIsGoneAtOnce() {
+        val context: Context = RuntimeEnvironment.getApplication()
+        Settings.Global.putFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
+        showScreens()
+        val beside = barWidth()
+        val widths = widthsOnTheWay(Place.LOG)
+        assertTrue("$widths", widths.all { it == beside || it > beside + 71.dp })
+    }
+
     @Test
     fun anIconAndANumberAreAtRestAfterTheirMovement() {
         assertEquals(0f, swing(0f), 0.01f)
@@ -212,6 +308,53 @@ class PlacesBarTest {
         }
         picture("after-every-movement")
     }
+
+    private fun isPrimary(pixel: Int) =
+        listOf(16, 8, 0).all { abs((pixel shr it and 0xff) - (primary shr it and 0xff)) <= 2 }
+
+    /**
+     * The badge at the corner of [name] is whole: in every row of its picture it begins as far from
+     * its left end as it stops before its right one. A cut corner or end is not so.
+     */
+    private fun assertBadgeWhole(name: String, said: String) {
+        val item = compose.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val rows =
+            (item.top.toInt() until item.bottom.toInt()).mapNotNull { y ->
+                val inRow =
+                    (item.left.toInt() until item.right.toInt()).filter {
+                        isPrimary(image.getPixel(it, y))
+                    }
+                if (inRow.isEmpty()) null else inRow.first() to inRow.last()
+            }
+        // One line of 11 sp is about 13 dp high: Compose trims the line height of a single line.
+        assertTrue("$said: a badge is there, ${rows.size} rows", rows.size >= 22)
+        val left = rows.minOf { it.first }
+        val right = rows.maxOf { it.second }
+        for ((index, row) in rows.withIndex()) {
+            val before = row.first - left
+            val after = right - row.second
+            assertTrue("$said, row $index: $before and $after", abs(before - after) <= 2)
+        }
+    }
+
+    private fun checkBadges(scale: Float) {
+        place = Place.SETTINGS
+        show(scale)
+        for (number in listOf(1, 12, 99, 120)) {
+            count = number
+            new = number
+            compose.waitForIdle()
+            for (name in listOf("Songs", "Suggestions")) {
+                assertBadgeWhole(name, "$number on $name at $scale")
+            }
+            picture("badge-$number-scale$scale")
+        }
+    }
+
+    @Test fun noBadgeAtACornerIsCutAtFontScale1() = checkBadges(1f)
+
+    @Test fun noBadgeAtACornerIsCutAtFontScale2() = checkBadges(2f)
 
     /** The bar's items lie in it side by side, and the one shown is a pill or a whole icon. */
     private fun check(names: List<String>, scale: Float, picture: String) {
