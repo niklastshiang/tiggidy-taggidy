@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -141,7 +143,9 @@ class BackupRouteTest {
         BackupWelcomeRoute(controller, { without++ }, { restored++ }, onTop = true)
     }
 
-    private fun tap(text: String) = compose.onNodeWithText(text).performClick()
+    /** Only what can be tapped: the page of an open file is called "Restore", as its button is. */
+    private fun tap(text: String) =
+        compose.onNode(hasText(text) and hasClickAction()).performClick()
 
     private fun sees(text: String) = compose.onNodeWithText(text).assertExists()
 

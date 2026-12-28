@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWorkRule
@@ -25,7 +26,10 @@ class MainActivityTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(NoticeWorkRule()).around(compose)
 
     @Test
-    fun aFreshInstallStartsAtTheFirstSetupStep() {
+    fun aFreshInstallAsksForABackupAndThenStartsAtTheFirstSetupStep() {
+        // SPEC-backup 18.
+        compose.onNodeWithText("Been here before?").assertExists()
+        compose.onNodeWithText("Begin without a backup").performClick()
         compose.onNodeWithText("Your songs, centre stage").assertExists()
         compose.onNodeWithText("Allow music access").assertExists()
     }

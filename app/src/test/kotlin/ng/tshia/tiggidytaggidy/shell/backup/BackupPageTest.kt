@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.backup
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.shell.settings.PAGE_PICTURE_TAG
@@ -103,12 +105,24 @@ class BackupPageTest {
         show(BackupState(keyThere = true))
         tap("Save the AcoustID key too")
         compose.onNodeWithText("Password").performTextInput("correct horse")
-        compose.onNodeWithText("correct horse", substring = true).assertDoesNotExist()
         compose
             .onNode(
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.Password) and hasText("Password"),
             )
             .assertExists()
+        // The field tells Android what is typed, marked as a password: what counts is what it
+        // draws.
+        val drawn = mutableListOf<TextLayoutResult>()
+        val field =
+            compose
+                .onNode(
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Password) and
+                        hasText("correct horse"),
+                    useUnmergedTree = true,
+                )
+                .fetchSemanticsNode()
+        val _ = field.config[SemanticsActions.GetTextLayoutResult].action!!(drawn)
+        assertEquals("•".repeat(13), drawn.single().layoutInput.text.text)
     }
 
     @Test
