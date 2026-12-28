@@ -152,7 +152,7 @@ class LeaveOutController(
     private fun show(failed: Boolean = false) {
         shown.value =
             LeaveOutState(
-                folderRows(counts.orEmpty(), sources.leftOut.folders().toSet(), open),
+                folderRows(counts, sources.leftOut.folders().toSet(), open),
                 sources.leftOut.songs(),
                 unreadable = counts == null,
                 failed = failed,

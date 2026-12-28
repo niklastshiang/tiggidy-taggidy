@@ -120,7 +120,7 @@ class StatusTextsTest {
         assertEquals(
             StatusText(
                 "Cannot tell what the app is doing",
-                "Look at What the app is doing in the settings.",
+                "Look under “What is running” in the settings.",
                 null,
             ),
             en(StatusCardState.CannotTell),
@@ -185,7 +185,7 @@ class StatusTextsTest {
         assertEquals(
             StatusText(
                 "Die App kann nicht sagen, was sie tut",
-                "Sieh unter „Was die App gerade tut“ in den Einstellungen nach.",
+                "Sieh unter „Was läuft“ in den Einstellungen nach.",
                 null,
             ),
             de(StatusCardState.CannotTell),

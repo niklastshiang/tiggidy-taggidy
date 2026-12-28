@@ -6,21 +6,21 @@ song view). Intent: `docs/intent/release-9.md`. Origin: D3 of `docs/user-view-re
 
 ## Rules (tested)
 
-1. **Where:** a song whose recognition says "Not recognised" or "Not surely recognised" has the button "Assign song" on that card,
+1. **Where:** a song whose recognition says "Not recognised" or "Not recognised for sure" has the button "Assign song" on that card,
    when its file is of a kind the app writes. It opens a page of its own.
 2. **The search:** title and artist, filled with the file's tags, else with what the file name says (SPEC-identify 1). Nothing is
-   asked before the owner taps "Search" (or the keyboard's search key): one request to MusicBrainz per tap, through the same pacer as
+   asked before the owner taps "Search" (or the keyboard's search key): one search at MusicBrainz per tap, repeated only when it refuses for a moment (503), through the same pacer as
    every other (one a second). A title is needed, the artist may stay empty. The words are searched
    each up to two letters off. The length is **not** part of the search: it is shown instead. Sent are the title and the artist as typed, nothing else.
 3. **The matches** (`matches`, Rust): MusicBrainz's order, those within 3 s of the file's length first; recordings that would write the
    same title, artist, album and year and differ in length by less than a second are one; at most ten. Each carries the identity the app would remember. Its release is the one of SPEC-identify 3 without an album tag;
    when there is none (only live albums, samplers), the earliest one, because here the owner sees and chooses the album.
 4. **A match shows** its cover (250 px, from the Cover Art Archive, asked one after the other while the page is open; one that is
-   missing or fails leaves the plain tile), title, artist, album and year, its length and how it differs from the file's.
+   missing leaves the plain tile, and an archive that does not answer ends the asking), title, artist, album and year, its length and how it differs from the file's.
 5. **What is written:** picking a match lists title, artist, album, year, track number and cover, each before and after. What the file
    has already is not listed. Title and artist are ticked, and what fills a gap; what would replace something else is listed without a
    tick. A cover is listed only once its small picture has arrived. Nothing ticked: "Use" is off.
-6. **Only the name:** below the matches, and after a search without any, "Use only the name" writes the title and the artist as typed.
+6. **Only the name:** below the matches, and after a search without any or one that failed, "Use only the name" writes the title and the artist as typed.
    Both are needed for it. The spaces around them go.
 7. **The write** is the owner's write (SPEC-cover 13): one write with one undo step through the library with its copy and check, only when the
    file is still the one the page was opened for; the cover as the 1200 px front, the replaced one kept as the cover before the app. A
@@ -45,4 +45,5 @@ song view). Intent: `docs/intent/release-9.md`. Origin: D3 of `docs/user-view-re
    A write that did not happen remembers nothing.
 9. **When it does not work:** no network or no usable answer says so and keeps what was typed; nothing is remembered. No match says
    so and offers rule 6. A file that changed meanwhile, is gone or refused is said in the list's line; nothing was written.
-10. After "Use" the page closes, the song view under it shows the new state once the write is done. Back leaves the page without a trace.
+10. After "Use" the page closes, the song view under it shows the new state once the write is done. Back leaves the page without a trace; from
+    a picked match it leads to the matches first.

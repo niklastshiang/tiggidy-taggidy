@@ -263,7 +263,7 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
   AcoustID is asked with is the file's, from its tags' properties.
 - **`library`:** the write check reads the five fields back and compares them, as it does the
   lyrics lines; nothing else changes (copy, check, undo step: SPEC-library, SPEC-undo).
-- **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song
+- **`app-shell`:** Settings, a section "AcoustID" (decision 2; since release 9 a tile with its page); the song view names how a song
   was recognised ("Recognised by its tags", "… by its sound", "… by both") or that it was not,
   or that the two disagreed.
   The view (app-shell-39, drawing `release3/Song.dc.html`): a card between the bar and the

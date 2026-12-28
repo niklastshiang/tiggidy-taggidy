@@ -72,7 +72,7 @@ what is there: it takes "(Official Video)" or "[HD]" and the artist's name at th
 an artist, replaces a broad genre such as "Electronic" by a precise one, turns a BPM range such as "120-130" into one
 number, and replaces a cover that is too small or belongs to another release. A different album, year or track number is
 never written by itself: in both modes it is shown as a suggestion, "before → after", which you tick and accept song by
-song. **Accept all** in the list takes only what fills a gap or mends a mistake, never such a difference. What you
+song. **Accept all** under Suggestions, offered in "Ask first", takes only what fills a gap or mends a mistake, never such a difference. What you
 decline is not suggested again; in the song, under "Declined by you", "Suggest it after all" brings it back.
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
@@ -113,7 +113,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
-4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now**, the button beside the bar at the bottom,
+4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now**, the button beside the bar on Songs and Suggestions,
    starts a run without the charger, down to 20 % battery.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
@@ -125,7 +125,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    "Start over" in the song's menu, offered when the app remembers that it found nothing or failed, makes it look at the
    song from scratch, after a question; it keeps what you declined.
 7. A song that is "Not recognised" or "Not recognised for sure" has the button "Assign song". The match you choose is written in one
-   step that can be undone, and the lyrics, the genre and the mood are looked for again with it.
+   step that can be undone, and what is still missing, such as lyrics and genre, is looked for with it.
 8. To leave out a folder, open the tile "Leave out" in the settings; for a single song use "Leave out this song" in its
    menu. Both come back on the same page, as new songs.
 9. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
@@ -226,9 +226,9 @@ Read this before you install it.
 | `musicbrainz.org` | title, artist, album, length; parts of the file name when the title or artist is missing | recognising a song |
 | `musicbrainz.org` | the title and the artist as you typed them | only when you tap "Search" under "Assign song" |
 | `musicbrainz.org` | the MusicBrainz number of the recording and of its album | looking for a recognised song's genre |
-| `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe or assign a song |
+| `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release or its release group | looking for a cover, also when you swipe, and for the matches under "Assign song" |
 | `api.acoustid.org` | a fingerprint of the first two minutes, the length, the app's key and yours; the phone's model when you tap "Connect AcoustID" | only if you connect a key |
-| `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Search on COV" |
+| `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Covers on COV (browser)" |
 | Hugging Face | the download of the lyrics' models | once, after you agree |
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
@@ -453,7 +453,7 @@ scripts/run.sh                        # build, install on a phone over USB, star
 Without a phone: `./gradlew -Ptiggidy.emulator=true :app:assembleDebug` adds x86_64 for an Android
 17 emulator.
 
-A build of your own has no AcoustID section in its settings unless you set an application key of your own
+A build of your own has no AcoustID tile in its settings unless you set an application key of your own
 as the Gradle property `tiggidy.acoustid.client`.
 
 ---

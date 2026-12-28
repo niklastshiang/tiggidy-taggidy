@@ -41,7 +41,7 @@ that matters adds a line under "Tried by hand".
 - [ ] A song without any tags, with an AcoustID key connected: tags, cover and lyrics in one write;
       "Connect AcoustID" and "Remove key" in the settings.
 - [ ] The cover swipe: another cover is written on leaving, the file's own writes nothing, nor does one
-      that came in by itself without a tap, nor the end; there "Picture from file", and "Search on COV"
+      that came in by itself without a tap, nor the end; there "Picture from file", and "Covers on COV (browser)"
       opens the browser.
 - [ ] A song without a cover whose album the archive has no picture of: another release's, and the song
       view says whose.
@@ -65,7 +65,7 @@ that matters adds a line under "Tried by hand".
       the song view says which; a genre of the file's own is kept; both are seen in another player
       (Symfonium); undo takes back only that step.
 - [ ] Names (release 5): a title with junk ("(Official Video)") is cleaned before the lookup; a song whose
-      name seems swapped or misspelt shows "Is this … by …?" with Use and Keep.
+      name seems swapped or misspelt shows "Title and artist" under Suggestions, with Accept and Decline all.
 - [ ] Untimed lines (release 5): a song whose lyrics have lines without a time keeps them in the file.
 - [ ] A damaged file (release 5): it says damaged, not too short; nothing is written into it.
 - [ ] The quality check (release 6): a known fake FLAC made from an MP3 is red with its line ("The spectrum ends at … kHz"), a real FLAC is

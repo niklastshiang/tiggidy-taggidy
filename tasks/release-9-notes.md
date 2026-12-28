@@ -9,7 +9,7 @@ The settings are tiles now: each one shows with a picture and a line how that pa
 - **Settings as tiles:** twelve tiles in place of one long page. Every setting of release 8 is still there, on the page of its
   tile.
 - **A bar at the bottom:** Songs, Suggestions, Log and Settings are one tap apart, and the number on Suggestions says how many
-  songs wait for you. "Work on songs now" is the button beside the bar.
+  songs wait for you. "Work on songs now" is the button beside it on Songs and Suggestions.
 - **The log:** what the app changed in your songs, day by day, before and after. A tap opens the song.
 - **Assign a song yourself:** a song that is not recognised, or not for sure, has the button "Assign song". You search
   MusicBrainz, see each match with its cover, album and length, and tick what is written. If none fits, the app writes
@@ -19,7 +19,7 @@ The settings are tiles now: each one shows with a picture and a line how that pa
 
 ### Changed
 
-- The filter "With suggestions" is now the place Suggestions, where "Accept all" is, too.
+- The filter "With suggestions" is now the place Suggestions, where "Accept all" of "Ask first" is, too.
 - "What the app is doing" in the settings is now the tile "What is running".
 
 ### Tried

@@ -88,7 +88,7 @@ and its first duty is to leave good titles alone.
    - After a write that ended names, "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten (10), as before.
 9. **The list** shows these songs with the others that have suggestions: the line "<n> songs may have a wrong name" is gone (app-shell-75;
    SPEC-suggestions 15). A name that differs is a row of the item name of the kind differs, so the song counts in the card above the
-   list (manual mode), has "<n> suggestions" on its row and is found with the filter "With suggestions", which is there in both modes.
+   list (manual mode), has "<n> suggestions" on its row and is found at the place Suggestions (until release 9 the filter "With suggestions"), in both modes.
    No notification of its own.
    As built (app-shell-59, 2026-12-09; app-shell-75, 2026-12-16): `NamesLine`, `WrongNamed` and `WrongNames` are removed, `suggestionFor`
    stays (the card's rule). The two tests of `WrongNames` (a row of another stamp does not count, an answered or gone row stops counting)

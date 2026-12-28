@@ -145,7 +145,7 @@ class LeaveOutControllerTest {
         controller.reload()
         assertTrue(state.unreadable)
         assertTrue(row("Music/Books/").out)
-        assertEquals(0, row("Music/Books/").songs)
+        assertNull(row("Music/Books/").songs)
     }
 
     @Test

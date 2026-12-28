@@ -62,8 +62,9 @@
     <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
     <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
     <string name="leave_out_folders_title">Folders</string>
-    <string name="leave_out_unreadable">The folders cannot be read just now. Only those left out are listed.</string>
+    <string name="leave_out_unreadable">The folders cannot be read just now. Listed are only Music, Download and what is left out.</string>
     <string name="leave_out_is_out">Left out: %1$s</string>
+    <string name="leave_out_out">Left out</string>
     <string name="leave_out_with">Left out with %1$s</string>
     <string name="leave_out_show">Show the folders in it</string>
     <string name="leave_out_hide">Hide the folders in it</string>
@@ -164,7 +165,7 @@
     </plurals>
     <string name="status_done_never">The app has not looked yet.</string>
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
-    <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
+    <string name="status_unknown_text">Look under “What is running” in the settings.</string>
     <string name="status_work_now">Work on songs now</string>
     <string name="status_stopped_title">Stopped at %1$d %% battery</string>
     <plurals name="status_stopped_text">

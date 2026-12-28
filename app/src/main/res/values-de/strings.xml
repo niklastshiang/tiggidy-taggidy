@@ -59,8 +59,9 @@
     <string name="leave_out_what">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</string>
     <string name="leave_out_failed">Das ließ sich nicht speichern. Es ist alles wie vorher.</string>
     <string name="leave_out_folders_title">Ordner</string>
-    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur die ausgelassenen.</string>
+    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur Music, Download und die ausgelassenen.</string>
     <string name="leave_out_is_out">Ausgelassen: %1$s</string>
+    <string name="leave_out_out">Ausgelassen</string>
     <string name="leave_out_with">Ausgelassen mit %1$s</string>
     <string name="leave_out_show">Ordner darin zeigen</string>
     <string name="leave_out_hide">Ordner darin ausblenden</string>
@@ -160,7 +161,7 @@
     </plurals>
     <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
-    <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
+    <string name="status_unknown_text">Sieh unter „Was läuft“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt bearbeiten</string>
     <string name="status_stopped_title">Bei %1$d %% Akku gestoppt</string>
     <plurals name="status_stopped_text">
