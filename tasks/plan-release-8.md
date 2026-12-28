@@ -299,6 +299,11 @@ Found by the two reviewers of `git log 4f2ee06..HEAD`, read and kept as they are
 - **After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data limit.** The status card's state 6 does say it.
 - **The list card's button still says "Accept all"** while its dialog says "Accept fills and repairs" (also under "What the owner reads" above).
 - **"Start over" stays offered after the run when the same misses are remembered again.** By design: the miss is remembered with the date of the next look, the row says it, and "Start over" is the way to look at once (second phone round, 2026-12-23, finding seen and kept).
+- **"Suggest it after all" can promise a look that does not come** (found on 2026-12-28 by reading, not reproduced): for a
+  song the app leaves alone (it failed, or the owner undid its change) whose declined suggestion was a fill or a repair
+  and was not kept, the no goes and the note names the next run, but `LibraryRun` keeps such a song out of the queue
+  (`PipelineMemory.leftAlone`, fix F15). "Start over" brings the song back. A *differs* suggestion is not affected: it is
+  judged from what is remembered.
 - **The launcher's second entry "Tiggidy setup (debug)" exists in debug builds only.** Read on 2026-12-23: the activity and its label `setup_debug_label` are in `app/src/debug/` (`AndroidManifest.xml`, `res/values/strings.xml`); `app/src/main/AndroidManifest.xml` has the one launcher activity and `app/src/release/` has no manifest, so a release build has no second entry.
 - **The legend dialog's last entry is below the fold on a Pixel 6 until the dialog is scrolled.** The dialog scrolls; no change.
 
@@ -339,6 +344,20 @@ Open after round 3 (not built):
       states (unplugged, mobile data, a service that does not answer), a failed model download, the two-number
       suggestions card, "before → after" for a change written by this build, GrapheneOS's block of background
       writes, and everything on the Pixel 9 Pro XL.
+
+## Towards the release (2026-12-28)
+
+- [x] The checks of `docs/release-checklist.md` that need no phone, no signing key and no Google host: the versions (ADR
+      0003), the lessons, the code changed after the reviews of 2026-12-23 (b021418 to 15da14c) read once more, the
+      README's passages, the draft of the notes (`tasks/release-8-notes.md`), the number 8.
+- [x] The interview on the lyrics: **not needed for release 8 as it is built** (Claude's reading: the owner put it off on
+      2026-12-22, "das interview machen wir später", and dropped the new view of the lyrics on 2026-12-23). Its points
+      stay below for a later release.
+- [ ] The owner: the look on the Pixel 9 Pro XL, the catcher and the first paragraph, the README's text, the texts of the
+      update window.
+- [ ] The release commit, after that: the README's latest release, "Release 8 was tried", the roadmap line, the AI cost
+      (a price for claude-opus-5-6 is missing in `scripts/ai_usage.py`) and the badges; then the APK with the owner's key and
+      the tag `v8`.
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 

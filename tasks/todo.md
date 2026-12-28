@@ -18,6 +18,9 @@ from the kickoff follows below.
 - [x] The specs for those decisions were confirmed (owner, 2026-12-22, "Ja" at one checkpoint: `SPEC-status.md`, `SPEC-says-what-it-does.md`, `SPEC-setup-bar.md`, `SPEC-standings.md`, `SPEC-changes-shown.md`, `docs/wording.md`) and the build of 2026-12-22 and 23 is done: phases 1 to 8 of `tasks/plan-release-8.md` (about sixty tasks, app-shell-100 to 150 and the modules' tasks), each with its tests first; the shipped specs, the strings parity check, the draft of release 8's "what is new" entry and the README draft (`tasks/release-8-readme-draft.md`) are written. **Built, not seen:** nothing of it has been on a phone. Open (the plan's last list, "Open phone and eyes steps"): the 14 steps of `docs/user-view-release-8.md`, the status card and the setup on the Pixel 6 and 9, the cover gate and the change records over real files of several sources, the upgrade from release 7's database, the owner's reading of the new texts, the pictures, the news entry (draft) and the README draft; one open point of the code: the list card's button still says "Accept all".
 - [ ] The second round of the user's view on a phone: the 14 steps of the document; step 5 decides A8.
 
+- [ ] The release (2026-12-28): what is done and what waits for the owner is in the plan, "Towards the release". The
+      interview is moved to a later release (Claude's reading of the owner's "das interview machen wir später").
+
 ## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
 
 - [x] The title, settled by the owner on 2026-12-21: "Release v7: It writes again, and asks first if you like" (the owner's choice of four, "1."; the first proposal, "GrapheneOS shut the door, so the app uses the window", he turned down: "passt, außer der Catcher"). The README's release entries and the removal of the doubled usage record: "passt".
