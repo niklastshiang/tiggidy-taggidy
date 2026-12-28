@@ -150,7 +150,7 @@ class SetupFlowBarTest {
         flow.selectCoverImprove(false)
         assertNull(runBlocking { flow.confirmBar() })
         assertEquals(
-            listOf(BarChoice(BarItem.entries.toSet() - BarItem.MOOD, improve = false)),
+            listOf(BarChoice(BarChoice.DEFAULT.items - BarItem.MOOD, improve = false)),
             stored,
         )
         assertTrue(setupStore(context).barChosen)

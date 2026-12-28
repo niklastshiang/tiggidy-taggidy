@@ -194,7 +194,7 @@ class UndoChangesAllPathsTest {
             val more = BasicTags(null, null, null, null, null, "Various Artists", 2u)
             check(
                 "album artist, disc",
-                resultOf(songEdit(null, null, null, replacing = more), basic = more),
+                resultOf(songEdit(null, more, null), basic = more),
                 setOf(ChangeItem.ALBUM_ARTIST, ChangeItem.DISC),
             )
             check(

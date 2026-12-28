@@ -193,8 +193,11 @@ class UndoCardStateTest {
                 ChangeItem.BPM to R.string.bar_item_bpm,
                 ChangeItem.EXPLICIT to R.string.song_explicit,
                 ChangeItem.LRC to R.string.song_undo_item_lrc,
+                ChangeItem.ALBUM_ARTIST to R.string.bar_item_album_artist,
+                ChangeItem.DISC to R.string.bar_item_disc_number,
+                ChangeItem.LOUDNESS to R.string.bar_item_loudness,
             )
-        assertEquals(ChangeItem.entries.size - 1, names.size)
+        assertEquals(ChangeItem.entries.toSet(), names.keys)
         for ((item, name) in names) {
             val record = ChangeRecord(listOf(changed(item, null, ChangeValue.Number(1))))
             assertEquals(item.key, name, items(card(record)).single().name)

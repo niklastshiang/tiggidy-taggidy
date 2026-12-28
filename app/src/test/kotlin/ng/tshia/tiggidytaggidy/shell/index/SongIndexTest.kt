@@ -87,6 +87,8 @@ class SongIndexTest {
             dateAdded = dateAdded,
             origin = Origin.NEW,
             thumbnail = "thumb-$id.jpg",
+            discNumber = 1u,
+            trackGain = -650,
         )
 
     private fun bare(id: Int) =

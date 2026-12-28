@@ -544,6 +544,9 @@ class AcceptSuggestionsTest {
             SuggestionItem.GENRE to "Old Genre",
             SuggestionItem.MOOD to "Old Mood",
             SuggestionItem.BPM to "100",
+            SuggestionItem.ALBUM_ARTIST to "",
+            SuggestionItem.DISC to "",
+            SuggestionItem.LOUDNESS to "",
         )
 
     // ----- what is written -------------------------------------------------------------------
@@ -629,6 +632,9 @@ class AcceptSuggestionsTest {
                     SuggestionItem.COVER,
                     SuggestionItem.MOOD,
                     SuggestionItem.BPM,
+                    SuggestionItem.ALBUM_ARTIST,
+                    SuggestionItem.DISC,
+                    SuggestionItem.LOUDNESS,
                 )
             assertEquals(
                 format.name,

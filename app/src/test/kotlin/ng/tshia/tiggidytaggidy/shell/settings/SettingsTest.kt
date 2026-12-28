@@ -32,10 +32,11 @@ class SettingsTest {
     private fun store() = settingsStore(context)
 
     @Test
-    fun defaultsAreEveryItemOnWeekAndTheLibraryDefaults() {
+    fun defaultsAreEveryItemButTheThreeOfRelease10OnWeekAndTheLibraryDefaults() {
         val settings = store()
-        assertEquals(BarItem.entries, settings.barItems)
-        assertTrue(BarItem.entries.all(settings::isOnBar))
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+        assertEquals(BarItem.entries - off, settings.barItems)
+        assertEquals(off, BarItem.entries.filterNot(settings::isOnBar).toSet())
         assertTrue(settings.lyricsWanted)
         assertEquals(Grouping.WEEK, settings.grouping)
         assertEquals(Grouping.WEEK, Grouping.DEFAULT)
@@ -265,6 +266,7 @@ class SettingsTest {
     fun everythingSurvivesANewStoreObject() {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
+        first.setOnBar(BarItem.LOUDNESS, true)
         first.grouping = Grouping.MONTH
         first.coverQuality = CoverQuality.HUGE
         first.colours = ColourSource.OWN
@@ -273,7 +275,8 @@ class SettingsTest {
         first.checkLyrics = true
         first.interval = CheckInterval.HOUR_4
         val second = store()
-        assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.MOOD)
+        assertEquals(BarItem.entries - off, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
         assertEquals(CoverQuality.HUGE, second.coverQuality)
         assertEquals(ColourSource.OWN, second.colours)

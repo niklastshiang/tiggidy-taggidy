@@ -181,6 +181,7 @@ class QueueDatabaseUpgradeTest {
                 "follow_up TEXT notnull=1 pk=0",
                 "why_not TEXT notnull=0 pk=0",
                 "closed TEXT notnull=1 pk=0",
+                "loudness INTEGER notnull=0 pk=0",
             ),
             columns(db, "run_journal"),
         )

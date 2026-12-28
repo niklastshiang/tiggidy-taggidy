@@ -161,7 +161,7 @@ class NoesTest {
             // the stamp with them: the no still holds.
             for ((other, change) in changes) {
                 if (other == item) continue
-                row = change(before).copy(durationMs = 1uL, albumArtist = "Somebody")
+                row = change(before).copy(durationMs = 1uL)
                 assertTrue("$label: not ended by $other", settled.isThere(uri, stamp, item))
             }
             row = before.copy(stamp = FileStamp(1, 2, 3), durationMs = 5uL)
