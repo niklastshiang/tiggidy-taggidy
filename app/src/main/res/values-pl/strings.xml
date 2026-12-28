@@ -1529,6 +1529,17 @@
     <string name="news_9_4_text">Jeśli aplikacja nie rozpozna utworu, wyszukaj go i wybierz właściwy wynik. Przycisk jest w widoku utworu.</string>
     <string name="news_9_5_title">Pominięte</string>
     <string name="news_9_5_text">Aplikacja nie rusza już folderów i utworów, które pominiesz. Znajdziesz to w ustawieniach i w menu utworu.</string>
+    <string name="news_10_catcher">Podgłośnić? Nie trzeba.</string>
+    <string name="news_10_1_title">Wszystkie utwory równie głośne</string>
+    <string name="news_10_1_text">Aplikacja mierzy głośność podczas ładowania i zapisuje ją w utworze. Odtwarzacze znające ReplayGain odtwarzają wtedy wszystkie utwory równie głośno. Na początku wyłączone, w sekcji „Twoje wymagania”.</string>
+    <string name="news_10_2_title">Wykonawca albumu i numer płyty</string>
+    <string name="news_10_2_text">Dwa kolejne punkty twoich wymagań: albumy z gośćmi trzymają się razem, a albumy dwupłytowe mają właściwą kolejność. One też są na początku wyłączone.</string>
+    <string name="news_10_3_title">Większe okładki</string>
+    <string name="news_10_3_text">„Jakość okładki” oznacza teraz 500, 800 lub 1000 pikseli. Okładki poniżej twojego wyboru są wyszukiwane ponownie.</string>
+    <string name="news_10_4_title">Duże okładki zostają duże</string>
+    <string name="news_10_4_text">Aplikacja nie zmniejsza już okładek sama z siebie. Jeśli tego chcesz, na stronie „Okładka” jest przełącznik, a rozmiar wybierasz ty.</string>
+    <string name="news_10_5_title">Nowe utwory, policzone</string>
+    <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

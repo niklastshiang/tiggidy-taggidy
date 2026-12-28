@@ -1444,6 +1444,17 @@
     <string name="news_9_4_text">Se l’app non riconosce un brano, lo cerchi e scegli il risultato giusto. Il pulsante è nel brano.</string>
     <string name="news_9_5_title">Esclusioni</string>
     <string name="news_9_5_text">L’app non tocca più le cartelle e i brani che escludi. Trovi tutto nelle impostazioni e nel menu di un brano.</string>
+    <string name="news_10_catcher">Alzare il volume? Non serve.</string>
+    <string name="news_10_1_title">Tutti i brani allo stesso volume</string>
+    <string name="news_10_1_text">L’app misura il volume durante la carica e lo scrive nel brano. I lettori che conoscono ReplayGain riproducono poi tutti i brani allo stesso volume. All’inizio è disattivato, sotto “I tuoi criteri”.</string>
+    <string name="news_10_2_title">Artista dell’album e numero disco</string>
+    <string name="news_10_2_text">Due voci in più per i tuoi criteri: tengono insieme gli album con ospiti e mettono in ordine gli album doppi. Anche queste all’inizio sono disattivate.</string>
+    <string name="news_10_3_title">Copertine più grandi</string>
+    <string name="news_10_3_text">“Qualità delle copertine” ora significa 500, 800 o 1000 pixel. Le copertine sotto la tua scelta vengono cercate di nuovo.</string>
+    <string name="news_10_4_title">Le copertine grandi restano grandi</string>
+    <string name="news_10_4_text">L’app non rimpicciolisce più le copertine da sola. Se lo vuoi, nella pagina “Copertina” c’è un interruttore, e scegli tu la dimensione.</string>
+    <string name="news_10_5_title">Nuovi brani, contati</string>
+    <string name="news_10_5_text">Un numero su “Brani” dice quanti nuovi brani non hai ancora visto. Sparisce appena hai guardato.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

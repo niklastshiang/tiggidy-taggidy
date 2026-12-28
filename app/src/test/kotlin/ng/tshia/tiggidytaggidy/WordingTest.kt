@@ -114,6 +114,10 @@ class WordingTest {
             "clean_up_take_back" to "last_run_button",
             "last_run_text" to "song_retry",
             "settings_work_check_sub" to "sync_title",
+            "news_10_1_text" to "settings_bar_title",
+            "news_10_3_text" to "settings_cover_title",
+            "news_10_4_text" to "tile_cover",
+            "news_10_5_text" to "place_songs",
         )
 
     private fun texts(dir: String): Map<String, List<String>> {

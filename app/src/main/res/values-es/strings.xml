@@ -1444,6 +1444,17 @@
     <string name="news_9_4_text">Si la app no reconoce una canción, la buscas y eliges el resultado correcto. El botón está en la canción.</string>
     <string name="news_9_5_title">Exclusiones</string>
     <string name="news_9_5_text">La app ya no toca las carpetas y canciones que excluyes. Lo encuentras en los ajustes y en el menú de una canción.</string>
+    <string name="news_10_catcher">¿Subir el volumen? No hace falta.</string>
+    <string name="news_10_1_title">Todas las canciones al mismo volumen</string>
+    <string name="news_10_1_text">La app mide el volumen durante la carga y lo escribe en la canción. Los reproductores que conocen ReplayGain ponen entonces todas las canciones al mismo volumen. Al principio está desactivado, en «Tus criterios».</string>
+    <string name="news_10_2_title">Artista del álbum y número de disco</string>
+    <string name="news_10_2_text">Dos puntos más para tus criterios: mantienen juntos los álbumes con invitados y ponen en orden los álbumes dobles. Al principio también están desactivados.</string>
+    <string name="news_10_3_title">Portadas más grandes</string>
+    <string name="news_10_3_text">«Calidad de la portada» significa ahora 500, 800 o 1000 píxeles. Las portadas por debajo de tu elección se buscan de nuevo.</string>
+    <string name="news_10_4_title">Las portadas grandes siguen siendo grandes</string>
+    <string name="news_10_4_text">La app ya no reduce las portadas por su cuenta. Si lo quieres, la página «Portada» tiene un interruptor para ello, y tú eliges el tamaño.</string>
+    <string name="news_10_5_title">Canciones nuevas, contadas</string>
+    <string name="news_10_5_text">Un número en «Canciones» dice cuántas canciones nuevas no has visto todavía. Desaparece en cuanto las miras.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

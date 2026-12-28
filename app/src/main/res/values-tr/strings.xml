@@ -1359,6 +1359,17 @@
     <string name="news_9_4_text">Uygulama bir şarkıyı tanımazsa onu ara ve doğru sonucu seç. Düğme şarkının içinde.</string>
     <string name="news_9_5_title">Hariç tutulanlar</string>
     <string name="news_9_5_text">Uygulama artık hariç tuttuğun klasörlere ve şarkılara dokunmuyor. Bunu ayarlarda ve şarkının menüsünde bulursun.</string>
+    <string name="news_10_catcher">Sesi açmak mı? Gerek yok.</string>
+    <string name="news_10_1_title">Her şarkı aynı yükseklikte</string>
+    <string name="news_10_1_text">Uygulama ses yüksekliğini şarj sırasında ölçer ve şarkıya yazar. ReplayGain bilen oynatıcılar o zaman her şarkıyı aynı yükseklikte çalar. Başlangıçta kapalıdır, “Ölçütlerin” altındadır.</string>
+    <string name="news_10_2_title">Albüm sanatçısı ve disk numarası</string>
+    <string name="news_10_2_text">Ölçütlerin için iki madde daha: konuk sanatçılı albümleri bir arada tutar, çift albümleri sıraya koyar. Bunlar da başlangıçta kapalıdır.</string>
+    <string name="news_10_3_title">Daha büyük kapaklar</string>
+    <string name="news_10_3_text">“Kapak kalitesi” artık 500, 800 veya 1000 piksel demek. Seçiminin altındaki kapaklar yeniden aranır.</string>
+    <string name="news_10_4_title">Büyük kapaklar büyük kalır</string>
+    <string name="news_10_4_text">Uygulama artık kapakları kendiliğinden küçültmüyor. Bunu istersen “Kapak” sayfasında bir anahtar var, boyutu da sen seçersin.</string>
+    <string name="news_10_5_title">Yeni şarkılar, sayılmış</string>
+    <string name="news_10_5_text">“Şarkılar” üzerindeki sayı, henüz görmediğin kaç yeni şarkı olduğunu söyler. Baktıktan sonra kaybolur.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

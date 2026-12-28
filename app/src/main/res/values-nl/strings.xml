@@ -1359,6 +1359,17 @@
     <string name="news_9_4_text">Herkent de app een nummer niet, zoek het dan zelf en kies het juiste resultaat. De knop staat bij het nummer.</string>
     <string name="news_9_5_title">Overgeslagen</string>
     <string name="news_9_5_text">De app blijft nu af van mappen en nummers die je overslaat. Je vindt het in de instellingen en in het menu van een nummer.</string>
+    <string name="news_10_catcher">Harder zetten? Niet nodig.</string>
+    <string name="news_10_1_title">Alle nummers even hard</string>
+    <string name="news_10_1_text">De app meet de geluidssterkte tijdens het opladen en schrijft die in het nummer. Spelers die ReplayGain kennen, spelen dan alle nummers even hard. In het begin uit, onder ‘Jouw eisen’.</string>
+    <string name="news_10_2_title">Albumartiest en schijfnummer</string>
+    <string name="news_10_2_text">Twee extra punten voor jouw eisen: albums met gasten blijven bij elkaar en dubbelalbums staan op volgorde. Ook die zijn in het begin uit.</string>
+    <string name="news_10_3_title">Grotere hoezen</string>
+    <string name="news_10_3_text">‘Hoeskwaliteit’ betekent nu 500, 800 of 1000 pixels. Hoezen onder je keuze worden opnieuw gezocht.</string>
+    <string name="news_10_4_title">Grote hoezen blijven groot</string>
+    <string name="news_10_4_text">De app verkleint hoezen niet meer uit zichzelf. Wil je dat wel, dan heeft de pagina ‘Hoes’ er een schakelaar voor en kies jij het formaat.</string>
+    <string name="news_10_5_title">Nieuwe nummers, geteld</string>
+    <string name="news_10_5_text">Een getal bij ‘Nummers’ zegt hoeveel nieuwe nummers je nog niet hebt gezien. Zodra je hebt gekeken, is het weg.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>
