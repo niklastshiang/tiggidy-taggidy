@@ -341,7 +341,7 @@ class ListStateBuilderTest {
             Mark(BarItem.QUALITY, MarkState.LOW_QUALITY),
             row.marks.last(),
         )
-        assertEquals(BarItem.entries, row.gaps)
+        assertEquals(SettingsSnapshot().barItems, row.gaps)
 
         val full = build(listOf(TestRows.complete(2))).newSongs.single().rows.single()
         assertEquals("Title 2", full.title)

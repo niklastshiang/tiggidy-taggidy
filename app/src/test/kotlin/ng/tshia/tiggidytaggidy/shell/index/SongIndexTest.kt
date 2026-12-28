@@ -354,7 +354,9 @@ class SongIndexTest {
         db.close()
         db = QueueDatabase(context, name)
         val upgraded = SongIndex(db)
-        assertEquals(full(1).copy(explicit = false), upgraded.get(uri(1)))
+        // The columns that came later are empty until the file is read again.
+        val old = full(1).copy(explicit = false, discNumber = null, trackGain = null)
+        assertEquals(old, upgraded.get(uri(1)))
         assertFalse(upgraded.isCurrent(uri(1), stamp))
         upgraded.put(full(1))
         assertEquals(true, upgraded.get(uri(1))?.explicit)
