@@ -80,6 +80,8 @@ class TagsAndCover(
     private val fillable: () -> List<BarItem> = ::fillableItems,
     /** Whether an item counts as there: it waits as a suggestion or was declined (pipeline-27). */
     private val there: ItemsThere = NOTHING_THERE,
+    /** What the owner said the song is goes along with the job's write, too (SPEC-assign 8). */
+    private val words: OwnersWords = OwnersWords.PROCESS,
 ) : SongExtras {
 
     override fun wanted(): Boolean =
@@ -258,6 +260,7 @@ class TagsAndCover(
     ) {
         if (after != null) {
             identities.follow(song.uri, before, after)
+            words.follow(song.uri, before, after)
             covers.follow(song.uri, before, after)
             coversFound.follow(song.uri, before, after)
             quality.follow(song.uri, before, after)

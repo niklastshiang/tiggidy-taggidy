@@ -48,6 +48,13 @@ class LeftOut(private val db: QueueDatabase) {
     fun holds(uri: Uri, relativePath: String): Boolean =
         holdsIn(db.readableDatabase, uri, relativePath)
 
+    /**
+     * The song at [uri] as [media] has it now when it is left out, whom the queue no longer knows
+     * (SPEC-leave-out 5); null for every other song, and for one that is gone.
+     */
+    fun songOf(uri: Uri, media: MediaSource): Song? =
+        media.song(uri)?.takeIf { holds(uri, it.relativePath) }
+
     /** Leaves the folder [path] out; the URIs of the queue's songs that left with it. */
     fun leaveOutFolder(path: String): List<Uri> {
         require(path.endsWith("/")) { "a folder's path ends with a slash" }

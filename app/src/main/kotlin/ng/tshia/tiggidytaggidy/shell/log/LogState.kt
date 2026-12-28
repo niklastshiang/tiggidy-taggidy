@@ -50,10 +50,16 @@ data class LogEntry(
     val title: String?,
     val artist: String?,
     val thumbnail: String?,
+    /** The song is on the phone and was left out since: named, and nothing to open. */
+    val leftOut: Boolean = false,
 ) {
     /** The song is not on the phone any more: there is nothing to open. */
     val gone: Boolean
         get() = title == null
+
+    /** Whether a tap can open the song. */
+    val opens: Boolean
+        get() = !gone && !leftOut
 }
 
 /** The entries of one day, newest first. */
@@ -77,6 +83,8 @@ class LogSources(
     val songs: () -> List<IndexedSong>,
     /** The file names of the songs the app knows, also of those the index does not hold yet. */
     val names: () -> Map<Uri, String>,
+    /** The file name of a song that was left out; null for every other. */
+    val leftOut: (Uri) -> String? = { null },
 )
 
 /** Reads the log's state from [sources]; the days are those of [clock]'s time zone. */
@@ -86,6 +94,9 @@ fun readLog(sources: LogSources, clock: Clock, limit: Int = LOG_LIMIT): LogState
     if (read.isEmpty()) return LogState()
     val songs = sources.songs().associateBy { it.uri }
     val names = sources.names()
+    // Asked once per song, and only for those nobody else names.
+    val out = read.map { it.uri }.distinct().filter { it !in songs && it !in names }
+    val leftOut = out.mapNotNull { uri -> sources.leftOut(uri)?.let { uri to it } }.toMap()
     val today = LocalDate.now(clock)
     val days =
         read
@@ -95,16 +106,18 @@ fun readLog(sources: LogSources, clock: Clock, limit: Int = LOG_LIMIT): LogState
             .map { (date, steps) ->
                 LogDay(
                     groupLabel(Grouping.DAY, date, today),
-                    steps.map { entry(it, songs[it.uri], names[it.uri]) },
+                    steps.map { entry(it, songs[it.uri], names[it.uri], leftOut[it.uri]) },
                 )
             }
     return LogState(days, more = read.size > limit)
 }
 
-private fun entry(step: LogStep, song: IndexedSong?, name: String?) =
+private fun entry(step: LogStep, song: IndexedSong?, name: String?, leftOut: String?) =
     LogEntry(
         step,
-        title = song?.let { it.title?.takeIf(String::isNotBlank) ?: it.displayName } ?: name,
+        title =
+            song?.let { it.title?.takeIf(String::isNotBlank) ?: it.displayName } ?: name ?: leftOut,
         artist = song?.artist?.takeIf { it.isNotBlank() },
         thumbnail = song?.thumbnail,
+        leftOut = song == null && name == null && leftOut != null,
     )

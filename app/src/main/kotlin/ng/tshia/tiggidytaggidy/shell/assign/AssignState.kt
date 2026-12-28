@@ -5,7 +5,10 @@ import ng.tshia.tiggidytaggidy.core.AssignMatch
 import ng.tshia.tiggidytaggidy.core.AssignNames
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.cover.Candidate
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.owner.Assigned
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
@@ -151,9 +154,36 @@ internal fun choiceOf(state: AssignState): OwnersChoice? {
                 )
             },
         names = names.takeIf { it.title != null || it.artist != null },
-        assigned = Assigned(match.identity, tags.takeIf { it != NO_TAGS }),
+        assigned = Assigned(match.identity, tags.takeIf { it != NO_TAGS }, declinedIn(state)),
     )
 }
+
+/**
+ * The lines the owner took the tick from although the file has nothing there (SPEC-assign 8): the
+ * remembered match would fill them at the next run. What differs was not ticked by itself and is no
+ * answer.
+ */
+private fun declinedIn(state: AssignState): List<DeclinedLine> =
+    state.changes
+        .filter { !it.ticked && it.before == null }
+        .mapNotNull { line ->
+            val item =
+                when (line.item) {
+                    AssignItem.ALBUM -> SuggestionItem.ALBUM
+                    AssignItem.YEAR -> SuggestionItem.YEAR
+                    AssignItem.TRACK -> SuggestionItem.TRACK
+                    AssignItem.COVER -> SuggestionItem.COVER
+                    // Nothing fills a name but the owner's word.
+                    AssignItem.TITLE,
+                    AssignItem.ARTIST -> return@mapNotNull null
+                }
+            // Another picture is as unwanted as this one: the no is for whatever is found.
+            DeclinedLine(
+                item,
+                line.after.takeIf { item != SuggestionItem.COVER },
+                SuggestionPlans.said(state.song, item).orEmpty(),
+            )
+        }
 
 private val NO_TAGS = BasicTags(null, null, null, null, null)
 

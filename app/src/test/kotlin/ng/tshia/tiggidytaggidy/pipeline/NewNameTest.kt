@@ -13,13 +13,19 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -168,7 +174,10 @@ class NewNameTest {
         queue.markDone(song)
     }
 
-    private val assigned = AssignedSong(db, memory, identities, covers, genres, queue) { started++ }
+    private val words = OwnersWords()
+
+    private val assigned =
+        AssignedSong(db, memory, identities, covers, genres, queue, words) { started++ }
 
     @Test
     fun theMatchTheOwnerChoseIsWhatTheAppRemembersAndTheSongStartsOver() {
@@ -192,9 +201,41 @@ class NewNameTest {
         covers.remember(uri, stamp, CoverRecalled.KeptByOwner)
         assigned.written(song, stamp, null)
         assertEquals(Recalled.New, identities.recall(uri, stamp))
+        assertEquals(OwnersWord(stamp, null, ownCover = true), words.of(uri))
         // The owner's own cover is no miss: it stays theirs.
         assertEquals(CoverRecalled.KeptByOwner, covers.recall(uri, stamp))
         assertEquals(QueueState.QUEUED, queue.state(song))
         assertEquals(1, started)
+    }
+
+    @Test
+    fun whatHeTookTheTickFromIsHisNoAsLongAsTheFileSaysNothingThere() {
+        done()
+        val noes =
+            listOf(
+                DeclinedLine(SuggestionItem.ALBUM, "Randnotizen", ""),
+                DeclinedLine(SuggestionItem.COVER, null, ""),
+            )
+        assigned.written(song, stamp, identity, noes)
+        val declined = Declined(db)
+        assertTrue(declined.holds(uri, SuggestionItem.ALBUM, ""))
+        assertTrue(declined.holds(uri, SuggestionItem.COVER, ""))
+        assertFalse(declined.holds(uri, SuggestionItem.YEAR, ""))
+        assertFalse(declined.holds(uri, SuggestionItem.ALBUM, "Another"))
+    }
+
+    @Test
+    fun hisWordGoesAlongWithEveryWriteOfTheFileItIsFor() {
+        val later = stamp.copy(generationModified = 43)
+        words.keep(uri, OwnersWord(stamp, identity, ownCover = true))
+        words.follow(uri, later, stamp.copy(generationModified = 44))
+        assertEquals(OwnersWord(stamp, identity, ownCover = true), words.of(uri))
+        words.follow(uri, stamp, later)
+        assertEquals(OwnersWord(later, identity, ownCover = true), words.of(uri))
+        // An undo may have put another cover back.
+        words.follow(uri, later, stamp, withCover = false)
+        assertEquals(OwnersWord(stamp, identity, ownCover = false), words.of(uri))
+        words.drop(uri)
+        assertNull(words.of(uri))
     }
 }
