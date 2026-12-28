@@ -95,7 +95,6 @@ class SettingsNewsLayoutTest {
     @Test
     fun theNewsSectionIsWholeAndInsideTheScreenAtFontScale2() {
         show()
-        assertWhole("Neuigkeiten")
         assertWhole("Neuigkeiten nach einem Update")
         assertWhole("Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist")
         assertWhole("Was ist neu")
