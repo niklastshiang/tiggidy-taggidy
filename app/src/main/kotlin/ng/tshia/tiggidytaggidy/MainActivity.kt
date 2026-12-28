@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.map
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
@@ -78,16 +79,20 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * How many songs have suggestions, for the bar under the settings and the log. Asked for only
-     * where the bar is drawn: the list's state holder must not start working during the setup.
+     * The numbers for the bar under the settings and the log. Asked for only where the bar is
+     * drawn: the list's state holder must not start working during the setup.
      */
     @Composable
-    private fun waitingSongs(): Int {
+    private fun barCounts(): BarCounts {
         val controller = list.controller
-        val waiting by
-            remember(controller) { controller.state.map { it?.suggestionSongs ?: 0 } }
-                .collectAsState(0)
-        return waiting
+        val counts by
+            remember(controller) {
+                    controller.state.map { list ->
+                        list?.let { BarCounts(it.arrived.size, it.suggestionSongs) } ?: BarCounts()
+                    }
+                }
+                .collectAsState(BarCounts())
+        return counts
     }
 
     override fun onStart() {
@@ -198,7 +203,7 @@ class MainActivity : ComponentActivity() {
                             onTop = onTop,
                             details = settings.details,
                             onOpen = { navigator.open(Destination.SettingsPage(it)) },
-                            suggestions = waitingSongs(),
+                            counts = barCounts(),
                             onPlace = showPlace,
                         )
                     },
@@ -224,7 +229,7 @@ class MainActivity : ComponentActivity() {
                             thumbnails,
                             onOpenSong = { navigator.open(Destination.Song(it)) },
                             onTop = onTop,
-                            suggestions = waitingSongs(),
+                            counts = barCounts(),
                             onPlace = showPlace,
                         )
                     },

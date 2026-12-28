@@ -62,7 +62,6 @@ import kotlinx.coroutines.flow.first
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
-import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
@@ -491,6 +490,7 @@ private fun labelOf(state: SongState, swipe: SwipeView?, current: Int): Pair<Str
             (state.coverSize?.let { stringResource(R.string.song_cover_size, it.width, it.height) }
                 ?: if (state.hasCover) null else stringResource(R.string.song_swipe_no_cover))
     }
+    val limit = swipe?.limit?.toInt()
     return when (val candidate = page?.candidate) {
         null -> stringResource(R.string.song_swipe_loading) to null
         is Candidate.BeforeApp -> stringResource(R.string.song_swipe_before) to page.size.sizeLine()
@@ -498,8 +498,8 @@ private fun labelOf(state: SongState, swipe: SwipeView?, current: Int): Pair<Str
             stringResource(R.string.song_swipe_own) to
                 page.size?.let {
                     val line = stringResource(R.string.song_cover_size, it.width, it.height)
-                    if (maxOf(it.width, it.height) > Pictures.MAX_SIDE) {
-                        stringResource(R.string.song_swipe_own_large, line)
+                    if (limit != null && maxOf(it.width, it.height) > limit) {
+                        stringResource(R.string.song_swipe_own_large, line, limit)
                     } else {
                         line
                     }

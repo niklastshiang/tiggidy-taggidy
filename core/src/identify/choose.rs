@@ -239,6 +239,7 @@ fn identity(
         cover_releases: cover_releases(pool, release, album),
         own_album,
         editions,
+        knows_discs: true,
     }
 }
 
@@ -289,6 +290,8 @@ fn release_of(release: &FoundRelease) -> Release {
         title: release.title.clone(),
         year: release.year,
         track_number: release.position,
+        album_artist: release.album_artist.clone(),
+        disc_number: release.disc,
     }
 }
 

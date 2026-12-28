@@ -22,6 +22,8 @@ fn all() -> BasicTags {
         album: Some("A Night at the Opera".to_owned()),
         year: Some(1975),
         track_number: Some(11),
+        album_artist: Some("Queen and Friends".to_owned()),
+        disc_number: Some(2),
     }
 }
 
@@ -42,6 +44,8 @@ fn basic(details: &SongDetails) -> BasicTags {
         album: details.tags.album.clone(),
         year: details.year,
         track_number: details.track_number,
+        album_artist: details.album_artist.clone(),
+        disc_number: details.disc_number,
     }
 }
 
@@ -50,7 +54,7 @@ fn v23_with(frames: &[(&str, &[u8])]) -> Vec<u8> {
 }
 
 #[test]
-fn every_format_gets_the_five_fields() {
+fn every_format_gets_the_seven_fields() {
     let enc = support::text_body("encoder");
     let builders: [(&str, Vec<u8>); 8] = [
         ("mp3 without a tag", support::mp3()),
@@ -172,6 +176,8 @@ fn the_vorbis_keys_are_the_usual_ones() {
         ("ALBUM", "A Night at the Opera"),
         ("DATE", "1975"),
         ("TRACKNUMBER", "11"),
+        ("ALBUMARTIST", "Queen and Friends"),
+        ("DISCNUMBER", "2"),
     ] {
         assert_eq!(tag.get(key), Some(value), "{key}");
     }
@@ -354,6 +360,8 @@ fn the_empty_fields_are_the_ones_a_write_fills() {
         BarItem::Album,
         BarItem::Year,
         BarItem::TrackNumber,
+        BarItem::AlbumArtist,
+        BarItem::DiscNumber,
     ];
     for bytes in [
         support::mp3(),
@@ -418,5 +426,83 @@ fn a_year_of_zero_is_no_year_and_a_track_of_zero_is_none() {
             ItemState::Missing,
             "{name}: the bar misses it"
         );
+    }
+}
+
+/// A FLAC with these comments.
+fn flac_with(comments: &[&[u8]]) -> Vec<u8> {
+    support::flac_with_blocks(&[(4, &support::vorbis_comments(b"v", comments))])
+}
+
+/// An MP3 whose `TXXX` frame `name` says `value`.
+fn mp3_with_txxx(name: &str, value: &str) -> Vec<u8> {
+    let body = [&[0][..], name.as_bytes(), &[0], value.as_bytes()].concat();
+    v23_with(&[("TXXX", &body)])
+}
+
+/// SPEC-more-tags 4: a value under another program's spelling is a value, and is read as one.
+#[test]
+fn an_album_artist_under_another_spelling_stays() {
+    for (name, bytes) in [
+        ("ALBUM ARTIST", flac_with(&[b"ALBUM ARTIST=Mine"])),
+        ("TXXX:ALBUMARTIST", mp3_with_txxx("ALBUMARTIST", "Mine")),
+        ("TXXX:ALBUM ARTIST", mp3_with_txxx("Album Artist", "Mine")),
+        ("TPE2", v23_with(&[("TPE2", &support::text_body("Mine"))])),
+        (
+            "aART",
+            support::mp4_with_ilst(Some(&[support::ilst_item(
+                *b"aART",
+                &[support::data_box(0, 1, b"Mine")],
+            )])),
+        ),
+    ] {
+        assert!(!empty(&bytes).contains(&BarItem::AlbumArtist), "{name}");
+        let written = details(&write(bytes, &all()));
+        assert_eq!(written.album_artist.as_deref(), Some("Mine"), "{name}");
+        assert_eq!(written.disc_number, Some(2), "{name}");
+    }
+}
+
+#[test]
+fn a_disc_number_stays_under_every_spelling_and_a_total_stays_beside_a_new_one() {
+    let disk = |number: u8, total: u8| {
+        support::mp4_with_ilst(Some(&[support::ilst_item(
+            *b"disk",
+            &[support::data_box(0, 0, &[0, 0, 0, number, 0, total])],
+        )]))
+    };
+    let tpos = |text: &str| v23_with(&[("TPOS", &support::text_body(text))]);
+    for (name, bytes) in [
+        ("TPOS", tpos("1/3")),
+        ("DISCNUMBER", flac_with(&[b"DISCNUMBER=1"])),
+        ("disk", disk(1, 3)),
+    ] {
+        assert!(!empty(&bytes).contains(&BarItem::DiscNumber), "{name}");
+        assert_eq!(
+            details(&write(bytes, &all())).disc_number,
+            Some(1),
+            "{name}"
+        );
+    }
+    // `lofty` has no place for `DISC`: it reads as none, but a second number beside it helps nobody.
+    let other = flac_with(&[b"DISC=1"]);
+    assert!(!empty(&other).contains(&BarItem::DiscNumber));
+    assert_eq!(details(&write(other, &all())).disc_number, None);
+    for (name, bytes) in [("TPOS", tpos("0/3")), ("disk", disk(0, 3))] {
+        assert!(empty(&bytes).contains(&BarItem::DiscNumber), "{name}");
+        let written = write(bytes, &all());
+        assert_eq!(details(&written).disc_number, Some(2), "{name}");
+        let total = if name == "disk" {
+            Mp4File::read_from(&mut Cursor::new(written), ParseOptions::new())
+                .expect("reads")
+                .ilst()
+                .and_then(lofty::mp4::Ilst::disk_total)
+        } else {
+            MpegFile::read_from(&mut Cursor::new(written), ParseOptions::new())
+                .expect("reads")
+                .id3v2()
+                .and_then(Accessor::disk_total)
+        };
+        assert_eq!(total, Some(3), "{name}");
     }
 }

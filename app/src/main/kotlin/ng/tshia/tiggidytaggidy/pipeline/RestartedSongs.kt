@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Restarts
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
@@ -74,6 +75,7 @@ fun forgetForRestart(
     val identities = IdentityMemory(database)
     val covers = CoverMemory(database)
     val tempos = TempoMemory(database)
+    val loudness = LoudnessMemory(database)
     val qualities = QualityMemory(database)
     val genreMoods = GenreMoodMemory(database)
     val suggestions = suggestionStore(context, database)
@@ -82,6 +84,7 @@ fun forgetForRestart(
         identities.forget(uri)
         covers.forget(uri)
         tempos.forget(uri)
+        loudness.forget(uri)
         qualities.forget(uri)
         genreMoods.forget(uri)
         suggestions.forget(uri)

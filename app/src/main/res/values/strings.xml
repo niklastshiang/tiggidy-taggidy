@@ -9,13 +9,17 @@
     <string name="place_suggestions">Suggestions</string>
     <string name="place_log">Log</string>
     <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d new song</item>
+        <item quantity="other">%1$d new songs</item>
+    </plurals>
     <plurals name="suggestions_waiting">
         <item quantity="one">%1$d song is waiting for your yes or no.</item>
         <item quantity="other">%1$d songs are waiting for your yes or no.</item>
     </plurals>
-    <string name="suggestions_none">No song is waiting for your answer. When the app finds something that you should decide, the song is here.</string>
+    <string name="suggestions_none">No requests from the audience. When the app finds something that you should decide, the song is here.</string>
     <string name="log_sub">What the app changed in your songs.</string>
-    <string name="log_none">Nothing here yet. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
+    <string name="log_none">Still a blank record. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
     <string name="log_unreadable">The log could not be read. Open it again later.</string>
     <plurals name="log_more">
         <item quantity="one">Only the newest %1$d change is shown.</item>
@@ -84,7 +88,7 @@
         <item quantity="one">%1$d match at MusicBrainz</item>
         <item quantity="other">%1$d matches at MusicBrainz</item>
     </plurals>
-    <string name="assign_none">No match at MusicBrainz</string>
+    <string name="assign_none">No hit at MusicBrainz</string>
     <string name="assign_failed">MusicBrainz cannot be reached right now. Check the network and search again.</string>
     <string name="assign_same_length">same length</string>
     <string name="assign_longer">%1$d\u00A0s longer</string>
@@ -107,8 +111,8 @@
     <string name="assign_use">Use</string>
 
     <string name="tile_undo_none">No data</string>
-    <string name="tile_running_none">Nothing at the moment</string>
-    <string name="tile_running_job">A run is at work</string>
+    <string name="tile_running_none">The studio is quiet</string>
+    <string name="tile_running_job">Busy in the studio</string>
     <string name="tile_setup_done">Everything is allowed</string>
     <string name="tile_setup_open">Not allowed: %1$d</string>
     <string name="tile_about_version">Version %1$s</string>
@@ -133,31 +137,31 @@
     </plurals>
     <string name="notification_grants_text">Android lets the app write to your songs only while it is open.</string>
     <string name="notification_suggestions_text">Look through them and accept what you want. Nothing has been written into your files.</string>
-    <string name="notification_progress_title">Working on songs</string>
+    <string name="notification_progress_title">Songs in the studio</string>
     <plurals name="notification_progress_text">
         <item quantity="one">%1$d of %2$d song done</item>
         <item quantity="other">%1$d of %2$d songs done</item>
     </plurals>
-    <string name="progress_looking">Looking at which songs need work.</string>
+    <string name="progress_looking">Checking which songs need studio time.</string>
     <string name="status_paused_title">Paused</string>
     <string name="status_paused_text">Until the permissions above are allowed, the app does no work at all, not even looking for new songs.</string>
-    <string name="status_working_title">Working on songs</string>
+    <string name="status_working_title">Songs in the studio</string>
     <plurals name="status_working_text">
         <item quantity="one">%1$d of %2$d song done.</item>
         <item quantity="other">%1$d of %2$d songs done.</item>
     </plurals>
-    <string name="status_charger_title">Waiting for the charger</string>
+    <string name="status_charger_title">Back on at the charger</string>
     <plurals name="status_charger_text">
         <item quantity="one">%1$d song waits. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
         <item quantity="other">%1$d songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
     </plurals>
-    <string name="status_network_title">Waiting for a network without a data limit</string>
+    <string name="status_network_title">Back on with a network without a data limit</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d song waits. The app goes on when Wi-Fi is there.</item>
         <item quantity="other">%1$d songs wait. The app goes on when Wi-Fi is there.</item>
     </plurals>
-    <string name="status_both_title">Waiting for the charger and a network without a data limit</string>
-    <string name="status_done_title">Everything is done</string>
+    <string name="status_both_title">Back on at the charger, with a network without a data limit</string>
+    <string name="status_done_title">All in tune</string>
     <string name="status_done_last">Last looked at %1$s.</string>
     <plurals name="status_done_next">
         <item quantity="one">Next look in about %1$d minute.</item>
@@ -188,7 +192,7 @@
         <item quantity="one">Asking Android for write access to %1$d song.</item>
         <item quantity="other">Asking Android for write access to %1$d songs.</item>
     </plurals>
-    <string name="status_owner_title">Waiting for your answer</string>
+    <string name="status_owner_title">That’s your cue</string>
     <plurals name="status_owner_text">
         <item quantity="one">%1$d song has suggestions.</item>
         <item quantity="other">%1$d songs have suggestions.</item>
@@ -223,7 +227,7 @@
     <string name="setup_action_app_settings">Open the app’s settings</string>
 
     <!-- Setup step 1: music access -->
-    <string name="setup_music_title">Find your songs</string>
+    <string name="setup_music_title">Your songs, centre stage</string>
     <string name="setup_music_text">Tiggidy Taggidy reads the songs in Music and Download to see what each one is missing.</string>
     <string name="setup_music_action">Allow music access</string>
     <string name="setup_music_state_off">Not allowed yet</string>
@@ -282,11 +286,11 @@
     <string name="setup_genre_mood_licence">By the Music Technology Group, Barcelona; free for non-commercial use (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
-    <string name="scan_title">Reading songs</string>
+    <string name="scan_title">Soundcheck: who’s in the band?</string>
     <string name="scan_of">of %1$d</string>
     <string name="scan_progress">Progress: %1$d of %2$d</string>
-    <string name="scan_text">The app looks into every song in Music and Download once, to see what it has and what it lacks.</string>
-    <string name="scan_hint">You can leave the app. The reading goes on in the background, and the list is here when you come back.</string>
+    <string name="scan_text">Every song in Music and Download steps on stage once, so the app can see what it has and what it lacks.</string>
+    <string name="scan_hint">You can leave the app. The soundcheck goes on in the background, and the list is here when you come back.</string>
 
     <!-- The list -->
     <string name="list_title">Your songs</string>
@@ -303,8 +307,8 @@
     <string name="list_cancel">Cancel</string>
     <string name="list_empty_waiting">Songs are read as soon as %1$s is allowed.</string>
     <string name="list_empty_names_and">%1$s and %2$s</string>
-    <string name="list_empty_reading">Reading your songs. The first time this can take a few minutes.</string>
-    <string name="list_empty_none">No songs in Music or Download yet.</string>
+    <string name="list_empty_reading">Still at the soundcheck: the app is reading your songs. The first time this can take a few minutes.</string>
+    <string name="list_empty_none">Silence in the hall: no songs in Music or Download yet. Download one and the show begins.</string>
     <string name="list_progress_title">Timing lyrics · %1$d of %2$d</string>
     <string name="list_progress_description">Progress: %1$d%%</string>
     <string name="list_progress_label">Timing lyrics</string>
@@ -316,7 +320,7 @@
     <string name="search_button">Search</string>
     <string name="search_hint">Title, artist or album</string>
     <string name="search_close">Close the search</string>
-    <string name="search_none">No song matches “%1$s”</string>
+    <string name="search_none">“%1$s” isn’t playing tonight</string>
     <string name="search_none_filter">“%1$s” is on, so songs that meet the bar are not searched.</string>
 
     <!-- Notices on the list: a title and one line per requirement -->
@@ -431,18 +435,20 @@
     <string name="bar_item_title">title</string>
     <string name="bar_item_artist">artist</string>
     <string name="bar_item_album">album</string>
+    <string name="bar_item_album_artist">album artist</string>
     <string name="bar_item_year">year</string>
     <string name="bar_item_track_number">track number</string>
+    <string name="bar_item_disc_number">disc number</string>
     <string name="bar_item_cover">cover</string>
     <string name="bar_item_subgenre">subgenre</string>
     <string name="bar_item_mood">mood</string>
     <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">loudness</string>
     <string name="bar_item_synced_lyrics">synced lyrics</string>
     <string name="bar_item_quality">quality</string>
 
     <!-- A song -->
     <string name="song_back">Back</string>
-    <string name="song_tag_album_artist">Album artist</string>
     <string name="song_tag_genre">Genre</string>
     <string name="song_missing_value">Missing</string>
     <string name="song_no_cover">No cover yet</string>
@@ -463,6 +469,8 @@
     <string name="sync_no_battery">Nothing will be timed: the battery setting “Unrestricted” is missing.</string>
     <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
     <string name="sync_bpm">BPM and quality are checked only while the phone is charging. Without the charger they are left out.</string>
+    <string name="sync_bpm_loudness">BPM, loudness and quality are checked only while the phone is charging. Without the charger they are left out.</string>
+    <string name="sync_loudness">Loudness and quality are checked only while the phone is charging. Without the charger they are left out.</string>
     <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
     <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.</string>
     <string name="sync_running">Lyrics are being timed right now. Stop it with Cancel on the progress card or in the notification.</string>
@@ -585,7 +593,7 @@
         <item quantity="one">%1$d song still has credits or adverts in its lyrics.</item>
         <item quantity="other">%1$d songs still have credits or adverts in their lyrics.</item>
     </plurals>
-    <string name="clean_up_empty_title">Nothing to clean up</string>
+    <string name="clean_up_empty_title">A clean take</string>
     <string name="clean_up_empty_text">No credits or adverts were found in your songs’ lyrics.</string>
     <string name="clean_up_looking">Looking through the lyrics</string>
     <string name="settings_lyrics_title">Lyrics</string>
@@ -692,13 +700,13 @@
     <string name="song_swipe_archive">Cover Art Archive</string>
     <string name="song_swipe_compilation">%1$s · compilation</string>
     <string name="song_swipe_own">Your own picture</string>
-    <string name="song_swipe_own_large">%1$s · used at 1200 px</string>
+    <string name="song_swipe_own_large">%1$s · used at %2$d px</string>
     <string name="song_swipe_end">Another picture</string>
     <string name="song_swipe_stays">The cover in the file stays</string>
     <string name="song_swipe_pick">Picture from file</string>
     <string name="song_swipe_cov">Covers on COV (browser)</string>
     <string name="song_swipe_cov_back">Saved a picture on COV? Use it with “Picture from file”.</string>
-    <string name="song_swipe_loading">Looking for covers</string>
+    <string name="song_swipe_loading">Digging through the crates for covers</string>
     <string name="song_swipe_unreachable">The archive cannot be reached, its covers are missing</string>
     <string name="song_swipe_not_recognised">Not recognised, so no covers from the archive</string>
     <string name="song_swipe_dots">%1$d of %2$d</string>
@@ -739,13 +747,16 @@
     <string name="settings_cover_fill">Fill in missing covers</string>
     <string name="settings_cover_fill_sub">Finds a cover for a song that has none, maybe one from another release of the album.</string>
     <string name="settings_cover_improve">Improve existing covers</string>
-    <string name="settings_cover_improve_sub">Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.</string>
+    <string name="settings_cover_improve_sub">Replaces a cover that is too small, not square or from another release.</string>
     <string name="settings_cover_quality_note">Used while “Improve existing covers” is on.</string>
     <string name="settings_sub_artist">Filled when empty. A trailing “ - Topic” is cut.</string>
     <string name="settings_bar_legend">Bold: the app fills it when it is empty. Grey: looked up or heard, or only checked.</string>
     <string name="settings_sub_year">The app can fill it when it is empty: the album’s year</string>
     <string name="settings_sub_subgenre">From MusicBrainz, else heard while charging. A broad genre such as “Electronic” is replaced.</string>
     <string name="settings_sub_bpm">Measured while charging, when it is empty or a range such as “120–130”.</string>
+    <string name="settings_sub_album_artist">Filled when empty: who the whole album is by. Keeps albums with guests together.</string>
+    <string name="settings_sub_disc">Filled when empty: which disc of the album the song is on.</string>
+    <string name="settings_sub_loudness">Measured while charging. Players that know ReplayGain then play all songs equally loud. The music itself stays as it is.</string>
     <string name="settings_sub_mood">Heard while charging, when it is empty</string>
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>
@@ -754,6 +765,12 @@
     <string name="settings_cover_nice">Quite nice</string>
     <string name="settings_cover_huge">Huge</string>
     <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Make large covers smaller</string>
+    <string name="settings_cover_shrink_sub">New covers, and existing ones while “Improve existing covers” is on. Off: the app changes no cover for being too large.</string>
+    <string name="settings_cover_limit_title">Longest side</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
     <string name="settings_grouping_title">Group new songs by</string>
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Day</string>
@@ -776,7 +793,7 @@
     <string name="settings_hue_pink">Pink</string>
     <string name="settings_work_title">Work</string>
     <string name="settings_work_existing">Also work on existing songs</string>
-    <string name="settings_work_existing_sub">New songs always come first. A large collection takes many nights of charging.</string>
+    <string name="settings_work_existing_sub">New songs always come first. A large record collection takes many nights of charging.</string>
     <string name="settings_work_check">Check LRCLIB’s times on the phone</string>
     <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Work on songs now”</string>
     <string name="settings_interval_title">Also look for new songs every</string>
@@ -864,6 +881,9 @@
     <string name="status_details_job_enqueued">Waiting to start</string>
     <string name="status_details_job_running">Running</string>
     <string name="status_details_job_blocked">Waits for another run</string>
+    <string name="status_details_job_charger">Waiting for the charger</string>
+    <string name="status_details_job_network">Waiting for a network without a data limit</string>
+    <string name="status_details_job_both">Waiting for the charger and a network without a data limit</string>
     <string name="status_details_every">Every %1$s</string>
     <plurals name="status_details_next_in">
         <item quantity="one">next in about %1$d minute</item>
@@ -911,6 +931,7 @@
     <string name="status_details_left_align">Waiting for timing</string>
     <string name="status_details_left_check">Timed, waiting for the check</string>
     <string name="status_details_left_tempo">Waiting for BPM</string>
+    <string name="status_details_left_loudness">Waiting for loudness</string>
     <string name="status_details_left_quality">Waiting for the quality check</string>
     <string name="status_details_left_genre">Waiting for genre and mood</string>
     <string name="status_details_left_aside">Set aside</string>
@@ -1106,6 +1127,9 @@
     <string name="song_declined_acc_genre">the genre</string>
     <string name="song_declined_acc_mood">the mood</string>
     <string name="song_declined_acc_bpm">the BPM</string>
+    <string name="song_declined_acc_album_artist">the album artist</string>
+    <string name="song_declined_acc_disc">the disc number</string>
+    <string name="song_declined_acc_loudness">the loudness</string>
     <string name="song_declined_done_back">The suggestion is back.</string>
     <string name="song_declined_done">The app will look at %1$s again at its next run.</string>
     <string name="song_declined_done_charger">The app will look at %1$s again the next time the phone charges.</string>
@@ -1130,7 +1154,7 @@
     </plurals>
     <string name="song_look_written">The app wrote what it found into the file.</string>
     <string name="song_look_unanswered">%1$s did not answer, so the rest may be missing.</string>
-    <string name="song_look_nothing">Nothing new to suggest.</string>
+    <string name="song_look_nothing">No encore: nothing new to suggest.</string>
     <string name="song_look_no_network">There is no network, so nothing was looked up.</string>
     <string name="song_look_no_answer">%1$s did not answer. Try again later.</string>
     <string name="song_look_busy">The app is working on other songs right now. Try again in a moment. Nothing was changed.</string>
@@ -1173,7 +1197,7 @@
     <string name="list_accept_confirm">Accept fills and repairs</string>
     <string name="list_accept_label">Accepting suggestions</string>
     <string name="list_accept_progress_title">Accepting suggestions · song %1$d of %2$d</string>
-    <string name="list_accept_idle">Getting ready…</string>
+    <string name="list_accept_idle">Getting ready: one, two, three…</string>
     <string name="list_accept_cancelling">The app finishes the song it is writing, then it stops. That can take a moment.</string>
     <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggestions accepted</string>
@@ -1279,7 +1303,7 @@
         <item quantity="other">The %1$d songs already on the phone are worked on too.</item>
     </plurals>
     <string name="setup_existing_note_off">Only new songs are worked on. You can change this later in the settings.</string>
-    <string name="setup_bar_title">What should the app look after?</string>
+    <string name="setup_bar_title">What does a song need to get on your stage?</string>
     <string name="setup_bar_text">Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on.</string>
     <string name="setup_bar_state_off">Not chosen yet</string>
     <string name="setup_bar_state_on">Chosen</string>
@@ -1290,7 +1314,7 @@
     <string name="setup_bar_line_lyrics">Finds lyrics with timing, or times them on the phone. Needs a model download.</string>
     <string name="setup_bar_line_quality">Marks songs of low quality.</string>
     <string name="setup_bar_note">You can change this later in the settings, under “Your bar”.</string>
-    <string name="setup_bar_nothing">With everything switched off the app does nothing.</string>
+    <string name="setup_bar_nothing">With everything switched off the app has the night off and does nothing.</string>
     <string name="settings_mode_text">Shall the app just do it, or ask first? It changes your music files only as you choose here.</string>
     <string name="settings_mode_auto_sub">Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested</string>
     <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>

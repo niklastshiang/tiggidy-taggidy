@@ -29,7 +29,7 @@ class NunitoTest {
     private fun familyOf(text: String): FontFamily? {
         val results = mutableListOf<TextLayoutResult>()
         val node = compose.onNodeWithText(text).fetchSemanticsNode()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         return results.single().layoutInput.style.fontFamily
     }
 

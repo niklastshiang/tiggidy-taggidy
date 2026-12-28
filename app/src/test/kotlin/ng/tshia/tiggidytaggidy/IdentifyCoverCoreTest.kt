@@ -75,6 +75,7 @@ class IdentifyCoverCoreTest {
                 current = null,
                 currentHash = null,
                 minSide = 600u,
+                maxSide = null,
                 keptByOwner = false,
                 release = ReleaseRef("g", "x"),
                 standIns = emptyList(),

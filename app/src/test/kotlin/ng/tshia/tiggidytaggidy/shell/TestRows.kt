@@ -47,6 +47,8 @@ object TestRows {
             dateAdded = dateAdded,
             origin = origin,
             thumbnail = "thumb$id.webp",
+            discNumber = 1u,
+            trackGain = -650,
         )
 
     /** A song with no tags and no lyrics, a 128 kbps MP3. */
@@ -62,6 +64,8 @@ object TestRows {
                 genre = null,
                 mood = null,
                 bpm = null,
+                discNumber = null,
+                trackGain = null,
                 cover = null,
                 lyrics = LyricsStatus.NONE,
                 syncedLines = null,

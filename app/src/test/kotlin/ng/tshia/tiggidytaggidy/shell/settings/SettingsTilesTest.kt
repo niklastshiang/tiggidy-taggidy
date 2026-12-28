@@ -75,8 +75,8 @@ class SettingsTilesTest {
         }
         val lines =
             listOf(
-                "10 of 11 items count",
-                "Quite nice, 600 × 600",
+                "13 of 14 items count",
+                "Quite nice, 800 × 800",
                 "Models ready",
                 "Ask first, look every 1 h",
                 "Nothing left out",
@@ -84,7 +84,7 @@ class SettingsTilesTest {
                 "Not connected",
                 "Original, by week",
                 "Takes ${size(216_000_000L)}",
-                "Nothing at the moment",
+                "The studio is quiet",
                 "Not allowed: 1",
                 "Version ${BuildConfig.VERSION_NAME}",
             )
@@ -141,8 +141,8 @@ class SettingsTilesTest {
         val state = everySetting()
         assertLines(
             SettingsPlace.BAR,
-            state.copy(bar = state.bar.map { it.copy(on = true) }) to "All 11 items count",
-            state.copy(bar = state.bar.map { it.copy(on = false) }) to "0 of 11 items count",
+            state.copy(bar = state.bar.map { it.copy(on = true) }) to "All 14 items count",
+            state.copy(bar = state.bar.map { it.copy(on = false) }) to "0 of 14 items count",
         )
     }
 
@@ -150,7 +150,7 @@ class SettingsTilesTest {
     fun theCoversLineSaysWhenExistingOnesStay() =
         assertLines(
             SettingsPlace.COVER,
-            everySetting().copy(coverQuality = CoverQuality.HUGE) to "Huge, 800 × 800",
+            everySetting().copy(coverQuality = CoverQuality.HUGE) to "Huge, 1000 × 1000",
             everySetting().copy(coverImprove = false) to "Covers you have stay as they are",
         )
 
@@ -231,7 +231,7 @@ class SettingsTilesTest {
         compose.waitForIdle()
         val busy =
             RuntimeEnvironment.getApplication().getString(R.string.status_details_service_busy)
-        assertEquals(listOf("", "Nothing at the moment", "A run is at work", busy), lines.toList())
+        assertEquals(listOf("", "The studio is quiet", "Busy in the studio", busy), lines.toList())
         assertEquals(listOf(false, true, true), cases.drop(1).map { it!!.atWork })
     }
 

@@ -174,7 +174,7 @@ class AssignPageTest {
         open()
         compose.onNodeWithText("Use only the name").assertDoesNotExist()
         tap("Search")
-        compose.onNodeWithText("No match at MusicBrainz").assertExists()
+        compose.onNodeWithText("No hit at MusicBrainz").assertExists()
         compose.onNodeWithText("Use only the name").assertIsNotEnabled()
         field("Artist").performTextReplacement("Lina Falter ")
         tap("Use only the name")

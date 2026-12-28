@@ -36,9 +36,9 @@ private class StillScan : FirstScan {
 
 /**
  * The bar step's flow (SPEC-setup-bar 1 to 5, 8; app-shell-126) as the mode step's: a tap stores
- * nothing, Continue stores all twelve switches in one write and the answer, a store that fails
- * keeps the step, a second press does nothing, there is no Skip, and an update with a finished
- * setup never sees the step and keeps its bar.
+ * nothing, Continue stores every switch in one write and the answer, a store that fails keeps the
+ * step, a second press does nothing, there is no Skip, and an update with a finished setup never
+ * sees the step and keeps its bar.
  */
 @RunWith(RobolectricTestRunner::class)
 class SetupFlowBarTest {
@@ -46,7 +46,7 @@ class SetupFlowBarTest {
     private val stored = mutableListOf<BarChoice>()
     private var storeWorks = true
     private val storeThreads = mutableListOf<Thread>()
-    private var shownBar = BarChoice.ALL
+    private var shownBar = BarChoice.DEFAULT
     private var mode: WriteMode? = null
     private var consents = 0
 
@@ -65,7 +65,7 @@ class SetupFlowBarTest {
 
     private fun flow(
         store: SetupStore = setupStore(context),
-        initial: BarChoice = BarChoice.ALL,
+        initial: BarChoice = BarChoice.DEFAULT,
     ): SetupFlow {
         shownBar = initial
         return SetupFlow(
@@ -111,7 +111,7 @@ class SetupFlowBarTest {
         assertEquals(SetupStep.BAR, flow.step().current.step)
         assertEquals(3, flow.step().index)
         assertFalse(flow.step().current.met)
-        assertEquals(BarChoice.ALL, flow.chosenBar.value)
+        assertEquals(BarChoice.DEFAULT, flow.chosenBar.value)
         assertEquals(12, flow.chosenBar.value.items.size + 1)
     }
 
@@ -150,7 +150,7 @@ class SetupFlowBarTest {
         flow.selectCoverImprove(false)
         assertNull(runBlocking { flow.confirmBar() })
         assertEquals(
-            listOf(BarChoice(BarItem.entries.toSet() - BarItem.MOOD, improve = false)),
+            listOf(BarChoice(BarChoice.DEFAULT.items - BarItem.MOOD, improve = false)),
             stored,
         )
         assertTrue(setupStore(context).barChosen)
@@ -163,7 +163,7 @@ class SetupFlowBarTest {
         val flow = flow()
         flow.advanceTo(SetupStep.BAR)
         runBlocking { flow.confirmBar() }
-        assertEquals(listOf(BarChoice.ALL), stored)
+        assertEquals(listOf(BarChoice.DEFAULT), stored)
     }
 
     @Test
@@ -243,7 +243,7 @@ class SetupFlowBarTest {
                     mode = it
                     true
                 },
-                storedBar = { BarChoice.ALL },
+                storedBar = { BarChoice.DEFAULT },
                 storeBar = {
                     calls.incrementAndGet()
                     inStore.countDown()
@@ -270,7 +270,7 @@ class SetupFlowBarTest {
         first.advanceTo(SetupStep.BAR)
         first.selectBar(BarItem.TITLE, false)
         val second = flow()
-        assertEquals(BarChoice.ALL, second.chosenBar.value)
+        assertEquals(BarChoice.DEFAULT, second.chosenBar.value)
         assertEquals(emptyList<BarChoice>(), stored)
         assertFalse(setupStore(context).barChosen)
     }
@@ -332,7 +332,7 @@ class SetupFlowBarTest {
                     mode = it
                     true
                 },
-                storedBar = { BarChoice.ALL },
+                storedBar = { BarChoice.DEFAULT },
                 storeBar = { settings.storeBar(it.items, it.improve) },
             )
         flow.advanceTo(SetupStep.BAR)
@@ -357,7 +357,7 @@ class SetupFlowBarTest {
                     mode = it
                     true
                 },
-                storedBar = { BarChoice.ALL },
+                storedBar = { BarChoice.DEFAULT },
                 storeBar = { settings.storeBar(it.items, it.improve) },
             )
         flow.advanceTo(SetupStep.BAR)
@@ -372,8 +372,8 @@ class SetupFlowBarTest {
         // The cover item is on the bar while either switch is.
         assertTrue(read.isOnBar(BarItem.COVER))
         assertEquals(
-            BarItem.entries - BarItem.ALBUM - BarItem.SYNCED_LYRICS,
-            read.barItems,
+            BarChoice.DEFAULT.items - BarItem.ALBUM - BarItem.SYNCED_LYRICS,
+            read.barItems.toSet(),
         )
         assertFalse(read.lyricsWanted)
     }

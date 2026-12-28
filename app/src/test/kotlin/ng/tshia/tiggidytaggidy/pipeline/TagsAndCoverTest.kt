@@ -30,6 +30,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.DoneFor
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.genremood.Field
@@ -48,6 +49,7 @@ import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.onAtFirst
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -78,9 +80,11 @@ class TagsAndCoverTest {
     private var searched = 0
     private val searchedBy = mutableListOf<SongClues>()
     private val fronts = mutableMapOf<String, FrontResult>()
-    private var bar = BarItem.entries.toSet()
+    private var bar = BarItem.entries.filter { it.onAtFirst }.toSet()
     private var details = details()
     private var current: ByteArray? = null
+    private var step = 600u
+    private var limit: UInt? = null
     private val index = mutableMapOf<Uri, IndexedSong>()
     private val requeued = mutableListOf<Uri>()
 
@@ -165,7 +169,8 @@ class TagsAndCoverTest {
                     covers,
                     BeforeCovers(folder),
                     readCover = { null },
-                    minSide = { 600u },
+                    minSide = { step },
+                    maxSide = { limit },
                     today = { 20_000 },
                 ),
             covers = covers,
@@ -177,7 +182,7 @@ class TagsAndCoverTest {
             allIndexed = { index.values.toList() },
             requeue = { requeued += it },
             bar = { bar },
-            minSide = { 600u },
+            minSide = { step },
             readDetails = { details },
             readCover = { current },
             emptyFields = { emptyFields },
@@ -187,8 +192,11 @@ class TagsAndCoverTest {
                 printed += fd
                 "AQAA"
             },
+            leftAlone = { _, _ -> leftAlone },
         )
     }
+
+    private var leftAlone = false
 
     private var emptyFields = BarItem.entries.toList()
     private var fillable = BarItem.entries.toList()
@@ -469,6 +477,66 @@ class TagsAndCoverTest {
     }
 
     @Test
+    fun aLargerStepMakesOnlyTheSongsBelowItDue() {
+        // SPEC-cover-steps 3: done for 600 px; rows from before release 10 know no step.
+        fun row(id: Int, side: UInt?, doneFor: UInt): IndexedSong {
+            val cover = side?.let { CoverInfo(it, it, "image/png") }
+            val row = indexed(TestRows.complete(id).copy(cover = cover))
+            covers.remember(row.uri, row.stamp, CoverRecalled.Done(null), DoneFor(doneFor, null))
+            return row
+        }
+        val small = row(2, 700u, 600u)
+        val old = row(3, 700u, 0u)
+        row(4, 1200u, 600u)
+        row(5, 1200u, 0u)
+        row(6, null, 600u)
+        val chosen = row(7, 700u, 600u)
+        covers.remember(chosen.uri, chosen.stamp, CoverRecalled.KeptByOwner)
+        assertTrue(extras.due().isEmpty())
+        step = 800u
+        assertEquals(setOf(small.uri, old.uri), extras.due().toSet())
+        step = 500u
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun aLimitTurnedOnMakesTheSongsOverItDueWhileCoversAreImproved() {
+        // SPEC-cover-steps 7: every song was done without a limit, as after the update.
+        fun row(id: Int, side: UInt): IndexedSong {
+            val cover = CoverInfo(side, side, "image/png")
+            return coverDone(indexed(TestRows.complete(id).copy(cover = cover)))
+        }
+        val large = row(1, 3000u)
+        row(3, 1200u)
+        val chosen = row(4, 3000u)
+        covers.remember(chosen.uri, chosen.stamp, CoverRecalled.KeptByOwner)
+        assertTrue(extras.due().isEmpty())
+        limit = 1200u
+        assertEquals(listOf(large.uri), extras.due())
+        // The app's own write is within the limit and remembered for it.
+        val write = ExtrasFound.Write(null, front, null, emptyList())
+        extras.written(song, large.stamp, after, write)
+        assertEquals(DoneFor(600u, 1200u), covers.doneFor(song.uri, after))
+        indexed(large.copy(stamp = after))
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun theAppsOwnWriteIsDoneForTheStepOfToday() {
+        // CLAUDE.md "Triggers": the best cover there was may be below the step; the write that put
+        // it in does not make the song due again, only a larger step does.
+        step = 800u
+        writtenPicture = Picture(700u, 700u, 4u)
+        extras.written(song, stamp, after, ExtrasFound.Write(null, front, null, emptyList()))
+        assertEquals(DoneFor(800u, null), covers.doneFor(song.uri, after))
+        val cover = CoverInfo(700u, 700u, "image/png")
+        indexed(TestRows.complete(1).copy(stamp = after, cover = cover))
+        assertTrue(extras.due().isEmpty())
+        step = 1000u
+        assertEquals(listOf(song.uri), extras.due())
+    }
+
+    @Test
     fun aSongMissingATagIsDueUntilItWasSearched() {
         val row = coverDone(noYear(2))
         assertEquals(listOf(row.uri), extras.due())
@@ -683,5 +751,103 @@ class TagsAndCoverTest {
         index[row.uri] = row.copy(genre = "Hardstyle", stamp = after)
         covers.remember(row.uri, after, CoverRecalled.Done(null))
         assertTrue(extras.due().isEmpty())
+    }
+
+    private val withDisc =
+        identity.copy(
+            release = Release("x", "g", "LP", 1990u, 3u, albumArtist = "VA", discNumber = 2u),
+            knowsDiscs = true,
+        )
+    private val both = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER)
+
+    private fun hasNeither(row: IndexedSong = TestRows.bare(1)) {
+        index[song.uri] = row.copy(uri = song.uri, stamp = stamp, title = "Song", artist = "Band")
+    }
+
+    @Test
+    fun theAlbumArtistAndTheDiscComeWithTheReleaseWhenTheyAreOnTheBar() {
+        bar = both
+        searches += SearchResult.Answer(Choice.Match(withDisc))
+        assertEquals(
+            BasicTags(null, null, null, null, null, "VA", 2u),
+            (find() as ExtrasFound.Write).basic,
+        )
+        // Off the bar, as they are at first, they are not filled.
+        bar = setOf(BarItem.ALBUM, BarItem.DISC_NUMBER)
+        assertEquals(
+            BasicTags(null, null, "LP", null, null, null, 2u),
+            (find() as ExtrasFound.Write).basic,
+        )
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun aSongRecognisedBeforeTheSwitchIsDueOnceTheItemIsOnTheBarAndNotAfterTheWrite() {
+        hasNeither()
+        bar = setOf(BarItem.TITLE)
+        identities.remember(song.uri, stamp, Recalled.Found(withDisc))
+        assertEquals(emptyList<Uri>(), extras.due())
+        bar = both
+        assertEquals(listOf(song.uri), extras.due())
+        assertEquals("VA", (find() as ExtrasFound.Write).basic?.albumArtist)
+        assertEquals(0, searched)
+        // The app's own write: the memory goes along, the row has the two, nothing starts.
+        extras.written(song, stamp, after, null)
+        index[song.uri] =
+            index.getValue(song.uri).copy(stamp = after, albumArtist = "VA", discNumber = 2u)
+        assertEquals(emptyList<Uri>(), extras.due())
+    }
+
+    @Test
+    fun aSongRecognisedByAnOlderReleaseOfTheAppIsSearchedOnceForTheTwo() {
+        hasNeither()
+        bar = both
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        assertEquals(listOf(song.uri), extras.due())
+        searches += SearchResult.Answer(Choice.Match(withDisc))
+        assertEquals(2u, (find() as ExtrasFound.Write).basic?.discNumber)
+        // An answer that has neither ends it: the song is not due for ever.
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        searches += SearchResult.Answer(Choice.NotFound)
+        assertEquals(ExtrasFound.Nothing, find())
+        assertEquals(emptyList<Uri>(), extras.due())
+        assertEquals(2, searched)
+    }
+
+    @Test
+    fun withoutAnAnswerForTheTwoTheOldReleaseStillFillsTheRestAndTheSongStaysDue() {
+        hasNeither()
+        bar = both + BarItem.ALBUM
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        searches += SearchResult.TryLater("HTTP 503")
+        val found = find() as ExtrasFound.Write
+        assertEquals("LP", found.basic?.album)
+        assertEquals("HTTP 503", found.later)
+        assertEquals(listOf(song.uri), extras.due())
+    }
+
+    @Test
+    fun aFieldThatCannotBeReadIsNotWrittenAndDoesNotKeepTheSongDue() {
+        hasNeither()
+        bar = both
+        emptyFields = listOf(BarItem.ALBUM_ARTIST)
+        identities.remember(song.uri, stamp, Recalled.Found(withDisc))
+        assertEquals(
+            BasicTags(null, null, null, null, null, "VA", null),
+            (find() as ExtrasFound.Write).basic,
+        )
+        index[song.uri] = index.getValue(song.uri).copy(albumArtist = "VA")
+        assertEquals(emptyList<Uri>(), extras.due())
+    }
+
+    @Test
+    fun aSongTheJobLeavesAloneIsNotDueForTheTwo() {
+        hasNeither()
+        bar = both
+        leftAlone = true
+        for (recalled in listOf(identity, withDisc)) {
+            identities.remember(song.uri, stamp, Recalled.Found(recalled))
+            assertEquals(emptyList<Uri>(), extras.due())
+        }
     }
 }

@@ -71,7 +71,7 @@ class SetupFlow(
     private val storedExisting: () -> Boolean = { true },
     private val storeExisting: (Boolean) -> Unit = {},
     private val countSongs: () -> Int? = { null },
-    private val storedBar: () -> BarChoice = { BarChoice.ALL },
+    private val storedBar: () -> BarChoice = { BarChoice.DEFAULT },
     private val storeBar: (BarChoice) -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,
@@ -231,7 +231,7 @@ class SetupFlow(
         }
     }
 
-    /** The first scan's progress ("Reading songs: 312 of 724"). */
+    /** The first scan's progress (312 of 724 songs). */
     val scanProgress: StateFlow<ScanProgress?> = scan.progress
 
     /** The state of every step that applies, read now. */

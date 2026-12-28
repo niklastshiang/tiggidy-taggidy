@@ -6,17 +6,18 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
  * Marks written as the drawings' strings: `m` met, `x` missing and fillable, `g` missing and not
- * fillable, one letter per item of the bar in its order.
+ * fillable, one letter per item of the bar as it is at first, in its order.
  */
 internal fun marks(letters: String): List<Mark> = letters.mapIndexed { i, c ->
     Mark(
-        BarItem.entries[i],
+        SettingsSnapshot().barItems[i],
         when (c) {
             'm' -> MarkState.MET
             'x' -> MarkState.MISSING_FILLABLE

@@ -128,6 +128,9 @@ data class SettingsState(
     val coverImprove: Boolean = true,
     /** The switch "Work on songs now may use mobile data". */
     val manualMetered: Boolean = false,
+    /** The switch "Make large covers smaller" and the size chosen for it. */
+    val coverShrink: Boolean = false,
+    val coverLimit: CoverLimit = CoverLimit.DEFAULT,
 ) {
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
@@ -269,5 +272,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         coverFill = input.settings.coverFill,
         coverImprove = input.settings.coverImprove,
         manualMetered = input.settings.manualMetered,
+        coverShrink = input.settings.coverShrink,
+        coverLimit = input.settings.coverLimit,
     )
 }

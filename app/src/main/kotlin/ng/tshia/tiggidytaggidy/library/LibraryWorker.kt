@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
+import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
@@ -369,12 +370,12 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
      * over, songs waiting for alignment or to check while lyrics are wanted, or songs whose tempo
-     * is to be measured or whose file is to be checked for damage and fake quality or whose genre
-     * or mood is to be found ([workLeft]). The genre's lookups need no charger; the songs counted
-     * here are those with any such work left, so that a run waits for the charger for the mood. The
-     * songs only the service can hear for their genre ([GenreMoodDue.toHear], which `songs` does
-     * not name) count too, while the MAEST file is ready; without it nothing can hear them
-     * (SPEC-genre-mood 9).
+     * or loudness is to be measured or whose file is to be checked for damage and fake quality or
+     * whose genre or mood is to be found ([workLeft]). The genre's lookups need no charger; the
+     * songs counted here are those with any such work left, so that a run waits for the charger for
+     * the mood. The songs only the service can hear for their genre ([GenreMoodDue.toHear], which
+     * `songs` does not name) count too, while the MAEST file is ready; without it nothing can hear
+     * them (SPEC-genre-mood 9).
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
@@ -394,6 +395,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             } else {
                 val due = genreMoodDue(context, db)
                 (tempoDue(context, db).songs(backlog) - asleep).size +
+                    (loudnessDue(context, db).songs(backlog) - asleep).size +
                     (qualityDue(db).songs(backlog) - asleep).size +
                     (due.songs(backlog) - asleep).size +
                     (if (maestPath(context) != null) {

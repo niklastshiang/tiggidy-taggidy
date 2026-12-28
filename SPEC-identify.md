@@ -2,6 +2,7 @@
 
 Status: approved by the owner on 2026-12-06 ("identify: alles a": decisions 1 to 5, option a).
 Built; checked on the Pixel 6 on 2026-12-07 and 2026-12-08 (`tasks/todo.md`).
+Since release 10 the release also gives the album artist and the disc number (`SPEC-more-tags.md` 3 to 5).
 Intent: `docs/intent/cover.md` (confirmed by the owner on 2026-12-05): its parts "Recognising
 the song", "Which release" and "Basic tags" are this module's; the rest is `SPEC-cover.md`'s.
 Release 3, together with `cover` (owner, 2026-12-06: two specs, the module ids of

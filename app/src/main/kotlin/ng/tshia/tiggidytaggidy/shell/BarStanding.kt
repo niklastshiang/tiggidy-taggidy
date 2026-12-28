@@ -208,6 +208,9 @@ internal fun suggestionItemOf(item: BarItem): SuggestionItem? =
         BarItem.SUBGENRE -> SuggestionItem.GENRE
         BarItem.MOOD -> SuggestionItem.MOOD
         BarItem.BPM -> SuggestionItem.BPM
+        BarItem.ALBUM_ARTIST -> SuggestionItem.ALBUM_ARTIST
+        BarItem.DISC_NUMBER -> SuggestionItem.DISC
+        BarItem.LOUDNESS -> SuggestionItem.LOUDNESS
         else -> null
     }
 

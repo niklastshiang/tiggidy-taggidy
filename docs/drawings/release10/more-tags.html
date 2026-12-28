@@ -1,0 +1,60 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Release 10: Album-Interpret, CD-Nummer, Lautstärke</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#8d8b94;font-family:Roboto,'Roboto Flex','Segoe UI','Noto Sans','DejaVu Sans',sans-serif;display:flex;flex-wrap:wrap;gap:32px;width:1400px}
+figure{margin:0}figcaption{font-size:20px;font-weight:700;color:#fff;margin:0 0 12px 8px}
+.p{--pr:#5B4AB8;--op:#fff;--pc:#E4DFFF;--opc:#2A1C85;--sc:#D5CFF0;--osc:#1C1B21;--bg:#FCF8FF;--on:#1C1B21;--ov:#48464F;--c:#F0ECF9;--ch:#E5E0EE;--ol:#79767F;--olv:#C9C5D0;--good:#1B6E3C;
+position:relative;width:412px;height:915px;overflow:hidden;background:var(--bg);color:var(--on);border-radius:36px}
+.p.d{--pr:#C6BFFF;--op:#2D1F88;--pc:#44399F;--opc:#E4DFFF;--sc:#48464F;--osc:#E5E1E9;--bg:#141318;--on:#E5E1E9;--ov:#C9C5D0;--c:#201F25;--ch:#2B292F;--ol:#938F99;--olv:#48464F;--good:#86D6A0}
+.st{height:40px;padding:11px 26px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+h1{font-size:45px;line-height:50px;font-weight:800;color:var(--pr);margin:0;letter-spacing:-1px}
+.in{padding:0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{position:relative;border-radius:28px;background:var(--c);overflow:hidden;height:158px}
+.t.w{grid-column:1/3;height:126px}.t.first{height:172px;background:var(--pc);color:var(--opc)}
+.t.look{background:var(--sc);color:var(--osc)}
+.t b{position:absolute;left:18px;font-size:18px;line-height:22px;font-weight:700;bottom:32px}
+.t i{position:absolute;left:18px;right:12px;bottom:13px;font-style:normal;font-size:13px;line-height:17px;color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t.first i,.t.look i{color:inherit;opacity:.8}
+.t.w b{bottom:auto;top:40px}.t.w i{bottom:auto;top:65px;right:auto;width:170px;white-space:normal}
+.t.first b{top:20px;font-size:24px;line-height:28px}.t.first i{top:51px;font-size:14px;width:300px}
+.t svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.bar{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}
+.nav{flex:1;height:64px;border-radius:32px;background:var(--ch);padding:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0002}
+.nav span{height:48px;min-width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ov);position:relative}
+.nav .on{background:var(--pr);color:var(--op);padding:0 18px;font-size:15px;font-weight:650}
+.act{width:64px;height:64px;border-radius:22px;background:var(--pc);color:var(--opc);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0002}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,var(--bg) 60%)}
+.hg{position:absolute;bottom:9px;left:140px;width:132px;height:5px;border-radius:3px;background:var(--on);opacity:.75}
+.bd{position:absolute;top:4px;right:6px;background:var(--pr);color:var(--op);font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
+.r{background:var(--c);min-height:62px;border-radius:6px;padding:8px 16px;display:flex;align-items:center;gap:12px;margin-bottom:3px}
+.r.a{border-radius:28px 28px 6px 6px}.r.z{border-radius:6px 6px 28px 28px}.r.a.z{border-radius:28px}
+.r div{flex:1;font-size:16px;line-height:22px}.r small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pr);position:relative;flex:none}.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--op)}
+.sw.off{background:var(--ch);border:2px solid var(--ol)}.sw.off:after{right:auto;left:6px;top:6px;width:16px;height:16px;background:var(--ol)}
+.head{position:relative;background:var(--pc);color:var(--opc);border-radius:32px;height:200px;margin-bottom:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;height:64px;font-size:26px;font-weight:750;color:var(--pr)}
+.top u{width:44px;height:44px;border-radius:22px;background:var(--c);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--on)}
+.song{background:var(--c);border-radius:6px;padding:12px;display:flex;gap:14px;margin-bottom:3px}
+.cv{width:52px;height:52px;border-radius:14px;flex:none}.song b{font-size:16px;font-weight:600;display:block}.song small{font-size:13px;color:var(--ov);display:block}
+.s{display:flex;gap:3px;margin:7px 0 4px}.s span{flex:1;height:6px;border-radius:3px;background:var(--pr)}.s .m{background:none;border:1.5px solid var(--ol)}
+.pill{height:44px;border-radius:22px;background:var(--ch);padding:0 18px;display:inline-flex;align-items:center;font-size:15px;font-weight:600}.pill.on{background:var(--pr);color:var(--op)}
+.ch{display:flex;gap:3px}.ch span{flex:1;height:52px;background:var(--ch);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}.ch span:first-child{border-radius:26px 8px 8px 26px}.ch span:last-child{border-radius:8px 26px 26px 8px}.ch .on{background:var(--pr);color:var(--op);border-radius:26px!important}
+h2{font-size:20px;line-height:26px;color:var(--pr);margin:18px 8px 8px;font-weight:720}
+</style></head><body><script>
+const I={songs:'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',sugg:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4',set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5',run:'M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5',back:'M20 12H4M11 5l-7 7 7 7',log:'M12 7v5l3.5 2M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4h-4',find:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21'};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${`<path d="${I[n]}"/>`}</svg>`;
+const st='<div class="st"><span>09:00</span><span>100 %</span></div>';
+const nav=(k,n=9)=>`<div class="fade"></div><div class="bar"><div class="nav">${[['songs','Songs'],['sugg','Vorschläge'],['log','Log'],['set','Einstellungen']].map(([i,l])=>i==k?`<span class="on">${ic(i)}${l}</span>`:`<span>${ic(i)}${i=='sugg'&&n?`<em class="bd" style="font-style:normal">${n}</em>`:''}</span>`).join('')}</div>${k=='set'||k=='log'?'':`<div class="act">${ic('run',26)}</div>`}</div><div class="hg"></div>`;
+const V=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}">${b}</svg>`;
+const seg=(x,y,w,h,off=[],gap=5)=>{const n=14,a=(w-gap*(n-1))/n;return [...Array(n)].map((_,i)=>off.includes(i)?`<rect x="${x+i*(a+gap)+1}" y="${y+1}" width="${a-2}" height="${h-2}" rx="${Math.min(a,h)/2-1}" fill="none" stroke="var(--pr)" stroke-width="2" opacity=".6"/>`:`<rect x="${x+i*(a+gap)}" y="${y}" width="${a}" height="${h}" rx="${Math.min(a,h)/2}" fill="var(--pr)"/>`).join('')};
+const row=(t,s,off,c='')=>`<div class="r ${c}"><div>${t}<small>${s}</small></div><span class="sw ${off?'off':''}"></span></div>`;
+const A='border-radius:28px 28px 6px 6px',Z='border-radius:6px 6px 28px 28px',G=(a,b)=>`linear-gradient(135deg,${a},${b})`;
+const lg=(h,t,a,c,ch,k='')=>`<div class="song" style="${k}"><div class="cv" style="background:${c}"></div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b>${t}</b><small>${h}</small></div><small>${a}</small>${ch.map(([n,b,f])=>`<div style="font-size:13px;line-height:18px;margin-top:5px"><span style="color:var(--pr);font-weight:650">${n}</span> ${b} → ${f}</div>`).join('')}</div></div>`;
+const NEW='<em style="font-style:normal;font-size:11px;font-weight:700;background:var(--pr);color:var(--op);border-radius:9px;padding:2px 8px;margin-left:8px;vertical-align:2px">neu</em>';
+const bar=(on,cut)=>`${st}<div class="in"><div class="top"><u>${ic('back')}</u>Messlatte</div><div class="head" style="height:150px">${V(388,150,seg(18,32,352,56,on?[]:[3,6,11]))}<div style="position:absolute;left:18px;bottom:16px;font-size:16px;font-weight:650">${on?'Alle 14 Punkte zählen':'11 von 14 Punkten zählen'}</div></div>${row('Album','Die App kann es ergänzen, wenn es fehlt',0,'a')}${row('Album-Interpret'+NEW,'Wird ergänzt, wenn er fehlt: von wem das ganze Album ist. So bleiben Alben mit Gästen zusammen.',!on)}${row('Jahr','Die App kann es ergänzen, wenn es fehlt: das Jahr des Albums')}${row('Titelnummer','Die App kann es ergänzen, wenn es fehlt')}${row('CD-Nummer'+NEW,'Wird ergänzt, wenn sie fehlt: auf welcher CD des Albums der Song ist.',!on)}<div style="text-align:center;color:var(--ov);height:26px;line-height:18px;letter-spacing:4px">···</div>${row('BPM','Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.',0)}${row('Lautstärke'+NEW,'Am Ladegerät gemessen. Player, die ReplayGain kennen, spielen damit alle Songs gleich laut. Die Musik selbst bleibt, wie sie ist.',!on)}</div><div class="hg"></div>`;
+const cell=(l,v,w,gap,n)=>`<div style="grid-column:span ${w?2:1};background:var(${gap?'--pc':'--c'});border-radius:8px;padding:10px 16px;min-height:64px"><div style="font-size:12px;font-weight:600;color:var(--ov);line-height:16px">${l}</div><div style="font-size:17px;line-height:24px;font-weight:550${gap?';color:var(--ov)':''}">${v}</div>${n?`<div style="font-size:12px;color:var(--ov)">${n}</div>`:''}</div>`;
+const song=(gap)=>`${st}<div class="in"><div class="top"><u>${ic('back')}</u></div><div style="display:flex;gap:16px;align-items:center;margin-bottom:8px"><div style="width:112px;height:112px;border-radius:28px;background:linear-gradient(135deg,#3f8f9a,#1d3a63)"></div><div><div style="font-size:26px;font-weight:750;line-height:30px">Nordlicht</div><div style="font-size:15px;color:var(--ov)">Die Halbinsel, Ada Sommer</div></div></div><h2>Tags</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:28px;overflow:hidden">${cell('Titel','Nordlicht',1)}${cell('Interpret','Die Halbinsel, Ada Sommer',1)}${cell('Album','Küstenlinien',1)}${cell('Album-Interpret',gap?'fehlt':'Die Halbinsel',1,gap)}${cell('Jahr','2011')}${cell('Titelnummer','4')}${cell('CD-Nummer',gap?'fehlt':'2',0,gap)}${cell('Lautstärke',gap?'fehlt':'−6,5 dB',0,gap)}${cell('Genre','Dream Pop',1)}${cell('Stimmung','verträumt',1)}${cell('BPM','118',1)}</div></div><div class="hg"></div>`;
+const log=`${st}<div class="in"><div style="padding:14px 8px 10px"><h1>Log</h1><div style="font-size:15px;color:var(--ov);margin-top:6px">Was die App an deinen Songs geändert hat.</div></div><h2>Heute</h2>${lg('03:12','Nordlicht','Die Halbinsel, Ada Sommer',G('#3f8f9a','#1d3a63'),[['Album-Interpret','leer','Die Halbinsel'],['CD-Nummer','leer','2'],['Lautstärke','leer','−6,5 dB']],A)}${lg('03:04','Kleine Brände','Lina Falter',G('#d9a43b','#8a4a1c'),[['BPM','leer','118'],['Lautstärke','leer','+1,2 dB']],'border-radius:6px 6px 28px 28px')}</div>`+nav('log',0);
+for(const [n,h,d] of [['1 Messlatte: anfangs aus',bar(0)],['2 Messlatte: alle drei an',bar(1)],['3 Song: die drei fehlen noch',song(1)],['4 Song: ergänzt',song(0)],['5 Log',log],['6 Messlatte, dunkel',bar(0),1]])document.body.insertAdjacentHTML('beforeend',`<figure><figcaption>${n}</figcaption><div class="p ${d?'d':''}">${h}</div></figure>`);
+</script></body></html>

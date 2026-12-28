@@ -116,6 +116,12 @@ class SettingsCoverRowsLayoutTest {
                     R.string.settings_cover_improve_sub,
                     R.string.settings_bar_legend,
                     R.string.settings_cover_quality_note,
+                    R.string.settings_cover_shrink,
+                    R.string.settings_cover_shrink_sub,
+                    R.string.settings_cover_limit_title,
+                    R.string.settings_cover_limit_1200,
+                    R.string.settings_cover_limit_1500,
+                    R.string.settings_cover_limit_2000,
                 )) {
                 assertWhole(text(id))
             }

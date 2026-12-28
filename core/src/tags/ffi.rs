@@ -5,10 +5,11 @@ use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
-    bpm_is_open_in, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
+    TrackGain, bpm_is_open_in, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
     read_song_details_from, read_tags_from, replace_basic_tags_to, replace_synced_lyrics_to,
-    write_basic_tags_to, write_bpm_to, write_cover_to, write_explicit_to, write_genre_to,
-    write_mood_to, write_names_to, write_plain_lyrics_to, write_synced_lyrics_to,
+    track_gain_is_open_in, write_basic_tags_to, write_bpm_to, write_cover_to, write_explicit_to,
+    write_genre_to, write_mood_to, write_names_to, write_plain_lyrics_to, write_synced_lyrics_to,
+    write_track_gain_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -199,6 +200,27 @@ pub fn bpm_is_open(fd: i32) -> Result<bool, TagsError> {
 #[uniffi::export]
 pub fn write_bpm(fd: i32, bpm: u32) -> Result<(), TagsError> {
     write_bpm_to(&mut duplicate(fd)?, bpm)
+}
+
+/// Whether the job may fill the loudness of the song behind descriptor `fd`: its track gain is empty.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `track_gain_is_open_in`.
+#[uniffi::export]
+pub fn track_gain_is_open(fd: i32) -> Result<bool, TagsError> {
+    track_gain_is_open_in(&mut duplicate(fd)?)
+}
+
+/// Writes the track gain and peak of the song behind descriptor `fd` (SPEC-more-tags 7). The
+/// descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_track_gain_to`.
+#[uniffi::export]
+pub fn write_track_gain(fd: i32, gain: TrackGain) -> Result<(), TagsError> {
+    write_track_gain_to(&mut duplicate(fd)?, gain)
 }
 
 /// Writes `genres` as one value, joined by "; ", in place of the genre the song behind descriptor

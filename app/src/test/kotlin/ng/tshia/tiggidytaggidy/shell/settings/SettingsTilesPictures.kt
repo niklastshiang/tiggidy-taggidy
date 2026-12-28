@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Density
 import java.io.File
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.assertNothingCut
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
@@ -86,7 +87,7 @@ abstract class SettingsTilesPictures(private val lang: String) {
     @Test
     fun theTilesHaveNoCutText() {
         val tiles: @Composable () -> Unit = {
-            SettingsTiles(everySetting(), onOpen = {}, details = doing(), suggestions = 12)
+            SettingsTiles(everySetting(), onOpen = {}, details = doing(), counts = BarCounts(2, 12))
         }
         for ((name, dark, scale) in
             listOf(

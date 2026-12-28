@@ -122,6 +122,8 @@ data class ListState(
     val lyricsWanted: Boolean = true,
     /** Whether the BPM is on the bar: it is measured only with the charger (SPEC-tempo 7). */
     val bpmWanted: Boolean = true,
+    /** Whether the loudness is on the bar: it too is measured only with the charger. */
+    val loudnessWanted: Boolean = false,
     /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
     /** Set only when the index holds no song at all. */
@@ -156,6 +158,11 @@ data class ListState(
     val suggestionSongs: Int = 0,
     /** How many of them have one that fills or mends: the songs "Accept all" would write. */
     val writableSongs: Int = 0,
+    /**
+     * The new songs the number on Songs counts (SPEC-new-songs-badge): those the owner has not seen
+     * yet, and while he looks at the songs also those he sees for the first time in this visit.
+     */
+    val arrived: Set<Uri> = emptySet(),
     /** The songs with a suggestion, newest first, whatever the filter and the folds say. */
     val suggested: List<SongRow> = emptyList(),
     /** The place Suggestions is shown instead of the songs (SPEC-settings-tiles 12). */

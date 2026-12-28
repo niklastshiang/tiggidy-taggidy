@@ -72,6 +72,8 @@ class SongStateBuilderTest {
                 "Shoegaze",
                 "Calm",
                 120,
+                discNumber = 1,
+                trackGain = -650,
             ),
             state.tags,
         )
@@ -103,8 +105,8 @@ class SongStateBuilderTest {
     fun theBarMarksFollowTheSettings() {
         val row = TestRows.bare(1)
         val all = state(row)
-        assertEquals(BarItem.entries, all.marks.map { it.item })
-        assertEquals(BarItem.entries, all.gaps)
+        assertEquals(SettingsSnapshot().barItems, all.marks.map { it.item })
+        assertEquals(SettingsSnapshot().barItems, all.gaps)
         assertFalse(all.meetsBar)
         assertEquals(
             MarkState.MISSING_FILLABLE,
@@ -189,7 +191,12 @@ class SongStateBuilderTest {
         for (bar in BarItem.entries) {
             val item = ng.tshia.tiggidytaggidy.shell.suggestionItemOf(bar) ?: continue
             val no = noOf(row, item)
-            val on = songState(row, declined = listOf(no))
+            val on =
+                songState(
+                    row,
+                    declined = listOf(no),
+                    settings = SettingsSnapshot(barItems = BarItem.entries),
+                )
             assertEquals("$bar on", listOf(item), on.declined.map { it.item })
             val off =
                 songState(
@@ -259,7 +266,7 @@ class SongStateBuilderTest {
 
     @Test
     fun theCoverMarkFollowsTheCoverQualityButTheTagRowShowsTheRealSize() {
-        val row = TestRows.complete(1).copy(cover = CoverInfo(700u, 700u, "image/jpeg"))
+        val row = TestRows.complete(1).copy(cover = CoverInfo(900u, 900u, "image/jpeg"))
         fun cover(quality: CoverQuality) =
             state(row, settings = SettingsSnapshot(coverQuality = quality))
         assertEquals(
@@ -273,7 +280,7 @@ class SongStateBuilderTest {
         )
         assertTrue(BarItem.COVER in sharp.gaps)
         assertFalse(sharp.meetsBar)
-        assertEquals(CoverSize(700, 700), sharp.coverSize)
+        assertEquals(CoverSize(900, 900), sharp.coverSize)
     }
 
     @Test

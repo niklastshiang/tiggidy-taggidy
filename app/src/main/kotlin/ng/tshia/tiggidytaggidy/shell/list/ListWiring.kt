@@ -125,6 +125,7 @@ fun listController(
                 },
                 genreMoodOpen = genreMood::offerOpen,
                 grantsLeft = GrantPassOutcome::songsLeft,
+                unseen = queue::unseen,
             ),
         builder =
             ListStateBuilder(
@@ -147,6 +148,7 @@ fun listController(
         acceptAll = realAcceptAllDesk(app),
         // Only the owner's tap starts a pass from the list; it runs on the pass's own scope.
         startGrantPass = { GrantWorks.of(app).visible() },
+        markSeen = queue::markSeen,
         status =
             StatusController(
                 scope,

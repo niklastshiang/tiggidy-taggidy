@@ -41,7 +41,7 @@ class CoverSwitchesStoreTest {
         settings.coverFill = false
         settings.coverImprove = false
         assertFalse(settings.isOnBar(BarItem.COVER))
-        assertEquals(BarItem.entries - BarItem.COVER, settings.barItems)
+        assertEquals(BarItem.entries.filter { it.onAtFirst } - BarItem.COVER, settings.barItems)
     }
 
     @Test

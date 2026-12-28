@@ -46,7 +46,7 @@ class ProgressNotifierTest {
         notifier.update(2, 5)
         val notification = posted().single()
         assertEquals("progress", notification.channelId)
-        assertEquals("Working on songs", extra(notification, "android.title"))
+        assertEquals("Songs in the studio", extra(notification, "android.title"))
         assertEquals("2 of 5 songs done", extra(notification, "android.text"))
         assertTrue(notification.flags and android.app.Notification.FLAG_ONGOING_EVENT != 0)
         assertEquals(1, shadowOf(manager).activeNotifications.single().id)
@@ -73,7 +73,7 @@ class ProgressNotifierTest {
 
         notifier.looking(2, handsOver = true)
         val looking = posted().single()
-        assertEquals("Looking at which songs need work.", extra(looking, "android.text"))
+        assertEquals("Checking which songs need studio time.", extra(looking, "android.text"))
         assertTrue(looking.extras.getBoolean("android.progressIndeterminate"))
     }
 
@@ -100,7 +100,7 @@ class ProgressNotifierTest {
         fun text() = extra(posted().single(), "android.text")
         // Eight songs ended within 35 ms each, as the eight with a remembered miss did.
         throttled.looking(0, handsOver = true)
-        assertEquals("Looking at which songs need work.", text())
+        assertEquals("Checking which songs need studio time.", text())
         val seen = mutableListOf<String>()
         for (done in 0..8) {
             clock += 35

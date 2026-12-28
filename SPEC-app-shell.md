@@ -137,15 +137,17 @@ had no button).
 The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPEC-lyrics-cleanup.
 
 - **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
-  BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
+  BPM, synced lyrics, quality if decision 2 makes it an item); all on by default. Since release 10 also the album artist, the disc number and the
+  loudness, off by default (SPEC-more-tags 1, 2).
 - **Cover quality** (owner, 2026-12-02; three steps since 2026-12-03): how large a cover must be
-  to meet the bar: 500 × 500 ("schon okay"), 600 × 600 ("ganz nett", the default) or 800 × 800
-  ("riesig"). The 1000 × 1000 step is gone and 800 × 800, before "scharf", took its name (owner,
-  2026-12-03); a stored "sharp", "epic" or earlier "huge" reads as the 800 × 800 step. The names
+  to meet the bar: 500 × 500 ("schon okay"), 800 × 800 ("ganz nett", the default) or 1000 × 1000
+  ("riesig") since release 10 (owner, 2026-12-28, `SPEC-cover-steps.md`; before 500, 600 and 800).
+  Below it, since release 10, the switch "Make large covers smaller" (off at first) with the longer side: 1200, 1500 or 2000 px (`SPEC-cover-steps.md` 6).
+  A chosen step keeps its name and gets the new size; a stored "sharp" or "epic" reads as "riesig". The names
   are the owner's German ones, the English ones a first wording ("okay", "quite nice", "huge").
   Three connected buttons in one row; name and size are not cut on the Pixel 6 (412 dp wide). The
   shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
-  rule was a fixed 1000 px: with the new default more songs meet the bar.
+  rule was a fixed 1000 px (as of 2026-12-02).
 - **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
   the line "about 10 minutes per song, while charging or with Work on songs now" (SPEC-pipeline, "Checking LRCLIB's
   synced lyrics on the phone").
@@ -217,7 +219,8 @@ The rules are in the five delta specs; what follows says only where each piece s
 (`PlacesBar`), so the list's top has no buttons for the settings and for "Work on songs now" any more: that one is
 beside the bar. The filter "With suggestions" is the place Suggestions. The log (`LogScreen`) lists what the app changed, from
 the undo steps. A song that is not recognised, or not for sure, has "Assign song" on that card (`SPEC-assign.md`), and the
-song's menu has a third entry, "Leave out this song" (`SPEC-leave-out.md`).
+song's menu has a third entry, "Leave out this song" (`SPEC-leave-out.md`). Since release 10 the bar's Songs has the number of
+new songs the owner has not seen yet (`SPEC-new-songs-badge.md`).
 
 ## Rules (tested)
 

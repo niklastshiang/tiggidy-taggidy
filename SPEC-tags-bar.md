@@ -1,7 +1,8 @@
 # Delta spec: tags — the bar's facts
 
 Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 3a, 4a, 5a). Built
-since release 1.
+since release 1. Since release 10 `SongDetails` also holds the disc number and the track gain, and the
+bar has three more items (`SPEC-more-tags.md`).
 
 Changes the shipped module `tags` (`SPEC-tags.md`). Reason: `app-shell` shows every song against
 the owner's whole bar (`docs/intent/app-shell.md`), and `CAPABILITY-MAP.md` gives "decide whether
@@ -65,7 +66,8 @@ round; `check_bar` gets the quality result as a plain `bool`).
   - Title, artist, album: non-empty after trimming.
   - Year: a four-digit year as above. Track number: a number ≥ 1; the total is not required.
   - Cover: the shorter side ≥ the minimum the caller passes (owner, 2026-12-02: a setting; 500,
-    600 or 800 px since 2026-12-03, 600 by default; a fixed 1000 px before) and the sides differ by at most 2 %
+    800 or 1000 px since release 10, 800 by default, `SPEC-cover-steps.md`; 500, 600 or 800 px since
+    2026-12-03; a fixed 1000 px before) and the sides differ by at most 2 %
     of the longer one; an unknown size does not meet it.
   - Subgenre: at least one value of the genre field (split at `;`, `/`, `,` only where the value is
     not itself one of the names below, and at `\0` for ID3v2.4 lists) that is not a top category.

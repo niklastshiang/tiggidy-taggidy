@@ -47,7 +47,10 @@ class SettingsWiringTest {
         controller.reload()
         val state = controller.state.value!!
         assertEquals(BarItem.entries.size, state.bar.size)
-        assertTrue(state.bar.all { it.on })
+        assertEquals(
+            setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS),
+            state.bar.filterNot { it.on }.map { it.item }.toSet(),
+        )
         assertEquals(
             listOf(ModelGroup.ALIGNER, ModelGroup.SEPARATION),
             state.models.map { it.group },

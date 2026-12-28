@@ -14,12 +14,15 @@ val BarItem.nameRes: Int
             BarItem.TITLE -> R.string.bar_item_title
             BarItem.ARTIST -> R.string.bar_item_artist
             BarItem.ALBUM -> R.string.bar_item_album
+            BarItem.ALBUM_ARTIST -> R.string.bar_item_album_artist
             BarItem.YEAR -> R.string.bar_item_year
             BarItem.TRACK_NUMBER -> R.string.bar_item_track_number
+            BarItem.DISC_NUMBER -> R.string.bar_item_disc_number
             BarItem.COVER -> R.string.bar_item_cover
             BarItem.SUBGENRE -> R.string.bar_item_subgenre
             BarItem.MOOD -> R.string.bar_item_mood
             BarItem.BPM -> R.string.bar_item_bpm
+            BarItem.LOUDNESS -> R.string.bar_item_loudness
             BarItem.SYNCED_LYRICS -> R.string.bar_item_synced_lyrics
             BarItem.QUALITY -> R.string.bar_item_quality
         }

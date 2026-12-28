@@ -93,7 +93,15 @@ class NothingTwiceTest {
     }
 
     private val identity =
-        Identity("r", "Song", "Band", Release("x", "g", "LP", 1990u, 3u), Via.TEXT, emptyList())
+        Identity(
+            "r",
+            "Song",
+            "Band",
+            Release("x", "g", "LP", 1990u, 3u),
+            Via.TEXT,
+            emptyList(),
+            knowsDiscs = true,
+        )
     private val front =
         ByteArrayOutputStream()
             .also { ImageIO.write(BufferedImage(700, 700, BufferedImage.TYPE_INT_RGB), "png", it) }
@@ -185,6 +193,7 @@ class NothingTwiceTest {
                     BeforeCovers(File(folder.root, "before")),
                     readCover = { null },
                     minSide = { 600u },
+                    maxSide = { null },
                     today = { 20_000 },
                 ),
             covers = covers,

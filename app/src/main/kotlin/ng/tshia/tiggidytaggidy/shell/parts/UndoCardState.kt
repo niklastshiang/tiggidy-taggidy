@@ -60,7 +60,6 @@ data class UndoCardState(
             if (record == null) return CardBody.NoDetails
             val shown =
                 ChangeItem.entries
-                    .filter { it != ChangeItem.ALBUM_ARTIST }
                     .mapNotNull { kind -> record.items.firstOrNull { it.item == kind } }
                     .map { CardItem(it.item, sideOf(it.before, it.beforeRead), sideOf(it.after)) }
             return when {
@@ -79,7 +78,7 @@ data class UndoCardState(
     }
 }
 
-/** The name of an item on the card; the album artist is never shown and has none. */
+/** The name of an item on the card. */
 @StringRes
 private fun nameOf(item: ChangeItem): Int =
     when (item) {
@@ -87,6 +86,9 @@ private fun nameOf(item: ChangeItem): Int =
         ChangeItem.ARTIST -> R.string.bar_item_artist
         ChangeItem.ALBUM -> R.string.bar_item_album
         ChangeItem.YEAR -> R.string.bar_item_year
+        ChangeItem.ALBUM_ARTIST -> R.string.bar_item_album_artist
+        ChangeItem.DISC -> R.string.bar_item_disc_number
+        ChangeItem.LOUDNESS -> R.string.bar_item_loudness
         ChangeItem.TRACK -> R.string.bar_item_track_number
         ChangeItem.COVER -> R.string.bar_item_cover
         ChangeItem.LYRICS -> R.string.song_sugg_item_lyrics
@@ -95,5 +97,4 @@ private fun nameOf(item: ChangeItem): Int =
         ChangeItem.BPM -> R.string.bar_item_bpm
         ChangeItem.EXPLICIT -> R.string.song_explicit
         ChangeItem.LRC -> R.string.song_undo_item_lrc
-        ChangeItem.ALBUM_ARTIST -> error("the album artist is never shown")
     }

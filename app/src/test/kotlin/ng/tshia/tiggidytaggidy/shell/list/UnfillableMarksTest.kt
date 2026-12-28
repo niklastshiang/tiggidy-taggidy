@@ -1,10 +1,13 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -27,6 +30,7 @@ class UnfillableMarksTest {
     private val db = QueueDatabase(RuntimeEnvironment.getApplication(), null)
     private val tempo = TempoMemory(db)
     private val genreMood = GenreMoodMemory(db)
+    private val loudness = LoudnessMemory(db)
     private val views = BarViews(notFillable = unfillableFrom(db))
     private val song = TestRows.complete(1).copy(mood = null, bpm = null)
     private val bar = SettingsSnapshot().barItems
@@ -95,5 +99,21 @@ class UnfillableMarksTest {
         assertEquals(MarkState.MISSING_NOT_FILLABLE, marks()[BarItem.BPM])
         tempo.forget(song.uri)
         assertEquals(MarkState.MISSING_FILLABLE, marks()[BarItem.BPM])
+    }
+
+    @Test
+    fun aSongThatHasNoLoudnessToMeasureIsNotFillable() {
+        val bar = listOf(BarItem.LOUDNESS)
+        val song = song.copy(trackGain = null)
+        val quality = SettingsSnapshot().coverQuality
+        fun mark() = views.of(listOf(song), bar, quality).single().second.stateOf(BarItem.LOUDNESS)
+        assertEquals(MarkState.MISSING_FILLABLE, mark())
+        for (measured in listOf(Measured.None, Measured.Unsupported)) {
+            loudness.remember(song.uri, song.stamp, measured)
+            assertEquals(MarkState.MISSING_NOT_FILLABLE, mark())
+        }
+        // Measured and not written yet: the next run writes it.
+        loudness.remember(song.uri, song.stamp, Measured.Loudness(TrackGain(-650, 988_553u)))
+        assertEquals(MarkState.MISSING_FILLABLE, mark())
     }
 }

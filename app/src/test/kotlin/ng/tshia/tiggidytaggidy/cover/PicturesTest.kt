@@ -6,13 +6,12 @@ import android.graphics.Color
 import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
-import ng.tshia.tiggidytaggidy.core.Picture
-import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.samePicture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,9 +38,9 @@ class PicturesTest {
             Color.rgb(v, v, v)
         }
 
-    /** Noise that does not compress: [seed] makes it the same each run. */
-    private fun noise(width: Int, height: Int, seed: Int = 1): Bitmap {
-        val random = Random(seed)
+    /** Noise that does not compress, the same each run. */
+    private fun noise(width: Int, height: Int): Bitmap {
+        val random = Random(1)
         return bitmap(width, height) { _, _ ->
             Color.rgb(random.nextInt(256), random.nextInt(256), random.nextInt(256))
         }
@@ -69,7 +68,7 @@ class PicturesTest {
     @Test
     fun aLargePictureIsScaledTo1200OnItsLongerSideAsJpeg() {
         val png = gradient(2400, 1600).encode(Bitmap.CompressFormat.PNG)
-        val shrunk = checkNotNull(Pictures.shrink(png))
+        val shrunk = checkNotNull(Pictures.shrink(png, 1200))
         assertEquals(1200 to 800, size(shrunk))
         assertTrue(isJpeg(shrunk))
     }
@@ -77,32 +76,40 @@ class PicturesTest {
     @Test
     fun aTallPictureKeepsItsRatioToo() {
         val png = gradient(1000, 3000).encode(Bitmap.CompressFormat.PNG)
-        assertEquals(400 to 1200, size(Pictures.shrink(png)!!))
+        assertEquals(400 to 1200, size(Pictures.shrink(png, 1200)!!))
     }
 
     @Test
-    fun aPictureOf1200OverOneMegabyteIsOnlyReencodedAtALowerQuality() {
-        // Noise: 5 MB as PNG, 1.19 MB as JPEG at 90, 0.83 MB at 75 (measured).
-        val bitmap = noise(1200, 1200)
-        val png = bitmap.encode(Bitmap.CompressFormat.PNG)
-        val shrunk = checkNotNull(Pictures.shrink(png))
-        assertEquals(1200 to 1200, size(shrunk))
-        assertTrue(isJpeg(shrunk))
-        assertTrue(shrunk.size <= Pictures.MAX_BYTES)
-        assertTrue(bitmap.encode(Bitmap.CompressFormat.JPEG, 90).size > Pictures.MAX_BYTES)
+    fun aPictureIsScaledToTheLimitTheOwnerChose() {
+        val png = gradient(2400, 1600).encode(Bitmap.CompressFormat.PNG)
+        assertEquals(1500 to 1000, size(Pictures.shrink(png, 1500)!!))
+        assertEquals(1500 to 1000, size(Pictures.prepared(png, 1500u)!!))
+        assertSame(png, Pictures.prepared(png, 2400u))
     }
 
     @Test
-    fun aLargeHeavyPictureIsScaledAndUnderOneMegabyte() {
-        val png = noise(2000, 2000, seed = 2).encode(Bitmap.CompressFormat.PNG)
-        val shrunk = checkNotNull(Pictures.shrink(png))
-        assertEquals(1200 to 1200, size(shrunk))
-        assertTrue(shrunk.size <= Pictures.MAX_BYTES)
+    fun withoutALimitAPictureIsWrittenAsItIsHoweverManyBytesItHas() {
+        // Noise: 5 MB as PNG (measured).
+        val png = noise(1200, 1200).encode(Bitmap.CompressFormat.PNG)
+        assertTrue(png.size > 4_000_000)
+        assertSame(png, Pictures.prepared(png, null))
+        // The bytes alone are no reason with a limit either.
+        assertSame(png, Pictures.prepared(png, 1200u))
+    }
+
+    @Test
+    fun anotherFormatIsMadeAJpegWithoutALimitTooAndNotLargerThan3000() {
+        val small = gradient(800, 400).encode(Bitmap.CompressFormat.WEBP_LOSSY, 80)
+        val jpeg = checkNotNull(Pictures.prepared(small, null))
+        assertTrue(isJpeg(jpeg))
+        assertEquals(800 to 400, size(jpeg))
+        val large = gradient(4000, 20).encode(Bitmap.CompressFormat.WEBP_LOSSY, 80)
+        assertEquals(3000 to 15, size(Pictures.prepared(large, null)!!))
     }
 
     @Test
     fun aPictureThatCannotBeReadIsNotShrunk() {
-        assertNull(Pictures.shrink(byteArrayOf(1, 2, 3)))
+        assertNull(Pictures.shrink(byteArrayOf(1, 2, 3), 1200))
     }
 
     @Test
@@ -171,14 +178,5 @@ class PicturesTest {
         val narrow = gradient(4, 400).encode(Bitmap.CompressFormat.PNG)
         assertNotNull(Pictures.hash(narrow))
         assertNotNull(Pictures.hash(gradient(2000, 3).encode(Bitmap.CompressFormat.PNG)))
-    }
-
-    @Test
-    fun theLimitsAreTheCoresOwn() {
-        val side = Pictures.MAX_SIDE.toUInt()
-        val bytes = Pictures.MAX_BYTES.toULong()
-        assertFalse(isTooLarge(Picture(side, side, bytes)))
-        assertTrue(isTooLarge(Picture(side + 1u, side, bytes)))
-        assertTrue(isTooLarge(Picture(side, side, bytes + 1u)))
     }
 }

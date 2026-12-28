@@ -59,6 +59,10 @@ pub struct FoundRelease {
     pub position: Option<u32>,
     /// The song is on a medium after the first: the file may count on from the media before it.
     pub later_disc: bool,
+    /// The position of the medium the song is on, from 1.
+    pub disc: Option<u32>,
+    /// The artist of the whole release (SPEC-more-tags 3).
+    pub album_artist: Option<String>,
 }
 
 /// One of `AcoustID`'s results: a fingerprint it knows, how close, and the recordings linked to it.
@@ -110,18 +114,13 @@ fn heard_recording(value: &Value) -> Option<Recording> {
             })
         })
         .collect();
-    let mut credit = String::new();
-    for artist in list(value, "artists") {
-        credit.push_str(&text(artist, "name").unwrap_or_default());
-        credit.push_str(&text(artist, "joinphrase").unwrap_or_default());
-    }
-    let own_ids: Vec<String> = artists.iter().map(|artist| artist.id.clone()).collect();
+    let credit = credit_text(list(value, "artists"));
     let releases = list(value, "releasegroups")
         .iter()
         .flat_map(|group| {
             list(group, "releases")
                 .iter()
-                .filter_map(|release| heard_release(release, group, &own_ids))
+                .filter_map(|release| heard_release(release, group, &artists))
                 .collect::<Vec<_>>()
         })
         .collect();
@@ -151,11 +150,39 @@ fn milliseconds(seconds: f64) -> Option<u64> {
         .flatten()
 }
 
+/// `MusicBrainz`' artist of a release by many: it may be credited under any name ("Summer Hits").
+const VARIOUS_ARTISTS: (&str, &str) = ("89ad4ac3-39f7-470e-963a-56509c546377", "Various Artists");
+
+/// The artist of a release (SPEC-more-tags 3) from its own `credit` as it reads and that credit's
+/// `ids`; without one the recording's, when that names one artist only: a guest is no album artist.
+fn album_artist(credit: &str, ids: &[String], recording: &[Artist]) -> Option<String> {
+    let name = if ids.iter().any(|id| id == VARIOUS_ARTISTS.0) {
+        VARIOUS_ARTISTS.1
+    } else if !credit.trim().is_empty() {
+        credit.trim()
+    } else if let [only] = recording {
+        only.name.trim()
+    } else {
+        ""
+    };
+    (!name.is_empty()).then(|| name.to_owned())
+}
+
+/// The names of a list of credited artists with their join phrases, as the credit reads.
+fn credit_text(credits: &[Value]) -> String {
+    let mut whole = String::new();
+    for credit in credits {
+        whole.push_str(&text(credit, "name").unwrap_or_default());
+        whole.push_str(&text(credit, "joinphrase").unwrap_or_default());
+    }
+    whole
+}
+
 /// `AcoustID` does not give a release's status: every release it names counts as official.
 fn heard_release(
     value: &Value,
     group: &Value,
-    recording_artists: &[String],
+    recording_artists: &[Artist],
 ) -> Option<FoundRelease> {
     let ids = |of: &Value| -> Vec<String> {
         list(of, "artists")
@@ -163,10 +190,9 @@ fn heard_release(
             .filter_map(|artist| text(artist, "id"))
             .collect()
     };
-    let artist_ids = [ids(value), ids(group)]
-        .into_iter()
-        .find(|ids| !ids.is_empty())
-        .unwrap_or_else(|| recording_artists.to_vec());
+    let credited = [value, group].into_iter().find(|of| !ids(of).is_empty());
+    let own_ids = credited.map_or_else(Vec::new, ids);
+    let own_credit = credited.map_or_else(String::new, |of| credit_text(list(of, "artists")));
     let medium = list(value, "mediums")
         .iter()
         .find(|medium| !list(medium, "tracks").is_empty());
@@ -186,7 +212,8 @@ fn heard_release(
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect(),
-        artist_ids,
+        album_artist: album_artist(&own_credit, &own_ids, recording_artists),
+        artist_ids: or_the_recordings(own_ids, recording_artists),
         format: medium.and_then(|medium| text(medium, "format")),
         position: medium
             .and_then(|medium| list(medium, "tracks").first())
@@ -194,15 +221,31 @@ fn heard_release(
             .and_then(Value::as_u64)
             .and_then(|position| u32::try_from(position).ok()),
         later_disc: medium.is_some_and(is_later),
+        disc: medium.and_then(disc_of),
     })
+}
+
+/// The ids of a release's own artists, or the recording's when it names none.
+fn or_the_recordings(own: Vec<String>, recording: &[Artist]) -> Vec<String> {
+    if own.is_empty() {
+        recording.iter().map(|artist| artist.id.clone()).collect()
+    } else {
+        own
+    }
+}
+
+/// The position of a medium (disc) in its release, from 1.
+fn disc_of(medium: &Value) -> Option<u32> {
+    medium
+        .get("position")
+        .and_then(Value::as_u64)
+        .and_then(|position| u32::try_from(position).ok())
+        .filter(|position| *position > 0)
 }
 
 /// Whether a medium (disc) is not the first of its release.
 fn is_later(medium: &Value) -> bool {
-    medium
-        .get("position")
-        .and_then(Value::as_u64)
-        .is_some_and(|position| position > 1)
+    disc_of(medium).is_some_and(|position| position > 1)
 }
 
 /// `{"year": 2013, "month": 5, "day": 17}` as `MusicBrainz` writes it: `2013-05-17`, `2013-05` or
@@ -236,21 +279,15 @@ pub fn parse_recordings(body: &str) -> Result<Vec<Recording>, IdentifyError> {
 /// without an id is skipped.
 fn recording(value: &Value) -> Option<Recording> {
     let artists = credit(value);
-    let mut credit_text = String::new();
-    for c in list(value, "artist-credit") {
-        credit_text.push_str(&text(c, "name").unwrap_or_default());
-        credit_text.push_str(&text(c, "joinphrase").unwrap_or_default());
-    }
-    let own_ids: Vec<String> = artists.iter().map(|artist| artist.id.clone()).collect();
     let releases = list(value, "releases")
         .iter()
-        .filter_map(|r| release(r, &own_ids))
+        .filter_map(|r| release(r, &artists))
         .collect();
     Some(Recording {
         id: text(value, "id")?,
         title: text(value, "title").unwrap_or_default(),
         artists,
-        credit: credit_text,
+        credit: credit_text(list(value, "artist-credit")),
         length_ms: value.get("length").and_then(Value::as_u64),
         releases,
         sources: 0,
@@ -272,11 +309,11 @@ fn credit(value: &Value) -> Vec<Artist> {
         .collect()
 }
 
-fn release(value: &Value, recording_artists: &[String]) -> Option<FoundRelease> {
+fn release(value: &Value, recording_artists: &[Artist]) -> Option<FoundRelease> {
     let no_group = Value::Null;
     let group = value.get("release-group").unwrap_or(&no_group);
     let medium = list(value, "media").first();
-    let own_credit: Vec<String> = credit(value).into_iter().map(|artist| artist.id).collect();
+    let own_ids: Vec<String> = credit(value).into_iter().map(|artist| artist.id).collect();
     Some(FoundRelease {
         id: text(value, "id")?,
         title: text(value, "title").unwrap_or_default(),
@@ -290,17 +327,19 @@ fn release(value: &Value, recording_artists: &[String]) -> Option<FoundRelease> 
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect(),
-        artist_ids: if own_credit.is_empty() {
-            recording_artists.to_vec()
-        } else {
-            own_credit
-        },
+        album_artist: album_artist(
+            &credit_text(list(value, "artist-credit")),
+            &own_ids,
+            recording_artists,
+        ),
+        artist_ids: or_the_recordings(own_ids, recording_artists),
         format: medium.and_then(|m| text(m, "format")),
         position: medium
             .and_then(|m| m.get("track-offset"))
             .and_then(Value::as_u64)
             .and_then(|offset| u32::try_from(offset + 1).ok()),
         later_disc: medium.is_some_and(is_later),
+        disc: medium.and_then(disc_of),
     })
 }
 

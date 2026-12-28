@@ -9,10 +9,12 @@ use std::path::PathBuf;
 use tiggidy_core::tags::ffi::{
     bpm_is_open, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
     read_cover, read_song_details, read_tags, replace_basic_tags, replace_synced_lyrics,
-    write_basic_tags, write_bpm, write_cover, write_explicit, write_genre, write_mood, write_names,
-    write_plain_lyrics, write_synced_lyrics,
+    track_gain_is_open, write_basic_tags, write_bpm, write_cover, write_explicit, write_genre,
+    write_mood, write_names, write_plain_lyrics, write_synced_lyrics, write_track_gain,
 };
-use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
+use tiggidy_core::tags::{
+    BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine, TrackGain,
+};
 
 /// A unique temp file, removed on drop.
 struct Temp(PathBuf);
@@ -180,10 +182,13 @@ fn the_bar_wrappers_answer_like_the_module() {
             BarItem::Title,
             BarItem::Artist,
             BarItem::Album,
+            BarItem::AlbumArtist,
             BarItem::Year,
             BarItem::TrackNumber,
+            BarItem::DiscNumber,
             BarItem::Cover,
             BarItem::Bpm,
+            BarItem::Loudness,
             BarItem::Subgenre,
             BarItem::Mood,
             BarItem::SyncedLyrics,
@@ -299,6 +304,28 @@ fn write_bpm_then_read_song_details_round_trips() {
     assert_eq!(bpm_is_open(ro.as_raw_fd()), Ok(false));
     assert!(matches!(write_bpm(-1, 98), Err(TagsError::Io(_))));
     assert!(matches!(bpm_is_open(-1), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_track_gain_then_read_song_details_round_trips() {
+    let temp = Temp::new("gain.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let gain = TrackGain {
+        gain: -652,
+        peak: 988_553,
+    };
+    assert_eq!(track_gain_is_open(rw.as_raw_fd()), Ok(true));
+    write_track_gain(rw.as_raw_fd(), gain).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let details = read_song_details(ro.as_raw_fd()).expect("reads");
+    assert_eq!(details.track_gain, Some(-652));
+    assert_eq!(track_gain_is_open(ro.as_raw_fd()), Ok(false));
+    assert!(matches!(write_track_gain(-1, gain), Err(TagsError::Io(_))));
+    assert!(matches!(track_gain_is_open(-1), Err(TagsError::Io(_))));
 }
 
 #[test]

@@ -49,7 +49,7 @@ Part A of the wish ("before → after per item") needs to know this first.
    | Synced lyrics | `tags.lyrics`; for the `.lrc` its text | "none → 23 lines, 23 timed" | no text, no source |
    | Explicit (not a bar item) | `explicit` | "not marked" / "marked as explicit" | |
    | Quality | nothing: the quality check reads and writes nothing (SPEC-quality-check 8) | never shown | |
-   | Album artist | `album_artist` | never shown | the app does not write it (`SongResult` has no field for it, Library.kt:54-107); a change of it would be an accident and is recorded like any other differing field only if the owner agrees (open question 6) |
+   | Album artist | `album_artist` | never shown (shown since release 10, which writes it: SPEC-more-tags 13) | the app does not write it (`SongResult` has no field for it, Library.kt:54-107); a change of it would be an accident and is recorded like any other differing field only if the owner agrees (open question 6) |
 
 5. **Several writes since the kept state.** A song can have several steps (a second write in the same run, SPEC-pipeline "One write, then a second"; the writes of later runs; the owner's own changes). Taking back always takes the newest (SPEC-undo 3), so the card shows the **newest step's** record, with its own date, and under it one line for the rest: "N earlier changes by the app can be taken back after this one (the oldest from <date>)." No merged "oldest before → file now" line is built (open question 3). After a take-back the next older step's record shows.
 6. **The record leaves room** (`"v"`, extra keys ignored when read) for a source per item; none is recorded or shown now (owner, 2026-12-22: the interview decides).

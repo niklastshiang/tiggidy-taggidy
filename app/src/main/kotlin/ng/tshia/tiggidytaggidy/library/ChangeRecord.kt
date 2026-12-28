@@ -17,18 +17,21 @@ enum class ChangeItem(val key: String) {
     TITLE("title"),
     ARTIST("artist"),
     ALBUM("album"),
+    /** Shown since release 10, when the app began to write it (SPEC-more-tags 13). */
+    ALBUM_ARTIST("album_artist"),
     YEAR("year"),
     TRACK("track"),
+    DISC("disc"),
     COVER("cover"),
     LYRICS("lyrics"),
     GENRE("genre"),
     MOOD("mood"),
     BPM("bpm"),
+    /** The track gain in hundredths of a decibel (SPEC-more-tags 7). */
+    LOUDNESS("loudness"),
     EXPLICIT("explicit"),
     /** The `.lrc` next to the song: created, or changed, with its line counts. */
     LRC("lrc"),
-    /** Kept in the record, never shown: the app does not write it (open question 6). */
-    ALBUM_ARTIST("album_artist"),
 }
 
 /** Of which kind a song's lyrics are. */
@@ -283,8 +286,10 @@ object ChangeRecords {
         text(ChangeItem.TITLE, before.tags.title, after.tags.title)
         text(ChangeItem.ARTIST, before.tags.artist, after.tags.artist)
         text(ChangeItem.ALBUM, before.tags.album, after.tags.album)
+        text(ChangeItem.ALBUM_ARTIST, before.albumArtist, after.albumArtist)
         number(ChangeItem.YEAR, before.year?.toLong(), after.year?.toLong())
         number(ChangeItem.TRACK, before.trackNumber?.toLong(), after.trackNumber?.toLong())
+        number(ChangeItem.DISC, before.discNumber?.toLong(), after.discNumber?.toLong())
         coverItem(before, after, covers, thumbnails)?.let { items += it }
         val lyricsBefore = lyricsOf(before.tags.lyrics)
         val lyricsAfter = lyricsOf(after.tags.lyrics)
@@ -297,6 +302,7 @@ object ChangeRecords {
         text(ChangeItem.GENRE, before.genre, after.genre)
         text(ChangeItem.MOOD, before.mood, after.mood)
         number(ChangeItem.BPM, before.bpm?.toLong(), after.bpm?.toLong())
+        number(ChangeItem.LOUDNESS, before.trackGain?.toLong(), after.trackGain?.toLong())
         if (before.explicit != after.explicit) {
             items +=
                 ChangedItem(
@@ -305,7 +311,6 @@ object ChangeRecords {
                     ChangeValue.Mark(after.explicit),
                 )
         }
-        text(ChangeItem.ALBUM_ARTIST, before.albumArtist, after.albumArtist)
         return ChangeRecord(items)
     }
 

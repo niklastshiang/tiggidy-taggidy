@@ -80,12 +80,12 @@ data class OwnersResult(val written: List<ChangedPart>, val not: List<NotWritten
 /**
  * Writes what the owner changed when they leave the song view (SPEC-cover 13, SPEC-explicit 5), all
  * of it as one write with one undo step through the library. A new cover is the archive's 1200 px
- * front, or the picture itself, made smaller when too large (SPEC-cover 6); the cover the song had
- * is kept as the one before the app (SPEC-cover 9), and the song's cover is then the owner's
- * ([CoverRecalled.KeptByOwner]), so the job leaves it alone until the file changes from outside or
- * Retry; so is the tempo's value ([rememberTempo], SPEC-tempo 6). A name taken with "Use" has what
- * was not found under the old one asked again ([newName], SPEC-names 10). A change of the mark
- * alone says nothing about the cover. Blocking parts run on the caller's dispatcher.
+ * front, or the picture itself, made smaller when it is over the owner's limit (SPEC-cover 6); the
+ * cover the song had is kept as the one before the app (SPEC-cover 9), and the song's cover is then
+ * the owner's ([CoverRecalled.KeptByOwner]), so the job leaves it alone until the file changes from
+ * outside or Retry; so is the tempo's value ([rememberTempo], SPEC-tempo 6). A name taken with
+ * "Use" has what was not found under the old one asked again ([newName], SPEC-names 10). A change
+ * of the mark alone says nothing about the cover. Blocking parts run on the caller's dispatcher.
  */
 class OwnersWrite(
     private val archive: CoverArchive,
@@ -98,7 +98,7 @@ class OwnersWrite(
     private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
     /** Moves the memories to the stamp after the write ([memoriesFollow]). */
     private val follow: (Uri, FileStamp, FileStamp) -> Unit,
-    private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
+    private val prepare: (ByteArray) -> ByteArray? = { Pictures.prepared(it, null) },
     /** The song has a new name in the file with this stamp (SPEC-names 10). */
     private val newName: (Song, FileStamp) -> Unit = { _, _ -> },
     /** The owner said which song the file with this stamp is (SPEC-assign 8). */

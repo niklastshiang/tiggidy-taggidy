@@ -78,6 +78,9 @@ pub struct CoverFacts {
     pub current_hash: Option<u64>,
     /// The owner's cover step: the shorter side a good cover has.
     pub min_side: u32,
+    /// The owner's limit: the longer side a cover may have; `None` while covers are not made
+    /// smaller.
+    pub max_side: Option<u32>,
     /// The owner chose this cover by the swipe (rule 13).
     pub kept_by_owner: bool,
     /// The release `identify` chose, `None` when it chose none.
@@ -154,7 +157,7 @@ pub fn plan(facts: &CoverFacts) -> CoverStep {
     if let Some(current) = current
         && is_good(&current, facts.min_side)
     {
-        return if is_too_large(&current) {
+        return if is_too_large(&current, facts.max_side) {
             CoverStep::Shrink
         } else {
             CoverStep::Keep
@@ -178,7 +181,7 @@ pub fn plan(facts: &CoverFacts) -> CoverStep {
             release_id: release.release_id.clone(),
         };
     }
-    if current.is_some_and(|current| is_too_large(&current)) {
+    if current.is_some_and(|current| is_too_large(&current, facts.max_side)) {
         return CoverStep::Shrink;
     }
     CoverStep::NothingToDo {

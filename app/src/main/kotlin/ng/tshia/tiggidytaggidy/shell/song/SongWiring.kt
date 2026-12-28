@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverCandidates
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
+import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
@@ -42,6 +43,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
@@ -73,6 +75,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
@@ -103,7 +106,8 @@ fun songController(
     // The card reads the steps and the file's stamp and nothing else: it takes nothing back.
     val cards =
         undoTaker(app, takingBack = {}, moved = { _, _, _ -> }, working = { false }, files = files)
-    val coversFound = CoversFound(database, File(app.filesDir, "covers/found"))
+    val coversFound =
+        CoversFound(database, File(app.filesDir, "covers/found"), prepare = preparing(settings))
     val lyricsThere = itemsThere(app, database)
     val retry =
         SongRetry(
@@ -172,6 +176,7 @@ fun songController(
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,
+                loudness = LoudnessMemory(database)::recall,
                 examined = QualityMemory(database)::recall,
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },
@@ -283,6 +288,7 @@ private fun ownersWrite(
                 outcome.after[result.song.uri]
         },
         follow = memoriesFollow(database),
+        prepare = preparing(settingsStore(app)),
         ended = ownersItemsEnd(database),
         assigned = { song, after, said ->
             assignedSong.written(song, after, said.identity, said.declined)
@@ -446,4 +452,9 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
         current = Open(uri, controller, scope)
         return controller
     }
+}
+
+/** A picture as a write takes it, within the limit the owner has at that moment. */
+private fun preparing(settings: SettingsStore): (ByteArray) -> ByteArray? = {
+    Pictures.prepared(it, settings.coverMaxSide)
 }

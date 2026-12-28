@@ -17,8 +17,8 @@ enum class SetupStep(val requirement: Requirement?) {
     WRITE_MODE(null),
 
     /**
-     * "What should the app look after?" (SPEC-setup-bar): the bar's items, asked before the
-     * permissions.
+     * "What does a song need to get on your stage?" (SPEC-setup-bar): the bar's items, asked before
+     * the permissions.
      */
     BAR(null),
     MANAGE_MEDIA(Requirement.MANAGE_MEDIA),
@@ -70,7 +70,7 @@ data class SetupFacts(
     /**
      * The items on the bar as the settings store holds them (the cover while either switch is on).
      */
-    val bar: Set<BarItem> = BarItem.entries.toSet(),
+    val bar: Set<BarItem> = BarChoice.DEFAULT.items,
     /** The owner has answered the bar step (`bar_chosen`, stored in the setup's own store). */
     val barChosen: Boolean = false,
 )

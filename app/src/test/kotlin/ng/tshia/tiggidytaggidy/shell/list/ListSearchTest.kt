@@ -146,7 +146,10 @@ class ListSearchTest {
             SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         compose.onNodeWithText("1 song").assert(isHeading()).assert(announced)
         field().performTextReplacement("parkk")
-        compose.onNodeWithText("No song matches “parkk”").assert(isHeading()).assert(announced)
+        compose
+            .onNodeWithText("“parkk” isn’t playing tonight")
+            .assert(isHeading())
+            .assert(announced)
     }
 
     @Test
@@ -154,7 +157,7 @@ class ListSearchTest {
         show()
         open()
         field().performTextInput("parkk ")
-        compose.onNodeWithText("No song matches “parkk”").assertIsDisplayed()
+        compose.onNodeWithText("“parkk” isn’t playing tonight").assertIsDisplayed()
         val filter = "“Only gaps” is on, so songs that meet the bar are not searched."
         compose.onNodeWithText(filter).assertDoesNotExist()
         compose.runOnUiThread { state = state.copy(onlyMissing = true) }

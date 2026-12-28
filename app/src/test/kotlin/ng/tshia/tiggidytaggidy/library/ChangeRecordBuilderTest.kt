@@ -53,6 +53,8 @@ class ChangeRecordBuilderTest {
                 genre = "Rock; Pop",
                 mood = "calm",
                 albumArtist = "AA",
+                discNumber = 2u,
+                trackGain = -650,
             )
         val record = build(before, after)
         assertEquals(
@@ -60,9 +62,11 @@ class ChangeRecordBuilderTest {
                 ChangeItem.TITLE,
                 ChangeItem.ARTIST,
                 ChangeItem.ALBUM,
+                ChangeItem.ALBUM_ARTIST,
+                ChangeItem.DISC,
                 ChangeItem.GENRE,
                 ChangeItem.MOOD,
-                ChangeItem.ALBUM_ARTIST,
+                ChangeItem.LOUDNESS,
             ),
             items(record),
         )
@@ -70,7 +74,10 @@ class ChangeRecordBuilderTest {
         assertNull(title.before)
         assertEquals(ChangeValue.Text("T"), title.after)
         // Genre as the core reads it, joined with "; ", not split.
-        assertEquals(ChangeValue.Text("Rock; Pop"), record.items[3].after)
+        assertEquals(ChangeValue.Text("Rock; Pop"), record.items[5].after)
+        assertEquals(ChangeValue.Text("AA"), record.items[3].after)
+        assertEquals(ChangeValue.Number(2), record.items[4].after)
+        assertEquals(ChangeValue.Number(-650), record.items[7].after)
     }
 
     @Test

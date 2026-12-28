@@ -3,6 +3,16 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 10: larger minimum sizes for covers, the upper limit as a setting
+
+- [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
+      app-shell-160, cover-7).
+- [x] Large covers are made smaller only when the owner turns it on, to 1200, 1500 or 2000 px, without a limit of bytes
+      (app-shell-161, cover-8).
+- [ ] Release notes of release 10: who never chose a step gets 800 px instead of 600, so songs that were done can be missing a cover again,
+      and in "Just do it" the app replaces those covers where it finds larger ones. Making large covers smaller is off after the update, for everybody.
+- [ ] On a phone: the list at the end of the spec.
+
 ## Release 9: begun on 2026-12-28 (the plan: `tasks/plan-release-9.md`)
 
 - [x] Settings as tiles, the bar at the bottom, suggestions as a place, the log (`SPEC-settings-tiles.md`, app-shell-151 to 155).
@@ -2909,7 +2919,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       before the first swipe, the moving loading shape while the search runs, then one dot per cover
       found; the end is a "+", filled when the owner is there. After release 4; SPEC-cover 12 first.
 
-- [ ] Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
+- [x] (release 10, app-shell-158, `SPEC-music-tone.md`; not yet seen on a phone) Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
       anpassen"): the app's texts a little funnier, written for people with a soft spot for
       music. Both languages. A change of texts: the owner sees the new wording before it is
       built.
@@ -3212,7 +3222,8 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       shapes, emphasis of timed against untimed lines, motion when the part unfolds), and whether
       it goes together with the idea of running lyrics (`docs/intent/tiggidy-taggidy.md`); it
       gets a drawing first, as the other screens did.
-- [ ] **More tags as optional items of the bar** (owner, 2026-12-02): find out, as a best
+- [ ] **More tags as optional items of the bar** (owner, 2026-12-02; release 10: album artist, disc
+      number and loudness chosen by the owner on 2026-12-28, `SPEC-more-tags.md`; the others checked and left out there): find out, as a best
       guess, what else songs carry as tags and what of it the app could work out, and offer
       those as further items the user can switch on, not on by default ("als mögliches Kriterium
       noch aufnehmen, aber nicht unbedingt als Standardeinstellung"). Not researched yet; a first
