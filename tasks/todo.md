@@ -3013,6 +3013,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       optimisation saved to disk, XNNPACK or other execution providers again inside the app, a
       smaller or differently quantised separator, overlapping the two passes, reusing work between
       them. Results and options go to the owner.
+      **2026-12-28, for release 10:** the owner chose all three steps of the proposal, tested first
+      (a smaller separator, the service's cores, pieces without vocals left out). The tests are
+      written: `spikes/speed/RESULTS.md`. Open: running them (accuracy on the Linux PC, times on the Pixel).
 
 ### Feature ideas for later (owner, 2026-12-02)
 
