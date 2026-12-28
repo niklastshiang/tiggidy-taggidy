@@ -65,7 +65,7 @@ class SettingsListTest {
             resources = LocalResources.current
             TiggidyTheme(darkTheme = false) {
                 Column {
-                    // The backup has a page of its own, with a key to save along and a restore to undo.
+                    // The backup has a page of its own: with a key to save, a restore to undo.
                     if (place == SettingsPlace.BACKUP) {
                         BackupPage(restored(), BackupActions(), onBack = {})
                     } else {

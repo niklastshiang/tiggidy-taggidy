@@ -1,7 +1,8 @@
 # Implementation Plan: release 12
 
-Begun on 2026-12-28 on top of release 10's branch (#13). Nothing of it goes to `main` before releases 10 and 11. The other parts of release 12 have branches
-and sections of their own.
+Begun on 2026-12-28 on top of release 10's branch (#13). Nothing of it goes to `main` before releases 10 and 11. This plan holds the parts as they
+came together on one branch: #14 (songs that are there twice), #15 (a search in the settings, `SPEC-settings-search.md`), #16 (the new look,
+`SPEC-rounder-font.md` and `SPEC-lively-look.md`) and #17 (back up and restore). Their open phone steps are at the end of each spec.
 
 ## Back up and restore (`SPEC-backup.md`, drawing `docs/drawings/release12/backup.png`)
 
