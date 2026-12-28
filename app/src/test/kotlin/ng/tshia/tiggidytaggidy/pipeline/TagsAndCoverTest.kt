@@ -784,7 +784,7 @@ class TagsAndCoverTest {
     @Test
     fun theAlbumsOtherSongsAreFoundByTheAlbumArtistTheWriteGivesTheSong() {
         bar = both + BarItem.COVER
-        details = { details("LP", 1990u, 3u) }
+        details = details("LP", 1990u, 3u)
         val same = TestRows.complete(2).copy(album = "LP", albumArtist = "VA", artist = "Other")
         index[same.uri] = same
         fronts["g"] = FrontResult.Found(front)
