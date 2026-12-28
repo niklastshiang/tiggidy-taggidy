@@ -11,6 +11,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -86,6 +87,7 @@ class SongRetry(
     private val pluggedIn: () -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val loudness: LoudnessMemory = LoudnessMemory(database),
+    private val prints: SoundPrintMemory = SoundPrintMemory(database),
     /** What he said the song is goes, too. */
     private val words: OwnersWords = OwnersWords.PROCESS,
 ) {
@@ -151,6 +153,7 @@ class SongRetry(
                 tempos.forget(song.uri)
                 loudness.forget(song.uri)
                 qualities.forget(song.uri)
+                prints.forget(song.uri)
                 genreMoods.forget(song.uri)
                 // The suggestions go and are brought anew; the owner's noes stay (SPEC-standings
                 // 20, SPEC-suggestions 9): a no is taken back only by the owner's tap on that item.

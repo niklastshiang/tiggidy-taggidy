@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.Kept
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Difference
@@ -168,6 +169,7 @@ class TempoMemoryTest {
             memory.remember(uri(1), stamp, Heard.Measured(98.0))
             LoudnessMemory(db).remember(uri(1), stamp, gain)
             QualityMemory(db).remember(uri(1), stamp, DeepCheck.Checked(16_100u, 2u, false))
+            SoundPrintMemory(db).remember(uri(1), stamp, byteArrayOf(1, 2, 3, 4))
             found.remember(
                 uri(1),
                 stamp,
@@ -181,6 +183,9 @@ class TempoMemoryTest {
             // SPEC-more-tags 11: so does the loudness, and nothing is left behind.
             assertEquals(path, gain, LoudnessMemory(db).recall(uri(1), written))
             assertEquals(path, Measured.NotYet, LoudnessMemory(db).recall(uri(1), stamp))
+            // SPEC-duplicates 11: the fingerprint, too.
+            assertTrue(path, SoundPrintMemory(db).knows(uri(1), written))
+            assertFalse(path, SoundPrintMemory(db).knows(uri(1), stamp))
             // SPEC-quality-check 5: the deep check's verdict goes along as well.
             assertEquals(
                 path,

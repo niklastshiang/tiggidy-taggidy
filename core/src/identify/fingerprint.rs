@@ -7,7 +7,7 @@ use std::io::{Read, Seek};
 use rusty_chromaprint::{Configuration, FingerprintCompressor, Fingerprinter};
 
 use super::IdentifyError;
-use crate::audio::decode_head;
+use crate::audio::{Pcm, decode_head};
 use crate::tags::fd::duplicate;
 
 /// Seconds of the song's start that make its fingerprint, as `fpcalc`'s default.
@@ -26,6 +26,15 @@ pub fn raw_fingerprint<R: Read + Seek + Send + Sync + 'static>(
     let pcm = decode_head(reader, hint, SECONDS)
         .map_err(|error| IdentifyError::Audio(error.to_string()))?
         .pcm;
+    fingerprint_of(&pcm)
+}
+
+/// The raw fingerprint of decoded sound.
+///
+/// # Errors
+///
+/// `Audio` when it is too short (under about 3 s) or of a shape Chromaprint does not take.
+pub fn fingerprint_of(pcm: &Pcm) -> Result<Vec<u32>, IdentifyError> {
     // Chromaprint takes 16-bit samples, as `fpcalc` gets them from FFmpeg.
     let samples: Vec<i16> = pcm.samples.iter().map(|&s| to_i16(s)).collect();
     let config = Configuration::preset_test2();

@@ -93,6 +93,9 @@ fun TiggidyShell(
     assign: @Composable (Destination.Assign) -> Unit = {},
     /** The page to say which song it is was left by back. */
     onLeaveAssign: () -> Unit = {},
+    /** The songs that are there twice, and the files of one of them (SPEC-duplicates 13, 14). */
+    duplicates: @Composable (onTop: Boolean) -> Unit = {},
+    whichStays: @Composable (Destination.WhichStays, onTop: Boolean) -> Unit = { _, _ -> },
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -169,6 +172,8 @@ fun TiggidyShell(
                     is Destination.SettingsPage -> settingsPage(destination, onTop)
                     Destination.Log -> log(onTop)
                     Destination.CleanUp -> cleanUp(onTop)
+                    Destination.Duplicates -> duplicates(onTop)
+                    is Destination.WhichStays -> whichStays(destination, onTop)
                     Destination.Licences -> licences()
                     is Destination.Licence -> licence(destination)
                 }

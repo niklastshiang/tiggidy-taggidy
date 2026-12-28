@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import java.io.File
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
@@ -28,12 +29,13 @@ fun thumbnailFolder(context: Context) = File(context.cacheDir, "thumbnails")
 
 /**
  * What the app forgets of a song that is gone from the library: the covers the swipe found, its
- * quality memory, and its suggestions and noes (SPEC-suggestions 13).
+ * quality memory and fingerprint, and its suggestions and noes (SPEC-suggestions 13).
  */
 fun goneFollow(context: Context, database: QueueDatabase): (Uri, Boolean) -> Unit =
     { uri, reallyGone ->
         CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
         QualityMemory(database).forget(uri)
+        SoundPrintMemory(database).forget(uri)
         // A file that only left the scope still exists: its suggestions and the owner's noes stay.
         if (reallyGone) {
             suggestionStore(context, database).forget(uri)

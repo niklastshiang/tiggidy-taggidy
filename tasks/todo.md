@@ -3,6 +3,12 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 12: songs that are there twice (the plan: `tasks/plan-release-12.md`)
+
+- [x] Fingerprints and the comparison in the core (duplicates-1), listening at the charger (duplicates-2), the trash and the way back
+      (duplicates-3), the card, the pages and the log (app-shell-162); `SPEC-duplicates.md`.
+- [ ] On a phone: the list at the end of the spec.
+
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 
 - [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,

@@ -36,7 +36,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * (SPEC-leave-out), version 24 (loudness-2) the `loudness` table: what was measured per song and
  * file, the columns `disc_number` and `track_gain` of `song_index`, and `loudness` of
  * `run_journal`: the songs left to measure (SPEC-more-tags), version 25 (library-88) the column
- * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge).
+ * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge), version
+ * 26 (duplicates-2) the tables `sound_print`, `kept_duplicates` and `trashed` (SPEC-duplicates).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -83,6 +84,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createSuggestions(db)
         createDeclined(db)
         createRunJournal(db)
+        createDuplicates(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -167,6 +169,45 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE songs ADD COLUMN seen INTEGER NOT NULL DEFAULT 0")
             db.execSQL("UPDATE songs SET seen = 1")
         }
+        if (oldVersion < 26) createDuplicates(db)
+    }
+
+    /**
+     * Songs that are there twice (SPEC-duplicates, "Data"): the fingerprint of a song's sound for
+     * the file as it was (null: it cannot be compared), the pairs the owner keeps both of (`a`
+     * sorts before `b`), and the files he put into the trash, with what the log says of them and
+     * whether the system confirmed it (`done`).
+     */
+    private fun createDuplicates(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE sound_print (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                print BLOB
+            )
+            """
+                .trimIndent(),
+        )
+        db.execSQL(
+            "CREATE TABLE kept_duplicates (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b))",
+        )
+        db.execSQL(
+            """
+            CREATE TABLE trashed (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uri TEXT NOT NULL,
+                title TEXT NOT NULL,
+                artist TEXT,
+                path TEXT NOT NULL,
+                at INTEGER NOT NULL,
+                done INTEGER NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -620,7 +661,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 25
+        private const val VERSION = 26
 
         @Volatile private var shared: QueueDatabase? = null
 

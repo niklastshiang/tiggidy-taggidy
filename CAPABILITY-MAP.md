@@ -53,6 +53,8 @@ Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three 
 
 Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs. `SPEC-cover-steps.md` (`app-shell`, `cover`, `pipeline`): larger minimum sizes for covers and the upper limit as a setting, off at first. `SPEC-music-tone.md` (`app-shell`, `library`, `pipeline`): the words of the app, playful in rare moments, a light touch in daily ones, plain where it matters.
 
+Release 12 (owner, 2026-12-28, `docs/intent/release-12-duplicates.md` for this part): a new module, `duplicates`, in `SPEC-duplicates.md` (`identify`, `quality`, `library`, `pipeline`, `app-shell`): songs that are there twice, found by their sound; the owner says which file stays, and the other goes to Android's trash and comes back from the log. The app deletes nothing without the owner's tap.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

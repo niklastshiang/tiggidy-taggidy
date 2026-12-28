@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.GenreClient
 import ng.tshia.tiggidytaggidy.identify.HttpServiceHttp
@@ -81,6 +82,7 @@ fun songExtras(
             qualityDue(database),
             QualityMemory(database),
             pluggedIn = { readPluggedIn(context) },
+            prints = SoundPrintMemory(database),
         )
     val identities = IdentityMemory(database)
     val genres = genreClient(breaker)
@@ -206,9 +208,16 @@ fun loudnessDue(context: Context, database: QueueDatabase): LoudnessDue {
     )
 }
 
-/** The songs whose file is still to be checked for damage and fake quality (rule 6). */
+/**
+ * The songs whose file is still to be checked for damage and fake quality (rule 6), or to be
+ * listened to for its fingerprint (SPEC-duplicates 9).
+ */
 fun qualityDue(database: QueueDatabase): QualityDue {
-    return QualityDue(QualityMemory(database), SongIndex(database)::all)
+    return QualityDue(
+        QualityMemory(database),
+        SongIndex(database)::all,
+        SoundPrintMemory(database),
+    )
 }
 
 /** The names to suggest, from what identify remembers (SPEC-names 6, 8). */
@@ -325,7 +334,8 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
  * A write of the app that is not the job's changed a file from one stamp to another: what
  * `identify`, `cover`, `tempo`, `loudness`, `quality` and `genre-mood` remember of the song goes
  * along, and the covers the swipe found (SPEC-identify 8, SPEC-cover 11 and 13, SPEC-tempo 14,
- * SPEC-genre-mood 11 and 15, SPEC-quality-check 5, SPEC-more-tags 11).
+ * SPEC-genre-mood 11 and 15, SPEC-quality-check 5, SPEC-more-tags 11), and the fingerprint
+ * (SPEC-duplicates 11).
  */
 fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
@@ -335,6 +345,7 @@ fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         TempoMemory(database).follow(song, before, after)
         LoudnessMemory(database).follow(song, before, after)
         QualityMemory(database).follow(song, before, after)
+        SoundPrintMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
         Suggestions.moveRows(database, song, before, after)
@@ -362,6 +373,7 @@ fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         TempoMemory(database).follow(song, before, after)
         LoudnessMemory(database).follow(song, before, after)
         QualityMemory(database).follow(song, before, after)
+        SoundPrintMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
         // What waits goes along, like everything else (SPEC-suggestions 12, as amended): an item

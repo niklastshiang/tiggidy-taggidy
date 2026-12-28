@@ -63,6 +63,11 @@ bitrate but whose spectrum ends where an MP3's would gets a yellow or red qualit
 says why ("The spectrum ends at 16.5 kHz, typical of an MP3 at 128 kbps."); it counts the damaged places
 while it decodes and says how many. It only shows this; no file is changed, deleted or re-encoded.
 
+It finds songs that are there twice, by listening to them on the phone: same sound, same length, same version. A live
+recording, a remix or a remaster is never taken for the same song. The suggestions show them side by side, and you say
+which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
+deleted without your tap.
+
 All of this happens while the phone charges, on a network without a data limit, or when you tap
 **Work on songs now** (the tempo, the loudness and the quality check only on the charger). A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a

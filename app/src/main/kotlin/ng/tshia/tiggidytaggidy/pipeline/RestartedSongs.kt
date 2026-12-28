@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
@@ -77,6 +78,7 @@ fun forgetForRestart(
     val tempos = TempoMemory(database)
     val loudness = LoudnessMemory(database)
     val qualities = QualityMemory(database)
+    val prints = SoundPrintMemory(database)
     val genreMoods = GenreMoodMemory(database)
     val suggestions = suggestionStore(context, database)
     return { uri ->
@@ -85,6 +87,7 @@ fun forgetForRestart(
         covers.forget(uri)
         tempos.forget(uri)
         loudness.forget(uri)
+        prints.forget(uri)
         qualities.forget(uri)
         genreMoods.forget(uri)
         suggestions.forget(uri)
