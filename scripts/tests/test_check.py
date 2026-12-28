@@ -60,6 +60,24 @@ class Parts(unittest.TestCase):
         )
         return done.returncode, self.calls.read_text(encoding="utf-8").splitlines()
 
+    def test_a_failure_of_gradle_shows_every_finding_of_lint(self):
+        report = (
+            self.repo / "app/build/intermediates/lint_intermediate_text_report/debug"
+            "/lintReportDebug/lint-results-debug.txt"
+        )
+        report.parent.mkdir(parents=True)
+        report.write_text("first finding\nsecond finding\n", encoding="utf-8")
+        executable(self.repo / "gradlew", '#!/bin/bash\n[[ "$*" != *lintDebug* ]] || exit 3\n')
+        done = subprocess.run(
+            ["bash", "scripts/check.sh", "task", "build"],
+            cwd=self.repo,
+            env=environment(PATH=f"{self.tools}{os.pathsep}{os.environ['PATH']}", CI="true"),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(done.returncode, 3)
+        self.assertIn("second finding", done.stderr)
+
     def test_the_parts_together_run_every_check_of_the_tier_once(self):
         for tier in ("fast", "task", "full"):
             with self.subTest(tier=tier):

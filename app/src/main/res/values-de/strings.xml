@@ -86,7 +86,10 @@
     <string name="backup_key_sub">Dann braucht die Sicherung ein Passwort</string>
     <string name="backup_password">Passwort</string>
     <string name="backup_password_again">Passwort noch einmal</string>
-    <string name="backup_password_short">Mindestens %1$d Zeichen.</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Mindestens %1$d Zeichen.</item>
+        <item quantity="other">Mindestens %1$d Zeichen.</item>
+    </plurals>
     <string name="backup_password_differs">Die beiden Passwörter sind verschieden.</string>
     <string name="backup_password_hint">Merke es dir gut: Ohne das Passwort lässt sich diese Sicherung nicht öffnen, auch nicht von uns.</string>
     <string name="backup_save">Sicherung speichern</string>
@@ -156,9 +159,15 @@
     <string name="backup_single_found">Gefunden: %1$d</string>
     <string name="backup_open_note">Solange ein Ordner offen ist, steht die App auf „Vorher fragen“. So schreibt sie nicht in Songs, die du auslässt.</string>
     <string name="backup_songs_title">Songs</string>
-    <string name="backup_songs_found">%1$d von %2$d gefunden</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">%1$d von %2$d gefunden</item>
+        <item quantity="other">%1$d von %2$d gefunden</item>
+    </plurals>
     <string name="backup_songs_found_sub">Auch wenn sie jetzt in anderen Ordnern liegen</string>
-    <string name="backup_songs_missing">%1$d noch nicht da</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d noch nicht da</item>
+        <item quantity="other">%1$d noch nicht da</item>
+    </plurals>
     <string name="backup_songs_missing_sub">Die App merkt sie sich, bis du sie kopierst</string>
     <string name="backup_songs_none">Zu keinem Song ist etwas gespeichert</string>
     <string name="backup_cancel">Abbrechen</string>

@@ -313,7 +313,7 @@ private fun SongRows(file: OpenFile.Shown) {
     }
     val rows = if (preview.notFound > 0) 2 else 1
     FactRow(
-        stringResource(R.string.backup_songs_found, preview.found, file.songs),
+        pluralStringResource(R.plurals.backup_songs_found, file.songs, preview.found, file.songs),
         stringResource(R.string.backup_songs_found_sub),
         segmentedShape(0, rows),
     ) {
@@ -321,7 +321,11 @@ private fun SongRows(file: OpenFile.Shown) {
     }
     if (preview.notFound > 0) {
         FactRow(
-            stringResource(R.string.backup_songs_missing, preview.notFound),
+            pluralStringResource(
+                R.plurals.backup_songs_missing,
+                preview.notFound,
+                preview.notFound,
+            ),
             stringResource(R.string.backup_songs_missing_sub),
             segmentedShape(1, rows),
         )

@@ -89,7 +89,10 @@
     <string name="backup_key_sub">The backup then needs a password</string>
     <string name="backup_password">Password</string>
     <string name="backup_password_again">Password once more</string>
-    <string name="backup_password_short">At least %1$d characters.</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">At least %1$d character.</item>
+        <item quantity="other">At least %1$d characters.</item>
+    </plurals>
     <string name="backup_password_differs">The two passwords differ.</string>
     <string name="backup_password_hint">Remember it well: without the password nobody can open this backup, not even us.</string>
     <string name="backup_save">Save backup</string>
@@ -159,9 +162,15 @@
     <string name="backup_single_found">Found: %1$d</string>
     <string name="backup_open_note">While a folder is open, the app works as “Ask first”. That way it does not write into songs you leave out.</string>
     <string name="backup_songs_title">Songs</string>
-    <string name="backup_songs_found">%1$d of %2$d found</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">%1$d of %2$d found</item>
+        <item quantity="other">%1$d of %2$d found</item>
+    </plurals>
     <string name="backup_songs_found_sub">Even if they are in other folders now</string>
-    <string name="backup_songs_missing">%1$d not here yet</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d not here yet</item>
+        <item quantity="other">%1$d not here yet</item>
+    </plurals>
     <string name="backup_songs_missing_sub">The app remembers them until you copy them</string>
     <string name="backup_songs_none">No song has anything to restore</string>
     <string name="backup_cancel">Cancel</string>

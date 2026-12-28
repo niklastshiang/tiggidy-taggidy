@@ -195,9 +195,12 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
             PasswordField(
                 R.string.backup_password,
                 typed.first,
-                stringResource(R.string.backup_password_short, BackupCodec.PASSWORD_LENGTH).takeIf {
-                    typed.short
-                },
+                pluralStringResource(
+                        R.plurals.backup_password_short,
+                        BackupCodec.PASSWORD_LENGTH,
+                        BackupCodec.PASSWORD_LENGTH,
+                    )
+                    .takeIf { typed.short },
             )
             PasswordField(
                 R.string.backup_password_again,
