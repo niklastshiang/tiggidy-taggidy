@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.leaveout
 
 import android.net.Uri
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ class LeaveOutControllerTest {
     private var back = listOf<Song>()
     private var readFails = false
     private var dropFails = false
+    private var dropWaits: CompletableDeferred<Unit>? = null
     private val log = mutableListOf<String>()
 
     private val controller =
@@ -53,6 +55,7 @@ class LeaveOutControllerTest {
                 },
                 drop = {
                     if (dropFails) throw IOException("the index is busy")
+                    dropWaits?.await()
                     log += "drop ${it.lastPathSegment}"
                 },
                 index = { log += "index ${it.uri.lastPathSegment}" },
@@ -92,6 +95,43 @@ class LeaveOutControllerTest {
         assertEquals(listOf("drop 1", "changed"), log)
         assertTrue(row("Music/Books/").out)
         assertFalse(state.failed)
+    }
+
+    @Test
+    fun theNextTapDoesNotWaitForWhatFollowsFromTheLastOneAndTheOrderStays() {
+        SongQueue(db).enqueue("primary", listOf(song(1)), 1)
+        back = listOf(song(1))
+        val wait = CompletableDeferred<Unit>().also { dropWaits = it }
+        controller.reload()
+        controller.setFolder("Music/Books/", false)
+        assertTrue(row("Music/Books/").out)
+        controller.setFolder("Music/Books/", true)
+        assertFalse(row("Music/Books/").out)
+        assertEquals(emptyList<String>(), log)
+        wait.complete(Unit)
+        // The song leaves the index before it comes back, not the other way round.
+        assertEquals(listOf("drop 1", "changed", "index 1", "run", "changed"), log)
+    }
+
+    @Test
+    fun aFolderCountsOnlyTheSongsTheAppWorksOn() {
+        val counts = mapOf("Music/" to 2, "Music/Books/" to 3, "Music/Books/One/" to 4)
+        fun songs(vararg out: String) =
+            folderRows(counts, out.toSet(), open = setOf("Music/Books/")).associate {
+                it.path to it.songs
+            }
+        assertEquals(9, songs()["Music/"])
+        val books = songs("Music/Books/")
+        // What is left out keeps its number: that many would come back.
+        assertEquals(
+            listOf(2, 7, 4),
+            listOf("Music/", "Music/Books/", "Music/Books/One/").map { books[it] },
+        )
+        val one = songs("Music/Books/One/")
+        assertEquals(
+            listOf(5, 3, 4),
+            listOf("Music/", "Music/Books/", "Music/Books/One/").map { one[it] },
+        )
     }
 
     @Test
@@ -145,7 +185,7 @@ class LeaveOutControllerTest {
         controller.reload()
         assertTrue(state.unreadable)
         assertTrue(row("Music/Books/").out)
-        assertEquals(0, row("Music/Books/").songs)
+        assertNull(row("Music/Books/").songs)
     }
 
     @Test
@@ -186,7 +226,8 @@ class LeaveOutControllerTest {
             FolderRow("Music/b/in/", 0, out = true, within = "Music/b/"),
             rows.single { it.path == "Music/b/in/" },
         )
-        assertEquals(4, rows.first().songs)
+        // The one in the left-out folder "b" is not counted.
+        assertEquals(3, rows.first().songs)
     }
 
     @Test

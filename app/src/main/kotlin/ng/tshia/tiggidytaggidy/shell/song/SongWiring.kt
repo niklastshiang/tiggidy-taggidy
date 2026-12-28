@@ -46,6 +46,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
 import ng.tshia.tiggidytaggidy.pipeline.NewName
+import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
@@ -257,8 +258,20 @@ private fun ownersWrite(
     database: QueueDatabase,
     queue: SongQueue,
     library: MediaLibrary,
-): OwnersWrite =
-    OwnersWrite(
+): OwnersWrite {
+    val assignedSong =
+        AssignedSong(
+            database,
+            PipelineMemory(database),
+            IdentityMemory(database),
+            CoverMemory(database),
+            GenreMoodMemory(database),
+            queue,
+            OwnersWords.PROCESS,
+        ) {
+            LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        }
+    return OwnersWrite(
         CoverArchiveClient(HttpPictureHttp()),
         LibraryCoverSource(library)::cover,
         BeforeCovers(File(app.filesDir, "covers/before"))::keep,
@@ -271,18 +284,9 @@ private fun ownersWrite(
         },
         follow = memoriesFollow(database),
         ended = ownersItemsEnd(database),
-        assigned =
-            AssignedSong(
-                database,
-                PipelineMemory(database),
-                IdentityMemory(database),
-                CoverMemory(database),
-                GenreMoodMemory(database),
-                queue,
-            ) {
-                LibraryScheduler(WorkManager.getInstance(app))
-                    .enqueueFollowUp(ExistingWorkPolicy.KEEP)
-            }::written,
+        assigned = { song, after, said ->
+            assignedSong.written(song, after, said.identity, said.declined)
+        },
         newName =
             NewName(
                 PipelineMemory(database),
@@ -295,6 +299,7 @@ private fun ownersWrite(
                     .enqueueFollowUp(ExistingWorkPolicy.KEEP)
             }::written,
     )
+}
 
 /** Writes [choice] into the song of [row]; whether its cover is in the file now. */
 private suspend fun writeOwnersChoice(

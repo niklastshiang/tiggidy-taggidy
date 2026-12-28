@@ -3,7 +3,9 @@ package ng.tshia.tiggidytaggidy.shell.assign
 import ng.tshia.tiggidytaggidy.core.AssignNames
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.cover.Candidate
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.assign.AssignItem.ALBUM
 import ng.tshia.tiggidytaggidy.shell.assign.AssignItem.ARTIST
@@ -74,7 +76,12 @@ class AssignStateTest {
         val choice = checkNotNull(choiceOf(picked(ticks = mapOf(YEAR to false, TRACK to true))))
         assertEquals(NewNames("Papierboote", "Lina Falter"), choice.names)
         assertEquals(
-            Assigned(match().identity, BasicTags(null, null, "Randnotizen", null, 3u)),
+            Assigned(
+                match().identity,
+                BasicTags(null, null, "Randnotizen", null, 3u),
+                // The year stays empty at the next run, too.
+                listOf(DeclinedLine(SuggestionItem.YEAR, "2019", "")),
+            ),
             choice.assigned,
         )
         val cover = choice.cover as Candidate.FromArchive
@@ -89,7 +96,18 @@ class AssignStateTest {
         assertEquals(
             OwnersChoice(
                 names = NewNames("Papierboote", null),
-                assigned = Assigned(match().identity),
+                assigned =
+                    Assigned(
+                        match().identity,
+                        declined =
+                            // Not the track number: the file has another, and nobody asked for it.
+                            listOf(
+                                DeclinedLine(SuggestionItem.ALBUM, "Randnotizen", ""),
+                                DeclinedLine(SuggestionItem.YEAR, "2019", ""),
+                                // No picture at all, not only not this one.
+                                DeclinedLine(SuggestionItem.COVER, null, ""),
+                            ),
+                    ),
             ),
             choiceOf(picked(ticks = off)),
         )

@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,29 +47,29 @@ class LeaveOutSources(
 
 /**
  * The owner's taps on what is left out (SPEC-leave-out), from the page and from a song's menu: the
- * choice is kept first, and what follows from it is only tidying up that the next refresh or scan
- * does as well when it fails here.
+ * choice is kept first, and what follows from it, which each of them returns to be run after it, is
+ * only tidying up that the next refresh or scan does as well when it fails here.
  */
 class LeaveOut(private val sources: LeaveOutSources) {
     /** Leaves the folder [path] out. */
-    suspend fun folder(path: String) = dropAll(sources.leftOut.leaveOutFolder(path))
+    fun folder(path: String) = dropAll(sources.leftOut.leaveOutFolder(path))
 
     /** Leaves [song] out. */
-    suspend fun song(song: LeftOutSong) = dropAll(sources.leftOut.leaveOutSong(song))
+    fun song(song: LeftOutSong) = dropAll(sources.leftOut.leaveOutSong(song))
 
     /** Takes the folder [path] back in. */
-    suspend fun folderBack(path: String) {
+    fun folderBack(path: String): suspend () -> Unit {
         sources.leftOut.takeInFolder(path)
-        bringBack()
+        return ::bringBack
     }
 
     /** Takes the song at [uri] back in. */
-    suspend fun songBack(uri: Uri) {
+    fun songBack(uri: Uri): suspend () -> Unit {
         sources.leftOut.takeInSong(uri)
-        bringBack()
+        return ::bringBack
     }
 
-    private suspend fun dropAll(gone: List<Uri>) {
+    private fun dropAll(gone: List<Uri>): suspend () -> Unit = {
         following("the index rows of left-out songs") { gone.forEach { sources.drop(it) } }
         sources.changed()
     }
@@ -110,6 +111,9 @@ class LeaveOutController(
     private var counts: Map<String, Int>? = null
     private var open: Set<String> = emptySet()
 
+    /** The end of what follows from the last tap; what follows from the next one waits for it. */
+    private var tidied: Job = Job().apply { complete() }
+
     /** Reads the folders and what is left out, when the page comes to the front. */
     fun reload() = inTurn {
         counts = sources.folders()
@@ -130,19 +134,34 @@ class LeaveOutController(
     /** "Bring back" of the song at [uri]. */
     fun bringBack(uri: Uri) = tap { leaveOut.songBack(uri) }
 
-    /** One tap to its end, also when the page is left meanwhile. */
-    private fun tap(work: suspend () -> Unit) = inTurn {
-        val kept =
-            try {
-                work()
-                true
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("TiggidyLeaveOut", "the choice could not be kept: $e", e)
-                false
+    /**
+     * One tap to its end, also when the page is left meanwhile. The page shows the choice as soon
+     * as it is kept, and the next tap is taken then: what follows from [choose] takes seconds for a
+     * folder of hundreds of songs, and goes on behind it, in the order of the taps.
+     */
+    private fun tap(choose: () -> suspend () -> Unit) = scope.launch {
+        withContext(NonCancellable + io) {
+            val done = Job()
+            var follows: suspend () -> Unit = {}
+            val before = turn.withLock {
+                val kept =
+                    try {
+                        follows = choose()
+                        true
+                    } catch (e: Exception) {
+                        Log.w("TiggidyLeaveOut", "the choice could not be kept: $e", e)
+                        false
+                    }
+                show(failed = !kept)
+                tidied.also { tidied = done }
             }
-        show(failed = !kept)
+            try {
+                before.join()
+                follows()
+            } finally {
+                done.complete()
+            }
+        }
     }
 
     private fun inTurn(work: suspend () -> Unit) = scope.launch {
@@ -152,7 +171,7 @@ class LeaveOutController(
     private fun show(failed: Boolean = false) {
         shown.value =
             LeaveOutState(
-                folderRows(counts.orEmpty(), sources.leftOut.folders().toSet(), open),
+                folderRows(counts, sources.leftOut.folders().toSet(), open),
                 sources.leftOut.songs(),
                 unreadable = counts == null,
                 failed = failed,
@@ -163,7 +182,7 @@ class LeaveOutController(
 /** "Leave out this song" of a song's view; a choice that cannot be kept leaves the song listed. */
 suspend fun leaveSongOut(context: Context, song: LeftOutSong) {
     try {
-        LeaveOut(leaveOutSources(context)).song(song)
+        LeaveOut(leaveOutSources(context)).song(song)()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

@@ -32,7 +32,7 @@ This spec only shows and records; it starts no work and writes no file. (The exc
    | 8 | **Waiting for the owner:** manual mode, songs have suggestions | "Waiting for your answer" / "%1$d songs have suggestions." | "Look through" (as today) | `ListState.offersSuggestions`, `suggestionSongs` | no (the card of suggestions stays; this line is its summary when nothing is running) |
    | 13 | **Songs wait for write access (W2):** a pass ended and %1$d songs still have no grant (Android refused them, or gave fewer than asked) | "%1$d songs cannot be written to yet" / "Android did not give the app write access to them. Open the app again to try once more." (the built `list_grants_left_*` strings stay as they are; see "The texts") | "Try again" (starts one pass, as today) | the pass state (2g) and `SongsWaitingForTheApp.count()`, the one count of the notification | state new (replaces the built card) |
    | 10 | **Done:** nothing above holds, the work-left summary was read and is zero, no song waits for the app, no run is going | "Everything is done" / "Last looked at 14:05. Next look in about 11 minutes." | none | the journal's last job row (time); `WorkInfo.nextScheduleTimeMillis` of `library-periodic` | journal new |
-   | 11 | **Cannot be read:** a fact the table needs cannot be read (see 4) | "Cannot tell what the app is doing" / "Look at What the app is doing in the settings." | none | the resolver | new |
+   | 11 | **Cannot be read:** a fact the table needs cannot be read (see 4) | "Cannot tell what the app is doing" / "Look under “What is running” in the settings." | none | the resolver | new |
 
    Text of 10 without a journal row: "The app has not looked yet." Without a known next time the second sentence is left out; "Last looked" is never replaced by a guess.
 
@@ -87,7 +87,7 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 
 ### The details view
 
-14. **Settings, a section "What the app is doing"** (read-only; read when it opens and every second while open, as the models' rows are): the phone (plugged in or
+14. **Settings, "What the app is doing"** (a section in release 8, since release 9 the page of the tile "What is running") (read-only; read when it opens and every second while open, as the models' rows are; the counts of songs every 15 seconds, SPEC-settings-tiles 5): the phone (plugged in or
    not; charge; battery setting "Unrestricted" yes or no; network: none, with a data limit, without; GrapheneOS Network permission), the four library jobs
    (`library-trigger`, `library-periodic` with its interval and next time, `library-follow-up`, `library-charging`) each with its WorkManager state and, for the
    two one-time ones, whether it is waiting for the charger or the network (from the same facts as 6; "unknown" when not readable), the service (running or not), the last
@@ -123,7 +123,7 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 | 13, button (built, `list_grants_try_again`) | Try again | Nochmal versuchen |
 | 10, title / sentence | Everything is done / Last looked at %1$s. Next look in about %2$d minutes. | Alles erledigt / Zuletzt nachgesehen um %1$s. Nächster Blick in etwa %2$d Minuten. |
 | 10, without a row | The app has not looked yet. | Die App hat noch nicht nachgesehen. |
-| 11, title / sentence | Cannot tell what the app is doing / Look at What the app is doing in the settings. | Die App kann nicht sagen, was sie tut / Sieh unter „Was die App gerade tut“ in den Einstellungen nach. |
+| 11, title / sentence | Cannot tell what the app is doing / Look under “What is running” in the settings. | Die App kann nicht sagen, was sie tut / Sieh unter „Was läuft“ in den Einstellungen nach. |
 | Empty list (2f, changed) | Songs are read as soon as %1$s is allowed. | Songs werden gelesen, sobald %1$s erlaubt ist. |
 | Empty list, only Notifications off after F4 | (the existing) No songs in Music or Download yet. | (the existing) Noch keine Songs in Music oder Download. |
 | F3, card line (open question 3) | The system did not let the app start the timing. | Das System hat der App den Start der Taktung nicht erlaubt. |
@@ -158,7 +158,7 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 
 ### Claude's choices while building app-shell-82 (2026-12-22)
 
-- **The section** lies between "Undo" and "Setup" in the settings, in blocks: the phone, the runs (the four jobs and the service), the last five journal rows, what is left (the work-left count and the groups of `songsLeftNow`), write access (the notification's count and the pass state), the services' doors, the models. It is read when the screen comes to the front and every second while it is on top (`StatusDetailsController`, `FollowWhile`); it starts nothing and writes nothing.
+- **The section** lies between "Undo" and "Setup" in the settings (since release 9: the page of the tile "What is running"), in blocks: the phone, the runs (the four jobs and the service), the last five journal rows, what is left (the work-left count and the groups of `songsLeftNow`), write access (the notification's count and the pass state), the services' doors, the models. It is read when the screen comes to the front and every second while it is on top (`StatusDetailsController`, `FollowWhile`); it starts nothing and writes nothing.
 - **"For the two one-time ones"** (14): the follow-up and the run for the charger say what they wait for (the charger, a network without a data limit), from the facts of state 6; the trigger and the periodic job give their state only (the trigger also waits for a change of the media, which the card cannot read). A queued job whose wait cannot be read says so.
 - **The service** is "at work" while it has a song in hand (`AlignmentProgress`), not while its loop merely runs between two songs.
 - **A door** is "being asked again" while `closedForMs` is 0 (the probe is due or on its way), "closed" with the safe reason otherwise, "open" when it would be asked.
@@ -168,7 +168,7 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 
 ### Claude's choices while building app-shell-84b (2026-12-22)
 
-- **Where the switch lives:** the last row of the card with "Also work on existing songs", the check of the lyrics and the interval slider (the section of "Check for new songs every" / "Also look for new songs every"); its key is `manual_metered` in the settings' preferences, off by default.
+- **Where the switch lives** (since release 9 on the page "Work"; the check of the lyrics is on "Lyrics"): the last row of the card with "Also work on existing songs", the check of the lyrics and the interval slider (the section of "Check for new songs every" / "Also look for new songs every"); its key is `manual_metered` in the settings' preferences, off by default.
 - **Its sub-line** has two forms, one for each position (the table gave only the off one): off, "Off: Lookups wait for a network without a data limit."; on, "On: The lookups of that run may use a network with a data limit." / "An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen." (`settings_work_metered_off`, `_on`).
 - **The dialog's line** has two forms as well: with the switch off the spec's text (new key `sync_metered_off`, next to the old `sync_*` keys, which are not touched); with it on "The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings." (`sync_metered_on`; German "..., weil du es in den Einstellungen erlaubt hast."). It shows only while nothing runs (as the other lines).
 - **What it changes in the job:** the follow-up that "Work on songs now" queues, and the continuation of a manual run, ask for `NetworkType.CONNECTED` instead of `UNMETERED` while the switch is on; the switch is read when the run is queued. No other job changes (SPEC-library, "The owner's Work on songs now on a network with a data limit").

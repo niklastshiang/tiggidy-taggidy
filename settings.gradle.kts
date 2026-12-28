@@ -17,3 +17,6 @@ dependencyResolutionManagement {
 rootProject.name = "tiggidy-taggidy"
 
 include(":app")
+
+// The journeys in an Android emulator (SPEC-emulator-tests.md); not part of the app.
+include(":emulator-tests")

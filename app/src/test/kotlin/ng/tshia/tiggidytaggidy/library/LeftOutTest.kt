@@ -25,6 +25,7 @@ class LeftOutTest {
         var generation = 10L
         var mounted = setOf("primary")
         var fails = false
+        var permitted = true
 
         /** Runs once while a volume is read in full. */
         var meanwhile: () -> Unit = {}
@@ -35,6 +36,8 @@ class LeftOutTest {
 
         override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> {
             if (fails) throw IOException("the media store does not answer")
+            // As the phone does without the permission: no rows and no error.
+            if (!permitted) return emptyList()
             val found =
                 rows[volume].orEmpty().filter { row ->
                     generation == null || checkNotNull(row.stamp).generationModified > generation
@@ -42,6 +45,11 @@ class LeftOutTest {
             if (generation == null) meanwhile().also { meanwhile = {} }
             return found
         }
+
+        override fun readable() = permitted
+
+        override fun song(uri: Uri) =
+            rows.values.flatten().firstOrNull { permitted && it.uri == uri }?.toSong()
 
         override fun exists(uri: Uri) = rows.values.flatten().any { it.uri == uri }
 
@@ -215,6 +223,38 @@ class LeftOutTest {
         store.mounted = setOf("primary", "card")
         assertEquals(listOf(uri(5)), index.readAgain().map { it.uri })
         assertEquals(0, queue.rereads("card"))
+    }
+
+    @Test
+    fun anAnswerThatSaysNothingLeavesTheMark() {
+        place(1, "Music/")
+        index.refresh()
+        leftOut.leaveOutFolder("Music/")
+        leftOut.takeInFolder("Music/")
+        store.permitted = false
+        assertEquals(emptyList<Song>(), index.readAgain())
+        assertEquals(1, queue.rereads("primary"))
+        // Permitted, but the index is being built anew and has no row yet.
+        store.permitted = true
+        val rows = store.rows.getValue("primary").toList()
+        store.rows.getValue("primary").clear()
+        assertEquals(emptyList<Song>(), index.readAgain())
+        assertEquals(1, queue.rereads("primary"))
+        store.rows.getValue("primary") += rows
+        assertEquals(listOf(uri(1)), index.readAgain().map { it.uri })
+        assertEquals(0, queue.rereads("primary"))
+    }
+
+    @Test
+    fun aSongLeftOutIsFoundForAnUndoAndNoOtherIs() {
+        place(1, "Music/Books/")
+        place(2, "Music/")
+        index.refresh()
+        leftOut.leaveOutFolder("Music/Books/")
+        assertEquals("t1.mp3", leftOut.songOf(uri(1), store)?.displayName)
+        assertNull(leftOut.songOf(uri(2), store))
+        store.rows.getValue("primary").clear()
+        assertNull(leftOut.songOf(uri(1), store))
     }
 
     @Test

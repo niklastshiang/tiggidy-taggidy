@@ -45,6 +45,10 @@ import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
+import ng.tshia.tiggidytaggidy.shell.settings.LeaveOutPicture
+import ng.tshia.tiggidytaggidy.shell.settings.PageHead
+import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 
 /** The page "Leave out" on [controller], read again each time it comes to the front. */
 @Composable
@@ -91,7 +95,13 @@ fun LeaveOutPage(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         item {
-            ScreenTop(stringResource(R.string.tile_leave_out), onBack)
+            ScreenTop(stringResource(R.string.tile_leave_out), onBack, PageTitleSteps)
+            PageHead(SettingsPlace.LEAVE_OUT) {
+                LeaveOutPicture(
+                    state.songs.isNotEmpty() || state.folders.any { row -> row.out },
+                    it,
+                )
+            }
             Note(stringResource(R.string.leave_out_what))
             if (state.failed) Note(stringResource(R.string.leave_out_failed), loud = true)
             Section(
@@ -157,13 +167,18 @@ private fun Folder(
     }
 }
 
-/** How many songs the folder has, and whether they are left out, by it or by the one around it. */
+/**
+ * How many songs the folder has, when that is known, and whether they are left out, by it or by the
+ * one around it.
+ */
 @Composable
-private fun FolderRow.line(): String {
-    val count = pluralStringResource(R.plurals.leave_out_songs, songs, songs)
+private fun FolderRow.line(): String? {
+    val count = songs?.let { pluralStringResource(R.plurals.leave_out_songs, it, it) }
     return when {
         within != null -> stringResource(R.string.leave_out_with, within.removeSuffix("/"))
-        out -> stringResource(R.string.leave_out_is_out, count)
+        out ->
+            if (count == null) stringResource(R.string.leave_out_out)
+            else stringResource(R.string.leave_out_is_out, count)
         else -> count
     }
 }

@@ -196,7 +196,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     **The end of the swipe** is the place of the two ways by hand (owner, 2026-12-08: the buttons
     under the cover were restless; they come when one swipes all the way, with a quarter of the last
     cover still there): the last cover stops with its right quarter in view, and beside it stand
-    **"Picture from file"** (the system's picture picker) and **"Search on COV"**
+    **"Picture from file"** (the system's picture picker) and **"Search on COV"** (now "Covers on COV (browser)")
     (covers.musichoarders.xyz), which opens COV in the browser with the artist and album filled in.
     They are two tiles of the same size, 132 dp high, in the middle of the place beside the cover
     and under the status bar, 20 dp from its sides, 12 dp apart, all their corners 36 dp (owner, the

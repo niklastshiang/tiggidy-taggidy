@@ -70,7 +70,8 @@ finding 1).
 
 - **In scope:** audio rows of the media index whose `RELATIVE_PATH` starts with `Music/` or
   `Download/`, on any external volume, with one of the MIME types `audio/mpeg`, `audio/flac`,
-  `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/x-m4a`, `audio/aac`.
+  `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/x-m4a`, `audio/aac`, and that the owner did not leave
+  out (release 9, `SPEC-leave-out.md`).
 - **Gone songs leave the queue** (2026-11-29, found on the owner's phone): when a song's turn
   comes, the run first checks that its media-index row still exists; a deleted song is removed
   from the queue and never handed to `pipeline`. An error while checking stops the run and keeps

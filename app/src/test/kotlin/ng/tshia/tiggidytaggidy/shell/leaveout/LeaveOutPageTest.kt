@@ -91,9 +91,15 @@ class LeaveOutPageTest {
 
     @Test
     fun whatDidNotWorkIsSaidAndSpoken() {
-        show(LeaveOutState(unreadable = true, failed = true))
+        val folders = folderRows(counts = null, out = setOf("Music/Books/"), open = emptySet())
+        show(LeaveOutState(folders, unreadable = true, failed = true))
+        // No folder claims to have no songs.
+        compose.onNodeWithText("0 songs", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Left out").assertExists()
         compose
-            .onNodeWithText("The folders cannot be read just now. Only those left out are listed.")
+            .onNodeWithText(
+                "The folders cannot be read just now. Listed are only Music, Download and what is left out.",
+            )
             .assertExists()
         compose.onNodeWithText("That could not be saved. Everything is as before.").assertExists()
         val spoken =

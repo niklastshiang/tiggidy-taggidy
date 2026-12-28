@@ -12,7 +12,7 @@ Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with C
 3. **Several versions skipped:** one window, the newest release first, the skipped ones below it, scrolling.
 4. **The tick** "Tell me again after the next update", set by default. Taken out, no news come any more; the version
    is still remembered, so switching it on again does not bring old news.
-5. **Settings,** at the end: the switch "News after an update", and "What is new", which opens the window at any time.
+5. **Settings,** at the end (since release 9 on the page "About"): the switch "News after an update", and "What is new", which opens the window at any time.
 6. **Release 6 remembers no version:** a completed setup without one is an update, an incomplete setup is a fresh install.
 7. Closing by button, Back or a tap beside it are the same: the tick counts as it stands. When the process dies while the
    window is open, it comes once more.
@@ -66,7 +66,7 @@ tick on again brings no old news.
 ### Entries
 
 - The texts are Android string resources in `values/strings.xml` and `values-de/strings.xml`, named
-  `news_<release>_catcher`, `news_<release>_<n>_title`, `news_<release>_<n>_text` (n = 1 to 3), and the table
+  `news_<release>_catcher`, `news_<release>_<n>_title`, `news_<release>_<n>_text` (n = 1 to 5), and the table
   `shell/news/NewsEntries.kt` lists, per release, the catcher, and each point's icon, title and text. StringsTest already
   holds both languages to the same names. (As built; owner not asked.)
 - A window shows "New in version N", the catcher as a heading, then the points. With several releases (3) the newest comes
@@ -79,14 +79,14 @@ tick on again brings no old news.
 - The tick of the window is set at the close, not at each tap; the switch in the settings is set at each tap.
   (As built; owner not asked.)
 - The settings' section is called "News" ("Neuigkeiten"), holds the switch and the button "What is new", and is the last one,
-  below "About". (As built; owner not asked.)
+  below "About" (since release 9 on that tile's page). (As built; owner not asked.)
 
 ### The check for a missing entry (8)
 
 `NewsEntriesTest` (a unit test, so it runs in `scripts/check.sh task` and `full`, in the pre-commit hook and in CI) fails
 when the release number of the build (`BuildConfig.VERSION_NAME`) is 7 or more and `NEWS_ENTRIES` has no entry for it. It
-also fails for an entry with no point or more than three, and for entries not in strictly rising order of release.
-`docs/release-checklist.md` asks for the entry under "The tag". Nothing in `check.sh`, the hooks or the workflow
+also fails for an entry with no point or more than five, and for entries not in strictly rising order of release.
+`docs/release-checklist.md` asks for the entry under "Publishing". Nothing in `check.sh`, the hooks or the workflow
 changed for it.
 
 The check fails only when `tiggidy.version` in `gradle.properties` is raised to 7: every run before that (CI, the hook)
@@ -128,3 +128,10 @@ The German text of point 2 uses the key words of the build ("Doch vorschlagen", 
 progress notification where "done" is allowed (`WordingTest` lists `news_8_1_text` among the keys that may say it).
 Tests: the window of release 8's entry in German at font scale 2.0, alone and over release 7's entry
 (`NewsLayoutTest.release8*`); pictures `app/build/pictures/app-shell-79/*-eight-*.png` (`NewsPictures`).
+
+### Release 9's entry (2026-12-28)
+
+The catcher is the owner's choice of 2026-12-28 ("Settings, freshly tiled"); the points are Claude's wording for his eyes. Five
+points, in the order of the notes: the tiles, the bar, the log, assigning, leaving out. An owner who updates from release 7
+gets release 8's entry below it. Words from `docs/wording.md` and from the screens ("Jetzt bearbeiten", "Work on songs now"). Tests:
+`NewsEntriesTest.release9*`, `NewsLayoutTest.release9*` (German, font scale 1 and 2); pictures `*-nine-*.png`.

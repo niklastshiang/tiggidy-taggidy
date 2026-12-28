@@ -140,4 +140,13 @@ class NewsLayoutTest {
     @Test
     fun release8WithRelease7BelowItWholeAtFontScale2() =
         assertWholeAt(2.0f, listOf(eight, seven), lastText)
+
+    private val nine = NEWS_ENTRIES.single { it.release == 9 }
+
+    private val nineLast =
+        "Ordner und Songs, die du auslässt, fasst die App nicht mehr an. Du findest es in den Einstellungen und im Menü eines Songs."
+
+    @Test fun release9WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(nine), nineLast)
+
+    @Test fun release9WholeAtFontScale2() = assertWholeAt(2.0f, listOf(nine), nineLast)
 }

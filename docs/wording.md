@@ -6,7 +6,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 
 ## Concepts
 
-27 concepts. "Today" lists the words with the keys that show them; the proposed words are one English and one German word per concept.
+31 concepts. "Today" lists the words with the keys that show them; the proposed words are one English and one German word per concept.
 
 | # | Concept | English today | German today | English proposed | German proposed | Reason |
 |---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 | 13 | Phone | phone (consistent) | Handy 16 keys, Telefon 10 keys | phone | Handy | [mine] The majority wins. [unsure: Handy / Telefon; pick Handy; Telefon is the plainer written word, but 6 more keys use Handy] |
 | 14 | Artist | artist (consistent) | Interpret 5 keys, Künstler 2 (search_hint, song_fact_not_recognised_text) | artist | Interpret | [mine] The German tag field is called Interpret (also "Album-Interpret"). [unsure: Interpret / Künstler; pick Interpret] |
 | 15 | Charger | charger / charging (consistent) | Ladekabel 5 keys, Ladegerät 4 keys | charger / "while charging" | Ladegerät; "während das Handy lädt" for the state | [mine, close call] Ladegerät is right for wireless charging too. [unsure: Ladegerät / Ladekabel; pick Ladegerät, 5 keys change] |
-| 16 | Accept a suggestion (writes now) | Accept, Accept all, Accepting suggestions | Übernehmen, Alle übernehmen | Accept | Übernehmen | Keep. Becomes the only use of "Übernehmen" in German. |
+| 16 | Accept a suggestion (writes now) | Accept, Accept all, Accepting suggestions | Übernehmen, Alle übernehmen | Accept | Übernehmen | Keep. Becomes the only use of "Übernehmen" in German, but for "Assign song" (release 9): "Use" / "Übernehmen" and "Use only the name" / "Nur den Namen übernehmen" write at once. |
 | 17 | Pick one of several offered values (written when you leave) | Use %d, Use this cover, "Tap the cover to use it", "Used when you leave" | "%d übernehmen", "Dieses Cover nehmen", "wird übernommen" | Use | Verwenden | [mine] A7: three words for it today. The difference is real (accept writes now, use is written on leaving, A8). [unsure: two words, or "Übernehmen" for both; pick two words, 6 German keys change] |
 | 18 | The owner says no | Decline, Declined, "noes", unticked | Ablehnen, Abgelehnt, "Neins", abwählen | decline / declined | ablehnen / abgelehnt | [mine] Only settings_mode_q_text changes ("noes" / "Neins"). "Untick/abwählen" stays: it is the action before the app records a decline. |
 | 19 | Suggestions | Suggestions, "look through" | Vorschläge, Durchsehen | suggestion | Vorschlag | Consistent; no change. In the list for the test. |
@@ -37,6 +37,10 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 | 25 | Look for new songs (interval) | "Check for new songs every" (settings_interval_title) | "Nach neuen Songs suchen alle" | Also look for new songs every | Außerdem nach neuen Songs suchen alle | [mine, B7] README line 308: the job also wakes when the media index changes; the interval is the fallback, so "Also" tells that. Not read in the job code. |
 | 26 | COV | "Search on COV", "Saved a picture on COV?" | "Auf COV suchen" | Covers on COV (browser) | Cover auf COV (Browser) | [mine, C7] COV is covers.musichoarders.xyz (README line 198, SPEC-cover). **Changed in the build (2026-12-23):** the long text ("Search for covers on COV (opens the browser)") was cut at font scale 2.0, so the shorter alternative of this row is used; the German text is Claude's choice for the owner to see. At font scale 1.0 both fit on one line; at 2.0 both wrap over two lines, none is cut. |
 | 27 | Minutes per song | 12 / 10 minutes | 12 / 10 minutes | about 10 minutes | etwa 10 Minuten | see the numbers section |
+| 28 | The log (release 9) | new | new | Log | Log | What the app changed, by day. |
+| 29 | Leave out (release 9) | new | new | leave out / left out; bring back | auslassen / ausgelassen; aufnehmen | Folders and songs the app does not touch; "ignore", "exclude" and "hide" are not used. |
+| 30 | Assign (release 9) | new | new | Assign song; match | Song zuordnen; Treffer | The owner says which song it is. |
+| 31 | Tile (release 9) | new | new | tile | Kachel | One subject of the settings. |
 
 ## Voice and form in German
 
@@ -601,7 +605,7 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - EN now: synchronised
 - EN new: synced
 
-### `song_sugg_foot`
+### `song_sugg_foot` (superseded by F14 below)
 - EN now: What you untick, the app will not suggest again; a difference you leave unticked stays. “Take back change” below brings the change back in one step.
 - EN new: What you untick, the app will not suggest again; a difference you leave unticked stays. “Undo change” below undoes the change in one step.
 - DE now: Was du abwählst, schlägt die App nicht noch einmal vor; ein Unterschied, den du nicht anhakst, bleibt stehen. „Änderung zurücknehmen“ weiter unten holt die Änderung in einem Schritt zurück.
@@ -624,7 +628,7 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - DE new: Die App lässt diesen Song vorerst in Ruhe. Mit „Neu beginnen“ im Menü kommt er zurück.
 - Same text in `SPEC-standings.md`.
 
-### `list_sugg_accept_all`
+### `list_sugg_accept_all` (as built: only the confirm button of the dialog; the button on the card stays "Accept all" / "Alle übernehmen")
 - EN now: Accept all
 - EN new: Accept fills and repairs
 - DE now: Alle übernehmen

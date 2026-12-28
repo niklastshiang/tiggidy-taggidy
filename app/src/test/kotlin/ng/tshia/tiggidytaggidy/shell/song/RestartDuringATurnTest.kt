@@ -5,7 +5,10 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -40,6 +43,9 @@ import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
+import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
+import ng.tshia.tiggidytaggidy.pipeline.OwnersWord
+import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -134,6 +140,8 @@ class RestartDuringATurnTest {
         )
     }
 
+    private val words = OwnersWords()
+
     private val startOver by lazy {
         SongRetry(
             library,
@@ -149,6 +157,7 @@ class RestartDuringATurnTest {
             queue,
             {},
             active::whileIdle,
+            words = words,
         )
     }
 
@@ -208,7 +217,7 @@ class RestartDuringATurnTest {
             { WorkBudget({ clock }, cutoffMs) },
             progress,
             { true },
-            restarted = forgetForRestart(context, db),
+            restarted = forgetForRestart(context, db, words),
         )
 
     private fun run(sink: SongSink, cutoffMs: Long = 1_000L): RunOutcome = runBlocking {
@@ -340,5 +349,63 @@ class RestartDuringATurnTest {
         runBlocking { tap(which) }
         assertEquals(which.name, QueueState.QUEUED, queue.state(song))
         assertTrue(theSongIsWorkLeft())
+    }
+
+    private val match = Identity("r1", "Song", "Band", null, Via.TEXT, emptyList())
+
+    private val written = shown.copy(generationModified = 43)
+
+    /** He says which song it is while the run has it: the file has a new stamp after his write. */
+    private fun assign(identity: Identity?, ownCover: Boolean = false) {
+        val covers = CoverMemory(db)
+        if (ownCover) covers.remember(uri, written, CoverRecalled.KeptByOwner)
+        AssignedSong(db, memory, identities, covers, GenreMoodMemory(db), queue, words) {}
+            .written(song, written, identity)
+    }
+
+    @Test
+    fun aMatchChosenWhileTheRunHasTheSongIsStillRememberedWhenTheRunLetsGo() {
+        run(
+            SongSink {
+                assign(match, ownCover = true)
+                // The run goes on with the old file and writes over it what it learned there.
+                rememberTheOldMiss()
+                clock += 2_000
+                SinkResult.DONE
+            },
+        )
+        assertEquals(Recalled.Found(match), identities.recall(uri, written))
+        assertEquals(CoverRecalled.KeptByOwner, CoverMemory(db).recall(uri, written))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertTrue(theSongIsWorkLeft())
+    }
+
+    @Test
+    fun onlyTheNameSaidWhileTheRunHasTheSongLeavesNothingRemembered() {
+        words.keep(uri, OwnersWord(written, match, ownCover = false))
+        run(
+            SongSink {
+                assign(identity = null)
+                rememberTheOldMiss()
+                clock += 2_000
+                SinkResult.DONE
+            },
+        )
+        assertEquals(Recalled.New, identities.recall(uri, shown))
+        assertEquals(Recalled.New, identities.recall(uri, written))
+    }
+
+    @Test
+    fun startOverAfterAMatchForgetsTheMatchToo() {
+        words.keep(uri, OwnersWord(shown, match, ownCover = false))
+        run(
+            SongSink {
+                runBlocking { tap(Tap.START_OVER) }
+                clock += 2_000
+                SinkResult.DONE
+            },
+        )
+        assertEquals(null, words.of(uri))
+        assertEquals(Recalled.New, identities.recall(uri, shown))
     }
 }

@@ -73,9 +73,9 @@ fun SectionHint(@StringRes text: Int) {
     )
 }
 
-/** A [name] with a small [line] below it. */
+/** A [name] with a small [line] below it, when there is one. */
 @Composable
-fun NameAndLine(name: String, line: String, modifier: Modifier = Modifier) {
+fun NameAndLine(name: String, line: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(
             name,
@@ -84,6 +84,7 @@ fun NameAndLine(name: String, line: String, modifier: Modifier = Modifier) {
             lineHeight = 24.sp,
             fontWeight = FontWeight(550),
         )
+        if (line == null) return@Column
         Text(
             line,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

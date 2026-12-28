@@ -59,8 +59,9 @@
     <string name="leave_out_what">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</string>
     <string name="leave_out_failed">Das ließ sich nicht speichern. Es ist alles wie vorher.</string>
     <string name="leave_out_folders_title">Ordner</string>
-    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur die ausgelassenen.</string>
+    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur Music, Download und die ausgelassenen.</string>
     <string name="leave_out_is_out">Ausgelassen: %1$s</string>
+    <string name="leave_out_out">Ausgelassen</string>
     <string name="leave_out_with">Ausgelassen mit %1$s</string>
     <string name="leave_out_show">Ordner darin zeigen</string>
     <string name="leave_out_hide">Ordner darin ausblenden</string>
@@ -160,7 +161,7 @@
     </plurals>
     <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
-    <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
+    <string name="status_unknown_text">Sieh unter „Was läuft“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt bearbeiten</string>
     <string name="status_stopped_title">Bei %1$d %% Akku gestoppt</string>
     <plurals name="status_stopped_text">
@@ -1310,6 +1311,17 @@
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
     <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
+    <string name="news_9_catcher">Einstellungen, frisch gefliest.</string>
+    <string name="news_9_1_title">Einstellungen als Kacheln</string>
+    <string name="news_9_1_text">Jede Kachel zeigt mit einem Bild und einer Zeile, wie dieser Teil eingestellt ist. Ein Tipp öffnet sie.</string>
+    <string name="news_9_2_title">Eine Leiste am unteren Rand</string>
+    <string name="news_9_2_text">Songs, Vorschläge, Log und Einstellungen sind einen Tipp voneinander entfernt. „Jetzt bearbeiten“ ist der Knopf daneben.</string>
+    <string name="news_9_3_title">Das Log</string>
+    <string name="news_9_3_text">Tag für Tag steht dort, was die App an deinen Songs geändert hat, vorher und nachher.</string>
+    <string name="news_9_4_title">Song selbst zuordnen</string>
+    <string name="news_9_4_text">Erkennt die App einen Song nicht, suchst du ihn und wählst den Treffer. Der Knopf dafür ist im Song.</string>
+    <string name="news_9_5_title">Auslassen</string>
+    <string name="news_9_5_text">Ordner und Songs, die du auslässt, fasst die App nicht mehr an. Du findest es in den Einstellungen und im Menü eines Songs.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>
