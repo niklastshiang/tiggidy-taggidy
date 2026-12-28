@@ -541,8 +541,9 @@ class SongController(
 
     /**
      * The owner does something new: what the view said of the taps before (the look-up's end, the
-     * way back, "Start over", the card's note) spoke of the song as it was then, and goes (SPEC-standings, fix
-     * F23). A look-up that still runs keeps its line, a card without lines goes with its note.
+     * way back, "Start over", the card's note) spoke of the song as it was then, and goes
+     * (SPEC-standings, fix F23). A look-up that still runs keeps its line, a card without lines
+     * goes with its note.
      */
     private fun dropNotes() {
         backNote.value = null
