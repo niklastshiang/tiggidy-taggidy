@@ -85,6 +85,21 @@ class CoverMemoryTest {
     }
 
     @Test
+    fun aDoneCoverRemembersTheStepItWasDoneForAndTheStepMovesAlong() {
+        memory.remember(uri(1), stamp, CoverRecalled.Done("Hits (1999)"), step = 800u)
+        assertEquals(800u, memory.doneFor(uri(1), stamp))
+        assertEquals(CoverRecalled.Done("Hits (1999)"), memory.recall(uri(1), stamp))
+        memory.follow(uri(1), stamp, written)
+        assertEquals(800u, memory.doneFor(uri(1), written))
+        assertEquals(0u, memory.doneFor(uri(1), stamp))
+        // A row from before release 10 has no step, and a number of misses is none.
+        db.writableDatabase.execSQL("UPDATE cover SET misses = 0")
+        assertEquals(0u, memory.doneFor(uri(1), written))
+        memory.remember(uri(1), stamp, CoverRecalled.NoneFound(2u, 20_000))
+        assertEquals(0u, memory.doneFor(uri(1), stamp))
+    }
+
+    @Test
     fun retryForgetsTheSong() {
         memory.remember(uri(1), stamp, CoverRecalled.KeptByOwner)
         memory.forget(uri(1))

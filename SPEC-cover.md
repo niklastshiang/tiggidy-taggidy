@@ -63,7 +63,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
 
 1. **A good cover** is what the bar already calls met (SPEC-tags-bar, SPEC-app-shell): a front
    cover whose sides differ by at most 2 % and whose shorter side is at least the owner's step
-   in the settings (500, 600 or 800 px).
+   in the settings (500, 800 or 1000 px, `SPEC-cover-steps.md`).
 2. **Better** (intent: "a longer shorter side; square beats not square"): a square picture
    beats one that is not; between two that are both square, or both not, the longer shorter side
    wins; equal is not better.
@@ -168,7 +168,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     asked again in this run, and the song's other finds are written (SPEC-pipeline, "A service that does not
     answer"; before 2026-12-16 it ended the run, `NOT_READY`).
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
-    cover is good and right, or was written), a stand-in (4, with its release), no cover found (with its date), from another
+    cover is good and right, or was written; since release 10 with the owner's step it was done for,
+    so that a larger step makes it work again, `SPEC-cover-steps.md` 3), a stand-in (4, with its release), no cover found (with its date), from another
     release (with the release, while the right one has no cover at the archive; and the
     release of a wrong cover the job replaced, for the song view's line), kept by the owner
     (13). The app's own writes move the memory to the new stamp

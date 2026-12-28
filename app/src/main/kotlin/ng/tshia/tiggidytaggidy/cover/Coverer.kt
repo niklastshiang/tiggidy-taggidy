@@ -50,12 +50,15 @@ class Coverer(
 ) {
     /**
      * Whether the cover of [uri], as the file is ([stamp]), is to be worked on: nothing is
-     * remembered for it, or no cover was found and it is time to ask again (rule 11).
+     * remembered for it, or no cover was found and it is time to ask again (rule 11), or it was
+     * done for a smaller step than the owner's of today and does not reach that one ([belowStep]:
+     * the song has a cover that is not good; SPEC-cover-steps 3).
      */
-    fun wantsWork(uri: Uri, stamp: FileStamp): Boolean =
+    fun wantsWork(uri: Uri, stamp: FileStamp, belowStep: () -> Boolean): Boolean =
         when (val recalled = memory.recall(uri, stamp)) {
             CoverRecalled.New -> true
             is CoverRecalled.NoneFound -> fetchAgain(recalled.misses, recalled.lastDay, today())
+            is CoverRecalled.Done -> belowStep() && memory.doneFor(uri, stamp) < minSide()
             else -> false
         }
 
@@ -70,9 +73,18 @@ class Coverer(
         identity: Identity?,
         album: List<Uri>,
     ): CoverResult {
+        // One step for the whole work: the owner may choose another meanwhile.
+        val step = minSide()
+        val recalled = memory.recall(uri, stamp)
         val misses =
-            when (val recalled = memory.recall(uri, stamp)) {
+            when (recalled) {
                 CoverRecalled.New -> 0u
+                is CoverRecalled.Done ->
+                    if (memory.doneFor(uri, stamp) < step) {
+                        0u
+                    } else {
+                        return CoverResult.Nothing("remembered: $recalled")
+                    }
                 is CoverRecalled.NoneFound ->
                     if (fetchAgain(recalled.misses, recalled.lastDay, today())) {
                         recalled.misses
@@ -86,7 +98,7 @@ class Coverer(
             CoverFacts(
                 current = current?.let(Pictures::facts),
                 currentHash = current?.let(Pictures::hash),
-                minSide = minSide(),
+                minSide = step,
                 keptByOwner = false,
                 release = identity?.release?.let { ReleaseRef(it.groupId, it.id) },
                 standIns =
@@ -97,30 +109,36 @@ class Coverer(
                 comparison = null,
                 fetched = null,
             )
+        // Looked at again for a larger step, a cover put in for a wrong one keeps its line.
+        val replaced = (recalled as? CoverRecalled.Done)?.replaced
+        fun done(reason: String): CoverResult {
+            memory.remember(uri, stamp, CoverRecalled.Done(replaced), step)
+            return CoverResult.Nothing(reason)
+        }
         var fetched: ByteArray? = null
         var standIn: String? = null
         repeat(MAX_STEPS) {
-            when (val step = plan(facts)) {
-                CoverStep.Keep -> return done(uri, stamp, "the cover is good")
+            when (val next = plan(facts)) {
+                CoverStep.Keep -> return done("the cover is good")
                 CoverStep.Shrink -> {
                     val shrunk =
                         current?.let(Pictures::shrink)
-                            ?: return done(uri, stamp, "too large, and could not be made smaller")
+                            ?: return done("too large, and could not be made smaller")
                     return write(uri, current, shrunk, null)
                 }
                 is CoverStep.TakeFromAlbum -> {
                     val bytes =
-                        albumCovers.firstOrNull { it.first.song == step.from }?.second
+                        albumCovers.firstOrNull { it.first.song == next.from }?.second
                             ?: return CoverResult.Nothing("the album's cover could not be read")
                     val writable =
                         Pictures.prepared(bytes)
                             ?: bytes.takeIf(Pictures::isWritable)
-                            ?: return done(uri, stamp, "the album's cover cannot be written")
-                    return write(uri, current, writable, null, memory.standIn(step.from.toUri()))
+                            ?: return done("the album's cover cannot be written")
+                    return write(uri, current, writable, null, memory.standIn(next.from.toUri()))
                 }
                 is CoverStep.Compare -> {
                     val right =
-                        when (val small = archive.small(step.groupId)) {
+                        when (val small = archive.small(next.groupId)) {
                             is FrontResult.Found -> Pictures.hash(small.bytes)
                             FrontResult.NoneThere -> null
                             is FrontResult.TryLater -> return CoverResult.TryLater(small.reason)
@@ -140,7 +158,7 @@ class Coverer(
                 }
                 is CoverStep.Fetch -> {
                     fetched =
-                        when (val front = archive.front(step.groupId, step.releaseId)) {
+                        when (val front = archive.front(next.groupId, next.releaseId)) {
                             is FrontResult.Found -> Pictures.prepared(front.bytes)
                             FrontResult.NoneThere -> null
                             is FrontResult.TryLater -> return CoverResult.TryLater(front.reason)
@@ -154,32 +172,33 @@ class Coverer(
                             facts.copy(
                                 fetched = Fetched.NoneThere,
                                 standIns =
-                                    facts.standIns.filter { it.release.groupId != step.groupId },
+                                    facts.standIns.filter { it.release.groupId != next.groupId },
                             )
                         }
                     standIn =
                         identity
                             ?.coverReleases
-                            ?.firstOrNull { it.groupId == step.groupId && !it.sameAlbum }
+                            ?.firstOrNull { it.groupId == next.groupId && !it.sameAlbum }
                             ?.let { r -> r.year?.let { "${r.title} ($it)" } ?: r.title }
                 }
                 CoverStep.UseFetched ->
                     return write(uri, current, checkNotNull(fetched), null, standIn)
                 is CoverStep.ReplaceWrong ->
-                    when (val front = archive.front(step.groupId, step.releaseId)) {
+                    when (val front = archive.front(next.groupId, next.releaseId)) {
                         is FrontResult.Found -> {
                             val bytes =
                                 Pictures.prepared(front.bytes)
-                                    ?: return wrongStays(uri, stamp, step.was)
-                            return write(uri, current, bytes, step.was)
+                                    ?: return wrongStays(uri, stamp, next.was)
+                            return write(uri, current, bytes, next.was)
                         }
-                        FrontResult.NoneThere -> return wrongStays(uri, stamp, step.was)
+                        FrontResult.NoneThere -> return wrongStays(uri, stamp, next.was)
                         is FrontResult.TryLater -> return CoverResult.TryLater(front.reason)
                     }
-                is CoverStep.WrongStays -> return wrongStays(uri, stamp, step.was)
+                is CoverStep.WrongStays -> return wrongStays(uri, stamp, next.was)
                 is CoverStep.NothingToDo -> {
+                    if (replaced != null) return done(next.reason)
                     memory.remember(uri, stamp, CoverRecalled.NoneFound(misses + 1u, today()))
-                    return CoverResult.Nothing(step.reason)
+                    return CoverResult.Nothing(next.reason)
                 }
             }
         }
@@ -203,11 +222,6 @@ class Coverer(
     ): CoverResult {
         before.keep(uri, current)
         return CoverResult.Write(bytes, replaced, standIn)
-    }
-
-    private fun done(uri: Uri, stamp: FileStamp, reason: String): CoverResult {
-        memory.remember(uri, stamp, CoverRecalled.Done(null))
-        return CoverResult.Nothing(reason)
     }
 
     private fun wrongStays(uri: Uri, stamp: FileStamp, was: String): CoverResult {

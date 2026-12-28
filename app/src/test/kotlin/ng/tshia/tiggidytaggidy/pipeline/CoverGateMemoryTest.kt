@@ -179,7 +179,7 @@ class CoverGateMemoryTest {
             Memory.NEW -> Unit
             Memory.NONE_FOUND ->
                 covers.remember(song.uri, stamp, CoverRecalled.NoneFound(1u, 1_000))
-            Memory.DONE -> covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+            Memory.DONE -> covers.remember(song.uri, stamp, CoverRecalled.Done(null), step = 600u)
         }
     }
 

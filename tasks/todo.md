@@ -3,6 +3,14 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 10: larger minimum sizes for covers
+
+- [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
+      app-shell-159, cover-7).
+- [ ] Release notes of release 10: who never chose a step gets 800 px instead of 600, so songs that were done can be missing a cover again,
+      and in "Just do it" the app replaces those covers where it finds larger ones.
+- [ ] On a phone: the list at the end of the spec.
+
 ## Release 9: begun on 2026-12-28 (the plan: `tasks/plan-release-9.md`)
 
 - [x] Settings as tiles, the bar at the bottom, suggestions as a place, the log (`SPEC-settings-tiles.md`, app-shell-151 to 155).

@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.ItemState
@@ -110,7 +111,7 @@ class TagsAndCover(
                 val details = row.toDetails()
                 (coverWanted &&
                     switches.wants(row.cover != null) &&
-                    coverWork(row.uri, row.stamp)) ||
+                    coverWork(row.uri, row.stamp, row.cover)) ||
                     ((missing(details, basicItems, row.uri, row.stamp).isNotEmpty() ||
                         (genreWanted && missesGenreHere(details, row.uri, row.stamp))) &&
                         identifier.wantsSearch(row.uri, row.stamp))
@@ -132,7 +133,7 @@ class TagsAndCover(
         // decode is still one that is there. A song the switches do not want gets no cover work and
         // nothing is remembered for it, so it is due the day a switch goes on.
         val switches = coverSwitches()
-        val coverAsked = coverWanted && switches.any && coverWork(song.uri, stamp)
+        val coverAsked = coverWanted && switches.any && coverWork(song.uri, stamp, details.cover)
         val current = if (coverAsked) readCover(fd) else null
         val coverWork = coverAsked && switches.wants(current != null)
         // For its genre alone a song is searched once, not in every run.
@@ -203,9 +204,13 @@ class TagsAndCover(
         )
     }
 
-    /** The cover is to be worked on: its memory asks for it and no suggestion or no settles it. */
-    private fun coverWork(uri: Uri, stamp: FileStamp): Boolean =
-        coverer.wantsWork(uri, stamp) && !there(uri, stamp, SuggestionItem.COVER)
+    /**
+     * The cover is to be worked on: its memory asks for it, for the [cover] the song has, and no
+     * suggestion or no settles it.
+     */
+    private fun coverWork(uri: Uri, stamp: FileStamp, cover: CoverInfo?): Boolean =
+        coverer.wantsWork(uri, stamp) { cover != null && !isGoodCover(cover) } &&
+            !there(uri, stamp, SuggestionItem.COVER)
 
     /** What the bar misses of [items] and is not there as a suggestion or a no for this file. */
     private fun missing(
@@ -270,7 +275,7 @@ class TagsAndCover(
             val recalled =
                 found.standIn?.let { CoverRecalled.StandIn(it) }
                     ?: CoverRecalled.Done(found.replaced)
-            covers.remember(song.uri, after, recalled)
+            covers.remember(song.uri, after, recalled, minSide())
         }
         // A cover that is not good itself (not square, too small) is none the album's other songs
         // could take: queued again, each would send all the others round once more.
@@ -278,7 +283,7 @@ class TagsAndCover(
         val switches = coverSwitches()
         for (other in found.album) {
             val row = indexed(other) ?: continue
-            if (hasGoodCover(row)) continue
+            if (row.cover?.let(::isGoodCover) == true) continue
             // A song the switches do not want is not queued, and its memory is not touched.
             if (!switches.wants(row.cover != null)) continue
             // A stand-in is only for songs without a cover: the others would go round for nothing.
@@ -290,9 +295,9 @@ class TagsAndCover(
         }
     }
 
-    private fun hasGoodCover(row: IndexedSong): Boolean {
-        val width = row.cover?.width ?: return false
-        val height = row.cover.height ?: return false
+    private fun isGoodCover(cover: CoverInfo): Boolean {
+        val width = cover.width ?: return false
+        val height = cover.height ?: return false
         return isGood(Picture(width, height, 0u), minSide())
     }
 

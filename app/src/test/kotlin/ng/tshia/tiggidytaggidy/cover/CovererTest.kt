@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -40,6 +41,7 @@ class CovererTest {
     private lateinit var before: BeforeCovers
     private val covers = mutableMapOf<Uri, ByteArray>()
     private var today = 20_000L
+    private var step = 600u
 
     private class FakeArchive : CoverArchive {
         val fronts = mutableMapOf<String, FrontResult>()
@@ -80,7 +82,7 @@ class CovererTest {
             memory,
             before,
             readCover = { covers[it] },
-            minSide = { 600u },
+            minSide = { step },
             today = { today },
         )
     }
@@ -141,6 +143,55 @@ class CovererTest {
         val asked = archive.asked.size
         work(mine)
         assertEquals(asked, archive.asked.size)
+    }
+
+    @Test
+    fun aCoverDoneForASmallerStepIsWorkedOnForTheLargerOne() {
+        val mine = cover(2, 700)
+        val front = cover(2, 1200)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        archive.fronts["g"] = FrontResult.Found(front)
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(600u, memory.doneFor(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp) { false })
+        assertFalse(coverer.wantsWork(song, stamp) { true })
+        step = 800u
+        // A cover that reaches the larger step, too, is left alone.
+        assertFalse(coverer.wantsWork(song, stamp) { false })
+        assertTrue(coverer.wantsWork(song, stamp) { true })
+        assertArrayEquals(front, (work(mine) as CoverResult.Write).bytes)
+    }
+
+    @Test
+    fun aLargerStepWithNothingBetterThereIsAskedForOnce() {
+        val mine = cover(2, 700)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        work(mine)
+        step = 800u
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.NoneFound(1u, today), memory.recall(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp) { true })
+    }
+
+    @Test
+    fun aCoverPutInForAWrongOneKeepsItsLineWhenNothingLargerIsThere() {
+        val mine = cover(2, 700)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        memory.remember(song, stamp, CoverRecalled.Done("Hits (1999)"), step = 600u)
+        step = 800u
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.Done("Hits (1999)"), memory.recall(song, stamp))
+        assertEquals(800u, memory.doneFor(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp) { true })
+    }
+
+    @Test
+    fun withoutAnAnswerOfTheArchiveACoverDoneForASmallerStepStaysDue() {
+        memory.remember(song, stamp, CoverRecalled.Done(null), step = 600u)
+        step = 800u
+        archive.smalls["g"] = FrontResult.TryLater("HTTP 503")
+        assertTrue(work(cover(2, 700)) is CoverResult.TryLater)
+        assertTrue(coverer.wantsWork(song, stamp) { true })
     }
 
     @Test

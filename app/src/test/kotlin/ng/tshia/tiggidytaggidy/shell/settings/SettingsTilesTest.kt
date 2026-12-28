@@ -76,7 +76,7 @@ class SettingsTilesTest {
         val lines =
             listOf(
                 "10 of 11 items count",
-                "Quite nice, 600 × 600",
+                "Quite nice, 800 × 800",
                 "Models ready",
                 "Ask first, look every 1 h",
                 "Nothing left out",
@@ -150,7 +150,7 @@ class SettingsTilesTest {
     fun theCoversLineSaysWhenExistingOnesStay() =
         assertLines(
             SettingsPlace.COVER,
-            everySetting().copy(coverQuality = CoverQuality.HUGE) to "Huge, 800 × 800",
+            everySetting().copy(coverQuality = CoverQuality.HUGE) to "Huge, 1000 × 1000",
             everySetting().copy(coverImprove = false) to "Covers you have stay as they are",
         )
 

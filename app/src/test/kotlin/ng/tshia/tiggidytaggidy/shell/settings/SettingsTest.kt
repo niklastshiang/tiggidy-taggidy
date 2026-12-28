@@ -123,7 +123,7 @@ class SettingsTest {
         val settings = store()
         assertEquals(CoverQuality.NICE, settings.coverQuality)
         assertEquals(CoverQuality.NICE, CoverQuality.DEFAULT)
-        assertEquals(listOf(500, 600, 800), CoverQuality.entries.map { it.minPx })
+        assertEquals(listOf(500, 800, 1000), CoverQuality.entries.map { it.minPx })
         CoverQuality.entries.forEach {
             settings.coverQuality = it
             assertEquals(it, settings.coverQuality)
@@ -143,9 +143,20 @@ class SettingsTest {
         for (old in listOf("EPIC", "SHARP")) {
             prefs().edit().putString("cover_quality", old).commit()
             assertEquals(old, CoverQuality.HUGE, settings.coverQuality)
-            assertEquals(old, 800, settings.coverQuality.minPx)
+            assertEquals(old, 1000, settings.coverQuality.minPx)
             assertEquals(old, CoverQuality.HUGE, settings.snapshot().coverQuality)
             assertEquals(old, prefs().getString("cover_quality", null))
+        }
+    }
+
+    @Test
+    fun aStepChosenBeforeReleaseTenKeepsItsNameAndGetsItsNewSize() {
+        val settings = store()
+        for ((stored, px) in listOf("OKAY" to 500, "NICE" to 800, "HUGE" to 1000)) {
+            prefs().edit().putString("cover_quality", stored).commit()
+            assertEquals(stored, settings.coverQuality.name)
+            assertEquals(stored, px, settings.coverQuality.minPx)
+            assertEquals(stored, prefs().getString("cover_quality", null))
         }
     }
 

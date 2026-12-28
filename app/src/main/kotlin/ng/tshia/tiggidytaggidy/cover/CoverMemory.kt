@@ -44,8 +44,24 @@ class CoverMemory(private val db: QueueDatabase) {
             )
             .use { if (it.moveToFirst()) it.toRecalled() else CoverRecalled.New }
 
-    /** Remembers [recalled] for [uri] as the file is ([stamp]); [CoverRecalled.New] forgets. */
-    fun remember(uri: Uri, stamp: FileStamp, recalled: CoverRecalled) {
+    /**
+     * The owner's step (the shorter side in pixels) for which the cover of [uri] was done, the file
+     * being as it is now ([stamp]); 0 when that is not known, as in every row from before release
+     * 10, or when it is not done (SPEC-cover-steps 3).
+     */
+    fun doneFor(uri: Uri, stamp: FileStamp): UInt =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT misses FROM $TABLE WHERE uri = ? AND $SAME_FILE AND outcome = ?",
+                arrayOf(uri.toString()) + stamp.args() + DONE,
+            )
+            .use { if (it.moveToFirst()) it.getLong(0).toUInt() else 0u }
+
+    /**
+     * Remembers [recalled] for [uri] as the file is ([stamp]); [CoverRecalled.New] forgets. With
+     * [CoverRecalled.Done] goes [step], the owner's step it was done for ([doneFor]).
+     */
+    fun remember(uri: Uri, stamp: FileStamp, recalled: CoverRecalled, step: UInt = 0u) {
         if (recalled is CoverRecalled.New) return forget(uri)
         val row = ContentValues()
         row.put("uri", uri.toString())
@@ -55,6 +71,8 @@ class CoverMemory(private val db: QueueDatabase) {
         when (recalled) {
             is CoverRecalled.Done -> {
                 row.put("outcome", DONE)
+                // The table's one free number: a done cover has no misses.
+                row.put("misses", step.toLong())
                 row.put("note", recalled.replaced)
             }
             is CoverRecalled.StandIn -> {

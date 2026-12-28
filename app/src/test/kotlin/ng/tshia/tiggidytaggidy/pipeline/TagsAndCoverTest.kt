@@ -81,6 +81,7 @@ class TagsAndCoverTest {
     private var bar = BarItem.entries.toSet()
     private var details = details()
     private var current: ByteArray? = null
+    private var step = 600u
     private val index = mutableMapOf<Uri, IndexedSong>()
     private val requeued = mutableListOf<Uri>()
 
@@ -165,7 +166,7 @@ class TagsAndCoverTest {
                     covers,
                     BeforeCovers(folder),
                     readCover = { null },
-                    minSide = { 600u },
+                    minSide = { step },
                     today = { 20_000 },
                 ),
             covers = covers,
@@ -177,7 +178,7 @@ class TagsAndCoverTest {
             allIndexed = { index.values.toList() },
             requeue = { requeued += it },
             bar = { bar },
-            minSide = { 600u },
+            minSide = { step },
             readDetails = { details },
             readCover = { current },
             emptyFields = { emptyFields },
@@ -466,6 +467,44 @@ class TagsAndCoverTest {
     fun aSongWhoseCoverIsDoneAndTagsAreFilledIsNotDue() {
         coverDone(indexed(TestRows.complete(2)))
         assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun aLargerStepMakesOnlyTheSongsBelowItDue() {
+        // SPEC-cover-steps 3: done for 600 px; rows from before release 10 know no step.
+        fun row(id: Int, side: UInt?, doneFor: UInt): IndexedSong {
+            val cover = side?.let { CoverInfo(it, it, "image/png") }
+            val row = indexed(TestRows.complete(id).copy(cover = cover))
+            covers.remember(row.uri, row.stamp, CoverRecalled.Done(null), doneFor)
+            return row
+        }
+        val small = row(2, 700u, 600u)
+        val old = row(3, 700u, 0u)
+        row(4, 1200u, 600u)
+        row(5, 1200u, 0u)
+        row(6, null, 600u)
+        val chosen = row(7, 700u, 600u)
+        covers.remember(chosen.uri, chosen.stamp, CoverRecalled.KeptByOwner)
+        assertTrue(extras.due().isEmpty())
+        step = 800u
+        assertEquals(setOf(small.uri, old.uri), extras.due().toSet())
+        step = 500u
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun theAppsOwnWriteIsDoneForTheStepOfToday() {
+        // CLAUDE.md "Triggers": the best cover there was may be below the step; the write that put
+        // it in does not make the song due again, only a larger step does.
+        step = 800u
+        writtenPicture = Picture(700u, 700u, 4u)
+        extras.written(song, stamp, after, ExtrasFound.Write(null, front, null, emptyList()))
+        assertEquals(800u, covers.doneFor(song.uri, after))
+        val cover = CoverInfo(700u, 700u, "image/png")
+        indexed(TestRows.complete(1).copy(stamp = after, cover = cover))
+        assertTrue(extras.due().isEmpty())
+        step = 1000u
+        assertEquals(listOf(song.uri), extras.due())
     }
 
     @Test

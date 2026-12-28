@@ -49,17 +49,18 @@ enum class Grouping {
  */
 enum class CoverQuality(val minPx: Int) {
     OKAY(500),
-    NICE(600),
-    HUGE(800);
+    NICE(800),
+    HUGE(1000);
 
     companion object {
         /** The quality before the owner chooses one. */
         val DEFAULT = NICE
 
         /**
-         * The quality stored under [name]. The names of earlier steps still read as [HUGE]: "SHARP"
-         * was 800 px under another name, "EPIC" and the earlier "HUGE" were the 1000 px step that
-         * is gone (owner, 2026-12-03). Anything unknown reads as [DEFAULT].
+         * The quality stored under [name]: the step's name, not its size, so an owner who chose one
+         * before release 10 (500, 600 and 800 px) keeps the step and gets its new size. The names
+         * of earlier top steps, "SHARP" (800 px) and "EPIC" (1000 px), still read as [HUGE] (owner,
+         * 2026-12-03). Anything unknown reads as [DEFAULT].
          */
         fun fromStored(name: String?): CoverQuality =
             entries.firstOrNull { it.name == if (name in EARLIER_HUGE) "HUGE" else name } ?: DEFAULT
