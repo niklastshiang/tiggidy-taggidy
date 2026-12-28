@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -381,7 +380,7 @@ fun ListScreen(
                 onTop,
                 onWork = knocks::first,
                 taps = maxOf(0, knocks.count - 1),
-                workModifier = Modifier.onPlaced { button.coordinates = it },
+                onWorkPlaced = { button.coordinates = it },
             )
         }
     }
