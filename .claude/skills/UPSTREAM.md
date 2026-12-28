@@ -24,5 +24,5 @@ The 26 skill folders here are an unchanged copy of `skills/` from
   is listed twice, as `<name>` and as `agent-skills:<name>`; the one without a prefix is this project's.
 
 To update: read the upstream changes between the commit above and the new one, scripts included,
-replace the 26 folders, `LICENSE` and the three agents, carry changes
-of the commands over by hand, and write the new version, commit and date here.
+replace the 26 folders, `LICENSE` and the three agents, carry changes of the commands over by hand,
+and write the new version, commit and date here.
