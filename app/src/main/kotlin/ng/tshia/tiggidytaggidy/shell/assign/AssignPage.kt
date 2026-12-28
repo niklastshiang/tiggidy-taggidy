@@ -390,15 +390,27 @@ private fun AssignItem.label(): Int =
 
 @Composable
 private fun Foot(works: Boolean, actions: AssignActions) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        OutlinedButton(actions.unpick, Modifier.weight(1f).heightIn(min = 56.dp)) {
+    val room = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+    val another: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedButton(actions.unpick, modifier.heightIn(min = 56.dp)) {
             ButtonText(stringResource(R.string.assign_another))
         }
-        Button(actions.use, Modifier.weight(1f).heightIn(min = 56.dp), enabled = works) {
+    }
+    val use: @Composable (Modifier) -> Unit = { modifier ->
+        Button(actions.use, modifier.heightIn(min = 56.dp), enabled = works) {
             ButtonText(stringResource(R.string.assign_use))
+        }
+    }
+    // With large letters the two names no longer fit side by side.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(room, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            use(Modifier.fillMaxWidth())
+            another(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(room, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            another(Modifier.weight(1f))
+            use(Modifier.weight(1f))
         }
     }
 }
