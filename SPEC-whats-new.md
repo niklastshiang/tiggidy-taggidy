@@ -102,7 +102,7 @@ A draft, as far as the branch has built it; the owner and Claude settle the fina
 
 **DRAFT for the owner to approve** (CLAUDE.md, release notes: the owner approves release texts). Built into
 `NEWS_ENTRIES` (`shell/news/NewsEntries.kt`) with five points, which raises `NewsEntry.MAX_POINTS` from three to five
-(Claude's choice, on the brief's "at most five"). The build still carries release 7 (`tiggidy.version=7`, code 8), so:
+(Claude's choice, on the brief's "at most five"). While the build carried release 7 (`tiggidy.version=7`, code 8; the number was raised to 8 on 2026-12-28, so the window shows the entry after an update from then on):
 
 - the update window does not show it: `decideNews` takes entries whose version code (9) is in `(opened + 1)..current`;
   an owner on release 6 gets release 7's entry only, and an owner on 7 who installs a build of 7 nothing (test:

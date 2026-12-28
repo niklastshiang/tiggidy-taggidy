@@ -64,8 +64,8 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     NewsPoint(R.drawable.ic_check, R.string.news_7_3_title, R.string.news_7_3_text),
                 ),
         ),
-        // Release 8: a DRAFT for the owner. The window shows it only once the release number is
-        // raised to 8 (version code 9, `decideNews`); the settings' button shows the newest entry.
+        // Release 8: a DRAFT for the owner. The window shows it after an update to version code 9
+        // (`decideNews`); the settings' button shows the newest entry.
         NewsEntry(
             release = 8,
             catcher = R.string.news_8_catcher,
