@@ -52,6 +52,11 @@ fun SettingsRoute(
         return
     }
     val shownDetails = details.takeIf { place == null || place == SettingsPlace.RUNNING }
+    val readDetails = {
+        // The tile's line needs no counts, and counting takes long in a large library.
+        if (place == null) shownDetails?.reloadTile() else shownDetails?.reload()
+        Unit
+    }
     val context = LocalContext.current
     val dialog =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -67,7 +72,7 @@ fun SettingsRoute(
         controller.reload()
         // The owner may come back from approving the key in the browser.
         controller.checkAcoustId()
-        shownDetails?.reload()
+        readDetails()
     }
 
     val state by controller.state.collectAsState()
@@ -81,8 +86,9 @@ fun SettingsRoute(
         } == true
     FollowWhile(onTop && downloading) { controller.reload() }
     // What the app is doing changes without a signal, so the section is read every second.
-    FollowWhile(onTop && shownDetails != null) { shownDetails?.reload() }
-    val doing = shownDetails?.state?.collectAsState()?.value
+    FollowWhile(onTop && shownDetails != null, action = readDetails)
+    val doing =
+        shownDetails?.let { if (place == null) it.tile else it.state }?.collectAsState()?.value
     val waiting = state?.acoustId?.standing is KeyStanding.Waiting
     FollowWhile(onTop && waiting, ACOUSTID_EVERY_MILLIS) { controller.checkAcoustId() }
     val open =

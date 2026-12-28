@@ -64,4 +64,18 @@ class StatusDetailsControllerTest {
         assertEquals(Known.Value(55), controller.state.value?.phone?.percent)
         assertEquals(2, reads)
     }
+
+    @Test
+    fun theTilesReadingLeavesThePagesStateAsItWas() {
+        controller.reload()
+        val page = controller.state.value
+        assertNull(controller.tile.value)
+        charge = 55
+        controller.reloadTile()
+        assertEquals(page, controller.state.value)
+        assertEquals(Known.Value(55), controller.tile.value?.phone?.percent)
+        assertEquals(Known.Unknown, controller.tile.value?.left)
+        assertEquals(Known.Unknown, controller.tile.value?.workLeft)
+        assertEquals(Known.Unknown, controller.tile.value?.waitingForApp)
+    }
 }

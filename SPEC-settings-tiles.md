@@ -17,7 +17,8 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 4. **Every setting of release 8 is on exactly one page,** none is added, none dropped, and each works as before (texts, dialogs,
    what it writes). "Improve existing covers" is on Cover beside the quality it governs; "Check LRCLIB's times" is on Lyrics.
 5. **Reads:** the tiles and "What is running" read what the app is doing when they come to the front and once a second while
-   they are on top, as the section did; the other pages do not. The download of models and a waiting AcoustID key are followed
+   they are on top, as the section did; the other pages do not. The tiles do not count the songs left, which only the page
+   shows: that asks the database several times per song. The download of models and a waiting AcoustID key are followed
    as before.
 
 ## The bar

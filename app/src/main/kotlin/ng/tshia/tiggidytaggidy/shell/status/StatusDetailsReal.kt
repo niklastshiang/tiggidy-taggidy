@@ -72,26 +72,32 @@ fun realStatusDetailsSources(context: Context): StatusDetailsSources {
 }
 
 /**
- * The section's state holder: it reads the facts on [io] when [reload] is asked (the screen comes
- * to the front, every second while it is open) and publishes them. It only reads: no job, no
- * notification, no file (SPEC-status 6).
+ * The section's state holder: it reads the facts on [io] when [reload] or [reloadTile] is asked
+ * (the screen comes to the front, every second while it is open) and publishes them. It only reads:
+ * no job, no notification, no file (SPEC-status 6).
  */
 class StatusDetailsController(
     scope: CoroutineScope,
     private val io: CoroutineDispatcher,
     private val reader: StatusDetailsReader,
 ) {
-    private val requests = Channel<Unit>(Channel.CONFLATED)
+    /** What is asked for: whether the songs left are counted too. */
+    private val requests = Channel<Boolean>(Channel.CONFLATED)
     private val current = MutableStateFlow<StatusDetails?>(null)
+    private val currentTile = MutableStateFlow<StatusDetails?>(null)
 
     /** What the section shows; null before the first reading. */
     val state: StateFlow<StatusDetails?> = current.asStateFlow()
 
+    /** What the tile shows: the same facts without the counts, which are unknown here. */
+    val tile: StateFlow<StatusDetails?> = currentTile.asStateFlow()
+
     init {
         scope.launch {
-            for (request in requests) {
+            for (counting in requests) {
                 try {
-                    current.value = withContext(io) { reader.read() }
+                    val read = withContext(io) { reader.read(counting) }
+                    (if (counting) current else currentTile).value = read
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -103,6 +109,14 @@ class StatusDetailsController(
 
     /** Reads the facts again, soon. */
     fun reload() {
-        requests.trySend(Unit)
+        requests.trySend(true)
+    }
+
+    /**
+     * Reads the tile's facts again, soon, without counting the songs left: that asks the database
+     * several times per song.
+     */
+    fun reloadTile() {
+        requests.trySend(false)
     }
 }
