@@ -50,6 +50,8 @@ Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped on
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three delta specs. `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed. `SPEC-assign.md` (`identify`, `app-shell`, `pipeline`): the owner says which song it is. `SPEC-leave-out.md` (`library`, `app-shell`): folders and songs the app does not touch.
 
+Release 12 (owner, 2026-12-28; in work): no new module. `SPEC-rounder-font.md` (`app-shell`): the app is set in Nunito.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

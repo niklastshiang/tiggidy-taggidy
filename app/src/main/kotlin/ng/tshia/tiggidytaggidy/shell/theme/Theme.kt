@@ -30,13 +30,13 @@ internal fun derivedTiggidyColors(base: TiggidyColors, scheme: ColorScheme): Tig
     )
 
 /**
- * Material's type scale without its letter spacing. The drawings space letters only where a screen
- * says so (the large titles, the small capitals); Material's scale adds up to 0.5 sp to every
- * style, which makes the small text look stretched next to them.
+ * Material's type scale in the app's font ([Nunito]) and without its letter spacing. The drawings
+ * space letters only where a screen says so (the large titles, the small capitals); Material's
+ * scale adds up to 0.5 sp to every style, which makes the small text look stretched next to them.
  */
 internal val TiggidyTypography: Typography =
     Typography().run {
-        fun TextStyle.unspaced() = copy(letterSpacing = 0.sp)
+        fun TextStyle.unspaced() = copy(letterSpacing = 0.sp, fontFamily = Nunito)
         copy(
             displayLarge = displayLarge.unspaced(),
             displayMedium = displayMedium.unspaced(),
@@ -61,8 +61,8 @@ internal val TiggidyTypography: Typography =
  * scheme, light or dark as the system says ([darkTheme]), the colours [colours] says (the original
  * violet, the drawings' colours, by default; the system's dynamic colours for
  * [ColourSource.MATERIAL_YOU]; or the scheme [schemeFor] derives for the chosen block of the own
- * colour), and the platform's default font and type scale (the drawings' Roboto Flex is not
- * bundled). minSdk 36 is above the dynamic colours' API 31, so they need no check.
+ * colour), and [Nunito] in Material's type scale. minSdk 36 is above the dynamic colours' API 31,
+ * so they need no check.
  */
 @Composable
 fun TiggidyTheme(

@@ -53,6 +53,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
+import ng.tshia.tiggidytaggidy.shell.theme.Nunito
 
 /** The places the bar at the bottom leads to, in its order (SPEC-settings-tiles 6). */
 enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -290,7 +291,12 @@ private fun Badge(text: String) {
 }
 
 private val NameStyle =
-    TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight(650))
+    TextStyle(
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight(650),
+        fontFamily = Nunito,
+    )
 
 private val BAR_HEIGHT = 64.dp
 private val FADE_HEIGHT = 110.dp

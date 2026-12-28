@@ -562,6 +562,8 @@ in its `Cargo.toml`. The estimate of where a spectrum ends (`core/src/quality/cu
 [Mornye](https://github.com/mornyeapp/Mornye) and that file stays under LGPL-3.0, as a part of this
 GPL-3.0-or-later app. The idea of settings as tiles comes from Mornye too; no code and no picture of it was taken for them.
 
+**The font** is [Nunito](https://github.com/googlefonts/nunito), unchanged, under the SIL Open Font License 1.1.
+
 **The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors. **The covers** come from
 the [Cover Art Archive](https://coverartarchive.org) and belong to their owners. **The tags** come from
 [MusicBrainz](https://musicbrainz.org), whose core data is in the public domain (CC0).

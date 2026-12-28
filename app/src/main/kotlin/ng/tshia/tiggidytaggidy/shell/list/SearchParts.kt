@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
+import ng.tshia.tiggidytaggidy.shell.theme.Nunito
 
 /**
  * The open search in place of the title and its buttons (`docs/drawings/release4/`). [focused] says
@@ -99,6 +100,7 @@ internal fun SearchField(
                     fontSize = 22.sp,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight(600),
+                    fontFamily = Nunito,
                 ),
             keyboardOptions =
                 KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
