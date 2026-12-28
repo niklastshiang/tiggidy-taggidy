@@ -10,13 +10,55 @@ permissions:
   contents: read
 
 jobs:
+  # A push to a branch with an open pull request starts two runs. The pull request's run checks
+  # more (the merge with its base, and the floor over the whole pull request), so the push's run
+  # leaves the slow checks to it. Whenever that is not certain, for one because the pull request has
+  # a conflict and therefore gets no run, the push's run does them.
+  scope:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      check: ${{ steps.scope.outputs.check }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the floor guard compares against the state before the push
+      - name: Who checks this commit
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci_scope.sh >> "$GITHUB_OUTPUT"
+      # Here and not only in the check job: that one can be left out or cancelled by a newer push,
+      # and the newer push's floor guard starts where this one ends.
+      - name: Floor guard over this push
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BASE: ${{ github.event.before }}
+        run: python3 scripts/floor_guard.py --base "$BASE"
+
   check:
+    needs: scope
+    # Also when the scope job failed: a red floor guard there does not hide what the checks say.
+    if: ${{ !cancelled() && needs.scope.outputs.check != 'false' }}
+    # A newer push to the same branch or pull request ends the older run. Never on main and never
+    # for a tag: there every run has a group of its own.
+    concurrency:
+      group: >-
+        check-${{ matrix.os }}-${{ matrix.part }}-${{ (github.ref == 'refs/heads/main'
+        || github.ref_type == 'tag') && github.run_id || github.ref }}
+      cancel-in-progress: true
     # One job per operating system the project runs on (lets-a-go, step 3 decision 1), each with
     # the full test suite from the first commit and a time limit, so a hanging test fails the job.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04] # Android has no runner of its own; its tests run on the JVM (Robolectric)
+        # The parts of `scripts/check.sh full`, side by side; scripts/tests/test_check.py checks that
+        # together they are the whole tier and that none is missing here.
+        part: [core, tests, build]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -28,11 +70,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the floor guard compares against the state before the push
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - if: matrix.part != 'core'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
       - name: Android SDK packages (ADR 0003)
+        if: matrix.part != 'core'
         run: |
           # `yes` gets a broken pipe when sdkmanager stops reading; with pipefail that alone
           # would fail the step, so its exit status is ignored.
@@ -41,27 +85,45 @@ jobs:
             "platforms;android-37.1" "build-tools;36.0.0" "ndk;30.0.16248370" > /dev/null
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         # no toolchain input: rust-toolchain.toml decides the version, components and targets
+        with:
+          cache-key: ${{ matrix.part }} # each part builds something else
+      # Built once, then taken from the Rust cache of the step above.
       - name: cargo-llvm-cov and cargo-deny
+        if: matrix.part == 'core'
         run: |
           cargo install cargo-llvm-cov --version 0.9.4 --locked
           cargo install cargo-deny --version 0.22.3 --locked
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - if: matrix.part != 'core'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          # Branches keep their results as well, not only main: a push that changes nothing the app
+          # is built or tested from gets the app's results from the push before. GitHub keeps the
+          # caches of a branch or a pull request away from main.
+          cache-read-only: false
       # The ONNX Runtime library the host tests load (about 90 MB from Maven Central), where
       # scripts/onnxruntime.sh keeps it on a runner without TIGGIDY_CACHE and XDG_CACHE_HOME. The key
       # is the hash of that script, which pins the version and the jar's SHA-256 (docs/lessons.md).
       - name: ONNX Runtime for the host tests
+        if: matrix.part != 'build'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/tiggidy-taggidy/onnxruntime
           key: onnxruntime-${{ runner.os }}-${{ hashFiles('scripts/onnxruntime.sh') }}
-      - name: Lint, format, floor guard, tests with coverage
+      # Android itself, which Robolectric fetches from Maven Central on the first test.
+      - name: Robolectric's Android for the app tests
+        if: matrix.part == 'tests'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+      - name: The full tier, one part of it
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: scripts/check.sh full
+        run: scripts/check.sh full "${{ matrix.part }}"
       # A failed test's report holds what the log does not, such as an exception an earlier test
       # left behind (UncaughtExceptionsBeforeTest) and the standard error of every test.
       - name: Test reports, when the checks failed
-        if: failure()
+        if: failure() && matrix.part == 'tests'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-reports
