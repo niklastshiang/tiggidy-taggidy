@@ -110,17 +110,46 @@ class App {
     }
 
     /** Taps [what] as soon as it is there. */
-    fun tap(what: BySelector, limit: Long = 10_000) {
+    fun tap(what: BySelector, limit: Long = PATIENCE) {
         with(what, limit) { it.click() }
     }
 
     /**
      * Types [text], letters, digits and spaces only, into the field [what], which has the focus.
+     * Android shows its own window while the app gets write access to the songs, and that window
+     * takes the keys: what is missing in the field is typed anew, and the output says so.
      */
     fun type(what: BySelector, text: String) {
-        waitFor("the field", what, 10_000)
-        shell("input text ${text.replace(" ", "%s")}")
+        waitFor("the field", what, PATIENCE)
+        val end = SystemClock.elapsedRealtime() + PATIENCE
+        while (true) {
+            shell("input text ${text.replace(" ", "%s")}")
+            val seen = SystemClock.elapsedRealtime() + 3_000
+            while (fieldText(what) != text && SystemClock.elapsedRealtime() < seen) {
+                SystemClock.sleep(100)
+            }
+            val typed = fieldText(what)
+            if (typed == text) return
+            tell("typed '$text', the field has '$typed'; on the screen: ${windows()}")
+            if (SystemClock.elapsedRealtime() > end) {
+                throw AssertionError("the field has '$typed' and not '$text'")
+            }
+            // To the end of the field, then as many deletions as it can need.
+            shell("input keyevent 123" + " 67".repeat(text.length))
+        }
     }
+
+    private fun fieldText(what: BySelector): String? =
+        try {
+            device.findObject(what)?.text
+        } catch (e: StaleObjectException) {
+            tell("the field was drawn anew: ${e.message}")
+            null
+        }
+
+    /** Which programs have a window on the screen. */
+    private fun windows(): String =
+        instrumentation.uiAutomation.windows.mapNotNull { it.root?.packageName }.joinToString()
 
     /** Ends the app's process as Android's settings do. */
     fun end() {
@@ -153,5 +182,8 @@ class App {
 
     companion object {
         const val PACKAGE = "ng.tshia.tiggidytaggidy"
+
+        /** How long a button or a field may be covered by Android's own window (see [type]). */
+        private const val PATIENCE = 30_000L
     }
 }
