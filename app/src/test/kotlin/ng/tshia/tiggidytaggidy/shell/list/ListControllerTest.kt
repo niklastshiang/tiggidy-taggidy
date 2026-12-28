@@ -58,6 +58,8 @@ class ListControllerTest {
     private val covers = MutableStateFlow<OwnersNote?>(null)
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
+    /** What the scan with this number finds, once it is let through. */
+    private var onScan: (Int) -> Unit = {}
     private var short = false
     private var lastRunSongs = 0
     private var answers = Answers.NONE
@@ -121,8 +123,9 @@ class ListControllerTest {
             fold = fold,
             aligning = aligning,
             scan = {
-                scans++
+                val pass = ++scans
                 scanGate?.await()
+                onScan(pass)
                 ScanResult.DONE
             },
             cancelAlignment = { cancels++ },
@@ -346,14 +349,29 @@ class ListControllerTest {
     }
 
     @Test
-    fun aScanThatStillRunsIsNotStartedTwice() {
+    fun aScanThatStillRunsIsNotStartedTwiceButOneMoreFollowsIt() {
         val gate = CompletableDeferred<Unit>()
         scanGate = gate
         controller.cameToFront()
         controller.cameToFront()
+        controller.cameToFront()
         assertEquals(1, scans)
         gate.complete(Unit)
+        assertEquals(2, scans)
         controller.cameToFront()
+        assertEquals(3, scans)
+    }
+
+    @Test
+    fun aSongThatCameWhileAScanRanIsInTheListAfterIt() {
+        songs = listOf(TestRows.complete(1))
+        onScan = { pass -> if (pass == 2) songs = songs + TestRows.bare(2) }
+        val gate = CompletableDeferred<Unit>()
+        scanGate = gate
+        controller.cameToFront()
+        controller.cameToFront()
+        gate.complete(Unit)
+        assertEquals(2, controller.state.value!!.newSongs.single().rows.size)
         assertEquals(2, scans)
     }
 
