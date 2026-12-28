@@ -1,5 +1,7 @@
 package ng.tshia.tiggidytaggidy
 
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -14,6 +16,7 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class MainActivityTest {
@@ -25,6 +28,15 @@ class MainActivityTest {
     fun aFreshInstallStartsAtTheFirstSetupStep() {
         compose.onNodeWithText("Find your songs").assertExists()
         compose.onNodeWithText("Allow music access").assertExists()
+    }
+
+    @Test
+    fun aStartWithAnotherIntentReachesTheActivityThatIsThere() {
+        // SPEC-app-shell, Screens: a second activity on top of the first builds the whole list too.
+        val app = RuntimeEnvironment.getApplication()
+        val info =
+            app.packageManager.getActivityInfo(ComponentName(app, MainActivity::class.java), 0)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, info.launchMode)
     }
 
     @Test

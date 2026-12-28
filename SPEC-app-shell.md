@@ -27,6 +27,8 @@ without a tap.
 
 ## Screens
 
+**One activity, once** (fix F24, 2026-12-28): `MainActivity` is `singleTop`. Without it a start whose intent differs from the first one of the task (the installer's "Open", then the launcher; a start by command) put a second activity on the first, each with its own list, and all of them rebuilt the list at every signal: measured on an emulator with 735 songs, the list came after 0.4 s with one activity and after 3 to 12 s with two to five (release 7 the same way, 2 to 8 s). A start now reaches `onNewIntent` of the activity that is there. Test: `MainActivityTest.aStartWithAnotherIntentReachesTheActivityThatIsThere`.
+
 ### First start (setup)
 
 A guided setup, one step per screen, each with one sentence on what it is for and a button that
