@@ -259,11 +259,13 @@ class PlacesBarTest {
     @Test
     fun theButtonIsOnlyAPictureWhileItGoes() {
         showScreens()
+        val beside = barWidth()
         val at = compose.onNodeWithContentDescription("Work on songs now").getBoundsInRoot()
         compose.mainClock.autoAdvance = false
         place = Place.LOG
-        repeat(4) { compose.mainClock.advanceTimeByFrame() }
-        assertTrue("it is on its way", barWidth() < 370.dp)
+        var frames = 0
+        while (barWidth() < beside + 10.dp && frames++ < 60) compose.mainClock.advanceTimeByFrame()
+        assertTrue("on its way: ${barWidth()}", barWidth() in beside + 10.dp..beside + 60.dp)
         compose.onNodeWithContentDescription("Work on songs now").assertDoesNotExist()
         compose.onRoot().performTouchInput {
             click(Offset(at.left.toPx() + 20.dp.toPx(), (at.top + 32.dp).toPx()))
