@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.backup
 
 import android.net.Uri
 import androidx.core.database.sqlite.transaction
+import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.identify.AcoustIdKeys
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -281,7 +282,7 @@ class Restore(
                     StepKind.IDENTITY,
                     StepKind.OWN_COVER,
                     StepKind.TEMPO,
-                    StepKind.NO -> if (decisions.takeBack(step)) again += Uri.parse(step.key)
+                    StepKind.NO -> if (decisions.takeBack(step)) again += step.key.toUri()
                     StepKind.BACKUP,
                     StepKind.CONNECTED,
                     StepKind.PENDING,

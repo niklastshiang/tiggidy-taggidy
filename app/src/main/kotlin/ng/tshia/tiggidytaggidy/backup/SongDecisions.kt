@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.backup
 
 import android.net.Uri
+import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.core.identityFromJson
 import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
@@ -138,7 +139,7 @@ class SongDecisions(private val db: QueueDatabase) {
      * caller's transaction. Says whether the app has to look at the song again.
      */
     fun takeBack(step: RestoreStep): Boolean {
-        val uri = Uri.parse(step.key)
+        val uri = step.key.toUri()
         val after = step.after.orEmpty()
         when (step.kind) {
             StepKind.SONG -> leftOut.takeInSong(uri)
