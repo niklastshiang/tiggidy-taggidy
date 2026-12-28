@@ -14,7 +14,7 @@ index of what exists.
 | `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo`, `loudness`, `genre-mood`, `quality`, `models` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
-| `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
+| `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), large ones made smaller if the owner wants it, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | One to three precise genres, from MusicBrainz or heard by a model, and one to three moods (`SPEC-genre-mood.md`) | `audio`, `tags`, `models`, `identify` | release 5 |
 | `tempo` | The song's BPM, measured with `taktus`, beat tracking in Rust (`SPEC-tempo.md`) | `audio`, `tags` | release 4 |
 | `loudness` | The song's loudness, measured with `ebur128`, as the ReplayGain that brings it to that of all others (`SPEC-more-tags.md`) | `audio`, `tags` | release 10 |
@@ -51,7 +51,7 @@ Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped on
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three delta specs. `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed. `SPEC-assign.md` (`identify`, `app-shell`, `pipeline`): the owner says which song it is. `SPEC-leave-out.md` (`library`, `app-shell`): folders and songs the app does not touch.
 
-Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs.
+Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs. `SPEC-cover-steps.md` (`app-shell`, `cover`, `pipeline`): larger minimum sizes for covers and the upper limit as a setting, off at first.
 
 ## V1
 

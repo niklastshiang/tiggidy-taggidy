@@ -50,14 +50,15 @@ object NoKeptCovers : KeptCovers {
  * stamp of the file it was found for, their pictures as files in [folder]
  * (`filesDir/covers/found/`), named by the row. Archive fronts are the 500 px thumbnails and are
  * fetched in full again when written; a picture the owner picked and a cover the file had earlier
- * have no place to be fetched from again, so they are kept as the 1200 px version a write uses.
+ * have no place to be fetched from again, so they are kept as [prepare] makes them, the version a
+ * write uses: within the owner's limit, when there is one.
  */
 class CoversFound(
     private val db: QueueDatabase,
     private val folder: File,
     private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
     private val rename: (File, File) -> Boolean = { from, to -> from.renameTo(to) },
-    private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
+    private val prepare: (ByteArray) -> ByteArray? = { Pictures.prepared(it, null) },
 ) : KeptCovers {
     /** The covers kept for [uri] as the file is now ([stamp]), in the swipe's order. */
     fun recall(uri: Uri, stamp: FileStamp): List<Kept> =

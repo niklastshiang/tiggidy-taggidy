@@ -167,6 +167,17 @@ class SettingsControllerTest {
     }
 
     @Test
+    fun theCoverLimitIsStoredAndTheStateFollows() {
+        assertEquals(false, controller.state.value!!.coverShrink)
+        controller.setCoverShrink(true)
+        assertEquals(1200u, store.coverMaxSide)
+        assertEquals(true, controller.state.value!!.coverShrink)
+        controller.setCoverLimit(CoverLimit.PX_2000)
+        assertEquals(2000u, store.coverMaxSide)
+        assertEquals(CoverLimit.PX_2000, controller.state.value!!.coverLimit)
+    }
+
+    @Test
     fun theColoursAreStoredAndAnnouncedAtOnce() {
         assertEquals(ColourChoice(ColourSource.ORIGINAL), controller.colours.value)
         controller.setColours(ColourSource.MATERIAL_YOU)

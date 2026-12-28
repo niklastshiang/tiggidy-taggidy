@@ -7,6 +7,7 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
+import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.CoverRelease
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherGroup
@@ -17,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -40,6 +42,8 @@ class CovererTest {
     private lateinit var before: BeforeCovers
     private val covers = mutableMapOf<Uri, ByteArray>()
     private var today = 20_000L
+    private var step = 600u
+    private var limit: UInt? = 1200u
 
     private class FakeArchive : CoverArchive {
         val fronts = mutableMapOf<String, FrontResult>()
@@ -80,7 +84,8 @@ class CovererTest {
             memory,
             before,
             readCover = { covers[it] },
-            minSide = { 600u },
+            minSide = { step },
+            maxSide = { limit },
             today = { today },
         )
     }
@@ -103,6 +108,8 @@ class CovererTest {
             .also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             .toByteArray()
     }
+
+    private fun sized(side: UInt) = CoverInfo(side, side, "image/jpeg")
 
     private fun identity(others: List<OtherGroup> = emptyList()) =
         Identity("r", "Song", "Band", Release("x", "g", "LP", 1990u, 1u), Via.TEXT, others)
@@ -144,6 +151,60 @@ class CovererTest {
     }
 
     @Test
+    fun aCoverDoneForASmallerStepIsWorkedOnForTheLargerOne() {
+        val mine = cover(2, 700)
+        val front = cover(2, 1200)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        archive.fronts["g"] = FrontResult.Found(front)
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(DoneFor(600u, limit), memory.doneFor(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp, sized(1000u)))
+        assertFalse(coverer.wantsWork(song, stamp, sized(700u)))
+        step = 800u
+        // A cover that reaches the larger step, too, is left alone.
+        assertFalse(coverer.wantsWork(song, stamp, sized(1000u)))
+        assertTrue(coverer.wantsWork(song, stamp, sized(700u)))
+        assertArrayEquals(front, (work(mine) as CoverResult.Write).bytes)
+    }
+
+    @Test
+    fun aLargerStepWithNothingBetterThereIsAskedForOnce() {
+        val mine = cover(2, 700)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        work(mine)
+        step = 800u
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.NoneFound(1u, today), memory.recall(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp, sized(700u)))
+    }
+
+    @Test
+    fun aCoverPutInForAWrongOneKeepsItsLineWhenNothingLargerIsThere() {
+        val mine = cover(2, 700)
+        archive.smalls["g"] = FrontResult.Found(cover(2, 250))
+        memory.remember(
+            song,
+            stamp,
+            CoverRecalled.Done("Hits (1999)"),
+            doneFor = DoneFor(600u, limit),
+        )
+        step = 800u
+        assertTrue(work(mine) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.Done("Hits (1999)"), memory.recall(song, stamp))
+        assertEquals(DoneFor(800u, limit), memory.doneFor(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp, sized(700u)))
+    }
+
+    @Test
+    fun withoutAnAnswerOfTheArchiveACoverDoneForASmallerStepStaysDue() {
+        memory.remember(song, stamp, CoverRecalled.Done(null), doneFor = DoneFor(600u, limit))
+        step = 800u
+        archive.smalls["g"] = FrontResult.TryLater("HTTP 503")
+        assertTrue(work(cover(2, 700)) is CoverResult.TryLater)
+        assertTrue(coverer.wantsWork(song, stamp, sized(700u)))
+    }
+
+    @Test
     fun aWrongCoverIsReplacedAndTheOldOneKept() {
         val mine = cover(3, 800)
         val right = cover(4, 1200)
@@ -172,6 +233,89 @@ class CovererTest {
         val written = (result as CoverResult.Write).bytes
         assertEquals(1200u, Pictures.facts(written)?.width)
         assertArrayEquals(large, before.get(song))
+    }
+
+    @Test
+    fun withoutALimitNoCoverIsMadeSmaller() {
+        limit = null
+        val large = cover(5, 2000)
+        assertTrue(work(large, identity = null) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.Done(null), memory.recall(song, stamp))
+        assertEquals(DoneFor(600u, null), memory.doneFor(song, stamp))
+        assertFalse(coverer.wantsWork(song, stamp, sized(2000u)))
+        val front = cover(1, 1600)
+        archive.fronts["g"] = FrontResult.Found(front)
+        memory.forget(song)
+        assertArrayEquals(front, (work(null) as CoverResult.Write).bytes)
+    }
+
+    @Test
+    fun aLimitTurnedOnMakesASettledCoverSmallerWithoutTheArchive() {
+        val large = cover(5, 2000)
+        val settled =
+            listOf(
+                CoverRecalled.Done(null),
+                CoverRecalled.Done("Hits (1999)"),
+                CoverRecalled.StandIn("Hits (1999)"),
+                CoverRecalled.NoneFound(1u, today),
+            )
+        for (recalled in settled) {
+            memory.remember(song, stamp, recalled, DoneFor(600u, null))
+            limit = null
+            assertFalse("$recalled", coverer.wantsWork(song, stamp, sized(2000u)))
+            limit = 1200u
+            assertTrue("$recalled", coverer.wantsWork(song, stamp, sized(2000u)))
+            assertFalse("$recalled", coverer.wantsWork(song, stamp, sized(1200u)))
+            val written = work(large) as CoverResult.Write
+            assertEquals(1200u, Pictures.facts(written.bytes)?.width)
+            assertEquals((recalled as? CoverRecalled.Done)?.replaced, written.replaced)
+            assertEquals((recalled as? CoverRecalled.StandIn)?.release, written.standIn)
+        }
+        assertEquals(emptyList<String>(), archive.asked)
+    }
+
+    @Test
+    fun aSmallerLimitIsWorkAndALargerOneIsNot() {
+        limit = 1500u
+        coverer.written(song, stamp, CoverRecalled.Done(null))
+        assertFalse(coverer.wantsWork(song, stamp, sized(1500u)))
+        limit = 2000u
+        assertFalse(coverer.wantsWork(song, stamp, sized(1500u)))
+        limit = 1200u
+        assertTrue(coverer.wantsWork(song, stamp, sized(1500u)))
+    }
+
+    @Test
+    fun theAppsOwnWriteIsNotDueAgainWhateverItsSize() {
+        step = 800u
+        coverer.written(song, stamp, CoverRecalled.Done(null))
+        assertFalse(coverer.wantsWork(song, stamp, sized(700u)))
+        // Also when the picture stayed over the limit.
+        assertFalse(coverer.wantsWork(song, stamp, sized(2000u)))
+        coverer.written(song, stamp, CoverRecalled.StandIn("Hits (1999)"))
+        assertFalse(coverer.wantsWork(song, stamp, sized(2000u)))
+    }
+
+    @Test
+    fun aCoverThatCannotBeMadeSmallerIsLookedAtOnce() {
+        val unreadable = byteArrayOf(1, 2, 3)
+        memory.remember(song, stamp, CoverRecalled.Done(null), DoneFor(1000u, null))
+        assertTrue(coverer.wantsWork(song, stamp, sized(2000u)))
+        assertTrue(work(unreadable) is CoverResult.Nothing)
+        assertFalse(coverer.wantsWork(song, stamp, sized(2000u)))
+        // The larger step it was done for is not forgotten over it.
+        assertEquals(DoneFor(1000u, 1200u), memory.doneFor(song, stamp))
+        assertEquals(emptyList<String>(), archive.asked)
+    }
+
+    @Test
+    fun theOwnersCoverAndTheOneOfAnotherReleaseAreNotMadeSmaller() {
+        for (recalled in
+            listOf(CoverRecalled.KeptByOwner, CoverRecalled.FromAnotherRelease("Hits (1999)"))) {
+            memory.remember(song, stamp, recalled)
+            assertFalse("$recalled", coverer.wantsWork(song, stamp, sized(2000u)))
+            assertTrue("$recalled", work(cover(5, 2000)) is CoverResult.Nothing)
+        }
     }
 
     @Test

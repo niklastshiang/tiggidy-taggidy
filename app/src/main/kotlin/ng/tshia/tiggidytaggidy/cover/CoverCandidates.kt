@@ -31,7 +31,7 @@ sealed interface Candidate {
 
     /**
      * A cover the file had earlier, kept with the covers found (rule 13, from release 6 on): the
-     * one a write by leaving replaced, as the 1200 px version a write would use.
+     * one a write by leaving replaced, as the version a write would use.
      */
     class Earlier(val bytes: ByteArray) : Candidate
 }

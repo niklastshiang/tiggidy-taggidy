@@ -107,6 +107,8 @@ fun SettingsRoute(
             coverFill = controller::setCoverFill,
             coverImprove = controller::setCoverImprove,
             coverQuality = controller::setCoverQuality,
+            coverShrink = controller::setCoverShrink,
+            coverLimit = controller::setCoverLimit,
             grouping = controller::setGrouping,
             colours = controller::setColours,
             colourBlock = controller::setColourBlock,

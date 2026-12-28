@@ -157,7 +157,7 @@ fn the_cover_rule() {
 #[test]
 fn the_cover_minimum_is_the_callers() {
     let mut song = complete();
-    for (min, below, at) in [(600, 599, 600), (800, 799, 800), (1000, 999, 1000)] {
+    for (min, below, at) in [(500, 499, 500), (800, 799, 800), (1000, 999, 1000)] {
         for (side, expected) in [(below, ItemState::Missing), (at, ItemState::Met)] {
             song.cover = Some(CoverInfo {
                 width: Some(side),

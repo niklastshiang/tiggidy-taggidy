@@ -157,11 +157,11 @@ Read this before you install it.
   Stock Android 17 did not block this on an emulator on 2026-12-21 ([ADR 0007](docs/adr/0007-storage-access.md)).
 - **A cover can be another release's** when the song had none and its own album has none at the
   archive, even a sampler's. The song says which one it is.
-- **Covers are replaced without a question in "Just do it"** when they are too small or belong to another release, and
-  made smaller when they are over 1200 pixels or 1 MB. Other pictures in the file (a back cover) stay. The settings have
-  two switches: "Fill in missing covers" and "Improve existing covers" (replace and make smaller). Switch the second one
-  off if a cover that is there shall not be touched. Whoever had the cover switched off before release 8 has both off
-  after the update.
+- **Covers are replaced without a question in "Just do it"** when they are too small (you choose: under 500, 800 or
+  1000 pixels) or belong to another release. Other pictures in the file (a back cover) stay. Large covers are made smaller
+  only if you turn that on (off at first; to 1200, 1500 or 2000 pixels). The settings have two switches for the work
+  itself: "Fill in missing covers" and "Improve existing covers". Switch the second one off if a cover that is there shall not be touched. Whoever
+  had the cover switched off before release 8 has both off after the update.
 - **What the app wrote can be undone**, per song ("Undo change") or the last run as a whole ("Undo the last run"), as
   long as the song has not been changed by another program since. The song shows what the app changed, before and after,
   and "Undo the last run" lists its songs; of a change written before release 8 the details were not kept. The app keeps the part of the

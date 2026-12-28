@@ -29,6 +29,16 @@ sealed interface CoverRecalled {
 }
 
 /**
+ * The owner's sizes a cover was done for: the step ([minSide], 0 when it is not known) and the
+ * limit ([maxSide], null when there was none or it is not known).
+ */
+data class DoneFor(val minSide: UInt, val maxSide: UInt?) {
+    companion object {
+        val UNKNOWN = DoneFor(0u, null)
+    }
+}
+
+/**
  * What `cover` remembers per song and file (SPEC-cover rule 11), in the queue's database. An entry
  * holds for the file as it was; the app's own write moves it along ([follow]); a change from
  * outside reads as [CoverRecalled.New].
@@ -44,8 +54,37 @@ class CoverMemory(private val db: QueueDatabase) {
             )
             .use { if (it.moveToFirst()) it.toRecalled() else CoverRecalled.New }
 
-    /** Remembers [recalled] for [uri] as the file is ([stamp]); [CoverRecalled.New] forgets. */
-    fun remember(uri: Uri, stamp: FileStamp, recalled: CoverRecalled) {
+    /**
+     * For which of the owner's sizes the cover of [uri] was done or a stand-in written, the file
+     * being as it is now ([stamp]) (SPEC-cover-steps 3 and 7); [DoneFor.UNKNOWN] in every row from
+     * before release 10 and for every other outcome.
+     */
+    fun doneFor(uri: Uri, stamp: FileStamp): DoneFor =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT misses, last_day FROM $TABLE WHERE uri = ? AND $SAME_FILE " +
+                    "AND outcome IN (?, ?)",
+                arrayOf(uri.toString()) + stamp.args() + arrayOf(DONE, STAND_IN),
+            )
+            .use {
+                if (it.moveToFirst()) {
+                    val maxSide = it.getLong(1).toUInt()
+                    DoneFor(it.getLong(0).toUInt(), maxSide.takeIf { max -> max > 0u })
+                } else {
+                    DoneFor.UNKNOWN
+                }
+            }
+
+    /**
+     * Remembers [recalled] for [uri] as the file is ([stamp]); [CoverRecalled.New] forgets. With
+     * [CoverRecalled.Done] and [CoverRecalled.StandIn] go the owner's sizes they are [doneFor].
+     */
+    fun remember(
+        uri: Uri,
+        stamp: FileStamp,
+        recalled: CoverRecalled,
+        doneFor: DoneFor = DoneFor.UNKNOWN,
+    ) {
         if (recalled is CoverRecalled.New) return forget(uri)
         val row = ContentValues()
         row.put("uri", uri.toString())
@@ -55,10 +94,12 @@ class CoverMemory(private val db: QueueDatabase) {
         when (recalled) {
             is CoverRecalled.Done -> {
                 row.put("outcome", DONE)
+                row.put(doneFor)
                 row.put("note", recalled.replaced)
             }
             is CoverRecalled.StandIn -> {
                 row.put("outcome", STAND_IN)
+                row.put(doneFor)
                 row.put("note", recalled.release)
             }
             is CoverRecalled.NoneFound -> {
@@ -106,6 +147,12 @@ class CoverMemory(private val db: QueueDatabase) {
     /** Forgets [uri] (Retry). */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
+    }
+
+    /** In the columns that only a cover not found uses otherwise; 0: not known, or no limit. */
+    private fun ContentValues.put(doneFor: DoneFor) {
+        put("misses", doneFor.minSide.toLong())
+        put("last_day", (doneFor.maxSide ?: 0u).toLong())
     }
 
     private fun FileStamp.args() =

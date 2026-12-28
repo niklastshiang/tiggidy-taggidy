@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.DoneFor
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.Identifier
@@ -138,6 +139,7 @@ class CoverGateMemoryTest {
                     BeforeCovers(folder),
                     readCover = { null },
                     minSide = { 600u },
+                    maxSide = { null },
                     today = { 20_000 },
                 ),
             covers = covers,
@@ -180,7 +182,8 @@ class CoverGateMemoryTest {
             Memory.NEW -> Unit
             Memory.NONE_FOUND ->
                 covers.remember(song.uri, stamp, CoverRecalled.NoneFound(1u, 1_000))
-            Memory.DONE -> covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+            Memory.DONE ->
+                covers.remember(song.uri, stamp, CoverRecalled.Done(null), DoneFor(600u, null))
         }
     }
 

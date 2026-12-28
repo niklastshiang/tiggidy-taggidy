@@ -266,7 +266,7 @@ class SongStateBuilderTest {
 
     @Test
     fun theCoverMarkFollowsTheCoverQualityButTheTagRowShowsTheRealSize() {
-        val row = TestRows.complete(1).copy(cover = CoverInfo(700u, 700u, "image/jpeg"))
+        val row = TestRows.complete(1).copy(cover = CoverInfo(900u, 900u, "image/jpeg"))
         fun cover(quality: CoverQuality) =
             state(row, settings = SettingsSnapshot(coverQuality = quality))
         assertEquals(
@@ -280,7 +280,7 @@ class SongStateBuilderTest {
         )
         assertTrue(BarItem.COVER in sharp.gaps)
         assertFalse(sharp.meetsBar)
-        assertEquals(CoverSize(700, 700), sharp.coverSize)
+        assertEquals(CoverSize(900, 900), sharp.coverSize)
     }
 
     @Test

@@ -258,6 +258,20 @@ class SongSwipeScreenTest {
     }
 
     @Test
+    fun aPickedPictureSaysTheSizeItIsMadeSmallerToOnlyWithALimit() {
+        val own = SwipePage(Candidate.OwnPicture(byteArrayOf(7)), picture, CoverSize(3000, 2000))
+        val both = pages.take(1) + own
+        swipe.value = SwipeView(both, null)
+        show()
+        swipeTo(1)
+        compose.onNodeWithText("3000 × 2000 px").assertExists()
+        swipe.value = SwipeView(both, null, limit = 1500u)
+        compose.onNodeWithText("3000 × 2000 px · used at 1500 px").assertExists()
+        swipe.value = SwipeView(both, null, limit = 3000u)
+        compose.onNodeWithText("3000 × 2000 px").assertExists()
+    }
+
+    @Test
     fun aCoverThatComesInUnderTheOwnerIsChosenByATapOnly() {
         show()
         swipeTo(1)

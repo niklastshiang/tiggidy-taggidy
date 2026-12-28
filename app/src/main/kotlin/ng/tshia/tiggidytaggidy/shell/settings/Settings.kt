@@ -49,22 +49,38 @@ enum class Grouping {
  */
 enum class CoverQuality(val minPx: Int) {
     OKAY(500),
-    NICE(600),
-    HUGE(800);
+    NICE(800),
+    HUGE(1000);
 
     companion object {
         /** The quality before the owner chooses one. */
         val DEFAULT = NICE
 
         /**
-         * The quality stored under [name]. The names of earlier steps still read as [HUGE]: "SHARP"
-         * was 800 px under another name, "EPIC" and the earlier "HUGE" were the 1000 px step that
-         * is gone (owner, 2026-12-03). Anything unknown reads as [DEFAULT].
+         * The quality stored under [name]: the step's name, not its size, so an owner who chose one
+         * before release 10 (500, 600 and 800 px) keeps the step and gets its new size. The names
+         * of earlier top steps, "SHARP" (800 px) and "EPIC" (1000 px), still read as [HUGE] (owner,
+         * 2026-12-03). Anything unknown reads as [DEFAULT].
          */
         fun fromStored(name: String?): CoverQuality =
             entries.firstOrNull { it.name == if (name in EARLIER_HUGE) "HUGE" else name } ?: DEFAULT
 
         private val EARLIER_HUGE = setOf("EPIC", "SHARP")
+    }
+}
+
+/**
+ * The sizes the owner can have large covers made smaller to (SPEC-cover-steps 6): the longer side
+ * in pixels, [maxPx]. Used only while the switch "Make large covers smaller" is on.
+ */
+enum class CoverLimit(val maxPx: Int) {
+    PX_1200(1200),
+    PX_1500(1500),
+    PX_2000(2000);
+
+    companion object {
+        /** The size before the owner chooses one. */
+        val DEFAULT = PX_1200
     }
 }
 
@@ -94,7 +110,7 @@ class SettingsStore(
         get() = prefs.getBoolean(barKey(BarItem.COVER), true)
         set(value) = prefs.edit { putBoolean(barKey(BarItem.COVER), value) }
 
-    /** Whether the app improves a cover that is there: replaces and shrinks it. */
+    /** Whether the app improves a cover that is there: replaces it, or makes it smaller. */
     var coverImprove: Boolean
         get() = prefs.getBoolean(COVER_IMPROVE_KEY, true)
         set(value) = prefs.edit { putBoolean(COVER_IMPROVE_KEY, value) }
@@ -177,6 +193,25 @@ class SettingsStore(
     var coverQuality: CoverQuality
         get() = CoverQuality.fromStored(prefs.getString(COVER_QUALITY_KEY, null))
         set(value) = prefs.edit { putString(COVER_QUALITY_KEY, value.name) }
+
+    /**
+     * Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6); off until the owner
+     * turns it on, also after an update.
+     */
+    var coverShrink: Boolean
+        get() = prefs.getBoolean(COVER_SHRINK_KEY, false)
+        set(value) = prefs.edit { putBoolean(COVER_SHRINK_KEY, value) }
+
+    /** The size for [coverShrink]; anything unknown reads as [CoverLimit.DEFAULT]. */
+    var coverLimit: CoverLimit
+        get() =
+            CoverLimit.entries.firstOrNull { it.name == prefs.getString(COVER_LIMIT_KEY, null) }
+                ?: CoverLimit.DEFAULT
+        set(value) = prefs.edit { putString(COVER_LIMIT_KEY, value.name) }
+
+    /** The longer side a cover may have; null while covers are not made smaller. */
+    val coverMaxSide: UInt?
+        get() = if (coverShrink) coverLimit.maxPx.toUInt() else null
 
     /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
     var colours: ColourSource
@@ -305,6 +340,8 @@ class SettingsStore(
         const val COLOUR_BLOCK_KEY = "colour_block"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val COVER_IMPROVE_KEY = "cover_improve"
+        const val COVER_SHRINK_KEY = "cover_shrink"
+        const val COVER_LIMIT_KEY = "cover_limit"
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
         const val NEWS_WANTED_KEY = "news_wanted"

@@ -700,7 +700,7 @@
     <string name="song_swipe_archive">Cover Art Archive</string>
     <string name="song_swipe_compilation">%1$s · compilation</string>
     <string name="song_swipe_own">Your own picture</string>
-    <string name="song_swipe_own_large">%1$s · used at 1200 px</string>
+    <string name="song_swipe_own_large">%1$s · used at %2$d px</string>
     <string name="song_swipe_end">Another picture</string>
     <string name="song_swipe_stays">The cover in the file stays</string>
     <string name="song_swipe_pick">Picture from file</string>
@@ -747,7 +747,7 @@
     <string name="settings_cover_fill">Fill in missing covers</string>
     <string name="settings_cover_fill_sub">Finds a cover for a song that has none, maybe one from another release of the album.</string>
     <string name="settings_cover_improve">Improve existing covers</string>
-    <string name="settings_cover_improve_sub">Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.</string>
+    <string name="settings_cover_improve_sub">Replaces a cover that is too small, not square or from another release.</string>
     <string name="settings_cover_quality_note">Used while “Improve existing covers” is on.</string>
     <string name="settings_sub_artist">Filled when empty. A trailing “ - Topic” is cut.</string>
     <string name="settings_bar_legend">Bold: the app fills it when it is empty. Grey: looked up or heard, or only checked.</string>
@@ -765,6 +765,12 @@
     <string name="settings_cover_nice">Quite nice</string>
     <string name="settings_cover_huge">Huge</string>
     <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Make large covers smaller</string>
+    <string name="settings_cover_shrink_sub">New covers, and existing ones while “Improve existing covers” is on. Off: the app changes no cover for being too large.</string>
+    <string name="settings_cover_limit_title">Longest side</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
     <string name="settings_grouping_title">Group new songs by</string>
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Day</string>
