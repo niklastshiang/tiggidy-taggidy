@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.createVersionThreeIndex
 import ng.tshia.tiggidytaggidy.library.dropLeftOut
+import ng.tshia.tiggidytaggidy.library.dropMoreTags
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.WaitingSong
 import org.junit.After
@@ -183,10 +184,22 @@ class SongIndexTest {
 
     @Test
     fun rowsAreWrittenWithTheCurrentReadVersionByDefault() {
-        assertEquals(5, INDEX_READ_VERSION)
+        assertEquals(6, INDEX_READ_VERSION)
         index.put(full(1))
         assertEquals(INDEX_READ_VERSION, index.readVersionOf(uri(1)))
         assertNull(index.readVersionOf(uri(9)))
+    }
+
+    @Test
+    fun aRowFromBeforeTheDiscAndTheLoudnessIsReadAgain() {
+        SongIndex(db, readVersion = 5).put(full(1))
+        assertFalse(index.isCurrent(uri(1), stamp))
+        index.put(full(1).copy(discNumber = 2u, trackGain = -650))
+        assertTrue(index.isCurrent(uri(1), stamp))
+        assertEquals(2u, index.get(uri(1))?.discNumber)
+        assertEquals(-650, index.get(uri(1))?.trackGain)
+        assertEquals(-650, index.get(uri(1))?.toDetails()?.trackGain)
+        assertEquals(2u, index.get(uri(1))?.toDetails()?.discNumber)
     }
 
     @Test
@@ -330,6 +343,7 @@ class SongIndexTest {
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
         dropLeftOut(db.writableDatabase)
+        dropMoreTags(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")

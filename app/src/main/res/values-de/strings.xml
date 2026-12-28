@@ -426,18 +426,20 @@
     <string name="bar_item_title">Titel</string>
     <string name="bar_item_artist">Interpret</string>
     <string name="bar_item_album">Album</string>
+    <string name="bar_item_album_artist">Album-Interpret</string>
     <string name="bar_item_year">Jahr</string>
     <string name="bar_item_track_number">Titelnummer</string>
+    <string name="bar_item_disc_number">CD-Nummer</string>
     <string name="bar_item_cover">Cover</string>
     <string name="bar_item_subgenre">Subgenre</string>
     <string name="bar_item_mood">Stimmung</string>
     <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">Lautstärke</string>
     <string name="bar_item_synced_lyrics">synchronisierte Songtexte</string>
     <string name="bar_item_quality">Qualität</string>
 
     <!-- A song -->
     <string name="song_back">Zurück</string>
-    <string name="song_tag_album_artist">Album-Interpret</string>
     <string name="song_tag_genre">Genre</string>
     <string name="song_missing_value">Fehlt</string>
     <string name="song_no_cover">Noch kein Cover</string>
@@ -458,6 +460,8 @@
     <string name="sync_no_battery">Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
     <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.</string>
     <string name="sync_bpm">BPM und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
+    <string name="sync_bpm_loudness">BPM, Lautstärke und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
+    <string name="sync_loudness">Lautstärke und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
     <string name="sync_quality">Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.</string>
     <string name="sync_low_battery">Bei %1$d %% Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und getaktet wird auch nichts.</string>
     <string name="sync_running">Gerade werden Songtexte getaktet. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
@@ -734,6 +738,9 @@
     <string name="settings_sub_year">Die App kann es ergänzen, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_subgenre">Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.</string>
     <string name="settings_sub_bpm">Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.</string>
+    <string name="settings_sub_album_artist">Wird ergänzt, wenn er fehlt: von wem das ganze Album ist. So bleiben Alben mit Gästen zusammen.</string>
+    <string name="settings_sub_disc">Wird ergänzt, wenn sie fehlt: auf welcher CD des Albums der Song ist.</string>
+    <string name="settings_sub_loudness">Am Ladegerät gemessen. Player, die ReplayGain kennen, spielen damit alle Songs gleich laut. Die Musik selbst bleibt, wie sie ist.</string>
     <string name="settings_sub_mood">Am Ladegerät gehört, wenn sie fehlt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy getaktet</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
@@ -899,6 +906,7 @@
     <string name="status_details_left_align">Warten auf die Taktung</string>
     <string name="status_details_left_check">Getaktet, warten auf die Prüfung</string>
     <string name="status_details_left_tempo">Warten auf BPM</string>
+    <string name="status_details_left_loudness">Warten auf die Lautstärke</string>
     <string name="status_details_left_quality">Warten auf die Qualitätsprüfung</string>
     <string name="status_details_left_genre">Warten auf Genre und Stimmung</string>
     <string name="status_details_left_aside">Zurückgestellt</string>
@@ -1093,6 +1101,9 @@
     <string name="song_declined_acc_genre">das Genre</string>
     <string name="song_declined_acc_mood">die Stimmung</string>
     <string name="song_declined_acc_bpm">die BPM</string>
+    <string name="song_declined_acc_album_artist">den Album-Interpreten</string>
+    <string name="song_declined_acc_disc">die CD-Nummer</string>
+    <string name="song_declined_acc_loudness">die Lautstärke</string>
     <string name="song_declined_done_back">Der Vorschlag ist wieder da.</string>
     <string name="song_declined_done">Die App sieht sich %1$s beim nächsten Lauf noch einmal an.</string>
     <string name="song_declined_done_charger">Die App sieht sich %1$s noch einmal an, sobald das Handy das nächste Mal lädt.</string>

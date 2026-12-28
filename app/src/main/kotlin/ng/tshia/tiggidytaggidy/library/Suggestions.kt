@@ -22,6 +22,9 @@ enum class SuggestionItem {
     GENRE,
     MOOD,
     BPM,
+    ALBUM_ARTIST,
+    DISC,
+    LOUDNESS,
 }
 
 /** How a suggestion relates to what the file says (SPEC-suggestions 1 to 3). */

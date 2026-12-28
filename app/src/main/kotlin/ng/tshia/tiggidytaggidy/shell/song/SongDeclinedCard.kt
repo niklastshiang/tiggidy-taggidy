@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.loudness.gainText
+import ng.tshia.tiggidytaggidy.loudness.suggestedGain
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 
@@ -158,6 +160,9 @@ private fun SuggestionItem.asLine(): String =
         SuggestionItem.GENRE -> stringResource(R.string.song_tag_genre)
         SuggestionItem.MOOD -> BarItem.MOOD.label()
         SuggestionItem.BPM -> BarItem.BPM.label()
+        SuggestionItem.ALBUM_ARTIST -> BarItem.ALBUM_ARTIST.label()
+        SuggestionItem.DISC -> BarItem.DISC_NUMBER.label()
+        SuggestionItem.LOUDNESS -> BarItem.LOUDNESS.label()
     }
 
 /**
@@ -177,12 +182,16 @@ private fun SuggestionItem.inSentence(): String =
         SuggestionItem.GENRE -> stringResource(R.string.song_declined_acc_genre)
         SuggestionItem.MOOD -> stringResource(R.string.song_declined_acc_mood)
         SuggestionItem.BPM -> stringResource(R.string.song_declined_acc_bpm)
+        SuggestionItem.ALBUM_ARTIST -> stringResource(R.string.song_declined_acc_album_artist)
+        SuggestionItem.DISC -> stringResource(R.string.song_declined_acc_disc)
+        SuggestionItem.LOUDNESS -> stringResource(R.string.song_declined_acc_loudness)
     }
 
 /**
  * What was declined, as a short text to tell two noes of one item apart: the plain values (an
- * album, a year, a track number, a tempo) and the genres or moods as one list; none for a name, a
- * cover and lyrics, whose value is a whole record or a picture's checksum and says nothing to read.
+ * album, a year, a track number, a tempo, a loudness) and the genres or moods as one list; none for
+ * a name, a cover and lyrics, whose value is a whole record or a picture's checksum and says
+ * nothing to read.
  */
 internal fun DeclinedItem.shownValue(): String? {
     val raw = value?.takeIf { it.isNotBlank() } ?: return null
@@ -190,7 +199,10 @@ internal fun DeclinedItem.shownValue(): String? {
         SuggestionItem.ALBUM,
         SuggestionItem.YEAR,
         SuggestionItem.TRACK,
-        SuggestionItem.BPM -> raw
+        SuggestionItem.BPM,
+        SuggestionItem.ALBUM_ARTIST,
+        SuggestionItem.DISC -> raw
+        SuggestionItem.LOUDNESS -> suggestedGain(raw)?.let { gainText(it.gain) }
         SuggestionItem.GENRE,
         SuggestionItem.MOOD ->
             try {

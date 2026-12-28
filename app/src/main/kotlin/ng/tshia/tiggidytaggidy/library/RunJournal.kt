@@ -50,6 +50,7 @@ data class JournalCounts(
     val genreMood: Int? = null,
     val setAside: Int? = null,
     val waitingForTheApp: Int? = null,
+    val loudness: Int? = null,
 )
 
 /**
@@ -123,6 +124,7 @@ class RunJournal(private val db: QueueDatabase) {
             put("genre_mood", row.left.genreMood)
             put("set_aside", row.left.setAside)
             put("waiting_for_app", row.left.waitingForTheApp)
+            put("loudness", row.left.loudness)
             put("follow_up", row.followUp.name)
             put("why_not", row.whyNot?.name)
             put("closed", row.closed.joinToString(","))
@@ -148,6 +150,7 @@ class RunJournal(private val db: QueueDatabase) {
                     int(12),
                     int(13),
                     int(14),
+                    int(18),
                 ),
             followUp = JournalFollowUp.valueOf(c.getString(15)),
             whyNot = c.getString(16)?.let(JournalWhyNot::valueOf),
@@ -162,6 +165,7 @@ class RunJournal(private val db: QueueDatabase) {
         private const val TAG = "TiggidyLibrary"
         private const val COLUMNS =
             "kind, started, ended, manual, outcome, stop, done, queued, to_align, to_check, " +
-                "tempo, quality, genre_mood, set_aside, waiting_for_app, follow_up, why_not, closed"
+                "tempo, quality, genre_mood, set_aside, waiting_for_app, follow_up, why_not, " +
+                "closed, loudness"
     }
 }

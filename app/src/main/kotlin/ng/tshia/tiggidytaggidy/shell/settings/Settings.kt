@@ -106,11 +106,12 @@ class SettingsStore(
         get() = CoverSwitches(coverFill, coverImprove)
 
     /**
-     * Whether [item] belongs to the bar; every item does until the owner drops it. The cover does
-     * while either of its two switches is on.
+     * Whether [item] belongs to the bar; until the owner says otherwise every item does that is
+     * [onAtFirst]. The cover does while either of its two switches is on.
      */
     fun isOnBar(item: BarItem): Boolean =
-        if (item == BarItem.COVER) coverSwitches.any else prefs.getBoolean(barKey(item), true)
+        if (item == BarItem.COVER) coverSwitches.any
+        else prefs.getBoolean(barKey(item), item.onAtFirst)
 
     /**
      * Puts [item] on the bar or drops it. For the cover this sets both switches (the item as a
@@ -349,3 +350,10 @@ fun settingsStore(context: Context) =
         checkIntervalStore(context),
         setupFinished = { setupStore(context).finished },
     )
+
+/**
+ * Whether the item is on the bar before the owner chose: the ones of release 10 begin switched off,
+ * so that no list is suddenly full of gaps (SPEC-more-tags 2).
+ */
+val BarItem.onAtFirst: Boolean
+    get() = this != BarItem.ALBUM_ARTIST && this != BarItem.DISC_NUMBER && this != BarItem.LOUDNESS

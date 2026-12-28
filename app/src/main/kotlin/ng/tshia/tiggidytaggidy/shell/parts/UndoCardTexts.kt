@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.library.ChangeItem
 import ng.tshia.tiggidytaggidy.library.ChangeValue
 import ng.tshia.tiggidytaggidy.library.EarlierSteps
 import ng.tshia.tiggidytaggidy.library.LyricsKind
+import ng.tshia.tiggidytaggidy.loudness.gainText
 
 /** The words of the undo card (SPEC-changes-shown, Texts A), from resources, without Compose. */
 object UndoCardTexts {
@@ -49,7 +50,7 @@ object UndoCardTexts {
         when (side) {
             CardSide.NotRead -> ""
             CardSide.Empty -> emptyWords(res, item)
-            is CardSide.Value -> valueWords(res, side.value)
+            is CardSide.Value -> valueWords(res, item, side.value)
         }
 
     private fun emptyWords(res: Resources, item: ChangeItem): String =
@@ -64,10 +65,12 @@ object UndoCardTexts {
             },
         )
 
-    private fun valueWords(res: Resources, value: ChangeValue): String =
+    private fun valueWords(res: Resources, item: ChangeItem, value: ChangeValue): String =
         when (value) {
             is ChangeValue.Text -> if (value.cut) value.text + "…" else value.text
-            is ChangeValue.Number -> value.value.toString()
+            is ChangeValue.Number ->
+                if (item == ChangeItem.LOUDNESS) gainText(value.value.toInt())
+                else value.value.toString()
             is ChangeValue.Mark ->
                 res.getString(
                     if (value.on) R.string.song_undo_explicit_on

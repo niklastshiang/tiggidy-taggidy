@@ -86,7 +86,7 @@ class SetupWiringTest {
     @Test
     fun theBarStepStoresThroughTheSettingsStoreAndTheSetupStore() {
         val flow = setupFlow(app)
-        assertEquals(BarChoice.ALL, flow.chosenBar.value)
+        assertEquals(BarChoice.DEFAULT, flow.chosenBar.value)
         runBlocking {
             while ((flow.current.value as SetupState.AtStep).current.step != SetupStep.BAR) {
                 if (

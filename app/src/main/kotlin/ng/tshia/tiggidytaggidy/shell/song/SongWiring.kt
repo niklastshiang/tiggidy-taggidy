@@ -42,6 +42,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
@@ -171,6 +172,7 @@ fun songController(
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,
+                loudness = LoudnessMemory(database)::recall,
                 examined = QualityMemory(database)::recall,
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },

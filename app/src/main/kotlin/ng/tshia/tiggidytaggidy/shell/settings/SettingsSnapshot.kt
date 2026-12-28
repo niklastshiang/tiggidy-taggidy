@@ -11,7 +11,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
  * set of values and tested without preferences.
  */
 data class SettingsSnapshot(
-    val barItems: List<BarItem> = BarItem.entries,
+    val barItems: List<BarItem> = BarItem.entries.filter { it.onAtFirst },
     val grouping: Grouping = Grouping.DEFAULT,
     val coverQuality: CoverQuality = CoverQuality.DEFAULT,
     val workOnExisting: Boolean = true,

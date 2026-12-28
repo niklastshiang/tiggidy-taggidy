@@ -124,21 +124,19 @@ class UndoCardStateTest {
     }
 
     @Test
-    fun theAlbumArtistIsKeptInTheRecordButNeverShown() {
+    fun theAlbumArtistIsShownNextToTheAlbum() {
         val record =
             ChangeRecord(
                 listOf(
-                    changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b")),
                     changed(ChangeItem.YEAR, null, ChangeValue.Number(1999)),
+                    changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b")),
+                    changed(ChangeItem.ALBUM, null, text("LP")),
                 ),
             )
-        assertEquals(listOf(ChangeItem.YEAR), items(card(record)).map { it.item })
-    }
-
-    @Test
-    fun aRecordWhoseOnlyItemIsTheAlbumArtistSaysNoVisibleValueIsDifferent() {
-        val record = ChangeRecord(listOf(changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b"))))
-        assertEquals(CardBody.NothingVisible, card(record).body)
+        assertEquals(
+            listOf(ChangeItem.ALBUM, ChangeItem.ALBUM_ARTIST, ChangeItem.YEAR),
+            items(card(record)).map { it.item },
+        )
     }
 
     @Test

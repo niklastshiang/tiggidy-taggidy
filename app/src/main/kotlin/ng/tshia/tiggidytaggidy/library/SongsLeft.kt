@@ -5,6 +5,7 @@ import android.util.Log
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
+import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.qualityDue
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
@@ -64,5 +65,6 @@ fun songsLeftNow(context: Context, db: QueueDatabase): JournalCounts {
             },
         setAside = read("set aside") { queue.setAsideCount() },
         waitingForTheApp = read("waiting for the app") { asleep.size },
+        loudness = read("loudness") { (loudnessDue(context, db).songs(backlog) - asleep).size },
     )
 }

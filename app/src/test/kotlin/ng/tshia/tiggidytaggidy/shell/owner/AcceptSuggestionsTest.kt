@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.instrumentalLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
@@ -434,7 +435,8 @@ class AcceptSuggestionsTest {
 
         fun fullResult(
             names: NewNames? = NewNames("Clean Title", "Clean Artist"),
-            basic: BasicTags? = BasicTags(null, null, "Album", 1999u.toUShort(), 3u),
+            basic: BasicTags? =
+                BasicTags(null, null, "Album", 1999u.toUShort(), 3u, "Album Artist", 2u),
             sources: Map<SuggestionItem, String> = mapOf(SuggestionItem.LYRICS to "lrclib"),
             notes: CoverNotes? = CoverNotes("rel-old", null, listOf(other)),
         ) =
@@ -452,6 +454,7 @@ class AcceptSuggestionsTest {
                 moods = listOf("energetic"),
                 sources = sources,
                 coverNotes = notes,
+                trackGain = TrackGain(-650, 988_553u),
             )
 
         fun details(): SongDetails =
@@ -477,6 +480,9 @@ class AcceptSuggestionsTest {
                 SuggestionItem.GENRE -> d.genre == "Hardstyle"
                 SuggestionItem.MOOD -> d.mood == "energetic"
                 SuggestionItem.BPM -> d.bpm == 128u
+                SuggestionItem.ALBUM_ARTIST -> d.albumArtist == "Album Artist"
+                SuggestionItem.DISC -> d.discNumber == 2u
+                SuggestionItem.LOUDNESS -> d.trackGain == -650
             }
         }
 

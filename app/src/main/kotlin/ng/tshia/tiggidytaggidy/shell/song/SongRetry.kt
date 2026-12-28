@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
@@ -58,12 +59,13 @@ sealed interface StartedOver {
 
 /**
  * Start over, once called Retry (SPEC-standings D): clears the song's memory in `pipeline`,
- * `identify`, `cover`, `tempo`, `quality` and `genre-mood`, drops the suggestions that wait and the
- * covers the swipe found (SPEC-identify rule 8, SPEC-cover rules 11 and 13, SPEC-tempo rule 10,
- * SPEC-genre-mood 11, SPEC-quality-check 5), queues the song again in `library`'s queue (its origin
- * stays, so new songs still go before existing ones) and asks for one run of the job, with the
- * job's own constraints. The owner's noes stay. The song then reads "queued" until that run has
- * handled it. The screen offers it only where [SongState.rememberedMisses].
+ * `identify`, `cover`, `tempo`, `loudness`, `quality` and `genre-mood`, drops the suggestions that
+ * wait and the covers the swipe found (SPEC-identify rule 8, SPEC-cover rules 11 and 13, SPEC-tempo
+ * rule 10, SPEC-genre-mood 11, SPEC-quality-check 5, SPEC-more-tags 11), queues the song again in
+ * `library`'s queue (its origin stays, so new songs still go before existing ones) and asks for one
+ * run of the job, with the job's own constraints. The owner's noes stay. The song then reads
+ * "queued" until that run has handled it. The screen offers it only where
+ * [SongState.rememberedMisses].
  */
 class SongRetry(
     private val library: Library,
@@ -82,6 +84,7 @@ class SongRetry(
     private val held: (Uri, () -> Unit) -> Boolean,
     private val pluggedIn: () -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val loudness: LoudnessMemory = LoudnessMemory(database),
 ) {
     /**
      * Starts [song] over for the view that showed [shown] (SPEC-standings 20 to 22): under the
@@ -142,6 +145,7 @@ class SongRetry(
                 identities.forget(song.uri)
                 covers.forget(song.uri)
                 tempos.forget(song.uri)
+                loudness.forget(song.uri)
                 qualities.forget(song.uri)
                 genreMoods.forget(song.uri)
                 // The suggestions go and are brought anew; the owner's noes stay (SPEC-standings

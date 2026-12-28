@@ -21,14 +21,15 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
  * transaction that deletes the no.
  *
  * Per item (the table of SPEC-standings 11, read from the code):
- * - name, album, year, track number: an identity that was not found or is unsure; for album, year
- *   and track number also one from before release 7 (it holds neither the song's own album nor
- *   editions, so nothing could differ). A found identity stays, and the step offers its fill.
+ * - name, album, year, track number, album artist, disc: an identity that was not found or is
+ *   unsure; for all but the name also one from before release 7 (it holds neither the song's own
+ *   album nor editions, so nothing could differ). A found identity stays, and the step offers its
+ *   fill.
  * - cover: "no cover found". The other cover memories mean a cover that is there or the owner's.
  * - lyrics: "not found". A failure or a taken-back song is Start over's.
  * - genre: a genre MusicBrainz was asked for in vain. A found genre stays and is offered again.
- * - mood, BPM: nothing. A heard mood and a measured tempo stay and are what the step offers again;
- *   a mood that cannot be heard and a tempo that cannot be measured give no suggestion, so no no.
+ * - mood, BPM, loudness: nothing. A heard mood, a measured tempo and loudness stay and are what the
+ *   step offers again; what cannot be heard or measured gives no suggestion, so no no.
  */
 class AskAgain(
     private val pipeline: PipelineMemory,
@@ -42,12 +43,15 @@ class AskAgain(
             SuggestionItem.NAME -> forgetIdentity(uri, stamp, withOld = false)
             SuggestionItem.ALBUM,
             SuggestionItem.YEAR,
-            SuggestionItem.TRACK -> forgetIdentity(uri, stamp, withOld = true)
+            SuggestionItem.TRACK,
+            SuggestionItem.ALBUM_ARTIST,
+            SuggestionItem.DISC -> forgetIdentity(uri, stamp, withOld = true)
             SuggestionItem.COVER -> forgetNoCover(uri, stamp)
             SuggestionItem.LYRICS -> forgetNoLyrics(uri, stamp)
             SuggestionItem.GENRE -> genres.forgetAskedGenre(uri, stamp)
             SuggestionItem.MOOD,
-            SuggestionItem.BPM -> false
+            SuggestionItem.BPM,
+            SuggestionItem.LOUDNESS -> false
         }
 
     private fun forgetIdentity(uri: Uri, stamp: FileStamp, withOld: Boolean): Boolean {

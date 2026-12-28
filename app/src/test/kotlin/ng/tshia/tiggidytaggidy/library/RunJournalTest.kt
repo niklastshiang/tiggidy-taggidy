@@ -52,7 +52,7 @@ class RunJournalTest {
                 outcome = "HandedOver",
                 stop = "BUDGET",
                 done = 3,
-                left = JournalCounts(1, 2, 3, 4, 5, 6, 7, 8),
+                left = JournalCounts(1, 2, 3, 4, 5, 6, 7, 8, 9),
                 followUp = JournalFollowUp.CHARGING,
                 whyNot = JournalWhyNot.NOTHING_LEFT,
                 closed = listOf("LRCLIB", "AcoustID"),

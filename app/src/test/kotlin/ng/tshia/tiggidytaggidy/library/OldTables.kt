@@ -46,6 +46,18 @@ internal fun dropLeftOut(v: SQLiteDatabase) {
     v.execSQL("ALTER TABLE generations DROP COLUMN reread")
 }
 
+/** Takes away what version 24 added, as [dropLeftOut]; the journal may be gone already. */
+internal fun dropMoreTags(v: SQLiteDatabase) {
+    v.execSQL("DROP TABLE loudness")
+    v.execSQL("ALTER TABLE song_index DROP COLUMN disc_number")
+    v.execSQL("ALTER TABLE song_index DROP COLUMN track_gain")
+    val journal =
+        v.rawQuery("SELECT 1 FROM sqlite_master WHERE name = 'run_journal'", null).use {
+            it.moveToFirst()
+        }
+    if (journal) v.execSQL("ALTER TABLE run_journal DROP COLUMN loudness")
+}
+
 /** The `generations` table as every version before 23 had it. */
 internal fun createOldGenerations(v: SQLiteDatabase) =
     v.execSQL("CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)")

@@ -33,7 +33,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * `songs.requeues`: how often the owner's taps put the song back in the queue (SPEC-standings 15),
  * version 23 (library-87) the `left_out` table and the column `generations.reread`: what the owner
  * left out, and how often a volume was marked to be read in full since it last was
- * (SPEC-leave-out).
+ * (SPEC-leave-out), version 24 (loudness-2) the `loudness` table: what was measured per song and
+ * file, the columns `disc_number` and `track_gain` of `song_index`, and `loudness` of
+ * `run_journal`: the songs left to measure (SPEC-more-tags).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -72,6 +74,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createIdentity(db)
         createCover(db)
         createTempo(db)
+        createLoudness(db)
         createGenreMood(db)
         createQualityCheck(db)
         createCoversFound(db)
@@ -149,6 +152,13 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             createLeftOut(db)
             db.execSQL("ALTER TABLE generations ADD COLUMN reread INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 24) createLoudness(db)
+        // An older database got these columns with their tables.
+        if (oldVersion in 3..23) {
+            db.execSQL("ALTER TABLE song_index ADD COLUMN disc_number INTEGER")
+            db.execSQL("ALTER TABLE song_index ADD COLUMN track_gain INTEGER")
+        }
+        if (oldVersion in 20..23) db.execSQL("ALTER TABLE run_journal ADD COLUMN loudness INTEGER")
     }
 
     /**
@@ -197,7 +207,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 waiting_for_app INTEGER,
                 follow_up TEXT NOT NULL,
                 why_not TEXT,
-                closed TEXT NOT NULL
+                closed TEXT NOT NULL,
+                loudness INTEGER
             )
             """
                 .trimIndent(),
@@ -385,6 +396,28 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     }
 
     /**
+     * What `loudness` measured per song, for the file as it was (SPEC-more-tags 11): `outcome` is
+     * `measured` (with the `gain` in hundredths of a decibel and the `peak` in millionths of full
+     * scale), `none` or `unsupported`.
+     */
+    private fun createLoudness(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE loudness (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                outcome TEXT NOT NULL,
+                gain INTEGER,
+                peak INTEGER
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
      * What `cover` did per song, for the file as it was (SPEC-cover rule 11): `outcome` is `done`
      * (`note`: the release of a wrong cover replaced), `stand_in` (`note`: the release the cover is
      * from), `none_found` (`misses`, `last_day`), `from_another` (`note`: that release) or `kept`
@@ -564,7 +597,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 origin TEXT NOT NULL,
                 thumbnail TEXT,
                 read_version INTEGER NOT NULL DEFAULT 1,
-                explicit INTEGER NOT NULL DEFAULT 0
+                explicit INTEGER NOT NULL DEFAULT 0,
+                disc_number INTEGER,
+                track_gain INTEGER
             )
             """
                 .trimIndent(),
@@ -575,7 +610,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 23
+        private const val VERSION = 24
 
         @Volatile private var shared: QueueDatabase? = null
 

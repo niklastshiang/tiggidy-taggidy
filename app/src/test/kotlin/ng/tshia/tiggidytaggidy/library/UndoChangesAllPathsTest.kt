@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.minimalM4aBytes
@@ -124,6 +125,7 @@ class UndoChangesAllPathsTest {
         genres: List<String>? = null,
         moods: List<String>? = null,
         replaced: ReplacedLyrics? = null,
+        trackGain: TrackGain? = null,
     ) =
         SongResult(
             song,
@@ -139,6 +141,7 @@ class UndoChangesAllPathsTest {
             genres = genres,
             moods = moods,
             replaced = replaced,
+            trackGain = trackGain,
         )
 
     private fun recordOfNewest(): ChangeRecord =
@@ -187,6 +190,20 @@ class UndoChangesAllPathsTest {
                     basic = BasicTags(null, null, "LP", 1999u, 3u),
                 ),
                 setOf(ChangeItem.ALBUM, ChangeItem.YEAR, ChangeItem.TRACK),
+            )
+            val more = BasicTags(null, null, null, null, null, "Various Artists", 2u)
+            check(
+                "album artist, disc",
+                resultOf(songEdit(null, null, null, replacing = more), basic = more),
+                setOf(ChangeItem.ALBUM_ARTIST, ChangeItem.DISC),
+            )
+            check(
+                "loudness",
+                resultOf(
+                    songEdit(null, null, null, trackGain = TrackGain(-650, 988_553u)),
+                    trackGain = TrackGain(-650, 988_553u),
+                ),
+                setOf(ChangeItem.LOUDNESS),
             )
             check(
                 "names",

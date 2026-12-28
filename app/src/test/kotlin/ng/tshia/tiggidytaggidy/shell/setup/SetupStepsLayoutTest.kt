@@ -156,7 +156,7 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
     }
 
     /**
-     * The twelve rows' labels and lines, the title, the text and the note, as the app words them.
+     * The fifteen rows' labels and lines, the title, the text and the note, as the app words them.
      */
     private fun barTexts(): List<String> {
         fun label(id: Int) = app.getString(id).replaceFirstChar(Char::titlecase)
@@ -169,10 +169,14 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
             app.getString(R.string.settings_sub_artist),
             label(R.string.bar_item_album),
             app.getString(R.string.setup_bar_line_album),
+            label(R.string.bar_item_album_artist),
+            app.getString(R.string.settings_sub_album_artist),
             label(R.string.bar_item_year),
             app.getString(R.string.setup_bar_line_year),
             label(R.string.bar_item_track_number),
             app.getString(R.string.setup_bar_line_track),
+            label(R.string.bar_item_disc_number),
+            app.getString(R.string.settings_sub_disc),
             app.getString(R.string.settings_cover_fill),
             app.getString(R.string.settings_cover_fill_sub),
             app.getString(R.string.settings_cover_improve),
@@ -183,6 +187,8 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
             app.getString(R.string.setup_bar_line_mood),
             label(R.string.bar_item_bpm),
             app.getString(R.string.settings_sub_bpm),
+            label(R.string.bar_item_loudness),
+            app.getString(R.string.settings_sub_loudness),
             label(R.string.bar_item_synced_lyrics),
             app.getString(R.string.setup_bar_line_lyrics),
             label(R.string.bar_item_quality),
@@ -191,9 +197,11 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
         )
     }
 
+    private val allOn = BarChoice(BarItem.entries.toSet(), improve = true)
+
     @Test
     fun barStepAllOn() {
-        check("bar-all-on", barTexts(), barStep(BarChoice.ALL))
+        check("bar-all-on", barTexts(), barStep(allOn))
     }
 
     @Test
@@ -214,7 +222,7 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
     @Test
     fun barStepNotSavedShowsTheNoteWhole() {
         val note = app.getString(ng.tshia.tiggidytaggidy.R.string.setup_mode_not_saved)
-        check("bar-not-saved", barTexts() + note, barStep(BarChoice.ALL, notSaved = true))
+        check("bar-not-saved", barTexts() + note, barStep(allOn, notSaved = true))
     }
 
     @Test

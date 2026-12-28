@@ -71,7 +71,7 @@ class SetupFlow(
     private val storedExisting: () -> Boolean = { true },
     private val storeExisting: (Boolean) -> Unit = {},
     private val countSongs: () -> Int? = { null },
-    private val storedBar: () -> BarChoice = { BarChoice.ALL },
+    private val storedBar: () -> BarChoice = { BarChoice.DEFAULT },
     private val storeBar: (BarChoice) -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,

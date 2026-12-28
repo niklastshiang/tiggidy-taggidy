@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.settings.onAtFirst
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -56,7 +57,7 @@ class PipelineNamesTest {
 
     private var title: String? = "Band - Song (Official Video)"
     private var artist: String? = "Band - Topic"
-    private var bar = BarItem.entries.toSet()
+    private var bar = BarItem.entries.filter { it.onAtFirst }.toSet()
     private var lyricsWanted = true
     private var answer: LookupResult = LookupResult.Answer(Found.NotFound)
     private val queries = mutableListOf<Pair<String?, String?>>()

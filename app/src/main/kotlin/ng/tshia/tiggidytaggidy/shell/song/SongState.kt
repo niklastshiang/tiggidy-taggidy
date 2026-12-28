@@ -26,6 +26,9 @@ data class SongTagsView(
     val genre: String?,
     val mood: String?,
     val bpm: Int?,
+    val discNumber: Int? = null,
+    /** The track gain in hundredths of a decibel (SPEC-more-tags 12). */
+    val trackGain: Int? = null,
 )
 
 /**

@@ -4,6 +4,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.genremood.FieldState
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
@@ -21,6 +22,7 @@ object RememberedMisses {
         cover: CoverRecalled,
         tempo: TempoRecalled,
         genreMood: GenreMoodRecalled,
+        loudness: Measured = Measured.NotYet,
     ): Boolean =
         line is LyricsLine.NothingFound ||
             line is LyricsLine.Failed ||
@@ -34,6 +36,7 @@ object RememberedMisses {
             // "No tempo" is a miss; a format the core does not decode (`Unsupported`) stays so,
             // as the quality's "cannot be checked" does (SPEC-standings 23, Claude's choice).
             tempo.heard == Heard.NoTempo ||
+            loudness == Measured.None ||
             genreMood.genre.state in HEARD_TO_NO_END ||
             genreMood.mood.state in HEARD_TO_NO_END
 

@@ -33,6 +33,7 @@ import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
+import ng.tshia.tiggidytaggidy.shell.settings.onAtFirst
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -62,7 +63,7 @@ class CoverGateMemoryTest {
     private val index = mutableMapOf<Uri, IndexedSong>()
     private val requeued = mutableListOf<Uri>()
     private var switches = CoverSwitches(fill = true, improve = true)
-    private var bar = BarItem.entries.toSet()
+    private var bar = BarItem.entries.filter { it.onAtFirst }.toSet()
     private val readCovers = mutableListOf<Int>()
     private var fileCover: ByteArray? = null
 
@@ -235,7 +236,7 @@ class CoverGateMemoryTest {
                     // on.
                     bar = setOf(BarItem.COVER)
                     assertEquals("wanted: $label", pair.fill || pair.improve, extras.wanted())
-                    bar = BarItem.entries.toSet()
+                    bar = BarItem.entries.filter { it.onAtFirst }.toSet()
                     cases++
                 }
             }

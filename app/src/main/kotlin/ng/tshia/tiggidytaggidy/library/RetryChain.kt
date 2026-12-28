@@ -63,6 +63,6 @@ class RetryChain(private val prefs: SharedPreferences) {
 
 /** The songs left, summed over the groups that are work; null when one group is not known. */
 fun JournalCounts.total(): Int? {
-    val groups = listOf(queued, toAlign, toCheck, tempo, quality, genreMood, setAside)
+    val groups = listOf(queued, toAlign, toCheck, tempo, quality, genreMood, setAside, loudness)
     return if (groups.any { it == null }) null else groups.sumOf { it!! }
 }

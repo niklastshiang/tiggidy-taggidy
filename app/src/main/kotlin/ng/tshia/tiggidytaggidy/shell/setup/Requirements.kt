@@ -70,7 +70,7 @@ data class SetupFacts(
     /**
      * The items on the bar as the settings store holds them (the cover while either switch is on).
      */
-    val bar: Set<BarItem> = BarItem.entries.toSet(),
+    val bar: Set<BarItem> = BarChoice.DEFAULT.items,
     /** The owner has answered the bar step (`bar_chosen`, stored in the setup's own store). */
     val barChosen: Boolean = false,
 )

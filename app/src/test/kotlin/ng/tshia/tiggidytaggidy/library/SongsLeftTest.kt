@@ -36,7 +36,7 @@ class SongsLeftTest {
     @Test
     fun anEmptyDatabaseHasNothingLeftAndNothingUnknown() {
         assertEquals(
-            JournalCounts(0, 0, 0, 0, 0, 0, 0, 0),
+            JournalCounts(0, 0, 0, 0, 0, 0, 0, 0, 0),
             songsLeftNow(context, db),
         )
     }

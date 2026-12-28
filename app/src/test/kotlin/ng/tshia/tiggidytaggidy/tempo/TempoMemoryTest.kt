@@ -5,6 +5,7 @@ import android.net.Uri
 import java.io.File
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
@@ -21,6 +22,9 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.dropLeftOut
+import ng.tshia.tiggidytaggidy.library.dropMoreTags
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
@@ -149,6 +153,7 @@ class TempoMemoryTest {
      */
     @Test
     fun everyPathThatWritesTheFileTakesTheMemoryAlong() {
+        val gain = Measured.Loudness(TrackGain(-650, 988_553u))
         val paths =
             mapOf(
                 "service" to extrasFollow(db),
@@ -161,6 +166,7 @@ class TempoMemoryTest {
             IdentityMemory(db).remember(uri(1), stamp, Recalled.Unsure("two"))
             CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
             memory.remember(uri(1), stamp, Heard.Measured(98.0))
+            LoudnessMemory(db).remember(uri(1), stamp, gain)
             QualityMemory(db).remember(uri(1), stamp, DeepCheck.Checked(16_100u, 2u, false))
             found.remember(
                 uri(1),
@@ -172,6 +178,9 @@ class TempoMemoryTest {
             assertEquals(path, 1, found.recall(uri(1), written).size)
             assertEquals(path, 0, found.recall(uri(1), stamp).size)
             assertEquals(path, Heard.Measured(98.0), memory.recall(uri(1), written).heard)
+            // SPEC-more-tags 11: so does the loudness, and nothing is left behind.
+            assertEquals(path, gain, LoudnessMemory(db).recall(uri(1), written))
+            assertEquals(path, Measured.NotYet, LoudnessMemory(db).recall(uri(1), stamp))
             // SPEC-quality-check 5: the deep check's verdict goes along as well.
             assertEquals(
                 path,
@@ -206,6 +215,7 @@ class TempoMemoryTest {
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
         dropLeftOut(db.writableDatabase)
+        dropMoreTags(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")

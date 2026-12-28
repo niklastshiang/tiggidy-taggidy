@@ -5,6 +5,7 @@ import java.io.File
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
@@ -68,6 +69,7 @@ class NoesTest {
             bpm: UInt? = null,
             genres: List<String>? = null,
             moods: List<String>? = null,
+            trackGain: TrackGain? = null,
         ) =
             SongResult(
                 song,
@@ -81,6 +83,7 @@ class NoesTest {
                 names = names,
                 genres = genres,
                 moods = moods,
+                trackGain = trackGain,
             )
         return when (item) {
             SuggestionItem.NAME -> result(names = NewNames("Title $n", null))
@@ -94,6 +97,11 @@ class NoesTest {
             SuggestionItem.GENRE -> result(genres = listOf("Genre $n"))
             SuggestionItem.MOOD -> result(moods = listOf("mood $n"))
             SuggestionItem.BPM -> result(bpm = 100u + n.toUInt())
+            SuggestionItem.ALBUM_ARTIST ->
+                result(basic = BasicTags(null, null, null, null, null, "Band $n", null))
+            SuggestionItem.DISC ->
+                result(basic = BasicTags(null, null, null, null, null, null, n.toUInt()))
+            SuggestionItem.LOUDNESS -> result(trackGain = TrackGain(-650 - n, 988_553u))
         }
     }
 
@@ -137,6 +145,9 @@ class NoesTest {
                 SuggestionItem.GENRE to { r -> r.copy(genre = "Somebody's genre") },
                 SuggestionItem.MOOD to { r -> r.copy(mood = "somebody's mood") },
                 SuggestionItem.BPM to { r -> r.copy(bpm = 77u) },
+                SuggestionItem.ALBUM_ARTIST to { r -> r.copy(albumArtist = "Somebody") },
+                SuggestionItem.DISC to { r -> r.copy(discNumber = 9u) },
+                SuggestionItem.LOUDNESS to { r -> r.copy(trackGain = 77) },
             )
         assertEquals(SuggestionItem.entries.toSet(), changes.keys)
         val before = checkNotNull(row)

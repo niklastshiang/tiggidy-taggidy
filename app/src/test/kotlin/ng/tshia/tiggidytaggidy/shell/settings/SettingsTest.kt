@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.setup.BarChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
@@ -79,14 +80,30 @@ class SettingsTest {
         val settings = store()
         settings.setOnBar(BarItem.BPM, false)
         assertFalse(settings.isOnBar(BarItem.BPM))
-        assertEquals(BarItem.entries - BarItem.BPM, settings.barItems)
+        assertEquals(atFirst - BarItem.BPM, settings.barItems)
         settings.setOnBar(BarItem.BPM, true)
-        assertEquals(BarItem.entries, settings.barItems)
+        assertEquals(atFirst, settings.barItems)
+    }
+
+    private val new = listOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+    private val atFirst = BarItem.entries - new.toSet()
+
+    @Test
+    fun theItemsOfReleaseTenAreOffUntilTheOwnerSwitchesThemOn() {
+        val settings = store()
+        assertEquals(atFirst, settings.barItems)
+        assertEquals(atFirst, SettingsSnapshot().barItems)
+        assertEquals(atFirst.toSet(), BarChoice.DEFAULT.items)
+        new.forEach { settings.setOnBar(it, true) }
+        assertEquals(BarItem.entries, store().barItems)
+        new.forEach { settings.setOnBar(it, false) }
+        assertEquals(atFirst, store().barItems)
     }
 
     @Test
     fun everyItemHasItsOwnSwitch() {
         val settings = store()
+        new.forEach { settings.setOnBar(it, true) }
         BarItem.entries.forEach { dropped ->
             settings.setOnBar(dropped, false)
             assertEquals(BarItem.entries - dropped, settings.barItems)
