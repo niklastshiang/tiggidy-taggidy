@@ -2,7 +2,8 @@
 
 - Status: accepted; the coverage number is 85 % since
   [ADR 0010](0010-rust-coverage-and-mutation.md) (Rust) and
-  [ADR 0011](0011-kotlin-coverage.md) (Kotlin)
+  [ADR 0011](0011-kotlin-coverage.md) (Kotlin); the signing key also lies at GitHub since
+  [ADR 0013](0013-release-by-tag.md)
 - Date: 2026-11-28
 - Decided by: owner
 
