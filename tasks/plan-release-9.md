@@ -3,11 +3,11 @@
 Begun on 2026-12-28, stacked on release 8 (`claude/project-thread-8444ve`), which is still being tried on the phone. Intent:
 `docs/intent/release-9.md`; spec: `SPEC-settings-tiles.md`. The release number is raised with the release, not here.
 
-- [ ] **app-shell-151**: the settings' content split into pages (`SettingsPlace`, `PlaceContent`), each a destination.
-- [ ] **app-shell-152**: the page of tiles, their lines and pictures.
-- [ ] **app-shell-153**: the bar at the bottom, the button beside it, the places in the navigator.
-- [ ] **app-shell-154**: Suggestions as a place; the chip goes.
-- [ ] **app-shell-155**: the log.
+- [x] **app-shell-151**: the settings' content split into pages (`SettingsPlace`, `PlaceContent`), each a destination.
+- [x] **app-shell-152**: the page of tiles, their lines and pictures.
+- [x] **app-shell-153**: the bar at the bottom, the button beside it, the places in the navigator.
+- [x] **app-shell-154**: Suggestions as a place; the chip goes.
+- [x] **app-shell-155**: the log.
 
 Built in a cloud container without the Android SDK: `scripts/check.sh` could not run there, CI is the check. Nothing of it has
 been on a phone.
@@ -18,13 +18,13 @@ Drawing `assign-and-leave-out` approved by the owner the same day ("Beides so ba
 
 **D3, idea 3** of `docs/user-view-release-8.md`, assigning a song oneself:
 
-- [ ] **identify-22**: the query, the matches and what the page starts with, in Rust; the client's search.
-- [ ] **app-shell-156**: the page, the button on the card "Not recognised", the write and what is remembered after it.
+- [x] **identify-22**: the query, the matches and what the page starts with, in Rust; the client's search.
+- [x] **app-shell-156**: the page, the button on the card "Not recognised", the write and what is remembered after it.
 
 **C4**, leaving out folders and songs:
 
-- [ ] **library-87**: the table, the queue and the refresh that respect it, the way back in (database version 23).
-- [ ] **app-shell-157**: the tile, its page, the entry in a song's menu.
+- [x] **library-87**: the table, the queue and the refresh that respect it, the way back in (database version 23).
+- [x] **app-shell-157**: the tile, its page, the entry in a song's menu.
 
 Offered the same day and not chosen, so kept for later: sorting the list by where the songs stand, and working only with
 the screen off (the owner's idea of 2026-12-18).
