@@ -100,7 +100,7 @@ A draft, as far as the branch has built it; the owner and Claude settle the fina
 
 ### Release 8's entry (app-shell-150, 2026-12-23)
 
-**DRAFT for the owner to approve** (CLAUDE.md, release notes: the owner approves release texts). Built into
+**Approved by the owner on 2026-12-28** ("passt alles"). Built into
 `NEWS_ENTRIES` (`shell/news/NewsEntries.kt`) with five points, which raises `NewsEntry.MAX_POINTS` from three to five
 (Claude's choice, on the brief's "at most five"). While the build carried release 7 (`tiggidy.version=7`, code 8; the number was raised to 8 on 2026-12-28, so the window shows the entry after an update from then on):
 

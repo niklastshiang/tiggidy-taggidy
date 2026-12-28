@@ -160,6 +160,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 8 was tried on one phone so far**, a Pixel 6 with GrapheneOS in German, with debug builds over 54 test
+  songs in three rounds on 2026-12-23: the update over an older build kept everything, a declined year came back with
+  "Suggest it after all", and what the rounds found was mended. Not seen on a phone: the two new steps of the setup, the
+  card at the top of the list while it waits, a failed model download, and a long run with "x of y songs done".
 - **Release 7 was tried on two phones and on an emulator.** On a Pixel 9 Pro XL with GrapheneOS build 2026121601,
   which blocks the background request, a release build of the code (before its last changes) was installed over
   release 6: the access for 731 songs was taken without a dialog, and the library that had stood still went on, 49
@@ -225,8 +229,6 @@ Read this before you install it.
 - A cover switch turned off while the app is already looking a song up does not stop the cover of that one song.
 - After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data
   limit; the card at the top of the list does.
-- "Suggest it after all" can promise a look that does not come for a song the app leaves alone (it failed there, or you
-  undid its change) when the suggestion itself was not kept. "Start over" in the song's menu brings such a song back.
 - A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
@@ -391,6 +393,9 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 8:** the app says what it is doing and what it waits for; a song shows what the app changed, before and
+  after; what you declined has its own mark and a way back; two switches for covers; the setup asks what the app shall
+  look after
 - [x] **Release 7:** writing again on GrapheneOS builds that refuse a background app its write access: the app takes
   the access while it is open and goes on writing after you leave it, and one notification says when songs wait for you
   to open it; a mode that asks first, with every change shown as "before → after"; a window that says what is new

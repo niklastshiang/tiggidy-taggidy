@@ -283,8 +283,8 @@ Everything below is something this build could not see. Nothing of it blocks a t
 **What the owner reads**
 
 - [ ] The new and changed texts, in both languages, in the files that hold them: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (the keys of `docs/wording.md`, the new card `list_sugg_title_both`, `list_sugg_differs`, the legend's `marks_bar_sentence`, the status card `status_*`, `song_declined_*`, `song_undo_*`, `model_problem_*`, `setup_bar_*`, `settings_cover_*`, `settings_mode_*`). Claude's choices in them: the German of `list_sugg_title_both` says "davon sofort übernehmbar: n" (one form for every number) where `docs/wording.md` proposed "davon lassen sich n sofort übernehmen".
-- [ ] The release 8 entry of the update window (a draft): `SPEC-whats-new.md`, "Release 8's entry", and `news_8_*` in the two strings files.
-- [ ] The README text of `tasks/release-8-readme-draft.md`.
+- [x] The release 8 entry of the update window (a draft): `SPEC-whats-new.md`, "Release 8's entry", and `news_8_*` in the two strings files.
+- [x] The README text of `tasks/release-8-readme-draft.md`.
 - [ ] The pictures, light and dark, English and German, font scale 1.0 and 2.0: `app/build/pictures/app-shell-75/` (the list with the card, the question, the run), `app-shell-79/` (the update window, `*-eight-*`), `app-shell-111/` (Start over), and the others, each named by its task: `app-shell-80` (the status card), `-82` and `-84b` (the settings' status section and the data-limit switch), `-102` (the strip and the song view's marks), `-105` (the row's tails), `-107` (the declined card), `-123` (the cover switches), `-128` (the setup's mode and bar steps), `-141` (the undo card), `-142` (the dialog of "Undo the last run"), `-143` (the model rows), `-148` (the cover swipe's end tile, COV), `-74` (the song's suggestions), `-76` (the mode in the settings and the setup), `-78` (the song's look-up notes), the last three changed by the word pass; the strip's mark for "declined" in `docs/drawings/release8/` (two accepted deviations: he sees it afterwards and may change it).
 - [ ] The card's button: "Accept all" or "Accept fills and repairs" (see app-shell-150, found).
 
@@ -299,11 +299,8 @@ Found by the two reviewers of `git log 4f2ee06..HEAD`, read and kept as they are
 - **After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data limit.** The status card's state 6 does say it.
 - **The list card's button still says "Accept all"** while its dialog says "Accept fills and repairs" (also under "What the owner reads" above).
 - **"Start over" stays offered after the run when the same misses are remembered again.** By design: the miss is remembered with the date of the next look, the row says it, and "Start over" is the way to look at once (second phone round, 2026-12-23, finding seen and kept).
-- **"Suggest it after all" can promise a look that does not come** (found on 2026-12-28 by reading, not reproduced): for a
-  song the app leaves alone (it failed, or the owner undid its change) whose declined suggestion was a fill or a repair
-  and was not kept, the no goes and the note names the next run, but `LibraryRun` keeps such a song out of the queue
-  (`PipelineMemory.leftAlone`, fix F15). "Start over" brings the song back. A *differs* suggestion is not affected: it is
-  judged from what is remembered.
+- **"Suggest it after all" promised a look that did not come** for a song the app leaves alone (found by reading on
+  2026-12-28): mended the same day (SPEC-standings, fix F22), not seen on a phone.
 - **The launcher's second entry "Tiggidy setup (debug)" exists in debug builds only.** Read on 2026-12-23: the activity and its label `setup_debug_label` are in `app/src/debug/` (`AndroidManifest.xml`, `res/values/strings.xml`); `app/src/main/AndroidManifest.xml` has the one launcher activity and `app/src/release/` has no manifest, so a release build has no second entry.
 - **The legend dialog's last entry is below the fold on a Pixel 6 until the dialog is scrolled.** The dialog scrolls; no change.
 
@@ -354,10 +351,11 @@ Open after round 3 (not built):
       2026-12-22, "das interview machen wir später", and dropped the new view of the lyrics on 2026-12-23). Its points
       stay below for a later release.
 - [x] The catcher, chosen by the owner on 2026-12-28: "It tells you what it did last night".
-- [ ] The owner: the look on the Pixel 9 Pro XL, the first paragraph of the notes, the README's text, the texts of the
-      update window.
-- [ ] The release commit, after that: the README's latest release, "Release 8 was tried", the roadmap line, the AI cost
-      (a price for claude-opus-5-6 is missing in `scripts/ai_usage.py`) and the badges; then the APK with the owner's key and
+- [x] The owner approved the first paragraph of the notes, the texts of the update window and the README on 2026-12-28
+      ("passt alles").
+- [ ] The owner: the look on the Pixel 9 Pro XL.
+- [ ] The release commit, after that: the README's latest release, what the Pixel 9 Pro XL showed in "Release 8
+      was tried", the AI cost and the badges; then the APK with the owner's key and
       the tag `v8`.
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
