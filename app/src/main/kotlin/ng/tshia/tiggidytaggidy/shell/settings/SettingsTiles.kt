@@ -70,7 +70,6 @@ fun SettingsTiles(
     modeSwitch: ModeSwitch = ModeSwitch(),
 ) {
     val large = LocalDensity.current.fontScale > LARGE
-    val beats = rememberBeats(onTop)
     val openPage = { place: SettingsPlace, setting: Int? ->
         search.opensPage(setting)
         onOpen(place)
@@ -78,6 +77,10 @@ fun SettingsTiles(
     var opening by remember { mutableStateOf(false) }
     val tiles = rememberScrollState()
     val field = search.field.input
+    val typed = search.field.typed.orEmpty()
+    val words = typedWords(typed)
+    // What was found stands in place of the tiles, so nothing is there that moves.
+    val beats = rememberBeats(onTop && words.isEmpty())
     Box(modifier.fillMaxSize()) {
         if (field != null) {
             Column(Modifier.fillMaxSize()) {
@@ -89,8 +92,6 @@ fun SettingsTiles(
                 )
                 SideEffect { opening = false }
                 BackHandler(enabled = onTop, onBack = search.field::close)
-                val typed = search.field.typed.orEmpty()
-                val words = typedWords(typed)
                 if (words.isEmpty()) {
                     TileRows(state, details, beats, large, tiles, Modifier.padding(top = 10.dp)) {
                         openPage(it, null)
