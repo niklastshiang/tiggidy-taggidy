@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.emulator
 
 import android.os.SystemClock
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import java.util.regex.Pattern
 
 /**
@@ -29,7 +30,12 @@ class Setup(private val app: App) {
                     .firstOrNull { app.sees(it) }
             if (button != null) {
                 app.tell("setup: tap on $button")
-                app.device.findObject(button)?.click()
+                try {
+                    app.device.findObject(button)?.click()
+                } catch (_: StaleObjectException) {
+                    // The screen was drawn anew between the look and the tap: look again.
+                    app.tell("setup: the button was gone before the tap")
+                }
             }
             // The next step or the dialog needs a moment to come; a second tap on the old one would
             // answer the next question unread.
