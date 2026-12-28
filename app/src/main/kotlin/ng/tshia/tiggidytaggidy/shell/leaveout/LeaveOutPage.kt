@@ -157,13 +157,18 @@ private fun Folder(
     }
 }
 
-/** How many songs the folder has, and whether they are left out, by it or by the one around it. */
+/**
+ * How many songs the folder has, when that is known, and whether they are left out, by it or by the
+ * one around it.
+ */
 @Composable
-private fun FolderRow.line(): String {
-    val count = pluralStringResource(R.plurals.leave_out_songs, songs, songs)
+private fun FolderRow.line(): String? {
+    val count = songs?.let { pluralStringResource(R.plurals.leave_out_songs, it, it) }
     return when {
         within != null -> stringResource(R.string.leave_out_with, within.removeSuffix("/"))
-        out -> stringResource(R.string.leave_out_is_out, count)
+        out ->
+            if (count == null) stringResource(R.string.leave_out_out)
+            else stringResource(R.string.leave_out_is_out, count)
         else -> count
     }
 }

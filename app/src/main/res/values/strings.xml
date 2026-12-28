@@ -62,8 +62,9 @@
     <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
     <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
     <string name="leave_out_folders_title">Folders</string>
-    <string name="leave_out_unreadable">The folders cannot be read just now. Only those left out are listed.</string>
+    <string name="leave_out_unreadable">The folders cannot be read just now. Listed are only Music, Download and what is left out.</string>
     <string name="leave_out_is_out">Left out: %1$s</string>
+    <string name="leave_out_out">Left out</string>
     <string name="leave_out_with">Left out with %1$s</string>
     <string name="leave_out_show">Show the folders in it</string>
     <string name="leave_out_hide">Hide the folders in it</string>
@@ -164,7 +165,7 @@
     </plurals>
     <string name="status_done_never">The app has not looked yet.</string>
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
-    <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
+    <string name="status_unknown_text">Look under “What is running” in the settings.</string>
     <string name="status_work_now">Work on songs now</string>
     <string name="status_stopped_title">Stopped at %1$d %% battery</string>
     <plurals name="status_stopped_text">
@@ -1332,6 +1333,17 @@
     <string name="news_settings_open">What is new</string>
     <string name="news_settings_open_sub">Shows the news of this version again</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Settings, freshly tiled.</string>
+    <string name="news_9_1_title">Settings as tiles</string>
+    <string name="news_9_1_text">Each tile shows with a picture and a line how that part is set. A tap opens it.</string>
+    <string name="news_9_2_title">A bar at the bottom</string>
+    <string name="news_9_2_text">Songs, Suggestions, Log and Settings are one tap apart. “Work on songs now” is the button beside it.</string>
+    <string name="news_9_3_title">The log</string>
+    <string name="news_9_3_text">Day by day, it lists what the app changed in your songs, before and after.</string>
+    <string name="news_9_4_title">Assign a song yourself</string>
+    <string name="news_9_4_text">If the app does not recognise a song, you search for it and choose the match. The button is in the song.</string>
+    <string name="news_9_5_title">Leave out</string>
+    <string name="news_9_5_text">The app no longer touches the folders and songs you leave out. You find it in the settings and in a song’s menu.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

@@ -199,11 +199,11 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
     (the texts a package does not carry, each with its source); the checks run it with `--check`,
     so a library that is added, updated or removed without its text turns them red.
 
-### Since release 8 (built on 2026-12-22 and 23, not yet seen on a phone)
+### Since release 8 (built on 2026-12-22 and 23; the settings and the list's top changed again, see release 9 below)
 
 The rules are in the five delta specs; what follows says only where each piece sits in the screens and is checked against the code. Names changed with `docs/wording.md` (owner, 2026-12-22): "Synchronise now" is "Work on songs now", "Take back" is "Undo", "Retry" is "Start over"; the older paragraphs above carry the new names where they name a button.
 
-- **The list's top.** One status card says what the app is doing and what it waits for, in thirteen states, with the counts "x of y songs done" for a run (`SPEC-status.md`; `shell/status/StatusCard.kt`, `StatusSlot`). It is hidden when nothing is left (state 10) and before it has been read; the timing and listening states keep the old progress card with its Cancel inside the slot; the amber notice for songs without write access (`GrantsLeftNotice`) shows only where no card is wired (`ListScreen`). The suggestions card of the manual mode says both numbers where they differ: "12 songs have suggestions: 9 can be accepted at once", and how many only differ (`list_sugg_title_both`, `list_sugg_differs`; the counts are `ListState.suggestionSongs` and `writableSongs`, the same that the question of "Accept fills and repairs" writes by); the notification keeps its one number (`list_sugg_title`).
+- **The list's top.** One status card says what the app is doing and what it waits for, in thirteen states, with the counts "x of y songs done" for a run (`SPEC-status.md`; `shell/status/StatusCard.kt`, `StatusSlot`). It is hidden when nothing is left (state 10) and before it has been read; the timing and listening states keep the old progress card with its Cancel inside the slot; the amber notice for songs without write access (`GrantsLeftNotice`) shows only where no card is wired (`ListScreen`). The suggestions card of the manual mode says both numbers where they differ: "12 songs have suggestions: 9 can be accepted at once", and how many only differ (`list_sugg_title_both`, `list_sugg_differs`; the counts are `ListState.suggestionSongs` and `writableSongs`, the same that the question of "Accept all" writes by); the notification keeps its one number (`list_sugg_title`).
 - **The row and the strip.** The strip has six marks: met, missing and fillable, missing and not fillable, **declined** (two short halves; the song still meets the bar) and **low quality** (a gap that stays; the app cannot change it) and **damaged** (the same drawing and the same gap, with the words of a damaged file: "· file damaged"; `MarkState.DAMAGED`, `SPEC-standings.md` F16) (`MarkState`, `SPEC-standings.md` 1 to 5, 16 to 18). "Missing and not fillable" is also an item whose listening ended for this file without an answer (no tempo, nothing heard, cannot be heard): the mark follows what the app remembers (`SPEC-standings.md` 27a). The line under it takes a tail that is never cut: "· 1 declined", "· 2 more missing", "· low quality" (`RowNote`, `SPEC-standings.md` 26, 27).
 - **The legend** ("What the marks mean", `MarksDialog`) begins with one sentence that says what the bar is, and lists the five marks.
 - **The song view.** A card "Declined by you" lists each declined item with "Suggest it after all", which works at the next run (`SongDeclinedCard`, `TakeBack`, `SPEC-standings.md` 8 to 15). The undo card shows "before → after" for each item the app changed, where the change record exists; a change written by releases 2 to 7 says that what exactly changed was not kept (`SPEC-changes-shown.md` A). The menu ("More") has "Look for suggestions" and "Start over", which asks first, takes the song's claim and keeps the owner's noes (`SongRetry.startOver`, `SPEC-standings.md` D). The dialog of "Undo the last run" lists the run's songs (`SPEC-changes-shown.md` B); a failed model download says why and what to do (C).
@@ -213,11 +213,12 @@ The rules are in the five delta specs; what follows says only where each piece s
 
 ### Since release 9 (built on 2026-12-28, not yet seen on a phone)
 
-`SPEC-settings-tiles.md` has the rules. The settings are a page of eleven tiles, each with a page of its own
+`SPEC-settings-tiles.md` has the rules. The settings are a page of twelve tiles, each with a page of its own
 (`SettingsPlace`, `SettingsTiles`, `SettingsPage`); a bar at the bottom leads to Songs, Suggestions, Log and Settings
 (`PlacesBar`), so the list's top has no buttons for the settings and for "Work on songs now" any more: that one is
 beside the bar. The filter "With suggestions" is the place Suggestions. The log (`LogScreen`) lists what the app changed, from
-the undo steps.
+the undo steps. A song that is not recognised, or not for sure, has "Assign song" on that card (`SPEC-assign.md`), and the
+song's menu has a third entry, "Leave out this song" (`SPEC-leave-out.md`).
 
 ## Rules (tested)
 

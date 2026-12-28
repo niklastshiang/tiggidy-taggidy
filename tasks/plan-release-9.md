@@ -29,6 +29,18 @@ Drawing `assign-and-leave-out` approved by the owner the same day ("Beides so ba
 Offered the same day and not chosen, so kept for later: sorting the list by where the songs stand, and working only with
 the screen off (the owner's idea of 2026-12-18).
 
+## Towards the release (owner, 2026-12-28: "Bitte so weit bringen, dass wir sie auch heute Abend releasen können")
+
+Release 8 is published first. Then, in this order:
+
+- [x] The code reviewed by a reviewer without knowledge of the session; four faults mended (f0c4f98), specs amended:
+      SPEC-assign 8, SPEC-leave-out 5 and 6.
+- [x] The number, the news window, the catcher (chosen by the owner), the checklist, the lessons.
+- [ ] Every document compared with the code.
+- [ ] The phone round on the Pixel 9 Pro XL, beside release 7, as an update of the test build of release 8.
+- [ ] The notes without DRAFT, the README's "tried" and its screenshots.
+- [ ] The owner agrees to the merge; `main` is green; he sets the tag `v9`.
+
 ## For release 10 (owner, 2026-12-28)
 
 "v10 für Geschwindigkeit und weitere Tags und bessere Texte": speed, more tags, and the wording in the app (he added

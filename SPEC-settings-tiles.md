@@ -6,11 +6,11 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 
 ## The settings
 
-1. **A page of tiles** in place of the one scroll. Order: Your bar, Cover, Lyrics, Work, Leave out (`SPEC-leave-out.md`), Genre and mood,
+1. **A page of tiles** in place of the one scroll. Order: Your bar, Cover, Lyrics, Work, Leave out (`SPEC-leave-out.md`), Genre, mood,
    AcoustID, Look, Undo, What is running, Setup, About. Your bar, Work, Leave out and Look are wide, the others share a row in pairs. In a build without the app's AcoustID
    key that tile is left out and its neighbour is wide.
 2. **Each tile** shows its name, one line and a picture that say how it is set now, and is one button for a screen reader (name
-   and line; the picture is silent). The line comes from the same `SettingsState` as the pages.
+   and line; the picture is silent). The line comes from the same `SettingsState` as the pages, that of "What is running" from `StatusDetails`.
 3. **A tap opens the tile's page:** the way back, the name, the picture larger at its head, and the settings of that subject.
    The picture follows every change at once. The page is a destination of its own; back leads to the tiles, where they stood.
 4. **Every setting of release 8 is on exactly one page,** none is added, none dropped, and each works as before (texts, dialogs,
@@ -24,7 +24,7 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 6. **Four places:** Songs, Suggestions, Log, Settings. The bar floats at the bottom of these four screens only: not in a song, an
    opened tile, the clean-up, the licences, the setup, and not while the search is open. The place shown is a pill with its name;
    the others are icons that a screen reader names. A name that does not fit (font scale 2) is left out, never cut.
-7. **The badge** on Suggestions is the number of songs that have some (`ListState.suggestionSongs`); none at 0, "99+" above 99. It
+7. **The badge** on Suggestions is the number of songs that have some (`ListState.suggestionSongs`); none at 0 and none while the place itself is shown, "99+" above 99. It
    shows in both modes.
 8. **"Work on songs now"** is a button beside the bar on Songs and Suggestions, with the same dialog as before. It and the
    settings leave the top of the list; "Undo the last run" and the search stay there.

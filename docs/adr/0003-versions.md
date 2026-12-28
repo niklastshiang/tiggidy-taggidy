@@ -177,6 +177,7 @@ CI, for the scaffold:
   JNA are the newest stable ones; for Kotlin, Robolectric and the coroutines Maven names only pre-releases as newest.
   **Not checked:** AGP, Compose and the other AndroidX libraries, the SDK, NDK and build tools (Google's hosts could not
   be reached from that machine) and the GitHub Actions. No open Dependabot alert.
+  Release 9 follows on the same day with the same versions; it adds no library to the app.
 
 ## Consequences
 

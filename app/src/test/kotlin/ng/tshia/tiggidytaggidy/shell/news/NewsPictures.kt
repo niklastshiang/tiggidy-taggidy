@@ -106,7 +106,9 @@ abstract class NewsPictures(private val lang: String) {
 
     @Test fun twoReleasesTheSkippedOneBelow() = every("two", listOf(seven.copy(release = 8), seven))
 
-    @Test fun releaseEightDraft() = every("eight", listOf(NEWS_ENTRIES.last()))
+    @Test fun releaseEight() = every("eight", listOf(NEWS_ENTRIES.single { it.release == 8 }))
+
+    @Test fun releaseNine() = every("nine", listOf(NEWS_ENTRIES.single { it.release == 9 }))
 
     @Test fun tickTakenOut() = every("tick-out", listOf(seven), tick = false)
 }
