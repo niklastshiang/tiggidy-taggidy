@@ -1042,7 +1042,8 @@ class ListScreenTest {
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theLastRunIsInGermanToo() {
         show(
-            mainState().copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
+            mainState()
+                .copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
         )
         compose
             .onNodeWithText("3 Songs rückgängig gemacht, 2 ließen sich nicht rückgängig machen")
