@@ -153,9 +153,10 @@ private class DetailTexts(
                     Known.Unknown -> s(R.string.status_details_job_enqueued) + SEPARATOR + unknown
                     is Known.Value ->
                         when (waits.value.toSet()) {
-                            setOf(JobWait.CHARGER) -> s(R.string.status_charger_title)
-                            setOf(JobWait.NETWORK) -> s(R.string.status_network_title)
-                            setOf(JobWait.CHARGER, JobWait.NETWORK) -> s(R.string.status_both_title)
+                            setOf(JobWait.CHARGER) -> s(R.string.status_details_job_charger)
+                            setOf(JobWait.NETWORK) -> s(R.string.status_details_job_network)
+                            setOf(JobWait.CHARGER, JobWait.NETWORK) ->
+                                s(R.string.status_details_job_both)
                             else -> s(R.string.status_details_job_enqueued)
                         }
                 }

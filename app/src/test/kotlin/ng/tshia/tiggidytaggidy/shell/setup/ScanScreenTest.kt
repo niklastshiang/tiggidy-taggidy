@@ -25,13 +25,13 @@ class ScanScreenTest {
     @Test
     fun showsTheNumbersTheBarAndTheTwoTexts() {
         show(ScanProgress(312, 724))
-        compose.onNodeWithText("Reading songs").assertExists()
+        compose.onNodeWithText("Soundcheck: who’s in the band?").assertExists()
         compose.onNodeWithText("312").assertExists()
         compose.onNodeWithText("of 724").assertExists()
         compose.onNodeWithContentDescription("Progress: 312 of 724").assertExists()
         compose
             .onNodeWithText(
-                "The app looks into every song in Music and Download once",
+                "Every song in Music and Download steps on stage once",
                 substring = true,
             )
             .assertExists()
@@ -53,7 +53,7 @@ class ScanScreenTest {
     @Config(qualifiers = "de")
     fun theTextsAreGermanWithTheGermanLocale() {
         show(ScanProgress(312, 724))
-        compose.onNodeWithText("Songs werden gelesen").assertExists()
+        compose.onNodeWithText("Soundcheck: Wer ist alles da?").assertExists()
         compose.onNodeWithText("von 724").assertExists()
         compose.onNodeWithContentDescription("Fortschritt: 312 von 724").assertExists()
         compose.onNodeWithText("Du kannst die App verlassen.", substring = true).assertExists()

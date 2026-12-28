@@ -153,7 +153,7 @@ class SetupRouteTest {
     @Test
     fun skipMovesOnThroughTheSteps() {
         show()
-        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Your songs, centre stage").assertExists()
         compose.onNodeWithText("Skip").performClick()
         compose.onNodeWithText("Allow writing, part 1").assertExists()
     }
@@ -336,14 +336,14 @@ class SetupRouteTest {
         assertEquals(emptyList<WriteMode>(), stores)
         compose.onNodeWithText("Continue").performClick()
         assertEquals(listOf(WriteMode.MANUAL), stores)
-        compose.onNodeWithText("What should the app look after?").assertExists()
+        compose.onNodeWithText("What does a song need to get on your stage?").assertExists()
     }
 
     @Test
     fun theBarStepStoresTheChoiceOnlyWhenContinueIsPressedAndOffersNoSkip() {
         show()
         pass(3)
-        compose.onNodeWithText("What should the app look after?").assertExists()
+        compose.onNodeWithText("What does a song need to get on your stage?").assertExists()
         compose.onAllNodesWithText("Skip").assertCountEquals(0)
         assertEquals(emptyList<BarChoice>(), bars)
         compose.onNodeWithText("Continue").performClick()
@@ -360,7 +360,7 @@ class SetupRouteTest {
             val atQuestion =
                 listOf(
                         "Should the app just do it, or ask first?",
-                        "What should the app look after?",
+                        "What does a song need to get on your stage?",
                     )
                     .any {
                         compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()

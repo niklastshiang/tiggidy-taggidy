@@ -231,7 +231,7 @@ class SetupFlow(
         }
     }
 
-    /** The first scan's progress ("Reading songs: 312 of 724"). */
+    /** The first scan's progress (312 of 724 songs). */
     val scanProgress: StateFlow<ScanProgress?> = scan.progress
 
     /** The state of every step that applies, read now. */

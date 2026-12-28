@@ -2909,7 +2909,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       before the first swipe, the moving loading shape while the search runs, then one dot per cover
       found; the end is a "+", filled when the owner is there. After release 4; SPEC-cover 12 first.
 
-- [ ] Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
+- [x] (release 10, app-shell-158, `SPEC-music-tone.md`; not yet seen on a phone) Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
       anpassen"): the app's texts a little funnier, written for people with a soft spot for
       music. Both languages. A change of texts: the owner sees the new wording before it is
       built.

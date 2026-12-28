@@ -72,17 +72,17 @@ class StatusTextsTest {
             en(StatusCardState.Paused),
         )
         assertEquals(
-            StatusText("Working on songs", "3 of 40 songs done.", null),
+            StatusText("Songs in the studio", "3 of 40 songs done.", null),
             en(StatusCardState.Working(3, 40)),
         )
         assertEquals("1 of 1 song done.", en(StatusCardState.Working(1, 1)).sentence)
         assertEquals(
-            "Looking at which songs need work.",
+            "Checking which songs need studio time.",
             en(StatusCardState.Working(0, null)).sentence,
         )
         assertEquals(
             StatusText(
-                "Waiting for the charger",
+                "Back on at the charger",
                 "7 songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.",
                 StatusButton.WORK_NOW,
             ),
@@ -92,12 +92,12 @@ class StatusTextsTest {
             en(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 song waits."),
         )
         assertEquals(
-            "Waiting for the charger and a network without a data limit",
+            "Back on at the charger, with a network without a data limit",
             en(StatusCardState.WaitingForCharger(7, true)).title,
         )
         assertEquals(
             StatusText(
-                "Waiting for a network without a data limit",
+                "Back on with a network without a data limit",
                 "7 songs wait. The app goes on when Wi-Fi is there.",
                 null,
             ),
@@ -105,7 +105,7 @@ class StatusTextsTest {
         )
         assertEquals(
             StatusText(
-                "Everything is done",
+                "All in tune",
                 "Last looked at 14:05. Next look in about 11 minutes.",
                 null,
             ),
@@ -135,17 +135,17 @@ class StatusTextsTest {
             de(StatusCardState.Paused).sentence,
         )
         assertEquals(
-            StatusText("Songs werden bearbeitet", "3 von 40 Songs fertig.", null),
+            StatusText("Songs sind im Studio", "3 von 40 Songs fertig.", null),
             de(StatusCardState.Working(3, 40)),
         )
         assertEquals("1 von 1 Song fertig.", de(StatusCardState.Working(1, 1)).sentence)
         assertEquals(
-            "Die App sieht nach, welche Songs Arbeit brauchen.",
+            "Die App schaut, welche Songs ins Studio müssen.",
             de(StatusCardState.Working(0, null)).sentence,
         )
         assertEquals(
             StatusText(
-                "Wartet auf das Ladegerät",
+                "Weiter geht’s am Ladegerät",
                 "7 Songs warten. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.",
                 StatusButton.WORK_NOW,
             ),
@@ -155,12 +155,12 @@ class StatusTextsTest {
             de(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 Song wartet."),
         )
         assertEquals(
-            "Wartet auf das Ladegerät und ein Netz ohne Datenlimit",
+            "Weiter geht’s am Ladegerät und im Netz ohne Datenlimit",
             de(StatusCardState.WaitingForCharger(7, true)).title,
         )
         assertEquals(
             StatusText(
-                "Wartet auf ein Netz ohne Datenlimit",
+                "Weiter geht’s im Netz ohne Datenlimit",
                 "7 Songs warten. Die App macht weiter, sobald WLAN da ist.",
                 null,
             ),
@@ -168,7 +168,7 @@ class StatusTextsTest {
         )
         assertEquals(
             StatusText(
-                "Alles erledigt",
+                "Alles im Takt",
                 "Zuletzt nachgesehen um 14:05. Nächster Blick in etwa 11 Minuten.",
                 null,
             ),
@@ -273,7 +273,7 @@ class StatusTextsTest {
         )
         assertEquals(
             StatusText(
-                "Waiting for your answer",
+                "That’s your cue",
                 "4 songs have suggestions.",
                 StatusButton.LOOK_THROUGH,
             ),
@@ -322,7 +322,7 @@ class StatusTextsTest {
         )
         assertEquals(
             StatusText(
-                "Wartet auf deine Antwort",
+                "Dein Einsatz, bitte",
                 "4 Songs haben Vorschläge.",
                 StatusButton.LOOK_THROUGH,
             ),

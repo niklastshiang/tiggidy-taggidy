@@ -17,8 +17,8 @@ enum class SetupStep(val requirement: Requirement?) {
     WRITE_MODE(null),
 
     /**
-     * "What should the app look after?" (SPEC-setup-bar): the bar's items, asked before the
-     * permissions.
+     * "What does a song need to get on your stage?" (SPEC-setup-bar): the bar's items, asked before
+     * the permissions.
      */
     BAR(null),
     MANAGE_MEDIA(Requirement.MANAGE_MEDIA),

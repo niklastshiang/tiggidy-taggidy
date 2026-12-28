@@ -233,15 +233,15 @@ abstract class StatusDetailsTextsBase {
     @Test
     fun aWaitingJobSaysWhatItWaitsFor() {
         assertEquals(
-            s(R.string.status_charger_title),
+            s(R.string.status_details_job_charger),
             jobLine(JobShown.ENQUEUED, listOf(JobWait.CHARGER)),
         )
         assertEquals(
-            s(R.string.status_network_title),
+            s(R.string.status_details_job_network),
             jobLine(JobShown.ENQUEUED, listOf(JobWait.NETWORK)),
         )
         assertEquals(
-            s(R.string.status_both_title),
+            s(R.string.status_details_job_both),
             jobLine(JobShown.ENQUEUED, listOf(JobWait.CHARGER, JobWait.NETWORK)),
         )
     }

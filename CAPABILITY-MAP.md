@@ -50,6 +50,8 @@ Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped on
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; one delta spec, `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed.
 
+Release 10 (owner, 2026-12-28): the words of the app, `SPEC-music-tone.md` (`app-shell`, `library`, `pipeline`): playful in rare moments, a light touch in daily ones, plain where it matters. Only texts change.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

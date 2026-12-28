@@ -26,9 +26,9 @@ import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 
 /**
- * The first scan, drawn as `docs/drawings/Scan.dc.html`: "Reading songs", the count of songs read
- * and the total, a wavy progress bar and two texts. Stateless: [progress] comes from
- * `IndexScan.progress`; before the total is known the bar runs indeterminate.
+ * The first scan, drawn as `docs/drawings/Scan.dc.html`: the title, the count of songs read and the
+ * total, a wavy progress bar and two texts. Stateless: [progress] comes from `IndexScan.progress`;
+ * before the total is known the bar runs indeterminate.
  */
 @Composable
 fun ScanScreen(progress: ScanProgress, modifier: Modifier = Modifier) {
