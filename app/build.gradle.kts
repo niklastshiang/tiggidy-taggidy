@@ -16,9 +16,12 @@ val releaseNumber = providers.gradleProperty("tiggidy.version").get().toInt()
 
 // A build for the x86_64 emulator (owner, 2026-11-30): `-Ptiggidy.emulator=true` adds x86_64 next
 // to arm64, because the arm64-only APK crashes at start under the emulator's ARM translation
-// (Berberis, SIGSEGV). Without the property the build is unchanged; releases never set it.
-val emulatorBuild =
-    providers.gradleProperty("tiggidy.emulator").map { it.toBoolean() }.getOrElse(false)
+// (Berberis, SIGSEGV). `-Ptiggidy.emulator=only` leaves arm64 out, which saves compiling the core a
+// second time where the APK never reaches a phone (scripts/emulator.sh). Without the property the
+// build is unchanged; releases never set it.
+val emulatorProperty = providers.gradleProperty("tiggidy.emulator").orNull
+val emulatorOnly = emulatorProperty == "only"
+val emulatorBuild = emulatorOnly || emulatorProperty.toBoolean()
 
 // A debug build that measures on the owner's phone installs beside the owner's app and leaves its
 // data alone: `-Ptiggidy.idSuffix=.bench` appends the suffix to the debug application id only.
@@ -111,6 +114,7 @@ android {
                 "lib/x86/**",
             )
         if (!emulatorBuild) jniLibs.excludes += "lib/x86_64/**"
+        if (emulatorOnly) jniLibs.excludes += "lib/arm64-v8a/**"
     }
 
     testOptions { unitTests.isIncludeAndroidResources = true }
@@ -122,7 +126,12 @@ android {
 cargo {
     module = "../core"
     libname = "tiggidy_core"
-    targets = if (emulatorBuild) listOf("arm64", "x86_64") else listOf("arm64")
+    targets =
+        when {
+            emulatorOnly -> listOf("x86_64")
+            emulatorBuild -> listOf("arm64", "x86_64")
+            else -> listOf("arm64")
+        }
     profile = "release"
     // The workspace builds into the repository's target/, not core/target/.
     targetDirectory = "../target"
