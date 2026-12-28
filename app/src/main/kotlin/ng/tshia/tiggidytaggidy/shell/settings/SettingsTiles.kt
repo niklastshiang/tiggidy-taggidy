@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +53,7 @@ fun SettingsTiles(
     onPlace: (Place) -> Unit = {},
     onTop: Boolean = true,
 ) {
+    val large = LocalDensity.current.fontScale > LARGE
     Box(modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize()
@@ -63,7 +65,7 @@ fun SettingsTiles(
                 stringResource(R.string.title_settings),
                 Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 10.dp),
             )
-            for (row in tileRows(state)) {
+            for (row in tileRows(state, large)) {
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -73,7 +75,7 @@ fun SettingsTiles(
                             place,
                             state,
                             details,
-                            alone = row.size == 1,
+                            beside = row.size == 1 && !large,
                             Modifier.weight(1f).fillMaxHeight(),
                         ) {
                             onOpen(place)
@@ -86,13 +88,13 @@ fun SettingsTiles(
     }
 }
 
-/** One tile; [alone] in its row it has its picture beside the text, else above it. */
+/** One tile, with its picture [beside] the text or above it. */
 @Composable
 private fun Tile(
     place: SettingsPlace,
     state: SettingsState,
     details: StatusDetails?,
-    alone: Boolean,
+    beside: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -108,7 +110,7 @@ private fun Tile(
                 Spacer(Modifier.weight(1f).heightIn(min = 16.dp))
                 PlacePicture(place, state, details, Modifier.fillMaxWidth().height(44.dp))
             }
-        alone ->
+        beside ->
             Row(
                 surface.heightIn(min = 126.dp).padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -164,3 +166,6 @@ private fun TileText(
 }
 
 private const val NAME_LINE = 1.2f
+
+/** From this font scale on nothing shares its row. */
+internal const val LARGE = 1.3f

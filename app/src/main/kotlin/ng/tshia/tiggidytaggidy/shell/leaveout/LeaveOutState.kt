@@ -4,9 +4,10 @@ import ng.tshia.tiggidytaggidy.library.LeftOutSong
 
 /**
  * One folder of the page "Leave out" (SPEC-leave-out 9): its [path] with the slash at its end, the
- * [songs] in it and in its folders (null: they could not be counted), and whether the owner left it
- * out ([out]) or one it lies in ([within], that one's path). [opens]: it has folders with songs to
- * show or hide, and [open] says whether they are shown.
+ * [songs] in it and in its folders (null: they could not be counted), without those a folder in it
+ * that is left out holds, unless it is left out itself; and whether the owner left it out ([out])
+ * or one it lies in ([within], that one's path). [opens]: it has folders with songs to show or
+ * hide, and [open] says whether they are shown.
  */
 data class FolderRow(
     val path: String,
@@ -50,17 +51,23 @@ private fun upwards(path: String): Sequence<String> = generateSequence(path, ::p
  * the index could not be asked) no row claims a number.
  */
 fun folderRows(counts: Map<String, Int>?, out: Set<String>, open: Set<String>): List<FolderRow> {
-    val songs = HashMap<String, Int>()
-    for ((path, count) in counts.orEmpty()) upwards(path).forEach {
-        songs.merge(it, count, Int::plus)
+    val all = HashMap<String, Int>()
+    val worked = HashMap<String, Int>()
+    for ((path, count) in counts.orEmpty()) {
+        val isOut = upwards(path).any { it in out }
+        for (folder in upwards(path)) {
+            all.merge(folder, count, Int::plus)
+            if (!isOut) worked.merge(folder, count, Int::plus)
+        }
     }
-    val all = (ROOTS + songs.keys + out.flatMap { upwards(it) }).toSet()
-    val parents = all.mapNotNull(::parentOf).toSet()
+    val paths = (ROOTS + all.keys + out.flatMap { upwards(it) }).toSet()
+    val parents = paths.mapNotNull(::parentOf).toSet()
     fun shown(path: String): Boolean {
         val parent = parentOf(path) ?: return true
         return path in out || parent in ROOTS || (parent in open && shown(parent))
     }
-    return all.filter(::shown)
+    return paths
+        .filter(::shown)
         .sortedWith(
             compareBy(
                 { path -> ROOTS.indexOfFirst(path::startsWith) },
@@ -71,11 +78,13 @@ fun folderRows(counts: Map<String, Int>?, out: Set<String>, open: Set<String>): 
         .map { path ->
             // What lies directly in the two at the top is always shown.
             val opens = path in parents && path !in ROOTS
+            val within = upwards(path).drop(1).firstOrNull { it in out }
+            val songs = if (path in out || within != null) all else worked
             FolderRow(
                 path = path,
                 songs = counts?.let { songs[path] ?: 0 },
                 out = path in out,
-                within = upwards(path).drop(1).firstOrNull { it in out },
+                within = within,
                 opens = opens,
                 open = opens && path in open,
             )
