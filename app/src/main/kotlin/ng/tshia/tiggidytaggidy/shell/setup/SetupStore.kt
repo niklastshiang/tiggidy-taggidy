@@ -24,6 +24,16 @@ class SetupStore(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(BAR_CHOSEN_KEY, false)
         set(value) = prefs.edit { putBoolean(BAR_CHOSEN_KEY, value) }
 
+    /** Whether the first question, "Been here before?", is answered (SPEC-backup 18). */
+    var backupAsked: Boolean
+        get() = prefs.getBoolean(BACKUP_ASKED_KEY, false)
+        set(value) = prefs.edit { putBoolean(BACKUP_ASKED_KEY, value) }
+
+    /** Whether a backup was restored: the questions it has answered are not asked. */
+    var restored: Boolean
+        get() = prefs.getBoolean(RESTORED_KEY, false)
+        set(value) = prefs.edit { putBoolean(RESTORED_KEY, value) }
+
     /** How often [step]'s runtime dialog was refused. */
     fun refusals(step: SetupStep): Int = prefs.getInt(refusalKey(step), 0)
 
@@ -35,6 +45,8 @@ class SetupStore(private val prefs: SharedPreferences) {
     private companion object {
         const val FINISHED_KEY = "finished"
         const val BAR_CHOSEN_KEY = "bar_chosen"
+        const val BACKUP_ASKED_KEY = "backup_asked"
+        const val RESTORED_KEY = "restored"
     }
 }
 

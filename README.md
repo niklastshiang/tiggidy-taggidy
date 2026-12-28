@@ -132,7 +132,11 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    step that can be undone, and what is still missing, such as lyrics and genre, is looked for with it.
 8. To leave out a folder, open the tile "Leave out" in the settings; for a single song use "Leave out this song" in its
    menu. Both come back on the same page, as new songs.
-9. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
+9. For another phone, the tile "Backup" saves one file with your settings, what you leave out and what you said about your
+   songs. Copy your music yourself, then open the file on the new phone, at the app's first start or on the same page: it
+   shows what is in it before anything changes, and the restore can be undone. Your AcoustID key goes along only if you
+   say so, and then the file is encrypted with a password.
+10. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
    come after a fresh install; a tick in it, or "News after an update" in the settings, turns it off.
 
 ---

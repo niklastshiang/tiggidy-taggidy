@@ -51,6 +51,13 @@ internal fun LeaveOutPicture(some: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier.clearAndSetSemantics {}) { fit(158f, 66f) { folders(some, ink) } }
 }
 
+/** The picture of "Backup": what one phone knows goes to the other. */
+@Composable
+internal fun BackupPicture(modifier: Modifier = Modifier) {
+    val ink = Ink(MaterialTheme.colorScheme, LocalTiggidyColors.current.good)
+    Canvas(modifier.clearAndSetSemantics {}) { fit(162f, 82f) { twoPhones(ink) } }
+}
+
 /**
  * The picture of [place] as it is set now (SPEC-settings-tiles 2 and 3): the tile and the head of
  * its page draw the same one. The line beside it says the same, so a screen reader is not told.
@@ -79,6 +86,7 @@ internal fun PlacePicture(
         SettingsPlace.ACOUSTID ->
             Canvas(silent) { fit(96f, 76f) { fingerprint(state.acoustId?.standing, ink) } }
         SettingsPlace.LOOK -> LookPicture(state, ink, silent)
+        SettingsPlace.BACKUP -> BackupPicture(modifier)
         SettingsPlace.UNDO ->
             Canvas(silent) {
                 fit(76f, 76f) { turnBack(if (state.hasUndoData) ink.main else ink.faint) }
@@ -273,6 +281,37 @@ private fun folder(x: Float, y: Float, width: Float, height: Float): Path =
 
 private const val TAB = 0.42f
 private const val TAB_HEIGHT = 0.16f
+
+/** The old phone with its notes, an arrow, and the new one with a tick. */
+private fun DrawScope.twoPhones(ink: Ink) {
+    drawRoundRect(
+        ink.faint,
+        Offset(1.5f, 1.5f),
+        Size(47f, 79f),
+        CornerRadius(10f),
+        Stroke(3f),
+    )
+    for ((y, width) in listOf(28f to 22f, 40f to 22f, 52f to 13f)) {
+        pill(ink.faint, 14f, y - 2, width, 4f)
+    }
+    val arrow =
+        Path().apply {
+            moveTo(64f, 41f)
+            lineTo(96f, 41f)
+            moveTo(85f, 30f)
+            lineTo(97f, 41f)
+            lineTo(85f, 52f)
+        }
+    drawPath(arrow, ink.main, style = round(4f))
+    drawRoundRect(ink.main, Offset(112f, 0f), Size(50f, 82f), CornerRadius(11f))
+    val tick =
+        Path().apply {
+            moveTo(126f, 42f)
+            lineTo(134f, 50f)
+            lineTo(148f, 34f)
+        }
+    drawPath(tick, ink.onMain, style = round(4f))
+}
 
 /** A sound's bars, coloured as far as the models that hear it are [ready]. */
 private fun DrawScope.sound(ready: Float, ink: Ink) {

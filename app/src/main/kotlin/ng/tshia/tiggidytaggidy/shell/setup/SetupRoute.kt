@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
+import ng.tshia.tiggidytaggidy.shell.backup.BackupController
+import ng.tshia.tiggidytaggidy.shell.backup.BackupWelcomeRoute
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 
 /**
@@ -24,7 +26,8 @@ import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
  * the setup is over. [scope] outlives the composition (the scan must not stop when the screen
  * turns); [advance] moves on with it. [onTop] says whether the screen is the one on top: the shell
  * keeps the previous screen composed under it, and a screen only comes to the front when it is on
- * top.
+ * top. [backup] opens and restores a backup for the first question, and
+ * [onRestored] says that the settings are others now.
  */
 @Composable
 fun SetupRoute(
@@ -33,6 +36,8 @@ fun SetupRoute(
     onDone: () -> Unit,
     onTop: Boolean,
     modifier: Modifier = Modifier,
+    backup: BackupController? = null,
+    onRestored: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dialog =
@@ -66,6 +71,17 @@ fun SetupRoute(
     val atModeStep = (state as? SetupState.AtStep)?.current?.step == SetupStep.WRITE_MODE
     LaunchedEffect(atModeStep, returns) { if (atModeStep) flow.readSongCount() }
     when (val shown = state) {
+        SetupState.Welcome ->
+            BackupWelcomeRoute(
+                backup,
+                onWithout = flow::beginWithout,
+                onRestored = {
+                    flow.beginRestored()
+                    onRestored()
+                },
+                onTop,
+                modifier,
+            )
         is SetupState.AtStep ->
             SetupStepScreen(
                 shown,

@@ -34,6 +34,7 @@ import ng.tshia.tiggidytaggidy.pipeline.selfLibrary
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
+import ng.tshia.tiggidytaggidy.shell.backup.settleRestoredFolders
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -488,7 +489,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             notice,
             { readPluggedIn(context) },
             { workLeft() },
-            { restoreInterruptedWrites(context) },
+            {
+                settleRestoredFolders(context)
+                restoreInterruptedWrites(context)
+            },
             { noticeRunEnded(context) },
             journal = { journal.append(it) },
             leftNow = { songsLeftNow(context, database) },

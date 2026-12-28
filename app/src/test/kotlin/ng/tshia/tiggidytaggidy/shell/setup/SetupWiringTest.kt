@@ -27,14 +27,17 @@ class SetupWiringTest {
 
     @Test
     fun theFlowOnTheRealSystemStartsAtTheFirstStep() {
-        val state = setupFlow(app).current.value
+        val flow = setupFlow(app)
+        assertEquals(SetupState.Welcome, flow.current.value)
+        flow.beginWithout()
+        val state = flow.current.value
         assertTrue(state is SetupState.AtStep)
         assertEquals(SetupStep.READ_MEDIA_AUDIO, (state as SetupState.AtStep).current.step)
     }
 
     @Test
     fun theViewModelHoldsTheFlow() {
-        assertTrue(SetupViewModel(app).flow.current.value is SetupState.AtStep)
+        assertEquals(SetupState.Welcome, SetupViewModel(app).flow.current.value)
     }
 
     @Test
@@ -66,7 +69,7 @@ class SetupWiringTest {
 
     @Test
     fun skippingTheGenreMoodStepIsKeptAsADecisionWithoutConsent() {
-        val flow = setupFlow(app)
+        val flow = setupFlow(app).also { it.beginWithout() }
         runBlocking {
             repeat(SetupStep.entries.size - 1) {
                 when ((flow.current.value as SetupState.AtStep).current.step) {
@@ -85,7 +88,7 @@ class SetupWiringTest {
 
     @Test
     fun theBarStepStoresThroughTheSettingsStoreAndTheSetupStore() {
-        val flow = setupFlow(app)
+        val flow = setupFlow(app).also { it.beginWithout() }
         assertEquals(BarChoice.DEFAULT, flow.chosenBar.value)
         runBlocking {
             while ((flow.current.value as SetupState.AtStep).current.step != SetupStep.BAR) {

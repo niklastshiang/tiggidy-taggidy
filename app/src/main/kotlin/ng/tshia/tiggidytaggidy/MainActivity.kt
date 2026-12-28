@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
 import ng.tshia.tiggidytaggidy.shell.assign.AssignRoute
 import ng.tshia.tiggidytaggidy.shell.assign.AssignViewModel
+import ng.tshia.tiggidytaggidy.shell.backup.BackupViewModel
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
 import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
@@ -57,6 +58,7 @@ class MainActivity : ComponentActivity() {
     private val songs: SongViewModel by viewModels()
     private val assigning: AssignViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
+    private val backup: BackupViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
     private val log: LogViewModel by viewModels()
@@ -163,6 +165,8 @@ class MainActivity : ComponentActivity() {
                             setup.viewModelScope,
                             onDone = { navigator.reset(Destination.List) },
                             onTop = onTop,
+                            backup = backup.controller,
+                            onRestored = settings.controller::reload,
                         )
                     },
                     list = { onTop ->
@@ -220,7 +224,9 @@ class MainActivity : ComponentActivity() {
                             onWhatIsNew = newsController::openNewest,
                             details = settings.details,
                             place = page.place,
+                            onOpen = { navigator.open(Destination.SettingsPage(it)) },
                             leaveOut = settings.leaveOut,
+                            backup = backup.controller,
                         )
                     },
                     log = { onTop ->

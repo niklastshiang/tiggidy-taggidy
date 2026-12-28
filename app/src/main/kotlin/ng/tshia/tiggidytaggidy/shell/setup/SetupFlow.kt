@@ -17,6 +17,9 @@ import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 
 /** Where the setup is. */
 sealed interface SetupState {
+    /** Before the steps: "Been here before?", open a backup or begin without (SPEC-backup 18). */
+    data object Welcome : SetupState
+
     /**
      * One of the steps, shown with the state of every step: [statuses] are the steps that apply, in
      * order, and [index] points at the current one. [grapheneOs] adds the hints for GrapheneOS (its
@@ -74,11 +77,18 @@ class SetupFlow(
     private val storedBar: () -> BarChoice = { BarChoice.DEFAULT },
     private val storeBar: (BarChoice) -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    asksForBackup: Boolean = false,
     private val giveConsent: (ModelGroup) -> Unit,
 ) {
     private var step = SetupStep.entries.first()
     private val state =
-        MutableStateFlow<SetupState>(if (store.finished) SetupState.Done else atStep())
+        MutableStateFlow(
+            when {
+                store.finished -> SetupState.Done
+                asksForBackup && !store.backupAsked -> SetupState.Welcome
+                else -> atStep()
+            },
+        )
 
     /** Where the setup is. */
     val current: StateFlow<SetupState> = state.asStateFlow()
@@ -98,6 +108,28 @@ class SetupFlow(
      * changes only this; Continue stores it (SPEC-says-what-it-does 4).
      */
     val existingOn: StateFlow<Boolean> = existing.asStateFlow()
+
+    /** "Begin without a backup": the steps follow. */
+    fun beginWithout() {
+        if (state.value != SetupState.Welcome) return
+        store.backupAsked = true
+        state.value = atStep()
+    }
+
+    /**
+     * A backup was restored: the steps follow, showing what it brought, without the questions it
+     * has answered: the bar, and the mode when it holds one.
+     */
+    fun beginRestored() {
+        if (state.value != SetupState.Welcome) return
+        store.barChosen = true
+        store.restored = true
+        store.backupAsked = true
+        mode.value = storedMode() ?: WriteMode.DEFAULT
+        existing.value = storedExisting()
+        bar.value = storedBar()
+        state.value = atStep()
+    }
 
     private val songs = MutableStateFlow<Int?>(null)
 
@@ -258,7 +290,7 @@ class SetupFlow(
     private suspend fun moveOn(here: SetupState.AtStep): ScanResult? {
         // Skipping the genre-and-mood step is an answer: the list does not ask again (rule 10).
         if (here.current.step == SetupStep.GENRE_MOOD_MODELS && !here.current.met) skipGenreMood()
-        val next = here.statuses.getOrNull(here.index + 1)
+        val next = here.statuses.drop(here.index + 1).firstOrNull { !it.answeredByBackup }
         if (next != null) {
             step = next.step
             state.value = atStep()
@@ -289,6 +321,9 @@ class SetupFlow(
         giveConsent(group)
         reread()
     }
+
+    private val StepStatus.answeredByBackup: Boolean
+        get() = met && step in QUESTIONS && store.restored
 
     private companion object {
         val QUESTIONS = setOf(SetupStep.WRITE_MODE, SetupStep.BAR)

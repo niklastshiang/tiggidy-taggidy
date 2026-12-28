@@ -7,7 +7,7 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 ## The settings
 
 1. **A page of tiles** in place of the one scroll. Order: Your bar, Cover, Lyrics, Work, Leave out (`SPEC-leave-out.md`), Genre, mood,
-   AcoustID, Look, Undo, What is running, Setup, About. Your bar, Work, Leave out and Look are wide, the others share a row in pairs; with large
+   AcoustID, Look, Backup (since release 12, `SPEC-backup.md`), Undo, What is running, Setup, About. Your bar, Work, Leave out, Look and Backup are wide, the others share a row in pairs; with large
    letters (font scale above 1.3) every tile has a row of its own, and so has each button of a choice on the pages, so that no word is cut. In a build without the app's AcoustID
    key that tile is left out and its neighbour is wide.
 2. **Each tile** shows its name, one line and a picture that say how it is set now, and is one button for a screen reader (name
