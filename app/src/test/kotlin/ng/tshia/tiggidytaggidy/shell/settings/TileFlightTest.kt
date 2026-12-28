@@ -123,15 +123,15 @@ class TileFlightTest {
         assertTrue("its picture lies on it", from.inflate(1f).contains(first.picture.center))
         assertTrue(flight.hides(SettingsPlace.COVER))
         assertFalse(flight.hides(SettingsPlace.LYRICS))
-        var last = first
+        var last: TileFrame = first
         while (flight.phase == FlightPhase.OPENING) {
             flight.frame(0f)?.let { last = it }
             frames(1)
         }
         val head = compose.onNodeWithTag(PAGE_PICTURE_TAG).fetchSemanticsNode().boundsInRoot
-        assertNear(head, last!!.tile.rect)
-        assertEquals(64f, last!!.tile.top, 1f)
-        assertTrue("its picture grew", last!!.picture.width > first.picture.width)
+        assertNear(head, last.tile.rect)
+        assertEquals(64f, last.tile.top, 1f)
+        assertTrue("its picture grew", last.picture.width > first.picture.width)
         assertNull(flight.frame(0f))
         assertEquals(1f, flight.screenAlpha)
     }
