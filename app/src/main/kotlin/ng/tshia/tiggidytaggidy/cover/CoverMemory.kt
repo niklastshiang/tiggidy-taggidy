@@ -144,6 +144,23 @@ class CoverMemory(private val db: QueueDatabase) {
         )
     }
 
+    /** Every song whose cover the owner chose, with the file it is remembered for. */
+    fun keptByOwner(): Map<Uri, FileStamp> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri, size, date_modified, generation_modified FROM $TABLE " +
+                    "WHERE outcome = ?",
+                arrayOf(KEPT),
+            )
+            .use { rows ->
+                buildMap {
+                    while (rows.moveToNext()) {
+                        val stamp = FileStamp(rows.getLong(1), rows.getLong(2), rows.getLong(3))
+                        put(Uri.parse(rows.getString(0)), stamp)
+                    }
+                }
+            }
+
     /** Forgets [uri] (Retry). */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))

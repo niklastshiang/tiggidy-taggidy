@@ -129,6 +129,23 @@ internal val settingsList: List<Setting> =
         lookSettings +
         listOf(
             Setting(
+                SettingsPlace.BACKUP,
+                R.string.tile_backup,
+                pageLine(SettingsPlace.BACKUP),
+                R.string.find_backup,
+                listOf(
+                    R.string.backup_save_title,
+                    R.string.backup_save_text,
+                    R.string.backup_key,
+                    R.string.backup_save,
+                    R.string.backup_restore,
+                    R.string.backup_restore_text,
+                    R.string.backup_open,
+                    R.string.backup_undo_title,
+                    R.string.backup_undo,
+                ),
+            ),
+            Setting(
                 SettingsPlace.UNDO,
                 R.string.settings_undo_delete,
                 pageLine(SettingsPlace.UNDO),

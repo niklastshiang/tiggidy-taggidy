@@ -69,6 +69,13 @@ internal fun leaveOutDrawing(some: Boolean, beat: () -> Beat = { Beat.Rest }): D
     return { fit(158f, 66f) { folders(share(out), beat(), ink) } }
 }
 
+/** The picture of "Backup": what one phone knows goes to the other. */
+@Composable
+internal fun backupDrawing(beat: () -> Beat = { Beat.Rest }): Drawing {
+    val ink = Ink(MaterialTheme.colorScheme, LocalTiggidyColors.current.good)
+    return { fit(162f, 82f) { twoPhones(beat(), ink) } }
+}
+
 /**
  * The picture of [place] as it is set now (SPEC-settings-tiles 2 and 3): the tile and the head of
  * its page draw the same one. What the owner changes moves to its new state (SPEC-lively-look 3).
@@ -114,6 +121,7 @@ internal fun placeDrawing(
             return { fit(96f, 76f) { fingerprint(share(inner), share(outer), beat(), ink) } }
         }
         SettingsPlace.LOOK -> lookDrawing(state, ink, beat)
+        SettingsPlace.BACKUP -> backupDrawing(beat)
         SettingsPlace.UNDO -> {
             val some by level(state.hasUndoData)
             return { fit(76f, 76f) { turnBack(share(some), beat(), ink) } }
@@ -351,6 +359,43 @@ private fun folder(x: Float, y: Float, width: Float, height: Float): Path =
 
 private const val TAB = 0.42f
 private const val TAB_HEIGHT = 0.16f
+
+/**
+ * The old phone with its notes, an arrow, and the new one with a tick. The arrow goes over from
+ * time to time, and the tick pops when it arrives.
+ */
+private fun DrawScope.twoPhones(beat: Beat, ink: Ink) {
+    val now = beat.at(3_600)
+    drawRoundRect(
+        ink.faint,
+        Offset(1.5f, 1.5f),
+        Size(47f, 79f),
+        CornerRadius(10f),
+        Stroke(3f),
+    )
+    for ((y, width) in listOf(28f to 22f, 40f to 22f, 52f to 13f)) {
+        pill(ink.faint, 14f, y - 2, width, 4f)
+    }
+    val arrow =
+        Path().apply {
+            moveTo(64f, 41f)
+            lineTo(96f, 41f)
+            moveTo(85f, 30f)
+            lineTo(97f, 41f)
+            lineTo(85f, 52f)
+        }
+    translate(8f * hump(now, 0f, 0.5f), 0f) { drawPath(arrow, ink.main, style = round(4f)) }
+    drawRoundRect(ink.main, Offset(112f, 0f), Size(50f, 82f), CornerRadius(11f))
+    val tick =
+        Path().apply {
+            moveTo(126f, 42f)
+            lineTo(134f, 50f)
+            lineTo(148f, 34f)
+        }
+    scale(1f + 0.3f * hump(now, 0.25f, 0.6f), Offset(137f, 42f)) {
+        drawPath(tick, ink.onMain, style = round(4f))
+    }
+}
 
 /** A sound's bars, coloured as far as the models that hear it are [ready]; those ones move. */
 private fun DrawScope.sound(ready: Float, beat: Beat, ink: Ink) {

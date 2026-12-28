@@ -74,6 +74,7 @@ class SetupRouteTest {
     private var done = 0
     private var storedMode: WriteMode? = null
     private var barChosen = false
+    private var asksForBackup = false
     private val stores = mutableListOf<WriteMode>()
     private val bars = mutableListOf<BarChoice>()
 
@@ -120,6 +121,7 @@ class SetupRouteTest {
                 barChosen = true
                 true
             },
+            asksForBackup = asksForBackup,
             giveConsent = { group ->
                 consents++
                 groups += group
@@ -367,5 +369,13 @@ class SetupRouteTest {
                     }
             compose.onNodeWithText(if (atQuestion) "Continue" else "Skip").performClick()
         }
+    }
+
+    @Test
+    fun withoutAWayToOpenABackupTheQuestionIsNotAsked() {
+        asksForBackup = true
+        show()
+        compose.onNodeWithText("Your songs, centre stage").assertExists()
+        assertEquals(true, SetupStore(prefs).backupAsked)
     }
 }

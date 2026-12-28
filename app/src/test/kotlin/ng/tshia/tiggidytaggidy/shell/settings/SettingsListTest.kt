@@ -11,7 +11,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import ng.tshia.tiggidytaggidy.backup.HEAD
+import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
+import ng.tshia.tiggidytaggidy.shell.backup.BackupActions
+import ng.tshia.tiggidytaggidy.shell.backup.BackupPage
+import ng.tshia.tiggidytaggidy.shell.backup.BackupState
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -38,6 +43,12 @@ class SettingsListTest {
     private var place by mutableStateOf(SettingsPlace.BAR)
     private var state by mutableStateOf(everySetting())
 
+    private fun restored() =
+        BackupState(
+            keyThere = true,
+            left = RestoreLeft(HEAD, emptyList(), emptyList(), connect = false),
+        )
+
     private fun texts(node: SemanticsNode) =
         node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
 
@@ -54,7 +65,12 @@ class SettingsListTest {
             resources = LocalResources.current
             TiggidyTheme(darkTheme = false) {
                 Column {
-                    PlaceContent(place, state, PageActions(), details = doing())
+                    // The backup has a page of its own, with a key to save along and a restore to undo.
+                    if (place == SettingsPlace.BACKUP) {
+                        BackupPage(restored(), BackupActions(), onBack = {})
+                    } else {
+                        PlaceContent(place, state, PageActions(), details = doing())
+                    }
                 }
             }
         }

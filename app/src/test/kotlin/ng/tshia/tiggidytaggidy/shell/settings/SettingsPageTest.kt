@@ -72,6 +72,8 @@ class SettingsPageTest {
             SettingsPlace.GENRE_MOOD to listOf("Genre and mood models"),
             SettingsPlace.ACOUSTID to listOf("Connect AcoustID"),
             SettingsPlace.LOOK to listOf("Colours", "Group new songs by"),
+            // New in release 12, and a page of its own (BackupPageTest).
+            SettingsPlace.BACKUP to emptyList(),
             SettingsPlace.UNDO to listOf("Delete undo data"),
             SettingsPlace.RUNNING to listOf("What the app is doing"),
             SettingsPlace.SETUP to listOf("Music access", "Battery"),

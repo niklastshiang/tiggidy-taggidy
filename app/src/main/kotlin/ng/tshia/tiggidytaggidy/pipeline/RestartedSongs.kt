@@ -19,9 +19,15 @@ import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
  * What the owner said a song is (SPEC-assign 8), for the file with [stamp]: the match's [identity]
- * (null: only the name), and whether the cover is his.
+ * (null: only the name), whether the cover is his, and the [tempo] a restore brought back as his
+ * (SPEC-backup 13).
  */
-data class OwnersWord(val stamp: FileStamp, val identity: Identity?, val ownCover: Boolean)
+data class OwnersWord(
+    val stamp: FileStamp,
+    val identity: Identity?,
+    val ownCover: Boolean,
+    val tempo: UInt? = null,
+)
 
 /**
  * The owner's last word per song, for as long as the process lives: a turn that had the song when
@@ -91,6 +97,7 @@ fun forgetForRestart(
         words.of(uri)?.let { word ->
             word.identity?.let { identities.remember(uri, word.stamp, Recalled.Found(it)) }
             if (word.ownCover) covers.remember(uri, word.stamp, CoverRecalled.KeptByOwner)
+            word.tempo?.let { tempos.rememberOwners(uri, word.stamp, it) }
         }
     }
 }

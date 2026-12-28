@@ -48,6 +48,38 @@ class TempoMemory(private val db: QueueDatabase) {
     fun rememberOwners(uri: Uri, stamp: FileStamp, bpm: UInt) =
         change(uri, stamp) { it.copy(owners = bpm) }
 
+    /** Every tempo the owner chose, with the file it is remembered for. */
+    fun owners(): Map<Uri, Pair<FileStamp, UInt>> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri, size, date_modified, generation_modified, owners FROM $TABLE " +
+                    "WHERE owners IS NOT NULL",
+                null,
+            )
+            .use { rows ->
+                buildMap {
+                    while (rows.moveToNext()) {
+                        val stamp = FileStamp(rows.getLong(1), rows.getLong(2), rows.getLong(3))
+                        put(Uri.parse(rows.getString(0)), stamp to rows.getLong(4).toUInt())
+                    }
+                }
+            }
+
+    /**
+     * Puts [to] (null: none) in the place of the owner's tempo [from] for [uri], whatever its file
+     * is by now; does nothing when another one is remembered (SPEC-backup 15).
+     */
+    fun exchangeOwners(uri: Uri, from: UInt, to: UInt?) {
+        val row = ContentValues()
+        row.put("owners", to?.toLong())
+        db.writableDatabase.update(
+            TABLE,
+            row,
+            "uri = ? AND owners = CAST(? AS INTEGER)",
+            arrayOf(uri.toString(), "$from"),
+        )
+    }
+
     /** The app's own write changed the file from [before] to [after]: the memory goes along. */
     fun follow(uri: Uri, before: FileStamp, after: FileStamp) {
         db.writableDatabase.update(

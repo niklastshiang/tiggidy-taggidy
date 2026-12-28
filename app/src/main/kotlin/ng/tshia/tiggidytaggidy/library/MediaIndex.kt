@@ -111,7 +111,8 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
             val songs = rows.map { it.toSong() }
             val stamps = rows.mapNotNull { row -> row.stamp?.let { row.uri to it } }.toMap()
             queue.enqueue(volume, songs, generation, stamps)
-            seen += songs
+            // One a backup waited for may have been left out just now (SPEC-backup 10).
+            seen += songs.filterNot(queue::leftOut)
         }
         gone += dropGone(volumes)
         return IndexChanges(seen.distinctBy { it.uri }, gone)
@@ -136,7 +137,8 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
                 rows
                     .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
                     .map { it.toSong() }
-            queue.enqueueUnknown(volume, songs, marked)
+            val stamps = rows.mapNotNull { row -> row.stamp?.let { row.uri to it } }.toMap()
+            queue.enqueueUnknown(volume, songs, marked, stamps)
         }
     }
 

@@ -85,6 +85,12 @@ task_core() {
   cargo llvm-cov --workspace --quiet --fail-under-lines 85 --summary-only
 }
 
+# Gradle prints only the first finding of Lint; in CI the report with the others is out of reach.
+lint_findings() {
+  local report=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+  if in_part build && [[ -f "$report" ]]; then cat "$report" >&2; fi
+}
+
 # One Gradle call for whatever the part asks for: without a part, that is quicker than two.
 task_app() {
   local tasks=()
@@ -93,7 +99,7 @@ task_app() {
     tasks+=(:app:testDebugUnitTest :app:koverVerifyDebug)
   fi
   if in_part build; then tasks+=(:app:lintDebug :app:assembleDebug :app:runtimeLibraries); fi
-  ./gradlew --quiet "${tasks[@]}"
+  ./gradlew --quiet "${tasks[@]}" || { local code=$?; lint_findings; exit "$code"; }
   # What the app shows under "Licences" is what is built into it.
   if in_part build; then python3 scripts/licences.py --check; fi
 }

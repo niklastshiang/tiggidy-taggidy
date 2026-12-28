@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,6 +16,8 @@ import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.Place
+import ng.tshia.tiggidytaggidy.shell.backup.BackupController
+import ng.tshia.tiggidytaggidy.shell.backup.BackupRoute
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
@@ -30,7 +33,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
  * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [counts] and
- * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out".
+ * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out", [backup] the one
+ * of the page "Backup".
  */
 @Composable
 fun SettingsRoute(
@@ -47,9 +51,21 @@ fun SettingsRoute(
     counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     leaveOut: LeaveOutController? = null,
+    backup: BackupController? = null,
 ) {
     if (place == SettingsPlace.LEAVE_OUT && leaveOut != null) {
         LeaveOutRoute(leaveOut, onBack, onTop, modifier)
+        return
+    }
+    if (place == SettingsPlace.BACKUP && backup != null) {
+        ComesToFrontEffect(onTop) { controller.reload() }
+        val settings by controller.state.collectAsState()
+        // A restored backup changes the settings, which the theme and the tiles follow.
+        val changes = backup.state.collectAsState().value.changes
+        LaunchedEffect(changes) { if (changes > 0) controller.reload() }
+        // A build without the app's key cannot connect.
+        val connect = { onOpen(SettingsPlace.ACOUSTID) }.takeIf { settings?.acoustId != null }
+        BackupRoute(backup, onBack, connect, onTop, modifier)
         return
     }
     val shownDetails = details.takeIf { place == null || place == SettingsPlace.RUNNING }

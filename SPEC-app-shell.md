@@ -47,6 +47,7 @@ no longer "Wi-Fi only"; the button reads "Download", the waiting state "Waiting 
 without a data limit"); 8. since release 5, the consent to the genre and mood models, with their size and
 their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 
+- **Since release 12 (app-shell-163):** before the steps the setup asks "Been here before?": open a backup or begin without (`SPEC-backup.md` 18). After a restore the bar step, and the mode step when the backup holds a mode, are left out.
 - **Since release 7 (app-shell-76):** a step "Shall I just do it, or ask first?" (`SetupStep.WRITE_MODE`) sits between 2 (`ACCESS_MEDIA_LOCATION`) and 3 (`MANAGE_MEDIA`), so the setup has 9 steps (8 on a phone without GrapheneOS's Network step, as before). "Just do it" is preselected; nothing is stored until "Continue"; the step has no "Skip". Titles of the two permission steps read "Allow writing, part 1/2". An installation that updates from release 6 sees none of this and stays automatic (see SPEC-suggestions, app-shell-76).
 - A step can be skipped (except the mode step). A skipped or later revoked requirement shows as a notice at the top of
   the list, with the button that fixes it; nothing blocks the list. Since release 8 (library-37b) the notifications step is

@@ -224,6 +224,29 @@ private fun PageHead(
     }
 }
 
+/**
+ * The picture of [place] as large as at the head of its page, for a screen that is not that page:
+ * it neither folds nor grows from a tile. It moves while the screen is [onTop].
+ */
+@Composable
+internal fun StandingHead(
+    place: SettingsPlace,
+    onTop: Boolean,
+    drawing: @Composable (beat: () -> Beat) -> Drawing,
+) {
+    val seen = rememberSeen(rememberBeats(onTop))
+    Box(
+        Modifier.fillMaxWidth()
+            .height(HeadHeight)
+            .clip(RoundedCornerShape(HeadCorner))
+            .background(place.container(MaterialTheme.colorScheme))
+            .testTag(PAGE_PICTURE_TAG),
+        Alignment.Center,
+    ) {
+        Picture(drawing(seen.beat), seen.place.size(320.dp, 160.dp))
+    }
+}
+
 /** The app's name and version; they come in when the tile has landed. */
 @Composable
 private fun AppName() {

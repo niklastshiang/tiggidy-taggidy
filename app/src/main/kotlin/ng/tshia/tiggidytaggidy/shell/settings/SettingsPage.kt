@@ -134,6 +134,8 @@ internal fun PlaceContent(
         SettingsPlace.WORK -> WorkPage(scope)
         // It has a page of its own, which is lazy: LeaveOutPage.
         SettingsPlace.LEAVE_OUT -> Unit
+        // So has it, because a file that is open takes its place: BackupRoute.
+        SettingsPlace.BACKUP -> Unit
         SettingsPlace.GENRE_MOOD ->
             GenreMoodModels(state.genreMood, actions.downloadGenreMood, actions.deleteGenreMood)
         SettingsPlace.ACOUSTID ->

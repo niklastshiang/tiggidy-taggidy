@@ -213,7 +213,7 @@ private fun LeftOutRow(song: LeftOutSong, shape: Shape, onBringBack: () -> Unit)
 
 /** One row of a group on its own surface; [modifier] is what a tap on it does. */
 @Composable
-private fun Surfaced(
+internal fun Surfaced(
     shape: Shape,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
@@ -233,7 +233,7 @@ private fun Surfaced(
 
 /** A line of text on the page; a [loud] one says that something did not work. */
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier, loud: Boolean = false) {
+internal fun Note(text: String, modifier: Modifier = Modifier, loud: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier.then(

@@ -1,0 +1,105 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Release 12: Sichern und Wiederherstellen (Entwurf)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#8d8b94;font-family:Roboto,'Roboto Flex','Segoe UI','Noto Sans','DejaVu Sans',sans-serif;display:flex;flex-wrap:wrap;gap:32px;width:1400px}
+figure{margin:0}figcaption{font-size:20px;font-weight:700;color:#fff;margin:0 0 12px 8px}
+.p{--pr:#5B4AB8;--op:#fff;--pc:#E4DFFF;--opc:#2A1C85;--sc:#D5CFF0;--osc:#1C1B21;--bg:#FCF8FF;--on:#1C1B21;--ov:#48464F;--c:#F0ECF9;--ch:#E5E0EE;--ol:#79767F;--olv:#C9C5D0;--good:#1B6E3C;
+position:relative;width:412px;height:915px;overflow:hidden;background:var(--bg);color:var(--on);border-radius:36px}
+.p.d{--pr:#C6BFFF;--op:#2D1F88;--pc:#44399F;--opc:#E4DFFF;--sc:#48464F;--osc:#E5E1E9;--bg:#141318;--on:#E5E1E9;--ov:#C9C5D0;--c:#201F25;--ch:#2B292F;--ol:#938F99;--olv:#48464F;--good:#86D6A0}
+.st{height:40px;padding:11px 26px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+h1{font-size:45px;line-height:50px;font-weight:800;color:var(--pr);margin:0;letter-spacing:-1px}
+.in{padding:0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{position:relative;border-radius:28px;background:var(--c);overflow:hidden;height:158px}
+.t.w{grid-column:1/3;height:126px}.t.first{height:172px;background:var(--pc);color:var(--opc)}
+.t.look{background:var(--sc);color:var(--osc)}
+.t b{position:absolute;left:18px;font-size:18px;line-height:22px;font-weight:700;bottom:32px}
+.t i{position:absolute;left:18px;right:12px;bottom:13px;font-style:normal;font-size:13px;line-height:17px;color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t.first i,.t.look i{color:inherit;opacity:.8}
+.t.w b{bottom:auto;top:40px}.t.w i{bottom:auto;top:65px;right:auto;width:170px;white-space:normal}
+.t.first b{top:20px;font-size:24px;line-height:28px}.t.first i{top:51px;font-size:14px;width:300px}
+.t svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.bar{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}
+.nav{flex:1;height:64px;border-radius:32px;background:var(--ch);padding:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0002}
+.nav span{height:48px;min-width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ov);position:relative}
+.nav .on{background:var(--pr);color:var(--op);padding:0 18px;font-size:15px;font-weight:650}
+.act{width:64px;height:64px;border-radius:22px;background:var(--pc);color:var(--opc);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0002}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,var(--bg) 60%)}
+.hg{position:absolute;bottom:9px;left:140px;width:132px;height:5px;border-radius:3px;background:var(--on);opacity:.75}
+.bd{position:absolute;top:4px;right:6px;background:var(--pr);color:var(--op);font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
+.r{background:var(--c);min-height:62px;border-radius:6px;padding:8px 16px;display:flex;align-items:center;gap:12px;margin-bottom:3px}
+.r.a{border-radius:28px 28px 6px 6px}.r.z{border-radius:6px 6px 28px 28px}.r.a.z{border-radius:28px}
+.r div{flex:1;font-size:16px;line-height:22px}.r small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pr);position:relative;flex:none}.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--op)}
+.sw.off{background:var(--ch);border:2px solid var(--ol)}.sw.off:after{right:auto;left:6px;top:6px;width:16px;height:16px;background:var(--ol)}
+.head{position:relative;background:var(--pc);color:var(--opc);border-radius:32px;height:200px;margin-bottom:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;height:64px;font-size:26px;font-weight:750;color:var(--pr)}
+.top u{width:44px;height:44px;border-radius:22px;background:var(--c);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--on)}
+.song{background:var(--c);border-radius:6px;padding:12px;display:flex;gap:14px;margin-bottom:3px}
+.cv{width:52px;height:52px;border-radius:14px;flex:none}.song b{font-size:16px;font-weight:600;display:block}.song small{font-size:13px;color:var(--ov);display:block}
+.s{display:flex;gap:3px;margin:7px 0 4px}.s span{flex:1;height:6px;border-radius:3px;background:var(--pr)}.s .m{background:none;border:1.5px solid var(--ol)}
+.pill{height:44px;border-radius:22px;background:var(--ch);padding:0 18px;display:inline-flex;align-items:center;font-size:15px;font-weight:600}.pill.on{background:var(--pr);color:var(--op)}
+.ch{display:flex;gap:3px}.ch span{flex:1;height:52px;background:var(--ch);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}.ch span:first-child{border-radius:26px 8px 8px 26px}.ch span:last-child{border-radius:8px 26px 26px 8px}.ch .on{background:var(--pr);color:var(--op);border-radius:26px!important}
+h2{font-size:20px;line-height:26px;color:var(--pr);margin:18px 8px 8px;font-weight:720}
+.f{border:2px solid var(--olv);border-radius:20px;padding:7px 16px 8px;margin-bottom:8px;font-size:17px;line-height:22px}.f small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.bt{height:48px;border-radius:24px;background:var(--pr);color:var(--op);padding:0 22px;display:inline-flex;align-items:center;font-size:15px;font-weight:650;gap:8px}
+.bt.o{background:none;color:var(--pr);border:2px solid var(--olv)}
+.card{background:var(--c);border-radius:32px;padding:18px 18px 16px 20px;margin-bottom:12px}.card b{font-size:18px;line-height:24px;display:block}.card p{font-size:14px;line-height:20px;margin:4px 0 14px;color:var(--ov)}
+.x{width:24px;height:24px;border-radius:7px;background:var(--pr);color:var(--op);flex:none;display:flex;align-items:center;justify-content:center}.x.n{background:none;border:2px solid var(--ol)}
+.okk{color:var(--good);font-weight:600}.old{color:var(--ov)}
+.foot{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}.foot .bt{flex:1;justify-content:center;height:56px;border-radius:28px}
+.menu{position:absolute;right:16px;top:98px;width:270px;background:var(--ch);border-radius:20px;padding:8px 0;box-shadow:0 4px 16px #0003}.menu div{padding:13px 18px;font-size:16px}.menu .on{background:var(--pc);color:var(--opc);font-weight:600}
+</style></head><body><script>
+const I={songs:'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',sugg:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4',set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5',run:'M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5',back:'M20 12H4M11 5l-7 7 7 7',log:'M12 7v5l3.5 2M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4h-4',find:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21'};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${`<path d="${I[n]}"/>`}</svg>`;
+const st='<div class="st"><span>09:00</span><span>100 %</span></div>';
+const nav=(k,n=9)=>`<div class="fade"></div><div class="bar"><div class="nav">${[['songs','Songs'],['sugg','Vorschläge'],['log','Log'],['set','Einstellungen']].map(([i,l])=>i==k?`<span class="on">${ic(i)}${l}</span>`:`<span>${ic(i)}${i=='sugg'&&n?`<em class="bd" style="font-style:normal">${n}</em>`:''}</span>`).join('')}</div>${k=='set'||k=='log'?'':`<div class="act">${ic('run',26)}</div>`}</div><div class="hg"></div>`;
+const V=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}">${b}</svg>`;
+
+I.check='M5 12.5l4.5 4.5L19 7.5';I.more='M12 5.5v.01M12 12v.01M12 18.5v.01';I.x='M6 6l12 12M18 6L6 18';
+const hd=(t,more)=>`<div class="top"><u>${ic('back')}</u><span style="flex:1">${t}</span>${more?`<span style="color:var(--on);margin-right:10px">${ic('more')}</span>`:''}</div>`;
+const cv=(a,b,s=52)=>`<div class="cv" style="width:${s}px;height:${s}px;background:linear-gradient(140deg,${a},${b})"></div>`;
+const hg='<div class="hg"></div>';
+
+I.file='M6 3h8l5 5v13H6zM14 3v5h5';I.warn='M12 4L2.5 20h19zM12 10v4.5M12 17.2v.01';
+const lead=(t)=>`<p style="font-size:15px;line-height:21px;color:var(--ov);margin:2px 8px 14px">${t}</p>`;
+const pic=(y=0)=>`<rect x="206" y="${22+y}" width="50" height="82" rx="11" fill="none" stroke="var(--olv)" stroke-width="3"/><rect x="318" y="${22+y}" width="50" height="82" rx="11" fill="var(--pr)"/><path d="M270 ${63+y}h32M291 ${52+y}l12 11-12 11" fill="none" stroke="var(--pr)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M332 ${64+y}l8 8 14-16" fill="none" stroke="var(--op)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 ${50+y}h22M220 ${62+y}h22M220 ${74+y}h13" stroke="var(--olv)" stroke-width="4" stroke-linecap="round"/>`;
+const colours=['#a8324a','#a04a00','#7a5c00','#4d6b00','#1b6e3c','#006b5f','#00658b','#2a5bb8','#5b4ab8','#8038a0','#9c2f78'].map((c,i)=>{const a=i/11*6.283;return `<circle cx="${(296+40*Math.cos(a)).toFixed(1)}" cy="${(63+40*Math.sin(a)).toFixed(1)}" r="6" fill="${c}"/>`}).join('');
+const tile=`${st}<div class="in"><div style="height:16px"></div><div class="g">
+<div class="t w look"><b>Aussehen</b><i>Original, nach Woche</i>${V(388,126,colours+'<circle cx="296" cy="63" r="17" fill="var(--pr)"/>')}</div>
+<div class="t w" style="outline:3px solid var(--pr);outline-offset:2px"><b>Sicherung</b><i>Zuletzt am 28. Dezember</i>${V(388,126,pic())}</div>
+<div class="t"><b>Rückgängig</b><i>1,2 GB belegt</i>${V(190,158,'<path d="M66 28L48 45l18 17M50 45h54a19 19 0 0 1 0 38H62" fill="none" stroke="var(--pr)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')}</div>
+<div class="t"><b>Was läuft</b><i>Gerade Ruhe im Studio</i>${V(190,158,'<path d="M20 56h150" stroke="var(--olv)" stroke-width="6" stroke-linecap="round"/>')}</div>
+</div></div>${nav('set')}`;
+const row=(n,s,k,r='')=>`<div class="r ${k}" style="min-height:64px"><div>${n}<small style="font-size:13px;line-height:18px">${s}</small></div>${r}</div>`;
+const ok=`<span style="color:var(--good)">${ic('check',24)}</span>`,no=`<span style="color:var(--ov)">${ic('x',22)}</span>`;
+const keyRow=(on)=>`<div style="display:flex;align-items:center;gap:12px;margin:0 0 14px"><div style="flex:1;font-size:15px;line-height:20px">AcoustID-Schlüssel mitsichern<small style="display:block;font-size:12px;line-height:16px;color:var(--ov)">Dann braucht die Sicherung ein Passwort</small></div><span class="sw ${on?'':'off'}"></span></div>`;
+const page=`${st}<div class="in">${hd('Sicherung')}
+<div class="card"><b>Sichern</b><p>Eine Datei mit allem, was du in der App entschieden hast. Du suchst aus, wohin sie kommt. Die App lädt sie nirgends hoch.</p>${keyRow(0)}<span class="bt">${ic('file',20)}Sicherung speichern</span></div>
+<div class="card"><b>Wiederherstellen</b><p>Zeigt erst, was in der Datei steckt. Deine Musikdateien ändern sich dabei nicht.</p><span class="bt o">Sicherung öffnen</span></div>
+<h2>Das ist drin</h2>${row('Deine Einstellungen','Messlatte, Cover, Arbeit, Aussehen','a',ok)}${row('Was du auslässt','Ordner und einzelne Songs','',ok)}${row('Was zu deinen Songs gehört','Zuordnungen, eigene Cover, Abgelehntes','z',ok)}
+<h2>Das nicht</h2>${row('Musik, Cover und Songtexte','Kopiere deine Musikordner selbst, mit den .lrc-Dateien','a',no)}${row('Deine Daten für „Rückgängig“','Sie gehören zu den Dateien auf diesem Handy','z',no)}</div>${hg}`;
+const setup=`${st}<div class="in" style="padding:70px 24px 0"><h1 style="font-size:40px;line-height:46px">Schon einmal hier gewesen?</h1><p style="font-size:17px;line-height:25px;color:var(--ov);margin:16px 0 26px">Mit einer Sicherung von deinem alten Handy geht es da weiter, wo du aufgehört hast.</p>
+<div class="head" style="height:190px">${V(364,190,'<g transform="translate(-216 -23) scale(1.38)">'+pic(16)+'</g>')}</div>
+<p style="font-size:14px;line-height:20px;color:var(--ov);margin:16px 4px">Android fragt dabei zuerst nach dem Zugriff auf deine Musik, damit die App deine Songs wiederfindet. Die übrige Einrichtung kommt danach.</p></div>
+<div class="foot" style="flex-direction:column;left:24px;right:24px"><span class="bt" style="flex:none">Sicherung öffnen</span><span class="bt o" style="flex:none">Ohne Sicherung anfangen</span></div>${hg}`;
+const small=(t)=>`<span class="bt o" style="height:42px;padding:0 15px;font-size:14px;white-space:nowrap">${t}</span>`;
+const prev=`${st}<div class="in">${hd('Wiederherstellen')}<div class="card" style="background:var(--pc);color:var(--opc);display:flex;gap:16px;align-items:center;padding:18px"><span>${ic('file',38)}</span><div><b>Sicherung vom 28. Dezember</b><div style="font-size:14px;line-height:19px;opacity:.85">Aus Version 12 · 734 Songs</div></div></div>
+<h2>Einstellungen</h2>${row('Alle Einstellungen','Ersetzen die auf diesem Handy. Auch „Einfach machen“.','a z',ok)}
+<h2>Auslassen</h2>${row('Download/Sprachmemos','Gibt es hier auch','a',ok)}${row('Music/Hörbücher','Gibt es hier nicht','',small('Ordner wählen'))}${row('1 einzelner Song','Gefunden','z',ok)}
+<div style="display:flex;gap:10px;font-size:14px;line-height:19px;color:var(--ov);margin:10px 8px 0"><span style="flex:none;color:var(--pr)">${ic('warn',20)}</span><span>Solange ein Ordner offen ist, steht die App auf „Vorher fragen“. So schreibt sie nicht in deine Hörbücher.</span></div>
+<h2>Songs</h2>${row('721 von 734 gefunden','Auch wenn sie jetzt in anderen Ordnern liegen','a',ok)}${row('13 noch nicht da','Die App merkt sie sich, bis du sie kopierst','z')}</div>
+<div class="foot"><span class="bt o">Abbrechen</span><span class="bt">Wiederherstellen</span></div>${hg}`;
+const done=`${st}<div class="in">${hd('Sicherung')}<div class="card" style="background:var(--pc);color:var(--opc)"><b style="font-size:22px;line-height:28px">Fast alles wieder da</b><p style="color:inherit;margin-bottom:0">Einstellungen, Ausgelassenes und 721 Songs sind übernommen. Deine Musikdateien sind unverändert.</p></div>
+<h2>Das fehlt noch</h2>${row('AcoustID','Auf dem alten Handy warst du verbunden','a',small('Verbinden'))}${row('Music/Hörbücher','Bis dahin gilt „Vorher fragen“','',small('Ordner wählen'))}${row('13 Songs','Kommen von selbst dazu, sobald sie auf dem Handy sind','z',small('Zeigen'))}
+<div class="card" style="margin-top:20px"><b>Doch lieber wie vorher?</b><p>Die App hat sich gemerkt, wie dieses Handy vor dem Wiederherstellen eingestellt war.</p><span class="bt o">Rückgängig</span></div></div>${hg}`;
+const err=(t,p,b)=>`<div class="card"><div style="color:var(--pr);margin-bottom:8px">${ic('warn',28)}</div><b>${t}</b><p>${p}</p>${b}</div>`;
+const bad=`${st}<div class="in">${hd('Wiederherstellen')}${lead('Je nach Datei steht hier eine dieser Karten:')}
+${err('Diese Sicherung ist neuer als deine App','Sie kommt aus Version 14, hier läuft Version 12. Aktualisiere erst die App. Bis dahin bleibt hier alles, wie es ist.','<span class="bt">Neue Version holen</span>')}
+${err('Diese Datei ist beschädigt','Ein Teil fehlt, vielleicht wurde sie nicht ganz kopiert. Es wurde nichts geändert.','<span class="bt o">Andere Datei öffnen</span>')}
+${err('Das ist keine Sicherung','Die Datei stammt nicht von Tiggidy Taggidy. Es wurde nichts geändert.','<span class="bt o">Andere Datei öffnen</span>')}</div>${hg}`;
+const pw=(l,v)=>`<div class="f" style="background:var(--bg)"><small>${l}</small>${v}</div>`;
+const key=`${st}<div class="in">${hd('Sicherung')}<div class="card"><b>Sichern</b><p>Eine Datei mit allem, was du in der App entschieden hast. Du suchst aus, wohin sie kommt. Die App lädt sie nirgends hoch.</p>${keyRow(1)}${pw('Passwort','••••••••••')}${pw('Passwort noch einmal','••••••••••')}<p style="margin:8px 2px 14px">Merke es dir gut: Ohne das Passwort lässt sich diese Sicherung nicht öffnen, auch nicht von uns.</p><span class="bt">${ic('file',20)}Sicherung speichern</span></div></div>${hg}`;
+const ask=`${st}<div class="in">${hd('Wiederherstellen')}<div class="card" style="background:var(--pc);color:var(--opc);display:flex;gap:16px;align-items:center;padding:18px"><span>${ic('file',38)}</span><div><b>Sicherung vom 28. Dezember</b><div style="font-size:14px;line-height:19px;opacity:.85">Aus Version 12 · mit Passwort</div></div></div><div class="card">${'<b>Passwort der Sicherung</b><p>Du hast es beim Speichern festgelegt.</p>'}${pw('Passwort','••••••••')}<p style="color:#b3261e;margin:2px 2px 14px">Das Passwort stimmt nicht.</p><span class="bt">Weiter</span></div></div>${hg}`;
+document.body.innerHTML=[['1 Neue Kachel',tile],['2 Kachel geöffnet',page],['3 Neues Handy, vor der Einrichtung',setup],['4 Erst zeigen, dann übernehmen',prev],['5 Danach',done],['6 Datei passt nicht',bad],['7 Mit AcoustID-Schlüssel',key],['8 Passwort beim Öffnen',ask]].map(([c,h])=>`<figure><figcaption>${c}</figcaption><div class="p">${h}</div></figure>`).join('');
+</script></body></html>
