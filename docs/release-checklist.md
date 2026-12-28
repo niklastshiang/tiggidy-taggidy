@@ -23,7 +23,7 @@ that matters adds a line under "Tried by hand".
 ## Tried by hand, on the phone, with the release APK
 
 - [ ] Install over the previous release: the app starts, settings, queue and index are kept.
-- [ ] Fresh install: the setup's steps (nine on GrapheneOS, eight elsewhere: `SetupStep` has nine entries, and the Network step shows only on GrapheneOS or when that permission is off), GrapheneOS's own dialogs included; a skipped step
+- [ ] Fresh install: the setup's steps (up to ten on GrapheneOS, nine elsewhere: `SetupStep` has ten entries, the two model steps come only while the bar needs them, and the Network step shows only on GrapheneOS or when that permission is off), GrapheneOS's own dialogs included; a skipped step
       shows as a notice and can be fixed from the list.
 - [ ] A song without lyrics copied into `Music/`: it appears in the list and is looked up; with the app open (or opened
       once since, where the system blocks requests from the background, see the write grants below) it gets LRCLIB's synced
@@ -45,7 +45,7 @@ that matters adds a line under "Tried by hand".
 - [ ] An Opus file: tags, cover and synced lyrics written, the audio packets the same.
 - [ ] A song for which LRCLIB has only plain text: aligned by the service while charging; the
       progress card and the notification show; Cancel stops it.
-- [ ] "Synchronise now" without power; the stop at 20 %.
+- [ ] "Work on songs now" without power; the stop at 20 %.
 - [ ] Settings: an item of the bar switched off changes the list at once; the colours (original,
       Material You, own colour); the cover quality; "Delete models" of each group (lyrics, genre and mood)
       asks, leaves the other group alone, and "Download" brings them back.
@@ -81,6 +81,13 @@ that matters adds a line under "Tried by hand".
       the new value in another player (Symfonium) and in the app, not the old ID3v1 one.
 - [ ] LRCLIB asked with one artist name (release 7; SPEC-lyrics-artist-fallback): a song by two artists ("A, B") whose synced
       lyrics LRCLIB holds only under "A" gets them; the whole tag is still asked first.
+- [ ] The status card (release 8; SPEC-status): "x of y songs done" moves while a run works; unplugged it says that it waits
+      for the charger, on mobile data for a network without a data limit; it is gone when nothing is left.
+- [ ] Declined by you (release 8; SPEC-standings): a declined item has its own mark, "Suggest it after all" brings it back;
+      "Start over" asks first and keeps what was declined.
+- [ ] What the app changed (release 8; SPEC-changes-shown): the song shows before and after for a new write, "Undo the last
+      run" lists its songs, and a change of an older release says that the details were not kept.
+- [ ] The two cover switches (release 8; SPEC-says-what-it-does): the update from a release with the cover off has both off.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

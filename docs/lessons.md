@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 80e448c (2026-12-20, read on 2026-12-21; before that 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 15da14c (2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs; before that 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -565,4 +565,27 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** when a rule brings songs back that were left alone, the spec first lists why each was left alone
   (failed by an error, failed by a death of the process, taken back by the owner) and says how the new path is
   kept from repeating the cause.
+- **Became a rule:** not yet.
+
+## One state is said in the same words everywhere, by one definition
+
+- **Seen:** 2026-12-23, three times for one state: 1b3e01d (the quality card said a damaged file twice), 8c763cc (the
+  strip said "Klangqualität niedrig" while the card said "beschädigt") and 1fca385 (the card's own headline still said
+  "Niedrig" above "Die Datei ist beschädigt"). The same day for an item the app cannot add: 1b3e01d and 78bd194.
+- **What happened:** the strip, the row, the summary, the legend, the spoken text and the card each chose their words by
+  themselves. Each round on the phone found the next place that told another story, and each fix mended the places
+  that round had seen.
+- **Next time:** a new or changed state gets one definition (`isDamaged`) and a list of every place that shows it, taken
+  from the code before the first fix; one test runs over all of those places in both languages.
+- **Became a rule:** not yet.
+
+## A count of work holds only what the run can do now
+
+- **Seen:** 2026-12-23, 9c8037f and, the same day, 2911ffc (after the first fix the run still counted songs it leaves
+  alone when their tags or cover were due: "0 of 3 songs done").
+- **What happened:** "x of y songs done" counted every queued song. The first fix took out the songs whose day to ask
+  again had not come; songs that failed or whose write was undone stayed in as soon as other work was due for them,
+  though the pipeline never does that work. Close to "A step that waits for the charger is counted as work left".
+- **Next time:** the number shown and the choice of the next song come from one condition, and the test runs over every
+  way a song can end without work being done.
 - **Became a rule:** not yet.
