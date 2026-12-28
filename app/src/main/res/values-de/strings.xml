@@ -980,6 +980,27 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Über die App</string>
     <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Modelle</string>
+    <string name="about_join">Mitreden</string>
+    <string name="about_report">Fehler melden</string>
+    <string name="about_report_sub">Öffnet GitHub, Version und Handymodell sind schon eingetragen</string>
+    <string name="about_report_text">Version: %1$s\nHandy: %2$s\nAndroid: %3$s</string>
+    <string name="about_source">Quelltext auf GitHub</string>
+    <string name="about_source_sub">Alles offen, unter GPL 3.0</string>
+    <string name="about_telegram">Telegram-Kanal</string>
+    <string name="about_telegram_sub">@tshia_ng sagt Bescheid, wenn eine neue Version da ist</string>
+    <string name="about_thanks">Danke</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titel, Alben, Jahre und Genres</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Cover</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Songtexte mit Zeiten</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Erkennt Songs am Klang</string>
+    <string name="about_ai">Mit KI gebaut</string>
+    <string name="about_tokens">%1$s Mrd. Token</string>
+    <string name="about_tokens_what">hat Claude für Version 1 bis %1$d verbraucht. %2$d %% davon ist Kontext, der immer wieder aus dem Zwischenspeicher gelesen wurde.</string>
+    <string name="about_tokens_until">Gezählt bis %1$s. Arbeit in der Cloud fehlt darin, es sind also mehr.</string>
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1327,7 +1348,6 @@
     <string name="news_label">Neu in Version %1$d</string>
     <string name="news_tick">Nach dem nächsten Update wieder Bescheid sagen</string>
     <string name="news_close">Verstanden</string>
-    <string name="news_settings_title">Neuigkeiten</string>
     <string name="news_settings_switch">Neuigkeiten nach einem Update</string>
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
@@ -1361,6 +1381,29 @@
     <string name="news_7_2_text">Jede Änderung siehst du als „vorher → nachher“ und hakst an, was du willst.</string>
     <string name="news_7_3_title">Einmal öffnen genügt</string>
     <string name="news_7_3_text">GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: Takt verloren"</item>
+        <item>"[    0.013] mixer: Bass schwerer als erlaubt"</item>
+        <item>"[    0.021] FEHLER 0x00000808 in refrain.so"</item>
+        <item>"[    0.034] speicher: Ohrwurm lässt sich nicht beenden"</item>
+        <item>"[    0.055] cover: 11 von 11 Pixeln beleidigt"</item>
+        <item>"[    0.089] WARNUNG: Unbekannter Tänzer im System"</item>
+        <item>"[    0.144] stimmung: fröhlich → PANIK"</item>
+        <item>"[    0.233] firewall: hat mitgesungen"</item>
+        <item>"[    0.377] kern: Strophe 3 nicht gefunden"</item>
+        <item>"[    0.610] SYSTEM ANGEHALTEN"</item>
+    </string-array>
+    <string name="egg_title">DU WURDEST GETAGGT</string>
+    <string-array name="egg_hack">
+        <item>&gt; Verbindung aus dem Proberaum … offen</item>
+        <item>&gt; Passwort „1234takt“ … stimmt</item>
+        <item>&gt; Peinliche Lieblingssongs … 47 gefunden</item>
+        <item>&gt; Alle Cover werden Katzenbilder …</item>
+    </string-array>
+    <string name="egg_fooled">Reingelegt!</string>
+    <string name="egg_fooled_line">Alles noch da. Deinen Songs geht’s gut.</string>
+    <string name="egg_ended">Reingelegt. Deinen Songs geht’s gut.</string>
 
     <!-- Die Suche in den Einstellungen (SPEC-settings-search) -->
     <string name="settings_search_button">Einstellungen durchsuchen</string>
@@ -1401,4 +1444,7 @@
     <string name="find_battery">Batterie Strom Hintergrund Berechtigung</string>
     <string name="find_news">Version Update Änderungen</string>
     <string name="find_licences">Open Source Quelltext Recht Bibliotheken</string>
+    <string name="find_report">Issue Problem Absturz Bug Feedback Hilfe</string>
+    <string name="find_telegram">Neuigkeiten Kontakt Chat</string>
+    <string name="find_sources">Quelle Datenbank Daten Dank</string>
 </resources>

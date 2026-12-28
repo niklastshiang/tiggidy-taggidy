@@ -365,10 +365,10 @@ private val aboutSettings: List<Setting>
         listOf(
             Setting(
                 SettingsPlace.ABOUT,
-                R.string.licences_title,
-                line(R.string.settings_licences_sub),
-                R.string.find_licences,
-                listOf(R.string.settings_licences_sub),
+                R.string.news_settings_open,
+                line(R.string.news_settings_open_sub),
+                R.string.find_news,
+                listOf(R.string.news_settings_open_sub),
             ),
             Setting(
                 SettingsPlace.ABOUT,
@@ -379,14 +379,33 @@ private val aboutSettings: List<Setting>
                 R.string.find_news,
                 listOf(R.string.news_settings_switch_sub),
             ),
+        ) +
+            AboutLink.entries.map(::aboutLink) +
             Setting(
                 SettingsPlace.ABOUT,
-                R.string.news_settings_open,
-                line(R.string.news_settings_open_sub),
-                R.string.find_news,
-                listOf(R.string.news_settings_open_sub),
-            ),
-        )
+                R.string.licences_title,
+                line(R.string.settings_licences_sub),
+                R.string.find_licences,
+                listOf(R.string.settings_licences_sub),
+            )
+
+/** It leaves the app, so the search leads to its row and does not open it. */
+private fun aboutLink(link: AboutLink) =
+    Setting(
+        SettingsPlace.ABOUT,
+        link.title,
+        line(link.line),
+        when (link) {
+            AboutLink.REPORT -> R.string.find_report
+            AboutLink.CODE -> R.string.find_licences
+            AboutLink.TELEGRAM -> R.string.find_telegram
+            AboutLink.MUSICBRAINZ,
+            AboutLink.COVERS,
+            AboutLink.LRCLIB,
+            AboutLink.ACOUSTID -> R.string.find_sources
+        },
+        listOf(link.line),
+    )
 
 /** The two modes, with the note of the last switch and the question of the next. */
 @Composable

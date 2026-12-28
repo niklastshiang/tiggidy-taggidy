@@ -2,9 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,12 +30,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
@@ -100,9 +102,12 @@ fun SettingsPage(
     modifier: Modifier = Modifier,
     modeSwitch: ModeSwitch = ModeSwitch(),
     details: StatusDetails? = null,
+    onTop: Boolean = true,
     ringed: Int? = null,
     onRingShown: () -> Unit = {},
 ) {
+    val seen = rememberSeen(rememberBeats(onTop))
+    val flight = LocalTileFlight.current
     Column(
         modifier
             .fillMaxSize()
@@ -110,25 +115,71 @@ fun SettingsPage(
             .padding(start = 12.dp, end = 12.dp, bottom = 32.dp),
     ) {
         ScreenTop(stringResource(place.title), onBack, PageTitleSteps)
-        PageHead(place) { PlacePicture(place, state, details, it) }
+        PageHead(place, placeDrawing(place, state, details, seen.beat), seen)
         CompositionLocalProvider(LocalRinged provides ringed?.let { Ringed(it, onRingShown) }) {
-            PlaceContent(place, state, actions, modeSwitch, details)
+            Rising({ flight?.arrival ?: 1f }) {
+                PlaceContent(place, state, actions, modeSwitch, details)
+            }
         }
     }
 }
 
-/** The head of the page of [place]: its [picture], drawn larger than on the tile. */
+/**
+ * The head of the page of [place]: its picture, [drawing], larger than on the tile it grew from.
+ * That of "About" also names the app and its version.
+ */
 @Composable
-internal fun PageHead(place: SettingsPlace, picture: @Composable (Modifier) -> Unit) {
-    Box(
+internal fun PageHead(place: SettingsPlace, drawing: Drawing, seen: Seen) {
+    val picture = Modifier.tilePictureLanding(place).then(seen.place)
+    Column(
         Modifier.fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(32.dp))
+            .tileLanding(place, drawing)
+            .clip(RoundedCornerShape(HeadCorner))
             .background(place.container(MaterialTheme.colorScheme))
-            .testTag(PAGE_PICTURE_TAG),
-        Alignment.Center,
+            .testTag(PAGE_PICTURE_TAG)
+            .heightIn(min = 200.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        Arrangement.Center,
+        Alignment.CenterHorizontally,
     ) {
-        picture(Modifier.size(320.dp, 160.dp))
+        when (place) {
+            SettingsPlace.BAR -> Picture(drawing, picture.fillMaxWidth().height(80.dp))
+            SettingsPlace.ABOUT -> {
+                Picture(drawing, picture.size(320.dp, 124.dp))
+                AppName()
+            }
+            else -> Picture(drawing, picture.size(320.dp, 160.dp))
+        }
+    }
+}
+
+/** The app's name and version; they come in when the tile has landed. */
+@Composable
+private fun AppName() {
+    val flight = LocalTileFlight.current
+    val seen by
+        animateFloatAsState(
+            if (flight?.hides(SettingsPlace.ABOUT) == true) 0f else 1f,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "name",
+        )
+    Column(
+        Modifier.padding(top = 6.dp).graphicsLayer { alpha = seen },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.app_name),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 20.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            stringResource(R.string.tile_about_version, BuildConfig.VERSION_NAME),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
     }
 }
 
@@ -202,7 +253,7 @@ private fun PlainPage(place: SettingsPlace, scope: SettingScope) {
 
 /** The switch of [setting]; nothing for a setting that is none. */
 @Composable
-private fun PageSwitch(
+internal fun PageSwitch(
     setting: Setting,
     scope: SettingScope,
     modifier: Modifier = Modifier,
@@ -358,30 +409,6 @@ private fun SetupPage(state: SettingsState, onFix: (StepStatus) -> Unit) {
                 Modifier.ringedAs(status.step.requirementName, shape),
             )
         }
-    }
-}
-
-@Composable
-private fun AboutPage(scope: SettingScope) {
-    LinkRow(
-        stringResource(R.string.licences_title),
-        stringResource(R.string.settings_licences_sub),
-        segmentedShape(0, 1),
-        scope.actions.licences,
-        Modifier.padding(top = 14.dp).ringedAs(R.string.licences_title, segmentedShape(0, 1)),
-    )
-    Section(R.string.news_settings_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        for (setting in settingsOn(SettingsPlace.ABOUT)) {
-            PageSwitch(setting, scope, shape = segmentedShape(0, 2))
-        }
-        LinkRow(
-            stringResource(R.string.news_settings_open),
-            stringResource(R.string.news_settings_open_sub),
-            segmentedShape(1, 2),
-            scope.actions.whatIsNew,
-            Modifier.ringedAs(R.string.news_settings_open, segmentedShape(1, 2)),
-        )
     }
 }
 

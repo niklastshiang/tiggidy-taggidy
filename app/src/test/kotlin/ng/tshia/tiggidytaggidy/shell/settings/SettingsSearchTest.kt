@@ -154,6 +154,15 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun aLinkOutOfTheAppIsFoundByWhatPeopleCallItAndOnlyLeadsToItsRow() {
+        show()
+        type("issue")
+        compose.onNodeWithText("1 setting").assertExists()
+        compose.onNode(button and hasText("Report a bug")).performClick()
+        assertEquals(SettingsPlace.ABOUT, page)
+    }
+
+    @Test
     fun theNameOfAPageOpensItAsAWhole() {
         show()
         type("colours")

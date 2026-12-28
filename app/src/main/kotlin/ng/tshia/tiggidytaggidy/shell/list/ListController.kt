@@ -136,7 +136,9 @@ class ListController(
     private fun songsSeen() {
         val fresh = built.value?.arrived.orEmpty()
         if (!look.value.watching || fresh.isEmpty()) return
-        look.update { it.copy(seen = it.seen + fresh, visit = it.visit + fresh) }
+        // What was seen in an earlier visit is not new in this one, though the build that called it
+        // unseen may still be the last one.
+        look.update { it.copy(seen = it.seen + fresh, visit = it.visit + (fresh - it.seen)) }
         scope.launch { withContext(io) { guarded { markSeen(fresh) } } }
     }
 

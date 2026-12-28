@@ -94,7 +94,10 @@ fun NameAndLine(name: String, line: String?, modifier: Modifier = Modifier) {
     }
 }
 
-/** A row that opens another screen: [name] and [line], and an arrow to the right. */
+/**
+ * A row that opens another screen: [name] and [line], and an arrow to the right. With [outside] it
+ * opens a web page, which another sign says.
+ */
 @Composable
 fun LinkRow(
     name: String,
@@ -102,6 +105,7 @@ fun LinkRow(
     shape: Shape,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    outside: Boolean = false,
 ) {
     Row(
         modifier
@@ -116,7 +120,7 @@ fun LinkRow(
     ) {
         NameAndLine(name, line, Modifier.weight(1f))
         Icon(
-            painterResource(R.drawable.ic_chevron_right),
+            painterResource(if (outside) R.drawable.ic_open_page else R.drawable.ic_chevron_right),
             contentDescription = null,
             Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

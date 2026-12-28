@@ -45,10 +45,12 @@ import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
-import ng.tshia.tiggidytaggidy.shell.settings.LeaveOutPicture
 import ng.tshia.tiggidytaggidy.shell.settings.PageHead
 import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
+import ng.tshia.tiggidytaggidy.shell.settings.leaveOutDrawing
+import ng.tshia.tiggidytaggidy.shell.settings.rememberBeats
+import ng.tshia.tiggidytaggidy.shell.settings.rememberSeen
 
 /** The page "Leave out" on [controller], read again each time it comes to the front. */
 @Composable
@@ -68,6 +70,7 @@ fun LeaveOutRoute(
             onOpen = controller::toggle,
             onBringBack = controller::bringBack,
             modifier,
+            onTop,
         )
     }
 }
@@ -88,7 +91,9 @@ fun LeaveOutPage(
     onOpen: (String) -> Unit,
     onBringBack: (Uri) -> Unit,
     modifier: Modifier = Modifier,
+    onTop: Boolean = true,
 ) {
+    val seen = rememberSeen(rememberBeats(onTop))
     LazyColumn(
         modifier.fillMaxSize().testTag(LEAVE_OUT_TAG),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 32.dp),
@@ -96,12 +101,8 @@ fun LeaveOutPage(
     ) {
         item {
             ScreenTop(stringResource(R.string.tile_leave_out), onBack, PageTitleSteps)
-            PageHead(SettingsPlace.LEAVE_OUT) {
-                LeaveOutPicture(
-                    state.songs.isNotEmpty() || state.folders.any { row -> row.out },
-                    it,
-                )
-            }
+            val some = state.songs.isNotEmpty() || state.folders.any { row -> row.out }
+            PageHead(SettingsPlace.LEAVE_OUT, leaveOutDrawing(some, seen.beat), seen)
             Note(stringResource(R.string.leave_out_what))
             if (state.failed) Note(stringResource(R.string.leave_out_failed), loud = true)
             Section(

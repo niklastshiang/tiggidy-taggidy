@@ -157,6 +157,7 @@ fun SettingsRoute(
         modifier,
         modeSwitch,
         doing,
+        onTop,
         search.ringed,
         search::ringShown,
     )

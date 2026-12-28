@@ -70,6 +70,7 @@ fun SettingsTiles(
     modeSwitch: ModeSwitch = ModeSwitch(),
 ) {
     val large = LocalDensity.current.fontScale > LARGE
+    val beats = rememberBeats(onTop)
     val openPage = { place: SettingsPlace, setting: Int? ->
         search.opensPage(setting)
         onOpen(place)
@@ -170,6 +171,7 @@ private fun TileRows(
                         place,
                         state,
                         details,
+                        beats,
                         beside = row.size == 1 && !large,
                         Modifier.weight(1f).fillMaxHeight(),
                     ) {
@@ -181,27 +183,40 @@ private fun TileRows(
     }
 }
 
-/** One tile, with its picture [beside] the text or above it. */
+/**
+ * One tile, with its picture [beside] the text or above it. Tapped, it grows into the head of its
+ * page (SPEC-lively-look 1).
+ */
 @Composable
 private fun Tile(
     place: SettingsPlace,
     state: SettingsState,
     details: StatusDetails?,
+    beats: Beats,
     beside: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    val seen = rememberSeen(beats)
+    val drawing = placeDrawing(place, state, details, seen.beat)
+    val departure = rememberTileDeparture(place, drawing)
+    val picture = seen.place.tilePicture(departure)
+    val texts = Modifier.tileTexts(departure)
     val surface =
         modifier
-            .clip(RoundedCornerShape(28.dp))
+            .tileStart(departure)
+            .clip(RoundedCornerShape(TileCorner))
             .background(place.container(MaterialTheme.colorScheme))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                departure.depart()
+                onClick()
+            }
     when {
         place == SettingsPlace.BAR ->
             Column(surface.heightIn(min = 172.dp).padding(18.dp)) {
-                TileText(place, state, details, 24.sp)
+                TileText(place, state, details, 24.sp, texts)
                 Spacer(Modifier.weight(1f).heightIn(min = 16.dp))
-                PlacePicture(place, state, details, Modifier.fillMaxWidth().height(44.dp))
+                Picture(drawing, picture.fillMaxWidth().height(44.dp))
             }
         beside ->
             Row(
@@ -209,8 +224,8 @@ private fun Tile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                TileText(place, state, details, 18.sp, Modifier.weight(1f))
-                PlacePicture(place, state, details, Modifier.size(150.dp, 98.dp))
+                TileText(place, state, details, 18.sp, Modifier.weight(1f).then(texts))
+                Picture(drawing, picture.size(150.dp, 98.dp))
             }
         else ->
             Column(
@@ -218,14 +233,12 @@ private fun Tile(
                     .heightIn(min = 158.dp)
                     .padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 13.dp),
             ) {
-                PlacePicture(
-                    place,
-                    state,
-                    details,
-                    Modifier.fillMaxWidth().padding(end = 6.dp).height(88.dp),
+                Picture(
+                    drawing,
+                    Modifier.fillMaxWidth().padding(end = 6.dp).then(picture).height(88.dp),
                 )
                 Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
-                TileText(place, state, details, 18.sp)
+                TileText(place, state, details, 18.sp, texts)
             }
     }
 }

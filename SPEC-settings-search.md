@@ -10,7 +10,7 @@ try out and said "Sehr gut". Details marked *Claude's choice* are for his eyes o
    word is typed. While it is open the bar at the bottom is away. The cross and "Back" close it and lead to the tiles.
 2. **What it finds** stands under the names of the pages, and works there: a switch switches, a choice chooses, the slider slides, by the same code and with
    the same effect as on the page. A choice that does nothing now is off there as here, and says why. "Just do it" asks its question from here, too.
-3. **What cannot be undone or needs a page** (deleting, downloading, connecting, the requirements, the folders left out) is a row that leads to its page. There the
+3. **What cannot be undone or needs a page** (deleting, downloading, connecting, the requirements, the folders left out) or leaves the app (the links on "About") is a row that leads to its page. There the
    thing found is scrolled to and has a ring for a moment, on pages that hold more than one; when the system removes animations the ring stands still and then goes.
 4. The name of a page above what it holds opens the page. **Back** from a page leads to what was found, with the word still typed.
 5. The search outlives a turned screen but not the process; what is typed is written nowhere and goes to nobody.
