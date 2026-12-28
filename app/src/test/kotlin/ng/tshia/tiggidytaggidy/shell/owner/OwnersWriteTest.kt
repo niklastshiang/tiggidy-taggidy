@@ -64,7 +64,7 @@ class OwnersWriteTest {
     private var asked = 0
     private val renamed = mutableListOf<Pair<Song, FileStamp>>()
 
-    private val assignedTo = mutableListOf<Triple<Song, FileStamp, Identity?>>()
+    private val assignedTo = mutableListOf<Triple<Song, FileStamp, Assigned>>()
 
     private var keepFails = false
     private var writeFails = false
@@ -94,9 +94,9 @@ class OwnersWriteTest {
             // A picture of 9 is too large: it is made the picture 4.
             prepare = { if (it[0] == 9.toByte()) byteArrayOf(4) else it },
             follow = { u, b, a -> followed += Triple(u, b, a) },
-            assigned = { s, st, identity ->
+            assigned = { s, st, said ->
                 assertEquals(1, followed.size)
-                assignedTo += Triple(s, st, identity)
+                assignedTo += Triple(s, st, said)
             },
             newName = { s, st ->
                 // What is forgotten is forgotten at the new stamp, after the memories went along.
@@ -454,7 +454,7 @@ class OwnersWriteTest {
         )
         assertEquals(tags, written.single().basic)
         assertArrayEquals(byteArrayOf(3), written.single().cover)
-        assertEquals(listOf(Triple(song, after, chosen)), assignedTo)
+        assertEquals(listOf(Triple(song, after, Assigned(chosen, tags))), assignedTo)
         // The name's own follow-up is part of it, not a second one.
         assertEquals(emptyList<Any>(), renamed)
     }

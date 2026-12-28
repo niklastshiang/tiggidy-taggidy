@@ -9,6 +9,8 @@ import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -80,15 +82,29 @@ class AssignedSong(
     private val covers: CoverMemory,
     private val genres: GenreMoodMemory,
     private val queue: SongQueue,
+    /** Where a run that has the song at this moment finds his word again when it ends. */
+    private val words: OwnersWords,
     private val start: () -> Unit,
 ) {
-    /** [song] is what the owner said in the file that now has [stamp]. */
-    fun written(song: Song, stamp: FileStamp, identity: Identity?) {
+    /**
+     * [song] is what the owner said in the file that now has [stamp]; [declined] is what he does
+     * not want of it.
+     */
+    fun written(
+        song: Song,
+        stamp: FileStamp,
+        identity: Identity?,
+        declined: List<DeclinedLine> = emptyList(),
+    ) {
         database.writableDatabase.transaction {
             memory.forget(song.uri)
             forgetNameMisses(identities, covers, genres, song.uri, stamp)
             if (identity == null) identities.forget(song.uri)
             else identities.remember(song.uri, stamp, Recalled.Found(identity))
+            for (no in declined) Declined.declineIn(this, song.uri, no.item, no.value, no.fileSaid)
+            val ownCover = covers.recall(song.uri, stamp) is CoverRecalled.KeptByOwner
+            // Before the counter goes up: a turn that sees it changed finds the word.
+            words.keep(song.uri, OwnersWord(stamp, identity, ownCover))
             queue.requeueIn(this, song.uri)
         }
         start()

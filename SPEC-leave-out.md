@@ -21,11 +21,13 @@ view's menu) and `SPEC-settings-tiles.md` (a twelfth tile). Intent: `docs/intent
    and reported as changed. A write that has begun by then ends as any write, with its undo step. The index
    does not take the song up again after it.
 5. **Taking back stays possible:** the undo of the last run also takes back a song that was left out since. It is the owner's tap, and it only
-   restores the file.
+   restores the file. The queue does not know the song any more, so it is taken from the media index, and only a song that is left out
+   is; the run's page and the log name it by its file and do not call it gone. The log opens nothing for it, as it has no view.
 6. **Back in:** the choice goes and every volume the app knows is marked to be read in full, in one transaction. Then the media index is
    read in full, and each song in scope that the queue does not know is queued **as a new song** and read into the index; known songs stay as they
    are. The mark goes in the transaction that queues, and only when no other tap marked the volume meanwhile; until then, the next
-   refresh reads in full, so a death, an error or a card that is not mounted loses nothing. Afterwards one run is asked for,
+   refresh reads in full, so a death, an error or a card that is not mounted loses nothing. Neither does an answer that says nothing: without the permission the media index gives no row and no error, and one
+   that is being built anew has none yet; both leave the mark. Afterwards one run is asked for,
    as for "Start over".
 7. **Moved files:** a song moved into a left-out folder leaves the scope, one moved out of it is a new song. A song left out
    by itself stays left out wherever it moves.

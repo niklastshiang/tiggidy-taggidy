@@ -32,6 +32,16 @@ song view). Intent: `docs/intent/release-9.md`. Origin: D3 of `docs/user-view-re
    - both: the lyrics' memory is forgotten whatever it says, and "nothing found" of the cover and the genre (SPEC-names 10); waiting
      suggestions for the items written end; the song is queued and a run asked for, all in one transaction but the run: lyrics, subgenre
      and mood come with the new name.
+   - **what he took the tick from** although the file has nothing there (album, year, track number, cover): that is his no, kept as
+     one of SPEC-suggestions 9 in the same transaction, or the next run would fill it from the match. The song shows it under "Declined
+     by you", with "Suggest it after all"; for the cover the no is for whatever is found. A line that would have replaced something was
+     never ticked by itself: it is no answer, and nothing is kept for it.
+   - **while a run or the alignment service has the song:** at its end it drops what it learned for the old file and, with it, everything
+     remembered (review fix F3), and it may have written over the match before. So his last word (the stamp, the match or none, whether
+     the cover is his) is held in the process and put back in the transaction that drops the rest. It goes along with every write that
+     gives the file a new stamp (the job, the service, his own change, a settled write), with an undo but for the cover, and
+     "Start over" drops it. A turn ends with the process, so it is not stored.
+
    A write that did not happen remembers nothing.
 9. **When it does not work:** no network or no usable answer says so and keeps what was typed; nothing is remembered. No match says
    so and offers rule 6. A file that changed meanwhile, is gone or refused is said in the list's line; nothing was written.

@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -33,6 +34,15 @@ interface MediaSource {
 
     /** Audio rows of [volume] with a GENERATION_MODIFIED above [generation]; all rows if null. */
     fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow>
+
+    /**
+     * Whether an answer says anything: without the permission every query answers nothing or a
+     * part, without an error, which is no word about the library.
+     */
+    fun readable(): Boolean = true
+
+    /** The song at [uri] as its row says now; null when there is none, or none to be read. */
+    fun song(uri: Uri): Song? = null
 
     /** Whether the media index still has a row for [uri]; a pending row counts. */
     fun exists(uri: Uri): Boolean
@@ -111,17 +121,23 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
      * Reads every one of [volumes] in full that was marked since something left out came back in,
      * and queues the songs in scope the queue does not know as new ones (SPEC-leave-out 6). The
      * mark goes with that, so an error, a death or a volume that is not mounted leaves it for the
-     * next refresh. Returns the songs queued.
+     * next refresh. So does an answer that says nothing: a missing permission, and a volume without
+     * a single row (an index being built anew; for an empty card the next look costs as little).
+     * Returns the songs queued.
      */
-    fun readAgain(volumes: Set<String> = source.volumes()): List<Song> = volumes.flatMap { volume ->
-        val marked = queue.rereads(volume)
-        if (marked == 0) return@flatMap emptyList()
-        val songs =
-            source
-                .rowsModifiedAbove(volume, null)
-                .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
-                .map { it.toSong() }
-        queue.enqueueUnknown(volume, songs, marked)
+    fun readAgain(volumes: Set<String> = source.volumes()): List<Song> {
+        if (!source.readable()) return emptyList()
+        return volumes.flatMap { volume ->
+            val marked = queue.rereads(volume)
+            if (marked == 0) return@flatMap emptyList()
+            val rows = source.rowsModifiedAbove(volume, null)
+            if (rows.isEmpty()) return@flatMap emptyList()
+            val songs =
+                rows
+                    .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+                    .map { it.toSong() }
+            queue.enqueueUnknown(volume, songs, marked)
+        }
     }
 
     /**
@@ -168,7 +184,7 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
 /** So many queued songs, all missing at once, are not believed (see [MediaIndex.dropGone]). */
 internal const val IMPLAUSIBLE_ALL_GONE = 5
 
-private fun MediaRow.toSong() =
+internal fun MediaRow.toSong() =
     Song(uri, relativePath, displayName, mimeType, durationMs, generationAdded)
 
 /** The media index of the phone, through MediaStore. */
@@ -202,34 +218,44 @@ class MediaStoreSource(private val context: Context) : MediaSource {
         return cursor.use { rows ->
             buildList {
                 while (rows.moveToNext()) {
-                    add(
-                        MediaRow(
-                            ContentUris.withAppendedId(contentUri, rows.getLong(0)),
-                            rows.getString(1).orEmpty(),
-                            rows.getString(2).orEmpty(),
-                            rows.getString(3).orEmpty(),
-                            rows.getLong(4),
-                            rows.getLong(5),
-                            rows.getInt(6) != 0,
-                            FileStamp(rows.getLong(7), rows.getLong(8), rows.getLong(9)),
-                        ),
-                    )
+                    add(rows.mediaRow(ContentUris.withAppendedId(contentUri, rows.getLong(0))))
                 }
             }
         }
     }
+
+    private fun Cursor.mediaRow(uri: Uri) =
+        MediaRow(
+            uri,
+            getString(1).orEmpty(),
+            getString(2).orEmpty(),
+            getString(3).orEmpty(),
+            getLong(4),
+            getLong(5),
+            getInt(6) != 0,
+            FileStamp(getLong(7), getLong(8), getLong(9)),
+        )
+
+    override fun readable(): Boolean =
+        context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) ==
+            PackageManager.PERMISSION_GRANTED
+
+    override fun song(uri: Uri): Song? =
+        try {
+            context.contentResolver.query(uri, PROJECTION, null, null)?.use {
+                if (it.moveToFirst()) it.mediaRow(uri).toSong() else null
+            }
+        } catch (e: RuntimeException) {
+            Log.w("TiggidyLibrary", "$uri cannot be read: ${e.javaClass.simpleName}")
+            null
+        }
 
     override fun present(uris: List<Uri>): Set<Uri>? =
         presentUris(context.contentResolver, uris, includeTrashed = true)
 
     override fun folders(): Map<String, Int>? {
         // Without the permission every query answers nothing, which says nothing of the library.
-        if (
-            context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) !=
-                PackageManager.PERMISSION_GRANTED
-        ) {
-            return null
-        }
+        if (!readable()) return null
         return try {
             volumes()
                 .flatMap { volume -> rowsModifiedAbove(volume, null) }

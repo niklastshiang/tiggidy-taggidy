@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
@@ -14,6 +15,8 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.LeftOut
+import ng.tshia.tiggidytaggidy.library.MediaStoreSource
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunProgress
 import ng.tshia.tiggidytaggidy.library.RunSignal
@@ -81,6 +84,9 @@ fun listController(
         }
     val genreMood = genreMoodStore(app)
     val indexer = songIndexer(app)
+    val media = MediaStoreSource(app)
+    val leftOut = LeftOut(database)
+    val leftOutSong = { uri: Uri -> leftOut.songOf(uri, media) }
     val lastRun =
         LastRunUndo(
             taker::takeBackLastRun,
@@ -88,6 +94,7 @@ fun listController(
             memory,
             { indexer.update(it) },
             taker::takeBackRun,
+            leftOut = leftOutSong,
         )
     return ListController(
         scope = scope,
@@ -103,9 +110,11 @@ fun listController(
                 lastRunSongs = taker::songsOfLastRun,
                 lastRunId = taker::lastRunId,
                 lastRunList = { run ->
-                    val known = queue.all().associateBy { it.uri }
+                    val known = queue.all().associateByTo(mutableMapOf()) { it.uri }
                     taker
-                        .songsOfRunList(run) { known[it] }
+                        .songsOfRunList(run) { uri ->
+                            known[uri] ?: leftOutSong(uri)?.also { known[uri] = it }
+                        }
                         ?.let { songs ->
                             runRows(songs, known, index.all().associateBy { it.uri })
                         }

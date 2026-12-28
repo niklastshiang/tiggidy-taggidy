@@ -330,6 +330,7 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
 fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
+        OwnersWords.PROCESS.follow(song, before, after)
         CoverMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
         LoudnessMemory(database).follow(song, before, after)
@@ -357,6 +358,7 @@ fun ownersItemsEnd(database: QueueDatabase): (Uri, FileStamp, Set<SuggestionItem
 fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
+        OwnersWords.PROCESS.follow(song, before, after, withCover = false)
         TempoMemory(database).follow(song, before, after)
         LoudnessMemory(database).follow(song, before, after)
         QualityMemory(database).follow(song, before, after)

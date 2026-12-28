@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.LeftOut
+import ng.tshia.tiggidytaggidy.library.MediaStoreSource
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -77,10 +79,13 @@ fun logSources(context: Context): LogSources {
     val database = QueueDatabase.shared(context.applicationContext)
     val undo = UndoSteps(database)
     val queue = SongQueue(database)
+    val media = MediaStoreSource(context.applicationContext)
+    val leftOut = LeftOut(database)
     return LogSources(
         steps = { limit -> undo.newestFirst(limit, ::logStep) },
         songs = SongIndex(database)::all,
         names = { queue.all().associate { it.uri to it.displayName } },
+        leftOut = { leftOut.songOf(it, media)?.displayName },
     )
 }
 

@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -34,9 +35,15 @@ data class OwnersChoice(
 
 /**
  * The song the owner chose: the album, year and track number to write in [tags] (null: none), and
- * the match's [identity] to remember, null when he only typed the name.
+ * the match's [identity] to remember, null when he only typed the name. [declined] is what he took
+ * the tick from although the file has nothing there: his no, so that no run fills it from the
+ * match.
  */
-data class Assigned(val identity: Identity?, val tags: BasicTags? = null)
+data class Assigned(
+    val identity: Identity?,
+    val tags: BasicTags? = null,
+    val declined: List<DeclinedLine> = emptyList(),
+)
 
 /** A part of a song the owner changed. */
 enum class ChangedPart {
@@ -95,7 +102,7 @@ class OwnersWrite(
     /** The song has a new name in the file with this stamp (SPEC-names 10). */
     private val newName: (Song, FileStamp) -> Unit = { _, _ -> },
     /** The owner said which song the file with this stamp is (SPEC-assign 8). */
-    private val assigned: (Song, FileStamp, Identity?) -> Unit = { _, _, _ -> },
+    private val assigned: (Song, FileStamp, Assigned) -> Unit = { _, _, _ -> },
     /**
      * The owner changed these items himself, in the file with this stamp: a suggestion waiting for
      * one of them ends (SPEC-suggestions 5, 6).
@@ -125,7 +132,7 @@ class OwnersWrite(
     internal fun remembered(song: Song, after: FileStamp, choice: OwnersChoice, cover: ByteArray?) {
         if (cover != null) remember(song.uri, after, CoverRecalled.KeptByOwner)
         if (choice.bpm != null) rememberTempo(song.uri, after, choice.bpm)
-        if (choice.assigned != null) assigned(song, after, choice.assigned.identity)
+        if (choice.assigned != null) assigned(song, after, choice.assigned)
         else if (choice.names != null) newName(song, after)
     }
 

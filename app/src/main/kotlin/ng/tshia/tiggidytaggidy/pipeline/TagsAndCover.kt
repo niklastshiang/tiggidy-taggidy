@@ -83,6 +83,8 @@ class TagsAndCover(
     private val there: ItemsThere = NOTHING_THERE,
     /** Whether the job leaves the song alone: it failed, or the owner took its change back. */
     private val leftAlone: (Uri, FileStamp) -> Boolean = { _, _ -> false },
+    /** What the owner said the song is goes along with the job's write, too (SPEC-assign 8). */
+    private val words: OwnersWords = OwnersWords.PROCESS,
 ) : SongExtras {
 
     override fun wanted(): Boolean =
@@ -295,6 +297,7 @@ class TagsAndCover(
     ) {
         if (after != null) {
             identities.follow(song.uri, before, after)
+            words.follow(song.uri, before, after)
             covers.follow(song.uri, before, after)
             coversFound.follow(song.uri, before, after)
             quality.follow(song.uri, before, after)

@@ -184,7 +184,7 @@ private fun Entry(
             .background(colors.surfaceContainer)
             .then(
                 // Read as one, with or without something to open.
-                if (entry.gone) Modifier.semantics(mergeDescendants = true) {}
+                if (!entry.opens) Modifier.semantics(mergeDescendants = true) {}
                 else Modifier.clickable(role = Role.Button) { onOpenSong(entry.step.uri) },
             )
             .testTag(LOG_ENTRY_TAG)
@@ -197,7 +197,7 @@ private fun Entry(
                 Text(
                     entry.title ?: stringResource(R.string.last_run_row_gone),
                     Modifier.weight(1f),
-                    color = if (entry.gone) colors.onSurfaceVariant else colors.onSurface,
+                    color = if (entry.opens) colors.onSurface else colors.onSurfaceVariant,
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
                     fontWeight = FontWeight(600),

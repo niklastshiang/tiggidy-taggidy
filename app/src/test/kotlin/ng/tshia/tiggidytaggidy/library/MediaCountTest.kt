@@ -2,9 +2,12 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.Manifest
 import android.content.Context
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,6 +87,26 @@ class MediaCountTest {
             .denyPermissions(Manifest.permission.READ_MEDIA_AUDIO)
         assertNull(source.countInScope())
         assertNull(provider.queryUri)
+    }
+
+    @Test
+    fun readableIsThePermission() {
+        assertTrue(source.readable())
+        shadowOf(context as android.app.Application)
+            .denyPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        assertFalse(source.readable())
+    }
+
+    @Test
+    fun oneSongIsReadByItsUriAndNoRowOrNoCursorIsNone() {
+        val uri = Uri.parse("content://media/external_primary/audio/media/1")
+        provider.cursorRows = listOf(row(1, "Music/", "audio/mpeg"))
+        assertEquals(Song(uri, "Music/", "s1", "audio/mpeg", 1_000L, 1L), source.song(uri))
+        assertEquals(uri, provider.queryUri)
+        provider.cursorRows = emptyList()
+        assertNull(source.song(uri))
+        provider.answersWithoutCursor = true
+        assertNull(source.song(uri))
     }
 
     @Test

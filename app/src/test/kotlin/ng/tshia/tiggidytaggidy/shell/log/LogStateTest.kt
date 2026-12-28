@@ -114,6 +114,35 @@ class LogStateTest {
     }
 
     @Test
+    fun aSongLeftOutSinceIsNamedByItsFileAndNotCalledGone() {
+        (1..3).forEach { add(it, "2026-12-28T0$it:00") }
+        add(3, "2026-12-28T04:00")
+        val asked = mutableListOf<Uri>()
+        val sources =
+            LogSources(
+                { undo.newestFirst(it, ::logStep) },
+                { listOf(TestRows.complete(1)) },
+                { emptyMap() },
+                leftOut = { uri ->
+                    "book.mp3".takeIf { uri == TestRows.uri(3) }.also { asked += uri }
+                },
+            )
+        val (again, out, gone, there) = readLog(sources, clock).days.single().entries
+        assertEquals(
+            listOf("book.mp3", "book.mp3", null),
+            listOf(again, out, gone).map { it.title },
+        )
+        assertEquals(listOf(true, true, false), listOf(again, out, gone).map { it.leftOut })
+        assertEquals(listOf(false, false, true), listOf(again, out, gone).map { it.gone })
+        assertEquals(
+            listOf(false, false, false, true),
+            listOf(again, out, gone, there).map { it.opens },
+        )
+        // Asked once each, and not for the song the index has.
+        assertEquals(listOf(TestRows.uri(3), TestRows.uri(2)), asked)
+    }
+
+    @Test
     fun aStepSaysWhatChangedOrThatItWasNotKept() {
         val record = ChangeRecord(listOf(textItem(ChangeItem.TITLE, "Old", "New"))).toJson()
         add(1, "2026-12-28T01:00", record)
