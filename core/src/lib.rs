@@ -4,6 +4,7 @@ pub mod audio;
 pub mod cover;
 pub mod genre_mood;
 pub mod identify;
+pub mod loudness;
 pub mod lyrics;
 pub mod models;
 pub mod pipeline;

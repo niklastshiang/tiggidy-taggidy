@@ -382,6 +382,9 @@ class SettingsStateTest {
                 BarItem.TRACK_NUMBER,
                 BarItem.COVER,
                 BarItem.BPM,
+                BarItem.ALBUM_ARTIST,
+                BarItem.DISC_NUMBER,
+                BarItem.LOUDNESS,
             ),
             BarItem.entries.filter { it.isFilled }.toSet(),
         )

@@ -137,7 +137,8 @@ had no button).
 The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPEC-lyrics-cleanup.
 
 - **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
-  BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
+  BPM, synced lyrics, quality if decision 2 makes it an item); all on by default. Since release 10 also the album artist, the disc number and the
+  loudness, off by default (SPEC-more-tags 1, 2).
 - **Cover quality** (owner, 2026-12-02; three steps since 2026-12-03): how large a cover must be
   to meet the bar: 500 × 500 ("schon okay"), 600 × 600 ("ganz nett", the default) or 800 × 800
   ("riesig"). The 1000 × 1000 step is gone and 800 × 800, before "scharf", took its name (owner,

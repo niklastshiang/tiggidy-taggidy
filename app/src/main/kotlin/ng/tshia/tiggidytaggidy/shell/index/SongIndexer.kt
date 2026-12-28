@@ -36,7 +36,8 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
  */
 // 4 (2026-12-18): the year of an MP3 with an ID3v1 tag is the ID3v2 one (SPEC-tags).
 // 5 (2026-12-18): a year of 0 is no year (SPEC-suggestions, identify-20).
-const val INDEX_READ_VERSION = 5
+// 6 (2026-12-28): the disc number and the track gain (SPEC-more-tags).
+const val INDEX_READ_VERSION = 6
 
 /** What [SongIndexer.update] did for one song. */
 enum class IndexResult {
@@ -165,6 +166,8 @@ class SongIndexer(
                 dateAdded = dateAddedOf(song.uri) ?: old?.dateAdded ?: 0L,
                 origin = originOf(song) ?: old?.origin ?: Origin.NEW,
                 thumbnail = thumbnail,
+                discNumber = read.details.discNumber,
+                trackGain = read.details.trackGain,
             ),
         )
         old?.thumbnail?.takeIf { it != thumbnail }?.let(thumbnails::delete)

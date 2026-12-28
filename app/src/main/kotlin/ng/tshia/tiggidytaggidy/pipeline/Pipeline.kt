@@ -456,6 +456,7 @@ class Pipeline(
                             names = names,
                             genres = found?.genres,
                             moods = found?.moods,
+                            trackGain = found?.trackGain,
                         ),
                         lrc = lyrics.lrc,
                         lyrics = lines,
@@ -465,6 +466,7 @@ class Pipeline(
                         names = names,
                         genres = found?.genres,
                         moods = found?.moods,
+                        trackGain = found?.trackGain,
                         sources = sourcesOf(lines != null, lyrics.checkable, found, names),
                         coverNotes =
                             found
@@ -551,17 +553,26 @@ class Pipeline(
         } else if (found?.basic?.title != null || found?.basic?.artist != null) {
             put(SuggestionItem.NAME, "musicbrainz")
         }
-        for (item in listOf(SuggestionItem.ALBUM, SuggestionItem.YEAR, SuggestionItem.TRACK)) {
-            put(item, "musicbrainz")
-        }
+        for (item in FROM_THE_RELEASE) put(item, "musicbrainz")
         if (found?.cover != null) put(SuggestionItem.COVER, "cover_archive")
         if (found?.bpm != null) put(SuggestionItem.BPM, "measured")
+        if (found?.trackGain != null) put(SuggestionItem.LOUDNESS, "measured")
         if (found?.genres != null) put(SuggestionItem.GENRE, "musicbrainz")
         if (found?.moods != null) put(SuggestionItem.MOOD, "heard")
     }
 
     private companion object {
         const val TAG = "TiggidyPipeline"
+
+        /** The items that come from the release `identify` found. */
+        val FROM_THE_RELEASE =
+            listOf(
+                SuggestionItem.ALBUM,
+                SuggestionItem.YEAR,
+                SuggestionItem.TRACK,
+                SuggestionItem.ALBUM_ARTIST,
+                SuggestionItem.DISC,
+            )
 
         /**
          * Days with a failed further request, the last one included, after which the whole tag

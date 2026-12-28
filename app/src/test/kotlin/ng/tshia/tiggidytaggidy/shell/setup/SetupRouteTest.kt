@@ -347,7 +347,7 @@ class SetupRouteTest {
         compose.onAllNodesWithText("Skip").assertCountEquals(0)
         assertEquals(emptyList<BarChoice>(), bars)
         compose.onNodeWithText("Continue").performClick()
-        assertEquals(listOf(BarChoice.ALL), bars)
+        assertEquals(listOf(BarChoice.DEFAULT), bars)
         compose.onNodeWithText("Allow writing, part 2").assertExists()
     }
 

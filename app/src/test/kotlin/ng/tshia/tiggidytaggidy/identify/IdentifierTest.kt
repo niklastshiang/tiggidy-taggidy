@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.Release
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
@@ -477,5 +478,106 @@ class IdentifierTest {
         )
         assertEquals(null, heard.suggestion(SongClues("song", "BAND", null, 200_000u, "a.mp3")))
         assertEquals(null, Recalled.Found(identity).suggestion(clues))
+    }
+
+    private fun release(
+        group: String = "g",
+        track: UInt? = 3u,
+        albumArtist: String? = null,
+        disc: UInt? = null,
+    ) = Release("x", group, "LP", 1990u, track, albumArtist = albumArtist, discNumber = disc)
+
+    private val old = identity.copy(release = release())
+
+    private fun answered(release: Release) =
+        SearchResult.Answer(
+            Choice.Match(identity.copy(release = release, via = Via.BOTH, knowsDiscs = true)),
+        )
+
+    private fun askedForDiscs() = identifier.identify(song, stamp, details(), discs = true)
+
+    @Test
+    fun aSongRecognisedBeforeTheDiscsIsSearchedOnceMoreForThemAndStaysWhatItWas() {
+        memory.remember(song.uri, stamp, Recalled.Found(old))
+        assertEquals(false, identifier.wantsSearch(song.uri, stamp))
+        assertEquals(true, identifier.wantsSearch(song.uri, stamp, discs = true))
+        answers += answered(release(albumArtist = "Various Artists", disc = 2u))
+        val known =
+            old.copy(
+                release = release(albumArtist = "Various Artists", disc = 2u),
+                knowsDiscs = true,
+            )
+        // Only the two are taken over: how it was recognised, and all else, stays.
+        assertEquals(Identified.Known(known), askedForDiscs())
+        assertEquals(Recalled.Found(known), memory.recall(song.uri, stamp))
+        assertEquals(false, identifier.wantsSearch(song.uri, stamp, discs = true))
+        assertEquals(Identified.Known(known), askedForDiscs())
+        assertEquals(1, asked.size)
+    }
+
+    @Test
+    fun withoutTheTwoOnTheBarARecognisedSongIsNotSearchedAgain() {
+        memory.remember(song.uri, stamp, Recalled.Found(old))
+        assertEquals(Identified.Known(old), identifier.identify(song, stamp, details()))
+        assertEquals(0, asked.size)
+    }
+
+    @Test
+    fun underAnotherTrackNumberOnlyTheAlbumArtistIsTakenOver() {
+        memory.remember(song.uri, stamp, Recalled.Found(old))
+        answers += answered(release(track = 9u, albumArtist = "Band", disc = 2u))
+        val known = old.copy(release = release(albumArtist = "Band"), knowsDiscs = true)
+        assertEquals(Identified.Known(known), askedForDiscs())
+    }
+
+    @Test
+    fun anAnswerThatIsNoHelpLeavesTheSongAsItWasAndIsNotAskedForAgain() {
+        val noHelp =
+            listOf(
+                answered(release(group = "other", albumArtist = "Various Artists", disc = 1u)),
+                SearchResult.Answer(Choice.NotFound),
+                SearchResult.Answer(Choice.Unsure("two")),
+                SearchResult.NoQuery,
+            )
+        for (answer in noHelp) {
+            memory.remember(song.uri, stamp, Recalled.Found(old))
+            answers += answer
+            assertEquals(Identified.Known(old.copy(knowsDiscs = true)), askedForDiscs())
+            assertEquals(false, identifier.wantsSearch(song.uri, stamp, discs = true))
+        }
+    }
+
+    @Test
+    fun withoutAnAnswerForTheDiscsTheSongIsStillKnownAndStaysDue() {
+        memory.remember(song.uri, stamp, Recalled.Found(old))
+        answers += SearchResult.TryLater("HTTP 503")
+        assertEquals(Identified.Known(old, later = "HTTP 503"), askedForDiscs())
+        assertEquals(Recalled.Found(old), memory.recall(song.uri, stamp))
+        assertEquals(true, identifier.wantsSearch(song.uri, stamp, discs = true))
+    }
+
+    @Test
+    fun aSongRecognisedWithoutAReleaseHasNoDiscToAskFor() {
+        memory.remember(song.uri, stamp, Recalled.Found(identity))
+        assertEquals(false, identifier.wantsSearch(song.uri, stamp, discs = true))
+        assertEquals(Identified.Known(identity), askedForDiscs())
+    }
+
+    @Test
+    fun whatCannotBeWrittenIsDroppedForTheFileAsItIs() {
+        val known = old.copy(release = release(albumArtist = "Band", disc = 1u), knowsDiscs = true)
+        memory.remember(song.uri, stamp, Recalled.Found(known))
+        identifier.leave(song.uri, stamp, albumArtist = false, disc = true)
+        assertEquals(
+            Recalled.Found(known.copy(release = release(albumArtist = "Band"))),
+            memory.recall(song.uri, stamp),
+        )
+        identifier.leave(song.uri, stamp, albumArtist = true, disc = false)
+        assertEquals(
+            Recalled.Found(known.copy(release = release())),
+            memory.recall(song.uri, stamp),
+        )
+        identifier.leave(song.uri, written, albumArtist = true, disc = true)
+        assertEquals(Recalled.New, memory.recall(song.uri, written))
     }
 }

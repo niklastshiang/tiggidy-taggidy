@@ -110,14 +110,14 @@ class SetupBarStatusTest {
     fun theFactsReadTheBarFromTheSettingsAndTheAnswerFromTheSetupStore() {
         val permissions = { facts().permissions }
         val before = readSetupFacts(context, permissions, { true })
-        assertEquals(BarItem.entries.toSet(), before.bar)
+        assertEquals(BarChoice.DEFAULT.items, before.bar)
         assertFalse(before.barChosen)
 
         settingsStore(context).setOnBar(BarItem.SYNCED_LYRICS, false)
         settingsStore(context).coverFill = false
         setupStore(context).barChosen = true
         val after = readSetupFacts(context, permissions, { true })
-        assertEquals(BarItem.entries.toSet() - BarItem.SYNCED_LYRICS, after.bar)
+        assertEquals(BarChoice.DEFAULT.items - BarItem.SYNCED_LYRICS, after.bar)
         assertTrue(after.barChosen)
     }
 

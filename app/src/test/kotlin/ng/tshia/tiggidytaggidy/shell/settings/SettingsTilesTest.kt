@@ -75,7 +75,7 @@ class SettingsTilesTest {
         }
         val lines =
             listOf(
-                "10 of 11 items count",
+                "13 of 14 items count",
                 "Quite nice, 600 × 600",
                 "Models ready",
                 "Ask first, look every 1 h",
@@ -141,8 +141,8 @@ class SettingsTilesTest {
         val state = everySetting()
         assertLines(
             SettingsPlace.BAR,
-            state.copy(bar = state.bar.map { it.copy(on = true) }) to "All 11 items count",
-            state.copy(bar = state.bar.map { it.copy(on = false) }) to "0 of 11 items count",
+            state.copy(bar = state.bar.map { it.copy(on = true) }) to "All 14 items count",
+            state.copy(bar = state.bar.map { it.copy(on = false) }) to "0 of 14 items count",
         )
     }
 

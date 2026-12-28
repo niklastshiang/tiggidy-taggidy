@@ -27,6 +27,8 @@ fn full() -> Identity {
             title: "A Night at the Opera".to_owned(),
             year: Some(1975),
             track_number: Some(11),
+            album_artist: Some("Queen".to_owned()),
+            disc_number: Some(1),
         }),
         via: Via::Both,
         other_groups: vec![OtherGroup {
@@ -49,6 +51,7 @@ fn full() -> Identity {
                 later_disc: true,
             },
         ],
+        knows_discs: true,
     }
 }
 
@@ -108,6 +111,8 @@ fn the_album_a_song_would_have_comes_back_too() {
             title: "Prototype Sessions".to_owned(),
             year: Some(2000),
             track_number: Some(2),
+            album_artist: None,
+            disc_number: None,
         }),
         editions: Vec::new(),
         ..full()
@@ -139,4 +144,21 @@ fn text_that_is_not_an_identity_is_none() {
         identity_from_json(r#"{"recording_id":"r","title":"t"}"#),
         None
     );
+}
+
+/// SPEC-more-tags 5: such an identity is searched once more, so it must say that it knows neither.
+#[test]
+fn an_identity_kept_before_release_10_knows_no_discs() {
+    let text = identity_to_json(&full())
+        .replace(r#""knows_discs":true,"#, "")
+        .replace(r#""album_artist":"Queen","#, "")
+        .replace(r#""disc_number":1,"#, "");
+    for key in ["knows_discs", "album_artist", "disc_number"] {
+        assert!(!text.contains(key), "{key}");
+    }
+    let old = identity_from_json(&text).expect("reads");
+    assert!(!old.knows_discs);
+    let release = old.release.expect("a release");
+    assert_eq!((release.album_artist, release.disc_number), (None, None));
+    assert_eq!(release.track_number, Some(11));
 }

@@ -40,6 +40,7 @@ import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
@@ -47,8 +48,8 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
- * The job's real [GenreMoodStep] around the [TempoStep] around [tagsAndCover], the plug state read
- * for every song.
+ * The job's real [GenreMoodStep] around the [LoudnessStep] and the [TempoStep] around
+ * [tagsAndCover], the plug state read for every song.
  */
 fun songExtras(
     context: Context,
@@ -65,10 +66,18 @@ fun songExtras(
             TempoMemory(database),
             pluggedIn = { readPluggedIn(context) },
         )
-    val quality =
-        QualityStep(
+    val loudness =
+        LoudnessStep(
             tempo,
             tempo::due,
+            loudnessDue(context, database),
+            LoudnessMemory(database),
+            pluggedIn = { readPluggedIn(context) },
+        )
+    val quality =
+        QualityStep(
+            loudness,
+            loudness::due,
             qualityDue(database),
             QualityMemory(database),
             pluggedIn = { readPluggedIn(context) },
@@ -174,6 +183,20 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
     val memory = PipelineMemory(database)
     return TempoDue(
         TempoMemory(database),
+        SongIndex(database)::all,
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
+        bar = { settingsStore(context).barItems.toSet() },
+        there = itemsThere(context, database),
+    )
+}
+
+/** The songs whose loudness is still to be measured, by the index and the memories (rule 9). */
+fun loudnessDue(context: Context, database: QueueDatabase): LoudnessDue {
+    val memory = PipelineMemory(database)
+    return LoudnessDue(
+        LoudnessMemory(database),
         SongIndex(database)::all,
         leftAlone = { uri, stamp ->
             memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
@@ -300,9 +323,9 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
 
 /**
  * A write of the app that is not the job's changed a file from one stamp to another: what
- * `identify`, `cover`, `tempo`, `quality` and `genre-mood` remember of the song goes along, and the
- * covers the swipe found (SPEC-identify 8, SPEC-cover 11 and 13, SPEC-tempo 14, SPEC-genre-mood 11
- * and 15, SPEC-quality-check 5).
+ * `identify`, `cover`, `tempo`, `loudness`, `quality` and `genre-mood` remember of the song goes
+ * along, and the covers the swipe found (SPEC-identify 8, SPEC-cover 11 and 13, SPEC-tempo 14,
+ * SPEC-genre-mood 11 and 15, SPEC-quality-check 5, SPEC-more-tags 11).
  */
 fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
@@ -310,6 +333,7 @@ fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         OwnersWords.PROCESS.follow(song, before, after)
         CoverMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
+        LoudnessMemory(database).follow(song, before, after)
         QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
@@ -326,16 +350,17 @@ fun ownersItemsEnd(database: QueueDatabase): (Uri, FileStamp, Set<SuggestionItem
     }
 
 /**
- * An undo changed a file from one stamp to another: what `identify`, `tempo`, `quality` and
- * `genre-mood` remember goes along, and the covers the swipe found (the file's cover is then one of
- * them, or the one before the app). The cover's memory is of the cover that was taken back and
- * stays behind on purpose (SPEC-cover 11).
+ * An undo changed a file from one stamp to another: what `identify`, `tempo`, `loudness`, `quality`
+ * and `genre-mood` remember goes along, and the covers the swipe found (the file's cover is then
+ * one of them, or the one before the app). The cover's memory is of the cover that was taken back
+ * and stays behind on purpose (SPEC-cover 11).
  */
 fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
         OwnersWords.PROCESS.follow(song, before, after, withCover = false)
         TempoMemory(database).follow(song, before, after)
+        LoudnessMemory(database).follow(song, before, after)
         QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
@@ -375,6 +400,7 @@ fun tagsAndCover(
     queue: SongQueue,
     breaker: ServiceBreaker = ServiceBreaker(),
 ): TagsAndCover {
+    val memory = PipelineMemory(database)
     val identities = IdentityMemory(database)
     val covers = CoverMemory(database)
     val index = SongIndex(database)
@@ -425,6 +451,9 @@ fun tagsAndCover(
         minSide = minSide,
         coverSwitches = { settingsStore(context).coverSwitches },
         there = itemsThere(context, database),
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
     )
 }
 

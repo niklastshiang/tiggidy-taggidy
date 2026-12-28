@@ -122,6 +122,8 @@ data class ListState(
     val lyricsWanted: Boolean = true,
     /** Whether the BPM is on the bar: it is measured only with the charger (SPEC-tempo 7). */
     val bpmWanted: Boolean = true,
+    /** Whether the loudness is on the bar: it too is measured only with the charger. */
+    val loudnessWanted: Boolean = false,
     /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
     /** Set only when the index holds no song at all. */

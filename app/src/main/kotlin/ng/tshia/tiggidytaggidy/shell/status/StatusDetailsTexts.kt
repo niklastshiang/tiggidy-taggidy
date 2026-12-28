@@ -272,6 +272,7 @@ private class DetailTexts(
                 DetailLine(s(R.string.status_details_left_align), count { it.toAlign }),
                 DetailLine(s(R.string.status_details_left_check), count { it.toCheck }),
                 DetailLine(s(R.string.status_details_left_tempo), count { it.tempo }),
+                DetailLine(s(R.string.status_details_left_loudness), count { it.loudness }),
                 DetailLine(s(R.string.status_details_left_quality), count { it.quality }),
                 DetailLine(s(R.string.status_details_left_genre), count { it.genreMood }),
                 DetailLine(s(R.string.status_details_left_aside), count { it.setAside }),

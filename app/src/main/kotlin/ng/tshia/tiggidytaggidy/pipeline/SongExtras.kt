@@ -2,15 +2,16 @@ package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
 
 /**
- * What `identify`, `cover` and `tempo` add to a song's one write (SPEC-identify "pipeline",
- * SPEC-cover rule 8, SPEC-tempo 8). The job asks in two steps: [read] while the song is open,
- * [PendingExtras.find] after the lyrics step (lyrics, then `Identifier`, then `Coverer`); [written]
- * once the song's file has another stamp by the app's write.
+ * What `identify`, `cover`, `tempo` and `loudness` add to a song's one write (SPEC-identify
+ * "pipeline", SPEC-cover rule 8, SPEC-tempo 8, SPEC-more-tags 9). The job asks in two steps: [read]
+ * while the song is open, [PendingExtras.find] after the lyrics step (lyrics, then `Identifier`,
+ * then `Coverer`); [written] once the song's file has another stamp by the app's write.
  */
 interface SongExtras {
     /** Whether any item of the bar is theirs to fill; read for every song. */
@@ -54,12 +55,12 @@ sealed interface ExtrasFound {
     data object Nothing : ExtrasFound
 
     /**
-     * Write [basic], [cover], the tempo [bpm], the [genres] and the [moods] (each may be null);
-     * [replaced] names the release of a wrong cover, [standIn] the release of a cover that is not
-     * the song's album's; [album] are the album's other songs (SPEC-cover rule 4). [later] says why
-     * a part of the extras is still due because a service did not answer (null: none): what is here
-     * is written now, the rest is asked for in a later run (SPEC-pipeline, "A service that does not
-     * answer").
+     * Write [basic], [cover], the tempo [bpm], the loudness [trackGain], the [genres] and the
+     * [moods] (each may be null); [replaced] names the release of a wrong cover, [standIn] the
+     * release of a cover that is not the song's album's; [album] are the album's other songs
+     * (SPEC-cover rule 4). [later] says why a part of the extras is still due because a service did
+     * not answer (null: none): what is here is written now, the rest is asked for in a later run
+     * (SPEC-pipeline, "A service that does not answer").
      */
     class Write(
         val basic: BasicTags?,
@@ -71,18 +72,28 @@ sealed interface ExtrasFound {
         val genres: List<String>? = null,
         val moods: List<String>? = null,
         val later: String? = null,
+        val trackGain: TrackGain? = null,
     ) : ExtrasFound {
         /** This write with the tempo [bpm]. */
-        fun withBpm(bpm: UInt?) =
-            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later)
+        fun withBpm(bpm: UInt?) = with(bpm = bpm)
+
+        /** This write with the loudness [trackGain] (SPEC-more-tags 7). */
+        fun withTrackGain(trackGain: TrackGain?) = with(trackGain = trackGain)
 
         /** This write with the [genres] and the [moods] (SPEC-genre-mood 7). */
         fun withGenreMood(genres: List<String>?, moods: List<String>?) =
-            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later)
+            with(genres = genres, moods = moods)
 
         /** This write, with something still due for [reason]. */
-        fun withLater(reason: String?) =
-            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, reason)
+        fun withLater(reason: String?) = with(later = reason)
+
+        private fun with(
+            bpm: UInt? = this.bpm,
+            genres: List<String>? = this.genres,
+            moods: List<String>? = this.moods,
+            later: String? = this.later,
+            trackGain: TrackGain? = this.trackGain,
+        ) = Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later, trackGain)
     }
 
     /**
@@ -104,7 +115,7 @@ sealed interface ExtrasFound {
 
     /**
      * One write that carries what is found here and what the step that wraps these found itself
-     * (the tempo, the genre, the moods), by [add]; what is still due stays due.
+     * (the tempo, the loudness, the genre, the moods), by [add]; what is still due stays due.
      */
     fun carrying(add: (Write) -> Write): Write =
         add(

@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /** Counts that are all known: [total] needs every group (an unknown one is never progress). */
-fun counts(queued: Int = 0, toAlign: Int = 0) = JournalCounts(queued, toAlign, 0, 0, 0, 0, 0, 0)
+fun counts(queued: Int = 0, toAlign: Int = 0) = JournalCounts(queued, toAlign, 0, 0, 0, 0, 0, 0, 0)
 
 /** A service whose loop ends as the test says and whose journal row is kept in memory. */
 open class JournalingService : GatedAlignmentService() {

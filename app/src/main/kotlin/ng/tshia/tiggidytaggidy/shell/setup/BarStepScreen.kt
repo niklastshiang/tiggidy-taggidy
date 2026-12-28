@@ -34,7 +34,7 @@ import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.settings.subLineText
 
 /**
- * The step "What should the app look after?" (SPEC-setup-bar 1): twelve switches, one line each
+ * The step "What should the app look after?" (SPEC-setup-bar 1): fifteen switches, one line each
  * (the cover has two rows, as in the settings), a note, a hint while everything is off, and
  * Continue. No Skip: the owner is asked once, and until Continue has stored the choice nothing
  * changes. A tap only reports; the flow holds the choice.
@@ -147,6 +147,9 @@ private fun BarItem.stepLine(): String =
         BarItem.ARTIST,
         BarItem.SUBGENRE,
         BarItem.BPM,
+        BarItem.ALBUM_ARTIST,
+        BarItem.DISC_NUMBER,
+        BarItem.LOUDNESS,
         BarItem.COVER -> subLineText()
     }
 

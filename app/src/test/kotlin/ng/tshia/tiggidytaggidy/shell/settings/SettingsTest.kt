@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.setup.BarChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
@@ -31,10 +32,11 @@ class SettingsTest {
     private fun store() = settingsStore(context)
 
     @Test
-    fun defaultsAreEveryItemOnWeekAndTheLibraryDefaults() {
+    fun defaultsAreEveryItemButTheThreeOfRelease10OnWeekAndTheLibraryDefaults() {
         val settings = store()
-        assertEquals(BarItem.entries, settings.barItems)
-        assertTrue(BarItem.entries.all(settings::isOnBar))
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+        assertEquals(BarItem.entries - off, settings.barItems)
+        assertEquals(off, BarItem.entries.filterNot(settings::isOnBar).toSet())
         assertTrue(settings.lyricsWanted)
         assertEquals(Grouping.WEEK, settings.grouping)
         assertEquals(Grouping.WEEK, Grouping.DEFAULT)
@@ -79,14 +81,30 @@ class SettingsTest {
         val settings = store()
         settings.setOnBar(BarItem.BPM, false)
         assertFalse(settings.isOnBar(BarItem.BPM))
-        assertEquals(BarItem.entries - BarItem.BPM, settings.barItems)
+        assertEquals(atFirst - BarItem.BPM, settings.barItems)
         settings.setOnBar(BarItem.BPM, true)
-        assertEquals(BarItem.entries, settings.barItems)
+        assertEquals(atFirst, settings.barItems)
+    }
+
+    private val new = listOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+    private val atFirst = BarItem.entries - new.toSet()
+
+    @Test
+    fun theItemsOfReleaseTenAreOffUntilTheOwnerSwitchesThemOn() {
+        val settings = store()
+        assertEquals(atFirst, settings.barItems)
+        assertEquals(atFirst, SettingsSnapshot().barItems)
+        assertEquals(atFirst.toSet(), BarChoice.DEFAULT.items)
+        new.forEach { settings.setOnBar(it, true) }
+        assertEquals(BarItem.entries, store().barItems)
+        new.forEach { settings.setOnBar(it, false) }
+        assertEquals(atFirst, store().barItems)
     }
 
     @Test
     fun everyItemHasItsOwnSwitch() {
         val settings = store()
+        new.forEach { settings.setOnBar(it, true) }
         BarItem.entries.forEach { dropped ->
             settings.setOnBar(dropped, false)
             assertEquals(BarItem.entries - dropped, settings.barItems)
@@ -248,6 +266,7 @@ class SettingsTest {
     fun everythingSurvivesANewStoreObject() {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
+        first.setOnBar(BarItem.LOUDNESS, true)
         first.grouping = Grouping.MONTH
         first.coverQuality = CoverQuality.HUGE
         first.colours = ColourSource.OWN
@@ -256,7 +275,8 @@ class SettingsTest {
         first.checkLyrics = true
         first.interval = CheckInterval.HOUR_4
         val second = store()
-        assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.MOOD)
+        assertEquals(BarItem.entries - off, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
         assertEquals(CoverQuality.HUGE, second.coverQuality)
         assertEquals(ColourSource.OWN, second.colours)

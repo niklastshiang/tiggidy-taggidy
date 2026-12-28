@@ -4,6 +4,7 @@ import android.net.Uri
 import java.security.MessageDigest
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -13,6 +14,8 @@ import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.loudness.asSuggested
+import ng.tshia.tiggidytaggidy.loudness.suggestedGain
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import org.json.JSONArray
@@ -37,6 +40,7 @@ class PlannedWrite(
      * come in place of the file's own, where [basic] only fills (SPEC-suggestions 3).
      */
     val replacing: BasicTags? = null,
+    val trackGain: TrackGain? = null,
 ) {
     /** What the file holds of the basic tags after the write: [basic] and [replacing] together. */
     val allBasic: BasicTags?
@@ -50,6 +54,8 @@ class PlannedWrite(
                     replacing.album ?: basic?.album,
                     replacing.year ?: basic?.year,
                     replacing.trackNumber ?: basic?.trackNumber,
+                    basic?.albumArtist,
+                    basic?.discNumber,
                 )
             }
 
@@ -67,6 +73,7 @@ class PlannedWrite(
             coverNotes?.standIn,
             genres,
             moods,
+            trackGain = trackGain,
         )
 }
 
@@ -211,6 +218,24 @@ class SuggestionPlans(
                     "$it",
                 )
         }
+        basic?.albumArtist?.let {
+            items +=
+                Item(
+                    SuggestionItem.ALBUM_ARTIST,
+                    kind(row?.albumArtist.isNullOrBlank()),
+                    row?.let { x -> said(x, SuggestionItem.ALBUM_ARTIST) },
+                    "$it",
+                )
+        }
+        basic?.discNumber?.let {
+            items +=
+                Item(
+                    SuggestionItem.DISC,
+                    kind(row?.discNumber == null),
+                    row?.let { x -> said(x, SuggestionItem.DISC) },
+                    "$it",
+                )
+        }
         r.cover?.let {
             items +=
                 Item(
@@ -267,6 +292,15 @@ class SuggestionPlans(
                     "$it",
                 )
         }
+        r.trackGain?.let {
+            items +=
+                Item(
+                    SuggestionItem.LOUDNESS,
+                    kind(row?.trackGain == null),
+                    row?.let { x -> said(x, SuggestionItem.LOUDNESS) },
+                    it.asSuggested(),
+                )
+        }
         return items
     }
 
@@ -287,6 +321,9 @@ class SuggestionPlans(
                 SuggestionItem.GENRE -> row.genre
                 SuggestionItem.MOOD -> row.mood
                 SuggestionItem.BPM -> row.bpm?.toString()
+                SuggestionItem.ALBUM_ARTIST -> row.albumArtist
+                SuggestionItem.DISC -> row.discNumber?.toString()
+                SuggestionItem.LOUDNESS -> row.trackGain?.toString()
             }
 
         /** The explicit mark and the clean-up of lyrics are the owner's taps: never kept. */
@@ -328,13 +365,16 @@ class SuggestionPlans(
                     replaceAlbum == null && replaceYear == null && replaceTrack == null
                 }
             val basic =
-                BasicTags(basicName?.get(0), basicName?.get(1), album, year, track).takeUnless {
-                    it.title == null &&
-                        it.artist == null &&
-                        album == null &&
-                        year == null &&
-                        track == null
-                }
+                BasicTags(
+                        basicName?.get(0),
+                        basicName?.get(1),
+                        album,
+                        year,
+                        track,
+                        fills(SuggestionItem.ALBUM_ARTIST),
+                        fills(SuggestionItem.DISC)?.toUInt(),
+                    )
+                    .takeUnless { it == BasicTags(null, null, null, null, null) }
             val lyrics = of(SuggestionItem.LYRICS)?.let { JSONObject(it.after) }
             return PlannedWrite(
                 lines =
@@ -356,6 +396,7 @@ class SuggestionPlans(
                 genres = text(of(SuggestionItem.GENRE)?.after)?.strings()?.filterNotNull(),
                 moods = text(of(SuggestionItem.MOOD)?.after)?.strings()?.filterNotNull(),
                 replacing = replacing,
+                trackGain = of(SuggestionItem.LOUDNESS)?.after?.let(::suggestedGain),
             )
         }
     }

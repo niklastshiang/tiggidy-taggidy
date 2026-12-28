@@ -177,3 +177,72 @@ fn an_error_says_what_failed_and_why() {
         "no fingerprint: Opus"
     );
 }
+
+/// SPEC-more-tags 3: the credit as it reads, "Various Artists" for that artist, the recording's
+/// artist without a credit of the release's own.
+#[test]
+fn a_release_carries_its_album_artist_and_disc() {
+    let sampler = saved("do_they_know");
+    let (_, sampler) = release(&sampler, "Les Plus Grands Succès de Noël");
+    assert_eq!(sampler.album_artist.as_deref(), Some("Various Artists"));
+    let radio = saved("radio_sylvan_esso");
+    let (_, album) = release(&radio, "What Now");
+    assert_eq!(album.album_artist.as_deref(), Some("Sylvan Esso"));
+    assert_eq!(album.disc, Some(1));
+}
+
+/// What the saved answers say of every release: a disc from 1, later exactly when it is above 1.
+#[test]
+fn every_saved_release_has_a_disc() {
+    let mut later = 0;
+    for name in ["bohemian_rhapsody", "do_they_know", "ghostbusters"] {
+        for release in saved(name).iter().flat_map(|recording| &recording.releases) {
+            let disc = release.disc.expect("a disc");
+            assert_eq!(release.later_disc, disc > 1, "{}", release.id);
+            later += usize::from(disc > 1);
+        }
+    }
+    assert!(later > 0, "the answers name songs on later discs");
+}
+
+fn one_release(recording_credit: &str, release: &str) -> FoundRelease {
+    let body = format!(
+        r#"{{"recordings":[{{"id":"r","title":"T","artist-credit":[{recording_credit}],
+            "releases":[{{"id":"x","title":"A"{release}}}]}}]}}"#
+    );
+    parse_recordings(&body).expect("parses")[0].releases[0].clone()
+}
+
+#[test]
+fn the_album_artist_is_the_credit_and_a_guest_is_none() {
+    let one = r#"{"name":"Queen","artist":{"id":"q","name":"Queen"}}"#;
+    let two = r#"{"name":"Queen","joinphrase":" feat. ","artist":{"id":"q","name":"Queen"}},
+        {"name":"Guest","artist":{"id":"g","name":"Guest"}}"#;
+    let hits = format!(
+        r#","artist-credit":[{{"name":"Summer Hits","artist":{{"id":"{VARIOUS_ARTISTS}","name":"Various Artists"}}}}]"#
+    );
+    let own = format!(r#","artist-credit":[{two}]"#);
+    for (recording, release, expected) in [
+        (one, "", Some("Queen")),
+        (two, "", None),
+        (one, own.as_str(), Some("Queen feat. Guest")),
+        (one, hits.as_str(), Some("Various Artists")),
+        ("", "", None),
+    ] {
+        let found = one_release(recording, release);
+        assert_eq!(found.album_artist.as_deref(), expected, "{release}");
+    }
+}
+
+#[test]
+fn a_medium_without_a_position_has_no_disc() {
+    let one = r#"{"name":"Queen","artist":{"id":"q","name":"Queen"}}"#;
+    for (media, disc) in [
+        ("", None),
+        (r#","media":[{"track-offset":3}]"#, None),
+        (r#","media":[{"position":0,"track-offset":3}]"#, None),
+        (r#","media":[{"position":3,"track-offset":3}]"#, Some(3)),
+    ] {
+        assert_eq!(one_release(one, media).disc, disc, "{media}");
+    }
+}

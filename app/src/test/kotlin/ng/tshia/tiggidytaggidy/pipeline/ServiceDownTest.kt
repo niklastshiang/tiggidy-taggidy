@@ -57,6 +57,7 @@ import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.settings.onAtFirst
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -255,7 +256,7 @@ class ServiceDownTest {
                 indexed = { null },
                 allIndexed = { emptyList() },
                 requeue = {},
-                bar = { BarItem.entries.toSet() },
+                bar = { BarItem.entries.filter { it.onAtFirst }.toSet() },
                 minSide = { 600u },
                 readDetails = { details(checkNotNull(files.current)) },
                 readCover = { null },

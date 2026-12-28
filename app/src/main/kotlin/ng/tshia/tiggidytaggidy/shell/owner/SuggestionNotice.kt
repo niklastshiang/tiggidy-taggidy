@@ -85,9 +85,11 @@ enum class NoticeOutcome {
  * The key of one suggestion: its song and its item, without its stamp and without its value, so
  * that a row that moved along to a new stamp, came back, or was stored again is the same one. The
  * song is a short digest of its URI (the notice keeps thousands of keys and names no file); the
- * item is the first two letters of its name, which differ for every item.
+ * item is the first two letters of its name; the album artist, which begins as the album does, has
+ * two of its own.
  */
-internal fun noticeKey(uri: Uri, item: SuggestionItem): String = songKey(uri) + item.name.take(2)
+internal fun noticeKey(uri: Uri, item: SuggestionItem): String =
+    songKey(uri) + if (item == SuggestionItem.ALBUM_ARTIST) "AA" else item.name.take(2)
 
 private const val SONG_KEY_LENGTH = 12
 

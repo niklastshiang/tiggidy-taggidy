@@ -30,7 +30,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * The bar step's screen (SPEC-setup-bar 1; app-shell-127): twelve rows, each with its label, its
+ * The bar step's screen (SPEC-setup-bar 1; app-shell-127): fifteen rows, each with its label, its
  * line and a switch, the note, the hint while everything is off, Continue and no Skip. English and
  * German; the rows' texts of the settings are read from their own strings (one text, one key).
  */
@@ -48,7 +48,7 @@ class SetupBarStepScreenTest {
     private var advanced = 0
 
     private fun show(
-        bar: BarChoice = BarChoice.ALL,
+        bar: BarChoice = BarChoice(BarItem.entries.toSet(), improve = true),
         notSaved: Boolean = false,
         fontScale: Float = 1f,
     ) {
@@ -73,19 +73,22 @@ class SetupBarStepScreenTest {
 
     private fun s(id: Int) = app.getString(id)
 
-    /** The twelve rows: the label and the line under it, in the order of the step. */
+    /** The fifteen rows: the label and the line under it, in the order of the step. */
     private fun rows(): List<Pair<String, String>> =
         listOf(
             "Title" to s(R.string.settings_sub_title),
             "Artist" to s(R.string.settings_sub_artist),
             "Album" to "Looks up a missing album.",
+            "Album artist" to s(R.string.settings_sub_album_artist),
             "Year" to "Looks up a missing year.",
             "Track number" to "Looks up a missing track number.",
+            "Disc number" to s(R.string.settings_sub_disc),
             s(R.string.settings_cover_fill) to s(R.string.settings_cover_fill_sub),
             s(R.string.settings_cover_improve) to s(R.string.settings_cover_improve_sub),
             "Subgenre" to s(R.string.settings_sub_subgenre),
             "Mood" to "Hears a song’s moods. Needs a model download.",
             "BPM" to s(R.string.settings_sub_bpm),
+            "Loudness" to s(R.string.settings_sub_loudness),
             "Synced lyrics" to
                 "Finds lyrics with timing, or times them on the phone. Needs a model download.",
             "Quality" to "Marks songs of low quality.",
@@ -108,13 +111,22 @@ class SetupBarStepScreenTest {
     }
 
     @Test
-    fun twelveSwitchesAllOnEachWithItsLabelAndItsLine() {
+    fun fifteenSwitchesAllOnEachWithItsLabelAndItsLine() {
         show()
-        compose.onAllNodes(isSwitch).assertCountEquals(12)
+        compose.onAllNodes(isSwitch).assertCountEquals(15)
         for ((label, line) in rows()) {
             row(label).performScrollTo().assertIsOn()
             compose.onNode(hasText(line)).assertExists()
         }
+    }
+
+    @Test
+    fun theItemsOfReleaseTenAreOffUntilTheyAreChosen() {
+        show(BarChoice.DEFAULT)
+        for (label in listOf("Album artist", "Disc number", "Loudness")) {
+            row(label).performScrollTo().assertIsOff()
+        }
+        row("Album").performScrollTo().assertIsOn()
     }
 
     @Test
@@ -134,12 +146,15 @@ class SetupBarStepScreenTest {
                 BarItem.TITLE,
                 BarItem.ARTIST,
                 BarItem.ALBUM,
+                BarItem.ALBUM_ARTIST,
                 BarItem.YEAR,
                 BarItem.TRACK_NUMBER,
+                BarItem.DISC_NUMBER,
                 BarItem.COVER,
                 BarItem.SUBGENRE,
                 BarItem.MOOD,
                 BarItem.BPM,
+                BarItem.LOUDNESS,
                 BarItem.SYNCED_LYRICS,
                 BarItem.QUALITY,
             )
@@ -160,14 +175,14 @@ class SetupBarStepScreenTest {
     }
 
     @Test
-    fun theHintAppearsExactlyWhenAllTwelveAreOff() {
+    fun theHintAppearsExactlyWhenAllAreOff() {
         val nothing = "With everything switched off the app does nothing."
         show()
         compose.onAllNodesWithText(nothing).assertCountEquals(0)
     }
 
     @Test
-    fun theHintShowsWhenAllTwelveAreOffAndContinueStaysAllowed() {
+    fun theHintShowsWhenAllAreOffAndContinueStaysAllowed() {
         show(BarChoice(emptySet(), improve = false))
         compose
             .onNodeWithText("With everything switched off the app does nothing.")
@@ -256,7 +271,7 @@ class SetupBarStepScreenTest {
                 "Wähle, was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder geprüft noch bearbeitet.",
             )
             .assertExists()
-        compose.onAllNodes(isSwitch).assertCountEquals(12)
+        compose.onAllNodes(isSwitch).assertCountEquals(15)
         for (label in
             listOf(
                 "Titel",

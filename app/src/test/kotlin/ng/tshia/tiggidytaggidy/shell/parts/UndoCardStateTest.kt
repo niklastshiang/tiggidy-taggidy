@@ -124,21 +124,19 @@ class UndoCardStateTest {
     }
 
     @Test
-    fun theAlbumArtistIsKeptInTheRecordButNeverShown() {
+    fun theAlbumArtistIsShownNextToTheAlbum() {
         val record =
             ChangeRecord(
                 listOf(
-                    changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b")),
                     changed(ChangeItem.YEAR, null, ChangeValue.Number(1999)),
+                    changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b")),
+                    changed(ChangeItem.ALBUM, null, text("LP")),
                 ),
             )
-        assertEquals(listOf(ChangeItem.YEAR), items(card(record)).map { it.item })
-    }
-
-    @Test
-    fun aRecordWhoseOnlyItemIsTheAlbumArtistSaysNoVisibleValueIsDifferent() {
-        val record = ChangeRecord(listOf(changed(ChangeItem.ALBUM_ARTIST, text("a"), text("b"))))
-        assertEquals(CardBody.NothingVisible, card(record).body)
+        assertEquals(
+            listOf(ChangeItem.ALBUM, ChangeItem.ALBUM_ARTIST, ChangeItem.YEAR),
+            items(card(record)).map { it.item },
+        )
     }
 
     @Test
@@ -195,8 +193,11 @@ class UndoCardStateTest {
                 ChangeItem.BPM to R.string.bar_item_bpm,
                 ChangeItem.EXPLICIT to R.string.song_explicit,
                 ChangeItem.LRC to R.string.song_undo_item_lrc,
+                ChangeItem.ALBUM_ARTIST to R.string.bar_item_album_artist,
+                ChangeItem.DISC to R.string.bar_item_disc_number,
+                ChangeItem.LOUDNESS to R.string.bar_item_loudness,
             )
-        assertEquals(ChangeItem.entries.size - 1, names.size)
+        assertEquals(ChangeItem.entries.toSet(), names.keys)
         for ((item, name) in names) {
             val record = ChangeRecord(listOf(changed(item, null, ChangeValue.Number(1))))
             assertEquals(item.key, name, items(card(record)).single().name)

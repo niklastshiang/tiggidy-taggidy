@@ -55,6 +55,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.loudness.gainText
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
@@ -112,7 +113,7 @@ private fun tagCells(state: SongState): List<TagCell> {
     val genreNone = genreMood.genreWhy
     val moodNone = genreMood.moodWhy
     val moods = moodsShown(tags.mood) { stringResource(it) }
-    return listOf(
+    return listOfNotNull(
         TagCell(
             BarItem.TITLE.label(),
             tags.title?.takeIf { it.isNotBlank() },
@@ -132,9 +133,9 @@ private fun tagCells(state: SongState): List<TagCell> {
             true,
         ),
         TagCell(
-            stringResource(R.string.song_tag_album_artist),
+            BarItem.ALBUM_ARTIST.label(),
             tags.albumArtist?.takeIf { it.isNotBlank() },
-            null,
+            state.mark(BarItem.ALBUM_ARTIST),
             true,
         ),
         TagCell(BarItem.YEAR.label(), tags.year?.toString(), state.mark(BarItem.YEAR), false),
@@ -144,6 +145,22 @@ private fun tagCells(state: SongState): List<TagCell> {
             state.mark(BarItem.TRACK_NUMBER),
             false,
         ),
+        // The disc and the loudness only where they say something (SPEC-more-tags 12).
+        TagCell(
+                BarItem.DISC_NUMBER.label(),
+                tags.discNumber?.toString(),
+                state.mark(BarItem.DISC_NUMBER),
+                false,
+            )
+            .takeIf { it.value != null || it.mark != null },
+        TagCell(
+                BarItem.LOUDNESS.label(),
+                tags.trackGain?.let { gainText(it) },
+                state.mark(BarItem.LOUDNESS),
+                false,
+                settled = state.mark(BarItem.LOUDNESS) == MarkState.MISSING_NOT_FILLABLE,
+            )
+            .takeIf { it.value != null || it.mark != null },
         TagCell(
             stringResource(R.string.song_tag_genre),
             tags.genre?.takeIf { it.isNotBlank() }

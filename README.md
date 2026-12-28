@@ -54,13 +54,17 @@ from there.
 
 It measures the tempo on the phone and writes the BPM where the file has none.
 
+If you switch them on, it also fills the album artist and the disc number, and measures how loud a song is and writes that
+as ReplayGain, so that players that know it play all songs equally loud. The music itself is not changed. All three are off
+at first.
+
 It also checks each song's audio: it reads the spectrum, and a file that claims to be lossless or a high
 bitrate but whose spectrum ends where an MP3's would gets a yellow or red quality light with one line that
 says why ("The spectrum ends at 16.5 kHz, typical of an MP3 at 128 kbps."); it counts the damaged places
 while it decodes and says how many. It only shows this; no file is changed, deleted or re-encoded.
 
 All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Work on songs now** (the tempo and the quality check only on the charger). A card at the top of the list says what the
+**Work on songs now** (the tempo, the loudness and the quality check only on the charger). A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
 settings, the tile "What is running" shows the details behind it, and a switch under "Work" lets "Work on songs now" use
@@ -76,7 +80,7 @@ song. **Accept all** under Suggestions, offered in "Ask first", takes only what 
 decline is not suggested again; in the song, under "Declined by you", "Suggest it after all" brings it back.
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
-year, track number, genre, mood, tempo, cover, file quality. A song without a precise genre gets
+year, track number, genre, mood, tempo, cover, file quality, and if you like album artist, disc number and loudness. A song without a precise genre gets
 up to three, from MusicBrainz when it knows the recording or its album, else heard on the phone by
 a model while it charges; a song without a mood gets up to three moods heard the same way. The
 quality is judged from the tags and from the audio, and not changed. What the app wrote can be undone.
@@ -141,7 +145,7 @@ Read this before you install it.
   `SYLT` frame in MP3), and an `.lrc` file is put next to the song. Title, artist, album, year and
   track number are filled in where they are empty, and so is the BPM (a range such as "120-130" counts
   as empty), the genre (a genre that is only a broad one such as "Electronic" counts as empty and is
-  replaced as a whole) and the mood. Two changes go further: a title loses a part such as "(Official
+  replaced as a whole) and the mood; the album artist, the disc number and the loudness only when you switch them on. Two changes go further: a title loses a part such as "(Official
   Video)" or "[HD]" and the artist's name at its front, and an artist loses a trailing " - Topic".
   Any other value is never changed unasked. In "Ask first" these changes are suggestions, too. What you change by hand (the explicit mark, the
   BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
@@ -219,7 +223,7 @@ Read this before you install it.
 - **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
   64-bit ARM, Android 15 and older. Opus files and ALAC
   (`.m4a`) get LRCLIB's timed lyrics, tags and covers, but are not timed on the phone, not recognised by
-  their sound, and get no BPM and no heard genre or mood (MusicBrainz's genre still comes). Opus, ALAC and
+  their sound, and get no BPM, no loudness and no heard genre or mood (MusicBrainz's genre still comes). Opus, ALAC and
   WAV files are not checked for damage or fake quality, and a Vorbis file is checked for damage only,
   not for where its spectrum ends.
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
@@ -365,6 +369,8 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
 - **Cover.** From the album's other songs on the phone, or from the Cover Art Archive.
 - **Tempo.** [`taktus`](https://crates.io/crates/taktus) listens to the whole song on the phone, while it
   charges. LRCLIB's lyrics, the tags, the cover and the BPM of one run are one write with one undo step.
+- **Loudness.** [`ebur128`](https://crates.io/crates/ebur128) measures the whole song by EBU R128 while the phone
+  charges; the gain that brings it to −18 LUFS and the peak are written as ReplayGain tags.
 - **Quality.** While it charges, the core decodes three windows of 20 seconds of the song (at a quarter,
   a half and three quarters), builds their spectrum and estimates where it ends; a packet that cannot be decoded
   counts as a damaged place. The verdict is kept with the file's stamp; this step writes nothing into the song.
@@ -528,8 +534,8 @@ cannot read.
 
 ```
 tiggidy-taggidy/
-├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, tempo, genremood, quality, shell, models
-├── core/                # the Rust core: audio, tags, lyrics, identify, cover, tempo, genre_mood, models, quality, pipeline
+├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, tempo, loudness, genremood, quality, shell, models
+├── core/                # the Rust core: audio, tags, lyrics, identify, cover, tempo, loudness, genre_mood, models, quality, pipeline
 ├── CAPABILITY-MAP.md    # the modules; SPEC-<module>.md next to it, one per module
 ├── CONSTRAINTS.md       # the quality bar and its floor
 ├── docs/                # intent, evaluation, adr/, drawings/, lessons, usage/, release checklist

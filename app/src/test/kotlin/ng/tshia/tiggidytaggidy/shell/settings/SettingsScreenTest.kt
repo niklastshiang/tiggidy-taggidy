@@ -243,6 +243,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("About").assertExists()
         compose
             .onNodeWithText("The app, its libraries and the models")
+            .performScrollTo()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
         assertEquals(1, licences)
@@ -787,7 +788,7 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("Battery: Optimised").assertCountEquals(0)
         compose.onAllNodesWithText("Fix").assertCountEquals(2)
         compose.onAllNodesWithContentDescription("Done").assertCountEquals(4)
-        compose.onAllNodesWithText("Fix")[1].performClick()
+        compose.onAllNodesWithText("Fix")[1].performScrollTo().performClick()
         assertEquals(listOf(SetupStep.BATTERY), fixed.map { it.step })
     }
 

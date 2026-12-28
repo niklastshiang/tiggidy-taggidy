@@ -29,6 +29,7 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.Identified
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
@@ -80,6 +81,8 @@ class TagsAndCover(
     private val fillable: () -> List<BarItem> = ::fillableItems,
     /** Whether an item counts as there: it waits as a suggestion or was declined (pipeline-27). */
     private val there: ItemsThere = NOTHING_THERE,
+    /** Whether the job leaves the song alone: it failed, or the owner took its change back. */
+    private val leftAlone: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /** What the owner said the song is goes along with the job's write, too (SPEC-assign 8). */
     private val words: OwnersWords = OwnersWords.PROCESS,
 ) : SongExtras {
@@ -108,15 +111,33 @@ class TagsAndCover(
         return allIndexed()
             .filter { row ->
                 val details = row.toDetails()
+                val missing = missing(details, basicItems, row.uri, row.stamp)
                 (coverWanted &&
                     switches.wants(row.cover != null) &&
                     coverWork(row.uri, row.stamp)) ||
-                    ((missing(details, basicItems, row.uri, row.stamp).isNotEmpty() ||
+                    ((missing.isNotEmpty() ||
                         (genreWanted && missesGenreHere(details, row.uri, row.stamp))) &&
-                        identifier.wantsSearch(row.uri, row.stamp))
+                        identifier.wantsSearch(row.uri, row.stamp, needDiscs(row, missing))) ||
+                    knowsMore(row, details, missing)
             }
             .map { it.uri }
     }
+
+    /**
+     * Whether what is remembered of the song has the album artist or the disc the file misses: the
+     * owner put the item on the bar after the song was recognised (SPEC-more-tags 5).
+     */
+    private fun knowsMore(row: IndexedSong, details: SongDetails, missing: Set<BarItem>): Boolean {
+        if (!needDiscs(row, missing)) return false
+        val recalled = identities.recall(row.uri, row.stamp) as? Recalled.Found ?: return false
+        val filled = fillEmpty(details, recalled.identity)
+        return ((BarItem.ALBUM_ARTIST in missing && filled.albumArtist != null) ||
+            (BarItem.DISC_NUMBER in missing && filled.discNumber != null))
+    }
+
+    /** Whether the album artist or the disc is work here: a song left alone would stay queued. */
+    private fun needDiscs(row: IndexedSong, missing: Set<BarItem>): Boolean =
+        missing.needDiscs() && !leftAlone(row.uri, row.stamp)
 
     override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
         val items = bar()
@@ -144,11 +165,21 @@ class TagsAndCover(
         // A value that cannot be read (a record's "A1", "02.05.1999") is missing for the bar, but
         // the write leaves it alone: it is not asked for, or the check would miss it.
         val toFill = if (missing.isEmpty()) missing else missing intersect emptyFields(fd).toSet()
+        val never = missing - toFill
+        if (never.needDiscs()) {
+            identifier.leave(
+                song.uri,
+                stamp,
+                albumArtist = BarItem.ALBUM_ARTIST in never,
+                disc = BarItem.DISC_NUMBER in never,
+            )
+        }
+        val discs = missing.needDiscs()
         // The file is open only here: the fingerprint is made now, for the lookup in `find`.
         val fingerprint =
-            if (identifier.wantsFingerprint(song.uri, stamp)) fingerprintOf(fd) else null
+            if (identifier.wantsFingerprint(song.uri, stamp, discs)) fingerprintOf(fd) else null
         return PendingExtras {
-            find(song, stamp, details, toFill, coverWork, current, fingerprint)
+            find(song, stamp, details, toFill, coverWork, current, fingerprint, discs)
         }
     }
 
@@ -160,13 +191,19 @@ class TagsAndCover(
         coverWork: Boolean,
         current: ByteArray?,
         fingerprint: String?,
+        discs: Boolean,
     ): ExtrasFound {
         // A service that did not answer costs the song only what depends on it (SPEC-pipeline,
         // "A service that does not answer"): nothing is remembered for it, so it stays due.
         var later: String? = null
+        // Only the album artist and the disc wait: what is known of the song serves the rest.
+        var discsLater: String? = null
         val identity =
-            when (val identified = identifier.identify(song, stamp, details, fingerprint)) {
-                is Identified.Known -> identified.identity
+            when (val identified = identifier.identify(song, stamp, details, fingerprint, discs)) {
+                is Identified.Known -> {
+                    discsLater = identified.later
+                    identified.identity
+                }
                 is Identified.TryLater -> {
                     later = identified.reason
                     null
@@ -191,7 +228,7 @@ class TagsAndCover(
                 null
             }
         if (basic == null && cover == null) {
-            return later?.let { ExtrasFound.TryLater(it) } ?: ExtrasFound.Nothing
+            return (later ?: discsLater)?.let { ExtrasFound.TryLater(it) } ?: ExtrasFound.Nothing
         }
         return ExtrasFound.Write(
             basic,
@@ -199,7 +236,7 @@ class TagsAndCover(
             cover?.replaced,
             album,
             standIn = cover?.standIn,
-            later = later,
+            later = later ?: discsLater,
         )
     }
 
@@ -305,6 +342,8 @@ class TagsAndCover(
                 BarItem.ALBUM -> SuggestionItem.ALBUM
                 BarItem.YEAR -> SuggestionItem.YEAR
                 BarItem.TRACK_NUMBER -> SuggestionItem.TRACK
+                BarItem.ALBUM_ARTIST -> SuggestionItem.ALBUM_ARTIST
+                BarItem.DISC_NUMBER -> SuggestionItem.DISC
                 else -> null
             }
 
@@ -315,7 +354,12 @@ class TagsAndCover(
                 BarItem.ALBUM,
                 BarItem.YEAR,
                 BarItem.TRACK_NUMBER,
+                BarItem.ALBUM_ARTIST,
+                BarItem.DISC_NUMBER,
             )
+
+        /** Whether an item is among them that only a release's artist and disc can fill. */
+        fun Set<BarItem>.needDiscs() = BarItem.ALBUM_ARTIST in this || BarItem.DISC_NUMBER in this
 
         fun missing(details: SongDetails, items: List<BarItem>): Set<BarItem> =
             items.filterNot { filled(details, it) }.toSet()
@@ -327,6 +371,8 @@ class TagsAndCover(
                 BarItem.ALBUM -> !details.tags.album.isNullOrBlank()
                 BarItem.YEAR -> details.year != null
                 BarItem.TRACK_NUMBER -> (details.trackNumber ?: 0u) >= 1u
+                BarItem.ALBUM_ARTIST -> !details.albumArtist.isNullOrBlank()
+                BarItem.DISC_NUMBER -> (details.discNumber ?: 0u) >= 1u
                 else -> true
             }
 
@@ -339,6 +385,8 @@ class TagsAndCover(
                     album = tags.album.takeIf { BarItem.ALBUM in missing },
                     year = tags.year.takeIf { BarItem.YEAR in missing },
                     trackNumber = tags.trackNumber.takeIf { BarItem.TRACK_NUMBER in missing },
+                    albumArtist = tags.albumArtist.takeIf { BarItem.ALBUM_ARTIST in missing },
+                    discNumber = tags.discNumber.takeIf { BarItem.DISC_NUMBER in missing },
                 )
             return kept.takeUnless { it == BasicTags(null, null, null, null, null) }
         }

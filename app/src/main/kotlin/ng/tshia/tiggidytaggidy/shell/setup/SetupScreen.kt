@@ -72,7 +72,7 @@ fun SetupStepScreen(
     existingOn: Boolean = true,
     songCount: Int? = null,
     onSelectExisting: (Boolean) -> Unit = {},
-    bar: BarChoice = BarChoice.ALL,
+    bar: BarChoice = BarChoice.DEFAULT,
     onSelectBar: (BarItem, Boolean) -> Unit = { _, _ -> },
     onSelectCoverImprove: (Boolean) -> Unit = {},
     onConfirmBar: () -> Unit = {},

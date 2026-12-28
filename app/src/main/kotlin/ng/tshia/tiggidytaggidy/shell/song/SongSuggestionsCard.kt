@@ -731,6 +731,9 @@ private fun SuggestionLine.label(): String =
         SuggestionItem.GENRE -> stringResource(R.string.song_tag_genre)
         SuggestionItem.MOOD -> BarItem.MOOD.label()
         SuggestionItem.BPM -> BarItem.BPM.label()
+        SuggestionItem.ALBUM_ARTIST -> BarItem.ALBUM_ARTIST.label()
+        SuggestionItem.DISC -> BarItem.DISC_NUMBER.label()
+        SuggestionItem.LOUDNESS -> BarItem.LOUDNESS.label()
     }
 
 /** A side of a line as text: its value, or the word for "nothing" fitting the item. */

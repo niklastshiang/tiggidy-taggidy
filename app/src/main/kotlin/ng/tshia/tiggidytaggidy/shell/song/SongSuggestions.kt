@@ -10,6 +10,8 @@ import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.loudness.gainText
+import ng.tshia.tiggidytaggidy.loudness.suggestedGain
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptSuggestions
@@ -279,6 +281,18 @@ private fun SuggestionDesk.lineOf(
             SuggestionItem.MOOD -> line.copy(before = said(tags.mood), after = joined(row.after))
             SuggestionItem.BPM ->
                 line.copy(before = said(tags.bpm?.toString()), after = Said.Words(row.after))
+            SuggestionItem.ALBUM_ARTIST ->
+                line.copy(before = said(tags.albumArtist), after = Said.Words(row.after))
+            SuggestionItem.DISC ->
+                line.copy(
+                    before = said(tags.discNumber?.toString()),
+                    after = Said.Words(row.after),
+                )
+            SuggestionItem.LOUDNESS ->
+                line.copy(
+                    before = said(tags.trackGain?.let { gainText(it) }),
+                    after = said(suggestedGain(row.after)?.let { gainText(it.gain) }),
+                )
         }
     } catch (_: org.json.JSONException) {
         // A row this build cannot read is not shown (and so never tied to a tap).

@@ -48,6 +48,18 @@ class UndoCardTextsTest {
     }
 
     @Test
+    fun aLoudnessIsSaidInDecibelsAndADiscAsItsNumber() {
+        assertEquals(
+            listOf("Before: empty", "After: −6.5 dB"),
+            lines(ChangeItem.LOUDNESS, CardSide.Empty, value(ChangeValue.Number(-650))),
+        )
+        assertEquals(
+            listOf("Before: empty", "After: 2"),
+            lines(ChangeItem.DISC, CardSide.Empty, value(ChangeValue.Number(2))),
+        )
+    }
+
+    @Test
     fun aSideThatWasNotReadHasNoBeforeLine() {
         assertEquals(
             listOf("After: Album"),
