@@ -270,10 +270,9 @@ class StringsTest {
                 // "The one song" may leave its number out where English does, but only in a
                 // language whose form "one" is the number 1 alone: in Ukrainian it is 21 too.
                 val one = if (dir in ONE_IS_ONE) "one" else "other"
-                val expected =
-                    items.mapValues { (form, _) ->
-                        english.getValue(key).getValue(if (form == "one") one else "other")
-                    }
+                val expected = items.mapValues { (form, _) ->
+                    english.getValue(key).getValue(if (form == "one") one else "other")
+                }
                 assertEquals("$dir/$key", expected, items)
             }
         }
