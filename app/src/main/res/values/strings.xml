@@ -991,6 +991,27 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">About</string>
     <string name="settings_licences_sub">The app, its libraries and the models</string>
+    <string name="about_join">Join in</string>
+    <string name="about_report">Report a bug</string>
+    <string name="about_report_sub">Opens GitHub, with the version and the phone’s model filled in</string>
+    <string name="about_report_text">Version: %1$s\nPhone: %2$s\nAndroid: %3$s</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_source_sub">All of it is open, under the GPL 3.0</string>
+    <string name="about_telegram">Telegram channel</string>
+    <string name="about_telegram_sub">@tshia_ng tells you when a new version is out</string>
+    <string name="about_thanks">Thanks</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titles, albums, years and genres</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Covers</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Lyrics with times</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Recognises songs by their sound</string>
+    <string name="about_ai">Built with AI</string>
+    <string name="about_tokens">%1$s billion tokens</string>
+    <string name="about_tokens_what">is what Claude used for versions 1 to %1$d. %2$d %% of that is context, read again and again from the cache.</string>
+    <string name="about_tokens_until">Counted until %1$s. Work in the cloud is not in it, so it is more.</string>
     <string name="licences_title">Licences</string>
     <string name="licences_app">This app</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1340,7 +1361,6 @@
     <string name="news_label">New in version %1$d</string>
     <string name="news_tick">Tell me again after the next update</string>
     <string name="news_close">Got it</string>
-    <string name="news_settings_title">News</string>
     <string name="news_settings_switch">News after an update</string>
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
@@ -1375,4 +1395,70 @@
     <string name="news_7_2_text">You see every change as “before → after” and tick what you want.</string>
     <string name="news_7_3_title">Opening it once is enough</string>
     <string name="news_7_3_text">Newer GrapheneOS versions let the app write only after it was open. A notification reminds you after new downloads.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: lost the beat"</item>
+        <item>"[    0.013] mixer: bass heavier than allowed"</item>
+        <item>"[    0.021] ERROR 0x00000808 in chorus.so"</item>
+        <item>"[    0.034] memory: earworm cannot be stopped"</item>
+        <item>"[    0.055] cover: 11 of 11 pixels offended"</item>
+        <item>"[    0.089] WARNING: unknown dancer in the system"</item>
+        <item>"[    0.144] mood: happy → PANIC"</item>
+        <item>"[    0.233] firewall: sang along"</item>
+        <item>"[    0.377] core: verse 3 not found"</item>
+        <item>"[    0.610] SYSTEM HALTED"</item>
+    </string-array>
+    <string name="egg_title">YOU HAVE BEEN TAGGED</string>
+    <string-array name="egg_hack">
+        <item>&gt; connection from the rehearsal room … open</item>
+        <item>&gt; password “1234beat” … correct</item>
+        <item>&gt; embarrassing favourites … 47 found</item>
+        <item>&gt; turning all covers into cats …</item>
+    </string-array>
+    <string name="egg_fooled">Fooled you!</string>
+    <string name="egg_fooled_line">It’s all still here. Your songs are fine.</string>
+    <string name="egg_ended">Fooled you. Your songs are fine.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Search the settings</string>
+    <string name="settings_search_hint">Find a setting</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
+    </plurals>
+    <string name="settings_search_none">“%1$s” is in no setting</string>
+    <string name="settings_search_none_songs">You search songs with the magnifying glass on “Songs”.</string>
+    <string name="settings_cover_limit_note">Used while “Make large covers smaller” is on.</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">singer band musician performer</string>
+    <string name="find_year">date release</string>
+    <string name="find_track">position order</string>
+    <string name="find_disc">CD</string>
+    <string name="find_cover">picture image artwork album art</string>
+    <string name="find_cover_size">picture image artwork size resolution pixels storage space</string>
+    <string name="find_genre">style music</string>
+    <string name="find_mood">feeling emotion</string>
+    <string name="find_bpm">tempo beat speed</string>
+    <string name="find_loudness">volume ReplayGain loud quiet</string>
+    <string name="find_lyrics">karaoke text words timing</string>
+    <string name="find_quality">bitrate MP3 lossless</string>
+    <string name="find_models">storage space download AI Wi-Fi</string>
+    <string name="find_mode">automatic manual suggestions permission</string>
+    <string name="find_existing">old library all backlog battery</string>
+    <string name="find_interval">time schedule interval frequency battery background</string>
+    <string name="find_metered">Wi-Fi internet data plan roaming cellular 5G</string>
+    <string name="find_leave_out">ignore exclude hide folder WhatsApp audiobooks podcasts</string>
+    <string name="find_acoustid">fingerprint recognise identify Shazam account key</string>
+    <string name="find_colours">theme design color dark light accent</string>
+    <string name="find_grouping">sort list view order</string>
+    <string name="find_undo">storage space restore history revert</string>
+    <string name="find_running">status progress background battery</string>
+    <string name="find_setup">permission access allow</string>
+    <string name="find_battery">power background permission</string>
+    <string name="find_news">version update changelog</string>
+    <string name="find_licences">open source legal license libraries</string>
+    <string name="find_report">issue problem error crash feedback help</string>
+    <string name="find_telegram">news contact chat</string>
+    <string name="find_sources">source database data thanks</string>
 </resources>

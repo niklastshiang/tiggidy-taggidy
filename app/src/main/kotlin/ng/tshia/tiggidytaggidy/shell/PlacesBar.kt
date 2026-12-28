@@ -4,6 +4,9 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,17 +28,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -51,10 +56,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
+import ng.tshia.tiggidytaggidy.shell.theme.Nunito
 
 /** The places the bar at the bottom leads to, in its order (SPEC-settings-tiles 6). */
 enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -64,8 +72,14 @@ enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: I
     SETTINGS(R.string.title_settings, R.drawable.ic_settings),
 }
 
-/** Where the bar's pill is: the index of a [Place], or between two while it moves. */
+/**
+ * What the bars of all screens share: where the pill is, the index of a [Place] or between two
+ * while it moves, and how far the icon of the place chosen last has moved.
+ */
 class BarGlide {
+    /** The one movement of the chosen place's icon, 0 to 1; 1 at rest (SPEC-lively-look 6). */
+    internal val nod = Animatable(1f)
+
     /** Null until a first bar was shown, which has nowhere to come from. */
     internal var position: Animatable<Float, AnimationVector1D>? = null
         private set
@@ -82,6 +96,9 @@ val BarRoom = 88.dp
 
 /** The tag of the bar, for tests. */
 const val PLACES_BAR_TAG = "places-bar"
+
+/** The tag of the pill in it, for tests. */
+const val BAR_PILL_TAG = "bar-pill"
 
 /**
  * The numbers on the bar's badges: [newSongs] the owner has not seen yet (SPEC-new-songs-badge) and
@@ -110,7 +127,8 @@ internal fun badgeText(count: Int): String? =
  * The bar at the bottom of the screens it leads to, drawn over their content (SPEC-settings-tiles 6
  * to 11): [selected] is the place shown, [counts] the numbers on the badges, [onPlace] a tap on
  * another place. [onWork], where given, is the button "Work on songs now" beside it. Only the bar
- * of the screen [onTop] moves the shared pill.
+ * of the screen [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for
+ * each tap that is counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
  */
 @Composable
 fun BoxScope.PlacesBar(
@@ -119,6 +137,8 @@ fun BoxScope.PlacesBar(
     onPlace: (Place) -> Unit,
     onTop: Boolean = true,
     onWork: (() -> Unit)? = null,
+    taps: Int = 0,
+    onWorkPlaced: (LayoutCoordinates) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val background = colors.background
@@ -148,9 +168,15 @@ fun BoxScope.PlacesBar(
             Places(selected, counts, onPlace, onTop)
         }
         if (onWork != null) {
+            val turned by
+                animateFloatAsState(
+                    TAP_TURN * taps,
+                    MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "taps",
+                )
             Surface(
                 onClick = onWork,
-                Modifier.size(BAR_HEIGHT),
+                Modifier.onPlaced(onWorkPlaced).size(BAR_HEIGHT),
                 shape = RoundedCornerShape(22.dp),
                 color = colors.primaryContainer,
                 contentColor = colors.onPrimaryContainer,
@@ -160,7 +186,7 @@ fun BoxScope.PlacesBar(
                     Icon(
                         painterResource(R.drawable.ic_sync),
                         contentDescription = stringResource(R.string.sync_button),
-                        Modifier.size(26.dp),
+                        Modifier.size(26.dp).graphicsLayer { rotationZ = turned },
                     )
                 }
             }
@@ -168,7 +194,10 @@ fun BoxScope.PlacesBar(
     }
 }
 
-/** The four places in a row; the one the pill is at is as wide as its name needs. */
+/**
+ * The four places in a row; the one the pill is at is as wide as its name needs. The pill lies
+ * under them, in one piece, and glides from one to the next (SPEC-lively-look 5).
+ */
 @Composable
 private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit, onTop: Boolean) {
     val glide = LocalBarGlide.current
@@ -178,8 +207,17 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
     LaunchedEffect(selected, onTop, motion) {
         val target = selected.ordinal.toFloat()
         if (!onTop) return@LaunchedEffect
-        if (motion) position.animateTo(target, spec) else position.snapTo(target)
+        val chosen = position.value != target
+        // A movement that was cut off by the next screen does not leave the icon askew.
+        glide.nod.snapTo(if (chosen && motion) 0f else 1f)
+        if (motion) {
+            launch { glide.nod.animateTo(1f, tween(NOD_MS, easing = LinearEasing)) }
+            position.animateTo(target, spec)
+        } else {
+            position.snapTo(target)
+        }
     }
+    val pill = MaterialTheme.colorScheme.primary
     val measurer = rememberTextMeasurer()
     val names = Place.entries.map { stringResource(it.label) }
     val badges = Place.entries.map { badgeText(counts.of(it)) }
@@ -191,6 +229,7 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
     }
     Layout(
         content = {
+            Box(Modifier.testTag(BAR_PILL_TAG).background(pill, RoundedCornerShape(ITEM / 2)))
             for (place in Place.entries) {
                 PlaceItem(
                     place,
@@ -199,13 +238,15 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
                     { (1f - abs(position.value - place.ordinal)).coerceIn(0f, 1f) },
                     counts.of(place),
                     badges[place.ordinal],
+                    { if (place == selected) glide.nod.value else 1f },
                 ) {
                     onPlace(place)
                 }
             }
         },
         Modifier.padding(8.dp).selectableGroup(),
-    ) { items, constraints ->
+    ) { parts, constraints ->
+        val items = parts.drop(1)
         val side = ITEM.roundToPx()
         val room = constraints.maxWidth - side * items.size
         // Beside the icon's own square: the name, the gap before it and the pill's ends.
@@ -221,19 +262,25 @@ private fun Places(selected: Place, counts: BarCounts, onPlace: (Place) -> Unit,
             item.measure(Constraints.fixed(side + extra, side))
         }
         val free = constraints.maxWidth - placed.sumOf { it.width }
+        var x = 0
+        val lefts = placed.mapIndexed { index, item ->
+            (x + free * index / (placed.size - 1)).also { x += item.width }
+        }
+        val at = position.value.coerceIn(0f, placed.lastIndex.toFloat())
+        val from = at.toInt().coerceAtMost(placed.lastIndex - 1)
+        val on = at - from
+        val width = lerp(placed[from].width, placed[from + 1].width, on)
+        val glider = parts.first().measure(Constraints.fixed(width, side))
         layout(constraints.maxWidth, side) {
-            var x = 0
-            placed.forEachIndexed { index, item ->
-                item.placeRelative(x + free * index / (placed.size - 1), 0)
-                x += item.width
-            }
+            glider.placeRelative(lerp(lefts[from], lefts[from + 1], on), 0)
+            placed.forEachIndexed { index, item -> item.placeRelative(lefts[index], 0) }
         }
     }
 }
 
 /**
- * One place: its icon, behind it the pill as far as it is [near], and beside it its name. The
- * [badge] is at the icon's corner; in the pill of Songs it follows the name.
+ * One place: its icon, and beside it its name as far as the pill is [near]. The [badge] is at the
+ * icon's corner; in the pill of Songs it follows the name. [nod] is how far the icon has moved.
  */
 @Composable
 private fun PlaceItem(
@@ -243,22 +290,23 @@ private fun PlaceItem(
     near: () -> Float,
     count: Int,
     badge: String?,
+    nod: () -> Float,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val on by remember(near) { derivedStateOf { near() > HALF } }
     val said = if (place == Place.SONGS) R.plurals.place_songs_new else R.plurals.group_count
     val counted = if (count > 0) pluralStringResource(said, count, count) else null
-    val pill = colors.primary
+    val pop = rememberPop(count)
     // A round corner would cut the badge that lies in it.
     val shape = RoundedCornerShape(24.dp, if (badge == null) 24.dp else 9.dp, 24.dp, 24.dp)
     Layout(
         content = {
-            Icon(
-                painterResource(place.icon),
-                contentDescription = null,
-                Modifier.layoutId(Part.ICON).size(24.dp),
-                tint = if (on) colors.onPrimary else colors.onSurfaceVariant,
+            PlaceIcon(
+                place,
+                if (on) colors.onPrimary else colors.onSurfaceVariant,
+                nod,
+                Modifier.layoutId(Part.ICON),
             )
             // Not composed at all where the pill is not: an unseen name is no name on screen.
             if (on) {
@@ -272,13 +320,17 @@ private fun PlaceItem(
                 )
             }
             if (badge != null && (!on || place == Place.SONGS)) {
-                Badge(badge, onPill = on, Modifier.layoutId(Part.BADGE))
+                Badge(
+                    badge,
+                    onPill = on,
+                    Modifier.layoutId(Part.BADGE).graphicsLayer {
+                        scaleX = pop()
+                        scaleY = pop()
+                    },
+                )
             }
         },
         Modifier.clip(shape)
-            .drawBehind {
-                drawRoundRect(pill, cornerRadius = CornerRadius(24.dp.toPx()), alpha = near())
-            }
             .selectable(selected, role = Role.Tab, onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = name
@@ -314,6 +366,27 @@ private fun PlaceItem(
     }
 }
 
+/**
+ * The size of a badge with [count], which pops when the number changes (SPEC-lively-look 7); the
+ * first number just stands there.
+ */
+@Composable
+private fun rememberPop(count: Int): () -> Float {
+    val size = remember { Animatable(1f) }
+    val shown = remember { mutableIntStateOf(count) }
+    val motion = motionAllowed(LocalContext.current)
+    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    LaunchedEffect(count) {
+        if (shown.intValue == count) return@LaunchedEffect
+        shown.intValue = count
+        if (!motion) return@LaunchedEffect
+        size.snapTo(0f)
+        size.animateTo(POP, spec)
+        size.animateTo(1f, spec)
+    }
+    return { size.value }
+}
+
 /** What a place's item is made of, for its layout. */
 private enum class Part {
     ICON,
@@ -346,7 +419,12 @@ private val BADGE_ENDS = 6.dp
 private val BADGE_GAP = 6.dp
 
 private val NameStyle =
-    TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight(650))
+    TextStyle(
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight(650),
+        fontFamily = Nunito,
+    )
 
 private val BAR_HEIGHT = 64.dp
 private val FADE_HEIGHT = 110.dp
@@ -357,3 +435,10 @@ private val ITEM = 48.dp
 private val NAME_EXTRA = 20.dp
 private const val HALF = 0.5f
 private const val BADGE_MOST = 99
+
+/** How large a badge gets for a moment when its number changes. */
+private const val POP = 1.3f
+private const val NOD_MS = 560
+
+/** How far a tap turns the arrows of the button "Work on songs now", in degrees. */
+private const val TAP_TURN = 72f

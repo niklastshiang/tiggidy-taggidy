@@ -146,7 +146,8 @@ class WordingTest {
             val all = texts(dir)
             for (rule in rules.filter { it.language == language }) {
                 for ((key, items) in all) {
-                    if (rule.allows(key)) continue
+                    // Words the owner may type in the settings' search; no screen shows them.
+                    if (rule.allows(key) || key.startsWith("find_")) continue
                     val hit = items.firstOrNull { rule.banned.containsMatchIn(it) } ?: continue
                     found
                         .getOrPut("$language:$key") { mutableListOf() }

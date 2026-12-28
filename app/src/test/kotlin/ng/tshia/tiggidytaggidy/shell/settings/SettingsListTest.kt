@@ -1,0 +1,109 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import ng.tshia.tiggidytaggidy.identify.KeyStanding
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * What can be tapped on a page of the settings is found by the search on that page
+ * (SPEC-settings-search 11). When this fails for a new setting, it belongs into `SettingsList.kt`.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h4000dp-xhdpi")
+class SettingsListTest {
+    @get:Rule val compose = createComposeRule()
+
+    private var place by mutableStateOf(SettingsPlace.BAR)
+    private var state by mutableStateOf(everySetting())
+
+    private fun texts(node: SemanticsNode) =
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+
+    /** The first text of everything on the page that takes a tap. */
+    private fun tappable(): List<String> =
+        compose
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
+            .fetchSemanticsNodes()
+            .mapNotNull { texts(it).firstOrNull() }
+
+    private fun everythingIsFound() {
+        var resources = RuntimeEnvironment.getApplication().resources
+        compose.setContent {
+            resources = LocalResources.current
+            TiggidyTheme(darkTheme = false) {
+                Column {
+                    PlaceContent(place, state, PageActions(), details = doing())
+                }
+            }
+        }
+        // Each state offers buttons the other hides: a key to connect or to remove, models to
+        // download or to delete.
+        val open =
+            everySetting()
+                .copy(
+                    models = lyricsModels(ModelCondition.Missing),
+                    genreMood = ModelSection(rows = lyricsModels(ModelCondition.Missing)),
+                    acoustId = AcoustIdView(KeyStanding.Connected("Q2f")),
+                    colours = ColourSource.OWN,
+                    requirements = SetupStep.entries.map { StepStatus(it, false, Fix.AppSettings) },
+                )
+        var seen = 0
+        for (shown in listOf(everySetting(), open)) {
+            state = shown
+            // "Leave out" is a page of folders, whose names are not searched (10).
+            for (page in SettingsPlace.entries - SettingsPlace.LEAVE_OUT) {
+                place = page
+                compose.waitForIdle()
+                val all =
+                    settingsList.filter { it.offered(shown) }.map { it to it.texts(resources) }
+                for (text in tappable()) {
+                    val pages = findSettings(typedWords(text), all) { it.place }.map { it.place }
+                    assertTrue("\"$text\" on $page is found only on $pages", page in pages)
+                    seen++
+                }
+            }
+        }
+        assertTrue("only $seen things to tap", seen > 60)
+    }
+
+    @Test fun everythingThatTakesATapIsFoundInEnglish() = everythingIsFound()
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h4000dp-xhdpi")
+    fun everythingThatTakesATapIsFoundInGerman() = everythingIsFound()
+
+    @Test
+    fun noSettingIsThereTwiceAndEveryPageHasOne() {
+        assertEquals(settingsList.size, settingsList.map { it.place to it.name }.toSet().size)
+        assertEquals(SettingsPlace.entries.toList(), settingsList.map { it.place }.distinct())
+    }
+
+    @Test
+    fun withoutTheAppsKeyAcoustIdIsNotOffered() {
+        val acoustId = settingsOn(SettingsPlace.ACOUSTID).single()
+        assertEquals(true, acoustId.offered(everySetting()))
+        assertEquals(false, acoustId.offered(everySetting().copy(acoustId = null)))
+    }
+}

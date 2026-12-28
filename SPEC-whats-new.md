@@ -12,7 +12,7 @@ Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with C
 3. **Several versions skipped:** one window, the newest release first, the skipped ones below it, scrolling.
 4. **The tick** "Tell me again after the next update", set by default. Taken out, no news come any more; the version
    is still remembered, so switching it on again does not bring old news.
-5. **Settings,** at the end (since release 9 on the page "About"): the switch "News after an update", and "What is new", which opens the window at any time.
+5. **Settings,** at the end (since release 9 on the page "About", since release 12 without a heading of its own): the switch "News after an update", and "What is new", which opens the window at any time.
 6. **Release 6 remembers no version:** a completed setup without one is an update, an incomplete setup is a fresh install.
 7. Closing by button, Back or a tap beside it are the same: the tick counts as it stands. When the process dies while the
    window is open, it comes once more.
@@ -79,7 +79,8 @@ tick on again brings no old news.
 - The tick of the window is set at the close, not at each tap; the switch in the settings is set at each tap.
   (As built; owner not asked.)
 - The settings' section is called "News" ("Neuigkeiten"), holds the switch and the button "What is new", and is the last one,
-  below "About" (since release 9 on that tile's page). (As built; owner not asked.)
+  below "About" (since release 9 on that tile's page). (As built; owner not asked.) Since release 12 the two rows come first on
+  the page "About", without a heading (the draft the owner approved on 2026-12-28).
 
 ### The check for a missing entry (8)
 

@@ -95,13 +95,7 @@ fun SettingsRoute(
             { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         }
     val shown = state ?: return
-    if (place == null) {
-        SettingsTiles(shown, onOpen, modifier, doing, counts, onPlace, onTop)
-        return
-    }
-    SettingsPage(
-        place,
-        shown,
+    val actions =
         PageActions(
             bar = controller::setOnBar,
             coverFill = controller::setCoverFill,
@@ -138,11 +132,34 @@ fun SettingsRoute(
             cleanUp = onCleanUp,
             newsWanted = controller::setNewsWanted,
             whatIsNew = onWhatIsNew,
-        ),
+        )
+    val search = controller.search
+    if (place == null) {
+        SettingsTiles(
+            shown,
+            onOpen,
+            modifier,
+            doing,
+            counts,
+            onPlace,
+            onTop,
+            search,
+            actions,
+            modeSwitch,
+        )
+        return
+    }
+    SettingsPage(
+        place,
+        shown,
+        actions,
         onBack,
         modifier,
         modeSwitch,
         doing,
+        onTop,
+        search.ringed,
+        search::ringShown,
     )
 }
 

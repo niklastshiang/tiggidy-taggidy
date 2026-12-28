@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -225,16 +227,19 @@ class SettingsAcoustIdTest {
         }
     }
 
+    /** The section's heading; "About" names the service as well, in its thanks. */
+    private val section = hasText("AcoustID") and isHeading()
+
     @Test
     fun theScreenHasNoSectionWithoutTheAppsKey() {
         show(null)
-        compose.onAllNodesWithText("AcoustID").assertCountEquals(0)
+        compose.onAllNodes(section).assertCountEquals(0)
     }
 
     @Test
     fun notConnectedOffersToConnectOrPaste() {
         show(AcoustIdView(KeyStanding.None))
-        compose.onNodeWithText("AcoustID").performScrollTo()
+        compose.onNode(section).performScrollTo()
         compose.onNodeWithText("Recognise songs by their sound").assertExists()
         compose
             .onNodeWithText("fingerprint of the first two minutes", substring = true)

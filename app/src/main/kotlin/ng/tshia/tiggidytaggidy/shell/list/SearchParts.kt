@@ -56,20 +56,21 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
+import ng.tshia.tiggidytaggidy.shell.theme.Nunito
 
 /**
  * The open search in place of the title and its buttons (`docs/drawings/release4/`). [focused] says
  * that the owner just opened it: it then takes the focus, which brings the keyboard; a field that
- * is merely drawn again does not.
+ * is merely drawn again does not. [hint] stands in the empty field.
  */
 @Composable
 internal fun SearchField(
     field: TextFieldState,
     focused: Boolean,
     onClose: () -> Unit,
+    hint: String = stringResource(R.string.search_hint),
 ) {
     val colors = MaterialTheme.colorScheme
-    val hint = stringResource(R.string.search_hint)
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { if (focused) focus.requestFocus() }
@@ -99,6 +100,7 @@ internal fun SearchField(
                     fontSize = 22.sp,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight(600),
+                    fontFamily = Nunito,
                 ),
             keyboardOptions =
                 KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
@@ -148,7 +150,17 @@ internal fun SearchHits(
     onMarks: (SongRow) -> Unit,
 ) {
     if (hits.isEmpty()) {
-        NoHit(typed, onlyMissing)
+        NoHit(
+            stringResource(R.string.search_none, typed.trim()),
+            if (onlyMissing) {
+                stringResource(
+                    R.string.search_none_filter,
+                    stringResource(R.string.list_filter_short),
+                )
+            } else {
+                null
+            },
+        )
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -183,8 +195,9 @@ internal fun SearchHits(
     }
 }
 
+/** Nothing was found: the sentence [title] and, when there is more to say, [line]. */
 @Composable
-private fun NoHit(typed: String, onlyMissing: Boolean) {
+internal fun NoHit(title: String, line: String?) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxSize()
@@ -207,7 +220,7 @@ private fun NoHit(typed: String, onlyMissing: Boolean) {
             )
         }
         Text(
-            stringResource(R.string.search_none, typed.trim()),
+            title,
             Modifier.semantics {
                 heading()
                 liveRegion = LiveRegionMode.Polite
@@ -217,12 +230,9 @@ private fun NoHit(typed: String, onlyMissing: Boolean) {
             fontWeight = FontWeight(720),
             textAlign = TextAlign.Center,
         )
-        if (onlyMissing) {
+        if (line != null) {
             Text(
-                stringResource(
-                    R.string.search_none_filter,
-                    stringResource(R.string.list_filter_short),
-                ),
+                line,
                 color = colors.onSurfaceVariant,
                 fontSize = 16.sp,
                 lineHeight = 23.sp,

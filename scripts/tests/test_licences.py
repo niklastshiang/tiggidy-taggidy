@@ -171,6 +171,16 @@ class PortedTest(unittest.TestCase):
         self.assertNotIn("taken", index["libraries"][0])
 
 
+class FontsTest(unittest.TestCase):
+    def test_every_font_in_the_app_is_named_with_the_open_font_licence(self):
+        folder = licences.ROOT / "app" / "src" / "main" / "res" / "font"
+        found = licences.fonts()
+        self.assertEqual(sorted(path.stem for path in folder.iterdir()), sorted(it["name"].lower() for it in found))
+        for font in found:
+            self.assertEqual("OFL-1.1", font["licence"])
+            self.assertIn("SIL OPEN FONT LICENSE Version 1.1", font["texts"][0])
+
+
 class DifferencesTest(unittest.TestCase):
     def test_the_same_files_do_not_differ(self):
         self.assertEqual([], licences.differences(licences.files([library("a")], "G"), licences.files([library("a")], "G")))

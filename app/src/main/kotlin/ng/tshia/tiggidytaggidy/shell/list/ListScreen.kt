@@ -44,6 +44,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -56,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,6 +71,9 @@ import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
+import ng.tshia.tiggidytaggidy.shell.egg.KNOCK_PAUSE_MS
+import ng.tshia.tiggidytaggidy.shell.egg.Knocks
+import ng.tshia.tiggidytaggidy.shell.egg.LocalEgg
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
@@ -121,18 +129,35 @@ fun ListScreen(
     statusCard: StatusCardState? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
-    var syncing by remember { mutableStateOf(false) }
-    if (syncing) {
+    // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
+    val knocks = remember { Knocks() }
+    val button = remember { ButtonPlace() }
+    val egg = LocalEgg.current
+    if (knocks.count > 0) {
         SyncDialog(
             state,
             lowWithoutCharger = remember { lowWithoutCharger() },
             charging = remember { pluggedIn() },
             onStart = {
-                syncing = false
+                knocks.forget()
                 onStartSync()
             },
-            onDismiss = { syncing = false },
+            onDismiss = knocks::forget,
+            onBeside = { at ->
+                if (egg == null || !button.has(at)) {
+                    knocks.forget()
+                } else if (knocks.again()) {
+                    knocks.forget()
+                    egg.start()
+                }
+            },
         )
+    }
+    LaunchedEffect(knocks.count) {
+        if (knocks.count > 1) {
+            delay(KNOCK_PAUSE_MS)
+            knocks.forget()
+        }
     }
     state.accept.takeBack?.let {
         LastRunDialog(
@@ -272,7 +297,7 @@ fun ListScreen(
                             if (!suggestions) {
                                 StatusSlot(
                                     statusCard,
-                                    onWorkNow = { syncing = true },
+                                    onWorkNow = knocks::first,
                                     onLookThrough = onLookThrough,
                                     onTryAgain = onTryGrantsAgain,
                                 ) {
@@ -353,11 +378,29 @@ fun ListScreen(
                     }
                 },
                 onTop,
-                onWork = { syncing = true },
+                onWork = knocks::first,
+                taps = maxOf(0, knocks.count - 1),
+                onWorkPlaced = { button.coordinates = it },
             )
         }
     }
 }
+
+/** Where the button "Work on songs now" is; not a state, since only a tap asks for it. */
+private class ButtonPlace {
+    var coordinates: LayoutCoordinates? = null
+
+    /** True when [at], a place on the screen, is on the button or hardly beside it. */
+    fun has(at: Offset): Boolean {
+        val of = coordinates?.takeIf { it.isAttached } ?: return false
+        val start = of.positionOnScreen()
+        val near = of.size.width * NEAR
+        return Rect(start, of.size.toSize()).inflate(near).contains(at)
+    }
+}
+
+/** How far beside the button a tap still counts, as a share of its width. */
+private const val NEAR = 0.2f
 
 /** The [title] and the buttons; [lastRun] says whether there is a run to take back. */
 @Composable

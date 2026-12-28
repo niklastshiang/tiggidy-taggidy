@@ -682,6 +682,15 @@
    ]
   },
   {
+   "name": "Nunito",
+   "version": "3.602",
+   "licence": "OFL-1.1",
+   "url": "https://github.com/googlefonts/nunito",
+   "texts": [
+    "ee9491ad3ea5d390.txt"
+   ]
+  },
+  {
    "name": "ogg_pager",
    "version": "0.8.0",
    "licence": "MIT",
