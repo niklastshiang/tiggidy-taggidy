@@ -860,7 +860,7 @@
     <string name="status_details_plugged">Takılı</string>
     <string name="status_details_unplugged">Takılı değil</string>
     <string name="status_details_charge">Pil düzeyi</string>
-    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_percent">%%%1$d</string>
     <string name="status_details_battery_setting">“Kısıtlanmamış” pil ayarı</string>
     <string name="status_details_yes">Evet</string>
     <string name="status_details_no">Hayır</string>

@@ -137,7 +137,12 @@ class WordingTest {
         return found
     }
 
-    private val languages = mapOf("en" to "values", "de" to "values-de")
+    /** The rules are English and German; the quoted names are checked in every language. */
+    private val languages =
+        mapOf("en" to "values", "de" to "values-de") +
+            listOf("es", "fr", "it", "nl", "pl", "pt", "ro", "tr", "uk").associateWith {
+                "values-$it"
+            }
 
     /** "language:key" to what is wrong with it. */
     private fun violations(): Map<String, List<String>> {

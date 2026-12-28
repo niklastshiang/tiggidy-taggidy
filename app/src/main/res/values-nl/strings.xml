@@ -522,7 +522,7 @@
     <string name="song_lyrics_plain">Gewone tekst, zonder tijden</string>
     <string name="song_lyrics_none">Geen songtekst</string>
     <plurals name="song_lyrics_show_all">
-        <item quantity="one">%1$d regel tonen</item>
+        <item quantity="one">De regel tonen</item>
         <item quantity="other">Alle %1$d regels tonen</item>
     </plurals>
     <string name="song_lyrics_show_fewer">Minder regels tonen</string>
@@ -1297,11 +1297,11 @@
     <string name="setup_mode_note_manual">De app wijzigt je muziekbestanden alleen als je iets accepteert: tags, hoezen en songteksten. Elke wijziging heeft bij het nummer ‘%1$s’. Je kunt dit later in de instellingen veranderen.</string>
     <string name="setup_existing_note_unknown">Nummers die al op de telefoon staan, worden ook bewerkt. Dat duurt veel nachten.</string>
     <plurals name="setup_existing_note_many">
-        <item quantity="one">Ook het %1$d nummer dat al op de telefoon staat, wordt bewerkt. Dat duurt veel nachten.</item>
+        <item quantity="one">Ook het ene nummer dat al op de telefoon staat, wordt bewerkt. Dat duurt veel nachten.</item>
         <item quantity="other">Ook de %1$d nummers die al op de telefoon staan, worden bewerkt. Dat duurt veel nachten.</item>
     </plurals>
     <plurals name="setup_existing_note_few">
-        <item quantity="one">Ook het %1$d nummer dat al op de telefoon staat, wordt bewerkt.</item>
+        <item quantity="one">Ook het ene nummer dat al op de telefoon staat, wordt bewerkt.</item>
         <item quantity="other">Ook de %1$d nummers die al op de telefoon staan, worden bewerkt.</item>
     </plurals>
     <string name="setup_existing_note_off">Alleen nieuwe nummers worden bewerkt. Je kunt dit later in de instellingen veranderen.</string>

@@ -269,3 +269,48 @@ class SetupStepsLayoutEnglishTest : SetupStepsLayoutTest("en")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
 class SetupStepsLayoutGermanTest : SetupStepsLayoutTest("de")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "es-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutSpanishTest : SetupStepsLayoutTest("es")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "fr-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutFrenchTest : SetupStepsLayoutTest("fr")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "it-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutItalianTest : SetupStepsLayoutTest("it")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "nl-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutDutchTest : SetupStepsLayoutTest("nl")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "pl-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutPolishTest : SetupStepsLayoutTest("pl")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "pt-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutPortugueseTest : SetupStepsLayoutTest("pt")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "ro-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutRomanianTest : SetupStepsLayoutTest("ro")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "tr-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutTurkishTest : SetupStepsLayoutTest("tr")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "uk-w412dp-h915dp-xhdpi")
+class SetupStepsLayoutUkrainianTest : SetupStepsLayoutTest("uk")

@@ -50,6 +50,7 @@ import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
@@ -416,7 +417,7 @@ private fun HintCard(label: String, hint: String) {
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                label.uppercase(),
+                label.uppercase(screenLocale),
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,

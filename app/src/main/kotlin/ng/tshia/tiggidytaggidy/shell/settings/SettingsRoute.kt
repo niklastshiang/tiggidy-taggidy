@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
@@ -17,6 +18,8 @@ import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
+import ng.tshia.tiggidytaggidy.shell.parts.openPage
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
@@ -99,6 +102,7 @@ fun SettingsRoute(
         SettingsTiles(shown, onOpen, modifier, doing, counts, onPlace, onTop)
         return
     }
+    val language = screenLocale.language
     SettingsPage(
         place,
         shown,
@@ -135,6 +139,9 @@ fun SettingsRoute(
                     remove = controller::removeAcoustId,
                 ),
             licences = onLicences,
+            report = {
+                val _ = openPage(context, reportPage(language, BuildConfig.VERSION_NAME))
+            },
             cleanUp = onCleanUp,
             newsWanted = controller::setNewsWanted,
             whatIsNew = onWhatIsNew,
@@ -145,6 +152,14 @@ fun SettingsRoute(
         doing,
     )
 }
+
+/**
+ * GitHub's form for a mistake in the texts (`.github/ISSUE_TEMPLATE/translation.yml`), with what
+ * the app knows filled in. Nothing is sent before the owner sends the form there.
+ */
+internal fun reportPage(language: String, version: String): String =
+    "https://github.com/niklastshiang/tiggidy-taggidy/issues/new?template=translation.yml" +
+        "&language=$language&version=$version"
 
 /** How often a key waiting for its approval is asked about while the settings are shown. */
 private const val ACOUSTID_EVERY_MILLIS = 3_000L

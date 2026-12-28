@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.shell.parts.asLabel
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 
 /** The string that names this item of the bar inside a sentence ("track number"). */
 @get:StringRes
@@ -28,4 +30,4 @@ val BarItem.nameRes: Int
         }
 
 /** The item's name as a label of its own: the first letter capitalised ("Track number"). */
-@Composable fun BarItem.label(): String = stringResource(nameRes).replaceFirstChar(Char::titlecase)
+@Composable fun BarItem.label(): String = asLabel(stringResource(nameRes), screenLocale)

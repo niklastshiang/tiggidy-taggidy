@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -33,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.CardBody
+import ng.tshia.tiggidytaggidy.shell.parts.inSentence
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 
 /**
  * What "Undo the last run" asks before it starts (SPEC-undo, 11; SPEC-changes-shown 15): how many
@@ -153,22 +154,13 @@ private fun RunRowView(row: RunRow) {
 private fun changedWords(body: CardBody): String =
     when (body) {
         is CardBody.Items -> {
-            val english = LocalConfiguration.current.locales[0].language == "en"
-            val names = body.items.map { sentenceCase(stringResource(it.name), english) }
+            val locale = screenLocale
+            val names = body.items.map { inSentence(stringResource(it.name), locale) }
             stringResource(R.string.last_run_row_changed, names.joinToString(", "))
         }
         CardBody.NoDetails -> stringResource(R.string.last_run_row_no_details)
         CardBody.NothingVisible -> stringResource(R.string.song_undo_nothing_visible)
     }
-
-/**
- * The name of an item inside a sentence: English names start in lower case ("lyrics, cover"), but
- * not an abbreviation ("BPM"); German nouns keep their capital.
- */
-private fun sentenceCase(name: String, english: Boolean): String =
-    if (english && name.length > 1 && name[1].isLowerCase())
-        name.replaceFirstChar { it.lowercase() }
-    else name
 
 /** One line under the notices: what became of the last run's undo. */
 @Composable

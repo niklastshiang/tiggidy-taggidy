@@ -981,7 +981,7 @@
     <string name="settings_about_title">Über die App</string>
     <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Modelle</string>
     <string name="settings_report_title">Fehler in den Texten melden</string>
-    <string name="settings_report_sub">Etwas klingt falsch? Sag es auf GitHub.</string>
+    <string name="settings_report_sub">Eine KI hat die Texte geschrieben. Etwas klingt falsch? Sag es auf GitHub.</string>
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>

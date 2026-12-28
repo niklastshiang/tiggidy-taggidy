@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 import android.text.format.Formatter
 import androidx.activity.ComponentActivity
@@ -19,8 +20,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.core.app.ActivityOptionsCompat
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
@@ -167,6 +170,21 @@ class SettingsRouteTest {
         assertEquals(1, reads)
         compose.onNodeWithText("Your bar").performClick()
         assertEquals(listOf(SettingsPlace.BAR), opened)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w412dp-h3200dp-xhdpi")
+    fun aMistakeInTheTextsIsReportedOnGitHubWithTheLanguageAndTheVersion() {
+        show(SettingsPlace.ABOUT)
+        compose.onNodeWithText("Signaler une erreur de traduction").performClick()
+        val started = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, started.action)
+        assertEquals(
+            "https://github.com/niklastshiang/tiggidy-taggidy/issues/new" +
+                "?template=translation.yml&language=fr&version=${BuildConfig.VERSION_NAME}",
+            started.dataString,
+        )
+        assertTrue(File("../.github/ISSUE_TEMPLATE/translation.yml").exists())
     }
 
     @Test

@@ -992,7 +992,7 @@
     <string name="settings_about_title">About</string>
     <string name="settings_licences_sub">The app, its libraries and the models</string>
     <string name="settings_report_title">Report a mistake in the texts</string>
-    <string name="settings_report_sub">Something reads wrong? Say so on GitHub.</string>
+    <string name="settings_report_sub">An AI wrote the texts. Something reads wrong? Say so on GitHub.</string>
     <string name="licences_title">Licences</string>
     <string name="licences_app">This app</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>

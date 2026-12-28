@@ -43,6 +43,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.CardItem
 import ng.tshia.tiggidytaggidy.shell.parts.CardSide
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardTexts
+import ng.tshia.tiggidytaggidy.shell.parts.asLabel
+import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 
 /**
  * What the newest step changed, from its record (SPEC-changes-shown 3, 5, 7, 8): one block per item
@@ -87,7 +89,7 @@ private fun ItemBlock(item: CardItem) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            stringResource(item.name).replaceFirstChar(Char::titlecase),
+            asLabel(stringResource(item.name), screenLocale),
             color = colors.onSurfaceVariant,
             fontSize = 12.sp,
             lineHeight = 16.sp,

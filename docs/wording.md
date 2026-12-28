@@ -735,6 +735,23 @@ Texts changed after the third phone round (Pixel 6); one new term.
 
 The concepts above stay. On top of them, `SPEC-music-tone.md` says where a text may be playful (rare moments), where it has only a light touch from the world of music (what is seen daily) and where it stays plain (errors, permissions, writing and undoing, buttons). 30 texts changed. The status card's titles are now "Songs in the studio" / "Songs sind im Studio" for a run (concept 1 named "Working on songs") and "All in tune" / "Alles im Takt" when nothing is left (concept 10 named "Everything is done"); its sentence "x of y songs done" stays.
 
+## Release 11: the words in nine more languages
+
+Claude's choice, one word per concept and language (`SPEC-languages.md` 3). Undoing a change and cancelling something that runs are
+two words in each. The person is addressed informally.
+
+| Language | song | cover | lyrics | mood | the bar | run | undo / cancel | Start over | Work on songs now | Just do it / Ask first |
+|---|---|---|---|---|---|---|---|---|---|---|
+| French | morceau | pochette | paroles | ambiance | critères | passage | défaire / annuler | Recommencer | Traiter maintenant | Agir directement / Demander d’abord |
+| Italian | brano | copertina | testo | atmosfera | criteri | passata | ripristinare / annullare | Ricomincia | Elabora ora | Agisci subito / Chiedi prima |
+| Spanish | canción | portada | letra | ambiente | criterios | pasada | deshacer / cancelar | Empezar de nuevo | Procesar ahora | Actuar sin más / Preguntar antes |
+| Polish | utwór | okładka | tekst | nastrój | wymagania | przebieg | cofnąć / anulować | Zacznij od nowa | Przetwórz teraz | Po prostu działaj / Najpierw pytaj |
+| Romanian | piesă | copertă | versuri | atmosferă | criterii | rulare | a desface / a anula | Ia-o de la capăt | Prelucrează acum | Fă-o direct / Întreabă întâi |
+| Dutch | nummer | hoes | songtekst | sfeer | eisen | ronde | ongedaan maken / annuleren | Opnieuw beginnen | Nu bewerken | Gewoon doen / Eerst vragen |
+| Portuguese | música | capa | letra | ambiente | critérios | execução | anular / cancelar | Recomeçar | Tratar agora | Fazer logo / Perguntar primeiro |
+| Turkish | şarkı | kapak | şarkı sözleri | ruh hâli | ölçütler | çalışma | geri almak / iptal | Baştan başla | Şimdi işle | Hemen yap / Önce sor |
+| Ukrainian | пісня | обкладинка | текст | настрій | вимоги | запуск | відкотити / скасувати | Почати спочатку | Обробити зараз | Просто роби / Спершу питай |
+
 ## The test that will hold the list
 
 [mine] One unit test (JVM, no device) reads both string files and holds a table of banned words per language, each with a list of keys where it is allowed. For German the table has at least: synchronisier* (allowed only in the keys for the result: `bar_item_synced_lyrics`, `sync_no_lyrics`, `song_sugg_lyrics_synced`), zurücknehm*/zurückgenommen (none), Telefon, Künstler, Ladekabel, "Nochmal versuchen" outside `list_grants_try_again`, Laden/Geladen as a download word (the check is on "geladen" without "herunter" outside the keys that mean charging), " ich " and "Soll ich". For English: align* (none, the word is "time"), "Take back"/"taken back" (none), "Retry" (none), "Synchronise" (none), "check for new songs", and "done" outside the keys of finished actions and of the app's own work: `settings_requirement_done`, `song_sugg_done`, `notification_progress_text`, and the status card's strings of states 2 and 10 (the owner's exception, concept 10); "done" never stands for the bar. For German the same allow-list holds for "fertig" and "erledigt". Each rule names the concept of this file, so a failing run says which row of the list is violated; a second test asserts that a key named in an allow-list still exists, so the list cannot rot. A third, smaller check keeps the quoted names in the setup notes and the dialogs equal to the button texts they quote (the `“…”` in `setup_mode_note_*`, `song_sugg_foot`, `list_accept_undo`, `clean_up_take_back` against `last_run_confirm`, `song_undo_action` and the others). The test is the first task of the pass (app-shell-145), written red first against the current files, so it fails on 118 keys or fewer; the new strings of the four specs are written with the list from the start and pass it at once (a new key that breaks it is a fault of that task); the pass over the existing keys (app-shell-146 to 149, the last build step) makes it green. It does not hold the rules a machine cannot read (song against file, voice beyond "ich", tone).

@@ -196,6 +196,15 @@ class PlacesBarTest {
 
     private val english = listOf("Songs", "Suggestions", "Log", "Settings")
     private val german = listOf("Songs", "Vorschläge", "Log", "Einstellungen")
+    private val spanish = listOf("Canciones", "Sugerencias", "Registro", "Ajustes")
+    private val french = listOf("Morceaux", "Suggestions", "Journal", "Réglages")
+    private val italian = listOf("Brani", "Suggerimenti", "Registro", "Impostazioni")
+    private val dutch = listOf("Nummers", "Suggesties", "Logboek", "Instellingen")
+    private val polish = listOf("Utwory", "Propozycje", "Dziennik", "Ustawienia")
+    private val portuguese = listOf("Músicas", "Sugestões", "Registo", "Definições")
+    private val romanian = listOf("Piese", "Sugestii", "Jurnal", "Setări")
+    private val turkish = listOf("Şarkılar", "Öneriler", "Günlük", "Ayarlar")
+    private val ukrainian = listOf("Пісні", "Пропозиції", "Журнал", "Налаштування")
 
     @Test fun inEnglishAtFontScale1() = check(english, 1f, "en")
 
@@ -208,6 +217,78 @@ class PlacesBarTest {
     @Test
     @Config(qualifiers = "de-w412dp-h300dp-xhdpi")
     fun inGermanAtFontScale2() = check(german, 2f, "de-scale2")
+
+    @Test
+    @Config(qualifiers = "es-w412dp-h300dp-xhdpi")
+    fun inSpanishAtFontScale1() = check(spanish, 1f, "es")
+
+    @Test
+    @Config(qualifiers = "es-w412dp-h300dp-xhdpi")
+    fun inSpanishAtFontScale2() = check(spanish, 2f, "es-scale2")
+
+    @Test
+    @Config(qualifiers = "fr-w412dp-h300dp-xhdpi")
+    fun inFrenchAtFontScale1() = check(french, 1f, "fr")
+
+    @Test
+    @Config(qualifiers = "fr-w412dp-h300dp-xhdpi")
+    fun inFrenchAtFontScale2() = check(french, 2f, "fr-scale2")
+
+    @Test
+    @Config(qualifiers = "it-w412dp-h300dp-xhdpi")
+    fun inItalianAtFontScale1() = check(italian, 1f, "it")
+
+    @Test
+    @Config(qualifiers = "it-w412dp-h300dp-xhdpi")
+    fun inItalianAtFontScale2() = check(italian, 2f, "it-scale2")
+
+    @Test
+    @Config(qualifiers = "nl-w412dp-h300dp-xhdpi")
+    fun inDutchAtFontScale1() = check(dutch, 1f, "nl")
+
+    @Test
+    @Config(qualifiers = "nl-w412dp-h300dp-xhdpi")
+    fun inDutchAtFontScale2() = check(dutch, 2f, "nl-scale2")
+
+    @Test
+    @Config(qualifiers = "pl-w412dp-h300dp-xhdpi")
+    fun inPolishAtFontScale1() = check(polish, 1f, "pl")
+
+    @Test
+    @Config(qualifiers = "pl-w412dp-h300dp-xhdpi")
+    fun inPolishAtFontScale2() = check(polish, 2f, "pl-scale2")
+
+    @Test
+    @Config(qualifiers = "pt-w412dp-h300dp-xhdpi")
+    fun inPortugueseAtFontScale1() = check(portuguese, 1f, "pt")
+
+    @Test
+    @Config(qualifiers = "pt-w412dp-h300dp-xhdpi")
+    fun inPortugueseAtFontScale2() = check(portuguese, 2f, "pt-scale2")
+
+    @Test
+    @Config(qualifiers = "ro-w412dp-h300dp-xhdpi")
+    fun inRomanianAtFontScale1() = check(romanian, 1f, "ro")
+
+    @Test
+    @Config(qualifiers = "ro-w412dp-h300dp-xhdpi")
+    fun inRomanianAtFontScale2() = check(romanian, 2f, "ro-scale2")
+
+    @Test
+    @Config(qualifiers = "tr-w412dp-h300dp-xhdpi")
+    fun inTurkishAtFontScale1() = check(turkish, 1f, "tr")
+
+    @Test
+    @Config(qualifiers = "tr-w412dp-h300dp-xhdpi")
+    fun inTurkishAtFontScale2() = check(turkish, 2f, "tr-scale2")
+
+    @Test
+    @Config(qualifiers = "uk-w412dp-h300dp-xhdpi")
+    fun inUkrainianAtFontScale1() = check(ukrainian, 1f, "uk")
+
+    @Test
+    @Config(qualifiers = "uk-w412dp-h300dp-xhdpi")
+    fun inUkrainianAtFontScale2() = check(ukrainian, 2f, "uk-scale2")
 
     @Test
     @Config(qualifiers = "de-w320dp-h300dp-xhdpi")

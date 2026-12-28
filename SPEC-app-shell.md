@@ -461,7 +461,8 @@ settings and return values, tested without Compose. Android calls stay in thin a
    runs, with Cancel, plus "waiting for alignment" on each waiting song; (b) only the notification
    and the row states.
 7. **Language.** (a, recommended) English and German in V1 (Android picks by the system language);
-   the notification texts move with them; (b) English only in V1.
+   the notification texts move with them; (b) English only in V1. Since release 11 there are eleven
+   languages (`SPEC-languages.md`).
 8. **How the drawings are made.** (a, recommended) I draw each screen as a static page (light and
    dark, real proportions, the Material 3 Expressive components named) and publish it privately
    for the owner's comments; once approved they are the reference for the Compose screens;
