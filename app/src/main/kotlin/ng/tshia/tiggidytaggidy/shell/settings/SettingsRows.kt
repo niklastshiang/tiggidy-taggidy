@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -115,7 +116,8 @@ internal fun SwitchRow(
 /**
  * The [options] as a connected group of toggle buttons; the chosen one is a pill. [sizeLine], when
  * given, writes a second line under each name. [perRow] buttons share a row; more options wrap into
- * further rows that stay as close as the buttons of one row, so the group still reads as one.
+ * further rows that stay as close as the buttons of one row, so the group still reads as one. With
+ * large letters each has a row of its own, so that no name is cut.
  */
 @Composable
 internal fun <T> ChoiceButtons(
@@ -130,11 +132,12 @@ internal fun <T> ChoiceButtons(
 ) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(title)
+    val inRow = if (LocalDensity.current.fontScale > LARGE) 1 else perRow
     Column(
         Modifier.fillMaxWidth().semantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        for (row in options.chunked(perRow)) {
+        for (row in options.chunked(inRow)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement =
@@ -142,9 +145,11 @@ internal fun <T> ChoiceButtons(
             ) {
                 row.forEachIndexed { i, option ->
                     val shapes =
-                        when (i) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            row.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        when {
+                            row.size == 1 -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                            i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            i == row.lastIndex ->
+                                ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         }
                     ToggleButton(

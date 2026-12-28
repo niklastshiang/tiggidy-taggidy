@@ -100,6 +100,17 @@ abstract class SettingsTilesPictures(private val lang: String) {
         }
     }
 
+    @Test
+    fun theButtonsOfThePagesAreNotCutWithLargeLetters() {
+        for (place in listOf(SettingsPlace.COVER, SettingsPlace.LOOK, SettingsPlace.WORK)) {
+            draw(dark = false, scale = 2f) {
+                SettingsPage(place, everySetting(), PageActions(), {}, details = doing())
+            }
+            compose.assertNothingCut()
+            save("page-${place.name.lowercase()}-scale2")
+        }
+    }
+
     private fun picture(
         place: SettingsPlace,
         state: SettingsState,

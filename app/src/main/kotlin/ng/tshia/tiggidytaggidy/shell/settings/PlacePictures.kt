@@ -43,6 +43,15 @@ import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 import ng.tshia.tiggidytaggidy.shell.theme.schemeFor
 
 /**
+ * The picture of "Leave out": beside the folder a dashed one as soon as [some]thing is left out.
+ */
+@Composable
+internal fun LeaveOutPicture(some: Boolean, modifier: Modifier = Modifier) {
+    val ink = Ink(MaterialTheme.colorScheme, LocalTiggidyColors.current.good)
+    Canvas(modifier.clearAndSetSemantics {}) { fit(158f, 66f) { folders(some, ink) } }
+}
+
+/**
  * The picture of [place] as it is set now (SPEC-settings-tiles 2 and 3): the tile and the head of
  * its page draw the same one. The line beside it says the same, so a screen reader is not told.
  */
@@ -64,9 +73,7 @@ internal fun PlacePicture(
         SettingsPlace.WORK ->
             Canvas(silent) { fit(162f, 86f) { modes(state.writeMode == WriteMode.MANUAL, ink) } }
         SettingsPlace.LEAVE_OUT ->
-            Canvas(silent) {
-                fit(158f, 66f) { folders(state.leftOutFolders + state.leftOutSongs > 0, ink) }
-            }
+            LeaveOutPicture(state.leftOutFolders + state.leftOutSongs > 0, modifier)
         SettingsPlace.GENRE_MOOD ->
             Canvas(silent) { fit(129f, 76f) { sound(readiness(state.genreMood.rows), ink) } }
         SettingsPlace.ACOUSTID ->

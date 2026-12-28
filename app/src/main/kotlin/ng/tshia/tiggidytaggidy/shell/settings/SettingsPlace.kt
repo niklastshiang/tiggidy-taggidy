@@ -54,14 +54,15 @@ internal fun SettingsPlace.onContainer(colors: ColorScheme): Color =
 
 /**
  * The rows of tiles for [state]: a wide tile alone, the others in pairs, and one that has no
- * neighbour (AcoustID is left out in a build without the app's key) alone, too.
+ * neighbour (AcoustID is left out in a build without the app's key) alone, too. With [large]
+ * letters every tile is alone: half the width breaks "Rückgängig" in two.
  */
-internal fun tileRows(state: SettingsState): List<List<SettingsPlace>> {
+internal fun tileRows(state: SettingsState, large: Boolean = false): List<List<SettingsPlace>> {
     val rows = mutableListOf<List<SettingsPlace>>()
     for (place in SettingsPlace.entries) {
         if (place == SettingsPlace.ACOUSTID && state.acoustId == null) continue
         val open = rows.lastOrNull()?.singleOrNull()?.takeIf { !it.wide }
-        if (place.wide || open == null) rows += listOf(place)
+        if (large || place.wide || open == null) rows += listOf(place)
         else rows[rows.lastIndex] = listOf(open, place)
     }
     return rows

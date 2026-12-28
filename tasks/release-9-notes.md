@@ -1,4 +1,4 @@
-<!-- DRAFT of the GitHub release notes of release 9 (2026-12-28); "Tried" waits for the phone.
+<!-- The GitHub release notes of release 9 (2026-12-28).
 Title (chosen by the owner, 2026-12-28): Release v9: Settings, freshly tiled
 The first paragraph was shown to the owner on 2026-12-28, who wanted the settings at its centre; Taaada announces those two and nothing else. -->
 
@@ -24,12 +24,20 @@ The settings are tiles now: each one shows with a picture and a line how that pa
 
 ### Tried
 
-TODO-PHONE
+- On a Pixel 9 Pro XL with Android 17, as a second app beside release 7 and with changes to one test song only: the update
+  over a build of release 8, the news, the bar at the bottom, all tiles in the light theme, the log, leaving out and bringing
+  back, assigning a song with the year left unticked, and undo, after which the file was byte for byte what it had been. None
+  of the other 2,867 files changed. The page "What is running" kept one core of the phone busy while it was open; that was
+  mended afterwards and not measured on the phone again.
+- On an emulator: the dark theme, the largest letters, and leaving out a folder of 800 songs.
+- Not tried: the update from release 7 to 9 on a phone, and work at the charger.
 
 ### Known
 
 - The log shows the newest 300 changes. A change that was undone, and everything before "Delete undo data", is not in it.
 - When Android builds its media index anew, a song left out by itself comes back as a new song; a folder stays left out.
+- The card at the top of the list can say "Cannot tell what the app is doing" for a moment, though nothing is wrong.
+- "Assign song" can offer the year and the track number of a reissue. You see both before anything is written and can untick them.
 - What release 8's notes name as known still holds: the number of things waiting can be one higher than the suggestions
   you see, the bar of "x of y songs done" can step back, and a cover switch turned off during a look-up does not stop that one cover.
 

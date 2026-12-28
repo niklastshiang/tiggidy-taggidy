@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsSources
 import ng.tshia.tiggidytaggidy.shell.status.StatusSources
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +52,7 @@ class SettingsDetailsRouteTest {
             setupFinished = { true },
         )
     private var detailReads = 0
+    private var counts = 0
 
     private val controller by lazy {
         SettingsController(
@@ -83,7 +85,10 @@ class SettingsDetailsRouteTest {
                         progress = { RunProgressNow(null, 0, null) },
                         pluggedIn = { true },
                         unmetered = { true },
-                        workLeft = { 0 },
+                        workLeft = {
+                            counts++
+                            0
+                        },
                         jobs = { emptyList() },
                         lastLooked = { null },
                         batteryPercent = {
@@ -97,7 +102,10 @@ class SettingsDetailsRouteTest {
                     interval = { CheckInterval.HOUR_1 },
                     serviceAtWork = { false },
                     journal = { emptyList() },
-                    songsLeft = { JournalCounts() },
+                    songsLeft = {
+                        counts++
+                        JournalCounts()
+                    },
                     doors = { emptyList() },
                 ),
             ),
@@ -172,6 +180,22 @@ class SettingsDetailsRouteTest {
         compose.waitForIdle()
         assertEquals(1, detailReads)
         compose.onNodeWithText("Nothing at the moment").assertExists()
+    }
+
+    @Test
+    fun theTilesNeverCountTheSongsLeft() {
+        show(place = null)
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(3_100)
+        assertTrue("read $detailReads times", detailReads >= 3)
+        assertEquals(0, counts)
+    }
+
+    @Test
+    fun thePageCountsTheSongsLeft() {
+        show()
+        compose.waitForIdle()
+        assertEquals(2, counts)
     }
 
     @Test
