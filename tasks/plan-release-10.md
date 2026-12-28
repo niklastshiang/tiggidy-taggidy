@@ -73,6 +73,7 @@ No title, artist or folder name of his songs goes into a report or a picture.
    phone's own settings are read first and put back.
 5. **The test song** (made for it, with a title, an artist and an album, without the three tags) is pushed and scanned: the number on Songs is 1,
    stays while the list is looked at, is gone after leaving it.
+   The badge on Suggestions with another place open, font scale 1 and 2: not cut (it was in release 9); the ripple when a place is touched.
 6. **At the charger**, with the three tags on: how many songs became due; the loudness of about 50 songs is measured (time per song from the run
    journal, battery temperature before and after from `dumpsys battery`). The test song's loudness is accepted alone: the values are read back from
    the file, the audio is the same, then undo: SHA-256 as before.

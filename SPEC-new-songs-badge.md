@@ -19,7 +19,8 @@ Drawing: `docs/drawings/release10/new-songs-badge.png`.
    was left out is new.
 4. **The badge** is that of Suggestions: none at 0, "99+" above 99, a screen reader hears "2 new songs". On Suggestions, Log and Settings
    it lies at the icon's corner. A name that does not fit beside its number is left out as before, and the number moves to the corner.
-5. The badge at the corner is no longer cut by the item's round edge; that was so for the one on Suggestions, too.
+5. The badge at the corner is never cut (the owner saw it on Suggestions in release 9, 2026-12-28: the item's round shape cut its upper right corner).
+   Only the touch's ripple is cut to that shape, not the item. Where "99+" is wider than the item in large type, it gets smaller.
 
 ## Who can change it (CLAUDE.md, "Triggers")
 
@@ -42,7 +43,8 @@ Version 25: `songs.seen`, 0 for a new song until it was seen, 1 for the backlog 
 - `UnseenSongsTest`, `LeftOutTest`, `QueueDatabaseUpgradeTest`: rule 3 and the table above, across a restart and the upgrade from 24.
 - `NewSongsCountTest`: rules 1 and 2, a build that read before the look, a write that fails. `ListRouteTest`: the way from Suggestions to the
   log, the app put away. `ListWiringTest`: the real queue.
-- `PlacesBarTest`: the number in the pill and at the corner, both languages, font scale 1 and 2, "99+", what a screen reader hears.
+- `PlacesBarTest`: the number in the pill and at the corner, both languages, font scale 1 and 2, "99+", what a screen reader hears; no badge
+  at a corner is cut, with one to three characters.
 
 ## Open phone steps
 
