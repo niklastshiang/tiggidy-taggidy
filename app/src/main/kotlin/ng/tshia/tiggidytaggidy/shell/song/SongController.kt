@@ -139,6 +139,7 @@ class SongController(
 
     /** "Take back change" was confirmed: takes the newest write back, then builds again. */
     fun takeBack(widthPx: Int) {
+        dropNotes()
         scope.launch {
             val taken =
                 withContext(io + NonCancellable) { sources.entry(uri)?.let { takeBack(it) } }
@@ -457,7 +458,7 @@ class SongController(
     fun suggestAfterAll(declined: DeclinedItem, widthPx: Int) {
         val stamp = builtStamp ?: return
         if (!backing.compareAndSet(false, true)) return
-        backNote.value = null
+        dropNotes()
         scope.launch(NonCancellable) {
             try {
                 val result =
@@ -516,6 +517,7 @@ class SongController(
     fun lookForSuggestions(widthPx: Int) {
         val ask = lookup ?: return
         if (!looking.compareAndSet(false, true)) return
+        dropNotes()
         lookNow.value = LookState.Running
         lookJob = scope.launch {
             try {
@@ -534,6 +536,19 @@ class SongController(
                 looking.set(false)
                 if (lookNow.value == LookState.Running) lookNow.value = LookState.Idle
             }
+        }
+    }
+
+    /**
+     * The owner does something new: what the view said of the taps before (the look-up's end, the
+     * way back, the card's note) spoke of the song as it was then, and goes (SPEC-standings, fix
+     * F23). A look-up that still runs keeps its line, a card without lines goes with its note.
+     */
+    private fun dropNotes() {
+        backNote.value = null
+        lookNow.update { if (it is LookState.Done) LookState.Idle else it }
+        card.update { old ->
+            old?.copy(note = null)?.takeIf { it.lines.isNotEmpty() || it.working }
         }
     }
 
@@ -646,7 +661,8 @@ class SongController(
         if (!writing.compareAndSet(false, true)) return
         // What the write is told, fixed here on the calling thread: later changes are not in it.
         val saw = sawOf(shown, withOwn)
-        card.update { it?.copy(working = true, note = null) }
+        dropNotes()
+        card.update { it?.copy(working = true) }
         // Not a child of the view's scope: once begun, the tap is carried to its end.
         tapJob =
             scope.launch(NonCancellable) {

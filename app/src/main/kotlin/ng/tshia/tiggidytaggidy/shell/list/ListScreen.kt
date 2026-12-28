@@ -689,6 +689,7 @@ private fun EmptyText(reason: EmptyReason, blockedBy: List<Requirement>) {
                         )
                 stringResource(R.string.list_empty_waiting, joined)
             }
+            EmptyReason.READING -> stringResource(R.string.list_empty_reading)
             EmptyReason.NO_SONGS -> stringResource(R.string.list_empty_none)
         },
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),

@@ -100,6 +100,9 @@ enum class EmptyReason {
     /** A requirement the reading needs is missing, so nothing is read yet. */
     WAITING_FOR_PERMISSIONS,
 
+    /** The songs are being read right now, so nobody knows yet whether there are any. */
+    READING,
+
     /** Everything is allowed and the phone has no song in Music or Download. */
     NO_SONGS,
 }
