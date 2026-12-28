@@ -72,7 +72,7 @@
     <string name="leave_out_with">Şununla birlikte hariç: %1$s</string>
     <string name="leave_out_show">İçindeki klasörleri göster</string>
     <string name="leave_out_hide">İçindeki klasörleri gizle</string>
-    <string name="leave_out_songs_title">Tek tek şarkılar</string>
+    <string name="leave_out_songs_title">Seçilen şarkılar</string>
     <string name="leave_out_songs_hint">Tek bir şarkıyı kendi menüsünden hariç tutarsın.</string>
     <string name="leave_out_bring_back">Geri getir</string>
     <string name="leave_out_bring_back_song">Geri getir: %1$s</string>
@@ -612,7 +612,7 @@
     <string name="song_undo_item_lrc">Söz dosyası</string>
     <plurals name="song_undo_earlier">
         <item quantity="one">Bundan sonra uygulamanın daha önceki %1$d değişikliği de geri alınabilir (en eskisi: %2$s).</item>
-        <item quantity="other">Bundan sonra uygulamanın daha önceki %1$d değişikliği de tek tek geri alınabilir (en eskisi: %2$s).</item>
+        <item quantity="other">Bundan sonra uygulamanın daha önceki %1$d değişikliği de sırayla geri alınabilir (en eskisi: %2$s).</item>
     </plurals>
     <string name="song_undo_maybe_changed">O zamandan beri dosyayı sen ya da başka bir uygulama değiştirmiş olabilir. Uygulama geri almadan önce bunu kontrol eder.</string>
     <string name="song_undo_no_details">Bu değişiklikte tam olarak neyin değiştiği saklanmadı.</string>
@@ -1216,7 +1216,7 @@
     <string name="list_accept_why_no_room">Telefonda yedekler için yer kalmadı, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
     <string name="list_accept_why_battery_low">Telefon şarj olmuyor ve pil zayıf, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
     <string name="list_accept_why_unreadable">Uygulama bu çalışma için kendi planını okuyamadı, bu yüzden durdu. Yazılanlar kalıyor ve geri alınabilir; diğer şarkılar hâlâ bekliyor.</string>
-    <string name="list_accept_why_interrupted">Çalışma ilerlemeden tekrar tekrar kesildi, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_interrupted">Çalışma ilerlemeden defalarca kesildi, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
     <plurals name="list_accept_not_written">
         <item quantity="one">%1$d şarkı yazılmadı:</item>
         <item quantity="other">%1$d şarkı yazılmadı:</item>
@@ -1349,12 +1349,12 @@
     <string name="news_settings_open_sub">Bu sürümün yeniliklerini yeniden gösterir</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Ayarlar, taptaze döşendi.</string>
-    <string name="news_9_1_title">Karo karo ayarlar</string>
+    <string name="news_9_1_title">Karolar hâlinde ayarlar</string>
     <string name="news_9_1_text">Her karo, o bölümün nasıl ayarlı olduğunu bir resim ve bir satırla gösterir. Dokununca açılır.</string>
     <string name="news_9_2_title">Altta bir çubuk</string>
     <string name="news_9_2_text">Şarkılar, Öneriler, Günlük ve Ayarlar bir dokunuş uzakta. “Şimdi işle” yanındaki düğme.</string>
     <string name="news_9_3_title">Günlük</string>
-    <string name="news_9_3_text">Uygulamanın şarkılarında neyi değiştirdiğini gün gün, öncesi ve sonrasıyla gösterir.</string>
+    <string name="news_9_3_text">Uygulamanın şarkılarında neyi değiştirdiğini günlere göre, öncesi ve sonrasıyla gösterir.</string>
     <string name="news_9_4_title">Bir şarkıyı kendin tanımla</string>
     <string name="news_9_4_text">Uygulama bir şarkıyı tanımazsa onu ara ve doğru sonucu seç. Düğme şarkının içinde.</string>
     <string name="news_9_5_title">Hariç tutulanlar</string>

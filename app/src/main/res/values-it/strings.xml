@@ -1161,7 +1161,7 @@
     <string name="song_sugg_lrc_only_own">Nemmeno quello che hai cambiato in questa pagina si è potuto scrivere.</string>
     <string name="song_sugg_card_changed">I suggerimenti sono cambiati mentre guardavi. L’app li ha riletti e ha mantenuto le tue selezioni dove la riga è uguale. Non è stato scritto nulla.</string>
     <string name="song_sugg_behind">Questa pagina era un passo indietro rispetto al file. L’app ha riletto il brano; guarda ancora una volta i suggerimenti. Non è stato scritto nulla.</string>
-    <string name="song_sugg_changed">Tu o un’altra app avete modificato il file dopo che questi suggerimenti sono stati trovati. Non ci sono più, e per l’app il brano è di nuovo nuovo. Non è stato scritto nulla.</string>
+    <string name="song_sugg_changed">Tu o un’altra app avete modificato il file dopo che questi suggerimenti sono stati trovati. Non ci sono più, e per l’app il brano torna a essere nuovo. Non è stato scritto nulla.</string>
     <string name="song_sugg_gone">Il file non c’è più o al momento non si può aprire. Non è stato scritto nulla.</string>
     <string name="song_sugg_refused">L’app non può ancora modificare i file musicali. Consentilo, poi tocca di nuovo Accetta. Non è stato scritto nulla.</string>
     <string name="song_sugg_busy">L’app sta lavorando su questo brano. Tocca di nuovo Accetta tra un momento. Non è stato scritto nulla.</string>

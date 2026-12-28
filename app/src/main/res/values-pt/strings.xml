@@ -1060,7 +1060,7 @@
     <string name="licences_model_mood">CC BY-NC-ND 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · a cabeça MTG-Jamendo para ambiente e tema sobre EffNet</string>
     <string name="licences_model_maest">CC BY-NC-SA 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · quantizado e convertido para ONNX por Xenova, não pelos autores · Alonso-Jiménez, Serra, Bogdanov: “Efficient Supervised Training of Audio Transformers for Music Representation Learning”, ISMIR 2023</string>
     <string name="licences_libraries">Bibliotecas</string>
-    <string name="licences_libraries_hint">Integradas na app, de A a Z. Toca numa para ler a licença.</string>
+    <string name="licences_libraries_hint">Integradas na app, por ordem alfabética. Toca numa para ler a licença.</string>
     <string name="licences_library_sub">%1$s · %2$s</string>
     <string name="licences_library_declared">%1$s · %2$s, segundo declara</string>
     <string name="licences_page">Página do projeto</string>
