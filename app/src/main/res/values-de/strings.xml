@@ -1150,8 +1150,8 @@
     <string name="mode_manual_title">Vorher fragen</string>
     <string name="setup_mode_auto_text">Die App füllt Lücken sofort und verbessert auch, was schon da ist: Titel, Interpreten, Genres und Cover. Andere Änderungen schlägt sie nur vor.</string>
     <string name="setup_mode_manual_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst.</string>
-    <string name="setup_mode_note_auto">Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Jede Änderung lässt sich am Song zurücknehmen: „%1$s“. Du kannst das später in den Einstellungen umstellen.</string>
-    <string name="setup_mode_note_manual">Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Jede Änderung lässt sich am Song zurücknehmen: „%1$s“. Du kannst das später in den Einstellungen umstellen.</string>
+    <string name="setup_mode_note_auto">Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Für jede Änderung gibt es am Song „%1$s“. Du kannst das später in den Einstellungen umstellen.</string>
+    <string name="setup_mode_note_manual">Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Für jede Änderung gibt es am Song „%1$s“. Du kannst das später in den Einstellungen umstellen.</string>
     <string name="setup_existing_note_unknown">Die Songs, die schon auf dem Handy sind, werden auch bearbeitet. Das dauert viele Nächte.</string>
     <plurals name="setup_existing_note_many">
         <item quantity="one">Der eine Song, der schon auf dem Handy ist, wird auch bearbeitet. Das dauert viele Nächte.</item>

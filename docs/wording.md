@@ -682,14 +682,14 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - EN now: The app changes your music files by itself: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.
 - EN new: The app changes your music files by itself. It fills in tags, covers and lyrics, and it also improves what is there. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.
 - DE now: Die App ändert deine Musikdateien selbst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.
-- DE new: Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Jede Änderung lässt sich am Song zurücknehmen: „%1$s“. Du kannst das später in den Einstellungen umstellen.
+- DE new: Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Für jede Änderung gibt es am Song „%1$s“. Du kannst das später in den Einstellungen umstellen.
 - The one final text, owned by `SPEC-says-what-it-does.md` (it adds the content; the words are this list's); %1$s is the name of `song_undo_action` ("Undo change" / „Änderung rückgängig machen“).
 
 ### `setup_mode_note_manual`
 - EN now: The app changes your music files only when you accept something: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.
 - EN new: The app changes your music files only when you accept something: tags, covers and lyrics. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.
 - DE now: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.
-- DE new: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Jede Änderung lässt sich am Song zurücknehmen: „%1$s“. Du kannst das später in den Einstellungen umstellen.
+- DE new: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Für jede Änderung gibt es am Song „%1$s“. Du kannst das später in den Einstellungen umstellen.
 - The one final text, owned by `SPEC-says-what-it-does.md`; %1$s is the name of `song_undo_action`.
 
 ### `settings_mode_q_text`
