@@ -273,7 +273,7 @@ class ListSuggestionsGermanTest {
     @Test
     fun theSongsThatAreThereTwiceStandAmongTheSuggestions() {
         // SPEC-duplicates 12: also with nothing else to decide, and at the largest font.
-        val offer = DuplicatesOffer(3, null) { taps += "duplicates" }
+        val offer = DuplicatesOffer(3) { taps += "duplicates" }
         show(manual(songs = 0, writable = 0), 2f, offer)
         compose.onNodeWithText("3 Songs sind doppelt da").performClick()
         assertEquals(listOf("duplicates"), taps)
