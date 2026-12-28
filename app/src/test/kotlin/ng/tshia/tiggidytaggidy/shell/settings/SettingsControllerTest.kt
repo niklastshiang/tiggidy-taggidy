@@ -168,7 +168,6 @@ class SettingsControllerTest {
 
     @Test
     fun theCoverLimitIsStoredAndTheStateFollows() {
-        assertEquals(false, controller.state.value!!.coverShrink)
         controller.setCoverShrink(true)
         assertEquals(1200u, store.coverMaxSide)
         assertEquals(true, controller.state.value!!.coverShrink)

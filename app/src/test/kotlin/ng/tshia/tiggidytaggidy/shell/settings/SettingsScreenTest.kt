@@ -54,7 +54,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w412dp-h3200dp-xhdpi")
+@Config(qualifiers = "w412dp-h3600dp-xhdpi")
 class SettingsScreenTest {
     @get:Rule val compose = createComposeRule()
 
@@ -215,7 +215,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theSubLinesOfSubgenreMoodAndBpmSayWhatTheAppFillsInGerman() {
         show(state())
         compose
@@ -641,7 +641,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theGermanDeleteDialogSpeaksGerman() {
         show(state())
         compose.onNodeWithText("Modelle löschen").performClick()
@@ -820,7 +820,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theGermanSettingsSpeakGerman() {
         show(state(consented = false))
         compose.onNodeWithText("Einstellungen").assertExists()
@@ -852,7 +852,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theGermanPickerNamesTheColoursInGerman() {
         val names =
             listOf(
@@ -910,7 +910,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theGermanUndoDialogSaysTheCoversFoundAreForgottenToo() {
         show(state().copy(undoSteps = 40, undoBytes = 1_000_000))
         compose.onNodeWithText("Rückgängig-Daten löschen").performScrollTo().performClick()
@@ -942,7 +942,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    @Config(qualifiers = "de-w412dp-h3600dp-xhdpi")
     fun theUndoSectionIsInGermanToo() {
         show(state().copy(undoSteps = 2, undoBytes = 1_000_000L))
         compose.onNodeWithText("Rückgängig").assertExists()
