@@ -457,9 +457,11 @@ class ListController(
      */
     fun cameToFront() {
         front.set(true)
+        // Held before the first build, so that build knows of the scan and an empty list says so.
+        val mine = scanning.tryLock()
         reload()
         scope.launch {
-            if (!scanning.tryLock()) return@launch
+            if (!mine) return@launch
             try {
                 withContext(io) { scan() }
             } finally {
@@ -541,6 +543,7 @@ class ListController(
                     onlySuggestions = onlySuggestions.value,
                     genreMoodOpen = sources.genreMoodOpen(),
                     grantsLeft = sources.grantsLeft(),
+                    reading = scanning.isLocked,
                 ),
             )
         // The last suggestion went: the filter is closed, and stays closed.

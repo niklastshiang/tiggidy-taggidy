@@ -233,9 +233,9 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `row_lyrics_taken_back`
 - EN now: Lyrics: taken back
-- EN new: Lyrics: undone
+- EN new: Lyrics: left alone after undo
 - DE now: Songtext: zurückgenommen
-- DE new: Songtext: rückgängig gemacht
+- DE new: Songtext: nach „Rückgängig“ in Ruhe gelassen
 
 ### `last_run_button`
 - EN now: Take back the last run

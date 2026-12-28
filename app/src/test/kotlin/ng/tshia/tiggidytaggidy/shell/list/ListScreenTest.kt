@@ -354,6 +354,15 @@ class ListScreenTest {
     }
 
     @Test
+    fun anEmptyListWhoseSongsAreBeingReadDoesNotSayThereAreNone() {
+        show(emptyState(EmptyReason.READING))
+        compose
+            .onNodeWithText("Reading your songs. The first time this can take a few minutes.")
+            .assertExists()
+        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+    }
+
+    @Test
     fun aListWithSongsSaysNothingAboutBeingEmpty() {
         show(mainState().copy(progress = null))
         compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)

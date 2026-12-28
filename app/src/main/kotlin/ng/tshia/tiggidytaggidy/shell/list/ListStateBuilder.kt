@@ -64,6 +64,8 @@ data class ListInput(
     val genreMoodOpen: Boolean = false,
     /** How many songs a pass could not unlock for writing (SPEC-write-grants). */
     val grantsLeft: Int = 0,
+    /** The index scan of the list is going on: an empty index says nothing yet. */
+    val reading: Boolean = false,
 )
 
 /**
@@ -236,12 +238,13 @@ class ListStateBuilder(
      * Why there is no song, null when there is one. Nothing is read while a permission is missing
      * (`LibraryRun`: `PermissionState.complete`); those are the steps whose requirement blocks a
      * run ([Requirement.blocksRuns]), so the battery, the models and the notifications do not
-     * count.
+     * count. While the scan reads the songs the list says so, and not that there are none.
      */
     private fun emptyReason(input: ListInput): EmptyReason? =
         when {
             input.songs.isNotEmpty() -> null
             blockingRequirements(input).isNotEmpty() -> EmptyReason.WAITING_FOR_PERMISSIONS
+            input.reading -> EmptyReason.READING
             else -> EmptyReason.NO_SONGS
         }
 

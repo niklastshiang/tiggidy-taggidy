@@ -680,6 +680,16 @@ class ListStateBuilderTest {
     }
 
     @Test
+    fun whileTheSongsAreReadTheEmptyListSaysSoUnlessAPermissionIsMissing() {
+        val reading = input(emptyList()).copy(reading = true)
+        assertEquals(EmptyReason.READING, builder.build(reading).emptyReason)
+        val blocked = reading.copy(steps = listOf(missing(SetupStep.MANAGE_MEDIA)))
+        assertEquals(EmptyReason.WAITING_FOR_PERMISSIONS, builder.build(blocked).emptyReason)
+        val withSong = input(listOf(TestRows.bare(1))).copy(reading = true)
+        assertNull(builder.build(withSong).emptyReason)
+    }
+
+    @Test
     fun withSongsThereIsNoEmptyReasonEvenWhenTheFilterHidesThemAll() {
         val songs = listOf(TestRows.complete(1, at("2026-12-02")))
         val steps = listOf(missing(SetupStep.MANAGE_MEDIA))

@@ -335,6 +335,17 @@ class ListControllerTest {
     }
 
     @Test
+    fun anEmptyListSaysThatItReadsUntilTheScanHasEnded() {
+        songs = emptyList()
+        val gate = CompletableDeferred<Unit>()
+        scanGate = gate
+        controller.cameToFront()
+        assertEquals(EmptyReason.READING, controller.state.value!!.emptyReason)
+        gate.complete(Unit)
+        assertEquals(EmptyReason.NO_SONGS, controller.state.value!!.emptyReason)
+    }
+
+    @Test
     fun aScanThatStillRunsIsNotStartedTwice() {
         val gate = CompletableDeferred<Unit>()
         scanGate = gate
