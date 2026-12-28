@@ -3,6 +3,7 @@
 #   fast: after every change (< 30 s)
 #   task: before every commit, also the pre-commit hook (< 4 min)
 #   full: CI; everything in task, the floor guard over the whole push (BASE), and slow checks
+# A second word runs one part of the tier only (core, tests, build): CI runs the three side by side.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -36,6 +37,11 @@ case "$stage" in
   fast | task | full) ;;
   *) echo "check.sh: unknown tier '$stage' (use fast, task or full)" >&2; exit 2 ;;
 esac
+part="${2:-all}"
+case "$part" in
+  all | core | tests | build) ;;
+  *) echo "check.sh: unknown part '$part' (use core, tests or build, or none for all)" >&2; exit 2 ;;
+esac
 
 # A scaffold with unfilled placeholders is not a project yet.
 if unfilled=$(git ls-files -co --exclude-standard -z | xargs -0 grep -IlE '\{\{[A-Z0-9_]+\}\}' --); then
@@ -53,28 +59,53 @@ fi
 
 floor_guard=(python3 scripts/floor_guard.py) # the floor guard command, one array element per word
 
-fast() {
+# Every check belongs to one part, so that CI can run the parts of a tier side by side, each on its
+# own machine (.github/workflows/check.yml). Without a part all three run here, one after another.
+#   core: the floor guard, the Rust core, the scripts
+#   tests: the Android app's tests with their coverage
+#   build: the Android app's format, Lint, both APKs and the licences
+in_part() { [[ "$part" == all || "$part" == "$1" ]]; }
+
+fast_core() {
   # No commit message exists yet: deleted test files, removed tests and new exceptions are left to
   # .githooks/commit-msg and to CI, which read the reason from the message (CONSTRAINTS.md, *Floor*).
   "${floor_guard[@]}" --defer-deletions --defer-removals --defer-exceptions
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --all-features --quiet -- -D warnings
+}
+
+fast_build() {
   ./gradlew --quiet spotlessCheck
 }
 
-task() {
+task_core() {
   provide_onnxruntime || exit 2
   python3 -m unittest discover --quiet -s scripts/tests
   cargo deny --log-level error check licenses bans sources
   cargo llvm-cov --workspace --quiet --fail-under-lines 85 --summary-only
-  ./gradlew --quiet :app:lintDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:assembleDebug \
-    :app:runtimeLibraries
-  # What the app shows under "Licences" is what is built into it.
-  python3 scripts/licences.py --check
 }
 
-full() {
+# One Gradle call for whatever the part asks for: without a part, that is quicker than two.
+task_app() {
+  local tasks=()
+  if in_part tests; then
+    provide_onnxruntime || exit 2
+    tasks+=(:app:testDebugUnitTest :app:koverVerifyDebug)
+  fi
+  if in_part build; then tasks+=(:app:lintDebug :app:assembleDebug :app:runtimeLibraries); fi
+  ./gradlew --quiet "${tasks[@]}"
+  # What the app shows under "Licences" is what is built into it.
+  if in_part build; then python3 scripts/licences.py --check; fi
+}
+
+full_core() {
   cargo deny --log-level error check advisories
+  if [[ -n "${BASE:-}" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
+    "${floor_guard[@]}" --base "$BASE"
+  fi
+}
+
+full_build() {
   ./gradlew --quiet :app:assembleRelease
   # R8 must leave what the Rust core is reached through (ADR 0009).
   # The APK is app-release.apk with the owner's key and app-release-unsigned.apk without (CI).
@@ -86,11 +117,15 @@ full() {
   done
   python3 scripts/release_keeps.py "$apk" \
     app/build/generated/uniffi/ng/tshia/tiggidytaggidy/core/tiggidy_core.kt
-  if [[ -n "${BASE:-}" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
-    "${floor_guard[@]}" --base "$BASE"
-  fi
 }
 
-fast
-if [[ "$stage" != fast ]]; then task; fi
-if [[ "$stage" == full ]]; then full; fi
+if in_part core; then fast_core; fi
+if in_part build; then fast_build; fi
+if [[ "$stage" != fast ]]; then
+  if in_part core; then task_core; fi
+  if in_part tests || in_part build; then task_app; fi
+fi
+if [[ "$stage" == full ]]; then
+  if in_part core; then full_core; fi
+  if in_part build; then full_build; fi
+fi
