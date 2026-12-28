@@ -208,7 +208,11 @@ class ListAcceptAllTest {
         await { it.songs.isNotEmpty() }
         controller.askAcceptAll()
         await { it.accept.question != null }
-        stored = state(total = 3)
+        // The run is there from its start on, not before: a read still under way would show it.
+        starting = {
+            stored = state(total = 3)
+            Started.Run(7)
+        }
         controller.confirmAcceptAll()
         val shown = await { it.accept.run != null }
         assertSame(plan, started.get())
