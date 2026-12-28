@@ -12,17 +12,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import java.io.File
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.assertNothingCut
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -85,31 +83,6 @@ abstract class SettingsTilesPictures(private val lang: String) {
         }
     }
 
-    private fun assertNothingCut() {
-        val texts =
-            compose
-                .onAllNodes(
-                    SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
-                    useUnmergedTree = true,
-                )
-                .fetchSemanticsNodes()
-        assertTrue(texts.isNotEmpty())
-        for (node in texts) {
-            val results = mutableListOf<TextLayoutResult>()
-            val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
-            val layout = results.single()
-            val text = layout.layoutInput.text.text
-            assertFalse("\"$text\" is too high", layout.didOverflowHeight)
-            for (line in 0 until layout.lineCount) {
-                val right = layout.getLineRight(line)
-                assertTrue("\"$text\" is too wide", right <= layout.size.width)
-                val end = layout.getLineEnd(line)
-                val broken = end < text.length && text[end - 1].isLetter() && text[end].isLetter()
-                assertFalse("\"$text\" is broken inside a word", broken)
-            }
-        }
-    }
-
     @Test
     fun theTilesHaveNoCutText() {
         val tiles: @Composable () -> Unit = {
@@ -122,7 +95,7 @@ abstract class SettingsTilesPictures(private val lang: String) {
                 Triple("tiles-scale2", false, 2f),
             )) {
             draw(dark, scale, tiles)
-            assertNothingCut()
+            compose.assertNothingCut()
             save(name)
         }
     }
@@ -146,7 +119,7 @@ abstract class SettingsTilesPictures(private val lang: String) {
             SettingsPlace.COVER -> state.copy(coverQuality = CoverQuality.HUGE)
             SettingsPlace.LYRICS -> state.copy(models = lyricsModels(ModelCondition.Missing))
             SettingsPlace.WORK -> state.copy(writeMode = WriteMode.AUTOMATIC)
-            SettingsPlace.LEAVE_OUT -> state.copy(leftOutFolders = state.leftOutFolders + 2)
+            SettingsPlace.LEAVE_OUT -> state.copy(leftOutFolders = 2)
             SettingsPlace.GENRE_MOOD ->
                 state.copy(
                     genreMood = state.genreMood.copy(rows = lyricsModels(ModelCondition.Missing)),

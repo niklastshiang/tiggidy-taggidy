@@ -539,4 +539,28 @@ class SongIndexerTest {
         assertFalse(declined.holds(song.uri, SuggestionItem.ALBUM, null))
         assertEquals(emptyList<Suggestion>(), suggestions.all(song.uri))
     }
+
+    @Test
+    fun aSongThatIsLeftOutIsNotReadAndItsRowGoes() = runBlocking {
+        val song = song(1)
+        assertEquals(IndexResult.INDEXED, indexer.update(song))
+        val opened = library.opened
+        val guarded =
+            SongIndexer(
+                library,
+                index,
+                thumbnails,
+                { library.stamps[it] },
+                { dates[it] },
+                { origins[it.uri] },
+                Dispatchers.Unconfined,
+                { detailsOf(it) },
+                { coverBytes(it) },
+                leftOut = { it == song },
+            )
+        assertEquals(IndexResult.GONE, guarded.update(song))
+        assertNull(index.get(song.uri))
+        assertEquals(opened, library.opened)
+        assertEquals(IndexResult.INDEXED, guarded.update(song(2)))
+    }
 }

@@ -605,7 +605,7 @@ class MediaLibraryTest {
                     result(1, lrc = "a"),
                     result(2, lrc = "a"),
                     result(3, lrc = "a"),
-                    result(4, lrc = "a") { throw java.io.IOException("disk") }, // FAILED
+                    result(4, lrc = "a") { throw java.io.IOException("disk") }, // FAILED,
                 ),
             )
         assertEquals(
@@ -619,5 +619,24 @@ class MediaLibraryTest {
         )
         assertEquals(emptyMap<Uri, LrcResult>(), outcome.lrc)
         assertEquals(emptyList<String>(), files.calls)
+    }
+
+    @Test
+    fun aSongLeftOutMeanwhileIsNotOpenedAndTheOthersAreWritten() = runBlocking {
+        present(1, 2)
+        val out =
+            object : WrittenStamps {
+                override fun keep(uri: Uri, stamp: FileStamp?) = keeper.keep(uri, stamp)
+
+                override fun leftOut(song: Song) = song == song(1)
+            }
+        val edited = mutableListOf<Int>()
+        val outcome =
+            MediaLibrary(files, out, guard, settle = {})
+                .write(listOf(result(1) { edited += 1 }, result(2) { edited += 2 }))
+        assertEquals(WriteResult.CHANGED, outcome.results.getValue(song(1).uri))
+        assertEquals(WriteResult.WRITTEN, outcome.results.getValue(song(2).uri))
+        assertEquals(listOf(2), edited)
+        assertEquals(1, files.opened.size)
     }
 }

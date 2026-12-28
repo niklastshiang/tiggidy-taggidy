@@ -646,9 +646,7 @@ class SongScreenTest {
 
     @Test
     fun theFirstLyricLineIsTheLargestAndTheMainButtonsAre56dp() {
-        show(
-            songState(teardrop(), undoWrittenAt = 1_796_300_000_000L),
-        )
+        show(songState(teardrop(), undoWrittenAt = 1_796_300_000_000L))
         assertEquals(listOf(26.sp), sizesOf("Line 0"))
         assertEquals(listOf(22.sp), sizesOf("Line 1"))
         assertEquals(listOf(22.sp), sizesOf("Line 2"))
@@ -732,5 +730,29 @@ class SongScreenTest {
         val scrolling = compose.onNodeWithTag(SONG_SCROLL).fetchSemanticsNode().boundsInRoot
         val inset = with(compose.density) { 40.dp.toPx() }
         assertEquals(screen.bottom - inset, scrolling.bottom, 0.5f)
+    }
+
+    @Test
+    fun theMenuLeavesTheSongOutAndOnlyAFileTheAppWritesCanBeAssigned() {
+        var leftOut = 0
+        var state by
+            mutableStateOf(
+                songState(teardrop()).copy(facts = listOf(SongFact.NotRecognised), writable = true),
+            )
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SongScreen(state, null, onBack = {}, onLeaveOut = { leftOut++ }, onAssign = {})
+            }
+        }
+        compose.onNodeWithText("Assign song").assertExists()
+        state = state.copy(writable = false)
+        compose.onNodeWithText("Assign song").assertDoesNotExist()
+        compose.onNodeWithTag(SONG_MORE).performClick()
+        compose
+            .onNodeWithText("No longer show it, no longer touch it. The file stays.", true)
+            .assertExists()
+        compose.onNodeWithTag(SONG_LEAVE_OUT).performClick()
+        assertEquals(1, leftOut)
+        compose.onNodeWithTag(SONG_LEAVE_OUT).assertDoesNotExist()
     }
 }

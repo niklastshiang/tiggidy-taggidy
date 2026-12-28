@@ -105,4 +105,21 @@ class MediaCountTest {
             provider.queryArgs!!.getString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION),
         )
     }
+
+    @Test
+    fun theFoldersAreThoseOfTheSongsInScopeEachWithItsOwn() {
+        provider.cursorRows =
+            listOf(
+                row(1, "Music/", "audio/mpeg"),
+                row(2, "Music/Books/", "audio/mpeg"),
+                row(3, "Music/Books/", "audio/flac"),
+                row(4, "Podcasts/", "audio/mpeg"),
+                row(5, "Download/", "audio/mpeg", pending = 1),
+            )
+        assertEquals(mapOf("Music/" to 1, "Music/Books/" to 2), source.folders())
+        provider.cursorRows = emptyList()
+        assertEquals(emptyMap<String, Int>(), source.folders())
+        provider.answersWithoutCursor = true
+        assertNull(source.folders())
+    }
 }

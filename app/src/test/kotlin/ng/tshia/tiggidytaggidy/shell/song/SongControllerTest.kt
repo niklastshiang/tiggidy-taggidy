@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.yield
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
@@ -42,6 +43,7 @@ class SongControllerTest {
     private val retried = mutableListOf<Pair<Song, FileStamp>>()
     private var startedAs: StartedOver = StartedOver.Done()
     private var startFails: Exception? = null
+    private val leftOut = mutableListOf<LeftOutSong>()
     private val takenBack = mutableListOf<Song>()
     private var takeBackAnswer = TakenBack(TakeBackResult.TAKEN_BACK, writtenAt = 5L)
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -90,6 +92,7 @@ class SongControllerTest {
                 takeBackAnswer
             },
             aligning = aligning,
+            leaveOut = { leftOut += it },
         )
     }
 
@@ -311,5 +314,17 @@ class SongControllerTest {
         controller.startOver(1080)
         assertEquals(emptyList<Pair<Song, FileStamp>>(), retried)
         assertEquals(StartedOver.Gone, controller.startOverNote.value)
+    }
+
+    @Test
+    fun leavingTheSongOutHappensOnceAndOnlyWithAStateToName() {
+        assertTrue(controller.canLeaveOut)
+        controller.leaveOut()
+        assertEquals(emptyList<LeftOutSong>(), leftOut)
+        row = TestRows.complete(1)
+        controller.show(1080)
+        controller.leaveOut()
+        controller.leaveOut()
+        assertEquals(listOf(LeftOutSong(TestRows.uri(1), "Title 1", "Artist 1")), leftOut)
     }
 }

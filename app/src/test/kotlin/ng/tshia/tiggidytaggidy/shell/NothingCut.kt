@@ -1,0 +1,33 @@
+package ng.tshia.tiggidytaggidy.shell
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+
+/** Every text on the screen is drawn whole: not too high, not too wide, no word broken in two. */
+internal fun SemanticsNodeInteractionsProvider.assertNothingCut() {
+    val texts =
+        onAllNodes(
+                SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+                useUnmergedTree = true,
+            )
+            .fetchSemanticsNodes()
+    assertTrue(texts.isNotEmpty())
+    for (node in texts) {
+        val results = mutableListOf<TextLayoutResult>()
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+        val layout = results.single()
+        val text = layout.layoutInput.text.text
+        assertFalse("\"$text\" is too high", layout.didOverflowHeight)
+        for (line in 0 until layout.lineCount) {
+            val right = layout.getLineRight(line)
+            assertTrue("\"$text\" is too wide", right <= layout.size.width)
+            val end = layout.getLineEnd(line)
+            val broken = end < text.length && text[end - 1].isLetter() && text[end].isLetter()
+            assertFalse("\"$text\" is broken inside a word", broken)
+        }
+    }
+}

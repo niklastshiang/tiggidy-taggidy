@@ -29,9 +29,9 @@ song view). Intent: `docs/intent/release-9.md`. Origin: D3 of `docs/user-view-re
    - a match: its identity as found (by text), so that the app does not search again and the genre and the covers of the swipe come from the
      recording he chose; the cover, when written, as the owner's.
    - only the name: whatever `identify` remembered is forgotten, so that the song is searched under its new name.
-   - both: the owner's name is a no to any other name the app may find for the song (SPEC-suggestions 9), so that a sound recognised as something
-     else never suggests a name over his. "Nothing found" of the lyrics, the cover and the genre are forgotten (SPEC-names 10), waiting suggestions for the
-     items written end, and the song is queued and a run asked for: lyrics, subgenre and mood come with the new name.
+   - both: the lyrics' memory is forgotten whatever it says, and "nothing found" of the cover and the genre (SPEC-names 10); waiting
+     suggestions for the items written end; the song is queued and a run asked for, all in one transaction but the run: lyrics, subgenre
+     and mood come with the new name.
    A write that did not happen remembers nothing.
 9. **When it does not work:** no network or no usable answer says so and keeps what was typed; nothing is remembered. No match says
    so and offers rule 6. A file that changed meanwhile, is gone or refused is said in the list's line; nothing was written.

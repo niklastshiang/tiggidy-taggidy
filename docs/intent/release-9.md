@@ -33,7 +33,8 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. Spec: `
   wann was gemacht wurde?"):** a fourth place in the bar, what the app changed in which song and when, from the undo data
   that is kept already. Told to the owner with the drawing: a change that was undone is not in it.
 - **Assigning a song oneself, and leaving out folders and songs** (chosen by the owner on 2026-12-28, "ja, das nehmen wir beides
-  auf"; **the drawing `assign-and-leave-out` waits for his confirmation**, nothing of it is built before):
+  auf"; the drawing `assign-and-leave-out` confirmed by him the same day with "Beides so bauen"; specs: `SPEC-assign.md`,
+  `SPEC-leave-out.md`):
   - *Assign:* the card "Not recognised" or "Not surely recognised" in a song gets a button. It opens a page with title and
     artist to correct and a search at MusicBrainz; every match shows its album, year and how its length differs from the
     file's. Picking one shows each item before and after with a tick: what fills a gap is ticked, what would replace
@@ -51,4 +52,4 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. Spec: `
 - **Out of scope:** new settings, Mornye's profile card, its font, its player.
 - **Licence:** Mornye is LGPL-3.0-only (its `NOTICE`, read on 2026-12-28). It is written in Flutter, so the look is built anew in
   Compose; no code and no graphics are taken.
-- **Open:** the owner's word on the drawing `assign-and-leave-out`; the rest is settled in the spec.
+- **Open:** nothing; the rest is settled in the specs.

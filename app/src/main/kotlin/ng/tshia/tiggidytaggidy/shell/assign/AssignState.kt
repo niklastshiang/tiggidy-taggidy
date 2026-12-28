@@ -81,7 +81,7 @@ internal val AssignMatch.groupId: String?
 internal fun AssignMatch.secondsLonger(fileMs: ULong): Int? {
     val length = lengthMs?.toLong() ?: return null
     if (fileMs == 0uL) return null
-    return Math.round((length - fileMs.toLong()) / MS_PER_SECOND).toInt()
+    return Math.round((length - fileMs.toLong()) / MS_PER_SECOND)
 }
 
 private const val MS_PER_SECOND = 1000f

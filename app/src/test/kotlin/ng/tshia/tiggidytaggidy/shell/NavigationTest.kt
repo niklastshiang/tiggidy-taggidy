@@ -113,4 +113,11 @@ class NavigationTest {
         val restored = Navigator.Saver.restore(listOf("setup", "nonsense"))!!
         assertEquals(listOf(Destination.Setup, Destination.List), restored.entries)
     }
+
+    @Test
+    fun thePageToAssignASongIsSavedAndRestoredWithItsSong() {
+        val navigator = Navigator(listOf(Destination.List, song, Destination.Assign(song.uri)))
+        val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
+        assertEquals(navigator.entries, Navigator.Saver.restore(saved!!)!!.entries)
+    }
 }

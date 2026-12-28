@@ -14,11 +14,17 @@ been on a phone.
 
 ## Added by the owner on 2026-12-28 ("ja, das nehmen wir beides auf")
 
-Each gets its drawing and delta spec, approved by the owner, before it is built.
+Drawing `assign-and-leave-out` approved by the owner the same day ("Beides so bauen"); specs: `SPEC-assign.md`, `SPEC-leave-out.md`.
 
-- [ ] **D3, idea 3** of `docs/user-view-release-8.md`: assigning a song that was not recognised oneself, by picking another match or
-      entering the name.
-- [ ] **C4**: excluding folders and songs; it gets a place in the settings' tiles.
+**D3, idea 3** of `docs/user-view-release-8.md`, assigning a song oneself:
+
+- [ ] **identify-22**: the query, the matches and what the page starts with, in Rust; the client's search.
+- [ ] **app-shell-156**: the page, the button on the card "Not recognised", the write and what is remembered after it.
+
+**C4**, leaving out folders and songs:
+
+- [ ] **library-87**: the table, the queue and the refresh that respect it, the way back in (database version 23).
+- [ ] **app-shell-157**: the tile, its page, the entry in a song's menu.
 
 Offered the same day and not chosen, so kept for later: sorting the list by where the songs stand, and working only with
 the screen off (the owner's idea of 2026-12-18).
@@ -34,3 +40,6 @@ the screen off (the owner's idea of 2026-12-18).
 - [ ] The bar over a long list, over A–Z and with the keyboard; the pill's movement; gesture back from each place.
 - [ ] The log over the owner's real undo data: speed of the first read, the words, a song that is gone.
 - [ ] Font scale 2 on the four places.
+- [ ] Assign: a search over the real network, the covers arriving one by one, the keyboard over the page, a real write and what
+      the run after it finds.
+- [ ] Leave out: a real folder off and on again, a big one too; the list and the counts after it.

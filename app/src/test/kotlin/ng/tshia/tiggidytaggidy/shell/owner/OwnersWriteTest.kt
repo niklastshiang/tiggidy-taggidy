@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.owner
 import android.net.Uri
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Release
@@ -63,6 +64,8 @@ class OwnersWriteTest {
     private var asked = 0
     private val renamed = mutableListOf<Pair<Song, FileStamp>>()
 
+    private val assignedTo = mutableListOf<Triple<Song, FileStamp, Identity?>>()
+
     private var keepFails = false
     private var writeFails = false
 
@@ -91,6 +94,10 @@ class OwnersWriteTest {
             // A picture of 9 is too large: it is made the picture 4.
             prepare = { if (it[0] == 9.toByte()) byteArrayOf(4) else it },
             follow = { u, b, a -> followed += Triple(u, b, a) },
+            assigned = { s, st, identity ->
+                assertEquals(1, followed.size)
+                assignedTo += Triple(s, st, identity)
+            },
             newName = { s, st ->
                 // What is forgotten is forgotten at the new stamp, after the memories went along.
                 assertEquals(1, followed.size)
@@ -426,5 +433,70 @@ class OwnersWriteTest {
             assertEquals(null, PipelineMemory(database).countFurtherFailure(uri, after, 20_001L))
             database.close()
         }
+    }
+
+    private val chosen = Identity("r1", "Song", "Band", null, Via.TEXT, emptyList())
+
+    private fun assign(assigned: Assigned, cover: Candidate? = null) = runBlocking {
+        val names = NewNames("Song", "Band")
+        owners.keep(song, stamp, OwnersChoice(cover, names = names, assigned = assigned))
+    }
+
+    @Test
+    fun aMatchIsWrittenInOneWriteAndRememberedAtTheNewStamp() {
+        full["release-group/g"] = FrontResult.Found(byteArrayOf(3))
+        val tags = BasicTags(null, null, "LP", 2019u, 3u)
+        val front = Candidate.FromArchive(byteArrayOf(30), "release-group/g", "LP", 2019, false)
+        val result = assign(Assigned(chosen, tags), front)
+        assertEquals(
+            OwnersResult(listOf(ChangedPart.COVER, ChangedPart.NAME, ChangedPart.ALBUM)),
+            result,
+        )
+        assertEquals(tags, written.single().basic)
+        assertArrayEquals(byteArrayOf(3), written.single().cover)
+        assertEquals(listOf(Triple(song, after, chosen)), assignedTo)
+        // The name's own follow-up is part of it, not a second one.
+        assertEquals(emptyList<Any>(), renamed)
+    }
+
+    @Test
+    fun aCoverThatCannotBeHadDoesNotHoldBackTheRestOfAMatch() {
+        full["release-group/g"] = FrontResult.TryLater("network: down")
+        val front = Candidate.FromArchive(byteArrayOf(30), "release-group/g", "LP", 2019, false)
+        val result = assign(Assigned(chosen), front)!!
+        assertEquals(listOf(ChangedPart.NAME), result.written)
+        assertEquals(
+            listOf(NotWritten(listOf(ChangedPart.COVER), NotWrittenWhy.NO_PICTURE)),
+            result.not,
+        )
+        assertEquals(1, assignedTo.size)
+    }
+
+    @Test
+    fun aMatchThatWasNotWrittenIsNotRemembered() {
+        answer = WriteResult.CHANGED
+        val result = assign(Assigned(null))!!
+        assertEquals(
+            listOf(NotWritten(listOf(ChangedPart.NAME), NotWrittenWhy.CHANGED)),
+            result.not,
+        )
+        assertEquals(emptyList<Any>(), assignedTo)
+    }
+
+    @Test
+    fun aChoiceForAFileThatIsNotTheOneShownIsNotWritten() {
+        val front = Candidate.OwnPicture(byteArrayOf(2))
+        val choice =
+            OwnersChoice(
+                front,
+                names = NewNames("Song", null),
+                assigned = Assigned(chosen, BasicTags(null, null, "LP", null, null)),
+            )
+        val parts = listOf(ChangedPart.COVER, ChangedPart.NAME, ChangedPart.ALBUM)
+        assertEquals(
+            OwnersResult(emptyList(), listOf(NotWritten(parts, NotWrittenWhy.CHANGED))),
+            owners.behind(choice),
+        )
+        assertEquals(emptyList<SongResult>(), written)
     }
 }
