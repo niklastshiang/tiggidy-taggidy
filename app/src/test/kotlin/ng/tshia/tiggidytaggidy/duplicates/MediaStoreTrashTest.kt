@@ -166,7 +166,7 @@ class MediaStoreTrashTest {
             assertNotNull(trash.request(listOf(uri(1)), into))
             val (method, extras) = checkNotNull(provider.called)
             assertEquals("create_trash_request", method)
-            val values = extras?.getParcelable("values", ContentValues::class.java)
+            val values = extras?.getParcelable("content_values", ContentValues::class.java)
             val trashed = values?.getAsInteger(MediaStore.MediaColumns.IS_TRASHED)
             assertEquals(if (into) 1 else 0, trashed)
         }

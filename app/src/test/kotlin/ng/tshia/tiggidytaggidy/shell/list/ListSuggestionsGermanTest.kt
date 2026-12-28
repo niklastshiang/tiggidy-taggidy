@@ -275,13 +275,13 @@ class ListSuggestionsGermanTest {
         // SPEC-duplicates 12: also with nothing else to decide, and at the largest font.
         val offer = DuplicatesOffer(3) { taps += "duplicates" }
         show(manual(songs = 0, writable = 0), 2f, offer)
-        compose.onNodeWithText("3 Songs sind doppelt da").performClick()
+        compose.onNodeWithText("3 Songs liegen doppelt").performClick()
         assertEquals(listOf("duplicates"), taps)
     }
 
     @Test
     fun theCardOfTheDuplicatesIsNotAboveTheWholeList() {
         show(manual().copy(onlySuggestions = false), duplicates = DuplicatesOffer(3))
-        compose.onNodeWithText("3 Songs sind doppelt da").assertDoesNotExist()
+        compose.onNodeWithText("3 Songs liegen doppelt").assertDoesNotExist()
     }
 }

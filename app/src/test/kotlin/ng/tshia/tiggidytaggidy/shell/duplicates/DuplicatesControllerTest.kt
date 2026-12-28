@@ -250,6 +250,7 @@ class DuplicatesControllerTest {
         for (went in listOf(true, false)) {
             files = listOf(flac, mp3)
             system.where.clear()
+            for (row in trashed.all()) trashed.drop(row.id)
             log.clear()
             controller = start()
             askForTheMp3()

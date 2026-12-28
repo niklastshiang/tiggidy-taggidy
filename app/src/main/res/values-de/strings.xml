@@ -28,7 +28,7 @@
     <string name="duplicates_card_text">Du entscheidest, was bleibt.</string>
     <string name="duplicates_title">Doppelte Songs</string>
     <string name="duplicates_what">Gleicher Klang, gleiche Länge, gleiche Fassung. Die App löscht nichts von selbst.</string>
-    <string name="duplicates_none">Keine Doppelgänger im Programm. Neue Songs werden nach einem Lauf am Ladekabel verglichen.</string>
+    <string name="duplicates_none">Keine Doppelgänger im Programm. Neue Songs werden nach einem Lauf am Ladegerät verglichen.</string>
     <string name="duplicates_twice">Doppelt</string>
     <string name="duplicates_albums">Auf zwei Alben</string>
     <string name="duplicates_albums_hint">Hier fehlt beim Löschen ein Song auf einem Album. Deshalb empfiehlt die App nichts.</string>
