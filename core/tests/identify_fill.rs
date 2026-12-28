@@ -32,6 +32,8 @@ fn details(title: Option<&str>, artist: Option<&str>, album: Option<&str>) -> So
             bit_depth: None,
             channels: Some(2),
         },
+        disc_number: None,
+        track_gain: None,
     }
 }
 
@@ -46,12 +48,15 @@ fn identity(release: bool) -> Identity {
             title: "A Night at the Opera".to_owned(),
             year: Some(1975),
             track_number: Some(11),
+            album_artist: Some("Queen".to_owned()),
+            disc_number: Some(1),
         }),
         via: Via::Text,
         other_groups: Vec::new(),
         cover_releases: Vec::new(),
         own_album: None,
         editions: Vec::new(),
+        knows_discs: false,
     }
 }
 
@@ -65,6 +70,8 @@ fn every_empty_field_is_filled() {
             album: Some("A Night at the Opera".to_owned()),
             year: Some(1975),
             track_number: Some(11),
+            album_artist: Some("Queen".to_owned()),
+            disc_number: Some(1),
         }
     );
 }
@@ -78,6 +85,8 @@ fn a_field_with_a_value_is_never_filled() {
     );
     song.year = Some(1981);
     song.track_number = Some(17);
+    song.album_artist = Some("Queen & more".to_owned());
+    song.disc_number = Some(3);
     assert_eq!(fill_empty(&song, &identity(true)), BasicTags::default());
 }
 
@@ -98,6 +107,25 @@ fn a_track_number_of_zero_counts_as_empty() {
     song.year = Some(2000);
     song.track_number = Some(0);
     assert_eq!(fill_empty(&song, &identity(true)).track_number, Some(11));
+}
+
+/// SPEC-more-tags 4: a song under another number is on another edition, whose disc is not known.
+#[test]
+fn the_disc_is_filled_only_beside_the_releases_track_number() {
+    for (track, disc, filled) in [
+        (None, None, Some(1)),
+        (Some(0), Some(0), Some(1)),
+        (Some(11), None, Some(1)),
+        (Some(4), None, None),
+        (Some(11), Some(2), None),
+    ] {
+        let mut song = details(None, None, None);
+        song.track_number = track;
+        song.disc_number = disc;
+        let found = fill_empty(&song, &identity(true));
+        assert_eq!(found.disc_number, filled, "{track:?}, {disc:?}");
+        assert_eq!(found.album_artist.as_deref(), Some("Queen"));
+    }
 }
 
 #[test]

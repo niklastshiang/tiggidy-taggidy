@@ -137,6 +137,12 @@ pub struct Release {
     pub year: Option<u16>,
     /// The song's position on its medium.
     pub track_number: Option<u32>,
+    /// The artist of the whole release (SPEC-more-tags 3).
+    #[uniffi(default = None)]
+    pub album_artist: Option<String>,
+    /// The position of the medium the song is on.
+    #[uniffi(default = None)]
+    pub disc_number: Option<u32>,
 }
 
 /// What a song is.
@@ -167,6 +173,10 @@ pub struct Identity {
     /// on every edition of it (SPEC-suggestions 3). Empty without a release.
     #[uniffi(default = [])]
     pub editions: Vec<Edition>,
+    /// The releases were asked for their artist and disc: false for an identity remembered before
+    /// release 10, which is searched once more for them (SPEC-more-tags 5).
+    #[uniffi(default = false)]
+    pub knows_discs: bool,
 }
 
 /// One edition of an album: what its release says of the song.
@@ -275,5 +285,17 @@ pub fn fill_empty(details: &SongDetails, identity: &Identity) -> BasicTags {
         track_number: release
             .filter(|_| details.track_number.is_none_or(|n| n == 0))
             .and_then(|release| release.track_number),
+        album_artist: release
+            .filter(|_| empty(details.album_artist.as_ref()))
+            .and_then(|release| release.album_artist.clone()),
+        // A song under another number is on another edition, whose discs are not known.
+        disc_number: release
+            .filter(|_| details.disc_number.is_none_or(|n| n == 0))
+            .filter(|release| {
+                details
+                    .track_number
+                    .is_none_or(|n| n == 0 || Some(n) == release.track_number)
+            })
+            .and_then(|release| release.disc_number),
     }
 }

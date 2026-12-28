@@ -9,12 +9,15 @@ pub enum BarItem {
     Title,
     Artist,
     Album,
+    AlbumArtist,
     Year,
     TrackNumber,
+    DiscNumber,
     Cover,
     Subgenre,
     Mood,
     Bpm,
+    Loudness,
     SyncedLyrics,
     Quality,
 }
@@ -143,17 +146,20 @@ pub fn check_bar(
 }
 
 /// The items this version of the app can fill in by itself: the basic tags (`identify`), the
-/// cover (`cover`), the tempo (`tempo`), the genre and the mood (`genre-mood`) and synced lyrics.
+/// cover (`cover`), the tempo (`tempo`), the loudness (`loudness`), the genre and the mood (`genre-mood`) and synced lyrics.
 #[must_use]
 pub fn fillable_items() -> Vec<BarItem> {
     vec![
         BarItem::Title,
         BarItem::Artist,
         BarItem::Album,
+        BarItem::AlbumArtist,
         BarItem::Year,
         BarItem::TrackNumber,
+        BarItem::DiscNumber,
         BarItem::Cover,
         BarItem::Bpm,
+        BarItem::Loudness,
         BarItem::Subgenre,
         BarItem::Mood,
         BarItem::SyncedLyrics,
@@ -166,8 +172,10 @@ fn met(details: &SongDetails, quality_met: bool, item: BarItem, cover_min_px: u3
         BarItem::Title => filled(details.tags.title.as_ref()),
         BarItem::Artist => filled(details.tags.artist.as_ref()),
         BarItem::Album => filled(details.tags.album.as_ref()),
+        BarItem::AlbumArtist => filled(details.album_artist.as_ref()),
         BarItem::Year => details.year.is_some(),
         BarItem::TrackNumber => details.track_number.is_some_and(|n| n >= 1),
+        BarItem::DiscNumber => details.disc_number.is_some_and(|n| n >= 1),
         BarItem::Cover => details
             .cover
             .as_ref()
@@ -175,6 +183,7 @@ fn met(details: &SongDetails, quality_met: bool, item: BarItem, cover_min_px: u3
         BarItem::Subgenre => details.genre.as_deref().is_some_and(has_subgenre),
         BarItem::Mood => filled(details.mood.as_ref()),
         BarItem::Bpm => details.bpm.is_some_and(|bpm| bpm > 0),
+        BarItem::Loudness => details.track_gain.is_some(),
         BarItem::SyncedLyrics => lyrics_done(&details.tags.lyrics, None),
         BarItem::Quality => quality_met,
     }

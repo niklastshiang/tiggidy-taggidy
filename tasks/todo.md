@@ -3212,7 +3212,8 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       shapes, emphasis of timed against untimed lines, motion when the part unfolds), and whether
       it goes together with the idea of running lyrics (`docs/intent/tiggidy-taggidy.md`); it
       gets a drawing first, as the other screens did.
-- [ ] **More tags as optional items of the bar** (owner, 2026-12-02): find out, as a best
+- [ ] **More tags as optional items of the bar** (owner, 2026-12-02; release 10: album artist, disc
+      number and loudness chosen by the owner on 2026-12-28, `SPEC-more-tags.md`; the others checked and left out there): find out, as a best
       guess, what else songs carry as tags and what of it the app could work out, and offer
       those as further items the user can switch on, not on by default ("als mögliches Kriterium
       noch aufnehmen, aber nicht unbedingt als Standardeinstellung"). Not researched yet; a first

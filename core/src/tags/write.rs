@@ -25,7 +25,9 @@ use lofty::probe::Probe;
 use super::TimedLine;
 use super::guard::{self, Goes};
 use super::lrc::format_lrc;
-use super::raw::{self, ADVISORY_KEY, BPM_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, RTNG};
+use super::raw::{
+    self, ADVISORY_KEY, BPM_KEY, GAIN_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, PEAK_KEY, RTNG,
+};
 use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -307,6 +309,10 @@ pub(super) fn edit_fields<F: FileLike>(
         Goes::Mood => {
             had.remove(MOOD_KEY);
         }
+        Goes::Loudness => {
+            had.remove(GAIN_KEY);
+            had.remove(PEAK_KEY);
+        }
         Goes::Names { title, artist } => {
             for key in super::names::keys_that_go(title, artist) {
                 had.remove(&key);
@@ -359,6 +365,7 @@ pub(super) fn edit_fields<F: FileLike>(
                 Goes::Bpm => raw::is_bpm_atom(ident),
                 Goes::Genre => raw::is_genre_atom(ident),
                 Goes::Mood => raw::is_mood_atom(ident),
+                Goes::Loudness => raw::is_loudness_atom(ident),
                 _ => false,
             };
             for atom in (&ilst).into_iter().filter(|a| goes_with(a.ident())) {

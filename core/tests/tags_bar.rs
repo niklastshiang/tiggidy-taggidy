@@ -5,16 +5,19 @@ use tiggidy_core::tags::{
     TimedLine, check_bar,
 };
 
-const ALL: [BarItem; 11] = [
+const ALL: [BarItem; 14] = [
     BarItem::Title,
     BarItem::Artist,
     BarItem::Album,
+    BarItem::AlbumArtist,
     BarItem::Year,
     BarItem::TrackNumber,
+    BarItem::DiscNumber,
     BarItem::Cover,
     BarItem::Subgenre,
     BarItem::Mood,
     BarItem::Bpm,
+    BarItem::Loudness,
     BarItem::SyncedLyrics,
     BarItem::Quality,
 ];
@@ -36,7 +39,7 @@ fn complete() -> SongDetails {
                 instrumental: false,
             },
         },
-        album_artist: None,
+        album_artist: Some("Artist".into()),
         year: Some(2019),
         track_number: Some(1),
         genre: Some("Electronic; Hardstyle".into()),
@@ -55,6 +58,8 @@ fn complete() -> SongDetails {
             bit_depth: None,
             channels: Some(2),
         },
+        disc_number: Some(1),
+        track_gain: Some(-652),
     }
 }
 
@@ -92,6 +97,9 @@ fn an_empty_song_misses_every_item() {
     empty.genre = None;
     empty.mood = Some(String::new());
     empty.bpm = None;
+    empty.album_artist = Some("  ".into());
+    empty.disc_number = Some(0);
+    empty.track_gain = None;
     let result = check_bar(&empty, false, &ALL, COVER_MIN);
     assert!(!result.meets);
     assert!(result.items.iter().all(|c| c.state == ItemState::Missing));
@@ -199,4 +207,12 @@ fn quality_is_passed_in() {
         state(&complete(), false, BarItem::Quality),
         ItemState::Missing
     );
+}
+
+/// SPEC-more-tags 1: a gain of 0 is a gain, a song at the reference loudness.
+#[test]
+fn a_gain_of_zero_meets_the_loudness() {
+    let mut song = complete();
+    song.track_gain = Some(0);
+    assert_eq!(state(&song, true, BarItem::Loudness), ItemState::Met);
 }

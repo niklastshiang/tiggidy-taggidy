@@ -338,6 +338,8 @@ fn a_fill_leaves_a_value_the_id3v1_tag_holds_and_writes_the_blank_ones() {
         album: Some("Album new".to_owned()),
         year: Some(2005),
         track_number: None,
+        album_artist: None,
+        disc_number: None,
     };
     let mut cursor = Cursor::new(bytes);
     write_basic_tags_to(&mut cursor, &tags).expect("fills");
