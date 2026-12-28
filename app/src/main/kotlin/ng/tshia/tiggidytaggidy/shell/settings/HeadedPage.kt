@@ -132,7 +132,14 @@ internal fun HeadedPage(
             Box(drags.padding(horizontal = 12.dp)) {
                 ScreenTop(stringResource(place.title), onBack, PageTitleSteps)
             }
-            PageHead(place, drawing, seen, fold, least, drags.padding(horizontal = 12.dp))
+            PageHead(
+                place,
+                drawing,
+                seen,
+                fold,
+                least,
+                Modifier.padding(horizontal = 12.dp).then(drags),
+            )
         },
         modifier.fillMaxSize(),
     ) { (rows, bar, head), constraints ->
