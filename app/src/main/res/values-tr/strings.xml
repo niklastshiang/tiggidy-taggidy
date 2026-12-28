@@ -1,0 +1,1380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_settings">Ayarlar</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Şarkılar</string>
+    <string name="place_suggestions">Öneriler</string>
+    <string name="place_log">Günlük</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d yeni şarkı</item>
+        <item quantity="other">%1$d yeni şarkı</item>
+    </plurals>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d şarkı senden evet ya da hayır bekliyor.</item>
+        <item quantity="other">%1$d şarkı senden evet ya da hayır bekliyor.</item>
+    </plurals>
+    <string name="suggestions_none">Seyirciden istek yok. Uygulama senin karar vermen gereken bir şey bulursa şarkı burada görünür.</string>
+    <string name="log_sub">Uygulamanın şarkılarında neleri değiştirdiği.</string>
+    <string name="log_none">Plak henüz boş. Uygulama bir şarkıyı değiştirir değiştirmez neyin ne zaman değiştiğini burada görürsün. Geri aldıkların buradan kaybolur.</string>
+    <string name="log_unreadable">Günlük okunamadı. Daha sonra yeniden aç.</string>
+    <plurals name="log_more">
+        <item quantity="one">Yalnızca en yeni %1$d değişiklik gösteriliyor.</item>
+        <item quantity="other">Yalnızca en yeni %1$d değişiklik gösteriliyor.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Kapak</string>
+    <string name="tile_genre_mood">Tür, ruh hâli</string>
+    <string name="tile_look">Görünüm</string>
+    <string name="tile_running">Çalışanlar</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">%1$d ölçüt, açık</item>
+        <item quantity="other">%1$d ölçüt, hepsi açık</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%2$d ölçütten %1$d tanesi açık</item>
+        <item quantity="other">%2$d ölçütten %1$d tanesi açık</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Mevcut kapaklar kalıyor</string>
+    <string name="tile_models_ready">Modeller hazır</string>
+    <string name="tile_models_missing">Modeller indirilmedi</string>
+    <string name="tile_models_waiting">İndirme bekliyor</string>
+    <string name="tile_models_failed">İndirme başarısız</string>
+    <string name="tile_work_line">%1$s, aralık: %2$s</string>
+    <string name="tile_acoustid_none">Bağlı değil</string>
+    <string name="tile_look_week">%1$s, haftalara göre</string>
+    <string name="tile_look_day">%1$s, günlere göre</string>
+    <string name="tile_look_month">%1$s, aylara göre</string>
+    <string name="tile_undo_room">Kapladığı yer: %1$s</string>
+    <string name="tile_leave_out">Hariç tutulanlar</string>
+    <string name="tile_leave_out_none">Hariç tutulan yok</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d klasör</item>
+        <item quantity="other">%1$d klasör</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <string name="leave_out_both">%1$s ve %2$s</string>
+    <string name="leave_out_what">Burada kapattıkların artık listende yer almaz ve uygulama onlara dokunmaz. Dosyalar olduğu gibi kalır.</string>
+    <string name="leave_out_failed">Kaydedilemedi. Her şey eskisi gibi.</string>
+    <string name="leave_out_folders_title">Klasörler</string>
+    <string name="leave_out_unreadable">Klasörler şu anda okunamıyor. Burada yalnızca Music, Download ve hariç tutulanlar var.</string>
+    <string name="leave_out_is_out">Hariç: %1$s</string>
+    <string name="leave_out_out">Hariç</string>
+    <string name="leave_out_with">Şununla birlikte hariç: %1$s</string>
+    <string name="leave_out_show">İçindeki klasörleri göster</string>
+    <string name="leave_out_hide">İçindeki klasörleri gizle</string>
+    <string name="leave_out_songs_title">Tek tek şarkılar</string>
+    <string name="leave_out_songs_hint">Tek bir şarkıyı kendi menüsünden hariç tutarsın.</string>
+    <string name="leave_out_bring_back">Geri getir</string>
+    <string name="leave_out_bring_back_song">Geri getir: %1$s</string>
+    <string name="song_leave_out">Bu şarkıyı hariç tut</string>
+    <string name="song_leave_out_hint">Artık gösterme ve dokunma. Dosya kalır.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Şarkıyı tanımla</string>
+    <string name="assign_field_title">Başlık</string>
+    <string name="assign_field_artist">Sanatçı</string>
+    <string name="assign_search">Ara</string>
+    <plurals name="assign_found">
+        <item quantity="one">MusicBrainz’de %1$d sonuç</item>
+        <item quantity="other">MusicBrainz’de %1$d sonuç</item>
+    </plurals>
+    <string name="assign_none">MusicBrainz’de hit yok</string>
+    <string name="assign_failed">MusicBrainz’e şu anda ulaşılamıyor. Ağı kontrol edip yeniden ara.</string>
+    <string name="assign_same_length">aynı uzunlukta</string>
+    <string name="assign_longer">%1$d\u00A0sn daha uzun</string>
+    <string name="assign_shorter">%1$d\u00A0sn daha kısa</string>
+    <string name="assign_name_title">Hiçbiri uymuyor mu?</string>
+    <string name="assign_name_text">O zaman uygulama yalnızca başlığı ve sanatçıyı yazar, tam yukarıda yazdığın gibi.</string>
+    <string name="assign_name_use">Yalnızca adı kullan</string>
+    <string name="assign_writes">Uygulama bunu yazar</string>
+    <string name="assign_nothing">Bunların hepsi zaten dosyada</string>
+    <string name="assign_hint">Başlık ve sanatçı her zaman işaretlidir, diğerleri yalnızca eksikse. Ardından uygulama yeni adla alt türü, ruh hâlini ve şarkı sözlerini arar.</string>
+    <string name="assign_album">Albüm</string>
+    <string name="assign_year">Yıl</string>
+    <string name="assign_track">Parça numarası</string>
+    <string name="assign_cover">Kapak</string>
+    <string name="assign_empty">boş</string>
+    <string name="assign_no_cover">yok</string>
+    <string name="assign_old_cover">eskisi</string>
+    <string name="assign_cover_of">%1$s albümününki</string>
+    <string name="assign_another">Başka sonuç</string>
+    <string name="assign_use">Kullan</string>
+
+    <string name="tile_undo_none">Veri yok</string>
+    <string name="tile_running_none">Stüdyo sessiz</string>
+    <string name="tile_running_job">Stüdyoda çalışma var</string>
+    <string name="tile_setup_done">Her şeye izin verildi</string>
+    <string name="tile_setup_open">İzin verilmeyen: %1$d</string>
+    <string name="tile_about_version">Sürüm %1$s</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Müzik erişimi</string>
+    <string name="requirement_access_media_location">Medya konumu</string>
+    <string name="requirement_manage_media">Medya yönetimi</string>
+    <string name="requirement_post_notifications">Bildirimler</string>
+    <string name="requirement_internet">Ağ</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">İlerleme</string>
+    <string name="channel_notices">İpuçları</string>
+    <string name="channel_alignment">Eşzamanlama</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Öneriler</string>
+    <string name="channel_grants">Seni bekleyenler</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d şarkı uygulamayı açmanı bekliyor</item>
+        <item quantity="other">%1$d şarkı uygulamayı açmanı bekliyor</item>
+    </plurals>
+    <string name="notification_grants_text">Android, uygulamanın şarkılarına yazmasına yalnızca uygulama açıkken izin veriyor.</string>
+    <string name="notification_suggestions_text">Göz at ve istediklerini kabul et. Dosyalarına hiçbir şey yazılmadı.</string>
+    <string name="notification_progress_title">Şarkılar stüdyoda</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">%2$d şarkıdan %1$d tanesi işlendi</item>
+        <item quantity="other">%2$d şarkıdan %1$d tanesi işlendi</item>
+    </plurals>
+    <string name="progress_looking">Uygulama hangi şarkıların stüdyoya girmesi gerektiğine bakıyor.</string>
+    <string name="status_paused_title">Duraklatıldı</string>
+    <string name="status_paused_text">Yukarıdaki izinler verilene kadar uygulama hiçbir şey yapmaz, yeni şarkı bile aramaz.</string>
+    <string name="status_working_title">Şarkılar stüdyoda</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%2$d şarkıdan %1$d tanesi işlendi.</item>
+        <item quantity="other">%2$d şarkıdan %1$d tanesi işlendi.</item>
+    </plurals>
+    <string name="status_charger_title">Şarjda devam edecek</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+        <item quantity="other">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+    </plurals>
+    <string name="status_network_title">Veri sınırı olmayan ağda devam edecek</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
+        <item quantity="other">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
+    </plurals>
+    <string name="status_both_title">Şarjda ve veri sınırı olmayan ağda devam edecek</string>
+    <string name="status_done_title">Her şey akortlu</string>
+    <string name="status_done_last">Son kontrol: %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Sonraki kontrol yaklaşık %1$d dakika sonra.</item>
+        <item quantity="other">Sonraki kontrol yaklaşık %1$d dakika sonra.</item>
+    </plurals>
+    <string name="status_done_never">Uygulama henüz hiçbir şeyi kontrol etmedi.</string>
+    <string name="status_unknown_title">Uygulamanın ne yaptığı bilinmiyor</string>
+    <string name="status_unknown_text">Ayarlarda “Çalışanlar” bölümüne bak.</string>
+    <string name="status_work_now">Şimdi işle</string>
+    <string name="status_stopped_title">Pil %%%1$d olunca durdu</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d şarkı hâlâ bekliyor. Telefonu şarja tak ya da yeniden başlat.</item>
+        <item quantity="other">%1$d şarkı hâlâ bekliyor. Telefonu şarja tak ya da yeniden başlat.</item>
+    </plurals>
+    <string name="status_silent_title">Yanıt yok: %1$s</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d şarkı yanıt bekliyor. Uygulama bir sonraki kontrolde yeniden sorar: %2$s.</item>
+        <item quantity="other">%1$d şarkı yanıt bekliyor. Uygulama bir sonraki kontrolde yeniden sorar: %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">yaklaşık %1$d dakika sonra</item>
+        <item quantity="other">yaklaşık %1$d dakika sonra</item>
+    </plurals>
+    <string name="status_asks_charging">telefon şarj olurken</string>
+    <string name="status_asks_other">yeni bir şarkı geldiğinde ya da “Şimdi işle” düğmesine dokunduğunda</string>
+    <string name="status_access_title">Yazma erişimi isteniyor</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Uygulama, %1$d şarkı için Android’den yazma erişimi istiyor.</item>
+        <item quantity="other">Uygulama, %1$d şarkı için Android’den yazma erişimi istiyor.</item>
+    </plurals>
+    <string name="status_owner_title">Sahne sırası sende</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d şarkının önerisi var.</item>
+        <item quantity="other">%1$d şarkının önerisi var.</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy duraklatıldı</string>
+    <string name="notification_paused_text">Eksik: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">%1$d şarkıyı eşzamanlamak için pil ayarı gerekli</item>
+        <item quantity="other">%1$d şarkıyı eşzamanlamak için pil ayarı gerekli</item>
+    </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">%1$d şarkıyı işlemek için pil ayarı gerekli</item>
+        <item quantity="other">%1$d şarkıyı işlemek için pil ayarı gerekli</item>
+    </plurals>
+    <string name="notification_battery_text">Ayarlar → Uygulamalar → Tiggidy Taggidy → Pil: Kısıtlanmamış</string>
+    <string name="notification_low_battery_title">Eşzamanlama pil %%%1$d olunca duraklatıldı</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d şarkı hâlâ bekliyor. Telefonu şarja tak ya da yeniden başlat.</item>
+        <item quantity="other">%1$d şarkı hâlâ bekliyor. Telefonu şarja tak ya da yeniden başlat.</item>
+    </plurals>
+    <string name="notification_aligning">Şarkı sözleri eşzamanlanıyor</string>
+    <string name="notification_aligning_song">Şarkı sözleri eşzamanlanıyor: %1$s (%2$d/%3$d)</string>
+    <string name="notification_hearing_song">Tür dinleniyor: %1$s (%2$d/%3$d)</string>
+    <string name="notification_cancel">İptal</string>
+    <string name="notification_models_title">Eşzamanlama durdu</string>
+    <string name="notification_models_text">Söz modelleri eksik ya da hasarlı: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Adım %1$d/%2$d</string>
+    <string name="setup_skip">Atla</string>
+    <string name="setup_continue">Devam</string>
+    <string name="setup_action_app_settings">Uygulama ayarlarını aç</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Şarkıların sahneye çıksın</string>
+    <string name="setup_music_text">Tiggidy Taggidy, her birinde neyin eksik olduğunu görmek için Music ve Download klasörlerindeki şarkıları okur.</string>
+    <string name="setup_music_action">Müzik erişimine izin ver</string>
+    <string name="setup_music_state_off">Henüz izin verilmedi</string>
+    <string name="setup_music_state_on">İzin verildi</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Yazmaya izin ver, 1. bölüm</string>
+    <string name="setup_location_text">Sonraki adımla birlikte, uygulamanın her dosya için sormadan şarkılarına söz, etiket ve kapak yazmasını sağlar.</string>
+    <string name="setup_location_hint_label">Android’in gösterdiği</string>
+    <string name="setup_location_hint">Pencere “fotoğraflar ve videolar” için sorar. Android bu izne böyle diyor; uygulama yalnızca şarkılara dokunur. Orada tam erişimi seç.</string>
+    <string name="setup_location_action">İzin ver</string>
+    <string name="setup_location_state_off">Henüz izin verilmedi</string>
+    <string name="setup_location_state_on">İzin verildi</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Yazmaya izin ver, 2. bölüm</string>
+    <string name="setup_manage_text">Sözlerin, etiketlerin ve kapakların arka planda yazılabilmesi için Tiggidy Taggidy için medya yönetimini aç.</string>
+    <string name="setup_manage_hint_label">GrapheneOS’te</string>
+    <string name="setup_manage_hint">GrapheneOS önce kendi penceresini gösterir. Onu onayla, sonra listede uygulamayı aç.</string>
+    <string name="setup_manage_action">Ayarı aç</string>
+    <string name="setup_manage_state_off">Kapalı</string>
+    <string name="setup_manage_state_on">Açık</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Olan biteni göster</string>
+    <string name="setup_notifications_text">Şarkı sözleri eşzamanlanırken bir bildirim görünür; eksik bir ayar varsa bunu da söyler.</string>
+    <string name="setup_notifications_action">Bildirimlere izin ver</string>
+    <string name="setup_notifications_state_off">Henüz izin verilmedi</string>
+    <string name="setup_notifications_state_on">İzin verildi</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Ağ erişimine izin ver</string>
+    <string name="setup_network_text">Şarkı sözleri LRCLIB’den, etiketler MusicBrainz’den, kapaklar Cover Art Archive’dan gelir; söz modelleri bir kez indirilir. Ağ iznini açık bırak.</string>
+    <string name="setup_network_hint_label">Yalnızca GrapheneOS’te</string>
+    <string name="setup_network_hint">Storage Scopes bu uygulamayla çalışmaz. Kapalı bırak.</string>
+    <string name="setup_network_state_off">Ağ: kapalı</string>
+    <string name="setup_network_state_on">Ağ: açık</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Şarj olurken çalış</string>
+    <string name="setup_battery_text">Sözleri eşzamanlamak şarkı başına yaklaşık 10 dakika sürer. Android arka planda buna yalnızca “Kısıtlanmamış” pil ayarıyla izin verir.</string>
+    <string name="setup_battery_action">“Kısıtlanmamış” olarak ayarla</string>
+    <string name="setup_battery_state_off">Pil: Optimize edilmiş</string>
+    <string name="setup_battery_state_on">Pil: Kısıtlanmamış</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Söz modellerini indir</string>
+    <string name="setup_models_text">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_action">İndir</string>
+    <string name="setup_models_state_off">İndirilmedi</string>
+    <string name="setup_models_state_waiting">Veri sınırı olmayan ağ bekleniyor</string>
+    <string name="setup_models_state_downloading">İndiriliyor: %1$s/%2$s</string>
+    <string name="setup_models_state_on">İndirildi</string>
+    <string name="setup_genre_mood_title">Tür ve ruh hâli modelleri</string>
+    <string name="setup_genre_mood_text">Uygulama, türü ve ruh hâlini telefonun kendisinde dinleyerek tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_genre_mood_licence">Barselona’daki Music Technology Group’tan; ticari olmayan kullanım için serbest (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Ses kontrolü: grupta kimler var?</string>
+    <string name="scan_of">/ %1$d</string>
+    <string name="scan_progress">İlerleme: %1$d/%2$d</string>
+    <string name="scan_text">Uygulama neyin var, neyin eksik olduğunu görsün diye Music ve Download klasörlerindeki her şarkı bir kez sahneye çıkar.</string>
+    <string name="scan_hint">Uygulamadan çıkabilirsin. Ses kontrolü arka planda sürer, döndüğünde liste burada olur.</string>
+
+    <!-- The list -->
+    <string name="list_title">Şarkıların</string>
+    <string name="list_filter">Yalnızca eksiği olan şarkılar</string>
+    <string name="list_filter_short">Eksik olanlar</string>
+    <string name="list_order">Sıralama</string>
+    <string name="list_order_time">Tarihe göre</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">müstehcen</string>
+    <string name="letter_bar">Harf</string>
+    <string name="letter_other">Rakamlar, işaretler ve diğer yazılar</string>
+    <string name="list_fix">Düzelt</string>
+    <string name="list_download">İndir</string>
+    <string name="list_cancel">İptal</string>
+    <string name="list_empty_waiting">Şu izin verilir verilmez şarkılar okunur: %1$s.</string>
+    <string name="list_empty_names_and">%1$s ve %2$s</string>
+    <string name="list_empty_reading">Ses kontrolü sürüyor: uygulama şarkılarını okuyor. İlk seferinde birkaç dakika sürebilir.</string>
+    <string name="list_empty_none">Salonda sessizlik: Music ve Download klasörlerinde henüz şarkı yok. Bir tane indir, gösteri başlasın.</string>
+    <string name="list_progress_title">Şarkı sözleri eşzamanlanıyor · %1$d/%2$d</string>
+    <string name="list_progress_description">İlerleme: %%%1$d</string>
+    <string name="list_progress_label">Şarkı sözleri eşzamanlanıyor</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Tür dinleniyor · %1$d/%2$d</string>
+    <string name="list_hearing_label">Tür dinleniyor</string>
+
+    <!-- The search in the list -->
+    <string name="search_button">Ara</string>
+    <string name="search_hint">Başlık, sanatçı ya da albüm</string>
+    <string name="search_close">Aramayı kapat</string>
+    <string name="search_none">“%1$s” bu gece sahnede yok</string>
+    <string name="search_none_filter">“%1$s” açık, bu yüzden ölçütleri karşılayan şarkılarda arama yapılmıyor.</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">Müzik erişimi gerekli</string>
+    <string name="notice_music_text">Bu olmadan uygulama şarkılarını göremez.</string>
+    <string name="notice_location_title">Medya konumu gerekli</string>
+    <string name="notice_location_text">Şarkılarına sormadan yazabilmek için gerekli.</string>
+    <string name="notice_manage_title">Medya yönetimi gerekli</string>
+    <string name="notice_manage_text">Sözleri, etiketleri ve kapakları arka planda yazmak için gerekli.</string>
+    <string name="notice_notifications_title">Bildirimler kapalı</string>
+    <string name="notice_notifications_text">Uygulama onlarsız da çalışır ama ne yaptığını sana söyleyemez.</string>
+    <string name="notice_network_title">Ağ kapalı</string>
+    <string name="notice_network_text">Şarkı sözleri, etiketler ve kapaklar aranamıyor.</string>
+    <string name="notice_battery_title">Pil ayarı gerekli</string>
+    <string name="notice_battery_text">Şarkı sözleri yalnızca “Kısıtlanmamış” pil ayarıyla eşzamanlanır.</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">%1$d şarkı, sözlerinin eşzamanlanmasını bekliyor.</item>
+        <item quantity="other">%1$d şarkı, sözlerinin eşzamanlanmasını bekliyor.</item>
+    </plurals>
+    <string name="notice_models_title">Söz modelleri indirilmedi</string>
+    <string name="notice_models_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="list_genre_mood_title">Tür ve ruh hâli</string>
+    <string name="list_genre_mood_text">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı yokken.</string>
+    <string name="list_not_now">Şimdi değil</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">%1$d şarkının kilidi yazmak için açılamadı</item>
+        <item quantity="other">%1$d şarkının kilidi yazmak için açılamadı</item>
+    </plurals>
+    <string name="list_grants_left_text">Android uygulamaya yazma erişimi vermedi. Uygulamayı yeniden aç ya da şimdi dene.</string>
+    <string name="list_grants_try_again">Yeniden dene</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Bu hafta</string>
+    <string name="group_last_week">Geçen hafta</string>
+    <string name="group_week">%1$d. hafta · %2$d</string>
+    <string name="group_today">Bugün</string>
+    <string name="group_yesterday">Dün</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">%2$d şarkıdan %1$d tanesi</item>
+        <item quantity="other">%2$d şarkıdan %1$d tanesi</item>
+    </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d şarkı · ölçütleri karşılıyor</item>
+        <item quantity="other">%1$d şarkı · hepsi ölçütleri karşılıyor</item>
+    </plurals>
+    <string name="group_show">Şarkıları göster</string>
+    <string name="group_hide">Şarkıları gizle</string>
+    <string name="group_folded">Daraltıldı</string>
+    <string name="group_open">Genişletildi</string>
+    <string name="existing_title">Mevcut şarkılar</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d tanesi ölçütleri karşılıyor</item>
+        <item quantity="other">%1$d tanesi ölçütleri karşılıyor</item>
+    </plurals>
+    <string name="existing_gap">en çok eksik olan: %1$s</string>
+    <string name="existing_show">Mevcut şarkıları göster</string>
+    <string name="existing_hide">Mevcut şarkıları gizle</string>
+    <string name="row_unknown_artist">Bilinmeyen sanatçı</string>
+    <string name="row_meets">Ölçütleri karşılıyor</string>
+    <string name="row_missing">Eksik: %1$s</string>
+    <string name="row_low_quality">Ses kalitesi düşük</string>
+    <string name="row_low_quality_tail">ses kalitesi düşük</string>
+    <string name="row_damaged">Dosya hasarlı</string>
+    <string name="row_damaged_tail">dosya hasarlı</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">%1$d reddedildi</item>
+        <item quantity="other">%1$d reddedildi</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">%1$d eksik daha</item>
+        <item quantity="other">%1$d eksik daha</item>
+    </plurals>
+    <string name="row_lyrics_waiting">Sözler: eşzamanlama bekliyor</string>
+    <string name="row_lyrics_nothing">Sözler: hiçbir şey bulunamadı</string>
+    <string name="row_lyrics_nothing_again">Sözler: hiçbir şey bulunamadı · yeniden arama: %1$s</string>
+    <string name="row_lyrics_failed">Sözler: başarısız</string>
+    <string name="row_lyrics_queued">Sözler: sırada</string>
+    <string name="row_lyrics_taken_back">Sözler: geri alındığı için dokunulmuyor</string>
+    <string name="last_run_button">Son çalışmayı geri al</string>
+    <string name="last_run_title">Son çalışma geri alınsın mı?</string>
+    <plurals name="last_run_text">
+        <item quantity="one">%1$d şarkı son çalışmadan önceki hâline döner. Ardından sen “Baştan başla” düğmesine dokunana kadar uygulama ona dokunmaz.</item>
+        <item quantity="other">%1$d şarkı son çalışmadan önceki hâline döner. Ardından sen “Baştan başla” düğmesine dokunana kadar uygulama onlara dokunmaz.</item>
+    </plurals>
+    <string name="last_run_confirm">Geri al</string>
+    <string name="last_run_row_changed">Değişen: %1$s</string>
+    <string name="last_run_row_no_details">Ayrıntılar saklanmadı</string>
+    <string name="last_run_row_gone">artık telefonda değil</string>
+    <string name="last_run_loading">Şarkılar okunuyor…</string>
+    <plurals name="last_run_done">
+        <item quantity="one">%1$d şarkı geri alındı</item>
+        <item quantity="other">%1$d şarkı geri alındı</item>
+    </plurals>
+    <plurals name="last_run_done_not">
+        <item quantity="one">%1$s, %2$d tanesi geri alınamadı</item>
+        <item quantity="other">%1$s, %2$d tanesi geri alınamadı</item>
+    </plurals>
+    <plurals name="row_bar_description">
+        <item quantity="one">%2$d ölçütten %1$d tanesi karşılandı</item>
+        <item quantity="other">%2$d ölçütten %1$d tanesi karşılandı</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">başlık</string>
+    <string name="bar_item_artist">sanatçı</string>
+    <string name="bar_item_album">albüm</string>
+    <string name="bar_item_album_artist">albüm sanatçısı</string>
+    <string name="bar_item_year">yıl</string>
+    <string name="bar_item_track_number">parça numarası</string>
+    <string name="bar_item_disc_number">disk numarası</string>
+    <string name="bar_item_cover">kapak</string>
+    <string name="bar_item_subgenre">alt tür</string>
+    <string name="bar_item_mood">ruh hâli</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">ses yüksekliği</string>
+    <string name="bar_item_synced_lyrics">eşzamanlı şarkı sözleri</string>
+    <string name="bar_item_quality">kalite</string>
+
+    <!-- A song -->
+    <string name="song_back">Geri</string>
+    <string name="song_tag_genre">Tür</string>
+    <string name="song_missing_value">Eksik</string>
+    <string name="song_no_cover">Henüz kapak yok</string>
+    <string name="song_gap">Eksik</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Boyut bilinmiyor</string>
+    <string name="sync_button">Şimdi işle</string>
+    <string name="sync_title">Şimdi işle</string>
+    <string name="sync_what">Uygulama yeni şarkıları, onların sözlerini, eksik etiketleri ve kapakları arar; bekleyen şarkıların sözlerini eşzamanlar.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d şarkı eşzamanlama bekliyor.</item>
+        <item quantity="other">%1$d şarkı eşzamanlama bekliyor.</item>
+    </plurals>
+    <string name="sync_none">Henüz eşzamanlama bekleyen şarkı yok.</string>
+    <string name="sync_cost">Bir şarkıyı eşzamanlamak şarj cihazı olmadan da yaklaşık 10 dakika sürer. Bu, pil harcar ve telefonu ısıtır.</string>
+    <string name="sync_stop">Pil %%%1$d düzeyine indiğinde ve telefon şarj olmuyorsa uygulama durur.</string>
+    <string name="sync_no_models">Söz modelleri indirilmedi. Onlar olmadan eşzamanlama yapılmaz; yalnızca yeni şarkılar, sözler, etiketler ve kapaklar aranır.</string>
+    <string name="sync_no_battery">Hiçbir şey eşzamanlanmayacak: “Kısıtlanmamış” pil ayarı eksik.</string>
+    <string name="sync_no_lyrics">Eşzamanlı şarkı sözleri ölçütlerde kapalı; bu yüzden yalnızca yeni şarkılar, etiketleri ve kapakları aranır.</string>
+    <string name="sync_bpm">BPM ve kalite yalnızca telefon şarj olurken kontrol edilir. Şarj cihazı yoksa atlanır.</string>
+    <string name="sync_bpm_loudness">BPM, ses yüksekliği ve kalite yalnızca telefon şarj olurken kontrol edilir. Şarj cihazı yoksa atlanır.</string>
+    <string name="sync_loudness">Ses yüksekliği ve kalite yalnızca telefon şarj olurken kontrol edilir. Şarj cihazı yoksa atlanır.</string>
+    <string name="sync_quality">Kalite yalnızca telefon şarj olurken kontrol edilir. Şarj cihazı yoksa atlanır.</string>
+    <string name="sync_low_battery">Pil %%%1$d ya da altındayken uygulama şarj cihazı olmadan yalnızca yeni şarkı arar. Söz, etiket ve kapak getirmez, hiçbir şeyi eşzamanlamaz.</string>
+    <string name="sync_running">Şu anda şarkı sözleri eşzamanlanıyor. Durdurmak için ilerleme kartında ya da bildirimde İptal düğmesine dokun.</string>
+    <string name="sync_running_hearing">Uygulama şu anda türünü bulmak için bir şarkıyı dinliyor. Durdurmak için ilerleme kartında ya da bildirimde İptal düğmesine dokun.</string>
+    <string name="sync_start">Başlat</string>
+    <string name="sync_metered_off">Söz, etiket ve kapak aramaları veri sınırı olmayan ağı bekler; eşzamanlama bekleyen şarkılar hemen başlar.</string>
+    <string name="sync_metered_on">Söz, etiket ve kapak aramaları veri sınırı olan ağı kullanabilir, çünkü ayarlarda buna izin verdin.</string>
+    <string name="dialog_close">Kapat</string>
+    <string name="marks_title">İşaretlerin anlamı</string>
+    <string name="marks_bar_sentence">Ölçütler, bir şarkıda bulunması gereken her şeydir: ayarlarda “Ölçütlerin” altında seçtiğin öğeler. Hepsine sahip olan şarkı ölçütleri karşılar.</string>
+    <string name="marks_legend">Açıklama</string>
+    <string name="marks_fillable">Eksik, uygulama tamamlayabilir</string>
+    <string name="marks_unfillable">Eksik. Uygulama denedi ama bunu bu dosyaya ekleyemiyor.</string>
+    <string name="marks_declined">Senin reddettiğin. Uygulama dokunmaz; şarkı yine de ölçütleri karşılar.</string>
+    <string name="marks_low_quality">Ses kalitesi düşük. Uygulama bunu değiştiremez; yalnızca daha iyi bir dosya çözüm olur.</string>
+    <string name="marks_damaged">Dosya hasarlı. Uygulama onu onaramaz; yalnızca başka bir kopya çözüm olur.</string>
+    <string name="song_mark_met">Karşılandı</string>
+    <string name="song_mark_declined">Senin reddettiğin</string>
+    <string name="song_mark_low_quality">Ses kalitesi düşük</string>
+    <string name="song_mark_damaged">Dosya hasarlı</string>
+    <string name="song_mark_missing">Eksik</string>
+    <string name="song_mark_missing_unfillable">Eksik. Uygulama denedi ama bunu bu dosyaya ekleyemiyor.</string>
+    <string name="song_gap_unfillable">Eklenemiyor</string>
+    <string name="song_bar_count">%1$d/%2$d</string>
+    <string name="song_bar_meets">ölçütleri karşılıyor</string>
+    <string name="song_bar_low_quality">ses kalitesi düşük</string>
+    <string name="song_bar_damaged">dosya hasarlı</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">senin reddettiğin: %1$s</item>
+        <item quantity="other">senin reddettiğin: %1$s</item>
+    </plurals>
+    <string name="song_quality_cannot_change">Ses kalitesi düşük. Uygulama bunu değiştiremez; yalnızca daha iyi bir dosya çözüm olur.</string>
+    <string name="song_quality_damaged_cannot_change">Dosya hasarlı. Uygulama onu onaramaz; yalnızca başka bir kopya çözüm olur.</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">bu dosyaya eklenemiyor: %1$s</item>
+        <item quantity="other">bu dosyaya eklenemiyor: %1$s</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d satır, %2$d tanesi zamanlı</item>
+        <item quantity="other">%1$d satır, %2$d tanesi zamanlı</item>
+    </plurals>
+    <string name="song_lyrics_waiting">Eşzamanlama bekliyor</string>
+    <string name="song_lyrics_aligning">Şu anda eşzamanlanıyor</string>
+    <string name="song_lyrics_nothing">Hiçbir şey bulunamadı</string>
+    <string name="song_lyrics_nothing_again">Hiçbir şey bulunamadı · yeniden arama: %1$s</string>
+    <string name="song_lyrics_failed">Başarısız</string>
+    <string name="song_lyrics_queued">Bir sonraki çalışma için sırada</string>
+    <string name="song_lyrics_instrumental">Enstrümantal</string>
+    <string name="song_lyrics_plain">Düz sözler, zamansız</string>
+    <string name="song_lyrics_none">Söz yok</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">%1$d satırı göster</item>
+        <item quantity="other">%1$d satırın tümünü göster</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Daha az satır göster</string>
+    <string name="song_lyrics_taken_back">Geri alındı. Uygulama bu şarkıya dokunmaz.</string>
+    <string name="song_retry">Baştan başla</string>
+    <string name="song_retry_hint">Uygulamanın bu şarkı için bulduklarını ve bulamadıklarını unutur.</string>
+    <string name="song_retry_title">Bu şarkıda baştan başlansın mı?</string>
+    <string name="song_retry_text">Uygulama bu şarkı için bulduklarını, bulamadıklarını ve bekleyen önerileri unutur. Ardından bir sonraki çalışmada yeniden arar. Reddettiklerin reddedilmiş kalır.</string>
+    <string name="song_retry_confirm">Baştan başla</string>
+    <string name="song_retry_done">Uygulama bu şarkı için bulduklarını unuttu ve bir sonraki çalışmada yeniden arayacak.</string>
+    <string name="song_retry_done_charger">Uygulama bu şarkı için bulduklarını unuttu ve telefon bir daha şarj olduğunda yeniden arayacak.</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Sözleri temizle</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Sözleri temizle</string>
+    <string name="clean_up_sub">Şarkı sözlerindeki yapım bilgilerini ve reklamları bulur. Önce her satırı görürsün.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d satırda yapım bilgisi ya da reklam var</item>
+        <item quantity="other">%1$d satırda yapım bilgisi ya da reklam var</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d satır siliniyor</item>
+        <item quantity="other">%1$d satır siliniyor</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d satır değişiyor</item>
+        <item quantity="other">%1$d satır değişiyor</item>
+    </plurals>
+    <string name="clean_up_before">Önce</string>
+    <string name="clean_up_after">Sonra</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Silinen: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Bunu şarkı görünümünde geri alabilirsin.</string>
+    <string name="clean_up_confirm">Temizle</string>
+    <string name="clean_up_song_done">Sözler temizlendi.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">Sözler temizlenemedi: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d şarkının sözlerinde yapım bilgisi ya da reklam var. Olduğu gibi bırakmak için şarkının işaretini kaldır.</item>
+        <item quantity="other">%1$d şarkının sözlerinde yapım bilgisi ya da reklam var. Olduğu gibi bırakmak için şarkının işaretini kaldır.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">%1$d şarkıyı temizle</item>
+        <item quantity="other">%1$d şarkıyı temizle</item>
+    </plurals>
+    <string name="clean_up_none_ticked">İşaretli şarkı yok</string>
+    <string name="clean_up_running">Temizleniyor</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">%2$d şarkıdan %1$d tanesi</item>
+        <item quantity="other">%2$d şarkıdan %1$d tanesi</item>
+    </plurals>
+    <string name="clean_up_stop">Bu şarkıdan sonra dur</string>
+    <string name="clean_up_stopping">Bu şarkıdan sonra duracak</string>
+    <string name="clean_up_leave_hint">Bu sayfadan çıkabilirsin, temizlik sürer.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d şarkı temizlendi</item>
+        <item quantity="other">%1$d şarkı temizlendi</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d şarkı atlandı: %2$s.</item>
+        <item quantity="other">%1$d şarkı atlandı: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">Listedeki “Son çalışmayı geri al” tüm temizliği geri alır.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d şarkının sözlerinde hâlâ yapım bilgisi ya da reklam var.</item>
+        <item quantity="other">%1$d şarkının sözlerinde hâlâ yapım bilgisi ya da reklam var.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Tertemiz bir kayıt</string>
+    <string name="clean_up_empty_text">Şarkı sözlerinde yapım bilgisi ya da reklam yok.</string>
+    <string name="clean_up_looking">Sözlere bakılıyor</string>
+    <string name="settings_lyrics_title">Şarkı sözleri</string>
+    <string name="song_undo_label">Geri al</string>
+    <string name="song_undo_written">Uygulama bu dosyayı değiştirdi: %1$s.</string>
+    <string name="song_undo_before">Önce: %1$s</string>
+    <string name="song_undo_after">Sonra: %1$s</string>
+    <string name="song_undo_cover_before">Önceki kapak</string>
+    <string name="song_undo_cover_after">Sonraki kapak</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d satır, zamansız</item>
+        <item quantity="other">%1$d satır, zamansız</item>
+    </plurals>
+    <string name="song_undo_explicit_on">müstehcen olarak işaretli</string>
+    <string name="song_undo_explicit_off">müstehcen olarak işaretli değil</string>
+    <string name="song_undo_item_lrc">Söz dosyası</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Bundan sonra uygulamanın daha önceki %1$d değişikliği de geri alınabilir (en eskisi: %2$s).</item>
+        <item quantity="other">Bundan sonra uygulamanın daha önceki %1$d değişikliği de tek tek geri alınabilir (en eskisi: %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">O zamandan beri dosyayı sen ya da başka bir uygulama değiştirmiş olabilir. Uygulama geri almadan önce bunu kontrol eder.</string>
+    <string name="song_undo_no_details">Bu değişiklikte tam olarak neyin değiştiği saklanmadı.</string>
+    <string name="song_undo_nothing_visible">Uygulama dosyayı yeniden yazdı ama görünen hiçbir değer farklı değil.</string>
+    <string name="song_undo_action">Değişikliği geri al</string>
+    <string name="song_undo_title">Değişiklik geri alınsın mı?</string>
+    <string name="song_undo_text">Dosya şu değişiklikten önceki hâline döner: %1$s.</string>
+    <string name="song_undo_confirm">Geri al</string>
+    <string name="song_undo_cancel">İptal</string>
+    <string name="song_undo_done">Değişiklik geri alındı: %1$s.</string>
+    <string name="song_undo_changed">Dosya uygulamanın dışında değiştirilmiş, geri alınamıyor.</string>
+    <string name="song_undo_no_room">Değişikliği geri almak için yeterli yer yok.</string>
+    <string name="song_undo_failed">Geri alınamadı.</string>
+    <string name="song_undo_busy">Uygulama şu anda şarkılar üzerinde çalışıyor. Sonra yeniden dene.</string>
+    <string name="song_quality_good">Üstün</string>
+    <string name="song_quality_ok">İyi</string>
+    <string name="song_quality_low">Düşük</string>
+    <string name="song_quality_damaged">Hasarlı</string>
+    <string name="song_quality_show">Ayrıntıları göster</string>
+    <string name="song_quality_hide">Ayrıntıları gizle</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d bit</item>
+        <item quantity="other">%1$d bit</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbps</string>
+    <string name="song_codec_other">Diğer</string>
+    <string name="song_fact_format">Biçim</string>
+    <string name="song_fact_codec">Codec</string>
+    <string name="song_fact_bitrate">Bit hızı</string>
+    <string name="song_fact_sample_rate">Örnekleme hızı</string>
+    <string name="song_fact_bit_depth">Bit derinliği</string>
+    <string name="song_fact_channels">Kanallar</string>
+    <string name="song_fact_duration">Süre</string>
+    <string name="song_fact_size">Dosya boyutu</string>
+    <string name="song_fact_path">Yol</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (mono)</string>
+    <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_swipe_tap">Kullanmak için kapağa dokun</string>
+    <string name="song_swipe_choose">Bu kapağı kullan</string>
+    <string name="song_swipe_used">Bu kapak, görünümden çıktığında kullanılır</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">kapak değiştirildi</string>
+    <string name="owners_change_explicit_on">müstehcen olarak işaretli</string>
+    <string name="owners_change_explicit_off">artık müstehcen olarak işaretli değil</string>
+    <string name="owners_change_not">%1$s: değişiklikler yazılamadı: %2$s</string>
+    <string name="owners_change_bpm">BPM değiştirildi</string>
+    <string name="bpm_change_not">%1$s: BPM yazılamadı: %2$s</string>
+    <string name="owners_change_name">ad değiştirildi</string>
+    <string name="owners_change_album">albüm bilgileri değiştirildi</string>
+    <string name="name_change_not">%1$s: ad yazılamadı: %2$s</string>
+    <string name="song_tempo_half">Yarısı: %1$d</string>
+    <string name="song_tempo_double">İki katı: %1$d</string>
+    <string name="song_tempo_measured">Ölçülen: %1$d</string>
+    <string name="song_tempo_use">%1$d değerini kullan</string>
+    <string name="song_tempo_none">Tempo bulunamadı</string>
+    <string name="song_tempo_unsupported">Bu biçim ölçülemiyor</string>
+    <string name="song_genre_from_musicbrainz">MusicBrainz’den</string>
+    <string name="song_genre_heard">Bu telefonda dinlenerek tanındı</string>
+    <string name="song_genre_none">Tür yok</string>
+    <string name="song_genre_cannot_be_heard">Telefon Opus dosyalarını dinleyemiyor, MusicBrainz de bir tür bilmiyor.</string>
+    <string name="song_genre_nothing_heard">Dinlemek için fazla kısa ya da hasarlı, MusicBrainz de bir tür bilmiyor.</string>
+    <string name="song_mood_none">Ruh hâli yok</string>
+    <string name="song_mood_not_yet">Henüz yok</string>
+    <string name="song_mood_cannot_be_heard">Telefon Opus dosyalarını dinleyemiyor.</string>
+    <string name="song_mood_nothing_heard">Dinlemek için fazla kısa ya da hasarlı.</string>
+    <string name="song_mood_needs_models">Tür ve ruh hâli modelleri gerekli</string>
+    <string name="explicit_change_not">%1$s: “Müstehcen” işareti yazılamadı: %2$s</string>
+    <string name="song_explicit">Müstehcen</string>
+    <string name="song_used_on_leaving">Görünümden çıktığında kullanılır</string>
+    <string name="cover_change_not">%1$s: kapak yazılamadı: %2$s</string>
+    <string name="cover_change_why_picture">resim alınamadı ya da okunamadı</string>
+    <string name="cover_change_why_changed">dosya bu arada değişti</string>
+    <string name="cover_change_why_gone">dosya artık yok</string>
+    <string name="cover_change_why_refused">yazma erişimi verilmedi</string>
+    <string name="cover_change_why_failed">yazma başarısız oldu ve dosya eski hâline getirildi</string>
+    <string name="cover_change_why_room">yeterli yer yok ya da şarkı meşgul; daha sonra dene</string>
+    <string name="cover_change_why_unsupported">bu dosya türü bunu tutamıyor</string>
+    <string name="song_swipe_in_file">Dosyada</string>
+    <string name="song_swipe_no_cover">Kapak yok</string>
+    <string name="song_swipe_before">Uygulamadan önce</string>
+    <string name="song_swipe_earlier">Önceden dosyada</string>
+    <string name="song_swipe_archive">Cover Art Archive</string>
+    <string name="song_swipe_compilation">%1$s · derleme</string>
+    <string name="song_swipe_own">Kendi resmin</string>
+    <string name="song_swipe_own_large">%1$s · %2$d px boyutuna küçültüldü</string>
+    <string name="song_swipe_end">Başka resim</string>
+    <string name="song_swipe_stays">Dosyadaki kapak kalıyor</string>
+    <string name="song_swipe_pick">Dosyadan resim</string>
+    <string name="song_swipe_cov">COV’da kapaklar (tarayıcı)</string>
+    <string name="song_swipe_cov_back">COV’da bir resim kaydettin mi? “Dosyadan resim” ile kullan.</string>
+    <string name="song_swipe_loading">Plak kutularında kapak aranıyor</string>
+    <string name="song_swipe_unreachable">Arşive ulaşılamıyor, oradaki kapaklar eksik</string>
+    <string name="song_swipe_not_recognised">Tanınmadı, bu yüzden arşivden kapak yok</string>
+    <string name="song_swipe_dots">%1$d/%2$d</string>
+    <string name="song_fact_by_tags">Etiketlerinden tanındı</string>
+    <string name="song_fact_by_sound">Sesinden tanındı</string>
+    <string name="song_fact_by_both">Sesinden ve etiketlerinden tanındı</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. Başlık etiketinde “%2$s” yazıyordu.</string>
+    <string name="song_fact_not_recognised">Tanınmadı</string>
+    <string name="song_fact_not_recognised_text">MusicBrainz’deki hiçbir kayıt başlık, sanatçı ve uzunlukla eşleşmiyor. Menüdeki “Baştan başla” yeniden sorar.</string>
+    <string name="song_fact_unsure">Kesin olarak tanınmadı</string>
+    <string name="song_fact_unsure_differ">Ses ve etiketler farklı şarkıları gösteriyor. Hiçbir şey yazılmadı.</string>
+    <string name="song_fact_unsure_version">Bir kayıt yalnızca parantez içindeki sürüm olmadan eşleşiyor. Hiçbir şey yazılmadı.</string>
+    <string name="song_fact_unsure_other">Hiçbir şey yazılmadı.</string>
+    <string name="song_fact_cover_replaced">Kapak değiştirildi</string>
+    <string name="song_fact_cover_replaced_text">Eskisi şu albümündü: %1$s.</string>
+    <string name="song_fact_cover_from">Kapağın geldiği albüm: %1$s</string>
+    <string name="song_fact_cover_from_text">Arşivde bu şarkının baskısı için kapak yok, bu yüzden bu kalıyor.</string>
+    <string name="song_fact_cover_stand_in_text">Bu şarkının albümü için kapak yoktu, bu yüzden uygulama bunu aldı.</string>
+    <string name="song_check_cutoff_red">Spektrum %1$s kHz’de bitiyor; bu, %2$d kbps MP3 için tipiktir.</string>
+    <string name="song_check_cutoff_yellow">Spektrum %1$s kHz’de bitiyor; %2$d kbps MP3’ten geliyor olabilir.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Hasarlı: %1$d yer okunamıyor.</item>
+        <item quantity="other">Hasarlı: %1$d yer okunamıyor.</item>
+    </plurals>
+    <string name="song_check_unreadable">Dosya okunamıyor.</string>
+    <string name="song_check_none">Hasar ve sahte kalite: hiçbir şey bulunamadı.</string>
+    <string name="song_check_none_unmeasured">Hasar ve sahte kalite: hiçbir şey bulunamadı; spektrum ölçülemedi.</string>
+    <string name="song_check_not_yet">Hasar ve sahte kalite: henüz kontrol edilmedi (şarj sırasında yapılır).</string>
+    <string name="song_check_cannot">Hasar ve sahte kalite: bu biçimde kontrol edilemiyor.</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Ölçütlerin</string>
+    <string name="settings_bar_hint">Bir şarkının ölçütleri karşılaması için gerekenler. Kapattıkların sayılmaz ve işlenmez.</string>
+    <string name="settings_sub_fills">Boşsa uygulama tamamlayabilir</string>
+    <string name="settings_sub_title">Boşsa tamamlanır. “(Official Video)”, “[HD]” ve baştaki sanatçı adı kaldırılır.</string>
+    <string name="settings_cover_fill">Eksik kapakları tamamla</string>
+    <string name="settings_cover_fill_sub">Kapağı olmayan şarkıya kapak arar, bazen albümün başka bir baskısından.</string>
+    <string name="settings_cover_improve">Mevcut kapakları iyileştir</string>
+    <string name="settings_cover_improve_sub">Çok küçük, kare olmayan ya da başka baskıdan gelen kapağı değiştirir.</string>
+    <string name="settings_cover_quality_note">“Mevcut kapakları iyileştir” açık olduğu sürece geçerlidir.</string>
+    <string name="settings_sub_artist">Boşsa tamamlanır. Sondaki “ - Topic” kaldırılır.</string>
+    <string name="settings_bar_legend">Kalın: boşsa uygulama tamamlar. Gri: aranır, dinlenir ya da yalnızca kontrol edilir.</string>
+    <string name="settings_sub_year">Boşsa uygulama tamamlayabilir: albümün yılı</string>
+    <string name="settings_sub_subgenre">MusicBrainz’den, yoksa şarj sırasında dinlenerek tanınır. “Electronic” gibi geniş bir tür değiştirilir.</string>
+    <string name="settings_sub_bpm">Eksikse ya da “120–130” gibi bir aralıksa şarj sırasında ölçülür.</string>
+    <string name="settings_sub_album_artist">Boşsa tamamlanır: albümün tamamı kime ait. Konuk sanatçılı albümleri bir arada tutar.</string>
+    <string name="settings_sub_disc">Boşsa tamamlanır: şarkı albümün hangi diskinde.</string>
+    <string name="settings_sub_loudness">Şarj sırasında ölçülür. ReplayGain bilen oynatıcılar o zaman her şarkıyı aynı yükseklikte çalar. Müziğin kendisi değişmez.</string>
+    <string name="settings_sub_mood">Boşsa şarj sırasında dinlenerek tanınır</string>
+    <string name="settings_sub_lyrics">Aranır ya da telefonda eşzamanlanır</string>
+    <string name="settings_sub_quality">Düşük kalite ölçütleri karşılamaz</string>
+    <string name="settings_cover_title">Kapak kalitesi</string>
+    <string name="settings_cover_okay">Yeterli</string>
+    <string name="settings_cover_nice">Güzel</string>
+    <string name="settings_cover_huge">Kocaman</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Büyük kapakları küçült</string>
+    <string name="settings_cover_shrink_sub">Yeni kapaklar, “Mevcut kapakları iyileştir” açıkken mevcutlar da. Kapalı: uygulama hiçbir kapağı çok büyük diye değiştirmez.</string>
+    <string name="settings_cover_limit_title">En uzun kenar</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
+    <string name="settings_grouping_title">Yeni şarkıları grupla</string>
+    <string name="settings_grouping_week">Hafta</string>
+    <string name="settings_grouping_day">Gün</string>
+    <string name="settings_grouping_month">Ay</string>
+    <string name="settings_colours_title">Renkler</string>
+    <string name="settings_colours_original">Orijinal</string>
+    <string name="settings_colours_own">Kendi rengin</string>
+    <string name="settings_colours_material_you">Material You</string>
+    <string name="settings_hue_red">Kırmızı</string>
+    <string name="settings_hue_orange">Turuncu</string>
+    <string name="settings_hue_amber">Kehribar</string>
+    <string name="settings_hue_olive">Zeytin</string>
+    <string name="settings_hue_green">Yeşil</string>
+    <string name="settings_hue_mint">Nane</string>
+    <string name="settings_hue_teal">Turkuaz</string>
+    <string name="settings_hue_cyan">Camgöbeği</string>
+    <string name="settings_hue_blue">Mavi</string>
+    <string name="settings_hue_violet">Menekşe</string>
+    <string name="settings_hue_purple">Mor</string>
+    <string name="settings_hue_pink">Pembe</string>
+    <string name="settings_work_title">Çalışma</string>
+    <string name="settings_work_existing">Mevcut şarkıları da işle</string>
+    <string name="settings_work_existing_sub">Yeni şarkılar her zaman önce gelir. Büyük bir plak koleksiyonu birçok gece şarj ister.</string>
+    <string name="settings_work_check">LRCLIB zamanlarını telefonda kontrol et</string>
+    <string name="settings_work_check_sub">Şarkı başına yaklaşık 10 dakika, yalnızca şarj olurken ya da “Şimdi işle” ile</string>
+    <string name="settings_interval_title">Belirli aralıklarla da yeni şarkı ara</string>
+    <string name="settings_interval_15">15 dk</string>
+    <string name="settings_interval_60">1 sa</string>
+    <string name="settings_interval_240">4 sa</string>
+    <string name="settings_interval_720">12 sa</string>
+    <string name="settings_interval_1440">1 gün</string>
+    <string name="settings_interval_10080">1 hafta</string>
+    <string name="settings_work_metered">“Şimdi işle” mobil veri kullanabilir</string>
+    <string name="settings_work_metered_off">Kapalı: aramalar veri sınırı olmayan ağı bekler.</string>
+    <string name="settings_work_metered_on">Açık: o çalışmadaki aramalar veri sınırı olan ağı kullanabilir.</string>
+    <string name="settings_models_title">Söz modelleri</string>
+    <string name="settings_model_aligner">Eşzamanlama (MMS)</string>
+    <string name="settings_model_separation">Vokal ayırma (Demucs)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Hazır</string>
+    <string name="settings_model_missing">İndirilmedi</string>
+    <string name="settings_model_partial">%1$s/%2$s indirildi</string>
+    <string name="settings_model_failed">Başarısız: %1$s</string>
+    <string name="model_problem_missing">sunucuda dosya yok</string>
+    <string name="model_problem_missing_next">Uygulama bunu düzeltemez. Ara sıra dener; daha yeni bir sürüm yeni yeri biliyor olabilir.</string>
+    <string name="model_problem_busy">sunucu aşırı yüklü</string>
+    <string name="model_problem_busy_next">Uygulama kendiliğinden yeniden dener. Bir şey yapman gerekmez.</string>
+    <string name="model_problem_wrong">beklenen dosya değil</string>
+    <string name="model_problem_wrong_next">Uygulama onu attı. Bir kez daha denemek için İndir düğmesine dokun. Yine olmazsa yalnızca bir uygulama güncellemesi çözüm olur.</string>
+    <string name="model_problem_interrupted">indirme yarıda kesildi</string>
+    <string name="model_problem_interrupted_next">Gelen kısım saklanır. Veri sınırı olmayan bir ağ olur olmaz uygulama kendiliğinden devam eder.</string>
+    <string name="model_problem_space">yeterli yer yok</string>
+    <string name="model_problem_space_next">Telefonda yer aç. Ardından uygulama kendiliğinden devam eder.</string>
+    <string name="model_problem_other">indirme başarılı olmadı</string>
+    <string name="model_problem_other_next">Uygulama kendiliğinden yeniden dener. Sürekli başarısız olursa uygulamanın daha yeni bir sürümü çözüm olabilir.</string>
+    <string name="settings_model_delete">Modelleri sil</string>
+    <string name="settings_consent_title">Söz modelleri indirilsin mi?</string>
+    <string name="settings_consent_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). İndirme böyle bir ağ olduğunda başlar.</string>
+    <string name="notice_storage_short">Az yer kaldı: şarkılar değiştirilemiyor</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, ticari olmayan. htdemucs: MIT kod, ağırlıkların lisansı belirsiz, ticari olmayabilir.</string>
+    <string name="settings_delete_title">Söz modelleri silinsin mi?</string>
+    <string name="settings_delete_text">Boşalacak yer: %1$s. Modeller yeniden indirilene kadar şarkı sözleri telefonda eşzamanlanamaz.</string>
+    <string name="settings_delete_confirm">Sil</string>
+    <string name="settings_genre_mood_title">Tür ve ruh hâli modelleri</string>
+    <string name="settings_gm_mood">Ruh hâli (EffNet ve ruh hâli modeli)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Ticari olmayan kullanım için serbest: CC BY-NC-ND 4.0 ve CC BY-NC-SA 4.0, Music Technology Group, Barselona.</string>
+    <string name="settings_gm_consent_title">Tür ve ruh hâli modelleri indirilsin mi?</string>
+    <string name="settings_gm_consent_text">Bunlarla uygulama türü ve ruh hâlini telefonun kendisinde dinleyerek tanır. Müziğinden hiçbir şey telefondan çıkmaz.</string>
+    <string name="settings_gm_consent_size">Boyut</string>
+    <string name="settings_gm_consent_from">Kaynak</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Lisans</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · ticari olmayan</string>
+    <string name="settings_gm_consent_wifi">Yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). Modelleri istediğin zaman silebilirsin.</string>
+    <string name="settings_gm_delete_title">Tür ve ruh hâli modelleri silinsin mi?</string>
+    <string name="settings_gm_delete_text">Boşalacak yer: %1$s. Modeller yeniden indirilene kadar tür ve ruh hâli telefonda tanınmaz.</string>
+    <string name="settings_undo_title">Geri al</string>
+    <string name="settings_undo_room">Değişiklikleri geri alma verilerinin kapladığı yer: %1$s.</string>
+    <string name="settings_undo_none">Geri alma verisi yok. Hiçbir şey geri alınamaz.</string>
+    <string name="settings_undo_delete">Geri alma verilerini sil</string>
+    <string name="settings_undo_delete_title">Geri alma verileri silinsin mi?</string>
+    <string name="settings_undo_delete_text">Boşalacak yer: %1$s. Uygulamanın şimdiye kadar değiştirdikleri artık geri alınamaz ve şarkılar için bulunan kapaklar unutulur.</string>
+    <string name="settings_status_title">Uygulama ne yapıyor</string>
+    <string name="status_details_phone">Telefon</string>
+    <string name="status_details_charger">Şarj cihazı</string>
+    <string name="status_details_plugged">Takılı</string>
+    <string name="status_details_unplugged">Takılı değil</string>
+    <string name="status_details_charge">Pil düzeyi</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">“Kısıtlanmamış” pil ayarı</string>
+    <string name="status_details_yes">Evet</string>
+    <string name="status_details_no">Hayır</string>
+    <string name="status_details_network">Ağ</string>
+    <string name="status_details_net_none">Yok</string>
+    <string name="status_details_net_metered">Veri sınırı var</string>
+    <string name="status_details_net_unmetered">Veri sınırı yok</string>
+    <string name="status_details_net_permission">Ağ izni</string>
+    <string name="status_details_allowed">İzin verildi</string>
+    <string name="status_details_not_allowed">İzin verilmedi</string>
+    <string name="status_details_unknown">Okunamıyor</string>
+    <string name="status_details_jobs">Çalışmalar</string>
+    <string name="status_details_job_trigger">Şarkı geldiğinde</string>
+    <string name="status_details_job_periodic">Düzenli kontrol</string>
+    <string name="status_details_job_follow_up">Devamı</string>
+    <string name="status_details_job_charging">Şarj çalışması</string>
+    <string name="status_details_job_not_queued">Planlanan yok</string>
+    <string name="status_details_job_enqueued">Başlamayı bekliyor</string>
+    <string name="status_details_job_running">Şu anda çalışıyor</string>
+    <string name="status_details_job_blocked">Başka bir çalışmayı bekliyor</string>
+    <string name="status_details_job_charger">Şarj cihazını bekliyor</string>
+    <string name="status_details_job_network">Veri sınırı olmayan ağ bekleniyor</string>
+    <string name="status_details_job_both">Şarj cihazını ve veri sınırı olmayan ağı bekliyor</string>
+    <string name="status_details_every">Aralık: %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">sonraki yaklaşık %1$d dakika sonra</item>
+        <item quantity="other">sonraki yaklaşık %1$d dakika sonra</item>
+    </plurals>
+    <string name="status_details_service">Eşzamanlama ve dinleme</string>
+    <string name="status_details_service_busy">Bir şarkı üzerinde çalışıyor</string>
+    <string name="status_details_service_idle">Çalışmıyor</string>
+    <string name="status_details_journal">Son çalışmalar</string>
+    <string name="status_details_journal_none">Henüz kaydedilmiş bir çalışma yok.</string>
+    <string name="status_details_kind_job">Çalışma</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Şarkılar işlendi</string>
+    <string name="status_details_out_nothing">Yapılacak bir şey yok</string>
+    <string name="status_details_out_queued">Yalnızca yeni şarkılar arandı</string>
+    <string name="status_details_out_permission">Durdu: bir izin eksik</string>
+    <string name="status_details_out_cancelled">İptal edildi</string>
+    <string name="status_details_out_failed">Başarısız</string>
+    <string name="status_details_out_ended">Bitti</string>
+    <string name="status_details_out_refused">Sistem, uygulamanın başlatmasına izin vermedi</string>
+    <string name="status_details_stopped">Çalışmanın sonu: %1$s</string>
+    <string name="status_details_stop_empty">yapılacak bir şey kalmadı</string>
+    <string name="status_details_stop_budget">çalışmanın süre sınırı</string>
+    <string name="status_details_stop_unplugged">telefon şarjdan çıkarıldı</string>
+    <string name="status_details_stop_not_ready">bir dosya hazır değildi</string>
+    <string name="status_details_stop_battery">pil zayıf</string>
+    <string name="status_details_stop_cancelled">sen iptal ettin</string>
+    <string name="status_details_stop_model">modeller eksik</string>
+    <string name="status_details_stop_time_limit">sistemin süre sınırı</string>
+    <string name="status_details_row_done">İşlenen şarkı: %1$d</string>
+    <string name="status_details_row_left">Çalışmayı bekleyen: %1$d</string>
+    <string name="status_details_row_manual">Sen başlattın</string>
+    <string name="status_details_row_follow_up">Devam çalışması planlandı</string>
+    <string name="status_details_row_charging">Şarj çalışması planlandı</string>
+    <string name="status_details_why_plugged">Şarj çalışması planlanmadı: telefon zaten şarj oluyor ve düzenli çalışma nasılsa geliyor.</string>
+    <string name="status_details_why_nothing">Başka çalışma gerekmiyor: yapılacak bir şey kalmadı.</string>
+    <string name="status_details_why_manual">Başka çalışma planlanmadı: bunu sen başlattın.</string>
+    <string name="status_details_why_permission">Başka çalışma planlanmadı: bir izin eksik, bu yüzden uygulama devam edemiyor.</string>
+    <string name="status_details_why_failed">Başka çalışma planlanmadı: bu çalışma başarısız oldu. Uygulama bir sonraki düzenli çalışmada yeniden kontrol eder.</string>
+    <string name="status_details_why_retries_used">Başka çalışma planlanmadı: bir hizmet üst üste üç kez yanıt vermedi. Uygulama bir sonraki düzenli çalışmada yeniden sorar.</string>
+    <string name="status_details_row_closed">Yanıt yok: %1$s</string>
+    <string name="status_details_left">Kalan işler</string>
+    <string name="status_details_left_total">Yapılacak işi olan şarkılar</string>
+    <string name="status_details_left_queued">Çalışmayı bekleyen</string>
+    <string name="status_details_left_align">Eşzamanlama bekleyen</string>
+    <string name="status_details_left_check">Eşzamanlandı, kontrol bekliyor</string>
+    <string name="status_details_left_tempo">BPM bekleyen</string>
+    <string name="status_details_left_loudness">Ses yüksekliği bekleyen</string>
+    <string name="status_details_left_quality">Kalite kontrolü bekleyen</string>
+    <string name="status_details_left_genre">Tür ve ruh hâli bekleyen</string>
+    <string name="status_details_left_aside">Kenara ayrılan</string>
+    <string name="status_details_access">Yazma erişimi</string>
+    <string name="status_details_waiting_songs">Uygulamayı bekleyen şarkılar</string>
+    <string name="status_details_pass">Android’e istek</string>
+    <string name="status_details_pass_none">Uygulama öne geldiğinden beri henüz yok</string>
+    <string name="status_details_pass_going">Sürüyor</string>
+    <string name="status_details_pass_ended_none">Bitti, şarkı kalmadı</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Bitti, %1$d şarkının hâlâ erişimi yok</item>
+        <item quantity="other">Bitti, %1$d şarkının hâlâ erişimi yok</item>
+    </plurals>
+    <string name="status_details_doors">Hizmetler</string>
+    <string name="settings_requirement_network_state_off">Kapalı</string>
+    <string name="settings_requirement_network_state_on">Açık</string>
+    <string name="settings_requirement_battery_state_off">Optimize edilmiş</string>
+    <string name="settings_requirement_battery_state_on">Kısıtlanmamış</string>
+    <string name="status_service_musicbrainz_genres">MusicBrainz türleri</string>
+    <string name="status_details_door_open">Ulaşılabilir</string>
+    <string name="status_details_door_probing">Yeniden soruyor</string>
+    <string name="status_details_door_closed">Yanıt vermiyor: %1$s</string>
+    <string name="status_details_door_closed_plain">Şu anda yanıt vermiyor</string>
+    <string name="status_details_models">Modeller</string>
+    <string name="settings_setup_title">Kurulum</string>
+    <string name="settings_requirement_done">Tamam</string>
+    <string name="settings_requirement_battery">Pil</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Şarkıları sesinden tanı</string>
+    <string name="settings_acoustid_why">Etiketleri yanlış ya da eksik şarkılar için. Uygulama ilk iki dakikanın parmak izini, şarkının uzunluğunu ve anahtarını acoustid.org’a gönderir, şarkıyı asla; bağlanırken telefonun modelini de gönderir. Orada ücretsiz bir hesaba ihtiyacın var.</string>
+    <string name="settings_acoustid_none">Bağlı değil · şarkılar yalnızca etiketlerinden ya da dosya adından tanınır</string>
+    <string name="settings_acoustid_expired">Bağlı değil: bağlantının süresi onaylanmadan doldu</string>
+    <string name="settings_acoustid_declined">Bağlı değil: bağlantı reddedildi</string>
+    <string name="settings_acoustid_not_accepted">Bağlı değil: AcoustID anahtarı artık kabul etmiyor</string>
+    <string name="settings_acoustid_unreachable">AcoustID’ye ulaşılamadı. Daha sonra dene.</string>
+    <string name="settings_acoustid_connect">AcoustID’yi bağla</string>
+    <string name="settings_acoustid_connect_again">Yeniden bağla</string>
+    <string name="settings_acoustid_paste">Anahtar yapıştır</string>
+    <string name="settings_acoustid_waiting">Onayın bekleniyor</string>
+    <string name="settings_acoustid_waiting_text">Hesabında oturum açmışken acoustid.org’da Tiggidy Taggidy için onay ver. Uygulama bunu kendisi fark eder.</string>
+    <string name="settings_acoustid_open_again">Bağlantıyı yeniden aç</string>
+    <string name="settings_acoustid_cancel">İptal</string>
+    <string name="settings_acoustid_connected">Bağlı</string>
+    <string name="settings_acoustid_ending">Anahtarın sonu: …%1$s</string>
+    <string name="settings_acoustid_connected_text">Şarkılar artık sesinden de tanınıyor.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">Şimdiye kadar bulunamayan %1$d şarkı bir sonraki çalışmada yeni bir şans yakalıyor.</item>
+        <item quantity="other">Şimdiye kadar bulunamayan %1$d şarkı bir sonraki çalışmada yeni bir şans yakalıyor.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Anahtarı kaldır</string>
+    <string name="settings_acoustid_paste_title">AcoustID anahtarını yapıştır</string>
+    <string name="settings_acoustid_paste_text">acoustid.org, oturum açtığında onu API anahtarı sayfanda gösterir.</string>
+    <string name="settings_acoustid_paste_label">Anahtarın</string>
+    <string name="settings_acoustid_paste_refused">AcoustID bu anahtarı kabul etmiyor. acoustid.org’da kontrol et.</string>
+    <string name="settings_acoustid_paste_save">Kaydet</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">Hakkında</string>
+    <string name="settings_licences_sub">Uygulama, kitaplıkları ve modeller</string>
+    <string name="settings_report_title">Çeviri hatası bildir</string>
+    <string name="settings_report_sub">Türkçe metinleri bir yapay zekâ çevirdi. Kulağa yanlış gelen bir şey mi var? GitHub’da yaz.</string>
+    <string name="licences_title">Lisanslar</string>
+    <string name="licences_app">Bu uygulama</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Uygulamanın parçası değildir; onay verirsen indirilir.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, ticari olmayan</string>
+    <string name="licences_model_htdemucs">MIT kod, ağırlıkların lisansı belirsiz, ticari olmayabilir</string>
+    <string name="licences_gm_hint">Uygulamanın parçası değildir; onay verirsen github.com/niklastshiang/models adresinden değiştirilmeden indirilir ve SHA-256 ile doğrulanır.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, ticari olmayan · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, ticari olmayan · Music Technology Group, Universitat Pompeu Fabra · EffNet üzerinde MTG-Jamendo ruh hâli ve tema başlığı</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, ticari olmayan · Music Technology Group, Universitat Pompeu Fabra · yazarlar değil, Xenova tarafından nicemlendi ve ONNX’e dönüştürüldü · Alonso-Jiménez, Serra, Bogdanov: “Efficient Supervised Training of Audio Transformers for Music Representation Learning”, ISMIR 2023</string>
+    <string name="licences_libraries">Kitaplıklar</string>
+    <string name="licences_libraries_hint">Uygulamanın içinde, A’dan Z’ye. Lisansını okumak için birine dokun.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, kendi beyanına göre</string>
+    <string name="licences_page">Proje sayfası</string>
+    <string name="licences_no_text">Bu kitaplık bir lisans metni yayımlamıyor. Cargo.toml dosyası %1$s lisansını belirtiyor.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Sakin</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Karanlık</string>
+    <string name="mood_deep">Derin</string>
+    <string name="mood_dramatic">Dramatik</string>
+    <string name="mood_dream">Rüya gibi</string>
+    <string name="mood_emotional">Duygusal</string>
+    <string name="mood_energetic">Enerjik</string>
+    <string name="mood_epic">Epik</string>
+    <string name="mood_fun">Eğlenceli</string>
+    <string name="mood_funny">Komik</string>
+    <string name="mood_groovy">Groovy</string>
+    <string name="mood_happy">Mutlu</string>
+    <string name="mood_heavy">Ağır</string>
+    <string name="mood_hopeful">Umutlu</string>
+    <string name="mood_inspiring">İlham verici</string>
+    <string name="mood_love">Aşk</string>
+    <string name="mood_meditative">Meditatif</string>
+    <string name="mood_melancholic">Melankolik</string>
+    <string name="mood_motivational">Motive edici</string>
+    <string name="mood_party">Parti</string>
+    <string name="mood_positive">Pozitif</string>
+    <string name="mood_powerful">Güçlü</string>
+    <string name="mood_relaxing">Rahatlatıcı</string>
+    <string name="mood_romantic">Romantik</string>
+    <string name="mood_sad">Hüzünlü</string>
+    <string name="mood_sexy">Seksi</string>
+    <string name="mood_soft">Yumuşak</string>
+    <string name="mood_upbeat">Neşeli</string>
+    <string name="mood_uplifting">Moral verici</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Agresif</string>
+    <string name="mood_relaxed">Rahat</string>
+    <!-- The card "Suggestions" of the song view (SPEC-suggestions 8; drawing release7/song-manual.html) -->
+    <string name="song_sugg_title">Öneriler</string>
+    <plurals name="song_sugg_ticked">
+        <item quantity="one">%2$d öneriden %1$d tanesi işaretli. Dosyana yalnızca işaretliler yazılır.</item>
+        <item quantity="other">%2$d öneriden %1$d tanesi işaretli. Dosyana yalnızca işaretliler yazılır.</item>
+    </plurals>
+    <string name="song_sugg_nothing_ticked">Hiçbir şey işaretli değil, bu yüzden dosyana hiçbir şey yazılmaz.</string>
+    <string name="song_sugg_fills">tamamlar</string>
+    <string name="song_sugg_mends">düzeltir</string>
+    <string name="song_sugg_differs">var olanı değiştirir</string>
+    <string name="song_sugg_item_title_and_artist">Başlık ve sanatçı</string>
+    <string name="song_sugg_item_lyrics">Şarkı sözleri</string>
+    <string name="song_sugg_now">Şimdi: %1$s</string>
+    <string name="song_sugg_suggested">Öneri: %1$s</string>
+    <string name="song_sugg_empty">boş</string>
+    <string name="song_sugg_no_lyrics">yok</string>
+    <string name="song_sugg_no_cover">yok</string>
+    <string name="song_sugg_lyrics_synced">eşzamanlı</string>
+    <string name="song_sugg_lyrics_plain">düz, zamansız</string>
+    <string name="song_sugg_lyrics_instrumental">enstrümantal</string>
+    <plurals name="song_sugg_read">
+        <item quantity="one">%1$d satırı oku</item>
+        <item quantity="other">%1$d satırı oku</item>
+    </plurals>
+    <string name="song_sugg_lyrics_title">Önerilen sözler</string>
+    <string name="song_sugg_lyrics_close">Kapat</string>
+    <string name="song_sugg_px">%1$d × %2$d px</string>
+    <string name="song_sugg_source_reason">%1$s · %2$s</string>
+    <string name="song_sugg_reason_swapped">başlık ile sanatçı yer değiştirmiş görünüyor</string>
+    <string name="song_sugg_reason_misspelt">farklı yazılmış</string>
+    <string name="song_sugg_reason_heard">Sesinden tanındı · etiketleri başka diyor</string>
+    <string name="song_sugg_cover_now">Şimdiki kapak</string>
+    <string name="song_sugg_cover_new">Önerilen kapak</string>
+    <string name="song_sugg_source">Kaynak: %1$s</string>
+    <string name="song_sugg_source_lrclib">LRCLIB</string>
+    <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
+    <string name="song_sugg_source_musicbrainz_album">MusicBrainz · aynı albüm “%1$s”</string>
+    <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_measured">Telefonunda ölçüldü</string>
+    <string name="song_sugg_source_heard">Telefonunda dinlenerek tanındı</string>
+    <string name="song_sugg_source_aligned">Telefonunda eşzamanlandı</string>
+    <string name="song_sugg_source_cleaning">Uygulama temizledi</string>
+    <string name="song_sugg_source_instrumental">Uygulama enstrümantal olarak işaretledi</string>
+    <string name="song_sugg_own">Bu sayfadaki kendi seçimin bu önerinin yerine geçer.</string>
+    <string name="song_sugg_accept">Kabul et</string>
+    <string name="song_sugg_decline_all">Tümünü reddet</string>
+    <string name="song_sugg_working">Bir saniye…</string>
+    <string name="song_sugg_allow">İzin ver</string>
+    <string name="song_sugg_foot">İşaretlemediklerin dosyada olduğu gibi kalır ve uygulama onları bir daha önermez. Aşağıdaki “Değişikliği geri al” hepsini tek seferde geri alır.</string>
+    <string name="song_sugg_foot_own">Bu sayfada değiştirdiklerin de aynı anda yazılır.</string>
+    <string name="song_sugg_done">Tamam: işaretlediklerin dosyada.</string>
+    <string name="song_sugg_done_own">Bu sayfada değiştirdiklerin de orada.</string>
+    <string name="song_sugg_done_declined">İşaretini kaldırdıklarını uygulama bir daha önermez.</string>
+    <string name="song_sugg_done_waiting">Başka öneriler hâlâ yanıtını bekliyor.</string>
+    <string name="song_sugg_undo_offered">Aşağıdaki “Değişikliği geri al” bunu tek seferde geri alır.</string>
+    <string name="song_sugg_lrc_only">Yalnızca sözler kaydedildi, şarkının yanına .lrc dosyası olarak: bu dosya türü gerisini tutamıyor, o yüzden onlar öneri olarak kalıyor.</string>
+    <string name="song_sugg_lrc_only_own">Bu sayfada değiştirdiklerin de yazılamadı.</string>
+    <string name="song_sugg_card_changed">Sen bakarken öneriler değişti. Uygulama onları yeniden okudu ve satırın aynı kaldığı yerlerde işaretlerini korudu. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_behind">Bu sayfa dosyanın bir adım gerisindeydi. Uygulama şarkıyı yeniden okudu; önerilere bir kez daha bak. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_changed">Bu öneriler bulunduktan sonra dosyayı sen ya da başka bir uygulama değiştirdi. Öneriler gitti, şarkı da uygulama için yeniden yeni. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_gone">Dosya yok ya da şu anda açılamıyor. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_refused">Uygulamanın müzik dosyalarını değiştirme izni henüz yok. İzin ver ve yeniden “Kabul et” düğmesine dokun. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_busy">Uygulama şu anda bu şarkı üzerinde çalışıyor. Birazdan yeniden “Kabul et” düğmesine dokun. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_no_room">Telefonda yedek için yeterli yer yok. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_failed">Yazma başarılı olmadı, dosya eskisi gibi. Öneriler hâlâ burada.</string>
+    <string name="song_sugg_unclear">Yazma bir hatayla bitti ve uygulama dosyada şimdi ne olduğunu bilmiyor. Onu yeniden okudu; uygulama bir daha başladığında kontrol edilecek.</string>
+    <string name="song_sugg_nothing_waiting">Bu şarkı için bekleyen bir şey kalmadı. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_none_ticked">Hiçbir şey işaretli değildi. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_picture_missing">Seçilen kapak artık okunamıyor. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_unsupported">Uygulama bu dosya türüne yazamıyor ve yanına koyacak söz de yok. Hiçbir şey yazılmadı.</string>
+    <string name="song_sugg_declined">Reddedildi. Dosyanın içeriği aynı kaldığı sürece uygulama bunu bir daha önermez. “Senin reddettiğin” altından geri getirebilirsin.</string>
+    <string name="song_declined_title">Senin reddettiğin</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
+    <string name="song_declined_text">Dosyanın içeriği aynı kaldığı sürece uygulama bunu bir daha önermez.</string>
+    <string name="song_declined_back">Yine de öner</string>
+    <string name="song_declined_back_for">Yine de öner: %1$s</string>
+    <string name="song_declined_acc_name">başlık ve sanatçı</string>
+    <string name="song_declined_acc_album">albüm</string>
+    <string name="song_declined_acc_year">yıl</string>
+    <string name="song_declined_acc_track">parça numarası</string>
+    <string name="song_declined_acc_cover">kapak</string>
+    <string name="song_declined_acc_lyrics">şarkı sözleri</string>
+    <string name="song_declined_acc_genre">tür</string>
+    <string name="song_declined_acc_mood">ruh hâli</string>
+    <string name="song_declined_acc_bpm">BPM</string>
+    <string name="song_declined_acc_album_artist">albüm sanatçısı</string>
+    <string name="song_declined_acc_disc">disk numarası</string>
+    <string name="song_declined_acc_loudness">ses yüksekliği</string>
+    <string name="song_declined_done_back">Öneri geri geldi.</string>
+    <string name="song_declined_done">Uygulama bir sonraki çalışmada yeniden bakacak: %1$s.</string>
+    <string name="song_declined_done_charger">Uygulama telefon bir daha şarj olduğunda yeniden bakacak: %1$s.</string>
+    <string name="song_declined_gone">Bu ret zaten artık yoktu.</string>
+    <string name="song_declined_changed">Dosya bu arada değişti. Burada hiçbir şey değiştirilmedi.</string>
+    <string name="song_declined_failed">Olmadı. Hiçbir şey değiştirilmedi.</string>
+    <string name="song_declined_busy">Uygulama şu anda bu şarkı üzerinde çalışıyor. Birazdan yeniden dene. Hiçbir şey değiştirilmedi.</string>
+    <string name="song_sugg_declined_waiting">Daha yeni öneriler hâlâ yanıtını bekliyor.</string>
+    <plurals name="song_bar_waiting">
+        <item quantity="one">%1$d öğe yanıtını bekliyor</item>
+        <item quantity="other">%1$d öğe yanıtını bekliyor</item>
+    </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Daha fazla</string>
+    <string name="song_look">Öneri ara</string>
+    <string name="song_look_hint">Uygulamanın hatırladıklarıyla şimdi arar.</string>
+    <string name="song_look_running">Aranıyor…</string>
+    <string name="song_look_note_running">Uygulama bu şarkı için öneri arıyor.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">%1$d öneri bulundu.</item>
+        <item quantity="other">%1$d öneri bulundu.</item>
+    </plurals>
+    <string name="song_look_written">Uygulama bulduklarını dosyaya yazdı.</string>
+    <string name="song_look_unanswered">Yanıt yok: %1$s, bu yüzden bir şeyler eksik olabilir.</string>
+    <string name="song_look_nothing">Bis yok: önerilecek yeni bir şey yok.</string>
+    <string name="song_look_no_network">Ağ yok, bu yüzden hiçbir şey aranmadı.</string>
+    <string name="song_look_no_answer">Yanıt yok: %1$s. Daha sonra dene.</string>
+    <string name="song_look_busy">Uygulama şu anda başka şarkılar üzerinde çalışıyor. Birazdan yeniden dene. Hiçbir şey değiştirilmedi.</string>
+    <string name="song_look_left_alone">Uygulama şimdilik bu şarkıya dokunmuyor. Menüdeki “Baştan başla” onu geri getirir.</string>
+    <string name="song_look_not_allowed">Uygulamanın müzik dosyalarını değiştirme izni henüz yok. Hiçbir şey değiştirilmedi.</string>
+    <string name="song_look_gone">Bu şarkı artık telefonda değil.</string>
+    <string name="song_look_failed">Arama başarılı olmadı. Daha sonra dene.</string>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d öneri</item>
+        <item quantity="other">%1$d öneri</item>
+    </plurals>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d şarkının önerisi var</item>
+        <item quantity="other">%1$d şarkının önerisi var</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d şarkının önerisi var, hemen kabul edilebilecek: %2$d.</item>
+        <item quantity="other">%1$d şarkının önerisi var, hemen kabul edilebilecek: %2$d.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d tanesi var olan bir şeyi değiştirir; ona sen bakarsın.</item>
+        <item quantity="other">%1$d tanesi var olan bir şeyi değiştirir; onlara sen bakarsın.</item>
+    </plurals>
+    <string name="list_sugg_text">Uygulama her şeyi hazırladı ve dosyalarına henüz hiçbir şey yazmadı.</string>
+    <string name="list_sugg_look">Göz at</string>
+    <string name="list_sugg_accept_all">Tümünü kabul et</string>
+    <string name="list_accept_title">Tamamlamalar ve düzeltmeler kabul edilsin mi?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <string name="list_accept_write">Uygulama işaretli olanları yazar (%1$s): eksikleri tamamlar ve hataları düzeltir.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">%1$d şarkıda daha var olan bir şeyi değiştirirdi; ona sen bakarsın.</item>
+        <item quantity="other">%1$d şarkıda daha var olan bir şeyi değiştirirdi; onlara sen bakarsın.</item>
+    </plurals>
+    <string name="list_accept_undo">“%1$s” hepsini tek seferde geri alır.</string>
+    <string name="list_accept_confirm">Tamamlamaları ve düzeltmeleri kabul et</string>
+    <string name="list_accept_label">Öneriler yazılıyor</string>
+    <string name="list_accept_progress_title">Öneriler yazılıyor · şarkı %1$d/%2$d</string>
+    <string name="list_accept_idle">Başlıyoruz: bir, iki, üç…</string>
+    <string name="list_accept_cancelling">Uygulama şu anda yazdığı şarkıyı bitirip duracak. Bu biraz sürebilir.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Öneriler kabul edildi</string>
+    <string name="list_accept_end_done_none">Hiçbir şey yazılmadı</string>
+    <string name="list_accept_end_cancelled">Durduruldu</string>
+    <string name="list_accept_end_no_write_access">Uygulama müziğini değiştiremiyor</string>
+    <string name="list_accept_end_no_room">Yeterli yer yok</string>
+    <string name="list_accept_end_battery_low">Durdu: pil zayıf</string>
+    <string name="list_accept_end_unreadable">Çalışma sürdürülemedi</string>
+    <string name="list_accept_end_interrupted">Çalışma çok sık kesildi</string>
+    <string name="list_accept_why_done">Çalışmadaki her şarkı sonuçlandı.</string>
+    <string name="list_accept_why_cancelled">Onu sen durdurdun. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_no_write_access">Uygulamanın müzik dosyalarını değiştirme izni yok (ya da artık yok), bu yüzden durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_no_room">Telefonda yedekler için yer kalmadı, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_battery_low">Telefon şarj olmuyor ve pil zayıf, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_unreadable">Uygulama bu çalışma için kendi planını okuyamadı, bu yüzden durdu. Yazılanlar kalıyor ve geri alınabilir; diğer şarkılar hâlâ bekliyor.</string>
+    <string name="list_accept_why_interrupted">Çalışma ilerlemeden tekrar tekrar kesildi, bu yüzden uygulama durdu. Yazılanlar kalıyor; diğer şarkılar hâlâ bekliyor.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d şarkı yazılmadı:</item>
+        <item quantity="other">%1$d şarkı yazılmadı:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">%1$d şarkıya sıra gelmedi; önerileri hâlâ bekliyor.</item>
+        <item quantity="other">%1$d şarkıya sıra gelmedi; önerileri hâlâ bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">%1$d şarkı yazıldı.</item>
+        <item quantity="other">%1$d şarkı yazıldı.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d şarkı yalnızca sözlerini aldı, yanına .lrc dosyası olarak.</item>
+        <item quantity="other">%1$d şarkı yalnızca sözlerini aldı, yanına .lrc dosyası olarak.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d şarkı için yazılacak bir şey kalmamıştı: bu arada yanıtlandı.</item>
+        <item quantity="other">%1$d şarkı için yazılacak bir şey kalmamıştı: bu arada yanıtlandı.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d şarkı sorudan sonra başka öneriler aldı; yanıtını bekliyorlar.</item>
+        <item quantity="other">%1$d şarkı sorudan sonra başka öneriler aldı; yanıtını bekliyorlar.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d şarkıyı sen ya da başka bir uygulama değiştirdi; önerileri gitti ve uygulama onu yeni sayıyor.</item>
+        <item quantity="other">%1$d şarkıyı sen ya da başka bir uygulama değiştirdi; önerileri gitti ve uygulama onları yeni sayıyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d şarkı yok ya da açılamıyor.</item>
+        <item quantity="other">%1$d şarkı yok ya da açılamıyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d şarkı: Android değişikliğe izin vermedi; önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı: Android değişikliğe izin vermedi; önerileri bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d şarkı tüm bu süre uygulama tarafından kullanılıyordu; önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı tüm bu süre uygulama tarafından kullanılıyordu; önerileri bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d şarkı: telefon dosyadaki son değişikliği henüz fark etmemişti, bu yüzden uygulama dokunmadı; önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı: telefon dosyadaki son değişikliği henüz fark etmemişti, bu yüzden uygulama dokunmadı; önerileri bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d şarkı: yedek için yer yok; önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı: yedek için yer yok; önerileri bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d şarkı yazılamadı; dosyası eskisi gibi ve önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı yazılamadı; dosyaları eskisi gibi ve önerileri bekliyor.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d şarkı bir hatayla bitti ve uygulama dosyada ne olduğunu bilmiyor; bir daha başladığında kontrol edecek.</item>
+        <item quantity="other">%1$d şarkı bir hatayla bitti ve uygulama dosyalarda ne olduğunu bilmiyor; bir daha başladığında kontrol edecek.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d şarkı, uygulamanın yazamadığı bir dosya türünde; önerileri bekliyor.</item>
+        <item quantity="other">%1$d şarkı, uygulamanın yazamadığı bir dosya türünde; önerileri bekliyor.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">Zaten süren bir çalışma var; kart ne kadar ilerlediğini gösteriyor.</string>
+    <string name="list_accept_note_nothing_to_write">Uygulamanın yazabileceği bekleyen bir şey kalmadı. Hiçbir şey başlatılmadı.</string>
+    <string name="list_accept_note_could_not_start">Çalışma başlatılamadı. Hiçbir şey yazılmadı.</string>
+    <string name="list_accept_note_run_not_last">Bu çalışma artık en yenisi değil, bu yüzden hiçbir şey geri alınmadı.</string>
+    <string name="list_accept_note_could_not_ask">Uygulama bekleyenleri okuyamadı. Hiçbir şey başlatılmadı.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Uygulama hemen mi yapsın, önce mi sorsun?</string>
+    <string name="setup_mode_text">Uygulamanın müzik dosyalarınla nasıl çalışacağını seç.</string>
+    <string name="setup_mode_state_off">Henüz seçilmedi</string>
+    <string name="setup_mode_state_on">Seçildi</string>
+    <string name="mode_group">Uygulama nasıl çalışır</string>
+    <string name="mode_auto_title">Hemen yap</string>
+    <string name="mode_manual_title">Önce sor</string>
+    <string name="setup_mode_auto_text">Uygulama eksikleri hemen tamamlar ve var olanı da iyileştirir: başlıklar, sanatçılar, türler ve kapaklar. Diğer değişiklikleri yalnızca önerir.</string>
+    <string name="setup_mode_manual_text">Uygulama her şeyi hazırlar ve ancak sen onaylayınca yazar.</string>
+    <string name="setup_mode_note_auto">Uygulama müzik dosyalarını kendiliğinden değiştirir. Etiketleri, kapakları ve sözleri tamamlar, var olanı da iyileştirir. Her değişikliğin şarkıda bir “%1$s” düğmesi vardır. Bunu daha sonra ayarlarda değiştirebilirsin.</string>
+    <string name="setup_mode_note_manual">Uygulama müzik dosyalarını yalnızca bir şeyi kabul ettiğinde değiştirir: etiketler, kapaklar ve sözler. Her değişikliğin şarkıda bir “%1$s” düğmesi vardır. Bunu daha sonra ayarlarda değiştirebilirsin.</string>
+    <string name="setup_existing_note_unknown">Telefonda zaten bulunan şarkılar da işlenir. Bu birçok gece sürer.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">Telefonda zaten bulunan %1$d şarkı da işlenir. Bu birçok gece sürer.</item>
+        <item quantity="other">Telefonda zaten bulunan %1$d şarkı da işlenir. Bu birçok gece sürer.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">Telefonda zaten bulunan %1$d şarkı da işlenir.</item>
+        <item quantity="other">Telefonda zaten bulunan %1$d şarkı da işlenir.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Yalnızca yeni şarkılar işlenir. Bunu daha sonra ayarlarda değiştirebilirsin.</string>
+    <string name="setup_bar_title">Bir şarkının sahnene çıkması için ne gerekir?</string>
+    <string name="setup_bar_text">Bir şarkının ölçütleri karşılaması için gerekenleri seç. Kapattıkların kontrol edilmez ve işlenmez.</string>
+    <string name="setup_bar_state_off">Henüz seçilmedi</string>
+    <string name="setup_bar_state_on">Seçildi</string>
+    <string name="setup_bar_line_album">Eksikse albümü arar.</string>
+    <string name="setup_bar_line_year">Eksikse yılı arar.</string>
+    <string name="setup_bar_line_track">Eksikse parça numarasını arar.</string>
+    <string name="setup_bar_line_mood">Şarkının ruh hâlini dinleyerek tanır. Model indirmek gerekir.</string>
+    <string name="setup_bar_line_lyrics">Zamanlı sözler bulur ya da telefonda eşzamanlar. Model indirmek gerekir.</string>
+    <string name="setup_bar_line_quality">Kalitesi düşük şarkıları gösterir.</string>
+    <string name="setup_bar_note">Bunu daha sonra ayarlarda “Ölçütlerin” altında değiştirebilirsin.</string>
+    <string name="setup_bar_nothing">Her şey kapalıyken uygulamanın gecesi boştur ve hiçbir şey yapmaz.</string>
+    <string name="settings_mode_text">Uygulama hemen mi yapsın, önce mi sorsun? Müzik dosyalarını yalnızca burada seçtiğin gibi değiştirir.</string>
+    <string name="settings_mode_auto_sub">Sormadan eksikleri tamamlar; başlıkları, sanatçıları, türleri ve kapakları iyileştirir; diğer değişiklikler yalnızca önerilir</string>
+    <string name="settings_mode_manual_sub">Her şeyi hazırlar ve sen onaylayana kadar hiçbir şey yazmaz</string>
+    <string name="settings_mode_q_title">“Hemen yap” seçeneğine dönülsün mü?</string>
+    <string name="settings_mode_q_text">Uygulama o zaman hazırladıklarını yazar (%1$s): eksikleri tamamlar ve hataları düzeltir. Var olan bir şeyi değiştirecek olanlar öneri olarak, reddettiklerin de reddedilmiş olarak kalır.</string>
+    <string name="settings_mode_q_confirm">Değiştir</string>
+    <string name="settings_mode_note_manual">Bundan sonra uygulama kendiliğinden hiçbir şey yazmaz. Tam şu anda yazılmakta olan bir şarkı yine de tamamlanır.</string>
+    <string name="settings_mode_note_manual_run">Bundan sonra uygulama kendiliğinden hiçbir şey yazmaz. Tam şu anda yazılmakta olan bir şarkı yine de tamamlanır; “Tümünü kabul et” çalışması da bitene ya da sen listede iptal edene kadar sürer.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">Uygulama şu anda %1$d şarkıya yazıyor. Liste ne kadar ilerlediğini gösteriyor.</item>
+        <item quantity="other">Uygulama şu anda %1$d şarkıya yazıyor. Liste ne kadar ilerlediğini gösteriyor.</item>
+    </plurals>
+    <string name="settings_mode_note_running">Bir “Tümünü kabul et” çalışması sürüyor. Uygulama “Önce sor” olarak kalıyor; bitince yeniden değiştir.</string>
+    <string name="settings_mode_note_could_not_ask">Uygulama bekleyenleri sayamadı, bu yüzden “Önce sor” olarak kalıyor.</string>
+    <string name="settings_mode_note_could_not_start">Uygulama yazmaya başlayamadı, bu yüzden “Önce sor” olarak kalıyor. Hiçbir şey yazılmadı.</string>
+    <string name="settings_mode_note_could_not_save">Seçim kaydedilemedi, bu yüzden uygulama eskisi gibi kalıyor.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">Uygulama onayladığın gibi %d şarkıya yazıyor ama “Hemen yap” kaydedilemedi: uygulama “Önce sor” olarak kalıyor.</item>
+        <item quantity="other">Uygulama onayladığın gibi %d şarkıya yazıyor ama “Hemen yap” kaydedilemedi: uygulama “Önce sor” olarak kalıyor.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">Seçim kaydedilemedi. Yeniden dene.</string>
+    <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
+    <string name="news_label">Sürüm %1$d yenilikleri</string>
+    <string name="news_tick">Sonraki güncellemeden sonra yine haber ver</string>
+    <string name="news_close">Anladım</string>
+    <string name="news_settings_title">Yenilikler</string>
+    <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
+    <string name="news_settings_switch_sub">Bir sürümü ilk açtığında bir pencere yenilikleri anlatır</string>
+    <string name="news_settings_open">Neler yeni</string>
+    <string name="news_settings_open_sub">Bu sürümün yeniliklerini yeniden gösterir</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Ayarlar, taptaze döşendi.</string>
+    <string name="news_9_1_title">Karo karo ayarlar</string>
+    <string name="news_9_1_text">Her karo, o bölümün nasıl ayarlı olduğunu bir resim ve bir satırla gösterir. Dokununca açılır.</string>
+    <string name="news_9_2_title">Altta bir çubuk</string>
+    <string name="news_9_2_text">Şarkılar, Öneriler, Günlük ve Ayarlar bir dokunuş uzakta. “Şimdi işle” yanındaki düğme.</string>
+    <string name="news_9_3_title">Günlük</string>
+    <string name="news_9_3_text">Uygulamanın şarkılarında neyi değiştirdiğini gün gün, öncesi ve sonrasıyla gösterir.</string>
+    <string name="news_9_4_title">Bir şarkıyı kendin tanımla</string>
+    <string name="news_9_4_text">Uygulama bir şarkıyı tanımazsa onu ara ve doğru sonucu seç. Düğme şarkının içinde.</string>
+    <string name="news_9_5_title">Hariç tutulanlar</string>
+    <string name="news_9_5_text">Uygulama artık hariç tuttuğun klasörlere ve şarkılara dokunmuyor. Bunu ayarlarda ve şarkının menüsünde bulursun.</string>
+    <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
+    <string name="news_8_1_title">Uygulama ne yapıyor</string>
+    <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>
+    <string name="news_8_2_title">Senin reddettiğin</string>
+    <string name="news_8_2_text">Reddettiklerin şarkıda “Senin reddettiğin” altında bekler. “Yine de öner” onları geri getirir; şarkının menüsündeki “Baştan başla” sıfırdan başlatır.</string>
+    <string name="news_8_3_title">Uygulama neyi değiştirdi</string>
+    <string name="news_8_3_text">Şarkı, uygulamanın neyi değiştirdiğini öncesi ve sonrasıyla gösterir. Her değişiklik geri alınabilir.</string>
+    <string name="news_8_4_title">Kapaklar için iki anahtar</string>
+    <string name="news_8_4_text">Ayarlarda “Eksik kapakları tamamla” ve “Mevcut kapakları iyileştir” artık iki ayrı anahtar.</string>
+    <string name="news_8_5_title">“Hemen yap” neyi değiştirir</string>
+    <string name="news_8_5_text">Ayarlar artık “Hemen yap” seçeneğinin gerçekte neyi değiştirdiğini, sen açmadan önce söylüyor.</string>
+    <string name="news_7_catcher">Uygulama yeniden yazıyor ve istersen önce soruyor.</string>
+    <string name="news_7_1_title">Önce sor</string>
+    <string name="news_7_1_text">Uygulama her şeyi hazırlar ve ancak sen onaylayınca yazar. Bunu ayarlarda Çalışma altında seçersin.</string>
+    <string name="news_7_2_title">Öneriler</string>
+    <string name="news_7_2_text">Her değişikliği “önce → sonra” olarak görür, istediklerini işaretlersin.</string>
+    <string name="news_7_3_title">Bir kez açmak yeter</string>
+    <string name="news_7_3_text">GrapheneOS’in yeni sürümleri, uygulamanın ancak açıldıktan sonra yazmasına izin veriyor. Yeni indirmelerden sonra bir bildirim bunu hatırlatır.</string>
+</resources>

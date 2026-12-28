@@ -1,0 +1,1380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_settings">Instellingen</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Nummers</string>
+    <string name="place_suggestions">Suggesties</string>
+    <string name="place_log">Logboek</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d nieuw nummer</item>
+        <item quantity="other">%1$d nieuwe nummers</item>
+    </plurals>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d nummer wacht op je ja of nee.</item>
+        <item quantity="other">%1$d nummers wachten op je ja of nee.</item>
+    </plurals>
+    <string name="suggestions_none">Geen verzoekjes uit het publiek. Vindt de app iets waarover jij moet beslissen, dan staat het nummer hier.</string>
+    <string name="log_sub">Wat de app aan je nummers heeft veranderd.</string>
+    <string name="log_none">De plaat is nog leeg. Zodra de app een nummer verandert, zie je hier wanneer en wat. Wat je ongedaan maakt, verdwijnt hier.</string>
+    <string name="log_unreadable">Het logboek kon niet worden gelezen. Open het later nog eens.</string>
+    <plurals name="log_more">
+        <item quantity="one">Alleen de %1$d nieuwste wijziging wordt getoond.</item>
+        <item quantity="other">Alleen de %1$d nieuwste wijzigingen worden getoond.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Hoes</string>
+    <string name="tile_genre_mood">Genre, sfeer</string>
+    <string name="tile_look">Uiterlijk</string>
+    <string name="tile_running">Wat er loopt</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">%1$d eis, aan</item>
+        <item quantity="other">%1$d eisen, allemaal aan</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d van %2$d eis aan</item>
+        <item quantity="other">%1$d van %2$d eisen aan</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Bestaande hoezen blijven</string>
+    <string name="tile_models_ready">Modellen klaar</string>
+    <string name="tile_models_missing">Modellen niet gedownload</string>
+    <string name="tile_models_waiting">Download loopt nog</string>
+    <string name="tile_models_failed">Download mislukt</string>
+    <string name="tile_work_line">%1$s, interval: %2$s</string>
+    <string name="tile_acoustid_none">Niet verbonden</string>
+    <string name="tile_look_week">%1$s, per week</string>
+    <string name="tile_look_day">%1$s, per dag</string>
+    <string name="tile_look_month">%1$s, per maand</string>
+    <string name="tile_undo_room">Neemt %1$s in</string>
+    <string name="tile_leave_out">Overgeslagen</string>
+    <string name="tile_leave_out_none">Niets overgeslagen</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d map</item>
+        <item quantity="other">%1$d mappen</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <string name="leave_out_both">%1$s en %2$s</string>
+    <string name="leave_out_what">Wat je hier uitzet, staat niet meer in je lijst en de app blijft eraf. De bestanden blijven zoals ze zijn.</string>
+    <string name="leave_out_failed">Opslaan lukte niet. Alles is nog zoals het was.</string>
+    <string name="leave_out_folders_title">Mappen</string>
+    <string name="leave_out_unreadable">De mappen kunnen nu niet worden gelezen. Alleen Music, Download en wat is overgeslagen staan hier.</string>
+    <string name="leave_out_is_out">Overgeslagen: %1$s</string>
+    <string name="leave_out_out">Overgeslagen</string>
+    <string name="leave_out_with">Overgeslagen samen met %1$s</string>
+    <string name="leave_out_show">Submappen tonen</string>
+    <string name="leave_out_hide">Submappen verbergen</string>
+    <string name="leave_out_songs_title">Losse nummers</string>
+    <string name="leave_out_songs_hint">Eén nummer sla je over in het menu van dat nummer.</string>
+    <string name="leave_out_bring_back">Terughalen</string>
+    <string name="leave_out_bring_back_song">%1$s terughalen</string>
+    <string name="song_leave_out">Dit nummer overslaan</string>
+    <string name="song_leave_out_hint">Niet meer tonen en eraf blijven. Het bestand blijft.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Nummer herkennen</string>
+    <string name="assign_field_title">Titel</string>
+    <string name="assign_field_artist">Artiest</string>
+    <string name="assign_search">Zoeken</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d resultaat bij MusicBrainz</item>
+        <item quantity="other">%1$d resultaten bij MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Geen hit bij MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz is nu niet bereikbaar. Controleer het netwerk en zoek opnieuw.</string>
+    <string name="assign_same_length">zelfde lengte</string>
+    <string name="assign_longer">%1$d\u00A0s langer</string>
+    <string name="assign_shorter">%1$d\u00A0s korter</string>
+    <string name="assign_name_title">Past er geen?</string>
+    <string name="assign_name_text">Dan schrijft de app alleen titel en artiest, precies zoals je ze hierboven invult.</string>
+    <string name="assign_name_use">Alleen de naam gebruiken</string>
+    <string name="assign_writes">Dit schrijft de app</string>
+    <string name="assign_nothing">Dit staat allemaal al in het bestand</string>
+    <string name="assign_hint">Titel en artiest zijn altijd aangevinkt, de rest alleen als het ontbrak. Daarna zoekt de app subgenre, sfeer en songtekst onder de nieuwe naam.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">Jaar</string>
+    <string name="assign_track">Tracknummer</string>
+    <string name="assign_cover">Hoes</string>
+    <string name="assign_empty">leeg</string>
+    <string name="assign_no_cover">geen</string>
+    <string name="assign_old_cover">de huidige</string>
+    <string name="assign_cover_of">die van %1$s</string>
+    <string name="assign_another">Ander resultaat</string>
+    <string name="assign_use">Gebruiken</string>
+
+    <string name="tile_undo_none">Geen gegevens</string>
+    <string name="tile_running_none">Stil in de studio</string>
+    <string name="tile_running_job">Er wordt gewerkt in de studio</string>
+    <string name="tile_setup_done">Alles toegestaan</string>
+    <string name="tile_setup_open">%1$d niet toegestaan</string>
+    <string name="tile_about_version">Versie %1$s</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Toegang tot muziek</string>
+    <string name="requirement_access_media_location">Medialocatie</string>
+    <string name="requirement_manage_media">Mediabeheer</string>
+    <string name="requirement_post_notifications">Meldingen</string>
+    <string name="requirement_internet">Netwerk</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Voortgang</string>
+    <string name="channel_notices">Aanwijzingen</string>
+    <string name="channel_alignment">Synchronisatie</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Suggesties</string>
+    <string name="channel_grants">Wacht op jou</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d nummer wacht tot je de app opent</item>
+        <item quantity="other">%1$d nummers wachten tot je de app opent</item>
+    </plurals>
+    <string name="notification_grants_text">Android laat de app alleen in je nummers schrijven terwijl hij open is.</string>
+    <string name="notification_suggestions_text">Bekijk ze en accepteer wat je wilt. Er is niets in je bestanden geschreven.</string>
+    <string name="notification_progress_title">Nummers zijn in de studio</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">%1$d van %2$d nummer bewerkt</item>
+        <item quantity="other">%1$d van %2$d nummers bewerkt</item>
+    </plurals>
+    <string name="progress_looking">De app kijkt welke nummers de studio in moeten.</string>
+    <string name="status_paused_title">Gepauzeerd</string>
+    <string name="status_paused_text">Tot de rechten hierboven zijn gegeven, doet de app niets, ook geen nieuwe nummers zoeken.</string>
+    <string name="status_working_title">Nummers zijn in de studio</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d van %2$d nummer bewerkt.</item>
+        <item quantity="other">%1$d van %2$d nummers bewerkt.</item>
+    </plurals>
+    <string name="status_charger_title">Verder aan de oplader</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d nummer wacht. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+        <item quantity="other">%1$d nummers wachten. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+    </plurals>
+    <string name="status_network_title">Verder op een netwerk zonder datalimiet</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d nummer wacht. De app gaat verder zodra er wifi is.</item>
+        <item quantity="other">%1$d nummers wachten. De app gaat verder zodra er wifi is.</item>
+    </plurals>
+    <string name="status_both_title">Verder aan de oplader en op een netwerk zonder datalimiet</string>
+    <string name="status_done_title">Alles is gestemd</string>
+    <string name="status_done_last">Laatst gecontroleerd: %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Volgende controle over ongeveer %1$d minuut.</item>
+        <item quantity="other">Volgende controle over ongeveer %1$d minuten.</item>
+    </plurals>
+    <string name="status_done_never">De app heeft nog niets gecontroleerd.</string>
+    <string name="status_unknown_title">Wat de app doet, is niet te zeggen</string>
+    <string name="status_unknown_text">Kijk bij ‘Wat er loopt’ in de instellingen.</string>
+    <string name="status_work_now">Nu bewerken</string>
+    <string name="status_stopped_title">Gestopt bij %1$d %% batterij</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">Er wacht nog %1$d nummer. Sluit de telefoon aan of start opnieuw.</item>
+        <item quantity="other">Er wachten nog %1$d nummers. Sluit de telefoon aan of start opnieuw.</item>
+    </plurals>
+    <string name="status_silent_title">Geen antwoord van %1$s</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d nummer wacht op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
+        <item quantity="other">%1$d nummers wachten op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">over ongeveer %1$d minuut</item>
+        <item quantity="other">over ongeveer %1$d minuten</item>
+    </plurals>
+    <string name="status_asks_charging">als de telefoon oplaadt</string>
+    <string name="status_asks_other">als er een nieuw nummer komt of je ‘Nu bewerken’ aantikt</string>
+    <string name="status_access_title">Schrijftoegang wordt gevraagd</string>
+    <plurals name="status_access_text">
+        <item quantity="one">De app vraagt Android om schrijftoegang voor %1$d nummer.</item>
+        <item quantity="other">De app vraagt Android om schrijftoegang voor %1$d nummers.</item>
+    </plurals>
+    <string name="status_owner_title">Nu ben jij aan de beurt</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d nummer heeft suggesties.</item>
+        <item quantity="other">%1$d nummers hebben suggesties.</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy is gepauzeerd</string>
+    <string name="notification_paused_text">Ontbreekt: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Batterij-instelling nodig om %1$d nummer te synchroniseren</item>
+        <item quantity="other">Batterij-instelling nodig om %1$d nummers te synchroniseren</item>
+    </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">Batterij-instelling nodig om %1$d nummer te bewerken</item>
+        <item quantity="other">Batterij-instelling nodig om %1$d nummers te bewerken</item>
+    </plurals>
+    <string name="notification_battery_text">Instellingen → Apps → Tiggidy Taggidy → Batterij: Onbeperkt</string>
+    <string name="notification_low_battery_title">Synchronisatie gepauzeerd bij %1$d %% batterij</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">Er wacht nog %1$d nummer. Sluit de telefoon aan of start opnieuw.</item>
+        <item quantity="other">Er wachten nog %1$d nummers. Sluit de telefoon aan of start opnieuw.</item>
+    </plurals>
+    <string name="notification_aligning">Songteksten synchroniseren</string>
+    <string name="notification_aligning_song">Songteksten synchroniseren: %1$s (%2$d van %3$d)</string>
+    <string name="notification_hearing_song">Genre beluisteren: %1$s (%2$d van %3$d)</string>
+    <string name="notification_cancel">Annuleren</string>
+    <string name="notification_models_title">Synchronisatie gestopt</string>
+    <string name="notification_models_text">De songtekstmodellen ontbreken of zijn beschadigd: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Stap %1$d van %2$d</string>
+    <string name="setup_skip">Overslaan</string>
+    <string name="setup_continue">Verder</string>
+    <string name="setup_action_app_settings">App-instellingen openen</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Het podium op met je nummers</string>
+    <string name="setup_music_text">Tiggidy Taggidy leest de nummers in Music en Download om te zien wat er bij elk nummer ontbreekt.</string>
+    <string name="setup_music_action">Toegang tot muziek toestaan</string>
+    <string name="setup_music_state_off">Nog niet toegestaan</string>
+    <string name="setup_music_state_on">Toegestaan</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Schrijven toestaan, deel 1</string>
+    <string name="setup_location_text">Samen met de volgende stap kan de app songteksten, tags en hoezen in je nummers schrijven zonder bij elk bestand te vragen.</string>
+    <string name="setup_location_hint_label">Wat Android toont</string>
+    <string name="setup_location_hint">Het venster vraagt naar ‘foto’s en video’s’. Zo noemt Android dit recht; de app komt alleen aan nummers. Kies daar volledige toegang.</string>
+    <string name="setup_location_action">Toestaan</string>
+    <string name="setup_location_state_off">Nog niet toegestaan</string>
+    <string name="setup_location_state_on">Toegestaan</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Schrijven toestaan, deel 2</string>
+    <string name="setup_manage_text">Zet mediabeheer aan voor Tiggidy Taggidy, zodat songteksten, tags en hoezen op de achtergrond kunnen worden geschreven.</string>
+    <string name="setup_manage_hint_label">Op GrapheneOS</string>
+    <string name="setup_manage_hint">GrapheneOS toont eerst een eigen venster. Bevestig dat en zet dan de app in de lijst aan.</string>
+    <string name="setup_manage_action">Instelling openen</string>
+    <string name="setup_manage_state_off">Uitgeschakeld</string>
+    <string name="setup_manage_state_on">Ingeschakeld</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Laat zien wat er gebeurt</string>
+    <string name="setup_notifications_text">Tijdens het synchroniseren van songteksten zie je een melding. Ook als er een instelling ontbreekt, hoor je het zo.</string>
+    <string name="setup_notifications_action">Meldingen toestaan</string>
+    <string name="setup_notifications_state_off">Nog niet toegestaan</string>
+    <string name="setup_notifications_state_on">Toegestaan</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Netwerktoegang toestaan</string>
+    <string name="setup_network_text">Songteksten komen van LRCLIB, tags van MusicBrainz, hoezen van Cover Art Archive; de songtekstmodellen worden één keer gedownload. Laat het netwerkrecht aan staan.</string>
+    <string name="setup_network_hint_label">Alleen op GrapheneOS</string>
+    <string name="setup_network_hint">Storage Scopes werkt niet met deze app. Laat het uit staan.</string>
+    <string name="setup_network_state_off">Netwerk: uit</string>
+    <string name="setup_network_state_on">Netwerk: aan</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Werken tijdens het opladen</string>
+    <string name="setup_battery_text">Een songtekst synchroniseren duurt ongeveer 10 minuten per nummer. Op de achtergrond staat Android dat alleen toe met de batterij-instelling ‘Onbeperkt’.</string>
+    <string name="setup_battery_action">‘Onbeperkt’ instellen</string>
+    <string name="setup_battery_state_off">Batterij: Geoptimaliseerd</string>
+    <string name="setup_battery_state_on">Batterij: Onbeperkt</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Songtekstmodellen downloaden</string>
+    <string name="setup_models_text">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_action">Downloaden</string>
+    <string name="setup_models_state_off">Niet gedownload</string>
+    <string name="setup_models_state_waiting">Wacht op een netwerk zonder datalimiet</string>
+    <string name="setup_models_state_downloading">Downloaden: %1$s van %2$s</string>
+    <string name="setup_models_state_on">Gedownload</string>
+    <string name="setup_genre_mood_title">Modellen voor genre en sfeer</string>
+    <string name="setup_genre_mood_text">Om genre en sfeer op de telefoon zelf op het gehoor te herkennen, downloadt de app één keer drie modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_genre_mood_licence">Van de Music Technology Group, Barcelona; vrij voor niet-commercieel gebruik (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Soundcheck: wie zit er in de band?</string>
+    <string name="scan_of">van %1$d</string>
+    <string name="scan_progress">Voortgang: %1$d van %2$d</string>
+    <string name="scan_text">Elk nummer in Music en Download komt één keer het podium op, zodat de app ziet wat het heeft en wat er ontbreekt.</string>
+    <string name="scan_hint">Je kunt de app verlaten. De soundcheck loopt op de achtergrond door en de lijst staat hier als je terugkomt.</string>
+
+    <!-- The list -->
+    <string name="list_title">Je nummers</string>
+    <string name="list_filter">Alleen onvolledige nummers</string>
+    <string name="list_filter_short">Onvolledig</string>
+    <string name="list_order">Volgorde</string>
+    <string name="list_order_time">Op datum</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">expliciet</string>
+    <string name="letter_bar">Letter</string>
+    <string name="letter_other">Cijfers, tekens en andere schriften</string>
+    <string name="list_fix">Oplossen</string>
+    <string name="list_download">Downloaden</string>
+    <string name="list_cancel">Annuleren</string>
+    <string name="list_empty_waiting">De nummers worden gelezen zodra dit is toegestaan: %1$s.</string>
+    <string name="list_empty_names_and">%1$s en %2$s</string>
+    <string name="list_empty_reading">De soundcheck loopt nog: de app leest je nummers. De eerste keer kan dat een paar minuten duren.</string>
+    <string name="list_empty_none">Stil in de zaal: nog geen nummers in Music en Download. Download er een en de show begint.</string>
+    <string name="list_progress_title">Songteksten synchroniseren · %1$d van %2$d</string>
+    <string name="list_progress_description">Voortgang: %1$d%%</string>
+    <string name="list_progress_label">Songteksten synchroniseren</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Genre beluisteren · %1$d van %2$d</string>
+    <string name="list_hearing_label">Genre beluisteren</string>
+
+    <!-- The search in the list -->
+    <string name="search_button">Zoeken</string>
+    <string name="search_hint">Titel, artiest of album</string>
+    <string name="search_close">Zoeken sluiten</string>
+    <string name="search_none">‘%1$s’ treedt vanavond niet op</string>
+    <string name="search_none_filter">‘%1$s’ staat aan, dus nummers die aan de eisen voldoen worden niet doorzocht.</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">Toegang tot muziek nodig</string>
+    <string name="notice_music_text">Zonder ziet de app je nummers niet.</string>
+    <string name="notice_location_title">Medialocatie nodig</string>
+    <string name="notice_location_text">Nodig om zonder vragen in je nummers te schrijven.</string>
+    <string name="notice_manage_title">Mediabeheer nodig</string>
+    <string name="notice_manage_text">Nodig om songteksten, tags en hoezen op de achtergrond te schrijven.</string>
+    <string name="notice_notifications_title">Meldingen staan uit</string>
+    <string name="notice_notifications_text">De app werkt ook zonder, maar kan je niet vertellen wat hij doet.</string>
+    <string name="notice_network_title">Netwerk staat uit</string>
+    <string name="notice_network_text">Songteksten, tags en hoezen kunnen niet worden gezocht.</string>
+    <string name="notice_battery_title">Batterij-instelling nodig</string>
+    <string name="notice_battery_text">Songteksten worden alleen gesynchroniseerd met de batterij-instelling ‘Onbeperkt’.</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">Bij %1$d nummer wacht de songtekst op synchronisatie.</item>
+        <item quantity="other">Bij %1$d nummers wachten de songteksten op synchronisatie.</item>
+    </plurals>
+    <string name="notice_models_title">Songtekstmodellen niet gedownload</string>
+    <string name="notice_models_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="list_genre_mood_title">Genre en sfeer</string>
+    <string name="list_genre_mood_text">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, alleen zonder datalimiet.</string>
+    <string name="list_not_now">Niet nu</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">%1$d nummer kon niet worden ontgrendeld om te schrijven</item>
+        <item quantity="other">%1$d nummers konden niet worden ontgrendeld om te schrijven</item>
+    </plurals>
+    <string name="list_grants_left_text">Android gaf de app geen schrijftoegang. Open de app opnieuw of probeer het nu.</string>
+    <string name="list_grants_try_again">Opnieuw proberen</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Deze week</string>
+    <string name="group_last_week">Vorige week</string>
+    <string name="group_week">Week %1$d · %2$d</string>
+    <string name="group_today">Vandaag</string>
+    <string name="group_yesterday">Gisteren</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">%1$d van %2$d nummer</item>
+        <item quantity="other">%1$d van %2$d nummers</item>
+    </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d nummer · voldoet aan de eisen</item>
+        <item quantity="other">%1$d nummers · allemaal volgens de eisen</item>
+    </plurals>
+    <string name="group_show">Nummers tonen</string>
+    <string name="group_hide">Nummers verbergen</string>
+    <string name="group_folded">Ingeklapt</string>
+    <string name="group_open">Uitgeklapt</string>
+    <string name="existing_title">Bestaande nummers</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d voldoet aan de eisen</item>
+        <item quantity="other">%1$d voldoen aan de eisen</item>
+    </plurals>
+    <string name="existing_gap">ontbreekt het vaakst: %1$s</string>
+    <string name="existing_show">Bestaande nummers tonen</string>
+    <string name="existing_hide">Bestaande nummers verbergen</string>
+    <string name="row_unknown_artist">Onbekende artiest</string>
+    <string name="row_meets">Voldoet aan de eisen</string>
+    <string name="row_missing">Ontbreekt: %1$s</string>
+    <string name="row_low_quality">Geluidskwaliteit is laag</string>
+    <string name="row_low_quality_tail">lage geluidskwaliteit</string>
+    <string name="row_damaged">Bestand is beschadigd</string>
+    <string name="row_damaged_tail">bestand beschadigd</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">%1$d afgewezen</item>
+        <item quantity="other">%1$d afgewezen</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">nog %1$d ontbreekt</item>
+        <item quantity="other">nog %1$d ontbreken</item>
+    </plurals>
+    <string name="row_lyrics_waiting">Songtekst: wacht op synchronisatie</string>
+    <string name="row_lyrics_nothing">Songtekst: niets gevonden</string>
+    <string name="row_lyrics_nothing_again">Songtekst: niets gevonden · zoekt opnieuw op %1$s</string>
+    <string name="row_lyrics_failed">Songtekst: mislukt</string>
+    <string name="row_lyrics_queued">Songtekst: in de wachtrij</string>
+    <string name="row_lyrics_taken_back">Songtekst: met rust gelaten na ongedaan maken</string>
+    <string name="last_run_button">Laatste ronde ongedaan maken</string>
+    <string name="last_run_title">Laatste ronde ongedaan maken?</string>
+    <plurals name="last_run_text">
+        <item quantity="one">%1$d nummer wordt weer zoals voor de laatste ronde. Daarna laat de app het met rust tot je bij het nummer ‘Opnieuw beginnen’ aantikt.</item>
+        <item quantity="other">%1$d nummers worden weer zoals voor de laatste ronde. Daarna laat de app ze met rust tot je bij een nummer ‘Opnieuw beginnen’ aantikt.</item>
+    </plurals>
+    <string name="last_run_confirm">Ongedaan maken</string>
+    <string name="last_run_row_changed">Gewijzigd: %1$s</string>
+    <string name="last_run_row_no_details">Details niet bewaard</string>
+    <string name="last_run_row_gone">niet meer op de telefoon</string>
+    <string name="last_run_loading">Nummers lezen…</string>
+    <plurals name="last_run_done">
+        <item quantity="one">%1$d nummer teruggezet</item>
+        <item quantity="other">%1$d nummers teruggezet</item>
+    </plurals>
+    <plurals name="last_run_done_not">
+        <item quantity="one">%1$s, %2$d kon niet</item>
+        <item quantity="other">%1$s, %2$d konden niet</item>
+    </plurals>
+    <plurals name="row_bar_description">
+        <item quantity="one">%1$d van %2$d eis voldaan</item>
+        <item quantity="other">%1$d van %2$d eisen voldaan</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">titel</string>
+    <string name="bar_item_artist">artiest</string>
+    <string name="bar_item_album">album</string>
+    <string name="bar_item_album_artist">albumartiest</string>
+    <string name="bar_item_year">jaar</string>
+    <string name="bar_item_track_number">tracknummer</string>
+    <string name="bar_item_disc_number">schijfnummer</string>
+    <string name="bar_item_cover">hoes</string>
+    <string name="bar_item_subgenre">subgenre</string>
+    <string name="bar_item_mood">sfeer</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">geluidssterkte</string>
+    <string name="bar_item_synced_lyrics">gesynchroniseerde songtekst</string>
+    <string name="bar_item_quality">kwaliteit</string>
+
+    <!-- A song -->
+    <string name="song_back">Terug</string>
+    <string name="song_tag_genre">Genre</string>
+    <string name="song_missing_value">Ontbreekt</string>
+    <string name="song_no_cover">Nog geen hoes</string>
+    <string name="song_gap">Ontbreekt</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Grootte onbekend</string>
+    <string name="sync_button">Nu bewerken</string>
+    <string name="sync_title">Nu bewerken</string>
+    <string name="sync_what">De app zoekt nieuwe nummers, hun songteksten en ontbrekende tags en hoezen, en synchroniseert de songteksten van nummers die daarop wachten.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d nummer wacht op synchronisatie.</item>
+        <item quantity="other">%1$d nummers wachten op synchronisatie.</item>
+    </plurals>
+    <string name="sync_none">Er wacht nog geen nummer op synchronisatie.</string>
+    <string name="sync_cost">Eén nummer synchroniseren duurt ongeveer 10 minuten, ook zonder oplader. Dat kost batterij en maakt de telefoon warm.</string>
+    <string name="sync_stop">De app stopt als de batterij op %1$d %% komt en de telefoon niet oplaadt.</string>
+    <string name="sync_no_models">De songtekstmodellen zijn niet gedownload. Zonder modellen geen synchronisatie; alleen zoeken naar nieuwe nummers, songteksten, tags en hoezen.</string>
+    <string name="sync_no_battery">Er wordt niets gesynchroniseerd: de batterij-instelling ‘Onbeperkt’ ontbreekt.</string>
+    <string name="sync_no_lyrics">Gesynchroniseerde songteksten staan uit in de eisen, dus er wordt alleen gezocht naar nieuwe nummers, hun tags en hoezen.</string>
+    <string name="sync_bpm">BPM en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
+    <string name="sync_bpm_loudness">BPM, geluidssterkte en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
+    <string name="sync_loudness">Geluidssterkte en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
+    <string name="sync_quality">Kwaliteit wordt alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader wordt ze overgeslagen.</string>
+    <string name="sync_low_battery">Bij %1$d %% batterij of minder zoekt de app zonder oplader alleen naar nieuwe nummers. Hij haalt geen songteksten, tags of hoezen op en synchroniseert niets.</string>
+    <string name="sync_running">Er worden nu songteksten gesynchroniseerd. Stoppen doe je met Annuleren op de voortgangskaart of in de melding.</string>
+    <string name="sync_running_hearing">De app luistert nu naar een nummer voor het genre. Stoppen doe je met Annuleren op de voortgangskaart of in de melding.</string>
+    <string name="sync_start">Starten</string>
+    <string name="sync_metered_off">Zoeken naar songteksten, tags en hoezen wacht op een netwerk zonder datalimiet; nummers die op synchronisatie wachten beginnen meteen.</string>
+    <string name="sync_metered_on">Zoeken naar songteksten, tags en hoezen mag een netwerk met datalimiet gebruiken, want dat heb je in de instellingen toegestaan.</string>
+    <string name="dialog_close">Sluiten</string>
+    <string name="marks_title">Wat de tekens betekenen</string>
+    <string name="marks_bar_sentence">De eisen zijn wat een nummer allemaal nodig heeft: de punten die je in de instellingen onder ‘Jouw eisen’ hebt gekozen. Een nummer dat ze allemaal heeft, voldoet aan de eisen.</string>
+    <string name="marks_legend">Legenda</string>
+    <string name="marks_fillable">Ontbreekt, de app kan het aanvullen</string>
+    <string name="marks_unfillable">Ontbreekt. De app heeft het geprobeerd en kan het niet aan dit bestand toevoegen.</string>
+    <string name="marks_declined">Door jou afgewezen. De app blijft eraf; het nummer voldoet toch aan de eisen.</string>
+    <string name="marks_low_quality">De geluidskwaliteit is laag. Dat kan de app niet veranderen; alleen een beter bestand helpt.</string>
+    <string name="marks_damaged">Het bestand is beschadigd. De app kan het niet repareren; alleen een andere kopie helpt.</string>
+    <string name="song_mark_met">Voldaan</string>
+    <string name="song_mark_declined">Door jou afgewezen</string>
+    <string name="song_mark_low_quality">Geluidskwaliteit is laag</string>
+    <string name="song_mark_damaged">Bestand is beschadigd</string>
+    <string name="song_mark_missing">Ontbreekt</string>
+    <string name="song_mark_missing_unfillable">Ontbreekt. De app heeft het geprobeerd en kan het niet aan dit bestand toevoegen.</string>
+    <string name="song_gap_unfillable">Kan niet worden toegevoegd</string>
+    <string name="song_bar_count">%1$d van %2$d</string>
+    <string name="song_bar_meets">voldoet aan de eisen</string>
+    <string name="song_bar_low_quality">geluidskwaliteit is laag</string>
+    <string name="song_bar_damaged">het bestand is beschadigd</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">door jou afgewezen: %1$s</item>
+        <item quantity="other">door jou afgewezen: %1$s</item>
+    </plurals>
+    <string name="song_quality_cannot_change">De geluidskwaliteit is laag. Dat kan de app niet veranderen; alleen een beter bestand helpt.</string>
+    <string name="song_quality_damaged_cannot_change">Het bestand is beschadigd. De app kan het niet repareren; alleen een andere kopie helpt.</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">kan niet aan dit bestand worden toegevoegd: %1$s</item>
+        <item quantity="other">kunnen niet aan dit bestand worden toegevoegd: %1$s</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d regel, %2$d met tijden</item>
+        <item quantity="other">%1$d regels, %2$d met tijden</item>
+    </plurals>
+    <string name="song_lyrics_waiting">Wacht op synchronisatie</string>
+    <string name="song_lyrics_aligning">Wordt nu gesynchroniseerd</string>
+    <string name="song_lyrics_nothing">Niets gevonden</string>
+    <string name="song_lyrics_nothing_again">Niets gevonden · zoekt opnieuw op %1$s</string>
+    <string name="song_lyrics_failed">Mislukt</string>
+    <string name="song_lyrics_queued">In de wachtrij voor de volgende ronde</string>
+    <string name="song_lyrics_instrumental">Instrumentaal</string>
+    <string name="song_lyrics_plain">Gewone tekst, zonder tijden</string>
+    <string name="song_lyrics_none">Geen songtekst</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">%1$d regel tonen</item>
+        <item quantity="other">Alle %1$d regels tonen</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Minder regels tonen</string>
+    <string name="song_lyrics_taken_back">Ongedaan gemaakt. De app laat dit nummer met rust.</string>
+    <string name="song_retry">Opnieuw beginnen</string>
+    <string name="song_retry_hint">Vergeet wat de app voor dit nummer wel en niet heeft gevonden.</string>
+    <string name="song_retry_title">Opnieuw beginnen met dit nummer?</string>
+    <string name="song_retry_text">De app vergeet wat hij vond, wat hij niet vond en welke suggesties er voor dit nummer wachten. In de volgende ronde zoekt hij opnieuw. Wat je hebt afgewezen, blijft afgewezen.</string>
+    <string name="song_retry_confirm">Opnieuw beginnen</string>
+    <string name="song_retry_done">De app is vergeten wat hij voor dit nummer had gevonden en zoekt in de volgende ronde opnieuw.</string>
+    <string name="song_retry_done_charger">De app is vergeten wat hij voor dit nummer had gevonden en zoekt opnieuw zodra de telefoon weer oplaadt.</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Songteksten opschonen</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Songtekst opschonen</string>
+    <string name="clean_up_sub">Vindt vermeldingen van makers en reclame in je songteksten. Je ziet eerst elke regel.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d regel bevat vermeldingen of reclame</item>
+        <item quantity="other">%1$d regels bevatten vermeldingen of reclame</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d regel verdwijnt</item>
+        <item quantity="other">%1$d regels verdwijnen</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d regel verandert</item>
+        <item quantity="other">%1$d regels veranderen</item>
+    </plurals>
+    <string name="clean_up_before">Voor</string>
+    <string name="clean_up_after">Na</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Verdwijnt: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Je kunt dit ongedaan maken bij het nummer.</string>
+    <string name="clean_up_confirm">Opschonen</string>
+    <string name="clean_up_song_done">De songtekst is opgeschoond.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">De songtekst kon niet worden opgeschoond: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d nummer heeft vermeldingen of reclame in de songtekst. Vink een nummer uit om het zo te laten.</item>
+        <item quantity="other">%1$d nummers hebben vermeldingen of reclame in de songtekst. Vink een nummer uit om het zo te laten.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">%1$d nummer opschonen</item>
+        <item quantity="other">%1$d nummers opschonen</item>
+    </plurals>
+    <string name="clean_up_none_ticked">Geen nummer aangevinkt</string>
+    <string name="clean_up_running">Bezig met opschonen</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">%1$d van %2$d nummer</item>
+        <item quantity="other">%1$d van %2$d nummers</item>
+    </plurals>
+    <string name="clean_up_stop">Stoppen na dit nummer</string>
+    <string name="clean_up_stopping">Stopt na dit nummer</string>
+    <string name="clean_up_leave_hint">Je kunt deze pagina verlaten, het opschonen gaat door.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d nummer opgeschoond</item>
+        <item quantity="other">%1$d nummers opgeschoond</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d nummer overgeslagen: %2$s.</item>
+        <item quantity="other">%1$d nummers overgeslagen: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">‘Laatste ronde ongedaan maken’ in de lijst zet het hele opschonen terug.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d nummer heeft nog vermeldingen of reclame in de songtekst.</item>
+        <item quantity="other">%1$d nummers hebben nog vermeldingen of reclame in de songtekst.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Een schone opname</string>
+    <string name="clean_up_empty_text">Geen vermeldingen of reclame in je songteksten.</string>
+    <string name="clean_up_looking">Songteksten bekijken</string>
+    <string name="settings_lyrics_title">Songteksten</string>
+    <string name="song_undo_label">Ongedaan maken</string>
+    <string name="song_undo_written">De app heeft dit bestand gewijzigd op %1$s.</string>
+    <string name="song_undo_before">Voor: %1$s</string>
+    <string name="song_undo_after">Na: %1$s</string>
+    <string name="song_undo_cover_before">Hoes ervoor</string>
+    <string name="song_undo_cover_after">Hoes erna</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d regel, zonder tijden</item>
+        <item quantity="other">%1$d regels, zonder tijden</item>
+    </plurals>
+    <string name="song_undo_explicit_on">als expliciet gemarkeerd</string>
+    <string name="song_undo_explicit_off">niet als expliciet gemarkeerd</string>
+    <string name="song_undo_item_lrc">Songtekstbestand</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Hierna kan nog %1$d eerdere wijziging van de app ongedaan worden gemaakt (de oudste van %2$s).</item>
+        <item quantity="other">Hierna kunnen nog %1$d eerdere wijzigingen van de app ongedaan worden gemaakt, een voor een (de oudste van %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Misschien heb jij of heeft een andere app het bestand sindsdien gewijzigd. De app controleert dat voor hij iets terugzet.</string>
+    <string name="song_undo_no_details">Wat er bij deze wijziging precies veranderde, is niet bewaard.</string>
+    <string name="song_undo_nothing_visible">De app heeft het bestand opnieuw geschreven, maar geen zichtbare waarde is anders.</string>
+    <string name="song_undo_action">Wijziging ongedaan maken</string>
+    <string name="song_undo_title">Wijziging ongedaan maken?</string>
+    <string name="song_undo_text">Het bestand wordt weer zoals voor %1$s.</string>
+    <string name="song_undo_confirm">Ongedaan maken</string>
+    <string name="song_undo_cancel">Annuleren</string>
+    <string name="song_undo_done">De wijziging van %1$s is ongedaan gemaakt.</string>
+    <string name="song_undo_changed">Het bestand is buiten de app gewijzigd en kan niet worden teruggezet.</string>
+    <string name="song_undo_no_room">Niet genoeg ruimte om de wijziging ongedaan te maken.</string>
+    <string name="song_undo_failed">Ongedaan maken is mislukt.</string>
+    <string name="song_undo_busy">De app werkt nu aan nummers. Probeer het daarna opnieuw.</string>
+    <string name="song_quality_good">Top</string>
+    <string name="song_quality_ok">Oké</string>
+    <string name="song_quality_low">Laag</string>
+    <string name="song_quality_damaged">Beschadigd</string>
+    <string name="song_quality_show">Details tonen</string>
+    <string name="song_quality_hide">Details verbergen</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d bit</item>
+        <item quantity="other">%1$d bits</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbps</string>
+    <string name="song_codec_other">Anders</string>
+    <string name="song_fact_format">Formaat</string>
+    <string name="song_fact_codec">Codec</string>
+    <string name="song_fact_bitrate">Bitsnelheid</string>
+    <string name="song_fact_sample_rate">Bemonsteringsfrequentie</string>
+    <string name="song_fact_bit_depth">Bitdiepte</string>
+    <string name="song_fact_channels">Kanalen</string>
+    <string name="song_fact_duration">Duur</string>
+    <string name="song_fact_size">Bestandsgrootte</string>
+    <string name="song_fact_path">Pad</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (mono)</string>
+    <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_swipe_tap">Tik op de hoes om hem te gebruiken</string>
+    <string name="song_swipe_choose">Deze hoes gebruiken</string>
+    <string name="song_swipe_used">Deze hoes wordt gebruikt als je de weergave verlaat</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">hoes gewijzigd</string>
+    <string name="owners_change_explicit_on">als expliciet gemarkeerd</string>
+    <string name="owners_change_explicit_off">niet meer als expliciet gemarkeerd</string>
+    <string name="owners_change_not">%1$s: wijzigingen konden niet worden geschreven: %2$s</string>
+    <string name="owners_change_bpm">BPM gewijzigd</string>
+    <string name="bpm_change_not">%1$s: BPM kon niet worden geschreven: %2$s</string>
+    <string name="owners_change_name">naam gewijzigd</string>
+    <string name="owners_change_album">albumgegevens gewijzigd</string>
+    <string name="name_change_not">%1$s: naam kon niet worden geschreven: %2$s</string>
+    <string name="song_tempo_half">Half: %1$d</string>
+    <string name="song_tempo_double">Dubbel: %1$d</string>
+    <string name="song_tempo_measured">Gemeten: %1$d</string>
+    <string name="song_tempo_use">%1$d gebruiken</string>
+    <string name="song_tempo_none">Geen tempo gevonden</string>
+    <string name="song_tempo_unsupported">Dit formaat kan niet worden gemeten</string>
+    <string name="song_genre_from_musicbrainz">Van MusicBrainz</string>
+    <string name="song_genre_heard">Op het gehoor herkend op deze telefoon</string>
+    <string name="song_genre_none">Geen genre</string>
+    <string name="song_genre_cannot_be_heard">De telefoon kan niet naar Opus-bestanden luisteren en MusicBrainz kent geen genre.</string>
+    <string name="song_genre_nothing_heard">Te kort of te beschadigd om te beluisteren en MusicBrainz kent geen genre.</string>
+    <string name="song_mood_none">Geen sfeer</string>
+    <string name="song_mood_not_yet">Nog niet</string>
+    <string name="song_mood_cannot_be_heard">De telefoon kan niet naar Opus-bestanden luisteren.</string>
+    <string name="song_mood_nothing_heard">Te kort of te beschadigd om te beluisteren.</string>
+    <string name="song_mood_needs_models">Heeft de modellen voor genre en sfeer nodig</string>
+    <string name="explicit_change_not">%1$s: markering ‘Expliciet’ kon niet worden geschreven: %2$s</string>
+    <string name="song_explicit">Expliciet</string>
+    <string name="song_used_on_leaving">Wordt gebruikt als je de weergave verlaat</string>
+    <string name="cover_change_not">%1$s: hoes kon niet worden geschreven: %2$s</string>
+    <string name="cover_change_why_picture">de afbeelding kon niet worden opgehaald of gelezen</string>
+    <string name="cover_change_why_changed">het bestand is intussen gewijzigd</string>
+    <string name="cover_change_why_gone">het bestand is er niet meer</string>
+    <string name="cover_change_why_refused">schrijftoegang is niet gegeven</string>
+    <string name="cover_change_why_failed">het schrijven mislukte en het bestand is teruggezet</string>
+    <string name="cover_change_why_room">niet genoeg ruimte of het nummer is bezet; probeer het later opnieuw</string>
+    <string name="cover_change_why_unsupported">dit type bestand kan dat niet bevatten</string>
+    <string name="song_swipe_in_file">In het bestand</string>
+    <string name="song_swipe_no_cover">Geen hoes</string>
+    <string name="song_swipe_before">Voor de app</string>
+    <string name="song_swipe_earlier">Eerder in het bestand</string>
+    <string name="song_swipe_archive">Cover Art Archive</string>
+    <string name="song_swipe_compilation">%1$s · verzamelalbum</string>
+    <string name="song_swipe_own">Je eigen afbeelding</string>
+    <string name="song_swipe_own_large">%1$s · verkleind tot %2$d px</string>
+    <string name="song_swipe_end">Andere afbeelding</string>
+    <string name="song_swipe_stays">De hoes in het bestand blijft</string>
+    <string name="song_swipe_pick">Afbeelding uit een bestand</string>
+    <string name="song_swipe_cov">Hoezen op COV (browser)</string>
+    <string name="song_swipe_cov_back">Een afbeelding uit COV opgeslagen? Gebruik hem via ‘Afbeelding uit een bestand’.</string>
+    <string name="song_swipe_loading">Door de platenbakken bladeren naar hoezen</string>
+    <string name="song_swipe_unreachable">Het archief is niet bereikbaar, de hoezen daaruit ontbreken</string>
+    <string name="song_swipe_not_recognised">Niet herkend, dus geen hoezen uit het archief</string>
+    <string name="song_swipe_dots">%1$d van %2$d</string>
+    <string name="song_fact_by_tags">Herkend aan de tags</string>
+    <string name="song_fact_by_sound">Herkend aan het geluid</string>
+    <string name="song_fact_by_both">Herkend aan geluid en tags</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. In de titeltag stond ‘%2$s’.</string>
+    <string name="song_fact_not_recognised">Niet herkend</string>
+    <string name="song_fact_not_recognised_text">Geen opname bij MusicBrainz past bij titel, artiest en lengte. ‘Opnieuw beginnen’ in het menu vraagt het nog eens.</string>
+    <string name="song_fact_unsure">Niet zeker herkend</string>
+    <string name="song_fact_unsure_differ">Geluid en tags wijzen op verschillende nummers. Er is niets geschreven.</string>
+    <string name="song_fact_unsure_version">Een opname past alleen zonder de versie tussen haakjes. Er is niets geschreven.</string>
+    <string name="song_fact_unsure_other">Er is niets geschreven.</string>
+    <string name="song_fact_cover_replaced">Hoes vervangen</string>
+    <string name="song_fact_cover_replaced_text">Het was die van %1$s.</string>
+    <string name="song_fact_cover_from">Hoes van %1$s</string>
+    <string name="song_fact_cover_from_text">Het archief heeft geen hoes voor de uitgave van dit nummer, dus deze blijft.</string>
+    <string name="song_fact_cover_stand_in_text">Er was geen hoes voor het album van dit nummer, dus nam de app deze.</string>
+    <string name="song_check_cutoff_red">Het spectrum stopt bij %1$s kHz, typisch voor een MP3 van %2$d kbps.</string>
+    <string name="song_check_cutoff_yellow">Het spectrum stopt bij %1$s kHz; het kan van een MP3 van %2$d kbps komen.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Beschadigd: %1$d plek onleesbaar.</item>
+        <item quantity="other">Beschadigd: %1$d plekken onleesbaar.</item>
+    </plurals>
+    <string name="song_check_unreadable">Het bestand kan niet worden gelezen.</string>
+    <string name="song_check_none">Schade en nepkwaliteit: niets gevonden.</string>
+    <string name="song_check_none_unmeasured">Schade en nepkwaliteit: niets gevonden; het spectrum kon niet worden gemeten.</string>
+    <string name="song_check_not_yet">Schade en nepkwaliteit: nog niet gecontroleerd (gebeurt tijdens het opladen).</string>
+    <string name="song_check_cannot">Schade en nepkwaliteit: niet te controleren bij dit formaat.</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Jouw eisen</string>
+    <string name="settings_bar_hint">Wat een nummer nodig heeft om aan de eisen te voldoen. Wat je uitzet, telt niet mee en wordt niet bewerkt.</string>
+    <string name="settings_sub_fills">De app kan dit aanvullen als het leeg is</string>
+    <string name="settings_sub_title">Wordt aangevuld als hij leeg is. ‘(Official Video)’, ‘[HD]’ en een artiest vooraan worden verwijderd.</string>
+    <string name="settings_cover_fill">Ontbrekende hoezen aanvullen</string>
+    <string name="settings_cover_fill_sub">Zoekt een hoes voor een nummer zonder hoes, soms van een andere uitgave van het album.</string>
+    <string name="settings_cover_improve">Bestaande hoezen verbeteren</string>
+    <string name="settings_cover_improve_sub">Vervangt een hoes die te klein is, niet vierkant of van een andere uitgave.</string>
+    <string name="settings_cover_quality_note">Geldt zolang ‘Bestaande hoezen verbeteren’ aan staat.</string>
+    <string name="settings_sub_artist">Wordt aangevuld als hij leeg is. ‘ - Topic’ aan het eind wordt verwijderd.</string>
+    <string name="settings_bar_legend">Vet: de app vult dit aan als het leeg is. Grijs: gezocht of beluisterd, of alleen gecontroleerd.</string>
+    <string name="settings_sub_year">De app kan dit aanvullen als het leeg is: het jaar van het album</string>
+    <string name="settings_sub_subgenre">Van MusicBrainz, anders op het gehoor herkend tijdens het opladen. Een breed genre als ‘Electronic’ wordt vervangen.</string>
+    <string name="settings_sub_bpm">Gemeten tijdens het opladen, als het ontbreekt of een bereik is zoals ‘120–130’.</string>
+    <string name="settings_sub_album_artist">Wordt aangevuld als hij leeg is: van wie het hele album is. Zo blijven albums met gasten bij elkaar.</string>
+    <string name="settings_sub_disc">Wordt aangevuld als het leeg is: op welke schijf van het album het nummer staat.</string>
+    <string name="settings_sub_loudness">Gemeten tijdens het opladen. Spelers die ReplayGain kennen, spelen dan alle nummers even hard. De muziek zelf verandert niet.</string>
+    <string name="settings_sub_mood">Op het gehoor herkend tijdens het opladen, als hij ontbreekt</string>
+    <string name="settings_sub_lyrics">Gezocht of op de telefoon gesynchroniseerd</string>
+    <string name="settings_sub_quality">Lage kwaliteit voldoet niet aan de eisen</string>
+    <string name="settings_cover_title">Hoeskwaliteit</string>
+    <string name="settings_cover_okay">Prima</string>
+    <string name="settings_cover_nice">Mooi</string>
+    <string name="settings_cover_huge">Enorm</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Grote hoezen verkleinen</string>
+    <string name="settings_cover_shrink_sub">Nieuwe hoezen, en bestaande zolang ‘Bestaande hoezen verbeteren’ aan staat. Uit: de app verandert geen hoes omdat hij te groot is.</string>
+    <string name="settings_cover_limit_title">Langste zijde</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
+    <string name="settings_grouping_title">Nieuwe nummers groeperen per</string>
+    <string name="settings_grouping_week">Week</string>
+    <string name="settings_grouping_day">Dag</string>
+    <string name="settings_grouping_month">Maand</string>
+    <string name="settings_colours_title">Kleuren</string>
+    <string name="settings_colours_original">Origineel</string>
+    <string name="settings_colours_own">Eigen kleur</string>
+    <string name="settings_colours_material_you">Material You</string>
+    <string name="settings_hue_red">Rood</string>
+    <string name="settings_hue_orange">Oranje</string>
+    <string name="settings_hue_amber">Amber</string>
+    <string name="settings_hue_olive">Olijf</string>
+    <string name="settings_hue_green">Groen</string>
+    <string name="settings_hue_mint">Mint</string>
+    <string name="settings_hue_teal">Turquoise</string>
+    <string name="settings_hue_cyan">Cyaan</string>
+    <string name="settings_hue_blue">Blauw</string>
+    <string name="settings_hue_violet">Violet</string>
+    <string name="settings_hue_purple">Paars</string>
+    <string name="settings_hue_pink">Roze</string>
+    <string name="settings_work_title">Werk</string>
+    <string name="settings_work_existing">Ook bestaande nummers bewerken</string>
+    <string name="settings_work_existing_sub">Nieuwe nummers gaan altijd voor. Een grote platencollectie heeft veel nachten opladen nodig.</string>
+    <string name="settings_work_check">Tijden van LRCLIB op de telefoon controleren</string>
+    <string name="settings_work_check_sub">Ongeveer 10 minuten per nummer, alleen tijdens het opladen of met ‘Nu bewerken’</string>
+    <string name="settings_interval_title">Ook met een interval nieuwe nummers zoeken</string>
+    <string name="settings_interval_15">15 min</string>
+    <string name="settings_interval_60">1 uur</string>
+    <string name="settings_interval_240">4 uur</string>
+    <string name="settings_interval_720">12 uur</string>
+    <string name="settings_interval_1440">1 dag</string>
+    <string name="settings_interval_10080">1 week</string>
+    <string name="settings_work_metered">‘Nu bewerken’ mag mobiele data gebruiken</string>
+    <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
+    <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
+    <string name="settings_models_title">Songtekstmodellen</string>
+    <string name="settings_model_aligner">Synchronisatie (MMS)</string>
+    <string name="settings_model_separation">Zang scheiden (Demucs)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Klaar</string>
+    <string name="settings_model_missing">Niet gedownload</string>
+    <string name="settings_model_partial">%1$s van %2$s gedownload</string>
+    <string name="settings_model_failed">Mislukt: %1$s</string>
+    <string name="model_problem_missing">de server heeft het bestand niet</string>
+    <string name="model_problem_missing_next">Dat kan de app niet oplossen. Hij probeert het af en toe, en een nieuwere versie kent misschien de nieuwe plek.</string>
+    <string name="model_problem_busy">de server is overbelast</string>
+    <string name="model_problem_busy_next">De app probeert het vanzelf opnieuw. Je hoeft niets te doen.</string>
+    <string name="model_problem_wrong">het is niet het verwachte bestand</string>
+    <string name="model_problem_wrong_next">De app heeft het weggegooid. Tik op Downloaden om het nog eens te proberen. Mislukt het weer, dan helpt alleen een update van de app.</string>
+    <string name="model_problem_interrupted">de download is onderbroken</string>
+    <string name="model_problem_interrupted_next">Wat al binnen is, blijft bewaard. De app gaat vanzelf verder zodra er een netwerk zonder datalimiet is.</string>
+    <string name="model_problem_space">niet genoeg ruimte</string>
+    <string name="model_problem_space_next">Maak ruimte vrij op de telefoon. Daarna gaat de app vanzelf verder.</string>
+    <string name="model_problem_other">de download is niet gelukt</string>
+    <string name="model_problem_other_next">De app probeert het vanzelf opnieuw. Blijft het mislukken, dan helpt misschien een nieuwere versie van de app.</string>
+    <string name="settings_model_delete">Modellen verwijderen</string>
+    <string name="settings_consent_title">Songtekstmodellen downloaden?</string>
+    <string name="settings_consent_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi). De download begint zodra zo’n netwerk er is.</string>
+    <string name="notice_storage_short">Weinig ruimte: er kunnen geen nummers worden gewijzigd</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, niet-commercieel. htdemucs: MIT-code, licentie van de gewichten onduidelijk, mogelijk niet-commercieel.</string>
+    <string name="settings_delete_title">Songtekstmodellen verwijderen?</string>
+    <string name="settings_delete_text">Er komt %1$s vrij. Songteksten kunnen niet op de telefoon worden gesynchroniseerd tot de modellen opnieuw zijn gedownload.</string>
+    <string name="settings_delete_confirm">Verwijderen</string>
+    <string name="settings_genre_mood_title">Modellen voor genre en sfeer</string>
+    <string name="settings_gm_mood">Sfeer (EffNet en het sfeermodel)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Vrij voor niet-commercieel gebruik: CC BY-NC-ND 4.0 en CC BY-NC-SA 4.0, Music Technology Group, Barcelona.</string>
+    <string name="settings_gm_consent_title">Modellen voor genre en sfeer downloaden?</string>
+    <string name="settings_gm_consent_text">Daarmee herkent de app genre en sfeer op het gehoor, op de telefoon zelf. Niets van je muziek verlaat de telefoon.</string>
+    <string name="settings_gm_consent_size">Grootte</string>
+    <string name="settings_gm_consent_from">Van</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Licentie</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · niet-commercieel</string>
+    <string name="settings_gm_consent_wifi">Alleen op een netwerk zonder datalimiet (meestal wifi). Je kunt de modellen altijd weer verwijderen.</string>
+    <string name="settings_gm_delete_title">Modellen voor genre en sfeer verwijderen?</string>
+    <string name="settings_gm_delete_text">Er komt %1$s vrij. Genre en sfeer worden niet op de telefoon herkend tot de modellen opnieuw zijn gedownload.</string>
+    <string name="settings_undo_title">Ongedaan maken</string>
+    <string name="settings_undo_room">De gegevens om wijzigingen ongedaan te maken nemen %1$s in.</string>
+    <string name="settings_undo_none">Geen herstelgegevens. Er kan niets ongedaan worden gemaakt.</string>
+    <string name="settings_undo_delete">Herstelgegevens verwijderen</string>
+    <string name="settings_undo_delete_title">Herstelgegevens verwijderen?</string>
+    <string name="settings_undo_delete_text">Er komt %1$s vrij. Wat de app tot nu toe heeft gewijzigd, kan niet meer ongedaan worden gemaakt, en hoezen die voor nummers zijn gevonden worden vergeten.</string>
+    <string name="settings_status_title">Wat de app doet</string>
+    <string name="status_details_phone">De telefoon</string>
+    <string name="status_details_charger">Oplader</string>
+    <string name="status_details_plugged">Aangesloten</string>
+    <string name="status_details_unplugged">Niet aangesloten</string>
+    <string name="status_details_charge">Batterijniveau</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Batterij-instelling ‘Onbeperkt’</string>
+    <string name="status_details_yes">Ja</string>
+    <string name="status_details_no">Nee</string>
+    <string name="status_details_network">Netwerk</string>
+    <string name="status_details_net_none">Geen</string>
+    <string name="status_details_net_metered">Met datalimiet</string>
+    <string name="status_details_net_unmetered">Zonder datalimiet</string>
+    <string name="status_details_net_permission">Netwerkrecht</string>
+    <string name="status_details_allowed">Toegestaan</string>
+    <string name="status_details_not_allowed">Niet toegestaan</string>
+    <string name="status_details_unknown">Niet te lezen</string>
+    <string name="status_details_jobs">Rondes</string>
+    <string name="status_details_job_trigger">Als er nummers bijkomen</string>
+    <string name="status_details_job_periodic">Regelmatige controle</string>
+    <string name="status_details_job_follow_up">Vervolg</string>
+    <string name="status_details_job_charging">Ronde aan de oplader</string>
+    <string name="status_details_job_not_queued">Niets gepland</string>
+    <string name="status_details_job_enqueued">Wacht op de start</string>
+    <string name="status_details_job_running">Loopt nu</string>
+    <string name="status_details_job_blocked">Wacht op een andere ronde</string>
+    <string name="status_details_job_charger">Wacht op de oplader</string>
+    <string name="status_details_job_network">Wacht op een netwerk zonder datalimiet</string>
+    <string name="status_details_job_both">Wacht op de oplader en een netwerk zonder datalimiet</string>
+    <string name="status_details_every">Interval: %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">volgende over ongeveer %1$d minuut</item>
+        <item quantity="other">volgende over ongeveer %1$d minuten</item>
+    </plurals>
+    <string name="status_details_service">Synchroniseren en luisteren</string>
+    <string name="status_details_service_busy">Werkt aan een nummer</string>
+    <string name="status_details_service_idle">Werkt niet</string>
+    <string name="status_details_journal">De laatste rondes</string>
+    <string name="status_details_journal_none">Er is nog geen ronde genoteerd.</string>
+    <string name="status_details_kind_job">Ronde</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Nummers bewerkt</string>
+    <string name="status_details_out_nothing">Niets te doen</string>
+    <string name="status_details_out_queued">Alleen naar nieuwe nummers gezocht</string>
+    <string name="status_details_out_permission">Gestopt: er ontbreekt een recht</string>
+    <string name="status_details_out_cancelled">Geannuleerd</string>
+    <string name="status_details_out_failed">Mislukt</string>
+    <string name="status_details_out_ended">Afgelopen</string>
+    <string name="status_details_out_refused">Het systeem liet de app niet starten</string>
+    <string name="status_details_stopped">Einde van de ronde: %1$s</string>
+    <string name="status_details_stop_empty">niets meer te doen</string>
+    <string name="status_details_stop_budget">tijdslimiet van de ronde</string>
+    <string name="status_details_stop_unplugged">telefoon losgekoppeld</string>
+    <string name="status_details_stop_not_ready">een bestand was niet klaar</string>
+    <string name="status_details_stop_battery">batterij bijna leeg</string>
+    <string name="status_details_stop_cancelled">door jou geannuleerd</string>
+    <string name="status_details_stop_model">modellen ontbreken</string>
+    <string name="status_details_stop_time_limit">tijdslimiet van het systeem</string>
+    <string name="status_details_row_done">Nummers bewerkt: %1$d</string>
+    <string name="status_details_row_left">Wacht op de ronde: %1$d</string>
+    <string name="status_details_row_manual">Door jou gestart</string>
+    <string name="status_details_row_follow_up">Vervolgronde gepland</string>
+    <string name="status_details_row_charging">Ronde aan de oplader gepland</string>
+    <string name="status_details_why_plugged">Geen ronde aan de oplader gepland: de telefoon laadt al op en de regelmatige ronde komt toch.</string>
+    <string name="status_details_why_nothing">Geen volgende ronde nodig: er is niets meer te doen.</string>
+    <string name="status_details_why_manual">Geen volgende ronde gepland: deze heb jij gestart.</string>
+    <string name="status_details_why_permission">Geen volgende ronde gepland: er ontbreekt een recht, dus de app kan niet verder.</string>
+    <string name="status_details_why_failed">Geen volgende ronde gepland: deze is mislukt. De app controleert opnieuw bij de volgende regelmatige ronde.</string>
+    <string name="status_details_why_retries_used">Geen volgende ronde gepland: een dienst gaf drie keer achter elkaar geen antwoord. De app vraagt het opnieuw bij de volgende regelmatige ronde.</string>
+    <string name="status_details_row_closed">Geen antwoord: %1$s</string>
+    <string name="status_details_left">Wat er nog ligt</string>
+    <string name="status_details_left_total">Nummers waar iets aan te doen is</string>
+    <string name="status_details_left_queued">Wachten op de ronde</string>
+    <string name="status_details_left_align">Wachten op synchronisatie</string>
+    <string name="status_details_left_check">Gesynchroniseerd, wachten op controle</string>
+    <string name="status_details_left_tempo">Wachten op BPM</string>
+    <string name="status_details_left_loudness">Wachten op geluidssterkte</string>
+    <string name="status_details_left_quality">Wachten op de kwaliteitscontrole</string>
+    <string name="status_details_left_genre">Wachten op genre en sfeer</string>
+    <string name="status_details_left_aside">Opzijgezet</string>
+    <string name="status_details_access">Schrijftoegang</string>
+    <string name="status_details_waiting_songs">Nummers die op de app wachten</string>
+    <string name="status_details_pass">Vraag aan Android</string>
+    <string name="status_details_pass_none">Nog niet sinds de app op de voorgrond is</string>
+    <string name="status_details_pass_going">Loopt</string>
+    <string name="status_details_pass_ended_none">Klaar, geen nummer over</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Klaar, %1$d nummer nog zonder toegang</item>
+        <item quantity="other">Klaar, %1$d nummers nog zonder toegang</item>
+    </plurals>
+    <string name="status_details_doors">Diensten</string>
+    <string name="settings_requirement_network_state_off">Uit</string>
+    <string name="settings_requirement_network_state_on">Aan</string>
+    <string name="settings_requirement_battery_state_off">Geoptimaliseerd</string>
+    <string name="settings_requirement_battery_state_on">Onbeperkt</string>
+    <string name="status_service_musicbrainz_genres">Genres van MusicBrainz</string>
+    <string name="status_details_door_open">Bereikbaar</string>
+    <string name="status_details_door_probing">Vraagt het opnieuw</string>
+    <string name="status_details_door_closed">Antwoordt niet: %1$s</string>
+    <string name="status_details_door_closed_plain">Antwoordt nu niet</string>
+    <string name="status_details_models">Modellen</string>
+    <string name="settings_setup_title">Instellen</string>
+    <string name="settings_requirement_done">Klaar</string>
+    <string name="settings_requirement_battery">Batterij</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Nummers aan hun geluid herkennen</string>
+    <string name="settings_acoustid_why">Voor nummers met verkeerde of ontbrekende tags. De app stuurt een vingerafdruk van de eerste twee minuten, de lengte van het nummer en je sleutel naar acoustid.org, nooit het nummer; bij het verbinden ook het model van de telefoon. Je hebt daar een gratis account nodig.</string>
+    <string name="settings_acoustid_none">Niet verbonden · nummers worden alleen herkend aan tags of bestandsnaam</string>
+    <string name="settings_acoustid_expired">Niet verbonden: de link verliep voor hij was goedgekeurd</string>
+    <string name="settings_acoustid_declined">Niet verbonden: de link is afgewezen</string>
+    <string name="settings_acoustid_not_accepted">Niet verbonden: AcoustID accepteert de sleutel niet meer</string>
+    <string name="settings_acoustid_unreachable">AcoustID was niet bereikbaar. Probeer het later opnieuw.</string>
+    <string name="settings_acoustid_connect">AcoustID verbinden</string>
+    <string name="settings_acoustid_connect_again">Opnieuw verbinden</string>
+    <string name="settings_acoustid_paste">Een sleutel plakken</string>
+    <string name="settings_acoustid_waiting">Wacht op je goedkeuring</string>
+    <string name="settings_acoustid_waiting_text">Keur Tiggidy Taggidy goed op acoustid.org, ingelogd met je account. De app merkt het vanzelf.</string>
+    <string name="settings_acoustid_open_again">Link opnieuw openen</string>
+    <string name="settings_acoustid_cancel">Annuleren</string>
+    <string name="settings_acoustid_connected">Verbonden</string>
+    <string name="settings_acoustid_ending">Sleutel eindigend op …%1$s</string>
+    <string name="settings_acoustid_connected_text">Nummers worden nu ook aan hun geluid herkend.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">%1$d nummer dat eerder niet werd gevonden, krijgt in de volgende ronde een nieuwe kans.</item>
+        <item quantity="other">%1$d nummers die eerder niet werden gevonden, krijgen in de volgende ronde een nieuwe kans.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Sleutel verwijderen</string>
+    <string name="settings_acoustid_paste_title">Plak je AcoustID-sleutel</string>
+    <string name="settings_acoustid_paste_text">acoustid.org toont hem op je API-sleutelpagina zodra je bent ingelogd.</string>
+    <string name="settings_acoustid_paste_label">Je sleutel</string>
+    <string name="settings_acoustid_paste_refused">AcoustID accepteert deze sleutel niet. Controleer hem op acoustid.org.</string>
+    <string name="settings_acoustid_paste_save">Opslaan</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">Over</string>
+    <string name="settings_licences_sub">De app, de bibliotheken en de modellen</string>
+    <string name="settings_report_title">Een vertaalfout melden</string>
+    <string name="settings_report_sub">Het Nederlands is vertaald door een AI. Klinkt er iets verkeerd? Zeg het op GitHub.</string>
+    <string name="licences_title">Licenties</string>
+    <string name="licences_app">Deze app</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Geen deel van de app; worden gedownload als je akkoord gaat.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, niet-commercieel</string>
+    <string name="licences_model_htdemucs">MIT-code, licentie van de gewichten onduidelijk, mogelijk niet-commercieel</string>
+    <string name="licences_gm_hint">Geen deel van de app; worden als je akkoord gaat ongewijzigd gedownload van github.com/niklastshiang/models en gecontroleerd met hun SHA-256.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, niet-commercieel · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: ‘Music Representation Learning Based on Editorial Metadata from Discogs’, ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, niet-commercieel · Music Technology Group, Universitat Pompeu Fabra · het MTG-Jamendo-onderdeel voor sfeer en thema op EffNet</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, niet-commercieel · Music Technology Group, Universitat Pompeu Fabra · gekwantiseerd en omgezet naar ONNX door Xenova, niet door de auteurs · Alonso-Jiménez, Serra, Bogdanov: ‘Efficient Supervised Training of Audio Transformers for Music Representation Learning’, ISMIR 2023</string>
+    <string name="licences_libraries">Bibliotheken</string>
+    <string name="licences_libraries_hint">Ingebouwd in de app, van A tot Z. Tik er een aan om de licentie te lezen.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, volgens eigen opgave</string>
+    <string name="licences_page">Projectpagina</string>
+    <string name="licences_no_text">Deze bibliotheek publiceert geen licentietekst. In Cargo.toml staat de licentie %1$s.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Kalm</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Duister</string>
+    <string name="mood_deep">Diep</string>
+    <string name="mood_dramatic">Dramatisch</string>
+    <string name="mood_dream">Dromerig</string>
+    <string name="mood_emotional">Emotioneel</string>
+    <string name="mood_energetic">Energiek</string>
+    <string name="mood_epic">Episch</string>
+    <string name="mood_fun">Leuk</string>
+    <string name="mood_funny">Grappig</string>
+    <string name="mood_groovy">Groovy</string>
+    <string name="mood_happy">Blij</string>
+    <string name="mood_heavy">Zwaar</string>
+    <string name="mood_hopeful">Hoopvol</string>
+    <string name="mood_inspiring">Inspirerend</string>
+    <string name="mood_love">Liefde</string>
+    <string name="mood_meditative">Meditatief</string>
+    <string name="mood_melancholic">Melancholisch</string>
+    <string name="mood_motivational">Motiverend</string>
+    <string name="mood_party">Feest</string>
+    <string name="mood_positive">Positief</string>
+    <string name="mood_powerful">Krachtig</string>
+    <string name="mood_relaxing">Rustgevend</string>
+    <string name="mood_romantic">Romantisch</string>
+    <string name="mood_sad">Verdrietig</string>
+    <string name="mood_sexy">Sexy</string>
+    <string name="mood_soft">Zacht</string>
+    <string name="mood_upbeat">Opgewekt</string>
+    <string name="mood_uplifting">Opbeurend</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Agressief</string>
+    <string name="mood_relaxed">Ontspannen</string>
+    <!-- The card "Suggestions" of the song view (SPEC-suggestions 8; drawing release7/song-manual.html) -->
+    <string name="song_sugg_title">Suggesties</string>
+    <plurals name="song_sugg_ticked">
+        <item quantity="one">%1$d van %2$d aangevinkt. Alleen wat is aangevinkt, komt in je bestand.</item>
+        <item quantity="other">%1$d van %2$d aangevinkt. Alleen wat is aangevinkt, komt in je bestand.</item>
+    </plurals>
+    <string name="song_sugg_nothing_ticked">Er is niets aangevinkt, dus er komt niets in je bestand.</string>
+    <string name="song_sugg_fills">vult aan</string>
+    <string name="song_sugg_mends">verbetert</string>
+    <string name="song_sugg_differs">verandert wat er is</string>
+    <string name="song_sugg_item_title_and_artist">Titel en artiest</string>
+    <string name="song_sugg_item_lyrics">Songtekst</string>
+    <string name="song_sugg_now">Nu: %1$s</string>
+    <string name="song_sugg_suggested">Suggestie: %1$s</string>
+    <string name="song_sugg_empty">leeg</string>
+    <string name="song_sugg_no_lyrics">geen</string>
+    <string name="song_sugg_no_cover">geen</string>
+    <string name="song_sugg_lyrics_synced">gesynchroniseerd</string>
+    <string name="song_sugg_lyrics_plain">gewoon, zonder tijden</string>
+    <string name="song_sugg_lyrics_instrumental">instrumentaal</string>
+    <plurals name="song_sugg_read">
+        <item quantity="one">%1$d regel lezen</item>
+        <item quantity="other">%1$d regels lezen</item>
+    </plurals>
+    <string name="song_sugg_lyrics_title">Voorgestelde songtekst</string>
+    <string name="song_sugg_lyrics_close">Sluiten</string>
+    <string name="song_sugg_px">%1$d × %2$d px</string>
+    <string name="song_sugg_source_reason">%1$s · %2$s</string>
+    <string name="song_sugg_reason_swapped">titel en artiest lijken verwisseld</string>
+    <string name="song_sugg_reason_misspelt">anders gespeld</string>
+    <string name="song_sugg_reason_heard">Herkend aan het geluid · de tags zeggen iets anders</string>
+    <string name="song_sugg_cover_now">Huidige hoes</string>
+    <string name="song_sugg_cover_new">Voorgestelde hoes</string>
+    <string name="song_sugg_source">Bron: %1$s</string>
+    <string name="song_sugg_source_lrclib">LRCLIB</string>
+    <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
+    <string name="song_sugg_source_musicbrainz_album">MusicBrainz · zelfde album ‘%1$s’</string>
+    <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_measured">Gemeten op je telefoon</string>
+    <string name="song_sugg_source_heard">Op het gehoor herkend op je telefoon</string>
+    <string name="song_sugg_source_aligned">Gesynchroniseerd op je telefoon</string>
+    <string name="song_sugg_source_cleaning">Opgeschoond door de app</string>
+    <string name="song_sugg_source_instrumental">Door de app als instrumentaal gemarkeerd</string>
+    <string name="song_sugg_own">Je eigen keuze op deze pagina vervangt deze suggestie.</string>
+    <string name="song_sugg_accept">Accepteren</string>
+    <string name="song_sugg_decline_all">Alles afwijzen</string>
+    <string name="song_sugg_working">Moment…</string>
+    <string name="song_sugg_allow">Toestaan</string>
+    <string name="song_sugg_foot">Wat je niet aanvinkt, blijft in het bestand zoals het is en stelt de app niet meer voor. ‘Wijziging ongedaan maken’ hieronder zet alles in één keer terug.</string>
+    <string name="song_sugg_foot_own">Wat je op deze pagina hebt veranderd, wordt meteen meegeschreven.</string>
+    <string name="song_sugg_done">Klaar: wat je aanvinkte, staat in het bestand.</string>
+    <string name="song_sugg_done_own">Wat je op deze pagina veranderde, staat er ook in.</string>
+    <string name="song_sugg_done_declined">Wat je uitvinkte, stelt de app niet meer voor.</string>
+    <string name="song_sugg_done_waiting">Andere suggesties wachten nog op je antwoord.</string>
+    <string name="song_sugg_undo_offered">‘Wijziging ongedaan maken’ hieronder zet het in één keer terug.</string>
+    <string name="song_sugg_lrc_only">Alleen de songtekst is opgeslagen, als .lrc-bestand naast het nummer: dit type bestand kan de rest niet bevatten, dus die blijft een suggestie.</string>
+    <string name="song_sugg_lrc_only_own">Wat je op deze pagina veranderde, kon ook niet worden geschreven.</string>
+    <string name="song_sugg_card_changed">De suggesties zijn veranderd terwijl je keek. De app heeft ze opnieuw gelezen en je vinkjes bewaard waar de regel gelijk bleef. Er is niets geschreven.</string>
+    <string name="song_sugg_behind">Deze pagina liep een stap achter op het bestand. De app heeft het nummer opnieuw gelezen; bekijk de suggesties nog eens. Er is niets geschreven.</string>
+    <string name="song_sugg_changed">Jij of een andere app heeft het bestand gewijzigd nadat deze suggesties waren gevonden. Ze zijn weg en voor de app is het nummer weer nieuw. Er is niets geschreven.</string>
+    <string name="song_sugg_gone">Het bestand is weg of kan nu niet worden geopend. Er is niets geschreven.</string>
+    <string name="song_sugg_refused">De app mag nog geen muziekbestanden wijzigen. Sta het toe en tik opnieuw op Accepteren. Er is niets geschreven.</string>
+    <string name="song_sugg_busy">De app werkt nu aan dit nummer. Tik zo meteen opnieuw op Accepteren. Er is niets geschreven.</string>
+    <string name="song_sugg_no_room">Er is niet genoeg ruimte op de telefoon voor de back-up. Er is niets geschreven.</string>
+    <string name="song_sugg_failed">Het schrijven is mislukt, het bestand is zoals het was. De suggesties staan er nog.</string>
+    <string name="song_sugg_unclear">Het schrijven eindigde met een fout en de app weet niet wat er nu in het bestand staat. Hij heeft het opnieuw gelezen; het wordt gecontroleerd als de app weer start.</string>
+    <string name="song_sugg_nothing_waiting">Voor dit nummer wacht er niets meer. Er is niets geschreven.</string>
+    <string name="song_sugg_none_ticked">Er was niets aangevinkt. Er is niets geschreven.</string>
+    <string name="song_sugg_picture_missing">De gekozen hoes kan niet meer worden gelezen. Er is niets geschreven.</string>
+    <string name="song_sugg_unsupported">De app kan dit type bestand niet schrijven en er is geen songtekst om ernaast te zetten. Er is niets geschreven.</string>
+    <string name="song_sugg_declined">Afgewezen. De app stelt dit niet meer voor zolang de inhoud van het bestand gelijk blijft. Je haalt het terug bij ‘Door jou afgewezen’.</string>
+    <string name="song_declined_title">Door jou afgewezen</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
+    <string name="song_declined_text">De app stelt dit niet meer voor zolang de inhoud van het bestand gelijk blijft.</string>
+    <string name="song_declined_back">Toch voorstellen</string>
+    <string name="song_declined_back_for">%1$s toch voorstellen</string>
+    <string name="song_declined_acc_name">titel en artiest</string>
+    <string name="song_declined_acc_album">het album</string>
+    <string name="song_declined_acc_year">het jaar</string>
+    <string name="song_declined_acc_track">het tracknummer</string>
+    <string name="song_declined_acc_cover">de hoes</string>
+    <string name="song_declined_acc_lyrics">de songtekst</string>
+    <string name="song_declined_acc_genre">het genre</string>
+    <string name="song_declined_acc_mood">de sfeer</string>
+    <string name="song_declined_acc_bpm">de BPM</string>
+    <string name="song_declined_acc_album_artist">de albumartiest</string>
+    <string name="song_declined_acc_disc">het schijfnummer</string>
+    <string name="song_declined_acc_loudness">de geluidssterkte</string>
+    <string name="song_declined_done_back">De suggestie is terug.</string>
+    <string name="song_declined_done">De app bekijkt %1$s opnieuw in de volgende ronde.</string>
+    <string name="song_declined_done_charger">De app bekijkt %1$s opnieuw zodra de telefoon weer oplaadt.</string>
+    <string name="song_declined_gone">Deze afwijzing was er al niet meer.</string>
+    <string name="song_declined_changed">Het bestand is intussen veranderd. Hier is niets gewijzigd.</string>
+    <string name="song_declined_failed">Dat lukte niet. Er is niets gewijzigd.</string>
+    <string name="song_declined_busy">De app werkt nu aan dit nummer. Probeer het zo opnieuw. Er is niets gewijzigd.</string>
+    <string name="song_sugg_declined_waiting">Nieuwere suggesties wachten nog op je antwoord.</string>
+    <plurals name="song_bar_waiting">
+        <item quantity="one">%1$d punt wacht op je antwoord</item>
+        <item quantity="other">%1$d punten wachten op je antwoord</item>
+    </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Meer</string>
+    <string name="song_look">Suggesties zoeken</string>
+    <string name="song_look_hint">Zoekt nu, met wat de app heeft onthouden.</string>
+    <string name="song_look_running">Zoeken…</string>
+    <string name="song_look_note_running">De app zoekt suggesties voor dit nummer.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">%1$d suggestie gevonden.</item>
+        <item quantity="other">%1$d suggesties gevonden.</item>
+    </plurals>
+    <string name="song_look_written">De app heeft in het bestand geschreven wat hij vond.</string>
+    <string name="song_look_unanswered">Geen antwoord van %1$s, dus er kan iets ontbreken.</string>
+    <string name="song_look_nothing">Geen toegift: niets nieuws om voor te stellen.</string>
+    <string name="song_look_no_network">Er is geen netwerk, dus er is niet gezocht.</string>
+    <string name="song_look_no_answer">Geen antwoord van %1$s. Probeer het later opnieuw.</string>
+    <string name="song_look_busy">De app werkt nu aan andere nummers. Probeer het zo opnieuw. Er is niets gewijzigd.</string>
+    <string name="song_look_left_alone">De app laat dit nummer voorlopig met rust. ‘Opnieuw beginnen’ in het menu haalt het terug.</string>
+    <string name="song_look_not_allowed">De app mag nog geen muziekbestanden wijzigen. Er is niets gewijzigd.</string>
+    <string name="song_look_gone">Dit nummer staat niet meer op de telefoon.</string>
+    <string name="song_look_failed">Het zoeken is mislukt. Probeer het later opnieuw.</string>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d suggestie</item>
+        <item quantity="other">%1$d suggesties</item>
+    </plurals>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d nummer heeft suggesties</item>
+        <item quantity="other">%1$d nummers hebben suggesties</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d nummer heeft suggesties, %2$d direct te accepteren.</item>
+        <item quantity="other">%1$d nummers hebben suggesties, %2$d direct te accepteren.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d zou iets veranderen wat er al is; dat bekijk je zelf.</item>
+        <item quantity="other">%1$d zou iets veranderen wat er al is; die bekijk je zelf.</item>
+    </plurals>
+    <string name="list_sugg_text">De app heeft alles klaargezet en nog niets in je bestanden geschreven.</string>
+    <string name="list_sugg_look">Bekijken</string>
+    <string name="list_sugg_accept_all">Alles accepteren</string>
+    <string name="list_accept_title">Aanvullingen en verbeteringen accepteren?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <string name="list_accept_write">De app schrijft in %1$s wat is aangevinkt: hij vult aan wat ontbreekt en verbetert fouten.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">Bij nog %1$d nummer zou hij iets veranderen wat er al is; dat bekijk je zelf.</item>
+        <item quantity="other">Bij nog %1$d nummers zou hij iets veranderen wat er al is; die bekijk je zelf.</item>
+    </plurals>
+    <string name="list_accept_undo">‘%1$s’ zet alles in één keer terug.</string>
+    <string name="list_accept_confirm">Aanvullingen en verbeteringen accepteren</string>
+    <string name="list_accept_label">Suggesties schrijven</string>
+    <string name="list_accept_progress_title">Suggesties schrijven · nummer %1$d van %2$d</string>
+    <string name="list_accept_idle">We beginnen zo: een, twee, drie…</string>
+    <string name="list_accept_cancelling">De app maakt het nummer af dat hij nu schrijft en stopt dan. Dat kan even duren.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Suggesties geaccepteerd</string>
+    <string name="list_accept_end_done_none">Niets geschreven</string>
+    <string name="list_accept_end_cancelled">Gestopt</string>
+    <string name="list_accept_end_no_write_access">De app mag je muziek niet wijzigen</string>
+    <string name="list_accept_end_no_room">Niet genoeg ruimte</string>
+    <string name="list_accept_end_battery_low">Gestopt: batterij bijna leeg</string>
+    <string name="list_accept_end_unreadable">De ronde kon niet verder</string>
+    <string name="list_accept_end_interrupted">De ronde werd te vaak onderbroken</string>
+    <string name="list_accept_why_done">Elk nummer van de ronde is afgehandeld.</string>
+    <string name="list_accept_why_cancelled">Jij hebt hem gestopt. Wat geschreven is, blijft; de andere nummers wachten nog.</string>
+    <string name="list_accept_why_no_write_access">De app mag je muziekbestanden niet (meer) wijzigen, dus stopte hij. Wat geschreven is, blijft; de andere nummers wachten nog.</string>
+    <string name="list_accept_why_no_room">Er is op de telefoon geen ruimte meer voor back-ups, dus stopte de app. Wat geschreven is, blijft; de andere nummers wachten nog.</string>
+    <string name="list_accept_why_battery_low">De telefoon laadt niet op en de batterij is bijna leeg, dus stopte de app. Wat geschreven is, blijft; de andere nummers wachten nog.</string>
+    <string name="list_accept_why_unreadable">De app kon zijn eigen plan voor deze ronde niet lezen, dus stopte hij. Wat geschreven is, blijft en kan ongedaan worden gemaakt; de andere nummers wachten nog.</string>
+    <string name="list_accept_why_interrupted">De ronde werd steeds weer onderbroken zonder verder te komen, dus stopte de app. Wat geschreven is, blijft; de andere nummers wachten nog.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d nummer is niet geschreven:</item>
+        <item quantity="other">%1$d nummers zijn niet geschreven:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">%1$d nummer kwam niet meer aan de beurt; de suggesties wachten nog.</item>
+        <item quantity="other">%1$d nummers kwamen niet meer aan de beurt; de suggesties wachten nog.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">%1$d nummer is geschreven.</item>
+        <item quantity="other">%1$d nummers zijn geschreven.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d nummer kreeg alleen de songtekst, als .lrc-bestand ernaast.</item>
+        <item quantity="other">%1$d nummers kregen alleen de songtekst, als .lrc-bestanden ernaast.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d nummer had niets meer om te schrijven: er is intussen geantwoord.</item>
+        <item quantity="other">%1$d nummers hadden niets meer om te schrijven: er is intussen geantwoord.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d nummer kreeg na de vraag andere suggesties; die wachten op je antwoord.</item>
+        <item quantity="other">%1$d nummers kregen na de vraag andere suggesties; die wachten op je antwoord.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d nummer is door jou of een andere app gewijzigd; de suggesties zijn weg en de app ziet het als nieuw.</item>
+        <item quantity="other">%1$d nummers zijn door jou of een andere app gewijzigd; de suggesties zijn weg en de app ziet ze als nieuw.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d nummer is weg of kan niet worden geopend.</item>
+        <item quantity="other">%1$d nummers zijn weg of kunnen niet worden geopend.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d nummer: Android stond de wijziging niet toe; de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers: Android stond de wijziging niet toe; de suggesties wachten.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d nummer was de hele tijd in gebruik door de app; de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers waren de hele tijd in gebruik door de app; de suggesties wachten.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d nummer: de telefoon had de laatste wijziging nog niet opgemerkt, dus bleef de app eraf; de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers: de telefoon had de laatste wijziging nog niet opgemerkt, dus bleef de app eraf; de suggesties wachten.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d nummer: geen ruimte voor de back-up; de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers: geen ruimte voor de back-up; de suggesties wachten.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d nummer kon niet worden geschreven; het bestand is zoals het was en de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers konden niet worden geschreven; de bestanden zijn zoals ze waren en de suggesties wachten.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d nummer eindigde met een fout en de app weet niet wat er in het bestand staat; hij controleert het als hij weer start.</item>
+        <item quantity="other">%1$d nummers eindigden met een fout en de app weet niet wat er in de bestanden staat; hij controleert het als hij weer start.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d nummer is van een type bestand dat de app niet kan schrijven; de suggesties wachten.</item>
+        <item quantity="other">%1$d nummers zijn van een type bestand dat de app niet kan schrijven; de suggesties wachten.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">Er loopt al een ronde; de kaart laat zien hoe ver die is.</string>
+    <string name="list_accept_note_nothing_to_write">Er wacht niets meer wat de app kan schrijven. Er is niets gestart.</string>
+    <string name="list_accept_note_could_not_start">De ronde kon niet starten. Er is niets geschreven.</string>
+    <string name="list_accept_note_run_not_last">Deze ronde is niet meer de nieuwste, dus er is niets ongedaan gemaakt.</string>
+    <string name="list_accept_note_could_not_ask">De app kon niet lezen wat er wacht. Er is niets gestart.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Moet de app het gewoon doen of eerst vragen?</string>
+    <string name="setup_mode_text">Kies hoe de app met je muziekbestanden werkt.</string>
+    <string name="setup_mode_state_off">Nog niet gekozen</string>
+    <string name="setup_mode_state_on">Gekozen</string>
+    <string name="mode_group">Hoe de app werkt</string>
+    <string name="mode_auto_title">Gewoon doen</string>
+    <string name="mode_manual_title">Eerst vragen</string>
+    <string name="setup_mode_auto_text">De app vult meteen aan wat ontbreekt en verbetert ook wat er is: titels, artiesten, genres en hoezen. Andere wijzigingen stelt hij alleen voor.</string>
+    <string name="setup_mode_manual_text">De app zet alles klaar en schrijft pas als je akkoord gaat.</string>
+    <string name="setup_mode_note_auto">De app wijzigt je muziekbestanden vanzelf. Hij vult tags, hoezen en songteksten aan en verbetert ook wat er is. Elke wijziging heeft bij het nummer ‘%1$s’. Je kunt dit later in de instellingen veranderen.</string>
+    <string name="setup_mode_note_manual">De app wijzigt je muziekbestanden alleen als je iets accepteert: tags, hoezen en songteksten. Elke wijziging heeft bij het nummer ‘%1$s’. Je kunt dit later in de instellingen veranderen.</string>
+    <string name="setup_existing_note_unknown">Nummers die al op de telefoon staan, worden ook bewerkt. Dat duurt veel nachten.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">Ook het %1$d nummer dat al op de telefoon staat, wordt bewerkt. Dat duurt veel nachten.</item>
+        <item quantity="other">Ook de %1$d nummers die al op de telefoon staan, worden bewerkt. Dat duurt veel nachten.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">Ook het %1$d nummer dat al op de telefoon staat, wordt bewerkt.</item>
+        <item quantity="other">Ook de %1$d nummers die al op de telefoon staan, worden bewerkt.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Alleen nieuwe nummers worden bewerkt. Je kunt dit later in de instellingen veranderen.</string>
+    <string name="setup_bar_title">Wat heeft een nummer nodig om jouw podium op te mogen?</string>
+    <string name="setup_bar_text">Kies wat een nummer nodig heeft om aan de eisen te voldoen. Wat je uitzet, wordt niet gecontroleerd en niet bewerkt.</string>
+    <string name="setup_bar_state_off">Nog niet gekozen</string>
+    <string name="setup_bar_state_on">Gekozen</string>
+    <string name="setup_bar_line_album">Zoekt het album als het ontbreekt.</string>
+    <string name="setup_bar_line_year">Zoekt het jaar als het ontbreekt.</string>
+    <string name="setup_bar_line_track">Zoekt het tracknummer als het ontbreekt.</string>
+    <string name="setup_bar_line_mood">Herkent de sfeer van een nummer op het gehoor. Daarvoor moeten modellen worden gedownload.</string>
+    <string name="setup_bar_line_lyrics">Vindt songteksten met tijden of synchroniseert ze op de telefoon. Daarvoor moeten modellen worden gedownload.</string>
+    <string name="setup_bar_line_quality">Wijst nummers van lage kwaliteit aan.</string>
+    <string name="setup_bar_note">Je kunt dit later veranderen in de instellingen onder ‘Jouw eisen’.</string>
+    <string name="setup_bar_nothing">Staat alles uit, dan heeft de app een vrije avond en doet hij niets.</string>
+    <string name="settings_mode_text">Moet de app het gewoon doen of eerst vragen? Hij wijzigt je muziekbestanden alleen zoals je hier kiest.</string>
+    <string name="settings_mode_auto_sub">Vult zonder vragen aan wat ontbreekt en verbetert titels, artiesten, genres en hoezen; andere wijzigingen worden alleen voorgesteld</string>
+    <string name="settings_mode_manual_sub">Zet alles klaar en schrijft niets tot je akkoord gaat</string>
+    <string name="settings_mode_q_title">Terug naar ‘Gewoon doen’?</string>
+    <string name="settings_mode_q_text">De app schrijft dan in %1$s wat hij heeft klaargezet: hij vult aan wat ontbreekt en verbetert fouten. Wat iets zou veranderen dat er al is, blijft een suggestie, en wat je hebt afgewezen blijft afgewezen.</string>
+    <string name="settings_mode_q_confirm">Omschakelen</string>
+    <string name="settings_mode_note_manual">Vanaf nu schrijft de app niets vanzelf. Een nummer dat precies nu wordt geschreven, wordt nog afgemaakt.</string>
+    <string name="settings_mode_note_manual_run">Vanaf nu schrijft de app niets vanzelf. Een nummer dat precies nu wordt geschreven, wordt nog afgemaakt, en de ronde ‘Alles accepteren’ loopt door tot hij klaar is of je hem in de lijst annuleert.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">De app schrijft nu in %1$d nummer. De lijst laat zien hoe ver hij is.</item>
+        <item quantity="other">De app schrijft nu in %1$d nummers. De lijst laat zien hoe ver hij is.</item>
+    </plurals>
+    <string name="settings_mode_note_running">Er loopt een ronde ‘Alles accepteren’. De app blijft op ‘Eerst vragen’; schakel opnieuw om als hij klaar is.</string>
+    <string name="settings_mode_note_could_not_ask">De app kon niet tellen wat er wacht en blijft dus op ‘Eerst vragen’.</string>
+    <string name="settings_mode_note_could_not_start">De app kon niet beginnen met schrijven en blijft dus op ‘Eerst vragen’. Er is niets geschreven.</string>
+    <string name="settings_mode_note_could_not_save">De keuze kon niet worden opgeslagen, dus de app blijft zoals hij was.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">De app schrijft in %d nummer zoals afgesproken, maar ‘Gewoon doen’ kon niet worden opgeslagen: de app blijft op ‘Eerst vragen’.</item>
+        <item quantity="other">De app schrijft in %d nummers zoals afgesproken, maar ‘Gewoon doen’ kon niet worden opgeslagen: de app blijft op ‘Eerst vragen’.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">De keuze kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
+    <string name="news_label">Nieuw in versie %1$d</string>
+    <string name="news_tick">Laat het me weer weten na de volgende update</string>
+    <string name="news_close">Begrepen</string>
+    <string name="news_settings_title">Nieuws</string>
+    <string name="news_settings_switch">Nieuws na een update</string>
+    <string name="news_settings_switch_sub">Een venster vertelt wat er nieuw is als je een versie voor het eerst opent</string>
+    <string name="news_settings_open">Wat is er nieuw</string>
+    <string name="news_settings_open_sub">Toont het nieuws van deze versie nog eens</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Instellingen, vers betegeld.</string>
+    <string name="news_9_1_title">Instellingen als tegels</string>
+    <string name="news_9_1_text">Elke tegel toont met een plaatje en een regel hoe dat onderdeel is ingesteld. Een tik opent het.</string>
+    <string name="news_9_2_title">Een balk onderaan</string>
+    <string name="news_9_2_text">Nummers, Suggesties, Logboek en Instellingen zijn één tik ver weg. ‘Nu bewerken’ is de knop ernaast.</string>
+    <string name="news_9_3_title">Het logboek</string>
+    <string name="news_9_3_text">Dag voor dag laat het zien wat de app aan je nummers veranderde, voor en na.</string>
+    <string name="news_9_4_title">Zelf een nummer herkennen</string>
+    <string name="news_9_4_text">Herkent de app een nummer niet, zoek het dan zelf en kies het juiste resultaat. De knop staat bij het nummer.</string>
+    <string name="news_9_5_title">Overgeslagen</string>
+    <string name="news_9_5_text">De app blijft nu af van mappen en nummers die je overslaat. Je vindt het in de instellingen en in het menu van een nummer.</string>
+    <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
+    <string name="news_8_1_title">Wat de app doet</string>
+    <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>
+    <string name="news_8_2_title">Door jou afgewezen</string>
+    <string name="news_8_2_text">Wat je afwees, wacht bij het nummer onder ‘Door jou afgewezen’. ‘Toch voorstellen’ haalt het terug; ‘Opnieuw beginnen’ in het menu van het nummer start helemaal opnieuw.</string>
+    <string name="news_8_3_title">Wat de app veranderde</string>
+    <string name="news_8_3_text">Het nummer laat zien wat de app veranderde, voor en na. Elke wijziging kan ongedaan worden gemaakt.</string>
+    <string name="news_8_4_title">Twee schakelaars voor hoezen</string>
+    <string name="news_8_4_text">In de instellingen zijn ‘Ontbrekende hoezen aanvullen’ en ‘Bestaande hoezen verbeteren’ nu twee schakelaars.</string>
+    <string name="news_8_5_title">Wat ‘Gewoon doen’ verandert</string>
+    <string name="news_8_5_text">De instellingen zeggen nu wat ‘Gewoon doen’ echt verandert, voor je het aanzet.</string>
+    <string name="news_7_catcher">De app schrijft weer, en als je wilt vraagt hij eerst.</string>
+    <string name="news_7_1_title">Eerst vragen</string>
+    <string name="news_7_1_text">De app zet alles klaar en schrijft pas als je akkoord gaat. Je kiest dit in de instellingen onder Werk.</string>
+    <string name="news_7_2_title">Suggesties</string>
+    <string name="news_7_2_text">Je ziet elke wijziging als ‘voor → na’ en vinkt aan wat je wilt.</string>
+    <string name="news_7_3_title">Eén keer openen is genoeg</string>
+    <string name="news_7_3_text">Nieuwere versies van GrapheneOS laten de app pas schrijven nadat hij is geopend. Een melding herinnert je daaraan na nieuwe downloads.</string>
+</resources>
