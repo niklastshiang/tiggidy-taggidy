@@ -4,8 +4,8 @@ import java.time.LocalDate
 
 /**
  * What Claude used to build the app, for the page "About" (SPEC-lively-look 11): the sum of all
- * records in `docs/usage/` up to [UNTIL]. `AboutPageTest` compares it with them; it is brought up to
- * date with each release.
+ * records in `docs/usage/` up to [UNTIL]. `AboutPageTest` compares it with them; it is brought up
+ * to date with each release.
  */
 internal object AiUsage {
     const val TOKENS = 3_972_547_230L

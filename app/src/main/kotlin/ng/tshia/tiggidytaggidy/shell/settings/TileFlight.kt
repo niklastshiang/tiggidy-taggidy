@@ -273,7 +273,7 @@ internal fun Rising(arrival: () -> Float, content: @Composable () -> Unit) {
     Layout(content) { rows, constraints ->
         val placed = rows.map {
             it.measure(
-                constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+                constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity),
             )
         }
         layout(constraints.maxWidth, placed.sumOf { it.height }) {
