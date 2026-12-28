@@ -150,7 +150,9 @@ class PlacesBarTest {
             val bounds = names.map { compose.onNodeWithContentDescription(it).getBoundsInRoot() }
             assertTrue("inside on the left", bounds.first().left >= bar.left)
             assertTrue("inside on the right", bounds.last().right <= bar.right)
-            bounds.zipWithNext { a, b -> assertTrue("$a and $b overlap", a.right <= b.left + 1.dp) }
+            for ((a, b) in bounds.zipWithNext()) {
+                assertTrue("$a and $b overlap", a.right <= b.left + 1.dp)
+            }
             picture("$picture-${shown.name.lowercase()}")
         }
     }
