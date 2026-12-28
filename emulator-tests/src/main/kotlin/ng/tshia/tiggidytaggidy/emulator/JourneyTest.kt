@@ -111,10 +111,17 @@ class JourneyTest {
     }
 
     @Test
-    fun t7_the_settings_open_and_close() {
+    fun t7_the_bar_leads_to_every_place_and_back_leads_to_the_songs() {
         app.open()
-        app.tap(app.described("title_settings"))
-        app.waitFor("the settings", app.shown("title_settings"), SCREEN)
+        for ((place, sign) in
+            listOf(
+                "place_suggestions" to "place_suggestions",
+                "place_log" to "log_sub",
+                "title_settings" to "title_settings",
+            )) {
+            app.tap(app.described(place))
+            app.waitFor("the place $place", app.shown(sign), SCREEN)
+        }
         app.device.pressBack()
         app.waitFor("the list after the settings", app.shown("list_title"), SCREEN)
         SystemClock.sleep(500)

@@ -38,7 +38,7 @@ One install, in this order; the first sets the app up.
 | t4 | search one of the 750, open it, back to the list | 10 s a screen |
 | t5 | a song arrives while the app is away, for a second only, so that the list still looks through the songs (F25); it is listed on return, the count of the others stays | 45 s |
 | t6 | five songs are deleted while the app is away; the count follows | 45 s |
-| t7 | the settings and back | 10 s a screen |
+| t7 | the bar at the bottom: Suggestions, Log and Settings one after the other, then back to the songs (SPEC-settings-tiles 6) | 10 s a screen |
 
 Measured on GitHub's machines on 2026-12-28, over four runs: the reading 62 to 128 s, back from the home screen 0.4 to 2 s, a
 cold start 6 to 14 s, a new or deleted song 6 to 12 s. The time each wait took is in the output. The limits are far above it on purpose: an emulator on a shared machine says
