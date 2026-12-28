@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.Place
@@ -28,8 +29,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * front when it is on top. [onLicences] opens the licences, [onCleanUp] the clean-up of the lyrics,
  * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
- * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [suggestions]
- * and [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out".
+ * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [counts] and
+ * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out".
  */
 @Composable
 fun SettingsRoute(
@@ -43,7 +44,7 @@ fun SettingsRoute(
     details: StatusDetailsController? = null,
     place: SettingsPlace? = null,
     onOpen: (SettingsPlace) -> Unit = {},
-    suggestions: Int = 0,
+    counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     leaveOut: LeaveOutController? = null,
 ) {
@@ -95,7 +96,7 @@ fun SettingsRoute(
         }
     val shown = state ?: return
     if (place == null) {
-        SettingsTiles(shown, onOpen, modifier, doing, suggestions, onPlace, onTop)
+        SettingsTiles(shown, onOpen, modifier, doing, counts, onPlace, onTop)
         return
     }
     SettingsPage(

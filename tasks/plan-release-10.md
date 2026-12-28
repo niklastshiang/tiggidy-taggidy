@@ -16,6 +16,15 @@ Chosen by the owner on 2026-12-28 from a card: album artist, disc number, loudne
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone.
 
+## A number for new songs (`SPEC-new-songs-badge.md`, drawing `docs/drawings/release10/new-songs-badge.png`)
+
+The owner's idea of 2026-12-28; its own branch and pull request, stacked on the tags' because both raise the database's version.
+
+- [x] **library-88**: which songs the owner has seen (database version 25).
+- [x] **app-shell-159**: the number on Songs, in the pill and at the corner.
+
+Its phone steps are in the spec.
+
 ## Open phone and eyes steps
 
 - [ ] Time and heat of the loudness measurement beside the tempo's; whether the two should share the decoding.

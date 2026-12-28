@@ -25,14 +25,15 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * Versions 15 to 24 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
+ * Versions 15 to 25 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
  * owner kept (SPEC-names 8) in release 5, the tables `quality_check` (SPEC-quality-check 1, 5) and
  * `covers_found` (SPEC-cover 13) in release 6, the tables `suggestions` and `declined`
  * (SPEC-suggestions 1, 9) in release 7, to which the names kept moved; added to a database that has
  * songs in it; the columns `pipeline.later_failures` and `pipeline.later_day`
  * (SPEC-lyrics-artist-fallback 9) in release 8, and the table `run_journal` (SPEC-status 9,
  * library-33), and the column `undo.changes` (SPEC-changes-shown 1, library-84); the table
- * `loudness` and the columns for it and the disc (SPEC-more-tags) in release 10.
+ * `loudness` and the columns for it and the disc (SPEC-more-tags) and the column `songs.seen`
+ * (SPEC-new-songs-badge) in release 10.
  */
 @RunWith(RobolectricTestRunner::class)
 class QueueDatabaseUpgradeTest {
@@ -59,12 +60,13 @@ class QueueDatabaseUpgradeTest {
         }
 
     @Test
-    fun aNewDatabaseHasTheTablesOfVersionTwentyFour() {
-        assertEquals(24, db.readableDatabase.version)
-        // How often the owner's taps put a song back in the queue (review fix F3).
+    fun aNewDatabaseHasTheTablesOfVersionTwentyFive() {
+        assertEquals(25, db.readableDatabase.version)
+        // How often the owner's taps put a song back in the queue (review fix F3), and whether he
+        // has seen it in the list (SPEC-new-songs-badge).
         assertEquals(
-            "requeues INTEGER notnull=1 pk=0",
-            columns(db, "songs").last(),
+            listOf("requeues INTEGER notnull=1 pk=0", "seen INTEGER notnull=1 pk=0"),
+            columns(db, "songs").takeLast(2),
         )
         assertEquals(emptyList<String>(), columns(db, "names_kept"))
         assertEquals(
@@ -236,7 +238,7 @@ class QueueDatabaseUpgradeTest {
             db.writableDatabase.execSQL("INSERT INTO names_kept VALUES ('$two', 'U', 'B')")
         }
 
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         assertEquals(
@@ -264,7 +266,7 @@ class QueueDatabaseUpgradeTest {
     @Test
     fun theUpgradeFromVersionSixteenWithNothingKeptAddsBothTablesEmpty() {
         upgradeFromSixteen {}
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(0L, count("declined"))
         assertEquals(0L, count("suggestions"))
         assertEquals(emptyList<String>(), columns(db, "names_kept"))
@@ -305,7 +307,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(
             before - "names_kept",
             (before - "names_kept").keys.associateWith { count(it) },
@@ -343,7 +345,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(listOf(uri), SongQueue(db).all().map { it.uri })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         for ((table, expected) in fresh) assertEquals(table, expected, columns(db, table))
@@ -373,7 +375,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(2L, count("pipeline"))
         val again = PipelineMemory(db)
         assertEquals(Memory.Waiting("words"), again.recall(uri, stamp))
@@ -412,7 +414,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         val again = PipelineMemory(db)
         assertEquals(Memory.NoLyrics(2u, 19_000), again.recall(two, stamp))
         assertEquals(
@@ -456,7 +458,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         assertEquals(Memory.NoLyrics(2u, 19_000), PipelineMemory(db).recall(two, stamp))
         assertEquals(0L, count("run_journal"))
@@ -493,7 +495,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         val old = UndoSteps(db).newest(uri)!!
         assertEquals("p", old.part)
@@ -530,7 +532,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         val again = SongQueue(db)
         assertEquals(
@@ -565,7 +567,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(tables, columns(db, "left_out") to columns(db, "generations"))
         val queue = SongQueue(db)
         assertEquals(listOf(song), queue.all())
@@ -591,7 +593,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(24, db.readableDatabase.version)
+        assertEquals(25, db.readableDatabase.version)
         assertEquals(now, now.keys.associateWith { columns(db, it) })
         assertEquals(listOf(song), SongQueue(db).all())
         // Not counted then: unknown, not zero.
@@ -602,5 +604,28 @@ class QueueDatabaseUpgradeTest {
         val gain = Measured.Loudness(TrackGain(-650, 988_553u))
         LoudnessMemory(db).remember(uri, stamp, gain)
         assertEquals(gain, LoudnessMemory(db).recall(uri, stamp))
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwentyFourAnnouncesNoSongThatWasThere() {
+        val now = columns(db, "songs")
+        val there = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 8)
+        val later = there.copy(uri = Uri.parse("content://media/external/audio/media/2"))
+        SongQueue(db).enqueue("external", emptyList(), 7)
+        SongQueue(db).enqueue("external", listOf(there), 8)
+        assertEquals(Origin.NEW, SongQueue(db).origin(there))
+        dropSeen(db.writableDatabase)
+        db.writableDatabase.version = 24
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(25, db.readableDatabase.version)
+        assertEquals(now, columns(db, "songs"))
+        val queue = SongQueue(db)
+        assertEquals(listOf(there), queue.all())
+        assertEquals(emptySet<Uri>(), queue.unseen())
+        // One that comes after the update is new.
+        queue.enqueue("external", listOf(later), 9)
+        assertEquals(setOf(later.uri), queue.unseen())
     }
 }

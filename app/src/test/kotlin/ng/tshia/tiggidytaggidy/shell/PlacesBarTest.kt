@@ -51,6 +51,7 @@ class PlacesBarTest {
 
     private var place by mutableStateOf(Place.SONGS)
     private var count by mutableStateOf(0)
+    private var new by mutableStateOf(0)
     private val taps = mutableListOf<Place>()
     private var works = 0
 
@@ -62,7 +63,7 @@ class PlacesBarTest {
                     Box(Modifier.fillMaxSize()) {
                         PlacesBar(
                             place,
-                            count,
+                            BarCounts(new, count),
                             onPlace = { taps += it },
                             onWork = if (work) ({ works++ }) else null,
                         )
@@ -139,9 +140,45 @@ class PlacesBarTest {
         compose.onNodeWithContentDescription("Songs").assert(none)
     }
 
+    @Test
+    fun songsSayHowManyAreNewWhetherShownOrNot() {
+        show()
+        val none = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+        compose.onNodeWithContentDescription("Songs").assert(none)
+        for (shown in listOf(Place.SONGS, Place.LOG)) {
+            place = shown
+            for ((number, words) in listOf(1 to "1 new song", 2 to "2 new songs")) {
+                new = number
+                compose.waitForIdle()
+                compose
+                    .onNodeWithContentDescription("Songs")
+                    .assert(
+                        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, words),
+                    )
+            }
+        }
+        compose.onNodeWithContentDescription("Suggestions").assert(none)
+    }
+
+    @Test
+    fun thePillMakesRoomForTheNumberBesideTheName() {
+        show()
+        val without = widthOf("Songs")
+        new = 1
+        compose.waitForIdle()
+        val one = widthOf("Songs")
+        assertTrue("$one is wider than $without", one >= without + 18.dp)
+        // The largest number has room beside the name on a phone, too.
+        new = 100
+        compose.waitForIdle()
+        assertTrue(widthOf("Songs") > one)
+        picture("new-songs-many")
+    }
+
     /** The bar's items lie in it side by side, and the one shown is a pill or a whole icon. */
     private fun check(names: List<String>, scale: Float, picture: String) {
         count = 120
+        new = 2
         show(scale)
         val bar = compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot()
         for (shown in Place.entries) {

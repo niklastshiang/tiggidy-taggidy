@@ -124,3 +124,6 @@ Drawn by Claude on 2026-12-28 (`SPEC-more-tags.md`), after the owner had chosen 
 `more-tags.html` holds six boards (the bar's page with the three off and on, the song with gaps and filled, the log, the bar dark),
 `more-tags.png` is its render. The "neu" beside the three names marks them in the drawing only, the app does not show it. Songs and
 artists are invented.
+
+`new-songs-badge.html` and its render `new-songs-badge.png` (Claude, 2026-12-28, `SPEC-new-songs-badge.md`; the owner sees it with the
+pull request) show the bar six times: the number of new songs in the pill, at the corner, "99+", light and dark.

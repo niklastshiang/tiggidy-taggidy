@@ -60,6 +60,9 @@ fun ListRoute(
     FollowWhile(onTop, everyMillis = STATUS_TICK_MS) { controller.refreshStatus() }
     WatchPlugAndNetwork(onTop) { controller.refreshStatus() }
     WatchWhileStarted(onTop, controller::watchStatus)
+    // Asked of what is drawn, not of the tap: from Suggestions to the log the songs are the list's
+    // place again, but nobody sees them (SPEC-new-songs-badge 2).
+    WatchWhileStarted(onTop && state?.onlySuggestions == false, controller::watchSongs)
     state?.let { shown ->
         ListScreen(
             shown,

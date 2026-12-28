@@ -292,4 +292,16 @@ class LeftOutTest {
         queue.enqueue("primary", listOf(inside), 3)
         assertNull(queue.state(inside))
     }
+
+    @Test
+    fun whatTheOwnerBringsBackIsNoNewsButASongThatCameMeanwhileIs() {
+        place(1, "Music/Books/")
+        index.refresh()
+        leftOut.leaveOutFolder("Music/Books/")
+        leftOut.takeInFolder("Music/Books/")
+        place(2, "Music/")
+        index.refresh()
+        assertEquals(listOf(1, 2), known())
+        assertEquals(setOf(uri(2)), queue.unseen())
+    }
 }

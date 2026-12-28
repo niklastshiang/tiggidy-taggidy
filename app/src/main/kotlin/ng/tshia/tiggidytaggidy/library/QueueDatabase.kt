@@ -35,7 +35,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * left out, and how often a volume was marked to be read in full since it last was
  * (SPEC-leave-out), version 24 (loudness-2) the `loudness` table: what was measured per song and
  * file, the columns `disc_number` and `track_gain` of `song_index`, and `loudness` of
- * `run_journal`: the songs left to measure (SPEC-more-tags).
+ * `run_journal`: the songs left to measure (SPEC-more-tags), version 25 (library-88) the column
+ * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -57,7 +58,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 kept_date_modified INTEGER,
                 kept_generation_modified INTEGER,
                 set_aside INTEGER NOT NULL DEFAULT 0,
-                requeues INTEGER NOT NULL DEFAULT 0
+                requeues INTEGER NOT NULL DEFAULT 0,
+                seen INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -159,6 +161,12 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE song_index ADD COLUMN track_gain INTEGER")
         }
         if (oldVersion in 20..23) db.execSQL("ALTER TABLE run_journal ADD COLUMN loudness INTEGER")
+        // Whether the owner has seen a new song in the list; every song of an older version counts
+        // as seen, or the update itself would announce them all (SPEC-new-songs-badge 3).
+        if (oldVersion < 25) {
+            db.execSQL("ALTER TABLE songs ADD COLUMN seen INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("UPDATE songs SET seen = 1")
+        }
     }
 
     /**
@@ -610,7 +618,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 24
+        private const val VERSION = 25
 
         @Volatile private var shared: QueueDatabase? = null
 

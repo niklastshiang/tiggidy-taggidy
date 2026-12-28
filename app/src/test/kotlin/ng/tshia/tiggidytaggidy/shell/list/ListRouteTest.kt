@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,6 +101,7 @@ class ListRouteTest {
                     settings = { SettingsSnapshot() },
                     steps = { steps },
                     genreMoodOpen = { genreMoodOpen },
+                    unseen = { unseen },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = FoldStore(prefs),
@@ -111,6 +113,7 @@ class ListRouteTest {
             cancelAlignment = { cancels++ },
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
+            markSeen = { unseen = unseen - it },
             acceptGenreMood = {
                 genreMoodAccepts++
                 genreMoodOpen = false
@@ -125,6 +128,7 @@ class ListRouteTest {
     @Before fun clean() = prefs.edit().clear().commit().let {}
 
     private var onTop by mutableStateOf(true)
+    private var unseen = emptySet<Uri>()
 
     private fun show() {
         compose.setContent {
@@ -185,6 +189,30 @@ class ListRouteTest {
         compose.runOnIdle { onTop = true }
         compose.waitForIdle()
         assertEquals(1, scans)
+    }
+
+    @Test
+    fun newSongsAreSeenOnlyWhereTheSongsAreInFront() {
+        val songs = { controller.state.value!!.arrived.size }
+        unseen = setOf(TestRows.uri(2))
+        controller.lookThrough()
+        show()
+        compose.waitForIdle()
+        assertEquals(1, unseen.size)
+        // To the log, as the shell goes: the list is the songs again, but below another screen.
+        compose.runOnIdle {
+            controller.showSongs()
+            onTop = false
+        }
+        compose.waitForIdle()
+        assertEquals(1, unseen.size)
+        assertEquals(1, songs())
+        compose.runOnIdle { onTop = true }
+        compose.waitForIdle()
+        assertEquals(0, unseen.size)
+        assertEquals(1, songs())
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        assertEquals(0, songs())
     }
 
     @Test

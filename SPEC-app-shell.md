@@ -218,7 +218,8 @@ The rules are in the five delta specs; what follows says only where each piece s
 (`PlacesBar`), so the list's top has no buttons for the settings and for "Work on songs now" any more: that one is
 beside the bar. The filter "With suggestions" is the place Suggestions. The log (`LogScreen`) lists what the app changed, from
 the undo steps. A song that is not recognised, or not for sure, has "Assign song" on that card (`SPEC-assign.md`), and the
-song's menu has a third entry, "Leave out this song" (`SPEC-leave-out.md`).
+song's menu has a third entry, "Leave out this song" (`SPEC-leave-out.md`). Since release 10 the bar's Songs has the number of
+new songs the owner has not seen yet (`SPEC-new-songs-badge.md`).
 
 ## Rules (tested)
 
