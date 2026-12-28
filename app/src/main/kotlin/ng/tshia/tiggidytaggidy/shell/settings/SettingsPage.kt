@@ -2,9 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,12 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
@@ -100,7 +102,10 @@ fun SettingsPage(
     modifier: Modifier = Modifier,
     modeSwitch: ModeSwitch = ModeSwitch(),
     details: StatusDetails? = null,
+    onTop: Boolean = true,
 ) {
+    val seen = rememberSeen(rememberBeats(onTop))
+    val flight = LocalTileFlight.current
     Column(
         modifier
             .fillMaxSize()
@@ -108,23 +113,69 @@ fun SettingsPage(
             .padding(start = 12.dp, end = 12.dp, bottom = 32.dp),
     ) {
         ScreenTop(stringResource(place.title), onBack, PageTitleSteps)
-        PageHead(place) { PlacePicture(place, state, details, it) }
-        PlaceContent(place, state, actions, modeSwitch, details)
+        PageHead(place, placeDrawing(place, state, details, seen.beat), seen)
+        Rising({ flight?.arrival ?: 1f }) {
+            PlaceContent(place, state, actions, modeSwitch, details)
+        }
     }
 }
 
-/** The head of the page of [place]: its [picture], drawn larger than on the tile. */
+/**
+ * The head of the page of [place]: its picture, [drawing], larger than on the tile it grew from.
+ * That of "About" also names the app and its version.
+ */
 @Composable
-internal fun PageHead(place: SettingsPlace, picture: @Composable (Modifier) -> Unit) {
-    Box(
+internal fun PageHead(place: SettingsPlace, drawing: Drawing, seen: Seen) {
+    val picture = Modifier.tilePictureLanding(place).then(seen.place)
+    Column(
         Modifier.fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(32.dp))
+            .tileLanding(place, drawing)
+            .clip(RoundedCornerShape(HeadCorner))
             .background(place.container(MaterialTheme.colorScheme))
-            .testTag(PAGE_PICTURE_TAG),
-        Alignment.Center,
+            .testTag(PAGE_PICTURE_TAG)
+            .heightIn(min = 200.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        Arrangement.Center,
+        Alignment.CenterHorizontally,
     ) {
-        picture(Modifier.size(320.dp, 160.dp))
+        when (place) {
+            SettingsPlace.BAR -> Picture(drawing, picture.fillMaxWidth().height(80.dp))
+            SettingsPlace.ABOUT -> {
+                Picture(drawing, picture.size(320.dp, 124.dp))
+                AppName()
+            }
+            else -> Picture(drawing, picture.size(320.dp, 160.dp))
+        }
+    }
+}
+
+/** The app's name and version; they come in when the tile has landed. */
+@Composable
+private fun AppName() {
+    val flight = LocalTileFlight.current
+    val seen by
+        animateFloatAsState(
+            if (flight?.hides(SettingsPlace.ABOUT) == true) 0f else 1f,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "name",
+        )
+    Column(
+        Modifier.padding(top = 6.dp).graphicsLayer { alpha = seen },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.app_name),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 20.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            stringResource(R.string.tile_about_version, BuildConfig.VERSION_NAME),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
     }
 }
 
@@ -396,33 +447,6 @@ private fun SetupPage(state: SettingsState, onFix: (StepStatus) -> Unit) {
         state.requirements.forEachIndexed { index, status ->
             RequirementRow(status, onFix, segmentedShape(index, state.requirements.size))
         }
-    }
-}
-
-@Composable
-private fun AboutPage(state: SettingsState, actions: PageActions) {
-    LinkRow(
-        stringResource(R.string.licences_title),
-        stringResource(R.string.settings_licences_sub),
-        segmentedShape(0, 1),
-        actions.licences,
-        Modifier.padding(top = 14.dp),
-    )
-    Section(R.string.news_settings_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        SwitchRow(
-            stringResource(R.string.news_settings_switch),
-            stringResource(R.string.news_settings_switch_sub),
-            state.newsWanted,
-            onChange = actions.newsWanted,
-            shape = segmentedShape(0, 2),
-        )
-        LinkRow(
-            stringResource(R.string.news_settings_open),
-            stringResource(R.string.news_settings_open_sub),
-            segmentedShape(1, 2),
-            actions.whatIsNew,
-        )
     }
 }
 

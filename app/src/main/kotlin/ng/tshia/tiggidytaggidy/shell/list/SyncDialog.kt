@@ -2,24 +2,45 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.LOW_BATTERY_PERCENT
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+
+/** The tag of the room around the dialog, for tests. */
+internal const val SYNC_GROUND_TAG = "sync-ground"
 
 /**
  * What "Synchronise now" asks before it starts (SPEC-app-shell, *The list*): what happens, what it
@@ -30,7 +51,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
  * those, run only with the charger (SPEC-quality-check, SPEC-tempo 7); [lowWithoutCharger] (the
  * charge is at the floor or under it and the phone is not charging) says that nothing starts
  * instead of where it stops. While an alignment already runs (the progress card is shown) there is
- * nothing to start: it says so and only closes.
+ * nothing to start: it says so and only closes. A tap beside it closes it, too; [onBeside] is told
+ * where on the screen it was.
  */
 @Composable
 internal fun SyncDialog(
@@ -39,43 +61,82 @@ internal fun SyncDialog(
     charging: Boolean = false,
     onStart: () -> Unit,
     onDismiss: () -> Unit,
+    onBeside: (Offset) -> Unit = { onDismiss() },
 ) {
     val running = state.progress != null
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            if (running) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) }
-            } else {
-                TextButton(onClick = onStart) { Text(stringResource(R.string.sync_start)) }
-            }
-        },
-        dismissButton =
-            if (running) {
-                null
-            } else {
-                { TextButton(onClick = onDismiss) { Text(stringResource(R.string.list_cancel)) } }
-            },
-        title = { Text(stringResource(R.string.sync_title)) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+    val title = stringResource(R.string.sync_title)
+    // Built by hand and not with AlertDialog, which does not say where a tap beside it was.
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        val ground = remember { Ground() }
+        Box(
+            Modifier.fillMaxSize()
+                .testTag(SYNC_GROUND_TAG)
+                .onPlaced { ground.coordinates = it }
+                .pointerInput(onBeside) {
+                    detectTapGestures { at ->
+                        ground.coordinates
+                            ?.takeIf { it.isAttached }
+                            ?.let { onBeside(it.localToScreen(at)) }
+                    }
+                }
+                .padding(24.dp),
+            Alignment.Center,
+        ) {
+            Surface(
+                Modifier.widthIn(min = 280.dp, max = 560.dp)
+                    .semantics { paneTitle = title }
+                    // A tap on the dialog itself is not one beside it.
+                    .pointerInput(Unit) { detectTapGestures {} },
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
             ) {
-                for (line in syncLines(state, lowWithoutCharger, charging)) {
-                    when (line) {
-                        is SyncLine.Str ->
-                            Line(
-                                if (line.argument == null) stringResource(line.text)
-                                else stringResource(line.text, line.argument),
-                            )
-                        is SyncLine.Count ->
-                            Line(pluralStringResource(line.text, line.count, line.count))
+                Column(Modifier.padding(24.dp), Arrangement.spacedBy(16.dp)) {
+                    Text(
+                        title,
+                        color = AlertDialogDefaults.titleContentColor,
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Column(
+                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        Arrangement.spacedBy(10.dp),
+                    ) {
+                        for (line in syncLines(state, lowWithoutCharger, charging)) {
+                            SyncLineText(line)
+                        }
+                    }
+                    Row(
+                        Modifier.align(Alignment.End),
+                        Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (running) {
+                            TextButton(onDismiss) { Text(stringResource(R.string.dialog_close)) }
+                        } else {
+                            TextButton(onDismiss) { Text(stringResource(R.string.list_cancel)) }
+                            TextButton(onStart) { Text(stringResource(R.string.sync_start)) }
+                        }
                     }
                 }
             }
-        },
-    )
+        }
+    }
+}
+
+/** Where the dialog's window lies; not a state, since only a tap asks for it. */
+private class Ground {
+    var coordinates: LayoutCoordinates? = null
+}
+
+@Composable
+private fun SyncLineText(line: SyncLine) {
+    when (line) {
+        is SyncLine.Str ->
+            Line(
+                if (line.argument == null) stringResource(line.text)
+                else stringResource(line.text, line.argument),
+            )
+        is SyncLine.Count -> Line(pluralStringResource(line.text, line.count, line.count))
+    }
 }
 
 @Composable
@@ -135,9 +196,8 @@ internal fun syncLines(
             // What the run does about a network with a data limit (SPEC-status F6).
             add(
                 SyncLine.Str(
-                    if (state.manualMetered) R.string.sync_metered_on
-                    else R.string.sync_metered_off,
-                ),
+                    if (state.manualMetered) R.string.sync_metered_on else R.string.sync_metered_off
+                )
             )
             // The same facts as the notices and `AfterRun`: the unmet steps, the bar.
             if (state.notices.any { it.step == SetupStep.BATTERY }) {

@@ -175,6 +175,44 @@ class PlacesBarTest {
         picture("new-songs-many")
     }
 
+    private fun pill() = compose.onNodeWithTag(BAR_PILL_TAG).getBoundsInRoot()
+
+    @Test
+    fun onePillGlidesFromThePlaceLeftToThePlaceChosen() {
+        show()
+        val left = compose.onNodeWithContentDescription("Songs").getBoundsInRoot()
+        assertEquals(left.left.value, pill().left.value, 1f)
+        assertEquals(left.width.value, pill().width.value, 1f)
+        compose.mainClock.autoAdvance = false
+        place = Place.SETTINGS
+        val seen = mutableListOf(pill().left)
+        repeat(100) {
+            compose.mainClock.advanceTimeByFrame()
+            seen += pill().left
+        }
+        val chosen = compose.onNodeWithContentDescription("Settings").getBoundsInRoot()
+        assertEquals(chosen.left.value, pill().left.value, 1f)
+        assertEquals(chosen.width.value, pill().width.value, 1f)
+        val between = seen.filter { it > left.left + 20.dp && it < chosen.left - 20.dp }
+        assertTrue("it is seen on its way: $seen", between.size > 3)
+    }
+
+    @Test
+    fun anIconAndANumberAreAtRestAfterTheirMovement() {
+        assertEquals(0f, swing(0f), 0.01f)
+        assertEquals(0f, swing(1f), 0.01f)
+        assertTrue(swing(0.15f) < -5f)
+        assertEquals(1f, popped(1f), 0.01f)
+        assertTrue(popped(0.6f) > 1f)
+        show()
+        for (shown in Place.entries + Place.SONGS) {
+            place = shown
+            count += 1
+            compose.waitForIdle()
+        }
+        picture("after-every-movement")
+    }
+
     /** The bar's items lie in it side by side, and the one shown is a pill or a whole icon. */
     private fun check(names: List<String>, scale: Float, picture: String) {
         count = 120

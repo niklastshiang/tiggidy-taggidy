@@ -143,6 +143,7 @@ fun SettingsRoute(
         modifier,
         modeSwitch,
         doing,
+        onTop,
     )
 }
 

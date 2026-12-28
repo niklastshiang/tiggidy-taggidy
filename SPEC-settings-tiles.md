@@ -33,7 +33,7 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
    settings leave the top of the list; "Undo the last run" and the search stay there.
 9. **Back** from Suggestions, Log and Settings leads to Songs; from Songs it leaves the app. Changing places never piles screens up.
 10. The last row of every list can be scrolled clear of the bar; the letters of A–Z end above it.
-11. When the system removes animations the pill does not move.
+11. When the system removes animations the pill does not move. (Release 12: how tiles, pictures and the pill move is in `SPEC-lively-look.md`.)
 
 ## Suggestions as a place
 

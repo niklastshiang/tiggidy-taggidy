@@ -991,6 +991,27 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">About</string>
     <string name="settings_licences_sub">The app, its libraries and the models</string>
+    <string name="about_join">Join in</string>
+    <string name="about_report">Report a bug</string>
+    <string name="about_report_sub">Opens GitHub, with the version and the phone’s model filled in</string>
+    <string name="about_report_text">Version: %1$s\nPhone: %2$s\nAndroid: %3$s</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_source_sub">All of it is open, under the GPL 3.0</string>
+    <string name="about_telegram">Telegram channel</string>
+    <string name="about_telegram_sub">@tshia_ng tells you when a new version is out</string>
+    <string name="about_thanks">Thanks</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titles, albums, years and genres</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Covers</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Lyrics with times</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Recognises songs by their sound</string>
+    <string name="about_ai">Built with AI</string>
+    <string name="about_tokens">%1$s billion tokens</string>
+    <string name="about_tokens_what">is what Claude used for versions 1 to %1$d. %2$d %% of that is context, read again and again from the cache.</string>
+    <string name="about_tokens_until">Counted until %1$s. Work in the cloud is not in it, so it is more.</string>
     <string name="licences_title">Licences</string>
     <string name="licences_app">This app</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1340,7 +1361,6 @@
     <string name="news_label">New in version %1$d</string>
     <string name="news_tick">Tell me again after the next update</string>
     <string name="news_close">Got it</string>
-    <string name="news_settings_title">News</string>
     <string name="news_settings_switch">News after an update</string>
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
@@ -1375,4 +1395,27 @@
     <string name="news_7_2_text">You see every change as “before → after” and tick what you want.</string>
     <string name="news_7_3_title">Opening it once is enough</string>
     <string name="news_7_3_text">Newer GrapheneOS versions let the app write only after it was open. A notification reminds you after new downloads.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: lost the beat"</item>
+        <item>"[    0.013] mixer: bass heavier than allowed"</item>
+        <item>"[    0.021] ERROR 0x00000808 in chorus.so"</item>
+        <item>"[    0.034] memory: earworm cannot be stopped"</item>
+        <item>"[    0.055] cover: 11 of 11 pixels offended"</item>
+        <item>"[    0.089] WARNING: unknown dancer in the system"</item>
+        <item>"[    0.144] mood: happy → PANIC"</item>
+        <item>"[    0.233] firewall: sang along"</item>
+        <item>"[    0.377] core: verse 3 not found"</item>
+        <item>"[    0.610] SYSTEM HALTED"</item>
+    </string-array>
+    <string name="egg_title">YOU HAVE BEEN TAGGED</string>
+    <string-array name="egg_hack">
+        <item>&gt; connection from the rehearsal room … open</item>
+        <item>&gt; password “1234beat” … correct</item>
+        <item>&gt; embarrassing favourites … 47 found</item>
+        <item>&gt; turning all covers into cats …</item>
+    </string-array>
+    <string name="egg_fooled">Fooled you!</string>
+    <string name="egg_fooled_line">It’s all still here. Your songs are fine.</string>
+    <string name="egg_ended">Fooled you. Your songs are fine.</string>
 </resources>
