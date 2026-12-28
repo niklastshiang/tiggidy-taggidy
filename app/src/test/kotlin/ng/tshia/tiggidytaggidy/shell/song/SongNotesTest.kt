@@ -83,6 +83,19 @@ class SongNotesTest : SongSuggestionsBase() {
     }
 
     @Test
+    fun startOverTakesTheNotesAlongAndItsOwnGoesWithTheNextTap() {
+        open()
+        suggestAfterAll()
+        compose.runOnIdle { controller.startOver(1080) }
+        compose.waitForIdle()
+        assertNull(controller.wayBackNote.value)
+        // The view of this test has no real "Start over": the song is gone for it, which is a note.
+        assertEquals(StartedOver.Gone, controller.startOverNote.value)
+        look()
+        assertNull(controller.startOverNote.value)
+    }
+
+    @Test
     fun undoTakesTheNotesAlong() {
         open()
         declineAll()
