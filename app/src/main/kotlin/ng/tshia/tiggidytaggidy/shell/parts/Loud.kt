@@ -161,7 +161,7 @@ fun HeroText(
                                 colors.background,
                                 spoken = null,
                             )
-                        }
+                        },
                 ),
         )
     }
