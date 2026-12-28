@@ -198,7 +198,8 @@ class PlacesBarTest {
                     }
                 if (inRow.isEmpty()) null else inRow.first() to inRow.last()
             }
-        assertTrue("$said: a badge is there", rows.size >= 28)
+        // One line of 11 sp is about 13 dp high: Compose trims the line height of a single line.
+        assertTrue("$said: a badge is there, ${rows.size} rows", rows.size >= 22)
         val left = rows.minOf { it.first }
         val right = rows.maxOf { it.second }
         for ((index, row) in rows.withIndex()) {
