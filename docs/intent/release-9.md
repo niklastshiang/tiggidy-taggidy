@@ -32,6 +32,18 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. Spec: `
 - **First version, the log (the owner's idea after the confirmation: "Als Idee für v9 vielleicht noch ein Tab mit dem "Log", also
   wann was gemacht wurde?"):** a fourth place in the bar, what the app changed in which song and when, from the undo data
   that is kept already. Told to the owner with the drawing: a change that was undone is not in it.
+- **Assigning a song oneself, and leaving out folders and songs** (chosen by the owner on 2026-12-28, "ja, das nehmen wir beides
+  auf"; **the drawing `assign-and-leave-out` waits for his confirmation**, nothing of it is built before):
+  - *Assign:* the card "Not recognised" or "Not surely recognised" in a song gets a button. It opens a page with title and
+    artist to correct and a search at MusicBrainz; every match shows its album, year and how its length differs from the
+    file's. Picking one shows each item before and after with a tick: what fills a gap is ticked, what would replace
+    something is not, except title and artist, which are what the owner came to correct. Where no match is right, only the
+    typed title and artist are written. The change can be undone and is in the log; afterwards the app looks for lyrics,
+    subgenre and mood with the new name.
+  - *Leave out:* a twelfth, wide tile, "Leave out". Its page lists the folders with songs, each with a switch, and the songs
+    left out one by one, each with a way back. A single song is left out through its menu. A folder's switch covers the
+    folders in it. What is left out is not listed, not counted and not touched; the files and their undo data stay, and
+    what comes back in is worked on again like a new song.
 - **Afterwards:** a search in the settings, as Mornye has it.
 - **Distribution:** release 9, after release 8 is out.
 - **Success:** on the phone, every setting of release 8 is found and works as before; each tile's picture and line are right
@@ -39,4 +51,4 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. Spec: `
 - **Out of scope:** new settings, Mornye's profile card, its font, its player.
 - **Licence:** Mornye is LGPL-3.0-only (its `NOTICE`, read on 2026-12-28). It is written in Flutter, so the look is built anew in
   Compose; no code and no graphics are taken.
-- **Open:** nothing; what was open for the spec is settled there.
+- **Open:** the owner's word on the drawing `assign-and-leave-out`; the rest is settled in the spec.
