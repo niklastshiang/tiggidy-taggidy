@@ -128,3 +128,10 @@ The German text of point 2 uses the key words of the build ("Doch vorschlagen", 
 progress notification where "done" is allowed (`WordingTest` lists `news_8_1_text` among the keys that may say it).
 Tests: the window of release 8's entry in German at font scale 2.0, alone and over release 7's entry
 (`NewsLayoutTest.release8*`); pictures `app/build/pictures/app-shell-79/*-eight-*.png` (`NewsPictures`).
+
+### Release 9's entry (2026-12-28)
+
+The catcher is the owner's choice of 2026-12-28 ("Settings, freshly tiled"); the points are Claude's wording for his eyes. Five
+points, in the order of the notes: the tiles, the bar, the log, assigning, leaving out. An owner who updates from release 7
+gets release 8's entry below it. Words from `docs/wording.md` and from the screens ("Jetzt bearbeiten", "Work on songs now"). Tests:
+`NewsEntriesTest.release9*`, `NewsLayoutTest.release9*` (German, font scale 1 and 2); pictures `*-nine-*.png`.

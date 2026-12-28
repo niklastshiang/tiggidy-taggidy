@@ -41,8 +41,8 @@ const val FIRST_NEWS_RELEASE = 7
 
 /**
  * Every entry, oldest first. A release without an entry shows nothing; from [FIRST_NEWS_RELEASE] on
- * the checklist asks for one and `NewsEntriesTest` fails without it. Release 7's entry is a DRAFT
- * of what the branch has built; the owner settles the final text (CLAUDE.md, release notes).
+ * the checklist asks for one and `NewsEntriesTest` fails without it. The owner settles the texts
+ * (CLAUDE.md, release notes).
  */
 val NEWS_ENTRIES: List<NewsEntry> =
     listOf(
@@ -94,6 +94,39 @@ val NEWS_ENTRIES: List<NewsEntry> =
                         R.drawable.ic_setup_mode,
                         R.string.news_8_5_title,
                         R.string.news_8_5_text,
+                    ),
+                ),
+        ),
+        // Release 9: the catcher was chosen by the owner on 2026-12-28.
+        NewsEntry(
+            release = 9,
+            catcher = R.string.news_9_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_settings,
+                        R.string.news_9_1_title,
+                        R.string.news_9_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_setup_music,
+                        R.string.news_9_2_title,
+                        R.string.news_9_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_place_log,
+                        R.string.news_9_3_title,
+                        R.string.news_9_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_search,
+                        R.string.news_9_4_title,
+                        R.string.news_9_4_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_filter,
+                        R.string.news_9_5_title,
+                        R.string.news_9_5_text,
                     ),
                 ),
         ),

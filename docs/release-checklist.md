@@ -97,6 +97,15 @@ that matters adds a line under "Tried by hand".
 - [ ] What the app changed (release 8; SPEC-changes-shown): the song shows before and after for a new write, "Undo the last
       run" lists its songs, and a change of an older release says that the details were not kept.
 - [ ] The two cover switches (release 8; SPEC-says-what-it-does): the update from a release with the cover off has both off.
+- [ ] The settings' tiles (release 9; SPEC-settings-tiles): each tile's line and picture say how it is set, a change on its page
+      shows on the tile, back leads to the tiles where they stood.
+- [ ] The bar at the bottom (release 9): the four places, the number on Suggestions, "Work on songs now" beside it; the last
+      row of a long list can be scrolled clear of it; back leads to Songs; also at font scale 2.
+- [ ] The log (release 9): a new write stands on top with before and after, a tap opens the song; undone, it is gone.
+- [ ] Assign (release 9; SPEC-assign): a song that is not recognised is searched, a match written with its cover, and the next
+      run looks for lyrics and genre under the new name; a line without its tick stays unwritten after that run.
+- [ ] Leave out (release 9; SPEC-leave-out): a folder off: its songs leave the list and the counts; on again: they come back
+      as new ones; the same for one song through its menu.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

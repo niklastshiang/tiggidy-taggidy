@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v8"><strong>It tells you what it did last night</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v9"><strong>Settings, freshly tiled</strong></a>
 </p>
 
 <p align="center">
@@ -63,8 +63,8 @@ All of this happens while the phone charges, on a network without a data limit, 
 **Work on songs now** (the tempo and the quality check only on the charger). A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
-settings, "What the app is doing" shows the details behind it, and a switch lets "Work on songs now" use mobile data (off
-by default).
+settings, the tile "What is running" shows the details behind it, and a switch under "Work" lets "Work on songs now" use
+mobile data (off by default).
 
 The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first".
 "Ask first" prepares everything and writes only when you accept. "Just do it" fills gaps right away and also improves
@@ -81,6 +81,12 @@ up to three, from MusicBrainz when it knows the recording or its album, else hea
 a model while it charges; a song without a mood gets up to three moods heard the same way. The
 quality is judged from the tags and from the audio, and not changed. What the app wrote can be undone.
 
+A bar at the bottom leads to four places: your songs, the suggestions that wait for you, a log of what the app changed, day
+by day and before and after, and the settings. The settings are tiles: each shows with a picture and a line how that part
+is set, and a tap opens it. When the app does not recognise a song, you can say which one it is: you search MusicBrainz,
+choose the match and tick what is written, or write only the title and the artist as you type them. Folders and single
+songs you leave out, audiobooks or voice memos say, are no longer in the list, and the app does not touch them.
+
 ---
 
 ## `> THE APP`
@@ -88,10 +94,10 @@ quality is judged from the tags and from the audio, and not changed. What the ap
 <p align="center">
   <img src="docs/screenshots/list.png" width="270" alt="The list: the newest songs on top, each with a strip that shows which items of the bar it meets" />
   <img src="docs/screenshots/song.png" width="270" alt="A song: the items of the bar one by one, the synced lyrics, and the file's quality as a traffic light" />
-  <img src="docs/screenshots/settings.png" width="270" alt="The settings: which items belong to the bar, the colours, the check interval, the models" />
+  <img src="docs/screenshots/settings.png" width="270" alt="The settings: tiles that show with a picture and a line how each part is set" />
 </p>
 
-<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: your bar, the colours, the models, the undo data</sub></p>
+<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
 
 <p align="center"><sub>The songs here and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
 
@@ -107,7 +113,8 @@ quality is judged from the tags and from the audio, and not changed. What the ap
    lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
-4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now** starts a run without the charger, down to 20 % battery.
+4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now**, the button beside the bar at the bottom,
+   starts a run without the charger, down to 20 % battery.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
    or search on COV; leaving from there changes nothing. The covers the swipe found stay with the song,
@@ -117,7 +124,11 @@ quality is judged from the tags and from the audio, and not changed. What the ap
    out of its lyrics; the settings do the last for all songs. You see the lines before they go.
    "Start over" in the song's menu, offered when the app remembers that it found nothing or failed, makes it look at the
    song from scratch, after a question; it keeps what you declined.
-7. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
+7. A song that is "Not recognised" or "Not recognised for sure" has the button "Assign song". The match you choose is written in one
+   step that can be undone, and the lyrics, the genre and the mood are looked for again with it.
+8. To leave out a folder, open the tile "Leave out" in the settings; for a single song use "Leave out this song" in its
+   menu. Both come back on the same page, as new songs.
+9. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
    come after a fresh install; a tick in it, or "News after an update" in the settings, turns it off.
 
 ---
@@ -187,7 +198,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 8" below).
+  limits of the check were measured on a PC (see "Known in release 9" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -213,15 +224,16 @@ Read this before you install it.
 |---|---|---|
 | `lrclib.net` | title, artist or album artist, album, length | looking for lyrics |
 | `musicbrainz.org` | title, artist, album, length; parts of the file name when the title or artist is missing | recognising a song |
+| `musicbrainz.org` | the title and the artist as you typed them | only when you tap "Search" under "Assign song" |
 | `musicbrainz.org` | the MusicBrainz number of the recording and of its album | looking for a recognised song's genre |
-| `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe |
+| `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe or assign a song |
 | `api.acoustid.org` | a fingerprint of the first two minutes, the length, the app's key and yours; the phone's model when you tap "Connect AcoustID" | only if you connect a key |
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Search on COV" |
 | Hugging Face | the download of the lyrics' models | once, after you agree |
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
-<summary><b>Known in release 8</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 9</b>: smaller things that are not fixed yet</summary>
 
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
@@ -232,6 +244,9 @@ Read this before you install it.
 - A cover switch turned off while the app is already looking a song up does not stop the cover of that one song.
 - After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data
   limit; the card at the top of the list does.
+- The log shows the newest 300 changes. A change that was undone, and everything before "Delete undo data", is not in it.
+- The media index gives a file a new number when it is built anew: a song left out by itself is then a new song. Folders
+  are not affected.
 - A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
@@ -396,6 +411,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 9:** the settings as tiles that show how they are set; a bar at the bottom for songs, suggestions, log and
+  settings; the log of what the app changed; a song the app did not recognise assigned by hand; folders and songs left out
 - [x] **Release 8:** the app says what it is doing and what it waits for; a song shows what the app changed, before and
   after; what you declined has its own mark and a way back; two switches for covers; the setup asks what the app shall
   look after
@@ -489,7 +506,8 @@ subscription the real cost differs; this is what the same work would cost on the
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
 | **Total** | | 153.4 h | 51,062 | 3,973 M | 1,528.84 |
 
-Not in the table: the last day of release 8 (2026-12-28), worked in cloud sessions whose logs the script cannot read.
+Not in the table: 2026-12-28, the last day of release 8 and all of release 9, worked in cloud sessions whose logs the script
+cannot read.
 
 </details>
 
@@ -534,7 +552,7 @@ whose licence does not fit the GPL. The app lists them all with their licence te
 which makes the fingerprints for AcoustID, publishes no licence text: it is under MIT, as declared
 in its `Cargo.toml`. The estimate of where a spectrum ends (`core/src/quality/cutoff.rs`) is ported from
 [Mornye](https://github.com/mornyeapp/Mornye) and that file stays under LGPL-3.0, as a part of this
-GPL-3.0-or-later app.
+GPL-3.0-or-later app. The idea of settings as tiles comes from Mornye too; no code and no picture of it was taken for them.
 
 **The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors. **The covers** come from
 the [Cover Art Archive](https://coverartarchive.org) and belong to their owners. **The tags** come from
