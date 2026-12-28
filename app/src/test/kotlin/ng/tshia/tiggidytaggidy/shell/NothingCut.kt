@@ -26,7 +26,9 @@ internal fun SemanticsNodeInteractionsProvider.assertNothingCut() {
             // Its width, not its end: a centred text is laid out here in the room it could have
             // had.
             val width = layout.getLineRight(line) - layout.getLineLeft(line)
-            assertTrue("\"$text\" is too wide", width <= layout.size.width)
+            val room = layout.size.width
+            // One pixel: the ends of a centred line are rounded, each by itself.
+            assertTrue("\"$text\" is too wide: $width in $room", width <= room + 1)
             val end = layout.getLineEnd(line)
             val broken = end < text.length && text[end - 1].isLetter() && text[end].isLetter()
             assertFalse("\"$text\" is broken inside a word", broken)

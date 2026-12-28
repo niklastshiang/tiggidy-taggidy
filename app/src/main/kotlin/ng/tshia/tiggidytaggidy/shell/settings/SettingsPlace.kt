@@ -73,8 +73,9 @@ internal fun SettingsPlace.line(state: SettingsState, details: StatusDetails?): 
     when (this) {
         SettingsPlace.BAR -> {
             val on = state.bar.count { it.on }
-            if (on == state.bar.size) stringResource(R.string.tile_bar_all, on)
-            else stringResource(R.string.tile_bar_some, on, state.bar.size)
+            val all = state.bar.size
+            if (on == all) pluralStringResource(R.plurals.tile_bar_all, all, all)
+            else pluralStringResource(R.plurals.tile_bar_some, all, on, all)
         }
         SettingsPlace.COVER ->
             if (state.coverImprove) {

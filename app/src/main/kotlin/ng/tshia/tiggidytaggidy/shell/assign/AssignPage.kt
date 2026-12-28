@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -226,26 +227,30 @@ private fun LazyListScope.found(state: AssignState, actions: AssignActions) {
 
 @Composable
 private fun Match(state: AssignState, match: AssignMatch, shape: Shape, onPick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     val apart = match.secondsLonger(state.song.durationMs)
+    // With large letters the title needs the room beside the front for itself.
+    val beside = LocalDensity.current.fontScale <= 1.3f
     Line(shape, Modifier.clickable(role = Role.Button, onClick = onPick)) {
         Front(state.coverOf(match)?.picture, 56.dp)
         Column(Modifier.weight(1f)) {
             NameAndLine(match.identity.title, match.identity.artist)
             match.album()?.let { Small(it) }
+            if (!beside) Length(match, apart, TextAlign.Start)
         }
-        match.lengthMs?.let { length ->
-            Column(horizontalAlignment = Alignment.End) {
-                Small(formatDuration(length.toLong()), align = TextAlign.End)
-                if (apart != null) {
-                    Small(
-                        apart.lengthText(),
-                        if (apart == 0) colors.primary else colors.onSurfaceVariant,
-                        TextAlign.End,
-                    )
-                }
-            }
-        }
+        if (beside)
+            Column(horizontalAlignment = Alignment.End) { Length(match, apart, TextAlign.End) }
+    }
+}
+
+/** How long the match is, and under it how it differs from the file ([apart], in seconds). */
+@Composable
+private fun Length(match: AssignMatch, apart: Int?, align: TextAlign) {
+    val colors = MaterialTheme.colorScheme
+    val length = match.lengthMs ?: return
+    Small(formatDuration(length.toLong()), align = align)
+    if (apart != null) {
+        val color = if (apart == 0) colors.primary else colors.onSurfaceVariant
+        Small(apart.lengthText(), color, align)
     }
 }
 

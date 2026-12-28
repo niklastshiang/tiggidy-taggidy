@@ -17,7 +17,10 @@
     <string name="log_sub">What the app changed in your songs.</string>
     <string name="log_none">Nothing here yet. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
     <string name="log_unreadable">The log could not be read. Open it again later.</string>
-    <string name="log_more">Only the newest %1$d changes are shown.</string>
+    <plurals name="log_more">
+        <item quantity="one">Only the newest %1$d change is shown.</item>
+        <item quantity="other">Only the newest %1$d changes are shown.</item>
+    </plurals>
     <string name="log_change">%1$s → %2$s</string>
 
     <!-- The tiles of the settings: names and the line that says how it is set -->
@@ -25,8 +28,14 @@
     <string name="tile_genre_mood">Genre, mood</string>
     <string name="tile_look">Look</string>
     <string name="tile_running">What is running</string>
-    <string name="tile_bar_all">All %1$d items count</string>
-    <string name="tile_bar_some">%1$d of %2$d items count</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">All %1$d item counts</item>
+        <item quantity="other">All %1$d items count</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d of %2$d item counts</item>
+        <item quantity="other">%1$d of %2$d items count</item>
+    </plurals>
     <string name="tile_cover_line">%1$s, %2$s</string>
     <string name="tile_cover_off">Covers you have stay as they are</string>
     <string name="tile_models_ready">Models ready</string>
@@ -77,8 +86,8 @@
     <string name="assign_none">No match at MusicBrainz</string>
     <string name="assign_failed">MusicBrainz cannot be reached right now. Check the network and search again.</string>
     <string name="assign_same_length">same length</string>
-    <string name="assign_longer">%1$d s longer</string>
-    <string name="assign_shorter">%1$d s shorter</string>
+    <string name="assign_longer">%1$d\u00A0s longer</string>
+    <string name="assign_shorter">%1$d\u00A0s shorter</string>
     <string name="assign_name_title">None of these fits?</string>
     <string name="assign_name_text">Then the app writes only the title and the artist, just as you type them above.</string>
     <string name="assign_name_use">Use only the name</string>

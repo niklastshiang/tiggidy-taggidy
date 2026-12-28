@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -118,7 +119,9 @@ fun LogScreen(
                 }
             }
             if (state.more) {
-                item(key = "more") { Note(stringResource(R.string.log_more, LOG_LIMIT)) }
+                item(key = "more") {
+                    Note(pluralStringResource(R.plurals.log_more, LOG_LIMIT, LOG_LIMIT))
+                }
             }
         }
         PlacesBar(Place.LOG, suggestions, onPlace, onTop)

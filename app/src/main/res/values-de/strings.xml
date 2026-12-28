@@ -16,14 +16,23 @@
     <string name="log_sub">Was die App an deinen Songs geändert hat.</string>
     <string name="log_none">Noch steht hier nichts. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
     <string name="log_unreadable">Das Log ließ sich nicht lesen. Öffne es später noch einmal.</string>
-    <string name="log_more">Gezeigt werden nur die neuesten %1$d Änderungen.</string>
+    <plurals name="log_more">
+        <item quantity="one">Gezeigt wird nur die neueste %1$d Änderung.</item>
+        <item quantity="other">Gezeigt werden nur die neuesten %1$d Änderungen.</item>
+    </plurals>
     <string name="log_change">%1$s → %2$s</string>
     <string name="tile_cover">Cover</string>
     <string name="tile_genre_mood">Genre, Stimmung</string>
     <string name="tile_look">Aussehen</string>
     <string name="tile_running">Was läuft</string>
-    <string name="tile_bar_all">Alle %1$d Punkte zählen</string>
-    <string name="tile_bar_some">%1$d von %2$d Punkten zählen</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">Alle %1$d Punkte zählen</item>
+        <item quantity="other">Alle %1$d Punkte zählen</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d von %2$d Punkten zählen</item>
+        <item quantity="other">%1$d von %2$d Punkten zählen</item>
+    </plurals>
     <string name="tile_cover_line">%1$s, %2$s</string>
     <string name="tile_cover_off">Vorhandene Cover bleiben</string>
     <string name="tile_models_ready">Modelle bereit</string>
@@ -74,8 +83,8 @@
     <string name="assign_none">Kein Treffer bei MusicBrainz</string>
     <string name="assign_failed">MusicBrainz ist gerade nicht erreichbar. Prüfe das Netz und suche noch einmal.</string>
     <string name="assign_same_length">gleich lang</string>
-    <string name="assign_longer">%1$d s länger</string>
-    <string name="assign_shorter">%1$d s kürzer</string>
+    <string name="assign_longer">%1$d\u00A0s länger</string>
+    <string name="assign_shorter">%1$d\u00A0s kürzer</string>
     <string name="assign_name_title">Nichts davon passt?</string>
     <string name="assign_name_text">Dann schreibt die App nur Titel und Interpret so, wie du sie oben eingibst.</string>
     <string name="assign_name_use">Nur den Namen übernehmen</string>

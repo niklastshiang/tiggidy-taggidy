@@ -103,7 +103,8 @@ class AssignPageTest {
         tap("Search")
         assertEquals(listOf("Papierboote" to "Lina Falter"), searches)
         compose.onNodeWithText("4 matches at MusicBrainz").assertExists()
-        for (text in listOf("Randnotizen · 2019", "same length", "33 s longer", "4 s shorter")) {
+        for (text in
+            listOf("Randnotizen · 2019", "same length", "33\u00A0s longer", "4\u00A0s shorter")) {
             val shown = compose.onAllNodes(hasText(text)).fetchSemanticsNodes()
             assertTrue("$text is shown", shown.isNotEmpty())
         }
@@ -160,6 +161,7 @@ class AssignPageTest {
         open()
         tap("Search")
         tap("Randnotizen · 2019")
+        compose.waitForIdle()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("4 matches at MusicBrainz").assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
