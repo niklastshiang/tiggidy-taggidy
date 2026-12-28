@@ -18,13 +18,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,8 +47,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
@@ -157,22 +157,25 @@ internal fun Said(state: BackupState) {
     Note(stringResource(text), Modifier.padding(top = 8.dp), loud = bad)
 }
 
-/** The two password fields as they are typed, and whether the key goes along. */
+/**
+ * The two password fields as they are typed, and whether the key goes along. Only remembered: never
+ * in the state the system saves.
+ */
 private class TypedPassword {
     var withKey by mutableStateOf(false)
-    var first by mutableStateOf("")
-    var second by mutableStateOf("")
+    val first = TextFieldState()
+    val second = TextFieldState()
 
     val short: Boolean
-        get() = first.length < BackupCodec.PASSWORD_LENGTH
+        get() = first.text.length < BackupCodec.PASSWORD_LENGTH
 
     val differs: Boolean
-        get() = first != second
+        get() = !first.text.contentEquals(second.text)
 
     fun forget() {
         withKey = false
-        first = ""
-        second = ""
+        first.clearText()
+        second.clearText()
     }
 }
 
@@ -192,7 +195,6 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
             PasswordField(
                 R.string.backup_password,
                 typed.first,
-                { typed.first = it },
                 stringResource(R.string.backup_password_short, BackupCodec.PASSWORD_LENGTH).takeIf {
                     typed.short
                 },
@@ -200,16 +202,15 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
             PasswordField(
                 R.string.backup_password_again,
                 typed.second,
-                { typed.second = it },
                 stringResource(R.string.backup_password_differs).takeIf {
-                    typed.second.isNotEmpty() && typed.differs
+                    typed.second.text.isNotEmpty() && typed.differs
                 },
             )
             CardText(stringResource(R.string.backup_password_hint))
         }
         Button(
             onClick = {
-                onSave(typed.first.takeIf { withKey })
+                onSave(typed.first.text.toString().takeIf { withKey })
                 typed.forget()
             },
             Tall,
@@ -226,21 +227,18 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
 @Composable
 internal fun PasswordField(
     @StringRes label: Int,
-    text: String,
-    onChange: (String) -> Unit,
+    typed: TextFieldState,
     hint: String?,
     wrong: Boolean = false,
 ) {
-    OutlinedTextField(
-        text,
-        onChange,
+    OutlinedSecureTextField(
+        typed,
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(label)) },
-        singleLine = true,
         isError = wrong,
         supportingText = hint?.let { { Text(it) } },
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        // Not even the last letter typed, which the field shows for a moment by itself.
+        textObfuscationMode = TextObfuscationMode.Hidden,
     )
 }
 

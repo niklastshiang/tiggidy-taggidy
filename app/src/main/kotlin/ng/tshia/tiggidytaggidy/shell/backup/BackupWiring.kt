@@ -46,7 +46,7 @@ fun settleRestoredFolders(
     settle: () -> Boolean = restoreOn(context)::settleFolders,
 ) {
     try {
-        settle()
+        val _ = settle()
     } catch (e: RuntimeException) {
         Log.w("TiggidyBackup", "the open folders could not be settled: $e", e)
     }
