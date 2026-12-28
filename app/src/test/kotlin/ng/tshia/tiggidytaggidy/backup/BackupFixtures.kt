@@ -68,8 +68,7 @@ class PhoneMedia : MediaSource {
         generation++
         rows.removeAll { it.uri == uri }
         val stamp = FileStamp(size, 1_700_000_000 + generation, generation)
-        rows +=
-            MediaRow(uri, folder, name, "audio/mpeg", durationMs, generation, pending, stamp)
+        rows += MediaRow(uri, folder, name, "audio/mpeg", durationMs, generation, pending, stamp)
         return uri
     }
 

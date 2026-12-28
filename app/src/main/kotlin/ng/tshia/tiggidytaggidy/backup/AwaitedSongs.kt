@@ -36,9 +36,9 @@ class AwaitedSongs(private val db: QueueDatabase) {
     fun arrived(w: SQLiteDatabase, song: Song, stamp: FileStamp) {
         val near = candidates(w, song, stamp)
         if (near.isEmpty()) return
-        val file =
-            PhoneFile(song.uri, song.relativePath, song.displayName, song.durationMs, stamp)
-        val found = findSongs(near.values.toList(), listOf(file)).found.keys.singleOrNull() ?: return
+        val file = PhoneFile(song.uri, song.relativePath, song.displayName, song.durationMs, stamp)
+        val found =
+            findSongs(near.values.toList(), listOf(file)).found.keys.singleOrNull() ?: return
         // No turn has a song that was never queued: nothing to remember for the end of one.
         SongDecisions(db).apply(found, song.uri, stamp)
         val id = near.entries.first { it.value === found }.key

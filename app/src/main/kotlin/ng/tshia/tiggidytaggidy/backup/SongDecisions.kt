@@ -39,8 +39,8 @@ class SongDecisions(private val db: QueueDatabase) {
     private val steps = RestoreSteps(db)
 
     /**
-     * The decisions about [files], one entry for each that has any. What is remembered for an
-     * older state of a file is not the owner's word about this one and stays out.
+     * The decisions about [files], one entry for each that has any. What is remembered for an older
+     * state of a file is not the owner's word about this one and stays out.
      */
     fun read(files: List<PhoneFile>): List<BackupSong> {
         val out = leftOut.songs().associateBy { it.uri }
@@ -64,7 +64,8 @@ class SongDecisions(private val db: QueueDatabase) {
                             ?.let { identityToJson(it.second) },
                     ownCover = kept[file.uri] == file.stamp,
                     tempo = owners[file.uri]?.takeIf { it.first == file.stamp }?.second,
-                    noes = noes[file.uri].orEmpty().map { BackupNo(it.item, it.value, it.fileSaid) },
+                    noes =
+                        noes[file.uri].orEmpty().map { BackupNo(it.item, it.value, it.fileSaid) },
                 )
             song.takeIf { it.says }
         }

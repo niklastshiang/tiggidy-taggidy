@@ -64,7 +64,9 @@ class BackupPageTest {
         compose.onNodeWithText("Save the AcoustID key too").assertDoesNotExist()
         compose.onNodeWithText("Undo").assertDoesNotExist()
         compose.onNodeWithText("Everything is back").assertDoesNotExist()
-        compose.onNodeWithText("Copy your music folders yourself, with the .lrc files").assertExists()
+        compose
+            .onNodeWithText("Copy your music folders yourself, with the .lrc files")
+            .assertExists()
         tap("Save backup")
         tap("Open backup")
         assertEquals(listOf<String?>(null), saves)
@@ -103,8 +105,9 @@ class BackupPageTest {
         compose.onNodeWithText("Password").performTextInput("correct horse")
         compose.onNodeWithText("correct horse", substring = true).assertDoesNotExist()
         compose
-            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password) and
-                hasText("Password"))
+            .onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.Password) and hasText("Password"),
+            )
             .assertExists()
     }
 

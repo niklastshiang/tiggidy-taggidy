@@ -109,7 +109,11 @@ fun BackupPage(
             item { Back(left, state, actions, showing) { showing = !showing } }
             if (showing) {
                 items(left.waiting) {
-                    Text(it, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), fontSize = 14.sp)
+                    Text(
+                        it,
+                        Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                        fontSize = 14.sp,
+                    )
                 }
             }
         }
@@ -189,8 +193,9 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
                 R.string.backup_password,
                 typed.first,
                 { typed.first = it },
-                stringResource(R.string.backup_password_short, BackupCodec.PASSWORD_LENGTH)
-                    .takeIf { typed.short },
+                stringResource(R.string.backup_password_short, BackupCodec.PASSWORD_LENGTH).takeIf {
+                    typed.short
+                },
             )
             PasswordField(
                 R.string.backup_password_again,
@@ -337,8 +342,7 @@ internal fun FactRow(name: String, line: String?, shape: Shape, end: @Composable
 }
 
 /** The mark of what is there; the row's text says the same. */
-@Composable
-internal fun Tick() = Mark(R.drawable.ic_check, LocalTiggidyColors.current.good)
+@Composable internal fun Tick() = Mark(R.drawable.ic_check, LocalTiggidyColors.current.good)
 
 @Composable
 private fun Mark(@DrawableRes icon: Int, tint: Color) =

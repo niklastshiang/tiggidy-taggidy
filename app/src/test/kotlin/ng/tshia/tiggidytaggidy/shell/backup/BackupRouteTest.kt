@@ -116,9 +116,7 @@ class BackupRouteTest {
         )
     }
 
-    @Before
-    fun allowMusic() =
-        shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+    @Before fun allowMusic() = shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
 
     @After
     fun stop() {

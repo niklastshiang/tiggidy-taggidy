@@ -41,7 +41,10 @@ fun restoreOn(context: Context): Restore {
  * At the start of a run: a folder of the restored backup that has songs by now is not open any more
  * (SPEC-backup 11). A failure is logged and waits for the next run; it stops nothing.
  */
-fun settleRestoredFolders(context: Context, settle: () -> Boolean = restoreOn(context)::settleFolders) {
+fun settleRestoredFolders(
+    context: Context,
+    settle: () -> Boolean = restoreOn(context)::settleFolders,
+) {
     try {
         settle()
     } catch (e: RuntimeException) {
@@ -89,6 +92,5 @@ fun backupSources(context: Context): BackupSources {
 /** Holds the [BackupController] across a turn of the screen. */
 class BackupViewModel(application: Application) : AndroidViewModel(application) {
     /** Saving and restoring on the real system. */
-    val controller =
-        BackupController(viewModelScope, Dispatchers.IO, backupSources(application))
+    val controller = BackupController(viewModelScope, Dispatchers.IO, backupSources(application))
 }

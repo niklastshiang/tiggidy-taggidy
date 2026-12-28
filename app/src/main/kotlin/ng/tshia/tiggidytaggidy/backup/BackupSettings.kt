@@ -85,9 +85,7 @@ class BackupSettings(
             crossinline write: (T) -> Unit,
         ) =
             Setting({ read().name.lowercase() }) { text ->
-                enumValues<T>()
-                    .firstOrNull { it.name.lowercase() == text }
-                    ?.let { { write(it) } }
+                enumValues<T>().firstOrNull { it.name.lowercase() == text }?.let { { write(it) } }
             }
     }
 }

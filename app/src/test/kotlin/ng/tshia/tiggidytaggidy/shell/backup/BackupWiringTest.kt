@@ -32,8 +32,7 @@ class BackupWiringTest {
 
     private val app: Application = RuntimeEnvironment.getApplication()
 
-    @Before
-    fun workManager() = WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    @Before fun workManager() = WorkManagerTestInitHelper.initializeTestWorkManager(app)
 
     private fun runs() =
         WorkManager.getInstance(app)

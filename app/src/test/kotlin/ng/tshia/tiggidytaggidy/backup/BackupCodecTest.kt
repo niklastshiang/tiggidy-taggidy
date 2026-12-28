@@ -92,7 +92,15 @@ class BackupCodecTest {
     @Test
     fun aFileOfAnotherKindIsNoBackup() {
         val others =
-            listOf("", "null", "[]", "{}", "a song's words", "{\"app\":\"another\"}", "{\"format\":1}")
+            listOf(
+                "",
+                "null",
+                "[]",
+                "{}",
+                "a song's words",
+                "{\"app\":\"another\"}",
+                "{\"format\":1}",
+            )
         for (other in others) {
             assertEquals(other, OpenedBackup.NotABackup, BackupCodec.read(other.toByteArray()))
         }
@@ -108,8 +116,7 @@ class BackupCodecTest {
         val damaged =
             mapOf(
                 "cut off" to bytes.copyOf(bytes.size / 2),
-                "another folder" to
-                    String(bytes).replace("Books", "Rocks").toByteArray(),
+                "another folder" to String(bytes).replace("Books", "Rocks").toByteArray(),
                 "no checksum" to changed(bytes) { remove("sha256") },
                 "no contents" to changed(bytes) { remove("content") },
                 "no version" to changed(bytes) { remove("version") },

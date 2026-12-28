@@ -85,11 +85,12 @@ fun OpenFilePage(
                     PasswordCard(file.wrong, state.busy, actions.unlock)
                 }
                 is OpenFile.Shown -> {
-                    val songs = pluralStringResource(
-                        R.plurals.leave_out_songs,
-                        file.songs,
-                        file.songs,
-                    )
+                    val songs =
+                        pluralStringResource(
+                            R.plurals.leave_out_songs,
+                            file.songs,
+                            file.songs,
+                        )
                     Head(
                         file.head,
                         stringResource(R.string.backup_from, file.head.version, songs),
@@ -256,8 +257,7 @@ private fun LeftOutRows(
             folder.removeSuffix("/"),
             when {
                 here -> stringResource(R.string.backup_folder_here)
-                now != null ->
-                    stringResource(R.string.backup_folder_chosen, now.removeSuffix("/"))
+                now != null -> stringResource(R.string.backup_folder_chosen, now.removeSuffix("/"))
                 else -> stringResource(R.string.backup_folder_not_here)
             },
             segmentedShape(index, rows),
@@ -329,16 +329,18 @@ private fun SongRows(file: OpenFile.Shown) {
 
 @Composable
 private fun Feet(busy: Boolean, actions: OpenFileActions) {
-    val cancel = @Composable { foot: Modifier ->
-        OutlinedButton(actions.close, foot, enabled = !busy, contentPadding = Narrow) {
-            ButtonText(R.string.backup_cancel)
+    val cancel =
+        @Composable { foot: Modifier ->
+            OutlinedButton(actions.close, foot, enabled = !busy, contentPadding = Narrow) {
+                ButtonText(R.string.backup_cancel)
+            }
         }
-    }
-    val restore = @Composable { foot: Modifier ->
-        Button(actions.restore, foot, enabled = !busy, contentPadding = Narrow) {
-            ButtonText(R.string.backup_restore)
+    val restore =
+        @Composable { foot: Modifier ->
+            Button(actions.restore, foot, enabled = !busy, contentPadding = Narrow) {
+                ButtonText(R.string.backup_restore)
+            }
         }
-    }
     // Half the width breaks "Wiederherstellen" in large letters.
     if (LocalDensity.current.fontScale > LARGE) {
         Column(

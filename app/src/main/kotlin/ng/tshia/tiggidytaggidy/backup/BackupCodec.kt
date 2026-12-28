@@ -261,6 +261,5 @@ object BackupCodec {
         return BackupNo(item, json.text("value"), json.getString("said"))
     }
 
-    private fun JSONObject.text(name: String): String? =
-        if (isNull(name)) null else getString(name)
+    private fun JSONObject.text(name: String): String? = if (isNull(name)) null else getString(name)
 }

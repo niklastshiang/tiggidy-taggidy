@@ -177,15 +177,17 @@ class Restore(
     }
 
     /**
-     * Applies the settings of a restore, the mode last; at the start of the app those of one that
-     * a dying process left half done. Does nothing when none is.
+     * Applies the settings of a restore, the mode last; at the start of the app those of one that a
+     * dying process left half done. Does nothing when none is.
      */
     fun applySettings() {
         if (steps.all(StepKind.PENDING).isEmpty()) return releaseWhenSettled()
         for (step in steps.all(StepKind.SETTING)) {
             val value = step.after ?: continue
             val automatic = WriteMode.AUTOMATIC.name.lowercase()
-            if (step.key == BackupSettings.MODE && value == automatic && openFolders().isNotEmpty()) {
+            if (
+                step.key == BackupSettings.MODE && value == automatic && openFolders().isNotEmpty()
+            ) {
                 store.holdMode()
             } else {
                 settings.set(step.key, value)
@@ -279,8 +281,7 @@ class Restore(
                     StepKind.IDENTITY,
                     StepKind.OWN_COVER,
                     StepKind.TEMPO,
-                    StepKind.NO ->
-                        if (decisions.takeBack(step)) again += Uri.parse(step.key)
+                    StepKind.NO -> if (decisions.takeBack(step)) again += Uri.parse(step.key)
                     StepKind.BACKUP,
                     StepKind.CONNECTED,
                     StepKind.PENDING,

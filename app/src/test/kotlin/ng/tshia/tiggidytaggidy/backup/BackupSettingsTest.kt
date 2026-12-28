@@ -69,8 +69,7 @@ class BackupSettingsTest {
         assertTrue(new.store.coverImprove)
     }
 
-    private fun entry(name: String) =
-        old.settings.read().entries.first { it.key == name }
+    private fun entry(name: String) = old.settings.read().entries.first { it.key == name }
 
     /** The names are part of the file's form: a name that goes makes older backups say less. */
     @Test

@@ -25,7 +25,7 @@ class SetupFlowBackupTest {
     private val store =
         SetupStore(
             RuntimeEnvironment.getApplication()
-                .getSharedPreferences("setup-${UUID.randomUUID()}", Context.MODE_PRIVATE)
+                .getSharedPreferences("setup-${UUID.randomUUID()}", Context.MODE_PRIVATE),
         )
     private var mode: WriteMode? = null
     private var existing = true

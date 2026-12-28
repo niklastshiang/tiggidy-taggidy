@@ -26,8 +26,8 @@ import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
  * the setup is over. [scope] outlives the composition (the scan must not stop when the screen
  * turns); [advance] moves on with it. [onTop] says whether the screen is the one on top: the shell
  * keeps the previous screen composed under it, and a screen only comes to the front when it is on
- * top. [backup] opens and restores a backup for the first question, and
- * [onRestored] says that the settings are others now.
+ * top. [backup] opens and restores a backup for the first question, and [onRestored] says that the
+ * settings are others now.
  */
 @Composable
 fun SetupRoute(

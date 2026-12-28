@@ -174,8 +174,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     }
 
     /**
-     * Restoring a backup (SPEC-backup): the songs that are not here yet, each with the name and size
-     * it is looked for by and the whole `song` as it is in the file, and the steps of the last
+     * Restoring a backup (SPEC-backup): the songs that are not here yet, each with the name and
+     * size it is looked for by and the whole `song` as it is in the file, and the steps of the last
      * restore with the value `before` and `after` each (`kind` says what `key` names).
      */
     private fun createRestore(db: SQLiteDatabase) {

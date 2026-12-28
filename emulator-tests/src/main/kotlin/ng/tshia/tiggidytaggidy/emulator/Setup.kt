@@ -5,8 +5,9 @@ import androidx.test.uiautomator.By
 import java.util.regex.Pattern
 
 /**
- * Walks through the first setup: begins without a backup, allows what Android asks in a dialog, answers the questions with
- * what is preselected and skips the downloads. Ends when the app reads the songs or lists them.
+ * Walks through the first setup: begins without a backup, allows what Android asks in a dialog,
+ * answers the questions with what is preselected and skips the downloads. Ends when the app reads
+ * the songs or lists them.
  */
 class Setup(private val app: App) {
     private val dialogs =
