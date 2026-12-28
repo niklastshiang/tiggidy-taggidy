@@ -353,10 +353,13 @@ Open after round 3 (not built):
 - [x] The catcher, chosen by the owner on 2026-12-28: "It tells you what it did last night".
 - [x] The owner approved the first paragraph of the notes, the texts of the update window and the README on 2026-12-28
       ("passt alles").
-- [ ] The owner: the look on the Pixel 9 Pro XL.
-- [ ] The release commit, after that: the README's latest release, what the Pixel 9 Pro XL showed in "Release 8
-      was tried", the AI cost and the badges; then the APK with the owner's key and
-      the tag `v8`.
+- [x] The look on the Pixel 9 Pro XL (2026-12-28, three rounds by Claude over wireless debugging, with the owner's phone
+      and permission): fixes F23, F24 and F25 came from it and from the emulator, and were seen working there. Not tried:
+      work at the charger, the update from release 7, dark mode.
+- [x] The release commit: the README's latest release, what the Pixel 9 Pro XL showed in "Release 8 was tried", the AI
+      cost. The badges were not drawn again: the cloud session cannot reach shieldcn.dev.
+- [ ] The tag `v8` on `main` (ADR 0013), the owner's approval of the signing, his try of the draft's APK, his "Publish
+      release".
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 

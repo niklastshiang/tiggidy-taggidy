@@ -27,6 +27,15 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   the test "the app's own action does not trigger it" with the rule.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Triggers").
 
+## A force push leaves the push run of CI without a base
+
+- **Seen:** 2026-12-28, a2c3509 (the branch of a merged pull request was started again from `main` under its old name)
+- **What happened:** `check.yml` gives the floor guard `github.event.before`, the state before the push. After a
+  force push that commit is on no branch any more, so the runner's checkout does not have it and the guard ends
+  with "no merge base" (exit 2) after every other check has passed. A re-run gets the same base and fails again.
+- **Next time:** work after a merge gets a new branch name instead of a force push over the old one.
+- **Became a rule:** not yet.
+
 ## A new module is tried on a phone that comes from the release before
 
 - **Seen:** 2026-12-07, d3813c4 (pipeline-19)
