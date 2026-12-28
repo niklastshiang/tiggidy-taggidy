@@ -169,6 +169,15 @@ CI, for the scaffold:
   <https://docs.gradle.org/9.8.2/release-notes.html>, <https://services.gradle.org/versions/all>,
   <https://downloads.gradle.org/distributions/gradle-9.8.2-bin.zip.sha256>, <https://gradle.org/release-checksums/>.
 
+- **2026-12-28, before release 8** (crates.io, Maven Central, services.gradle.org and the Rust release channel, read
+  that day). Nothing is updated; newer versions exist for these, all held: Rust 1.101.0 (released 2026-12-22; pinned
+  1.100.1), `rubato` 5.2.0 (released the same day; pinned 5.1.1), Gradle 9.9.4 (outside Kotlin 2.5.0's range), ONNX
+  Runtime 1.32.0 (no `ort` after rc.15). The release's code was tried on the phone with the pinned versions, and an
+  update of the compiler or of the resampling now would come after those tries. The other crates, Kover, Spotless and
+  JNA are the newest stable ones; for Kotlin, Robolectric and the coroutines Maven names only pre-releases as newest.
+  **Not checked:** AGP, Compose and the other AndroidX libraries, the SDK, NDK and build tools (Google's hosts could not
+  be reached from that machine) and the GitHub Actions. No open Dependabot alert.
+
 ## Consequences
 
 - Each version is pinned in the file its tool reads: `gradle/wrapper/gradle-wrapper.properties`
