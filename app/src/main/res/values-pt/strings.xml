@@ -796,7 +796,7 @@
     <string name="settings_bar_title">Os teus critérios</string>
     <string name="settings_bar_hint">O que uma música precisa para cumprir os critérios. O que desativares não é contado nem tratado.</string>
     <string name="settings_sub_fills">A app pode preencher isto se estiver vazio</string>
-    <string name="settings_sub_title">Preenchido se estiver vazio. São retirados “(Official Video)”, “[HD]” e um artista no início.</string>
+    <string name="settings_sub_title">Preenchido se estiver vazio. São retirados “(Official Audio)”, “[HD]” e um artista no início.</string>
     <string name="settings_cover_fill">Preencher as capas em falta</string>
     <string name="settings_cover_fill_sub">Procura uma capa para uma música que não a tem, por vezes de outra edição do álbum.</string>
     <string name="settings_cover_improve">Melhorar as capas existentes</string>
