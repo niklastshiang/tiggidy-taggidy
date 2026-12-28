@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v7"><strong>It writes again, and asks first if you like</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v8"><strong>It tells you what it did last night</strong></a>
 </p>
 
 <p align="center">
@@ -160,10 +160,13 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 8 was tried on one phone so far**, a Pixel 6 with GrapheneOS in German, with debug builds over 54 test
-  songs in three rounds on 2026-12-23: the update over an older build kept everything, a declined year came back with
-  "Suggest it after all", and what the rounds found was mended. Not seen on a phone: the two new steps of the setup, the
-  card at the top of the list while it waits, a failed model download, and a long run with "x of y songs done".
+- **Release 8 was tried on two phones**, in German and with debug builds. On a Pixel 6 with GrapheneOS, over 54 test songs
+  in three rounds on 2026-12-23: the update over an older build kept everything, and a declined year came back with
+  "Suggest it after all". On a Pixel 9 Pro XL with Android 17 (build 2026121601) on 2026-12-28, as a second app beside
+  release 7 and with changes to one test song only, in three rounds: the setup, the list over 734 songs (there after
+  0.4 to 0.5 s on return), suggestions looked for, declined, brought back, accepted and undone; after the undo the file
+  was byte for byte what it had been. What the rounds found was mended and looked at again. Not tried there: the update from release 7, work at the charger, the models, the notifications. Not seen
+  on a phone: a failed model download, and a long run with "x of y songs done".
 - **Release 7 was tried on two phones and on an emulator.** On a Pixel 9 Pro XL with GrapheneOS build 2026121601,
   which blocks the background request, a release build of the code (before its last changes) was installed over
   release 6: the access for 731 songs was taken without a dialog, and the library that had stood still went on, 49
@@ -472,7 +475,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 1,366 USD at API prices for releases 1 to 7 (about 380 since release 6)</summary>
+<summary><b>What the AI cost</b>: about 1,529 USD at API prices for releases 1 to 8 (about 163 since release 7)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -482,9 +485,11 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-21 | 110.8 h | 37,284 | 3,066 M | 1,218.72 |
+| linux | 2026-11-28 to 2026-12-23 | 129.6 h | 49,552 | 3,627 M | 1,381.58 |
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
-| **Total** | | 134.6 h | 38,794 | 3,412 M | 1,365.98 |
+| **Total** | | 153.4 h | 51,062 | 3,973 M | 1,528.84 |
+
+Not in the table: the last day of release 8 (2026-12-28), worked in cloud sessions whose logs the script cannot read.
 
 </details>
 
