@@ -99,7 +99,6 @@ fun SettingsPage(
     modeSwitch: ModeSwitch = ModeSwitch(),
     details: StatusDetails? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
     Column(
         modifier
             .fillMaxSize()
@@ -107,17 +106,23 @@ fun SettingsPage(
             .padding(start = 12.dp, end = 12.dp, bottom = 32.dp),
     ) {
         ScreenTop(stringResource(place.title), onBack, PageTitleSteps)
-        Box(
-            Modifier.fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(32.dp))
-                .background(place.container(colors))
-                .testTag(PAGE_PICTURE_TAG),
-            Alignment.Center,
-        ) {
-            PlacePicture(place, state, details, Modifier.size(320.dp, 160.dp))
-        }
+        PageHead(place) { PlacePicture(place, state, details, it) }
         PlaceContent(place, state, actions, modeSwitch, details)
+    }
+}
+
+/** The head of the page of [place]: its [picture], drawn larger than on the tile. */
+@Composable
+internal fun PageHead(place: SettingsPlace, picture: @Composable (Modifier) -> Unit) {
+    Box(
+        Modifier.fillMaxWidth()
+            .height(200.dp)
+            .clip(RoundedCornerShape(32.dp))
+            .background(place.container(MaterialTheme.colorScheme))
+            .testTag(PAGE_PICTURE_TAG),
+        Alignment.Center,
+    ) {
+        picture(Modifier.size(320.dp, 160.dp))
     }
 }
 
@@ -440,4 +445,4 @@ private fun DeleteDialog(
 }
 
 /** The sizes a page's title tries: smaller than the hero of a place in the bar. */
-private val PageTitleSteps = listOf(34.sp, 28.sp, 24.sp)
+internal val PageTitleSteps = listOf(34.sp, 28.sp, 24.sp)

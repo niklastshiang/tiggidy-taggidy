@@ -7,7 +7,8 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 ## The settings
 
 1. **A page of tiles** in place of the one scroll. Order: Your bar, Cover, Lyrics, Work, Leave out (`SPEC-leave-out.md`), Genre, mood,
-   AcoustID, Look, Undo, What is running, Setup, About. Your bar, Work, Leave out and Look are wide, the others share a row in pairs. In a build without the app's AcoustID
+   AcoustID, Look, Undo, What is running, Setup, About. Your bar, Work, Leave out and Look are wide, the others share a row in pairs; with large
+   letters (font scale above 1.3) every tile has a row of its own, and so has each button of a choice on the pages, so that no word is cut. In a build without the app's AcoustID
    key that tile is left out and its neighbour is wide.
 2. **Each tile** shows its name, one line and a picture that say how it is set now, and is one button for a screen reader (name
    and line; the picture is silent). The line comes from the same `SettingsState` as the pages, that of "What is running" from `StatusDetails`.
@@ -16,7 +17,9 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
 4. **Every setting of release 8 is on exactly one page,** none is added, none dropped, and each works as before (texts, dialogs,
    what it writes). "Improve existing covers" is on Cover beside the quality it governs; "Check LRCLIB's times" is on Lyrics.
 5. **Reads:** the tiles and "What is running" read what the app is doing when they come to the front and once a second while
-   they are on top, as the section did; the other pages do not. The download of models and a waiting AcoustID key are followed
+   they are on top, as the section did; the other pages do not. The tiles do not count the songs left, which only the page
+   shows; the open page counts them when it comes to the front and then every 15 seconds. Counting asks the database several
+   times per song, and once a second it kept a core of the phone busy (seen on the Pixel 9 Pro XL, 2026-12-28, 2,867 files). The download of models and a waiting AcoustID key are followed
    as before.
 
 ## The bar

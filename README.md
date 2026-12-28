@@ -96,14 +96,14 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 ## `> THE APP`
 
 <p align="center">
-  <img src="docs/screenshots/list.png" width="270" alt="The list: the newest songs on top, each with a strip that shows which items of the bar it meets" />
+  <img src="docs/screenshots/list.png" width="270" alt="The list from A to Z: each song with a strip that shows which items of the bar it meets, and the bar with the four places at the bottom" />
   <img src="docs/screenshots/song.png" width="270" alt="A song: the items of the bar one by one, the synced lyrics, and the file's quality as a traffic light" />
   <img src="docs/screenshots/settings.png" width="270" alt="The settings: tiles that show with a picture and a line how each part is set" />
 </p>
 
-<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
+<p align="center"><sub><b>The list</b>: what each song still lacks, by time or from A to Z &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
 
-<p align="center"><sub>The songs here and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
 
 **How it goes**
 
@@ -175,6 +175,12 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 9 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-28, as a second app beside release 7 and
+  with changes to one test song only: the update over a build of release 8, the bar at the bottom, the tiles in the light
+  theme, the log, leaving out and bringing back, assigning a song and undoing it, after which the file was byte for byte
+  what it had been; none of the other 2,867 files changed. The page "What is running" kept a core busy while it was open;
+  that was mended afterwards and not measured on the phone again. Seen on an emulator only: the dark theme, the largest
+  letters, a left-out folder of 800 songs. Not tried: the update from release 7 to 9 on a phone, work at the charger.
 - **Release 8 was tried on two phones**, in German and with debug builds. On a Pixel 6 with GrapheneOS, over 54 test songs
   in three rounds on 2026-12-23: the update over an older build kept everything, and a declined year came back with
   "Suggest it after all". On a Pixel 9 Pro XL with Android 17 (build 2026121601) on 2026-12-28, as a second app beside
@@ -248,6 +254,8 @@ Read this before you install it.
 - A cover switch turned off while the app is already looking a song up does not stop the cover of that one song.
 - After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data
   limit; the card at the top of the list does.
+- The card at the top of the list can say "Cannot tell what the app is doing" for a moment, though nothing is wrong.
+- "Assign song" can offer the year and the track number of a reissue; both are shown before anything is written.
 - The log shows the newest 300 changes. A change that was undone, and everything before "Delete undo data", is not in it.
 - The media index gives a file a new number when it is built anew: a song left out by itself is then a new song. Folders
   are not affected.
