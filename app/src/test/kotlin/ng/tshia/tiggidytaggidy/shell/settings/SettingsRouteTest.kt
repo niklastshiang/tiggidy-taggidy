@@ -9,6 +9,9 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -130,7 +133,12 @@ class SettingsRouteTest {
         libraryPrefs.edit().clear().commit()
     }
 
-    private fun show() {
+    /** The page shown; null: the tiles. */
+    private var place by mutableStateOf<SettingsPlace?>(null)
+    private val opened = mutableListOf<SettingsPlace>()
+
+    private fun show(first: SettingsPlace? = null) {
+        place = first
         compose.setContent {
             CompositionLocalProvider(
                 LocalActivityResultRegistryOwner provides
@@ -139,7 +147,13 @@ class SettingsRouteTest {
                     },
             ) {
                 TiggidyTheme(darkTheme = false) {
-                    SettingsRoute(controller, onBack = { backs++ }, onTop = true)
+                    SettingsRoute(
+                        controller,
+                        onBack = { backs++ },
+                        onTop = true,
+                        place = place,
+                        onOpen = { opened += it },
+                    )
                 }
             }
         }
@@ -151,12 +165,14 @@ class SettingsRouteTest {
         compose.waitForIdle()
         compose.onNodeWithText("Your bar").assertExists()
         assertEquals(1, reads)
+        compose.onNodeWithText("Your bar").performClick()
+        assertEquals(listOf(SettingsPlace.BAR), opened)
     }
 
     @Test
     fun theModelRowsFollowTheDownloadUntilTheModelsAreReady() {
         files = mapOf("mms.onnx" to FileState.Missing, "mms_vocab.json" to FileState.Missing)
-        show()
+        show(SettingsPlace.LYRICS)
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
         val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
@@ -198,7 +214,7 @@ class SettingsRouteTest {
         files = Manifest.PINNED.files.associate { it.name to FileState.Ready }
         genreMoodConsented = true
         genreMoodFiles = Manifest.GENRE_MOOD.files.associate { it.name to FileState.Missing }
-        show()
+        show(SettingsPlace.GENRE_MOOD)
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
         val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
@@ -224,7 +240,7 @@ class SettingsRouteTest {
         compose.mainClock.advanceTimeBy(5_000)
         assertEquals(readsAtTheEnd, reads)
 
-        compose.onAllNodesWithText("Delete models")[1].performClick()
+        compose.onNodeWithText("Delete models").performClick()
         compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithText("Delete").performClick()
         compose.mainClock.advanceTimeBy(100)
@@ -240,15 +256,19 @@ class SettingsRouteTest {
 
     @Test
     fun aSwitchChangesTheStoreAtOnceAndBackGoesBack() {
-        show()
+        show(SettingsPlace.BAR)
         compose.onNodeWithText("Mood").performClick()
         assertFalse(store.isOnBar(BarItem.MOOD))
+        place = SettingsPlace.LOOK
         compose.onNodeWithText("Day").performClick()
         assertEquals(Grouping.DAY, store.grouping)
+        place = SettingsPlace.COVER
         compose.onNodeWithText("Huge").performClick()
         assertEquals(CoverQuality.HUGE, store.coverQuality)
+        place = SettingsPlace.WORK
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertFalse(store.workOnExisting)
+        place = SettingsPlace.LYRICS
         compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
         assertTrue(store.checkLyrics)
         compose.onNodeWithContentDescription("Back").performClick()
@@ -257,7 +277,7 @@ class SettingsRouteTest {
 
     @Test
     fun aRefusedDialogOfARequirementIsCounted() {
-        show()
+        show(SettingsPlace.SETUP)
         compose.onAllNodesWithText("Fix")[0].performClick()
         assertEquals(listOf("p.music"), asked)
         assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), refusals)
@@ -265,7 +285,7 @@ class SettingsRouteTest {
 
     @Test
     fun theBatteryFixOpensTheAppsSettingsPage() {
-        show()
+        show(SettingsPlace.SETUP)
         compose.onAllNodesWithText("Fix")[1].performClick()
         assertEquals(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -275,8 +295,8 @@ class SettingsRouteTest {
 
     @Test
     fun theModelsRowsReachDownloadAndDelete() {
-        show()
-        compose.onAllNodesWithText("Delete models")[0].performClick()
+        show(SettingsPlace.LYRICS)
+        compose.onNodeWithText("Delete models").performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, deletes)

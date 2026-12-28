@@ -17,11 +17,13 @@ class LastRunUndo(
     private val reindex: suspend (Song) -> Unit,
     /** Takes back one given run if it is still the last; null when it is not. */
     private val takeRun: suspend (Long, (Uri) -> Song?) -> LastRunTakenBack? = { _, _ -> null },
+    /** A song that was left out since: taken back all the same (SPEC-leave-out 5). */
+    private val leftOut: (Uri) -> Song? = { null },
 ) {
     /** Takes the last run back and says how many songs went back and how many could not. */
     suspend fun takeBack(): LastRunResult {
         val known = songs().associateBy { it.uri }
-        return result(take { known[it] }, known)
+        return result(take { known[it] ?: leftOut(it) }, known)
     }
 
     /**
@@ -30,7 +32,7 @@ class LastRunUndo(
      */
     suspend fun takeBackRun(run: Long): LastRunResult? {
         val known = songs().associateBy { it.uri }
-        val taken = takeRun(run) { known[it] } ?: return null
+        val taken = takeRun(run) { known[it] ?: leftOut(it) } ?: return null
         return result(taken, known)
     }
 

@@ -96,7 +96,12 @@ class SettingsAcoustIdRouteTest {
     private fun show() {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SettingsRoute(controller, onBack = {}, onTop = true)
+                SettingsRoute(
+                    controller,
+                    onBack = {},
+                    onTop = true,
+                    place = SettingsPlace.ACOUSTID,
+                )
             }
         }
     }

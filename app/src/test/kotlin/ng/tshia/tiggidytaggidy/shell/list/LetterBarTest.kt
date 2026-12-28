@@ -152,12 +152,13 @@ class LetterBarTest {
     fun theBarIsWideEnoughAndNothingToTapLiesUnderIt() {
         show(state(all))
         bar().assertWidthIsAtLeast(48.dp)
-        val left = bar().getBoundsInRoot().left
+        val (left, _, _, bottom) = bar().getBoundsInRoot()
         val top = listTop()
         for (node in compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()) {
             val bounds = node.boundsInRoot
             with(compose.density) {
-                if (bounds.top.toDp() >= top) {
+                // The bar of the places floats below the letters, across the whole width.
+                if (bounds.top.toDp() in top..<bottom) {
                     assertTrue("$bounds reaches under the bar", bounds.right.toDp() <= left)
                 }
             }

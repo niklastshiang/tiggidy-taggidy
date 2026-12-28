@@ -39,3 +39,13 @@ internal fun createVersionTenPipeline(v: SQLiteDatabase) {
             .trimIndent(),
     )
 }
+
+/** Takes away what version 23 added, for a test that makes an older database of a new one. */
+internal fun dropLeftOut(v: SQLiteDatabase) {
+    v.execSQL("DROP TABLE left_out")
+    v.execSQL("ALTER TABLE generations DROP COLUMN reread")
+}
+
+/** The `generations` table as every version before 23 had it. */
+internal fun createOldGenerations(v: SQLiteDatabase) =
+    v.execSQL("CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)")

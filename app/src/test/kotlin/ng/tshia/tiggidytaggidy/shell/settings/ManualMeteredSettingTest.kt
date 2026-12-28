@@ -125,7 +125,9 @@ class ManualMeteredSettingTest {
     @Test
     fun theRowIsInTheWorkSectionAndATapTurnsTheSwitch() {
         compose.setContent {
-            TiggidyTheme(darkTheme = false) { SettingsRoute(controller, onBack = {}, onTop = true) }
+            TiggidyTheme(darkTheme = false) {
+                SettingsRoute(controller, onBack = {}, onTop = true, place = SettingsPlace.WORK)
+            }
         }
         compose.waitForIdle()
         compose.onNodeWithText("“Work on songs now” may use mobile data").performScrollTo()

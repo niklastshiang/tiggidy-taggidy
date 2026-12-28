@@ -13,11 +13,19 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -156,5 +164,78 @@ class NewNameTest {
         // The remembered miss goes (it is forgotten under the old name), the count with its row.
         assertEquals(Memory.New, memory.recall(uri, stamp))
         assertEquals(0, furtherFailures())
+    }
+
+    private val queue = SongQueue(db)
+
+    /** The song as the queue holds it after its last run. */
+    private fun done() {
+        queue.enqueue("external_primary", listOf(song), 1)
+        queue.markDone(song)
+    }
+
+    private val words = OwnersWords()
+
+    private val assigned =
+        AssignedSong(db, memory, identities, covers, genres, queue, words) { started++ }
+
+    @Test
+    fun theMatchTheOwnerChoseIsWhatTheAppRemembersAndTheSongStartsOver() {
+        done()
+        memory.remember(uri, stamp, Memory.NoLyrics(2u, 20_000))
+        identities.remember(uri, stamp, Recalled.NotFound(2u, 20_000))
+        covers.remember(uri, stamp, CoverRecalled.NoneFound(1u, 20_000))
+        assigned.written(song, stamp, identity)
+        assertEquals(Recalled.Found(identity), identities.recall(uri, stamp))
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        assertEquals(CoverRecalled.New, covers.recall(uri, stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(1, queue.requeues(uri))
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun onlyTheNameForgetsWhatWasRecognisedBefore() {
+        done()
+        identities.remember(uri, stamp, Recalled.Found(identity))
+        covers.remember(uri, stamp, CoverRecalled.KeptByOwner)
+        assigned.written(song, stamp, null)
+        assertEquals(Recalled.New, identities.recall(uri, stamp))
+        assertEquals(OwnersWord(stamp, null, ownCover = true), words.of(uri))
+        // The owner's own cover is no miss: it stays theirs.
+        assertEquals(CoverRecalled.KeptByOwner, covers.recall(uri, stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun whatHeTookTheTickFromIsHisNoAsLongAsTheFileSaysNothingThere() {
+        done()
+        val noes =
+            listOf(
+                DeclinedLine(SuggestionItem.ALBUM, "Randnotizen", ""),
+                DeclinedLine(SuggestionItem.COVER, null, ""),
+            )
+        assigned.written(song, stamp, identity, noes)
+        val declined = Declined(db)
+        assertTrue(declined.holds(uri, SuggestionItem.ALBUM, ""))
+        assertTrue(declined.holds(uri, SuggestionItem.COVER, ""))
+        assertFalse(declined.holds(uri, SuggestionItem.YEAR, ""))
+        assertFalse(declined.holds(uri, SuggestionItem.ALBUM, "Another"))
+    }
+
+    @Test
+    fun hisWordGoesAlongWithEveryWriteOfTheFileItIsFor() {
+        val later = stamp.copy(generationModified = 43)
+        words.keep(uri, OwnersWord(stamp, identity, ownCover = true))
+        words.follow(uri, later, stamp.copy(generationModified = 44))
+        assertEquals(OwnersWord(stamp, identity, ownCover = true), words.of(uri))
+        words.follow(uri, stamp, later)
+        assertEquals(OwnersWord(later, identity, ownCover = true), words.of(uri))
+        // An undo may have put another cover back.
+        words.follow(uri, later, stamp, withCover = false)
+        assertEquals(OwnersWord(stamp, identity, ownCover = false), words.of(uri))
+        words.drop(uri)
+        assertNull(words.of(uri))
     }
 }

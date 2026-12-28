@@ -10,6 +10,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
@@ -19,6 +20,7 @@ import ng.tshia.tiggidytaggidy.library.LrcFile
 import ng.tshia.tiggidytaggidy.library.LrcPlacement
 import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
@@ -26,6 +28,13 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.owner.Assigned
+import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
+import ng.tshia.tiggidytaggidy.shell.owner.NotWritten
+import ng.tshia.tiggidytaggidy.shell.owner.NotWrittenWhy
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -212,5 +221,27 @@ class SongWiringTest {
         val other = models.controller(TestRows.uri(2))
         assertNotSame(first, other)
         assertNotNull(other)
+    }
+
+    /** What became of [choice], once the write that outlives the view has ended. */
+    private fun kept(choice: OwnersChoice, shownFor: FileStamp): OwnersNote? = runBlocking {
+        keepOwnersChoice(app, row.uri, choice, null, shownFor)
+        checkNotNull(OwnersWrites.scope.coroutineContext[Job]).children.forEach { it.join() }
+        OwnersWrites.last.value.also { OwnersWrites.takenBack(row.uri) }
+    }
+
+    @Test
+    fun whatTheOwnerChoseForAnotherStateOfTheFileIsNotWrittenAndSaid() {
+        fill()
+        val choice = OwnersChoice(names = NewNames("Song", "Band"), assigned = Assigned(null))
+        val note = checkNotNull(kept(choice, row.stamp.copy(size = 7)))
+        assertEquals(
+            listOf(NotWritten(listOf(ChangedPart.NAME), NotWrittenWhy.CHANGED)),
+            note.result.not,
+        )
+        assertEquals(emptyList<ChangedPart>(), note.result.written)
+        // The queue does not know the song any more: there is nothing to write or to say.
+        SongQueue(QueueDatabase.shared(app)).remove(entry)
+        assertNull(kept(choice, row.stamp))
     }
 }

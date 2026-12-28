@@ -46,7 +46,7 @@ enum class IndexResult {
     /** The row already is for the file's current stamp; nothing was read. */
     CURRENT,
 
-    /** The file is gone; its row and thumbnail were removed. */
+    /** The song is left out, or the file is gone; its row and thumbnail were removed. */
     GONE,
 
     /** The file could not be opened or read; the row, if any, was left as it is. */
@@ -79,6 +79,8 @@ class SongIndexer(
      * stay (SPEC-suggestions 9, 13).
      */
     private val onGone: (Uri, Boolean) -> Unit = { _, _ -> },
+    /** Whether the owner left the song out: it is not read again, whoever asks for it. */
+    private val leftOut: (Song) -> Boolean = { false },
 ) {
     private val lock = Mutex()
 
@@ -119,7 +121,7 @@ class SongIndexer(
     }
 
     private fun updateLocked(song: Song): IndexResult {
-        val stamp = stampOf(song.uri)
+        val stamp = stampOf(song.uri).takeUnless { leftOut(song) }
         if (stamp == null) {
             removeLocked(song.uri)
             return IndexResult.GONE

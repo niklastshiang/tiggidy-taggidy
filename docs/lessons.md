@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 15da14c (2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs; before that 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: f0c4f98 (2026-12-28, before release 9; before that 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -598,3 +598,24 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** the number shown and the choice of the next song come from one condition, and the test runs over every
   way a song can end without work being done.
 - **Became a rule:** not yet.
+
+## What a new feature takes out of a store is missed by whoever looks it up there
+
+- **Seen:** 2026-12-28, twice in one review (f0c4f98): a song that was left out had lost its row in the queue, and "Undo the
+  last run" and the log, which ask the queue for a song by its URI, called it gone from the phone. The spec of leaving
+  out promised the undo in its own rule 5; no test ran it over the real queue.
+- **What happened:** the rule was written, the refusal of the writes was tested, and the one path that still needs the song
+  was tested with a hand-made list of songs instead.
+- **Next time:** a change that deletes rows lists everyone who reads that table (one search for its class), says for each what it
+  shall answer now, and a rule that begins with "stays possible" has a test over the real store.
+- **Became a rule:** not yet.
+
+## A new tap of the owner has to be tried while a run holds the song
+
+- **Seen:** 2026-12-23 (review fix F3: "Start over" and "Suggest it after all" during a turn), and again 2026-12-28, f0c4f98: a
+  match chosen while the run had the song was forgotten when the run let go, by the very mending of F3.
+- **What happened:** the first fix drops everything remembered when a tap came during a turn. The new tap leaves something
+  to remember, and nobody ran it through `RestartDuringATurnTest`.
+- **Next time:** every new tap that changes what is remembered for a song gets its case in `RestartDuringATurnTest`: before the
+  run takes it, during, and after.
+- **Became a rule:** 2026-12-28, `CLAUDE.md` ("Taps during a run").

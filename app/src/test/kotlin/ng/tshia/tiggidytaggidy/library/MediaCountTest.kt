@@ -2,9 +2,12 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.Manifest
 import android.content.Context
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +90,26 @@ class MediaCountTest {
     }
 
     @Test
+    fun readableIsThePermission() {
+        assertTrue(source.readable())
+        shadowOf(context as android.app.Application)
+            .denyPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        assertFalse(source.readable())
+    }
+
+    @Test
+    fun oneSongIsReadByItsUriAndNoRowOrNoCursorIsNone() {
+        val uri = Uri.parse("content://media/external_primary/audio/media/1")
+        provider.cursorRows = listOf(row(1, "Music/", "audio/mpeg"))
+        assertEquals(Song(uri, "Music/", "s1", "audio/mpeg", 1_000L, 1L), source.song(uri))
+        assertEquals(uri, provider.queryUri)
+        provider.cursorRows = emptyList()
+        assertNull(source.song(uri))
+        provider.answersWithoutCursor = true
+        assertNull(source.song(uri))
+    }
+
+    @Test
     fun anExceptionOfTheProviderIsUnknown() {
         provider.cursorRows = listOf(row(1, "Music/", "audio/mpeg"))
         // A row that cannot be read (the id column holds text) ends the read with an exception.
@@ -104,5 +127,22 @@ class MediaCountTest {
         assertNull(
             provider.queryArgs!!.getString(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION),
         )
+    }
+
+    @Test
+    fun theFoldersAreThoseOfTheSongsInScopeEachWithItsOwn() {
+        provider.cursorRows =
+            listOf(
+                row(1, "Music/", "audio/mpeg"),
+                row(2, "Music/Books/", "audio/mpeg"),
+                row(3, "Music/Books/", "audio/flac"),
+                row(4, "Podcasts/", "audio/mpeg"),
+                row(5, "Download/", "audio/mpeg", pending = 1),
+            )
+        assertEquals(mapOf("Music/" to 1, "Music/Books/" to 2), source.folders())
+        provider.cursorRows = emptyList()
+        assertEquals(emptyMap<String, Int>(), source.folders())
+        provider.answersWithoutCursor = true
+        assertNull(source.folders())
     }
 }

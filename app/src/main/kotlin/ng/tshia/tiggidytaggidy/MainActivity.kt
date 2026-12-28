@@ -6,13 +6,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.map
 import ng.tshia.tiggidytaggidy.shell.Destination
+import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
+import ng.tshia.tiggidytaggidy.shell.assign.AssignRoute
+import ng.tshia.tiggidytaggidy.shell.assign.AssignViewModel
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
 import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
@@ -21,6 +27,8 @@ import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
 import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.log.LogRoute
+import ng.tshia.tiggidytaggidy.shell.log.LogViewModel
 import ng.tshia.tiggidytaggidy.shell.news.NewsRoute
 import ng.tshia.tiggidytaggidy.shell.news.NewsViewModel
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
@@ -46,15 +54,16 @@ class MainActivity : ComponentActivity() {
     private val setup: SetupViewModel by viewModels()
     private val list: ListViewModel by viewModels()
     private val songs: SongViewModel by viewModels()
+    private val assigning: AssignViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
+    private val log: LogViewModel by viewModels()
 
     /**
      * Counts the taps on the notification about suggestions that were not handled yet
      * (SPEC-app-shell, "The notification"): the first from the intent that started the activity,
-     * later ones from [onNewIntent]. The composition opens the list with the filter "With
-     * suggestions" for each.
+     * later ones from [onNewIntent]. The composition opens the place Suggestions for each.
      */
     private val taps = mutableIntStateOf(0)
 
@@ -66,6 +75,19 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (PlatformSuggestionNotifier.opens(intent)) taps.intValue++
+    }
+
+    /**
+     * How many songs have suggestions, for the bar under the settings and the log. Asked for only
+     * where the bar is drawn: the list's state holder must not start working during the setup.
+     */
+    @Composable
+    private fun waitingSongs(): Int {
+        val controller = list.controller
+        val waiting by
+            remember(controller) { controller.state.map { it?.suggestionSongs ?: 0 } }
+                .collectAsState(0)
+        return waiting
     }
 
     override fun onStart() {
@@ -115,6 +137,19 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                val showPlace = { place: Place ->
+                    if (place == Place.SUGGESTIONS) list.controller.lookThrough()
+                    // Also under the log and the settings, so that back leads to the songs.
+                    else list.controller.showSongs()
+                    navigator.showPlace(
+                        when (place) {
+                            Place.SONGS,
+                            Place.SUGGESTIONS -> Destination.List
+                            Place.LOG -> Destination.Log
+                            Place.SETTINGS -> Destination.Settings
+                        },
+                    )
+                }
                 TiggidyShell(
                     navigator,
                     setup = { onTop ->
@@ -131,8 +166,9 @@ class MainActivity : ComponentActivity() {
                             thumbnails,
                             consent = { consentToModels(this) },
                             onOpenSong = { navigator.open(Destination.Song(it)) },
-                            onOpenSettings = { navigator.open(Destination.Settings) },
+                            onOpenSettings = { showPlace(Place.SETTINGS) },
                             onTop = onTop,
+                            onOpenLog = { showPlace(Place.LOG) },
                         )
                     },
                     song = { destination, onTop ->
@@ -140,10 +176,33 @@ class MainActivity : ComponentActivity() {
                             songs.controller(destination.uri),
                             onBack = backs::onBackPressed,
                             onTop = onTop,
+                            onAssign = { navigator.open(Destination.Assign(destination.uri)) },
                         )
                     },
+                    assign = { destination ->
+                        AssignRoute(
+                            assigning.controller(destination.uri),
+                            onBack = backs::onBackPressed,
+                            onUsed = {
+                                navigator.back()
+                                assigning.leave()
+                            },
+                        )
+                    },
+                    onLeaveAssign = assigning::leave,
                     onLeave = { songs.leave(it.uri) },
                     settings = { onTop ->
+                        SettingsRoute(
+                            settings.controller,
+                            onBack = backs::onBackPressed,
+                            onTop = onTop,
+                            details = settings.details,
+                            onOpen = { navigator.open(Destination.SettingsPage(it)) },
+                            suggestions = waitingSongs(),
+                            onPlace = showPlace,
+                        )
+                    },
+                    settingsPage = { page, onTop ->
                         SettingsRoute(
                             settings.controller,
                             onBack = backs::onBackPressed,
@@ -155,6 +214,18 @@ class MainActivity : ComponentActivity() {
                             },
                             onWhatIsNew = newsController::openNewest,
                             details = settings.details,
+                            place = page.place,
+                            leaveOut = settings.leaveOut,
+                        )
+                    },
+                    log = { onTop ->
+                        LogRoute(
+                            log.controller,
+                            thumbnails,
+                            onOpenSong = { navigator.open(Destination.Song(it)) },
+                            onTop = onTop,
+                            suggestions = waitingSongs(),
+                            onPlace = showPlace,
                         )
                     },
                     cleanUp = { onTop ->

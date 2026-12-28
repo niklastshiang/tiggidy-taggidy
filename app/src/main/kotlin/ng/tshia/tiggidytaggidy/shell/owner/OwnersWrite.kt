@@ -3,11 +3,14 @@ package ng.tshia.tiggidytaggidy.shell.owner
 import android.net.Uri
 import android.util.Log
 import java.io.IOException
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -26,6 +29,20 @@ data class OwnersChoice(
     val bpm: UInt? = null,
     /** The title and artist suggested for the song, taken with "Use" (SPEC-names 8). */
     val names: NewNames? = null,
+    /** Which song it is, as the owner said (SPEC-assign); its title and artist are in [names]. */
+    val assigned: Assigned? = null,
+)
+
+/**
+ * The song the owner chose: the album, year and track number to write in [tags] (null: none), and
+ * the match's [identity] to remember, null when he only typed the name. [declined] is what he took
+ * the tick from although the file has nothing there: his no, so that no run fills it from the
+ * match.
+ */
+data class Assigned(
+    val identity: Identity?,
+    val tags: BasicTags? = null,
+    val declined: List<DeclinedLine> = emptyList(),
 )
 
 /** A part of a song the owner changed. */
@@ -35,6 +52,8 @@ enum class ChangedPart {
     UNMARKED_EXPLICIT,
     BPM,
     NAME,
+    /** The album, the year or the track number of the match the owner chose. */
+    ALBUM,
 }
 
 /** Why a part was not written. */
@@ -82,6 +101,8 @@ class OwnersWrite(
     private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
     /** The song has a new name in the file with this stamp (SPEC-names 10). */
     private val newName: (Song, FileStamp) -> Unit = { _, _ -> },
+    /** The owner said which song the file with this stamp is (SPEC-assign 8). */
+    private val assigned: (Song, FileStamp, Assigned) -> Unit = { _, _, _ -> },
     /**
      * The owner changed these items himself, in the file with this stamp: a suggestion waiting for
      * one of them ends (SPEC-suggestions 5, 6).
@@ -111,7 +132,8 @@ class OwnersWrite(
     internal fun remembered(song: Song, after: FileStamp, choice: OwnersChoice, cover: ByteArray?) {
         if (cover != null) remember(song.uri, after, CoverRecalled.KeptByOwner)
         if (choice.bpm != null) rememberTempo(song.uri, after, choice.bpm)
-        if (choice.names != null) newName(song, after)
+        if (choice.assigned != null) assigned(song, after, choice.assigned)
+        else if (choice.names != null) newName(song, after)
     }
 
     /** The parts of [choice] a write with [cover] holds. */
@@ -122,6 +144,16 @@ class OwnersWrite(
         }
         if (choice.bpm != null) add(ChangedPart.BPM)
         if (choice.names != null) add(ChangedPart.NAME)
+        if (choice.assigned?.tags != null) add(ChangedPart.ALBUM)
+    }
+
+    /** What became of [choice] when the file is not the one it was made for: nothing is written. */
+    fun behind(choice: OwnersChoice): OwnersResult {
+        val parts = buildList {
+            if (choice.cover != null) add(ChangedPart.COVER)
+            addAll(partsOf(choice, cover = null))
+        }
+        return OwnersResult(emptyList(), listOf(NotWritten(parts, NotWrittenWhy.CHANGED)))
     }
 
     /** Writes [choice] into [song]; null when there is nothing to write. */
@@ -143,12 +175,23 @@ class OwnersWrite(
             Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
             return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.NO_ROOM))
         }
-        val edit = songEdit(null, null, cover, choice.explicit, choice.bpm, names = choice.names)
+        val tags = choice.assigned?.tags
+        val edit =
+            songEdit(
+                null,
+                null,
+                cover,
+                choice.explicit,
+                choice.bpm,
+                names = choice.names,
+                replacing = tags,
+            )
         val wanted =
             SongResult(
                 song,
                 stamp,
                 edit,
+                basic = tags,
                 cover = cover,
                 explicit = choice.explicit,
                 bpm = choice.bpm,
@@ -176,6 +219,9 @@ class OwnersWrite(
                     if (cover != null) add(SuggestionItem.COVER)
                     if (choice.bpm != null) add(SuggestionItem.BPM)
                     if (choice.names != null) add(SuggestionItem.NAME)
+                    if (tags?.album != null) add(SuggestionItem.ALBUM)
+                    if (tags?.year != null) add(SuggestionItem.YEAR)
+                    if (tags?.trackNumber != null) add(SuggestionItem.TRACK)
                 },
             )
         }

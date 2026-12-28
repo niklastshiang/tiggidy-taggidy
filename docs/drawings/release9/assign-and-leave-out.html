@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Release 9: Songs selbst zuordnen, Ordner und Songs auslassen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#8d8b94;font-family:Roboto,'Roboto Flex','Segoe UI','Noto Sans','DejaVu Sans',sans-serif;display:flex;flex-wrap:wrap;gap:32px;width:1400px}
+figure{margin:0}figcaption{font-size:20px;font-weight:700;color:#fff;margin:0 0 12px 8px}
+.p{--pr:#5B4AB8;--op:#fff;--pc:#E4DFFF;--opc:#2A1C85;--sc:#D5CFF0;--osc:#1C1B21;--bg:#FCF8FF;--on:#1C1B21;--ov:#48464F;--c:#F0ECF9;--ch:#E5E0EE;--ol:#79767F;--olv:#C9C5D0;--good:#1B6E3C;
+position:relative;width:412px;height:915px;overflow:hidden;background:var(--bg);color:var(--on);border-radius:36px}
+.p.d{--pr:#C6BFFF;--op:#2D1F88;--pc:#44399F;--opc:#E4DFFF;--sc:#48464F;--osc:#E5E1E9;--bg:#141318;--on:#E5E1E9;--ov:#C9C5D0;--c:#201F25;--ch:#2B292F;--ol:#938F99;--olv:#48464F;--good:#86D6A0}
+.st{height:40px;padding:11px 26px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+h1{font-size:45px;line-height:50px;font-weight:800;color:var(--pr);margin:0;letter-spacing:-1px}
+.in{padding:0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{position:relative;border-radius:28px;background:var(--c);overflow:hidden;height:158px}
+.t.w{grid-column:1/3;height:126px}.t.first{height:172px;background:var(--pc);color:var(--opc)}
+.t.look{background:var(--sc);color:var(--osc)}
+.t b{position:absolute;left:18px;font-size:18px;line-height:22px;font-weight:700;bottom:32px}
+.t i{position:absolute;left:18px;right:12px;bottom:13px;font-style:normal;font-size:13px;line-height:17px;color:var(--ov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t.first i,.t.look i{color:inherit;opacity:.8}
+.t.w b{bottom:auto;top:40px}.t.w i{bottom:auto;top:65px;right:auto;width:170px;white-space:normal}
+.t.first b{top:20px;font-size:24px;line-height:28px}.t.first i{top:51px;font-size:14px;width:300px}
+.t svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.bar{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}
+.nav{flex:1;height:64px;border-radius:32px;background:var(--ch);padding:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0002}
+.nav span{height:48px;min-width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ov);position:relative}
+.nav .on{background:var(--pr);color:var(--op);padding:0 18px;font-size:15px;font-weight:650}
+.act{width:64px;height:64px;border-radius:22px;background:var(--pc);color:var(--opc);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0002}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,var(--bg) 60%)}
+.hg{position:absolute;bottom:9px;left:140px;width:132px;height:5px;border-radius:3px;background:var(--on);opacity:.75}
+.bd{position:absolute;top:4px;right:6px;background:var(--pr);color:var(--op);font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
+.r{background:var(--c);min-height:62px;border-radius:6px;padding:8px 16px;display:flex;align-items:center;gap:12px;margin-bottom:3px}
+.r.a{border-radius:28px 28px 6px 6px}.r.z{border-radius:6px 6px 28px 28px}.r.a.z{border-radius:28px}
+.r div{flex:1;font-size:16px;line-height:22px}.r small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pr);position:relative;flex:none}.sw:after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--op)}
+.sw.off{background:var(--ch);border:2px solid var(--ol)}.sw.off:after{right:auto;left:6px;top:6px;width:16px;height:16px;background:var(--ol)}
+.head{position:relative;background:var(--pc);color:var(--opc);border-radius:32px;height:200px;margin-bottom:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;height:64px;font-size:26px;font-weight:750;color:var(--pr)}
+.top u{width:44px;height:44px;border-radius:22px;background:var(--c);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--on)}
+.song{background:var(--c);border-radius:6px;padding:12px;display:flex;gap:14px;margin-bottom:3px}
+.cv{width:52px;height:52px;border-radius:14px;flex:none}.song b{font-size:16px;font-weight:600;display:block}.song small{font-size:13px;color:var(--ov);display:block}
+.s{display:flex;gap:3px;margin:7px 0 4px}.s span{flex:1;height:6px;border-radius:3px;background:var(--pr)}.s .m{background:none;border:1.5px solid var(--ol)}
+.pill{height:44px;border-radius:22px;background:var(--ch);padding:0 18px;display:inline-flex;align-items:center;font-size:15px;font-weight:600}.pill.on{background:var(--pr);color:var(--op)}
+.ch{display:flex;gap:3px}.ch span{flex:1;height:52px;background:var(--ch);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}.ch span:first-child{border-radius:26px 8px 8px 26px}.ch span:last-child{border-radius:8px 26px 26px 8px}.ch .on{background:var(--pr);color:var(--op);border-radius:26px!important}
+h2{font-size:20px;line-height:26px;color:var(--pr);margin:18px 8px 8px;font-weight:720}
+.f{border:2px solid var(--olv);border-radius:20px;padding:7px 16px 8px;margin-bottom:8px;font-size:17px;line-height:22px}.f small{display:block;font-size:12px;line-height:16px;color:var(--ov)}
+.bt{height:48px;border-radius:24px;background:var(--pr);color:var(--op);padding:0 22px;display:inline-flex;align-items:center;font-size:15px;font-weight:650;gap:8px}
+.bt.o{background:none;color:var(--pr);border:2px solid var(--olv)}
+.card{background:var(--c);border-radius:32px;padding:18px 18px 16px 20px;margin-bottom:12px}.card b{font-size:18px;line-height:24px;display:block}.card p{font-size:14px;line-height:20px;margin:4px 0 14px;color:var(--ov)}
+.x{width:24px;height:24px;border-radius:7px;background:var(--pr);color:var(--op);flex:none;display:flex;align-items:center;justify-content:center}.x.n{background:none;border:2px solid var(--ol)}
+.okk{color:var(--good);font-weight:600}.old{color:var(--ov)}
+.foot{position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px}.foot .bt{flex:1;justify-content:center;height:56px;border-radius:28px}
+.menu{position:absolute;right:16px;top:98px;width:270px;background:var(--ch);border-radius:20px;padding:8px 0;box-shadow:0 4px 16px #0003}.menu div{padding:13px 18px;font-size:16px}.menu .on{background:var(--pc);color:var(--opc);font-weight:600}
+</style></head><body><script>
+const I={songs:'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',sugg:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2zM19 17v4M17 19h4',set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5',run:'M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5',back:'M20 12H4M11 5l-7 7 7 7',log:'M12 7v5l3.5 2M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4h-4',find:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21'};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${`<path d="${I[n]}"/>`}</svg>`;
+const st='<div class="st"><span>09:00</span><span>100 %</span></div>';
+const nav=(k,n=9)=>`<div class="fade"></div><div class="bar"><div class="nav">${[['songs','Songs'],['sugg','Vorschläge'],['log','Log'],['set','Einstellungen']].map(([i,l])=>i==k?`<span class="on">${ic(i)}${l}</span>`:`<span>${ic(i)}${i=='sugg'&&n?`<em class="bd" style="font-style:normal">${n}</em>`:''}</span>`).join('')}</div>${k=='set'||k=='log'?'':`<div class="act">${ic('run',26)}</div>`}</div><div class="hg"></div>`;
+const V=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}">${b}</svg>`;
+
+I.check='M5 12.5l4.5 4.5L19 7.5';I.more='M12 5.5v.01M12 12v.01M12 18.5v.01';I.x='M6 6l12 12M18 6L6 18';
+const hd=(t,more)=>`<div class="top"><u>${ic('back')}</u><span style="flex:1">${t}</span>${more?`<span style="color:var(--on);margin-right:10px">${ic('more')}</span>`:''}</div>`;
+const cv=(a,b,s=52)=>`<div class="cv" style="width:${s}px;height:${s}px;background:linear-gradient(140deg,${a},${b})"></div>`;
+const hg='<div class="hg"></div>';
+const facts=`<div class="card"><b>Nicht erkannt</b><p>Keine Aufnahme bei MusicBrainz passt zu Titel, Interpret und Länge.</p><span class="bt">${ic('find',20)}Song zuordnen</span></div>`;
+const songHead=`<div style="display:flex;gap:16px;align-items:center;margin:4px 6px 18px"><div class="cv" style="width:104px;height:104px;border-radius:28px;background:var(--ch);display:flex;align-items:center;justify-content:center;color:var(--ov)">${ic('songs',40)}</div><div><div style="font-size:25px;line-height:30px;font-weight:750">track07_final</div><div style="font-size:15px;color:var(--ov)">Unbekannter Interpret</div><div style="font-size:13px;color:var(--ov);margin-top:4px">3:42 · Download/</div></div></div>`;
+const bar=`<div class="card" style="padding-bottom:18px"><b>Deine Messlatte</b><p style="margin-bottom:10px">Fehlt: Titel, Interpret, Album, Jahr, Cover, Subgenre, Songtext</p><div class="s">${'mmmm.mm..m.'.split('').map(c=>`<span class="${c=='m'?'m':''}"></span>`).join('')}</div></div>`;
+const song=`${st}<div class="in">${hd('',1)}${songHead}${bar}${facts}</div>${hg}`;
+const menu=`${st}<div class="in">${hd('',1)}${songHead}${bar}${facts}</div><div class="menu"><div>Nach Vorschlägen suchen<small style="display:block;font-size:13px;line-height:17px;font-weight:400;opacity:.8">Sucht jetzt, mit dem, was die App behalten hat.</small></div><div>Neu beginnen<small style="display:block;font-size:13px;line-height:17px;font-weight:400;opacity:.8">Vergisst, was die App zu diesem Song gefunden und nicht gefunden hat.</small></div><div class="on">Song auslassen<small style="display:block;font-size:13px;line-height:17px;font-weight:400;opacity:.8">Nicht mehr zeigen und nicht mehr anfassen. Die Datei bleibt.</small></div></div>${hg}`;
+const hit=(c,t,a,al,l,z,ok)=>`<div class="song" style="${z}">${cv(...c)}<div style="flex:1"><b>${t}</b><small>${a}</small><small>${al}</small></div><small style="text-align:right;white-space:nowrap" class="${ok?'okk':''}">${l}</small></div>`;
+const A='border-radius:28px 28px 6px 6px',Z='border-radius:6px 6px 28px 28px';
+const fields=(t,a)=>`<div class="f"><small>Titel</small>${t}</div><div class="f"><small>Interpret</small>${a}</div><div style="display:flex;justify-content:flex-end;margin:4px 0 2px"><span class="bt">${ic('find',20)}Suchen</span></div>`;
+const own=`<div class="card" style="margin-top:14px"><b>Nichts davon passt?</b><p>Dann schreibt die App nur Titel und Interpret so, wie du sie oben eingibst.</p><span class="bt o">Nur den Namen übernehmen</span></div>`;
+const find=`${st}<div class="in">${hd('Song zuordnen')}${fields('Papierboote','Lina Falter')}<h2>3 Treffer bei MusicBrainz</h2>${hit(['#e07a5f','#7b2d4b'],'Papierboote','Lina Falter','Randnotizen · 2019','3:42<br>gleich lang',A,1)}${hit(['#3d8f8f','#1f3a5f'],'Papierboote (Live)','Lina Falter','Live im Hafen · 2021','4:15<br>33 s länger','')}${hit(['#7a5cc8','#2b2350'],'Papierboote','Die Halbinsel','Coverband · 2022','3:38<br>4 s kürzer',Z)}${own}</div>${hg}`;
+const ch=(n,o,w,on,k)=>`<div class="r ${k}" style="min-height:66px"><span class="x ${on?'':'n'}">${on?ic('check',18):''}</span><div>${n}<small style="font-size:14px;line-height:19px">${o?`<span class="old">${o}</span> → `:''}<span style="color:var(--on)">${w}</span></small></div></div>`;
+const take=`${st}<div class="in">${hd('Song zuordnen')}<div class="card" style="background:var(--pc);color:var(--opc);display:flex;gap:16px;align-items:center;padding:16px">${cv('#e07a5f','#7b2d4b',84)}<div><b style="font-size:21px">Papierboote</b>Lina Falter<div style="font-size:13px;opacity:.8">Randnotizen · 2019 · gleich lang</div></div></div><h2>Das schreibt die App</h2>${ch('Titel','track07_final','Papierboote',1,'a')}${ch('Interpret','leer','Lina Falter',1,'')}${ch('Album','leer','Randnotizen',1,'')}${ch('Jahr','leer','2019',1,'')}${ch('Titelnummer','7','3',0,'')}${ch('Cover','keins','das von Randnotizen',1,'z')}<p style="font-size:14px;line-height:20px;color:var(--ov);margin:12px 8px">Titel und Interpret sind immer angehakt, alles andere nur, wenn es bisher fehlte. Subgenre, Stimmung und Songtext sucht die App danach mit dem neuen Namen.</p></div><div class="foot"><span class="bt o">Anderer Treffer</span><span class="bt">Übernehmen</span></div>${hg}`;
+const tile=`${st}<div class="in"><div style="height:16px"></div><div class="g"><div class="t w"><b>Arbeit</b><i>Einfach machen, alle 4 Std. nachsehen</i>${V(388,126,`<rect x="206" y="20" width="162" height="38" rx="19" fill="var(--pr)"/><path d="M222 39l6 6 11-12" stroke="var(--op)" stroke-width="3" fill="none"/><rect x="250" y="34" width="92" height="9" rx="4.5" fill="var(--op)"/><rect x="207" y="69" width="160" height="36" rx="18" fill="none" stroke="var(--olv)" stroke-width="2"/><rect x="250" y="83" width="70" height="9" rx="4.5" fill="var(--olv)"/>`)}</div><div class="t w" style="outline:3px solid var(--pr);outline-offset:2px"><b>Auslassen</b><i>2 Ordner und 1 Song</i>${V(388,126,`<path d="M222 34h24l8 10h34a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-66a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z" fill="var(--pr)"/><path d="M314 34h16l7 10h23a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7h-46a7 7 0 0 1-7-7V41a7 7 0 0 1 7-7z" fill="none" stroke="var(--ol)" stroke-width="2.5" stroke-dasharray="6 5"/>`)}</div><div class="t"><b>Genre, Stimmung</b><i>Modelle bereit</i>${V(190,158,[26,52,74,44,64,34,54,22].map((h,i)=>`<rect x="${28+i*17}" y="${61-h/2}" width="10" height="${h}" rx="5" fill="var(${i<5?'--pr':'--olv'})"/>`).join(''))}</div><div class="t"><b>AcoustID</b><i>Nicht verbunden</i>${V(190,158,`<g fill="none" stroke="var(--pr)" stroke-width="5" stroke-linecap="round"><path d="M95 62v14"/><path d="M80 80V60a15 15 0 0 1 30 0v24"/><path d="M65 74V60a30 30 0 0 1 60 0v14" opacity=".7"/></g>`)}</div></div></div>${nav('set')}`;
+const fo=(n,s,on,k)=>`<div class="r ${k}" style="min-height:66px"><div>${n}<small>${s}</small></div><span class="sw ${on?'':'off'}"></span></div>`;
+const page=`${st}<div class="in">${hd('Auslassen')}<p style="font-size:15px;line-height:21px;color:var(--ov);margin:0 8px 6px">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</p><h2>Ordner</h2>${fo('Music','412 Songs',1,'a')}${fo('Music/Hörbücher','Ausgelassen: 38',0,'')}${fo('Music/Playlist Sommer','56 Songs',1,'')}${fo('Download','23 Songs',1,'')}${fo('Download/Sprachmemos','Ausgelassen: 9',0,'z')}<h2>Einzelne Songs</h2><div class="song" style="border-radius:28px;align-items:center">${cv('#a77b4f','#4c321f')}<div style="flex:1"><b>Klingelton Büro</b><small>Unbekannter Interpret</small></div><span class="bt o" style="height:44px;padding:0 16px">Aufnehmen</span></div><p style="font-size:14px;line-height:20px;color:var(--ov);margin:12px 8px">Einen Song lässt du über sein Menü aus.</p></div>${hg}`;
+document.body.innerHTML=[['1 Song nicht erkannt',song],['2 Song zuordnen: suchen',find],['3 Treffer gewählt',take],['4 Song auslassen, im Menü',menu],['5 Neue Kachel',tile],['6 Kachel geöffnet: Auslassen',page]].map(([c,h])=>`<figure><figcaption>${c}</figcaption><div class="p">${h}</div></figure>`).join('');
+</script></body></html>

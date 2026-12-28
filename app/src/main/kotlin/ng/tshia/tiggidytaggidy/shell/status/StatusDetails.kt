@@ -95,7 +95,8 @@ class StatusDetailsSources(
 
 /** Reads the section's facts, each as known or unknown. */
 class StatusDetailsReader(private val sources: StatusDetailsSources) {
-    fun read(): StatusDetails {
+    /** With [counting] false the songs left are not counted, and the counts are unknown. */
+    fun read(counting: Boolean = true): StatusDetails {
         val plugged = knownOf { sources.status.pluggedIn() }
         val network =
             when (val read = knownOf { sources.network() }) {
@@ -114,13 +115,16 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
             jobs = JOBS.map { job(it, plugged, network) },
             serviceAtWork = knownOf { sources.serviceAtWork() },
             journal = knownOf { sources.journal(ROWS_SHOWN) },
-            workLeft = knownOf { sources.status.workLeft() },
-            left = knownOf { sources.songsLeft() },
-            waitingForApp = knownOf { sources.status.waitingForApp() },
+            workLeft = counted(counting) { sources.status.workLeft() },
+            left = counted(counting) { sources.songsLeft() },
+            waitingForApp = counted(counting) { sources.status.waitingForApp() },
             pass = sources.status.pass(),
             doors = knownOf { sources.doors() },
         )
     }
+
+    private fun <T> counted(counting: Boolean, count: () -> T): Known<T> =
+        if (counting) knownOf(count) else Known.Unknown
 
     private fun job(work: String, plugged: Known<Boolean>, network: Known<NetworkKind>): JobDetail {
         val infos = knownOf { sources.status.jobs(work) }

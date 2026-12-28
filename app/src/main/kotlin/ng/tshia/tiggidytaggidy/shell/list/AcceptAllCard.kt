@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -44,19 +43,22 @@ import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
- * Whether anything stands in the place of the card above the songs: the offer (manual mode), a run
- * at work, how a run ended, or what the last tap came to (SPEC-suggestions 15, rule 10;
- * `release7/list-manual.html`). The automatic mode has no card of its own: it shows a run only.
+ * Whether anything stands in the place of the card above the songs: the offer (manual mode, at the
+ * place Suggestions only), a run at work, how a run ended, or what the last tap came to
+ * (SPEC-suggestions 15, rule 10; SPEC-settings-tiles 13). The automatic mode has no card of its
+ * own: it shows a run only.
  */
 internal val ListState.showsSuggestionsCard: Boolean
-    get() = accept.run != null || offersSuggestions || accept.note != null
+    get() = accept.run != null || offersHere || accept.note != null
+
+private val ListState.offersHere: Boolean
+    get() = offersSuggestions && onlySuggestions
 
 /** The card above the songs, whichever it is now; see [showsSuggestionsCard]. */
 @Composable
 internal fun SuggestionsCard(
     state: ListState,
     canTakeBack: Boolean,
-    onLookThrough: () -> Unit,
     onAcceptAll: () -> Unit,
     onCancel: () -> Unit,
     onDismiss: () -> Unit,
@@ -67,30 +69,18 @@ internal fun SuggestionsCard(
     when {
         run != null && run.end == null -> RunCard(run, accept.cancelling, onCancel)
         run != null -> EndCard(run, canTakeBack, onTakeBack, onDismiss)
-        state.offersSuggestions ->
-            OfferCard(
-                state.suggestionSongs,
-                state.writableSongs,
-                onLookThrough,
-                onAcceptAll,
-            )
+        state.offersHere -> OfferCard(state.suggestionSongs, state.writableSongs, onAcceptAll)
     }
     accept.note?.let { NoteLine(it) }
 }
 
 /**
- * The manual mode's card: how many songs have suggestions, and the two ways on. Where fewer songs
- * can be written at once than have suggestions ([writable], the number the question of "Accept
- * fills and repairs" writes into), the card says both numbers and how many only differ.
+ * The manual mode's card: how many songs have suggestions, and "Accept all". Where fewer songs can
+ * be written at once than have suggestions ([writable], the number the question of "Accept fills
+ * and repairs" writes into), the card says both numbers and how many only differ.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OfferCard(
-    songs: Int,
-    writable: Int,
-    onLookThrough: () -> Unit,
-    onAcceptAll: () -> Unit,
-) {
+private fun OfferCard(songs: Int, writable: Int, onAcceptAll: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -145,36 +135,19 @@ private fun OfferCard(
                 lineHeight = 20.sp,
             )
         }
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        ) {
-            TextButton(
-                onClick = onLookThrough,
-                Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 18.dp),
+        // With nothing to write (only differences wait) the button is not offered.
+        if (writable > 0) {
+            Button(
+                onClick = onAcceptAll,
+                Modifier.align(Alignment.End).heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 22.dp),
             ) {
                 Text(
-                    stringResource(R.string.list_sugg_look),
-                    color = colors.onPrimaryContainer,
+                    stringResource(R.string.list_sugg_accept_all),
                     fontSize = 15.sp,
                     fontWeight = FontWeight(650),
+                    maxLines = 1,
                 )
-            }
-            // With nothing to write (only differences wait) the button is not offered.
-            if (writable > 0) {
-                Button(
-                    onClick = onAcceptAll,
-                    Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 22.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.list_sugg_accept_all),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight(650),
-                        maxLines = 1,
-                    )
-                }
             }
         }
     }

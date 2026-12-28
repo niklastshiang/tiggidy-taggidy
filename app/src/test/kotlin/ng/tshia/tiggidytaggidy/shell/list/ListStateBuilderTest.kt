@@ -201,7 +201,7 @@ class ListStateBuilderTest {
                 TestRows.bare(2, origin = Origin.BACKLOG),
                 TestRows.complete(3, origin = Origin.BACKLOG).copy(mood = null),
                 TestRows.complete(4, origin = Origin.BACKLOG).copy(mood = null, bpm = null),
-                TestRows.bare(5), // new: not counted
+                TestRows.bare(5), // new: not counted,
             )
         val summary = build(existing).existing.summary
         // Mood is missing on 3 songs (2, 3, 4); BPM on 2; title, artist and others on 1 each
@@ -952,6 +952,9 @@ class ListStateBuilderTest {
             emptyList(),
         )
 
+    private fun suggested(state: ListState) =
+        state.suggested.map { it.uri.lastPathSegment!!.toInt() }
+
     private fun flat(state: ListState) =
         (state.newSongs + state.existing.groups).flatMap { g ->
             g.rows.map { it.uri.lastPathSegment!!.toInt() }
@@ -970,45 +973,42 @@ class ListStateBuilderTest {
     }
 
     @Test
-    fun theFilterShowsOnlyTheSongsWithSuggestionsNewAndExistingTogether() {
+    fun theSuggestedSongsAreNewAndExistingTogetherTheNewestFirst() {
         val state =
-            builder.build(
-                input(withSuggestions, folded = false)
-                    .copy(answers = someAnswers, onlySuggestions = true),
-            )
-        assertTrue(state.onlySuggestions)
-        assertEquals(listOf(2, 3), flat(state))
-        assertEquals(setOf(2, 3), state.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet())
-        // The counts are those of all songs, whatever the filter shows.
+            builder.build(input(withSuggestions, folded = false).copy(answers = someAnswers))
+        assertEquals(listOf(2, 3), suggested(state))
+        // The songs themselves are all of them, whatever has a suggestion.
+        assertEquals(setOf(1, 2, 3, 4), flat(state).toSet())
         assertEquals(2, state.suggestionSongs)
     }
 
     @Test
-    fun theFilterGoesTogetherWithOnlyGapsAndInAToZ() {
-        // Song 3 has only a difference: it meets the bar (rule 14), so "Only gaps" drops it.
-        val both =
-            builder.build(
-                input(withSuggestions, onlyMissing = true)
-                    .copy(answers = someAnswers, onlySuggestions = true),
-            )
-        assertEquals(listOf(2), flat(both))
+    fun theSuggestedSongsDoNotDependOnTheGapFilterTheFoldAndTheOrder() {
+        // Song 3 has only a difference: it meets the bar (rule 14), so "Only gaps" drops it from
+        // the songs; its suggestion waits all the same.
+        val gaps =
+            builder.build(input(withSuggestions, onlyMissing = true).copy(answers = someAnswers))
+        assertEquals(listOf(2), flat(gaps))
+        assertEquals(listOf(2, 3), suggested(gaps))
+        val folded =
+            builder.build(input(withSuggestions, folded = true).copy(answers = someAnswers))
+        assertEquals(listOf(2, 3), suggested(folded))
         val az =
             builder.build(
-                input(withSuggestions)
-                    .copy(answers = someAnswers, onlySuggestions = true, order = ListOrder.NAME),
+                input(withSuggestions).copy(answers = someAnswers, order = ListOrder.NAME),
             )
         assertEquals(
-            setOf(2, 3),
+            setOf(1, 2, 3, 4),
             az.letters!!.flatMap { it.rows }.map { it.uri.lastPathSegment!!.toInt() }.toSet(),
         )
-        assertEquals(setOf(2, 3), az.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet())
+        assertEquals(listOf(2, 3), suggested(az))
     }
 
     @Test
-    fun withoutAnySuggestionThereIsNoFilterWhateverWasAsked() {
-        val state = builder.build(input(withSuggestions).copy(onlySuggestions = true))
+    fun withoutAnySuggestionNoSongIsSuggested() {
+        val state = builder.build(input(withSuggestions))
         assertEquals(0, state.suggestionSongs)
-        assertFalse(state.onlySuggestions)
+        assertEquals(emptyList<Int>(), suggested(state))
         assertEquals(4, state.songs.size)
     }
 

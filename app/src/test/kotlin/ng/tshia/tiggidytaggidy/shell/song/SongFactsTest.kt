@@ -5,6 +5,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Release
@@ -240,5 +241,26 @@ class SongFactsTest {
                 "A recording matches only without the version in brackets. Nothing was written.",
             )
             .assertExists()
+    }
+
+    @Test
+    fun onlyASongThatIsNotSurelyRecognisedCanBeAssigned() {
+        val facts = mutableStateOf(listOf<SongFact>(SongFact.NotRecognised))
+        val offered = mutableStateOf(true)
+        var assigned = 0
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                FactsCard(facts.value, if (offered.value) ({ assigned++ }) else null)
+            }
+        }
+        compose.onNodeWithText("Assign song").performClick()
+        facts.value = listOf(SongFact.Unsure(UnsureWhy.OTHER), SongFact.CoverReplaced("LP"))
+        compose.onNodeWithText("Assign song").performClick()
+        assertEquals(2, assigned)
+        offered.value = false
+        compose.onNodeWithText("Assign song").assertDoesNotExist()
+        offered.value = true
+        facts.value = listOf(SongFact.Recognised(Via.TEXT, "A · B"))
+        compose.onNodeWithText("Assign song").assertDoesNotExist()
     }
 }

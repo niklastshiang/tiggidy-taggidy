@@ -156,7 +156,9 @@ data class ListState(
     val suggestionSongs: Int = 0,
     /** How many of them have one that fills or mends: the songs "Accept all" would write. */
     val writableSongs: Int = 0,
-    /** The filter "With suggestions" is on; never while no song has one. */
+    /** The songs with a suggestion, newest first, whatever the filter and the folds say. */
+    val suggested: List<SongRow> = emptyList(),
+    /** The place Suggestions is shown instead of the songs (SPEC-settings-tiles 12). */
     val onlySuggestions: Boolean = false,
     /** "Accept all": the run, its question and what the last tap came to (SPEC-suggestions 10). */
     val accept: AcceptAllPart = AcceptAllPart(),
@@ -173,19 +175,11 @@ data class ListState(
         get() = if (letters == null) ListOrder.TIME else ListOrder.NAME
 
     /**
-     * Whether the card above the list offers "Look through" and "Accept all": the manual mode, as
-     * long as a song has a suggestion (the automatic mode is quiet, rule 14).
+     * Whether the owner is asked about the suggestions, with "Accept all" at the place Suggestions:
+     * the manual mode, as long as a song has one (the automatic mode is quiet, rule 14).
      */
     val offersSuggestions: Boolean
         get() = mode == WriteMode.MANUAL && suggestionSongs > 0
-
-    /**
-     * Whether the filter "With suggestions" is a chip: in the automatic mode while a song has a
-     * suggestion; in the manual mode only while the filter is on (the card's "Look through" turns
-     * it on, the chip turns it off).
-     */
-    val suggestionChip: Boolean
-        get() = suggestionSongs > 0 && (mode == WriteMode.AUTOMATIC || onlySuggestions)
 
     /**
      * Whether the end card of a run may offer "Take back the last run": the run wrote something and

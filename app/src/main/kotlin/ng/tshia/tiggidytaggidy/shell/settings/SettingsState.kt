@@ -111,6 +111,9 @@ data class SettingsState(
     val undoSteps: Int = 0,
     /** The room the undo data takes. */
     val undoBytes: Long = 0,
+    /** How many folders, and songs by themselves, the owner left out (SPEC-leave-out 8). */
+    val leftOutFolders: Int = 0,
+    val leftOutSongs: Int = 0,
     /** The section "AcoustID"; null in a build without the app's key. */
     val acoustId: AcoustIdView? = null,
     /** The section "Genre and mood models", beside the lyrics' models. */
@@ -129,6 +132,10 @@ data class SettingsState(
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
         get() = coverImprove
+
+    /** Whether there is anything to undo, or room to free. */
+    val hasUndoData: Boolean
+        get() = undoSteps > 0 || undoBytes > 0
 }
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -141,6 +148,9 @@ data class SettingsInput(
     val steps: List<StepStatus>,
     val undoSteps: Int = 0,
     val undoBytes: Long = 0,
+    /** How many folders, and songs by themselves, the owner left out (SPEC-leave-out 8). */
+    val leftOutFolders: Int = 0,
+    val leftOutSongs: Int = 0,
     /** Where the owner's AcoustID key stands; null in a build without the app's key. */
     val acoustId: KeyStanding? = null,
     /** The state of the genre-and-mood model files. */
@@ -239,6 +249,8 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
             },
         undoSteps = input.undoSteps,
         undoBytes = input.undoBytes,
+        leftOutFolders = input.leftOutFolders,
+        leftOutSongs = input.leftOutSongs,
         acoustId = input.acoustId?.let { AcoustIdView(it) },
         genreMood =
             ModelSection(

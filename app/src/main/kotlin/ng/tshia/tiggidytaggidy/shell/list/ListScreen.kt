@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,10 +44,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -62,7 +61,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.Place
+import ng.tshia.tiggidytaggidy.shell.PlacesBar
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
@@ -72,11 +74,13 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
 
 /**
- * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the top bar with
- * the "Synchronise now" and settings buttons, the filter chip, then in one lazy column the notices,
- * the progress card, the groups of new songs and the existing songs (folded to one card, or
- * unfolded). Stateless: [state] says what to draw, the callbacks say what the user did;
- * [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
+ * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
+ * order and the filter, then in one lazy column the notices, the progress card, the groups of new
+ * songs and the existing songs (folded to one card, or unfolded); over it the bar at the bottom
+ * with "Work on songs now" beside it. The same screen is the place Suggestions while
+ * [ListState.onlySuggestions] is on: only the songs that have one, without groups
+ * (SPEC-settings-tiles 12). Stateless: [state] says what to draw, the callbacks say what the user
+ * did; [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
  * composed. As long as a word is typed in [search] the hits stand in place of the list, whose place
  * is kept.
  */
@@ -97,7 +101,8 @@ fun ListScreen(
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
     onOrder: (ListOrder) -> Unit = {},
-    onToggleSuggestions: () -> Unit = {},
+    onShowSongs: () -> Unit = {},
+    onOpenLog: () -> Unit = {},
     onLookThrough: () -> Unit = {},
     onAcceptAll: () -> Unit = {},
     onConfirmAcceptAll: () -> Unit = {},
@@ -138,198 +143,235 @@ fun ListScreen(
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
-    Column(modifier.fillMaxSize()) {
-        var opening by remember { mutableStateOf(false) }
-        val field = search.input
-        if (field == null) {
-            TopBar(
-                lastRun = state.lastRunSongs > 0,
-                onTakeBack = onAskTakeBackLastRun,
-                onSearch = {
-                    opening = true
-                    search.open()
-                },
-                onSync = { syncing = true },
-                onOpenSettings = onOpenSettings,
-            )
-        } else {
-            SearchField(field, focused = opening, onClose = search::close)
-            SideEffect { opening = false }
-            BackHandler(enabled = onTop, onBack = search::close)
-        }
-        // Rows move to their new place only when the owner changed what is listed (14); a
-        // rebuild from the background just places them (7). "Just places" is a snap and not "no
-        // spec": an item that gets its spec in the frame in which it moves starts from a wrong
-        // place.
-        val context = LocalContext.current
-        val scope = rememberCoroutineScope()
-        var moving by remember { mutableStateOf<Job?>(null) }
-        fun byOwner(action: () -> Unit): () -> Unit = {
-            moving?.cancel()
-            moving = scope.launch {
-                delay(MOVE_MS)
-                moving = null
+    val suggestions = state.onlySuggestions
+    BackHandler(enabled = onTop && suggestions, onBack = onShowSongs)
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            var opening by remember { mutableStateOf(false) }
+            val field = search.input
+            if (field == null) {
+                TopBar(
+                    stringResource(
+                        if (suggestions) R.string.place_suggestions else R.string.list_title,
+                    ),
+                    canSearch = !suggestions,
+                    lastRun = state.lastRunSongs > 0,
+                    onTakeBack = onAskTakeBackLastRun,
+                    onSearch = {
+                        opening = true
+                        search.open()
+                    },
+                )
+            } else {
+                SearchField(field, focused = opening, onClose = search::close)
+                SideEffect { opening = false }
+                BackHandler(enabled = onTop, onBack = search::close)
             }
-            action()
-        }
-        val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-        val placement = if (moving != null && motionAllowed(context)) spatial else snap()
-        val justDone = rememberJustDone(state, onTop)
-        OrderAndFilter(
-            state.order,
-            onOrder,
-            state.onlyMissing,
-            byOwner(onToggleFilter),
-            state.suggestionChip,
-            state.onlySuggestions,
-            byOwner(onToggleSuggestions),
-        )
-        // What is above the songs: when it grows while the list stands at its top (a notice, the
-        // progress card), the list goes to its start, so that it is seen. A lazy list keeps the
-        // row it showed first in place, and the new part came in above it, out of sight (found on
-        // the phone, 2026-12-03).
-        // Each order has its own place, which begins at the top when the owner switches to it
-        // (SPEC-long-list 14).
-        val list = key(state.order) { rememberLazyListState() }
-        val above =
-            state.notices.size +
-                listOf(
-                        state.genreMoodOffer != null,
-                        state.storageShort,
-                        state.grantsLeft > 0,
-                        state.lastRunResult != null,
-                        state.ownersNote != null,
-                        state.showsSuggestionsCard,
-                        state.emptyReason != null,
-                        state.progress != null,
-                        statusCard != null && statusCard !is StatusCardState.Done,
-                    )
-                    .count { it }
-        // What the owner meets first among the songs: when it changes (a song or a group arrives
-        // above the rest), a list that stands at its top has to go to its start for the same
-        // reason.
-        val firstSong =
-            state.letters?.firstOrNull()?.let { it.letter to it.rows.firstOrNull()?.uri }
-                ?: state.newSongs.firstOrNull()?.let { it.label to it.rows.firstOrNull()?.uri }
-        // Whether the list stands at its top is read here, while the content is composed and
-        // before it is laid out anew: after that the list has kept its first item in place and
-        // stands at index 2 or 3 (the head of the list has no height when nothing is above the
-        // songs), and a list the owner left at its top could no more be told from one he scrolled.
-        val standsAtTop by
-            remember(list) {
-                derivedStateOf {
-                    list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0
+            // Rows move to their new place only when the owner changed what is listed (14); a
+            // rebuild from the background just places them (7). "Just places" is a snap and not "no
+            // spec": an item that gets its spec in the frame in which it moves starts from a wrong
+            // place.
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            var moving by remember { mutableStateOf<Job?>(null) }
+            fun byOwner(action: () -> Unit): () -> Unit = {
+                moving?.cancel()
+                moving = scope.launch {
+                    delay(MOVE_MS)
+                    moving = null
                 }
+                action()
             }
-        val goToStart = standsAtTop
-        LaunchedEffect(above, firstSong, list) { if (goToStart) list.scrollToItem(0) }
-        val typed = search.typed.orEmpty()
-        val hits = remember(state.songs, typed) { state.songs.matching(typed) }
-        if (hits != null) {
-            val focus = LocalFocusManager.current
-            SearchHits(
-                typed,
-                hits,
-                state.order,
-                state.onlyMissing,
-                state.onlySuggestions,
-                thumbnails,
-                onOpenSong = {
-                    // The keyboard goes with the search, not into the song's view.
-                    focus.clearFocus()
-                    onOpenSong(it)
-                },
-                onMarks = { explained = it },
-            )
-            return@Column
-        }
-        Box(Modifier.fillMaxSize()) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                state = list,
-                // No row and no button lies under the bar of letters.
-                contentPadding =
-                    PaddingValues(end = if (state.letters == null) 0.dp else BesideLetters),
-            ) {
-                item(key = "head") {
-                    Column(Modifier.animateItem(null, placement, null)) {
-                        StatusSlot(
-                            statusCard,
-                            onWorkNow = { syncing = true },
-                            onLookThrough = onLookThrough,
-                            onTryAgain = onTryGrantsAgain,
-                        ) {
-                            state.progress?.let { card -> ProgressCard(card, onCancel) }
+            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+            val placement = if (moving != null && motionAllowed(context)) spatial else snap()
+            val justDone = rememberJustDone(state, onTop)
+            if (suggestions) {
+                SuggestionsLine(state.suggestionSongs)
+            } else {
+                OrderAndFilter(state.order, onOrder, state.onlyMissing, byOwner(onToggleFilter))
+            }
+            // What is above the songs: when it grows while the list stands at its top (a notice,
+            // the progress card), the list goes to its start, so that it is seen. A lazy list keeps
+            // the row it showed first in place, and the new part came in above it, out of sight
+            // (found on the phone, 2026-12-03).
+            // Each order has its own place, which begins at the top when the owner switches to it
+            // (SPEC-long-list 14), and so does the place Suggestions.
+            val list = key(state.order, suggestions) { rememberLazyListState() }
+            val above =
+                state.notices.size +
+                    listOf(
+                            state.genreMoodOffer != null,
+                            state.storageShort,
+                            state.grantsLeft > 0,
+                            state.lastRunResult != null,
+                            state.ownersNote != null,
+                            state.showsSuggestionsCard,
+                            state.emptyReason != null,
+                            state.progress != null,
+                            statusCard != null && statusCard !is StatusCardState.Done,
+                        )
+                        .count { it }
+            // What the owner meets first among the songs: when it changes (a song or a group
+            // arrives above the rest), a list that stands at its top has to go to its start for the
+            // same reason.
+            val firstSong =
+                if (suggestions) state.suggested.firstOrNull()?.let { Unit to it.uri }
+                else
+                    state.letters?.firstOrNull()?.let { it.letter to it.rows.firstOrNull()?.uri }
+                        ?: state.newSongs.firstOrNull()?.let {
+                            it.label to it.rows.firstOrNull()?.uri
                         }
-                        state.genreMoodOffer?.let {
-                            GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
-                        }
-                        for (notice in state.notices) {
-                            key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
-                        }
-                        if (state.storageShort) StorageShortNotice()
-                        // The status card says it (state 13); the notice stays where none is wired.
-                        if (state.grantsLeft > 0 && statusCard == null)
-                            GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
-                        state.lastRunResult?.let { result -> LastRunLine(result) }
-                        state.ownersNote?.let { note -> OwnersLine(note) }
-                        if (state.showsSuggestionsCard) {
-                            SuggestionsCard(
-                                state,
-                                canTakeBack = state.acceptRunTakeBack,
-                                onLookThrough = byOwner(onLookThrough),
-                                onAcceptAll = onAcceptAll,
-                                onCancel = onCancelAcceptAll,
-                                onDismiss = onDismissAcceptAll,
-                                onTakeBack = onAskTakeBackRun,
-                            )
-                        }
-                        state.emptyReason?.let { reason -> EmptyText(reason, state.emptyBlockedBy) }
-                        // Without a status card the progress card keeps its old place.
-                        if (statusCard == null) {
-                            state.progress?.let { card -> ProgressCard(card, onCancel) }
-                        }
+            // Whether the list stands at its top is read here, while the content is composed and
+            // before it is laid out anew: after that the list has kept its first item in place and
+            // stands at index 2 or 3 (the head of the list has no height when nothing is above the
+            // songs), and a list the owner left at its top could no more be told from one he
+            // scrolled.
+            val standsAtTop by
+                remember(list) {
+                    derivedStateOf {
+                        list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0
                     }
                 }
-                val look = RowLook(placement, justDone)
-                if (state.letters != null) {
-                    letters(state.letters, thumbnails, look, onOpenSong) { explained = it }
-                    item(key = "end") { Spacer(Modifier.height(16.dp)) }
-                    return@LazyColumn
-                }
-                val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
-                newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
-                existingSongs(
-                    state.existing,
+            val goToStart = standsAtTop
+            LaunchedEffect(above, firstSong, list) { if (goToStart) list.scrollToItem(0) }
+            val typed = search.typed.orEmpty()
+            val hits = remember(state.songs, typed) { state.songs.matching(typed) }
+            if (hits != null) {
+                val focus = LocalFocusManager.current
+                SearchHits(
+                    typed,
+                    hits,
+                    state.order,
+                    state.onlyMissing,
                     thumbnails,
-                    look,
-                    onOpenSong,
-                    byOwner(onToggleExisting),
-                    toggle,
-                ) {
-                    explained = it
-                }
-                item(key = "end") { Spacer(Modifier.height(16.dp)) }
+                    onOpenSong = {
+                        // The keyboard goes with the search, not into the song's view.
+                        focus.clearFocus()
+                        onOpenSong(it)
+                    },
+                    onMarks = { explained = it },
+                )
+                return@Column
             }
-            state.letters?.let { LetterBar(it, list, Modifier.padding(bottom = 16.dp)) }
+            Box(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = list,
+                    // No row and no button lies under the bar of letters.
+                    contentPadding =
+                        PaddingValues(
+                            end = if (state.letters == null || suggestions) 0.dp else BesideLetters,
+                            // The last row can be read and tapped above the bar.
+                            bottom = BarRoom,
+                        ),
+                ) {
+                    item(key = "head") {
+                        Column(Modifier.animateItem(null, placement, null)) {
+                            // What the app is doing and what it needs is said above the songs only.
+                            if (!suggestions) {
+                                StatusSlot(
+                                    statusCard,
+                                    onWorkNow = { syncing = true },
+                                    onLookThrough = onLookThrough,
+                                    onTryAgain = onTryGrantsAgain,
+                                ) {
+                                    state.progress?.let { card -> ProgressCard(card, onCancel) }
+                                }
+                                state.genreMoodOffer?.let {
+                                    GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
+                                }
+                                for (notice in state.notices) {
+                                    key(notice.step) {
+                                        Notice(notice, state.waitingForAlignment, onFix)
+                                    }
+                                }
+                                if (state.storageShort) StorageShortNotice()
+                                // The status card says it (state 13); the notice stays where none
+                                // is wired.
+                                if (state.grantsLeft > 0 && statusCard == null)
+                                    GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
+                            }
+                            state.lastRunResult?.let { result -> LastRunLine(result) }
+                            state.ownersNote?.let { note -> OwnersLine(note) }
+                            if (state.showsSuggestionsCard) {
+                                SuggestionsCard(
+                                    state,
+                                    canTakeBack = state.acceptRunTakeBack,
+                                    onAcceptAll = onAcceptAll,
+                                    onCancel = onCancelAcceptAll,
+                                    onDismiss = onDismissAcceptAll,
+                                    onTakeBack = onAskTakeBackRun,
+                                )
+                            }
+                            if (!suggestions) {
+                                state.emptyReason?.let { EmptyText(it, state.emptyBlockedBy) }
+                            }
+                            // Without a status card the progress card keeps its old place.
+                            if (statusCard == null && !suggestions) {
+                                state.progress?.let { card -> ProgressCard(card, onCancel) }
+                            }
+                        }
+                    }
+                    val look = RowLook(placement, justDone)
+                    if (suggestions) {
+                        suggested(state.suggested, thumbnails, look, onOpenSong) { explained = it }
+                        return@LazyColumn
+                    }
+                    if (state.letters != null) {
+                        letters(state.letters, thumbnails, look, onOpenSong) { explained = it }
+                        return@LazyColumn
+                    }
+                    val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
+                    newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
+                    existingSongs(
+                        state.existing,
+                        thumbnails,
+                        look,
+                        onOpenSong,
+                        byOwner(onToggleExisting),
+                        toggle,
+                    ) {
+                        explained = it
+                    }
+                }
+                if (!suggestions) {
+                    state.letters?.let { LetterBar(it, list, Modifier.padding(bottom = BarRoom)) }
+                }
+            }
+        }
+        if (search.input == null) {
+            PlacesBar(
+                if (suggestions) Place.SUGGESTIONS else Place.SONGS,
+                state.suggestionSongs,
+                onPlace = {
+                    when (it) {
+                        Place.SONGS -> onShowSongs()
+                        Place.SUGGESTIONS -> onLookThrough()
+                        Place.LOG -> onOpenLog()
+                        Place.SETTINGS -> onOpenSettings()
+                    }
+                },
+                onTop,
+                onWork = { syncing = true },
+            )
         }
     }
 }
 
-/** The title and the buttons; [lastRun] says whether there is a run to take back. */
+/** The [title] and the buttons; [lastRun] says whether there is a run to take back. */
 @Composable
 private fun TopBar(
+    title: String,
+    canSearch: Boolean,
     lastRun: Boolean,
     onTakeBack: () -> Unit,
     onSearch: () -> Unit,
-    onSync: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     Row(
         Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        HeroText(stringResource(R.string.list_title), Modifier.weight(1f))
+        HeroText(title, Modifier.weight(1f))
         if (lastRun) {
             IconButton(onClick = onTakeBack) {
                 Icon(
@@ -343,28 +385,29 @@ private fun TopBar(
             // when the button comes and goes.
             Spacer(Modifier.size(48.dp))
         }
-        IconButton(onClick = onSearch) {
-            Icon(
-                painterResource(R.drawable.ic_search),
-                contentDescription = stringResource(R.string.search_button),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        IconButton(onClick = onSync) {
-            Icon(
-                painterResource(R.drawable.ic_sync),
-                contentDescription = stringResource(R.string.sync_button),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(
-                painterResource(R.drawable.ic_settings),
-                contentDescription = stringResource(R.string.title_settings),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (canSearch) {
+            IconButton(onClick = onSearch) {
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.search_button),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
+}
+
+/** How many songs wait, under the title of the place Suggestions; that none does, in full. */
+@Composable
+private fun SuggestionsLine(songs: Int) {
+    Text(
+        if (songs == 0) stringResource(R.string.suggestions_none)
+        else pluralStringResource(R.plurals.suggestions_waiting, songs, songs),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 15.sp,
+        lineHeight = 21.sp,
+    )
 }
 
 /** The switch between the two orders and the filter, in one row as long as both fit. */
@@ -374,72 +417,15 @@ private fun OrderAndFilter(
     onOrder: (ListOrder) -> Unit,
     onlyMissing: Boolean,
     onToggleFilter: () -> Unit,
-    suggestionChip: Boolean,
-    onlySuggestions: Boolean,
-    onToggleSuggestions: () -> Unit,
 ) {
     FlowRow(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(top = 14.dp, bottom = if (suggestionChip) 8.dp else 14.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OrderSwitch(order, onOrder)
         FilterToggle(onlyMissing, onToggleFilter)
     }
-    // The filter of SPEC-suggestions 15: its own line, as drawn, and only while a song has one.
-    if (suggestionChip) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
-            SuggestionsToggle(onlySuggestions, onToggleSuggestions)
-        }
-    }
-}
-
-/** The chip "With suggestions" (drawing `release7/list-auto.html`): outlined until it is on. */
-@Composable
-private fun SuggestionsToggle(selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val description = stringResource(R.string.list_suggestions_filter)
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Text(
-                stringResource(R.string.list_suggestions_short),
-                Modifier.clearAndSetSemantics { contentDescription = description },
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(650),
-            )
-        },
-        modifier = Modifier.heightIn(min = 48.dp),
-        leadingIcon = {
-            Icon(
-                painterResource(if (selected) R.drawable.ic_check else R.drawable.ic_suggest),
-                contentDescription = null,
-                Modifier.size(20.dp),
-            )
-        },
-        shape = RoundedCornerShape(24.dp),
-        colors =
-            FilterChipDefaults.filterChipColors(
-                containerColor = Color.Transparent,
-                labelColor = colors.onSurface,
-                iconColor = colors.onSurface,
-                selectedContainerColor = colors.primary,
-                selectedLabelColor = colors.onPrimary,
-                selectedLeadingIconColor = colors.onPrimary,
-            ),
-        border =
-            FilterChipDefaults.filterChipBorder(
-                enabled = true,
-                selected = selected,
-                borderColor = colors.outline,
-                selectedBorderColor = Color.Transparent,
-                borderWidth = 1.5.dp,
-            ),
-    )
 }
 
 @Composable
@@ -585,6 +571,28 @@ private fun LazyListScope.letters(
                     justDone = look.justDone[row.uri],
                 )
             }
+        }
+    }
+}
+
+/** The songs of the place Suggestions, one list without groups. */
+private fun LazyListScope.suggested(
+    rows: List<SongRow>,
+    thumbnails: ThumbnailLoader,
+    look: RowLook,
+    onOpenSong: (Uri) -> Unit,
+    onMarks: (SongRow) -> Unit,
+) {
+    itemsIndexed(rows, key = { _, row -> row.uri.toString() }) { index, row ->
+        Box(Modifier.animateItem(null, look.placement, null)) {
+            SongRowView(
+                row,
+                thumbnails,
+                onOpenSong,
+                onMarks,
+                segmentedCorners(index, rows.size, outer = 20.dp),
+                justDone = look.justDone[row.uri],
+            )
         }
     }
 }

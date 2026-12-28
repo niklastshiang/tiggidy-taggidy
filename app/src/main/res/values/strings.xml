@@ -4,6 +4,114 @@
 
     <!-- Titles of the four destinations -->
     <string name="title_settings">Settings</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Songs</string>
+    <string name="place_suggestions">Suggestions</string>
+    <string name="place_log">Log</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d song is waiting for your yes or no.</item>
+        <item quantity="other">%1$d songs are waiting for your yes or no.</item>
+    </plurals>
+    <string name="suggestions_none">No song is waiting for your answer. When the app finds something that you should decide, the song is here.</string>
+    <string name="log_sub">What the app changed in your songs.</string>
+    <string name="log_none">Nothing here yet. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
+    <string name="log_unreadable">The log could not be read. Open it again later.</string>
+    <plurals name="log_more">
+        <item quantity="one">Only the newest %1$d change is shown.</item>
+        <item quantity="other">Only the newest %1$d changes are shown.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Cover</string>
+    <string name="tile_genre_mood">Genre, mood</string>
+    <string name="tile_look">Look</string>
+    <string name="tile_running">What is running</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">All %1$d item counts</item>
+        <item quantity="other">All %1$d items count</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d of %2$d item counts</item>
+        <item quantity="other">%1$d of %2$d items count</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Covers you have stay as they are</string>
+    <string name="tile_models_ready">Models ready</string>
+    <string name="tile_models_missing">Models not downloaded</string>
+    <string name="tile_models_waiting">Download still to finish</string>
+    <string name="tile_models_failed">The download failed</string>
+    <string name="tile_work_line">%1$s, look every %2$s</string>
+    <string name="tile_acoustid_none">Not connected</string>
+    <string name="tile_look_week">%1$s, by week</string>
+    <string name="tile_look_day">%1$s, by day</string>
+    <string name="tile_look_month">%1$s, by month</string>
+    <string name="tile_undo_room">Takes %1$s</string>
+    <string name="tile_leave_out">Leave out</string>
+    <string name="tile_leave_out_none">Nothing left out</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="leave_out_both">%1$s and %2$s</string>
+    <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
+    <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
+    <string name="leave_out_folders_title">Folders</string>
+    <string name="leave_out_unreadable">The folders cannot be read just now. Listed are only Music, Download and what is left out.</string>
+    <string name="leave_out_is_out">Left out: %1$s</string>
+    <string name="leave_out_out">Left out</string>
+    <string name="leave_out_with">Left out with %1$s</string>
+    <string name="leave_out_show">Show the folders in it</string>
+    <string name="leave_out_hide">Hide the folders in it</string>
+    <string name="leave_out_songs_title">Single songs</string>
+    <string name="leave_out_songs_hint">You leave out a single song through its menu.</string>
+    <string name="leave_out_bring_back">Bring back</string>
+    <string name="leave_out_bring_back_song">Bring %1$s back</string>
+    <string name="song_leave_out">Leave out this song</string>
+    <string name="song_leave_out_hint">No longer show it, no longer touch it. The file stays.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Assign song</string>
+    <string name="assign_field_title">Title</string>
+    <string name="assign_field_artist">Artist</string>
+    <string name="assign_search">Search</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d match at MusicBrainz</item>
+        <item quantity="other">%1$d matches at MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">No match at MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz cannot be reached right now. Check the network and search again.</string>
+    <string name="assign_same_length">same length</string>
+    <string name="assign_longer">%1$d\u00A0s longer</string>
+    <string name="assign_shorter">%1$d\u00A0s shorter</string>
+    <string name="assign_name_title">None of these fits?</string>
+    <string name="assign_name_text">Then the app writes only the title and the artist, just as you type them above.</string>
+    <string name="assign_name_use">Use only the name</string>
+    <string name="assign_writes">This is what the app writes</string>
+    <string name="assign_nothing">The file says all of this already</string>
+    <string name="assign_hint">Title and artist are always ticked, everything else only when it was missing. The app then looks for subgenre, mood and lyrics with the new name.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">Year</string>
+    <string name="assign_track">Track number</string>
+    <string name="assign_cover">Cover</string>
+    <string name="assign_empty">empty</string>
+    <string name="assign_no_cover">none</string>
+    <string name="assign_old_cover">the one it has</string>
+    <string name="assign_cover_of">the one of %1$s</string>
+    <string name="assign_another">Another match</string>
+    <string name="assign_use">Use</string>
+
+    <string name="tile_undo_none">No data</string>
+    <string name="tile_running_none">Nothing at the moment</string>
+    <string name="tile_running_job">A run is at work</string>
+    <string name="tile_setup_done">Everything is allowed</string>
+    <string name="tile_setup_open">Not allowed: %1$d</string>
+    <string name="tile_about_version">Version %1$s</string>
 
     <!-- Names of the requirements, as the notices list them -->
     <string name="requirement_read_media_audio">Music access</string>
@@ -57,7 +165,7 @@
     </plurals>
     <string name="status_done_never">The app has not looked yet.</string>
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
-    <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
+    <string name="status_unknown_text">Look under “What is running” in the settings.</string>
     <string name="status_work_now">Work on songs now</string>
     <string name="status_stopped_title">Stopped at %1$d %% battery</string>
     <plurals name="status_stopped_text">
@@ -548,6 +656,7 @@
     <string name="owners_change_bpm">BPM changed</string>
     <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
     <string name="owners_change_name">name changed</string>
+    <string name="owners_change_album">album details changed</string>
     <string name="name_change_not">%1$s: the name could not be written: %2$s</string>
     <string name="song_tempo_half">Half: %1$d</string>
     <string name="song_tempo_double">Double: %1$d</string>
@@ -1034,9 +1143,6 @@
         <item quantity="one">%1$d suggestion</item>
         <item quantity="other">%1$d suggestions</item>
     </plurals>
-    <string name="list_suggestions_short">With suggestions</string>
-    <string name="list_suggestions_filter">Only songs with suggestions</string>
-    <string name="search_none_suggestions">“%1$s” is on, so songs without suggestions are not searched.</string>
     <plurals name="list_sugg_title">
         <item quantity="one">%1$d song has suggestions</item>
         <item quantity="other">%1$d songs have suggestions</item>
@@ -1216,6 +1322,17 @@
     <string name="news_settings_open">What is new</string>
     <string name="news_settings_open_sub">Shows the news of this version again</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Settings, freshly tiled.</string>
+    <string name="news_9_1_title">Settings as tiles</string>
+    <string name="news_9_1_text">Each tile shows with a picture and a line how that part is set. A tap opens it.</string>
+    <string name="news_9_2_title">A bar at the bottom</string>
+    <string name="news_9_2_text">Songs, Suggestions, Log and Settings are one tap apart. “Work on songs now” is the button beside it.</string>
+    <string name="news_9_3_title">The log</string>
+    <string name="news_9_3_text">Day by day, it lists what the app changed in your songs, before and after.</string>
+    <string name="news_9_4_title">Assign a song yourself</string>
+    <string name="news_9_4_text">If the app does not recognise a song, you search for it and choose the match. The button is in the song.</string>
+    <string name="news_9_5_title">Leave out</string>
+    <string name="news_9_5_text">The app no longer touches the folders and songs you leave out. You find it in the settings and in a song’s menu.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

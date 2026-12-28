@@ -1,7 +1,12 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -23,9 +28,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The list's part of the suggestions (SPEC-suggestions 15; app-shell-75): the card above the songs,
- * the chip, the rows' number and sign, the question, the progress and the end, in English. The
- * German texts and the font scale are in [ListSuggestionsGermanTest].
+ * The list's part of the suggestions (SPEC-suggestions 15; app-shell-75, since release 9
+ * SPEC-settings-tiles 12 to 14): the place Suggestions, its card, the rows' number and sign, the
+ * question, the progress and the end, in English. The German texts and the font scale are in
+ * [ListSuggestionsGermanTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -42,13 +48,14 @@ class ListSuggestionsTest {
                     state,
                     ThumbnailLoader { null },
                     onOpenSong = {},
-                    onOpenSettings = {},
+                    onOpenSettings = { taps += "settings" },
                     onToggleFilter = {},
                     onToggleExisting = {},
                     onFix = {},
                     onCancel = {},
                     onStartSync = {},
-                    onToggleSuggestions = { taps += "chip" },
+                    onShowSongs = { taps += "songs" },
+                    onOpenLog = { taps += "log" },
                     onLookThrough = { taps += "look" },
                     onAcceptAll = { taps += "ask" },
                     onConfirmAcceptAll = { taps += "confirm" },
@@ -61,6 +68,7 @@ class ListSuggestionsTest {
         compose.waitForIdle()
     }
 
+    /** The place Suggestions in the manual mode. */
     private fun manual(songs: Int = 12, writable: Int = 9) =
         mainState()
             .copy(
@@ -68,6 +76,7 @@ class ListSuggestionsTest {
                 mode = WriteMode.MANUAL,
                 suggestionSongs = songs,
                 writableSongs = writable,
+                onlySuggestions = true,
             )
 
     private fun run(
@@ -90,17 +99,14 @@ class ListSuggestionsTest {
                 "The app has prepared everything and has not written anything into your files yet.",
             )
             .assertExists()
-        compose
-            .onNodeWithText("Look through")
-            .assertHasClickAction()
-            .assertHeightIsAtLeast(48.dp)
-            .performClick()
+        // It led to where this card now is.
+        compose.onNodeWithText("Look through").assertDoesNotExist()
         compose
             .onNodeWithText("Accept all")
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        assertEquals(listOf("look", "ask"), taps)
+        assertEquals(listOf("ask"), taps)
     }
 
     @Test
@@ -150,33 +156,66 @@ class ListSuggestionsTest {
         compose
             .onNodeWithText("3 change something that is already there; you look at those yourself.")
             .assertExists()
-        compose.onNodeWithText("Look through").assertExists()
         compose.onNodeWithText("Accept all").assertDoesNotExist()
     }
 
     @Test
-    fun theAutomaticModeHasNoCardButTheChipWhileASongHasSuggestions() {
-        show(mainState().copy(progress = null, mode = WriteMode.AUTOMATIC, suggestionSongs = 4))
+    fun theAutomaticModeHasNoCardButTheSameList() {
+        show(manual(songs = 4).copy(mode = WriteMode.AUTOMATIC, suggested = twoRows))
+        compose.onNodeWithText("4 songs are waiting for your yes or no.").assertExists()
         compose.onNodeWithText("songs have suggestions", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Accept all").assertDoesNotExist()
+        compose.onNodeWithText("Alpha").assertExists()
+    }
+
+    @Test
+    fun withoutSuggestionsThePlaceSaysThatNoneWaitsAndHasNoCard() {
+        show(manual(songs = 0, writable = 0))
         compose
-            .onNodeWithContentDescription("Only songs with suggestions")
-            .assertHasClickAction()
-            .assertHeightIsAtLeast(48.dp)
-            .performClick()
-        assertEquals(listOf("chip"), taps)
-    }
-
-    @Test
-    fun withoutSuggestionsThereIsNeitherCardNorChip() {
-        show(mainState().copy(progress = null, mode = WriteMode.MANUAL))
+            .onNodeWithText("No song is waiting for your answer.", substring = true)
+            .assertExists()
         compose.onNodeWithText("have suggestions", substring = true).assertDoesNotExist()
-        compose.onNodeWithContentDescription("Only songs with suggestions").assertDoesNotExist()
+        compose.onNodeWithText("Accept all").assertDoesNotExist()
     }
 
     @Test
-    fun theManualModeShowsTheChipOnlyWhileTheFilterIsOn() {
+    fun thePlaceSongsHasNoOfferInTheManualMode() {
+        show(manual().copy(onlySuggestions = false))
+        compose.onNodeWithText("songs have suggestions", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Accept all").assertDoesNotExist()
+        compose
+            .onNodeWithContentDescription("Suggestions")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "12 songs"))
+    }
+
+    @Test
+    fun aRunOfAcceptAllIsShownAtThePlaceSongsToo() {
+        show(manual().copy(onlySuggestions = false, accept = AcceptAllPart(run = run(written = 3))))
+        compose.onNodeWithText("Accepting suggestions").assertExists()
+    }
+
+    @Test
+    fun thePlaceShowsItsSongsWithoutGroupsOrderFilterAndSearch() {
+        show(manual().copy(suggested = twoRows))
+        compose.onNodeWithText("Alpha").assertExists()
+        compose.onNodeWithText("Beta").assertExists()
+        // What the plain list has: its songs and groups, the order, the gap filter, the search.
+        val plain = mainState().newSongs.first().rows.first().title
+        compose.onNodeWithText(plain).assertDoesNotExist()
+        compose.onNodeWithText("This week").assertDoesNotExist()
+        compose.onNodeWithText("A–Z").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Search").assertDoesNotExist()
+    }
+
+    @Test
+    fun theBarLeadsFromThePlaceToEveryOther() {
         show(manual())
-        compose.onNodeWithContentDescription("Only songs with suggestions").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Suggestions").assertIsSelected()
+        for (place in listOf("Songs", "Log", "Settings")) {
+            compose.onNodeWithContentDescription(place).assertIsNotSelected().performClick()
+        }
+        assertEquals(listOf("songs", "log", "settings"), taps)
     }
 
     @Test
@@ -323,6 +362,9 @@ class ListSuggestionsTest {
             .onNodeWithText("Nothing that the app could write waits any more. Nothing was started.")
             .assertExists()
     }
+
+    private val twoRows =
+        listOf(row(1, "Alpha").copy(suggestions = 5), row(2, "Beta").copy(suggestions = 1))
 
     private fun withRows(vararg rows: SongRow, mode: WriteMode) =
         mainState()

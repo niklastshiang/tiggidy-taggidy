@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
@@ -82,6 +83,8 @@ class SongRetry(
     private val held: (Uri, () -> Unit) -> Boolean,
     private val pluggedIn: () -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** What he said the song is goes, too. */
+    private val words: OwnersWords = OwnersWords.PROCESS,
 ) {
     /**
      * Starts [song] over for the view that showed [shown] (SPEC-standings 20 to 22): under the
@@ -138,6 +141,7 @@ class SongRetry(
         if (now != shown) return StartedOver.Changed
         try {
             database.writableDatabase.transaction {
+                words.drop(song.uri)
                 memory.forget(song.uri)
                 identities.forget(song.uri)
                 covers.forget(song.uri)

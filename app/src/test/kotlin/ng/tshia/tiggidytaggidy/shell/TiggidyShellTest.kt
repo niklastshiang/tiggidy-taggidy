@@ -38,6 +38,7 @@ class TiggidyShellTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val left = mutableListOf<Destination.Song>()
+    private var leftAssign = 0
 
     private fun show(navigator: Navigator) = compose.setContent {
         TiggidyShell(
@@ -50,6 +51,8 @@ class TiggidyShellTest {
             cleanUp = { onTop -> Text("the clean-up, on top: $onTop") },
             licences = { Text("the licences") },
             licence = { Text("the licence of ${it.id}") },
+            assign = { Text("which song is ${it.uri}") },
+            onLeaveAssign = { leftAssign++ },
         )
     }
 
@@ -317,9 +320,7 @@ class TiggidyShellTest {
                 list = { Text("the list") },
                 song = { _, _ -> },
                 settings = {
-                    Button(
-                        onClick = { compose.activity.onBackPressedDispatcher.onBackPressed() },
-                    ) {
+                    Button(onClick = { compose.activity.onBackPressedDispatcher.onBackPressed() }) {
                         Text("arrow")
                     }
                 },
@@ -438,5 +439,18 @@ class TiggidyShellTest {
             )
         }
         compose.onNodeWithText("Einstellungen").assertExists()
+    }
+
+    @Test
+    fun backFromAssigningASongLeavesThatPageAndNotTheSong() {
+        val song = Destination.Song("content://x/1".toUri())
+        show(Navigator(listOf(Destination.List, song, Destination.Assign(song.uri))))
+        compose.onNodeWithText("which song is content://x/1").assertExists()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("a song: content://x/1").assertExists()
+        assertEquals(1, leftAssign)
+        assertEquals(emptyList<Destination.Song>(), left)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        assertEquals(1, leftAssign)
     }
 }

@@ -1,0 +1,183 @@
+package ng.tshia.tiggidytaggidy.shell
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
+import java.io.File
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The bar at the bottom (SPEC-settings-tiles 6 to 11). Native graphics, because the width of a name
+ * decides whether it is shown. The pictures go to `app/build/pictures/app-shell-153/` for the eye.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h300dp-xhdpi")
+class PlacesBarTest {
+    @get:Rule val compose = createComposeRule()
+
+    private var place by mutableStateOf(Place.SONGS)
+    private var count by mutableStateOf(0)
+    private val taps = mutableListOf<Place>()
+    private var works = 0
+
+    private fun show(scale: Float = 1f, work: Boolean = true) {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                TiggidyTheme(darkTheme = false) {
+                    Box(Modifier.fillMaxSize()) {
+                        PlacesBar(
+                            place,
+                            count,
+                            onPlace = { taps += it },
+                            onWork = if (work) ({ works++ }) else null,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun picture(name: String) {
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("build/pictures/app-shell-153").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun widthOf(name: String) =
+        compose.onNodeWithContentDescription(name).getBoundsInRoot().width
+
+    @Test
+    fun everyPlaceIsNamedLargeEnoughAndReported() {
+        show()
+        for (name in listOf("Songs", "Suggestions", "Log", "Settings")) {
+            compose
+                .onNodeWithContentDescription(name)
+                .assertHeightIsAtLeast(48.dp)
+                .assertWidthIsAtLeast(48.dp)
+                .performClick()
+        }
+        assertEquals(Place.entries.toList(), taps)
+        compose.onNodeWithContentDescription("Work on songs now").performClick()
+        assertEquals(1, works)
+    }
+
+    @Test
+    fun onlyThePlaceShownIsSelectedAndThePillFollowsIt() {
+        show()
+        assertTrue(widthOf("Songs") > 80.dp)
+        assertEquals(48f, widthOf("Settings").value, 1f)
+        place = Place.SETTINGS
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Settings").assertIsSelected()
+        compose.onNodeWithContentDescription("Songs").assertIsNotSelected()
+        assertTrue(widthOf("Settings") > 80.dp)
+        assertEquals(48f, widthOf("Songs").value, 1f)
+    }
+
+    @Test
+    fun theBadgeCountsUpTo99AndAScreenReaderHearsTheTrueNumber() {
+        val badges = mutableMapOf<Int, String?>()
+        compose.setContent {
+            for (number in listOf(0, 1, 99, 100, 1_000)) badges[number] = badgeText(number)
+        }
+        compose.waitForIdle()
+        assertNull(badges.getValue(0))
+        assertEquals(
+            listOf("1", "99", "99+", "99+"),
+            listOf(1, 99, 100, 1_000).map { badges.getValue(it) },
+        )
+    }
+
+    @Test
+    fun suggestionsSayHowManySongsWait() {
+        show()
+        val none = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+        compose.onNodeWithContentDescription("Suggestions").assert(none)
+        count = 120
+        compose.waitForIdle()
+        compose
+            .onNodeWithContentDescription("Suggestions")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "120 songs"))
+        compose.onNodeWithContentDescription("Songs").assert(none)
+    }
+
+    /** The bar's items lie in it side by side, and the one shown is a pill or a whole icon. */
+    private fun check(names: List<String>, scale: Float, picture: String) {
+        count = 120
+        show(scale)
+        val bar = compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot()
+        for (shown in Place.entries) {
+            place = shown
+            compose.waitForIdle()
+            val bounds = names.map { compose.onNodeWithContentDescription(it).getBoundsInRoot() }
+            assertTrue("inside on the left", bounds.first().left >= bar.left)
+            assertTrue("inside on the right", bounds.last().right <= bar.right)
+            for ((a, b) in bounds.zipWithNext()) {
+                assertTrue("$a and $b overlap", a.right <= b.left + 1.dp)
+            }
+            picture("$picture-${shown.name.lowercase()}")
+        }
+    }
+
+    private val english = listOf("Songs", "Suggestions", "Log", "Settings")
+    private val german = listOf("Songs", "Vorschläge", "Log", "Einstellungen")
+
+    @Test fun inEnglishAtFontScale1() = check(english, 1f, "en")
+
+    @Test fun inEnglishAtFontScale2() = check(english, 2f, "en-scale2")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h300dp-xhdpi")
+    fun inGermanAtFontScale1() = check(german, 1f, "de")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h300dp-xhdpi")
+    fun inGermanAtFontScale2() = check(german, 2f, "de-scale2")
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h300dp-xhdpi")
+    fun aNameWithoutRoomIsLeftOutWholeOnANarrowScreen() {
+        place = Place.SETTINGS
+        show(scale = 2f)
+        assertEquals(48f, widthOf("Einstellungen").value, 1f)
+        picture("de-narrow-scale2")
+    }
+}

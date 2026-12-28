@@ -58,8 +58,6 @@ data class ListInput(
     val order: ListOrder = ListOrder.TIME,
     /** What waits and what was declined, read once for every song (SPEC-suggestions 15). */
     val answers: Answers = Answers.NONE,
-    /** The filter "With suggestions" is on. */
-    val onlySuggestions: Boolean = false,
     /** The genre-and-mood models are not on the phone and nothing was decided about them. */
     val genreMoodOpen: Boolean = false,
     /** How many songs a pass could not unlock for writing (SPEC-write-grants). */
@@ -103,12 +101,8 @@ class ListStateBuilder(
         val counts: Map<Uri, Int> = standings.associate { it.uri to it.suggestions }
         val withSuggestions = standings.count { it.suggestions > 0 }
         val manual = input.settings.writeMode == WriteMode.MANUAL
-        // Without a suggestion there is nothing to filter: the list is the usual one.
-        val onlySuggestions = input.onlySuggestions && withSuggestions > 0
 
-        fun listedBy(pair: Pair<IndexedSong, BarView>) =
-            (!input.onlyMissing || !pair.second.meets) &&
-                (!onlySuggestions || counts.getValue(pair.first.uri) > 0)
+        fun listedBy(pair: Pair<IndexedSong, BarView>) = !input.onlyMissing || !pair.second.meets
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
         val settledLyrics: Set<Uri> =
@@ -193,7 +187,7 @@ class ListStateBuilder(
             mode = input.settings.writeMode,
             suggestionSongs = withSuggestions,
             writableSongs = standings.count { it.writes > 0 },
-            onlySuggestions = onlySuggestions,
+            suggested = sorted.filter { counts.getValue(it.uri) > 0 }.map { rows.getValue(it.uri) },
             newSongs = if (byName == null) shown(existing = false) else emptyList(),
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =

@@ -34,10 +34,14 @@ data class FileStamp(val size: Long, val dateModified: Long, val generationModif
 /**
  * Where [MediaLibrary] keeps a song's [FileStamp] as its own write left it (SPEC-library, "The
  * app's own write does not queue the song again"); [SongQueue] keeps it on the song's queue row.
- * Null clears the kept stamp.
+ * Null clears the kept stamp. It also says whether the owner left a song out since it was handed
+ * over (SPEC-leave-out 4).
  */
 fun interface WrittenStamps {
     fun keep(uri: Uri, stamp: FileStamp?)
+
+    /** Whether [song] is left out now: then it is not written. */
+    fun leftOut(song: Song): Boolean = false
 }
 
 /** A song opened read-only, with its [stamp] at that moment; [close] closes the descriptor. */
@@ -413,6 +417,8 @@ class MediaLibrary(
             return WriteResult.NO_ROOM
         }
         return try {
+            // Left out while a run or "Accept all" held it: not touched any more.
+            if (stamps.leftOut(result.song)) return WriteResult.CHANGED
             // An earlier write of the song that did not end is settled first, with the grant the
             // caller took: an edit over the damage it left would copy the damaged file as the
             // song's safety copy. Not settled (no grant): nothing is touched, the song waits.

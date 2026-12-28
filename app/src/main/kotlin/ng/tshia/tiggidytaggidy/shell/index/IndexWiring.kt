@@ -55,5 +55,6 @@ fun songIndexer(context: Context): SongIndexer {
         { mediaStoreDateAdded(context, it) },
         queue::origin,
         onGone = goneFollow(context, database),
+        leftOut = queue::leftOut,
     )
 }

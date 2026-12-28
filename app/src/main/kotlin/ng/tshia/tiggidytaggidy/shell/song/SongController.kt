@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.cover.KeptCovers
 import ng.tshia.tiggidytaggidy.cover.NoKeptCovers
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
@@ -117,6 +118,8 @@ class SongController(
         { _, _, _, _, _ ->
             WayBack.Gone
         },
+    /** "Leave out this song" (SPEC-leave-out 12), beyond the view's life; null: not offered. */
+    private val leaveOut: ((LeftOutSong) -> Unit)? = null,
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6), not heard. */
     val beingAligned: StateFlow<Boolean> =
@@ -757,6 +760,21 @@ class SongController(
         if (left) return
         left = true
         if (!writing.get()) keepOwn()
+    }
+
+    /** Whether the menu offers "Leave out this song". */
+    val canLeaveOut: Boolean
+        get() = leaveOut != null
+
+    /**
+     * "Leave out this song": the view is left with it, and what was changed in this visit is not
+     * written, because the app does not touch the song any more.
+     */
+    fun leaveOut() {
+        val shown = built.value ?: return
+        if (left) return
+        left = true
+        leaveOut?.invoke(LeftOutSong(uri, shown.heading, shown.tags.artist))
     }
 
     private fun keepOwn() {

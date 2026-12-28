@@ -4,6 +4,111 @@
 
     <!-- Titles of the four destinations -->
     <string name="title_settings">Einstellungen</string>
+    <string name="place_songs">Songs</string>
+    <string name="place_suggestions">Vorschläge</string>
+    <string name="place_log">Log</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d Song wartet auf dein Ja oder Nein.</item>
+        <item quantity="other">%1$d Songs warten auf dein Ja oder Nein.</item>
+    </plurals>
+    <string name="suggestions_none">Kein Song wartet auf deine Antwort. Findet die App etwas, das du entscheiden sollst, steht der Song hier.</string>
+    <string name="log_sub">Was die App an deinen Songs geändert hat.</string>
+    <string name="log_none">Noch steht hier nichts. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
+    <string name="log_unreadable">Das Log ließ sich nicht lesen. Öffne es später noch einmal.</string>
+    <plurals name="log_more">
+        <item quantity="one">Gezeigt wird nur die neueste %1$d Änderung.</item>
+        <item quantity="other">Gezeigt werden nur die neuesten %1$d Änderungen.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+    <string name="tile_cover">Cover</string>
+    <string name="tile_genre_mood">Genre, Stimmung</string>
+    <string name="tile_look">Aussehen</string>
+    <string name="tile_running">Was läuft</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">Alle %1$d Punkte zählen</item>
+        <item quantity="other">Alle %1$d Punkte zählen</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d von %2$d Punkten zählen</item>
+        <item quantity="other">%1$d von %2$d Punkten zählen</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Vorhandene Cover bleiben</string>
+    <string name="tile_models_ready">Modelle bereit</string>
+    <string name="tile_models_missing">Modelle fehlen</string>
+    <string name="tile_models_waiting">Download steht noch aus</string>
+    <string name="tile_models_failed">Download fehlgeschlagen</string>
+    <string name="tile_work_line">%1$s, alle %2$s nachsehen</string>
+    <string name="tile_acoustid_none">Nicht verbunden</string>
+    <string name="tile_look_week">%1$s, nach Woche</string>
+    <string name="tile_look_day">%1$s, nach Tag</string>
+    <string name="tile_look_month">%1$s, nach Monat</string>
+    <string name="tile_undo_room">%1$s belegt</string>
+    <string name="tile_leave_out">Auslassen</string>
+    <string name="tile_leave_out_none">Nichts ausgelassen</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <string name="leave_out_both">%1$s und %2$s</string>
+    <string name="leave_out_what">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</string>
+    <string name="leave_out_failed">Das ließ sich nicht speichern. Es ist alles wie vorher.</string>
+    <string name="leave_out_folders_title">Ordner</string>
+    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur Music, Download und die ausgelassenen.</string>
+    <string name="leave_out_is_out">Ausgelassen: %1$s</string>
+    <string name="leave_out_out">Ausgelassen</string>
+    <string name="leave_out_with">Ausgelassen mit %1$s</string>
+    <string name="leave_out_show">Ordner darin zeigen</string>
+    <string name="leave_out_hide">Ordner darin ausblenden</string>
+    <string name="leave_out_songs_title">Einzelne Songs</string>
+    <string name="leave_out_songs_hint">Einen einzelnen Song lässt du über sein Menü aus.</string>
+    <string name="leave_out_bring_back">Aufnehmen</string>
+    <string name="leave_out_bring_back_song">%1$s wieder aufnehmen</string>
+    <string name="song_leave_out">Song auslassen</string>
+    <string name="song_leave_out_hint">Nicht mehr zeigen und nicht mehr anfassen. Die Datei bleibt.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Song zuordnen</string>
+    <string name="assign_field_title">Titel</string>
+    <string name="assign_field_artist">Interpret</string>
+    <string name="assign_search">Suchen</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d Treffer bei MusicBrainz</item>
+        <item quantity="other">%1$d Treffer bei MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Kein Treffer bei MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz ist gerade nicht erreichbar. Prüfe das Netz und suche noch einmal.</string>
+    <string name="assign_same_length">gleich lang</string>
+    <string name="assign_longer">%1$d\u00A0s länger</string>
+    <string name="assign_shorter">%1$d\u00A0s kürzer</string>
+    <string name="assign_name_title">Nichts davon passt?</string>
+    <string name="assign_name_text">Dann schreibt die App nur Titel und Interpret so, wie du sie oben eingibst.</string>
+    <string name="assign_name_use">Nur den Namen übernehmen</string>
+    <string name="assign_writes">Das schreibt die App</string>
+    <string name="assign_nothing">Das steht alles schon in der Datei</string>
+    <string name="assign_hint">Titel und Interpret sind immer angehakt, alles andere nur, wenn es bisher fehlte. Subgenre, Stimmung und Songtext sucht die App danach mit dem neuen Namen.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">Jahr</string>
+    <string name="assign_track">Titelnummer</string>
+    <string name="assign_cover">Cover</string>
+    <string name="assign_empty">leer</string>
+    <string name="assign_no_cover">keins</string>
+    <string name="assign_old_cover">das bisherige</string>
+    <string name="assign_cover_of">das von %1$s</string>
+    <string name="assign_another">Anderer Treffer</string>
+    <string name="assign_use">Übernehmen</string>
+
+    <string name="tile_undo_none">Keine Daten</string>
+    <string name="tile_running_none">Gerade nichts</string>
+    <string name="tile_running_job">Ein Lauf ist am Werk</string>
+    <string name="tile_setup_done">Alles erlaubt</string>
+    <string name="tile_setup_open">Nicht erlaubt: %1$d</string>
+    <string name="tile_about_version">Version %1$s</string>
 
     <!-- Names of the requirements, as the notices list them -->
     <string name="requirement_read_media_audio">Zugriff auf Musik</string>
@@ -56,7 +161,7 @@
     </plurals>
     <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
-    <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
+    <string name="status_unknown_text">Sieh unter „Was läuft“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt bearbeiten</string>
     <string name="status_stopped_title">Bei %1$d %% Akku gestoppt</string>
     <plurals name="status_stopped_text">
@@ -540,6 +645,7 @@
     <string name="owners_change_bpm">BPM geändert</string>
     <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
     <string name="owners_change_name">Name geändert</string>
+    <string name="owners_change_album">Albumangaben geändert</string>
     <string name="name_change_not">%1$s: Der Name konnte nicht geschrieben werden: %2$s</string>
     <string name="song_tempo_half">Halbieren: %1$d</string>
     <string name="song_tempo_double">Verdoppeln: %1$d</string>
@@ -1025,9 +1131,6 @@
         <item quantity="one">%1$d Vorschlag</item>
         <item quantity="other">%1$d Vorschläge</item>
     </plurals>
-    <string name="list_suggestions_short">Mit Vorschlägen</string>
-    <string name="list_suggestions_filter">Nur Songs mit Vorschlägen</string>
-    <string name="search_none_suggestions">„%1$s“ ist an, deshalb werden Songs ohne Vorschläge nicht durchsucht.</string>
     <plurals name="list_sugg_title">
         <item quantity="one">%1$d Song hat Vorschläge</item>
         <item quantity="other">%1$d Songs haben Vorschläge</item>
@@ -1205,6 +1308,17 @@
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
     <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
+    <string name="news_9_catcher">Einstellungen, frisch gefliest.</string>
+    <string name="news_9_1_title">Einstellungen als Kacheln</string>
+    <string name="news_9_1_text">Jede Kachel zeigt mit einem Bild und einer Zeile, wie dieser Teil eingestellt ist. Ein Tipp öffnet sie.</string>
+    <string name="news_9_2_title">Eine Leiste am unteren Rand</string>
+    <string name="news_9_2_text">Songs, Vorschläge, Log und Einstellungen sind einen Tipp voneinander entfernt. „Jetzt bearbeiten“ ist der Knopf daneben.</string>
+    <string name="news_9_3_title">Das Log</string>
+    <string name="news_9_3_text">Tag für Tag steht dort, was die App an deinen Songs geändert hat, vorher und nachher.</string>
+    <string name="news_9_4_title">Song selbst zuordnen</string>
+    <string name="news_9_4_text">Erkennt die App einen Song nicht, suchst du ihn und wählst den Treffer. Der Knopf dafür ist im Song.</string>
+    <string name="news_9_5_title">Auslassen</string>
+    <string name="news_9_5_text">Ordner und Songs, die du auslässt, fasst die App nicht mehr an. Du findest es in den Einstellungen und im Menü eines Songs.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.dropLeftOut
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
@@ -204,6 +205,7 @@ class TempoMemoryTest {
         db.writableDatabase.execSQL("DROP TABLE run_journal")
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        dropLeftOut(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")

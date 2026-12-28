@@ -116,6 +116,8 @@ check after it, the undo step; the scope; the charger and battery rules.
     notification keeps its one number). An item whose suggestion fills or mends counts as missing on the bar until it
     is accepted or declined ("8 of 12 · 4 wait for your answer"). In the automatic mode the filter is a chip that is
     there only while a song has suggestions. The filter takes the place of the line of SPEC-names 9, in both modes.
+    **Since release 9** the filter is a place of its own in the bar at the bottom, in both modes: the chip and "Look through" on the
+    card are gone, and the card is shown there (`SPEC-settings-tiles.md` 12 to 14).
 16. **Notification, manual mode only:** at most one in 24 hours, only when a song got suggestions since the last one and
     the app is not open; own channel "Suggestions"; a tap opens the filter. It goes when nothing waits any more.
 17. **"Look for suggestions"** in the song view's menu, both modes: one lookup for this song (MusicBrainz, LRCLIB if lyrics

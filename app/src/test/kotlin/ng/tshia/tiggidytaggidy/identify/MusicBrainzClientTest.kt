@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.identify
 
 import java.io.IOException
+import java.net.URLDecoder
 import java.net.URLEncoder
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.SongClues
@@ -318,5 +319,32 @@ class MusicBrainzClientTest {
             val result = client(FakeService(HttpReply(status, ""))).suggest(misspelt)
             assertEquals("$status", SuggestResult.Answer(null), result)
         }
+    }
+
+    @Test
+    fun theOwnersSearchSendsWhatWasTypedWithoutTheLength() {
+        val fake = FakeService(HttpReply(200, answer))
+        val result = client(fake).matches("Song", "A & B", 200_000u)
+        val match = (result as AssignResult.Answer).matches.single()
+        assertEquals("LP", match.identity.release?.title)
+        assertEquals(200_000uL, match.lengthMs)
+        val sent = URLDecoder.decode(fake.requests.single().url, Charsets.UTF_8)
+        assertTrue(sent, "recording:(+song~)" in sent && "dur:" !in sent)
+    }
+
+    @Test
+    fun theOwnersSearchWithoutATitleAsksNothing() {
+        val fake = FakeService()
+        assertEquals(AssignResult.Answer(emptyList()), client(fake).matches(" ", "Band", null))
+        assertEquals(0, fake.requests.size)
+    }
+
+    @Test
+    fun theOwnersSearchThatGetsNoUsableAnswerSaysSo() {
+        fun ask(vararg replies: Any) = client(FakeService(*replies)).matches("Song", "", null)
+        assertTrue(ask(IOException("no network")) is AssignResult.TryLater)
+        assertTrue(ask(HttpReply(500, "")) is AssignResult.TryLater)
+        assertTrue(ask(HttpReply(200, "<html>")) is AssignResult.TryLater)
+        assertEquals(AssignResult.Answer(emptyList()), ask(HttpReply(400, "")))
     }
 }

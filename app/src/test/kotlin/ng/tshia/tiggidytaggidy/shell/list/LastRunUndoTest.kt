@@ -51,4 +51,30 @@ class LastRunUndoTest {
         assertEquals(Memory.New, memory.recall(TestRows.uri(2), after))
         assertEquals(listOf(TestRows.uri(1), TestRows.uri(2)), reindexed)
     }
+
+    @Test
+    fun aSongLeftOutSinceIsTakenBackLikeTheOthers() = runBlocking {
+        val out = Song(TestRows.uri(9), "Music/Books/", "f9.mp3", "audio/mpeg", 1, 1)
+        val undo =
+            LastRunUndo(
+                take = { songOf ->
+                    asked += songOf(TestRows.uri(9))
+                    asked += songOf(TestRows.uri(8))
+                    LastRunTakenBack(1, 1, mapOf(TestRows.uri(9) to after))
+                },
+                songs = { songs },
+                memory = memory,
+                reindex = { reindexed += it.uri },
+                takeRun = { _, songOf ->
+                    asked += songOf(TestRows.uri(9))
+                    null
+                },
+                leftOut = { uri -> out.takeIf { it.uri == uri } },
+            )
+        assertEquals(LastRunResult(1, 1), undo.takeBack())
+        undo.takeBackRun(1)
+        // One that is gone is not found either way.
+        assertEquals(listOf(out, null, out), asked)
+        assertEquals(true, memory.isTakenBack(TestRows.uri(9), after))
+    }
 }

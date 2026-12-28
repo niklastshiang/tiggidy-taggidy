@@ -710,9 +710,10 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
 }
 
 /**
- * A no to give with [Suggestions.declineRows]: [value] of [item] while the file says [fileSaid].
+ * A no to give: [value] of [item] (null: whatever is suggested for it) while the file says
+ * [fileSaid].
  */
-class DeclinedLine(val item: SuggestionItem, val value: String, val fileSaid: String)
+data class DeclinedLine(val item: SuggestionItem, val value: String?, val fileSaid: String)
 
 /**
  * The owner's noes (SPEC-suggestions 9): per song, item and suggested value, with what the file

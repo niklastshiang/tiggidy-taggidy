@@ -69,7 +69,7 @@ class ListSuggestionsCountsTest {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 ListScreen(
-                    state,
+                    state.copy(onlySuggestions = true),
                     ThumbnailLoader { null },
                     onOpenSong = {},
                     onOpenSettings = {},

@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
@@ -43,7 +44,9 @@ import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
+import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
 import ng.tshia.tiggidytaggidy.pipeline.NewName
+import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
@@ -59,6 +62,7 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.leaveout.leaveSongOut
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptSuggestions
 import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
@@ -213,6 +217,7 @@ fun songController(
             // "Accept all" (SPEC-suggestions 17); the screens read again when it is over.
             OwnersWrites.inTurn { lookup.lookUp(song) }.also { RunSignal.emit() }
         },
+        leaveOut = { song -> OwnersWrites.scope.launch { leaveSongOut(app, song) } },
     )
 }
 
@@ -221,11 +226,13 @@ fun songController(
  * library and its undo step, then the index learns of it and the list says what became of it. The
  * list shows a chosen cover's [picture] meanwhile.
  */
-private fun keepOwnersChoice(
+fun keepOwnersChoice(
     app: Context,
     uri: Uri,
     choice: OwnersChoice,
     picture: ImageBitmap?,
+    /** The file the owner chose for; a changed one is not written. Null: as the index has it. */
+    shownFor: FileStamp? = null,
 ) {
     picture?.let { OwnersWrites.coverChosen(uri, it) }
     OwnersWrites.scope.launch {
@@ -234,7 +241,7 @@ private fun keepOwnersChoice(
         try {
             OwnersWrites.inTurn {
                 before = SongIndex(QueueDatabase.shared(app)).get(uri)
-                written = before?.let { writeOwnersChoice(app, it, choice) } ?: false
+                written = before?.let { writeOwnersChoice(app, it, choice, shownFor) } ?: false
             }
         } finally {
             picture?.let {
@@ -251,8 +258,20 @@ private fun ownersWrite(
     database: QueueDatabase,
     queue: SongQueue,
     library: MediaLibrary,
-): OwnersWrite =
-    OwnersWrite(
+): OwnersWrite {
+    val assignedSong =
+        AssignedSong(
+            database,
+            PipelineMemory(database),
+            IdentityMemory(database),
+            CoverMemory(database),
+            GenreMoodMemory(database),
+            queue,
+            OwnersWords.PROCESS,
+        ) {
+            LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        }
+    return OwnersWrite(
         CoverArchiveClient(HttpPictureHttp()),
         LibraryCoverSource(library)::cover,
         BeforeCovers(File(app.filesDir, "covers/before"))::keep,
@@ -265,6 +284,9 @@ private fun ownersWrite(
         },
         follow = memoriesFollow(database),
         ended = ownersItemsEnd(database),
+        assigned = { song, after, said ->
+            assignedSong.written(song, after, said.identity, said.declined)
+        },
         newName =
             NewName(
                 PipelineMemory(database),
@@ -277,12 +299,14 @@ private fun ownersWrite(
                     .enqueueFollowUp(ExistingWorkPolicy.KEEP)
             }::written,
     )
+}
 
 /** Writes [choice] into the song of [row]; whether its cover is in the file now. */
 private suspend fun writeOwnersChoice(
     app: Context,
     row: IndexedSong,
     choice: OwnersChoice,
+    shownFor: FileStamp?,
 ): Boolean {
     val uri = row.uri
     val database = QueueDatabase.shared(app)
@@ -290,7 +314,10 @@ private suspend fun writeOwnersChoice(
     val song = queue.all().firstOrNull { it.uri == uri } ?: return false
     val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app), atTheTap = true)
     val owners = ownersWrite(app, database, queue, library)
-    val result = owners.keep(song, row.stamp, choice) ?: return false
+    val result =
+        if (shownFor == null || shownFor == row.stamp) owners.keep(song, row.stamp, choice)
+        else owners.behind(choice)
+    if (result == null) return false
     songIndexer(app).update(song)
     RunSignal.emit()
     OwnersWrites.tell(

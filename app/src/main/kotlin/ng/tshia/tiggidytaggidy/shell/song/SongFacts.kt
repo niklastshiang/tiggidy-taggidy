@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,17 +32,33 @@ import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
  * The card under the bar (drawing `release3/Song.dc.html`): how the song was recognised, and what
- * happened to its cover. A line that warns has the gap's colours.
+ * happened to its cover. A line that warns has the gap's colours. A song that was not recognised,
+ * or not surely, can be assigned ([onAssign], SPEC-assign 1; null: not offered).
  */
 @Composable
-internal fun FactsCard(facts: List<SongFact>) {
+internal fun FactsCard(facts: List<SongFact>, onAssign: (() -> Unit)? = null) {
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
             .padding(vertical = 6.dp),
     ) {
-        facts.forEach { FactRow(it) }
+        for (fact in facts) {
+            FactRow(fact)
+            if (fact.isOpen && onAssign != null) {
+                Button(
+                    onAssign,
+                    Modifier.padding(start = 68.dp, end = 18.dp, bottom = 10.dp)
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.assign_title),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight(650),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -49,7 +67,7 @@ private fun FactRow(fact: SongFact) {
     val colors = MaterialTheme.colorScheme
     val tiggidy = LocalTiggidyColors.current
     val text = fact.text()
-    val warns = fact is SongFact.NotRecognised || fact is SongFact.Unsure
+    val warns = fact.isOpen
     val (background, foreground) =
         if (warns) tiggidy.gapContainer to tiggidy.onGapContainer
         else colors.primaryContainer to colors.onPrimaryContainer
@@ -70,6 +88,10 @@ private fun FactRow(fact: SongFact) {
         }
     }
 }
+
+/** The app does not know which song it is. */
+private val SongFact.isOpen: Boolean
+    get() = this is SongFact.NotRecognised || this is SongFact.Unsure
 
 @Composable
 private fun FactIcon(@DrawableRes icon: Int, background: Color, foreground: Color) {

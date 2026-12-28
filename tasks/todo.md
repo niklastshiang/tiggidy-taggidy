@@ -3,6 +3,12 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 9: begun on 2026-12-28 (the plan: `tasks/plan-release-9.md`)
+
+- [x] Settings as tiles, the bar at the bottom, suggestions as a place, the log (`SPEC-settings-tiles.md`, app-shell-151 to 155).
+- [x] Assigning a song oneself (`SPEC-assign.md`, identify-22, app-shell-156) and leaving out (`SPEC-leave-out.md`, library-87, app-shell-157).
+- [ ] Everything of it on a phone: the list at the end of the plan.
+
 ## Release 8: begun on 2026-12-21 (the plan: `tasks/plan-release-8.md`)
 
 - [ ] The interview on the theme "the lyrics" (owner, 2026-12-17), then `docs/intent/release-8.md`, confirmed by the
