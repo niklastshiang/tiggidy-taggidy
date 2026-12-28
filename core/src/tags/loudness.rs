@@ -16,7 +16,7 @@ use super::details::read_song_details_from;
 use super::guard::Goes;
 use super::raw::{GAIN_KEY, PEAK_KEY, is_loudness_atom, is_loudness_key};
 use super::read::{TagsError, probe};
-use super::write::{edit_fields, edit_id3v2, remove_comments, rewind};
+use super::write::{check_first_tag_walks, edit_fields, edit_id3v2, remove_comments, rewind};
 
 /// What turns a song to the loudness of all others, in whole numbers so that what is read back can
 /// be compared.
@@ -101,12 +101,12 @@ pub(super) fn track_gain_of<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -
 ///
 /// # Errors
 ///
-/// As `read_song_details_from`.
+/// As `read_song_details_from`; `Unsupported` for an `ID3v2` tag the write would refuse.
 pub fn track_gain_is_open_in<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     if read_song_details_from(file)?.track_gain.is_some() {
         return Ok(false);
     }
-    rewind(file)?;
+    check_first_tag_walks(file)?;
     let tagged = probe(file)?;
     rewind(file)?;
     Ok(!tagged.tags().iter().any(|tag| {

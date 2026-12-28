@@ -18,10 +18,10 @@ import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
- * The songs whose loudness is still to be measured (SPEC-more-tags 9): every row of the index
- * ([allIndexed]) without a loudness and without a measurement, while "Loudness" is on the [bar]. A
- * song the job leaves alone ([leftAlone]: failed, or taken back by the owner) is none of them: it
- * would be queued for ever.
+ * The songs whose loudness is still to be measured or written (SPEC-more-tags 9): every row of the
+ * index ([allIndexed]) without a loudness and without a measurement, or with one that did not get
+ * into the file, while "Loudness" is on the [bar]. A song the job leaves alone ([leftAlone]:
+ * failed, or taken back by the owner) is none of them: it would be queued for ever.
  */
 class LoudnessDue(
     private val memory: LoudnessMemory,
@@ -45,11 +45,14 @@ class LoudnessDue(
             allIndexed()
                 .filter { includeBacklog || it.origin != Origin.BACKLOG }
                 .filter { it.trackGain == null }
-                .filter { memory.recall(it.uri, it.stamp) == Measured.NotYet }
+                .filter { memory.recall(it.uri, it.stamp).isStillWork() }
                 .filterNot { leftAlone(it.uri, it.stamp) }
                 .filterNot { isThere(it.uri, it.stamp) }
                 .map { it.uri }
         }
+
+    /** Not measured, or measured and not in the file yet: the write had no room, or was stopped. */
+    private fun Measured.isStillWork() = this == Measured.NotYet || this is Measured.Loudness
 }
 
 /**

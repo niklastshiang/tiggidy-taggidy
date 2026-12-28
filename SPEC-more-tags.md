@@ -57,7 +57,9 @@ Changes `tags`, `identify`, `pipeline`, `library` (database version 24) and `app
 8. **Only into an empty field:** any text there is left alone, one that is no number too. Album gain is neither written nor changed
    (*Claude's choice*: it needs the whole album). In an Opus file `R128_TRACK_GAIN` counts as a value.
 9. **When:** as the BPM (SPEC-tempo 7, 12): in the job, while the phone is plugged in, once per song, new songs first. Songs that
-   wait for the charger count as work left.
+   wait for the charger count as work left, and so does a song that was measured but not written (no room, the run stopped).
+   Whether the field can be written at all is asked before the measurement: an `ID3v2` tag the write would refuse costs the song its
+   loudness only.
 10. **Songs that cannot be measured:** a format without a decoder (Opus), a damaged file, a song without anything louder than the
     gate of −70 LUFS. They keep their gap, are not measured again until the file changes or "Start over", and their mark says that the app
     cannot fill it.

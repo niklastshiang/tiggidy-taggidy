@@ -1345,6 +1345,17 @@
     <string name="news_9_4_text">Erkennt die App einen Song nicht, suchst du ihn und wählst den Treffer. Der Knopf dafür ist im Song.</string>
     <string name="news_9_5_title">Auslassen</string>
     <string name="news_9_5_text">Ordner und Songs, die du auslässt, fasst die App nicht mehr an. Du findest es in den Einstellungen und im Menü eines Songs.</string>
+    <string name="news_10_catcher">Lauter drehen? Nicht nötig.</string>
+    <string name="news_10_1_title">Alle Songs gleich laut</string>
+    <string name="news_10_1_text">Die App misst am Ladegerät die Lautstärke und schreibt sie in den Song. Player, die ReplayGain kennen, spielen dann alle Songs gleich laut. Anfangs aus, unter „Deine Messlatte“.</string>
+    <string name="news_10_2_title">Albuminterpret und CD-Nummer</string>
+    <string name="news_10_2_text">Zwei weitere Punkte für deine Messlatte: Alben mit Gästen bleiben zusammen, Doppelalben in der richtigen Reihenfolge. Auch sie sind anfangs aus.</string>
+    <string name="news_10_3_title">Größere Cover</string>
+    <string name="news_10_3_text">„Cover-Qualität“ heißt jetzt 500, 800 oder 1000 Pixel. Cover unter deiner Auswahl werden neu gesucht.</string>
+    <string name="news_10_4_title">Große Cover bleiben groß</string>
+    <string name="news_10_4_text">Die App verkleinert Cover nicht mehr von selbst. Wenn du das willst, gibt es auf der Seite „Cover“ einen Schalter dafür, und du wählst die Größe.</string>
+    <string name="news_10_5_title">Neue Songs, gezählt</string>
+    <string name="news_10_5_text">Eine Zahl bei „Songs“ sagt, wie viele neue Songs du noch nicht gesehen hast. Hast du nachgesehen, ist sie weg.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

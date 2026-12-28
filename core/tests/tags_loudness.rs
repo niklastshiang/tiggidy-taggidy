@@ -11,7 +11,8 @@ use lofty::mp4::{AtomData, AtomIdent, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::prelude::*;
 use tiggidy_core::tags::{
-    TagsError, TrackGain, read_song_details_from, track_gain_is_open_in, write_track_gain_to,
+    TagsError, TrackGain, bpm_is_open_in, read_song_details_from, track_gain_is_open_in,
+    write_track_gain_to,
 };
 
 const GAIN: TrackGain = TrackGain {
@@ -196,4 +197,28 @@ fn a_gain_nobody_can_mean_and_a_file_that_is_no_song_are_refused() {
     assert_eq!(cursor.into_inner(), before);
     let mut text = Cursor::new(b"not a song at all".to_vec());
     assert!(write_track_gain_to(&mut text, GAIN).is_err());
+}
+
+#[test]
+fn a_tag_the_write_would_refuse_is_said_before_anything_is_measured() {
+    let title = support::text_body("Title");
+    for version in [3, 4] {
+        let mut bytes = support::mp3_with_id3(version, &[("TIT2", &title)], 64);
+        // Unsynchronisation: the write cannot check such a tag and refuses it.
+        bytes[5] = 0x80;
+        let mut file = Cursor::new(bytes.clone());
+        assert!(matches!(
+            write_track_gain_to(&mut file, GAIN),
+            Err(TagsError::Unsupported(_))
+        ));
+        assert_eq!(file.into_inner(), bytes);
+        assert!(matches!(
+            track_gain_is_open_in(&mut Cursor::new(bytes.clone())),
+            Err(TagsError::Unsupported(_))
+        ));
+        assert!(matches!(
+            bpm_is_open_in(&mut Cursor::new(bytes)),
+            Err(TagsError::Unsupported(_))
+        ));
+    }
 }
