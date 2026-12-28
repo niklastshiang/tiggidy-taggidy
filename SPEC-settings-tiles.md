@@ -18,7 +18,8 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
    what it writes). "Improve existing covers" is on Cover beside the quality it governs; "Check LRCLIB's times" is on Lyrics.
 5. **Reads:** the tiles and "What is running" read what the app is doing when they come to the front and once a second while
    they are on top, as the section did; the other pages do not. The tiles do not count the songs left, which only the page
-   shows: that asks the database several times per song. The download of models and a waiting AcoustID key are followed
+   shows; the open page counts them when it comes to the front and then every 15 seconds. Counting asks the database several
+   times per song, and once a second it kept a core of the phone busy (seen on the Pixel 9 Pro XL, 2026-12-28, 2,867 files). The download of models and a waiting AcoustID key are followed
    as before.
 
 ## The bar

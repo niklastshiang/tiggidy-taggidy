@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.SystemClock
 import android.util.Log
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -72,17 +73,24 @@ fun realStatusDetailsSources(context: Context): StatusDetailsSources {
 }
 
 /**
- * The section's state holder: it reads the facts on [io] when [reload] or [reloadTile] is asked
- * (the screen comes to the front, every second while it is open) and publishes them. It only reads:
- * no job, no notification, no file (SPEC-status 6).
+ * The section's state holder: it reads the facts on [io] when [reload], [follow] or [reloadTile] is
+ * asked (the screen comes to the front, every second while it is open) and publishes them. It only
+ * reads: no job, no notification, no file (SPEC-status 6).
  */
 class StatusDetailsController(
     scope: CoroutineScope,
     private val io: CoroutineDispatcher,
     private val reader: StatusDetailsReader,
+    /** Milliseconds that only go forward. */
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    /** What is asked for: whether the songs left are counted too. */
-    private val requests = Channel<Boolean>(Channel.CONFLATED)
+    private enum class Request {
+        PAGE,
+        FOLLOW,
+        TILE,
+    }
+
+    private val requests = Channel<Request>(Channel.CONFLATED)
     private val current = MutableStateFlow<StatusDetails?>(null)
     private val currentTile = MutableStateFlow<StatusDetails?>(null)
 
@@ -92,12 +100,19 @@ class StatusDetailsController(
     /** What the tile shows: the same facts without the counts, which are unknown here. */
     val tile: StateFlow<StatusDetails?> = currentTile.asStateFlow()
 
+    /** When the songs left were last counted; null before the first time. */
+    private var countedAt: Long? = null
+
     init {
         scope.launch {
-            for (counting in requests) {
+            for (request in requests) {
                 try {
-                    val read = withContext(io) { reader.read(counting) }
-                    (if (counting) current else currentTile).value = read
+                    when (request) {
+                        Request.TILE ->
+                            currentTile.value = withContext(io) { reader.read(counting = false) }
+                        Request.PAGE -> count()
+                        Request.FOLLOW -> followPage()
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -107,16 +122,43 @@ class StatusDetailsController(
         }
     }
 
-    /** Reads the facts again, soon. */
+    private suspend fun count() {
+        current.value = withContext(io) { reader.read() }
+        countedAt = clock()
+    }
+
+    private suspend fun followPage() {
+        val shown = current.value
+        val last = countedAt
+        if (shown == null || last == null || clock() - last >= COUNT_EVERY_MS) return count()
+        val read = withContext(io) { reader.read(counting = false) }
+        current.value =
+            read.copy(
+                workLeft = shown.workLeft,
+                left = shown.left,
+                waitingForApp = shown.waitingForApp,
+            )
+    }
+
+    /** Reads all facts again, soon: the page comes to the front. */
     fun reload() {
-        requests.trySend(true)
+        requests.trySend(Request.PAGE)
     }
 
     /**
-     * Reads the tile's facts again, soon, without counting the songs left: that asks the database
-     * several times per song.
+     * Reads the facts of the open page again, soon. The songs left are counted again only when the
+     * last count is [COUNT_EVERY_MS] old: that asks the database several times per song, and once a
+     * second it kept a core of the phone busy.
      */
+    fun follow() {
+        requests.trySend(Request.FOLLOW)
+    }
+
+    /** Reads the tile's facts again, soon, without counting the songs left. */
     fun reloadTile() {
-        requests.trySend(false)
+        requests.trySend(Request.TILE)
     }
 }
+
+/** How long the counts of the songs left stand on the open page before they are counted again. */
+internal const val COUNT_EVERY_MS = 15_000L

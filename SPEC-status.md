@@ -87,7 +87,7 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 
 ### The details view
 
-14. **Settings, "What the app is doing"** (a section in release 8, since release 9 the page of the tile "What is running") (read-only; read when it opens and every second while open, as the models' rows are): the phone (plugged in or
+14. **Settings, "What the app is doing"** (a section in release 8, since release 9 the page of the tile "What is running") (read-only; read when it opens and every second while open, as the models' rows are; the counts of songs every 15 seconds, SPEC-settings-tiles 5): the phone (plugged in or
    not; charge; battery setting "Unrestricted" yes or no; network: none, with a data limit, without; GrapheneOS Network permission), the four library jobs
    (`library-trigger`, `library-periodic` with its interval and next time, `library-follow-up`, `library-charging`) each with its WorkManager state and, for the
    two one-time ones, whether it is waiting for the charger or the network (from the same facts as 6; "unknown" when not readable), the service (running or not), the last
