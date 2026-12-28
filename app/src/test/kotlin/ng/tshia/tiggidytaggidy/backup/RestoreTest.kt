@@ -13,6 +13,8 @@ import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWord
+import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
+import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.After
@@ -45,8 +47,7 @@ class RestoreTest {
     private fun Phone.tempo(uri: Uri) = TempoMemory(database).recall(uri, media.stamp(uri))
 
     private fun Phone.identify(uri: Uri, title: String) =
-        IdentityMemory(database)
-            .remember(uri, media.stamp(uri), Recalled.Found(identityOf(title)))
+        IdentityMemory(database).remember(uri, media.stamp(uri), Recalled.Found(identityOf(title)))
 
     private fun Phone.state(uri: Uri) = queue.state(checkNotNull(media.song(uri)))
 
@@ -370,6 +371,19 @@ class RestoreTest {
     }
 
     @Test
+    fun aSettingTheOwnerTurnedAfterTheRestoreStaysThroughTheUndo() {
+        old.store.grouping = Grouping.MONTH
+        old.store.coverQuality = CoverQuality.HUGE
+        val quality = new.store.coverQuality
+        move()
+        // Three values: what was before, what was restored, and what the owner chose since.
+        new.store.grouping = Grouping.DAY
+        new.restore.undo()
+        assertEquals(Grouping.DAY, new.store.grouping)
+        assertEquals(quality, new.store.coverQuality)
+    }
+
+    @Test
     fun theUndoOfAHeldModeBringsTheOneBefore() {
         LeftOut(old.database).leaveOutFolder("Music/Books/")
         for (mode in WriteMode.entries) {
@@ -464,7 +478,10 @@ class RestoreTest {
         move()
         val other = BackupContent(settings = mapOf("news" to "false"))
         assertNotNull(new.restore.restore(BackupHead(13, 5), other))
-        assertEquals(RestoreLeft(BackupHead(13, 5), emptyList(), emptyList(), false), new.restore.left())
+        assertEquals(
+            RestoreLeft(BackupHead(13, 5), emptyList(), emptyList(), false),
+            new.restore.left(),
+        )
         new.restore.undo()
         assertTrue(new.store.newsWanted)
     }

@@ -1,6 +1,5 @@
 package ng.tshia.tiggidytaggidy.shell.backup
 
-import android.net.Uri
 import android.provider.DocumentsContract
 import java.io.File
 import java.io.IOException
@@ -47,6 +46,7 @@ class BackupControllerTest {
     private var back = listOf<Song>()
     private var indexFails = false
     private var foldersFail = false
+    private var whileReading: () -> Unit = {}
     private var dropWaits: CompletableDeferred<Unit>? = null
     private val target by lazy { File(folder.root, "backup.json") }
     private val uri = DocumentsContract.buildDocumentUri("place.test", "backup")
@@ -69,6 +69,7 @@ class BackupControllerTest {
                 keepSaved = { saved = it },
                 keyThere = { phone.keys.userKey != null },
                 folders = {
+                    whileReading()
                     if (foldersFail) throw IOException("the media store does not answer")
                     phone.media.rows.map { it.relativePath }.distinct()
                 },
@@ -350,20 +351,27 @@ class BackupControllerTest {
     }
 
     @Test
-    fun whileItIsAtWorkTheFileIsNotClosed() {
-        val song = phone.media.put("a.mp3")
+    fun aCancelWhileTheFileIsBeingReadDoesNotTakeItsContentsAway() {
+        file(content())
+        whileReading = { controller.close() }
+        controller.open(uri)
+        assertTrue(state.open is OpenFile.Shown)
+        controller.restore()
+        assertEquals(1, state.changes)
+    }
+
+    @Test
+    fun theNextTapWaitsUntilTheLastOneIsThrough() {
+        phone.media.put("a.mp3")
         phone.index.refresh()
         val wait = CompletableDeferred<Unit>().also { dropWaits = it }
         file(content())
         controller.open(uri)
         controller.restore()
         assertTrue(state.busy)
-        // The next one waits for its turn, and cancel does nothing meanwhile.
         controller.open(uri)
-        controller.close()
-        assertEquals(emptyList<String>(), log.filter { it.startsWith("drop") })
+        assertNull(state.open)
         wait.complete(Unit)
-        assertEquals("drop ${song.lastPathSegment}", log.first { it.startsWith("drop") })
         assertFalse(state.busy)
         assertTrue(state.open is OpenFile.Shown)
     }

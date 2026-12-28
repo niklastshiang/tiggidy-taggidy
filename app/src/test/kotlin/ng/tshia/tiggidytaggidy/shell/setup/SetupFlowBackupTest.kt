@@ -25,7 +25,7 @@ class SetupFlowBackupTest {
     private val store =
         SetupStore(
             RuntimeEnvironment.getApplication()
-                .getSharedPreferences("setup-${UUID.randomUUID()}", Context.MODE_PRIVATE),
+                .getSharedPreferences("setup-${UUID.randomUUID()}", Context.MODE_PRIVATE)
         )
     private var mode: WriteMode? = null
     private var existing = true
@@ -124,6 +124,15 @@ class SetupFlowBackupTest {
             )
         assertEquals(expected, flow.walk())
         assertTrue(store.finished)
+    }
+
+    @Test
+    fun aModeStoredWithoutABackupIsStillShown() {
+        // The process died after the mode step: the owner sees his answer again on the way.
+        mode = WriteMode.AUTOMATIC
+        val flow = flow()
+        flow.beginWithout()
+        assertTrue(SetupStep.WRITE_MODE in flow.walk())
     }
 
     @Test
