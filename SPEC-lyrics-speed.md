@@ -9,7 +9,7 @@ built. Release 10. The owner chose what to build on 2026-12-28 (`htd-skip40`
 and the service's faster cores, after the tests of `spikes/speed/RESULTS.md`); the rules below were drafted by Claude. Points that are
 Claude's own are listed under *Claude's choices*, what is not yet decided under *Open points*.
 
-**Built on top of PR 13** (a draft on 2026-12-28, branch `claude/project-thread-w4zim8`, head `95db2b01`), which combines the
+**Built on top of PR 13** (a draft on 2026-12-28, branch `claude/project-thread-w4zim8`, head `b686357f`), which combines the
 finished parts of release 10 on top of release 9 and is not to be merged before the owner says so.
 
 Changes the shipped modules `lyrics` (separation, pass A, cores; SPEC-lyrics) and `models` (the separation's file, its source,
@@ -85,13 +85,15 @@ service (`core/src/lyrics/`, `core/src/models/`).
    It does not restrict and uses 4 threads (today's behaviour), expecting the set of step 2, when: that read fails; the
    frequency of any of its CPUs cannot be read or parsed; all have the same; fewer than two are faster; restricting fails;
    or the read back shows fewer than two CPUs or fails (the restriction is then cleared). None of these is an error for the
-   song. The log says which case it was, with the mask.
+   song. The log says which case it was, with the mask. The core has no logger: its notes go through `Progress` to Kotlin,
+   which logs them (owner, 2026-12-28).
    - A read that fails **before a later piece** changes nothing: no action, no reopening.
    - **Reopening:** when it acts in the middle of a step, it closes **that step's** session only and opens it again (its pool
      threads do not have the thread's new mask, and the count may differ). The separator and MMS are still never open
      together (`core/src/lyrics/align.rs`). A reopening that fails (for example after "Delete models") is
      `LyricsError::Model`, as a failure to open at the start, and the song stays waiting.
-   - **At most 8 reopenings per song** (confirmed by the owner, 2026-12-28). After the eighth it checks no more and goes on with the sessions
+   - **At most 8 reopenings per song** (confirmed by the owner, 2026-12-28). Only real reopenings count: acting when no
+     session is open (before MMS) does not (owner, 2026-12-28). After the eighth it checks no more and goes on with the sessions
      it has.
    - Why: on the Pixel 6 Android moved the app between cpusets (app opened: CPUs 0-7; app left: 0-5), and each move took the
      restriction from every thread, which then had the whole new set. With the app open the rule picks 4-7, in the
@@ -147,11 +149,9 @@ downloads it from there. That repository exists to be a stable source (SPEC-genr
 `lyrics-1` with the note that its licence is not clear, and with it updates and new installs keep working if the original
 disappears. The original is one person's repository, with 3 commits, uploaded on 2026-12-19.
 
-**Before release 10** `lyrics-2` must be published; the owner approved publishing it on 2026-12-28. The app's URL is only to
-be relied on once the file has been downloaded from it and its SHA-256 checked, which is a step of the implementation. When
-this was written it existed as a **draft**, not published and without a public
-tag, holding `htd_16k.onnx` with the size and SHA-256 above (read through GitHub's API), and the app's URL answered "HTTP
-404". The change to that repository's `lyrics/README.md` is pushed there before publishing.
+**Published:** the owner approved publishing `lyrics-2` on 2026-12-28, and it was published the same day, with
+`htd_16k.onnx` of the size and SHA-256 above (read through GitHub's API). A download from the app's URL there gave the expected
+SHA-256. The implementation checks that download once more when the app's manifest names the URL.
 
 **If a source is gone:**
 - The original (`KTibow/HTD_16k`) disappears: nothing changes for the app.

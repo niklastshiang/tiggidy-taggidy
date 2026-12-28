@@ -3,6 +3,32 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 10: faster timing of lyrics (plan: `tasks/plan-release-10.md`, "Speed"; `SPEC-lyrics-speed.md`)
+
+- [ ] **lyrics-18**: HTD_16k separates, htdemucs is gone (rules 1 to 3).
+- [ ] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6).
+- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3).
+- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
+- [ ] **lyrics-21**: The core rule, with `rustix` (rule 8).
+- [ ] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
+- [ ] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
+- [ ] Checkpoint `lyrics`, cores: review; a first look on the phone if the owner agrees.
+- [ ] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10).
+- [ ] **models-48**: The old file goes (rule 13).
+- [ ] **models-49**: The missing file is asked for without a tap (rules 11, 12).
+- [ ] **models-50**: A library run after the download (rule 15).
+- [ ] **models-51**: The record of what a download has to fetch (rule 16).
+- [ ] **pipeline-53**: Songs across the change (rules 14, 15, 18).
+- [ ] Checkpoint `models`, the upgrade over the old files, end to end.
+- [ ] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
+- [ ] **app-shell-177**: The step and the notice name what is missing (rule 16).
+- [ ] **app-shell-178**: The names and the licence lines (rule 20).
+- [ ] **app-shell-179**: The papers and the news (rule 20).
+- [ ] Checkpoint `app-shell`, `scripts/check.sh task` green, coverage kept.
+- [ ] **lyrics-24**: Phone and owner: the real app timed, release 9 first; screen off and locked longer; app opened and left (criterion 4).
+- [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).
+- [ ] **app-shell-181**: Owner: time per song, licence line, notice title, news sentence.
+
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 
 - [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
