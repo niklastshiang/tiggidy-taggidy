@@ -186,6 +186,8 @@ class ListController(
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<ListState?>(null)
     private val scanning = Mutex()
+    /** The list came to the front and no scan has begun since. */
+    private val scanAsked = AtomicBoolean(false)
     private val fixes = FixTracker(sources.steps, recordRefusal)
 
     /** The list to draw; null until the first build is done. */
@@ -453,21 +455,28 @@ class ListController(
     /**
      * The list came to the front: folds the complete groups (SPEC-long-list 7), shows what is
      * known, runs the index scan (it reads only songs whose stamp changed and drops gone ones), and
-     * builds again. A scan still running is not started twice.
+     * builds again. A scan still running is not started twice; it may have passed the place of a
+     * new song already, so one more follows it, however often the list came to the front meanwhile.
      */
     fun cameToFront() {
         front.set(true)
+        // Before the lock is tried: whoever holds it looks at this once he has let go of it.
+        scanAsked.set(true)
         // Held before the first build, so that build knows of the scan and an empty list says so.
         val mine = scanning.tryLock()
         reload()
         scope.launch {
-            if (!mine) return@launch
-            try {
-                withContext(io) { scan() }
-            } finally {
-                scanning.unlock()
+            var held = mine
+            while (held) {
+                scanAsked.set(false)
+                try {
+                    withContext(io) { scan() }
+                } finally {
+                    scanning.unlock()
+                }
+                reload()
+                held = scanAsked.get() && scanning.tryLock()
             }
-            reload()
         }
         scope.launch { readStored() }
     }

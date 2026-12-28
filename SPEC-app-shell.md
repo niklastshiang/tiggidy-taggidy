@@ -243,7 +243,11 @@ The rules are in the five delta specs; what follows says only where each piece s
   keeps its group.
 - **The index is refreshed** when a run of `library`'s job finds new or changed rows, after
   `pipeline` writes a song, and when the app comes to the front (rows whose stamp changed since
-  they were read). Gone songs leave the index.
+  they were read). Gone songs leave the index. When the app comes to the front while such a scan still
+  runs, exactly one more follows it, however often that happened (fix F25, 2026-12-28, found by the
+  emulator tests with 750 songs: a song that came meanwhile was missing until the next return). Only
+  coming to the front asks for a scan; the rebuild after a scan does not. Test:
+  `ListControllerTest.aSongThatCameWhileAScanRanIsInTheListAfterIt`.
 - **The open screens follow a run** (owner, 2026-12-03; found on the phone: a new song that
   needed no alignment showed only after the app was left and opened again, and the song view
   kept "Queued for the next run" after the run was over). When a run of `library`'s job ends
