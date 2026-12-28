@@ -58,6 +58,14 @@ class BackupCodecTest {
     }
 
     @Test
+    fun thePairsOfASongAreReadAgain() {
+        val songs = listOf(backupSong("a.mp3").copy(pairs = listOf(0, 1)), backupSong("b.mp3"))
+        val content = full.copy(songs = songs)
+        val opened = BackupCodec.read(BackupCodec.write(content, HEAD))
+        assertEquals(OpenedBackup.Read(HEAD, content), opened)
+    }
+
+    @Test
     fun withAPasswordNothingOfTheContentsCanBeReadInTheFile() {
         val secret = full.copy(key = "abcDEF1234")
         val bytes = BackupCodec.write(secret, HEAD, password)
@@ -199,7 +207,8 @@ class BackupCodecTest {
     @Test
     fun onlyTheStateOfASongThatIsKnownIsInItsText() {
         val text = BackupCodec.songJson(backupSong("a.mp3")).toString()
-        for (name in listOf("title", "left_out", "identity", "own_cover", "tempo", "noes")) {
+        for (name in
+            listOf("title", "left_out", "identity", "own_cover", "tempo", "noes", "pairs")) {
             assertFalse(name, "\"$name\"" in text)
         }
         assertTrue("\"duration\":180000" in text)

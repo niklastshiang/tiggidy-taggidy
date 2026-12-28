@@ -2,10 +2,12 @@ package ng.tshia.tiggidytaggidy.backup
 
 import android.net.Uri
 import androidx.core.net.toUri
+import ng.tshia.tiggidytaggidy.core.KeptPair
 import ng.tshia.tiggidytaggidy.core.identityFromJson
 import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.duplicates.KeptDuplicates
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Declined
@@ -37,6 +39,7 @@ class SongDecisions(private val db: QueueDatabase) {
     private val covers = CoverMemory(db)
     private val tempos = TempoMemory(db)
     private val declined = Declined(db)
+    private val duplicates = KeptDuplicates(db)
     private val steps = RestoreSteps(db)
 
     /**
@@ -49,6 +52,7 @@ class SongDecisions(private val db: QueueDatabase) {
         val kept = covers.keptByOwner()
         val owners = tempos.owners()
         val noes = declined.all().groupBy { it.uri }
+        val pairs = pairsAmong(files)
         return files.mapNotNull { file ->
             val song =
                 BackupSong(
@@ -67,13 +71,30 @@ class SongDecisions(private val db: QueueDatabase) {
                     tempo = owners[file.uri]?.takeIf { it.first == file.stamp }?.second,
                     noes =
                         noes[file.uri].orEmpty().map { BackupNo(it.item, it.value, it.fileSaid) },
+                    pairs = pairs[file.uri.toString()].orEmpty(),
                 )
             song.takeIf { it.says }
         }
     }
 
+    /** The numbers of the pairs each of [files] is in, of those the owner keeps both of. */
+    private fun pairsAmong(files: List<PhoneFile>): Map<String, List<Int>> {
+        val here = files.mapTo(HashSet()) { it.uri.toString() }
+        return duplicates
+            .all()
+            .filter { it.a in here && it.b in here }
+            .flatMapIndexed { number, pair -> listOf(pair.a to number, pair.b to number) }
+            .groupBy({ it.first }, { it.second })
+    }
+
     private val BackupSong.says: Boolean
-        get() = leftOut || identity != null || ownCover || tempo != null || noes.isNotEmpty()
+        get() =
+            leftOut ||
+                identity != null ||
+                ownCover ||
+                tempo != null ||
+                noes.isNotEmpty() ||
+                pairs.isNotEmpty()
 
     /**
      * Puts what the backup says of [song] in the place of what is remembered for the file at [uri]
@@ -101,6 +122,7 @@ class SongDecisions(private val db: QueueDatabase) {
             step(StepKind.TEMPO, uri, hadTempo?.toString(), song.tempo.toString())
         }
         addNoes(song, uri)
+        keepPairs(song, uri)
         return AppliedSong(
             OwnersWord(stamp, identity ?: before, hadCover || newCover, song.tempo ?: hadTempo)
                 .takeIf { newIdentity || newCover || newTempo },
@@ -122,6 +144,23 @@ class SongDecisions(private val db: QueueDatabase) {
                     ?.toString(),
                 BackupCodec.noJson(no).toString(),
             )
+        }
+    }
+
+    /**
+     * The song at [uri] is one of each of its pairs. The pair is kept as soon as the other one was
+     * found, too, now or when it arrives; until then the restore remembers this one.
+     */
+    private fun keepPairs(song: BackupSong, uri: Uri) {
+        for (number in song.pairs) {
+            val others = steps.all(StepKind.HALF_KEPT).filter { it.after == "$number" }
+            for (other in others) {
+                val (a, b) = listOf(other.key, uri.toString()).sorted()
+                if (a == b || KeptPair(a, b) in duplicates.all()) continue
+                duplicates.keep(listOf(a.toUri(), b.toUri()))
+                steps.add(RestoreStep(StepKind.KEPT, a, after = b))
+            }
+            step(StepKind.HALF_KEPT, uri, null, "$number")
         }
     }
 
@@ -158,6 +197,7 @@ class SongDecisions(private val db: QueueDatabase) {
                     tempos.exchangeOwners(uri, it, step.before?.toUIntOrNull())
                 }
             StepKind.NO -> takeBackNo(uri, step)
+            StepKind.KEPT -> duplicates.askAgain(KeptPair(step.key, after))
             else -> error("${step.kind} is not about a song")
         }
         return false

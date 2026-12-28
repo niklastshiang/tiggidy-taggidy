@@ -162,7 +162,7 @@
     <string name="backup_in_left_out">Was du auslässt</string>
     <string name="backup_in_left_out_sub">Ordner und einzelne Songs</string>
     <string name="backup_in_songs">Was zu deinen Songs gehört</string>
-    <string name="backup_in_songs_sub">Zuordnungen, eigene Cover und Tempi, Abgelehntes</string>
+    <string name="backup_in_songs_sub">Zuordnungen, eigene Cover und Tempi, Abgelehntes, Doppelte, die du behältst</string>
     <string name="backup_out_title">Das nicht</string>
     <string name="backup_out_music">Musik, Cover und Songtexte</string>
     <string name="backup_out_music_sub">Kopiere deine Musikordner selbst, mit den .lrc-Dateien</string>

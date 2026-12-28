@@ -11,11 +11,12 @@ key and its password) follow his addition of the same day and he has not seen th
      LRCLIB's times, mobile data, the interval, the news, and "Just do it" or "Ask first";
    - the folders left out, by path;
    - per song that has any of them: that it is left out by itself, what it was recognised as (also what the owner assigned: the
-     memory does not tell the two apart, so all go), that the cover is the owner's, the tempo the owner chose, the owner's noes;
+     memory does not tell the two apart, so all go), that the cover is the owner's, the tempo the owner chose, the owner's noes,
+     and which songs he keeps both of (`SPEC-duplicates.md`, 13; decided by Claude on 2026-12-28 when the parts of release 12 came
+     together, for the owner to change). The two songs of a pair have the same number in `pairs`;
    - whether AcoustID was connected, and the key itself only by rule 5.
 2. **What is not:** the music, `.lrc` files, undo data, log, models, permissions, what waits as a suggestion, counts and memories of
    failed searches. The app's own AcoustID key is never in it.
-   Also not in it, and open for the owner to decide: which songs he keeps both of (`SPEC-duplicates.md`, 13); a new phone asks about them again.
 3. **A song is described** by folder, file name, size in bytes and length, as the media index has them at saving, with title and artist
    for a song left out by itself. What is remembered for an older state of a file is not written. A song that is not on the phone at
    that moment (a card that is out) is not in the backup.
@@ -63,7 +64,8 @@ key and its password) follow his addition of the same day and he has not seen th
     is there, the songs found and not found, the settings this version does not know. Nothing changes before "Restore". It needs the
     permission to read music; without it the preview says so.
 13. **Then, in one transaction:** the folders and songs left out, what is said about the songs, the waiting ones, and the state before each of them (rule 15). What the
-    backup says about a song replaces what the phone remembered of it; noes are added. A song whose recognition changed is queued, counted like the owner's
+    backup says about a song replaces what the phone remembered of it; noes are added. A pair the owner keeps both of is
+    kept when both songs were found; when one is still waiting, once it arrives. A song whose recognition changed is queued, counted like the owner's
     own tap, so a run that holds it does not end it for the old one, and finds the restored word again (SPEC-assign 8). After the
     transaction the settings, the mode last, and the key when there is one and the phone has none. A process that dies in between finishes the settings at the next start.
     Then the volumes are read again and a run asked for, once the setup is over.

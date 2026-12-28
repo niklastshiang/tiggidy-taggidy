@@ -30,6 +30,12 @@ enum class StepKind {
     TEMPO,
     NO,
 
+    /** A pair the owner keeps both of, by the URI of one of the two; after: the other's. */
+    KEPT,
+
+    /** One song of a pair, by its URI, for when the other one comes; after: the pair's number. */
+    HALF_KEPT,
+
     /** The owner's AcoustID key; only its checksum is kept. */
     KEY,
 }

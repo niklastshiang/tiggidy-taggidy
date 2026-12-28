@@ -282,12 +282,14 @@ class Restore(
                     StepKind.IDENTITY,
                     StepKind.OWN_COVER,
                     StepKind.TEMPO,
-                    StepKind.NO -> if (decisions.takeBack(step)) again += step.key.toUri()
+                    StepKind.NO,
+                    StepKind.KEPT -> if (decisions.takeBack(step)) again += step.key.toUri()
                     StepKind.BACKUP,
                     StepKind.CONNECTED,
                     StepKind.PENDING,
                     StepKind.SETTING,
                     StepKind.OPEN_FOLDER,
+                    StepKind.HALF_KEPT,
                     StepKind.KEY -> Unit
                 }
             }

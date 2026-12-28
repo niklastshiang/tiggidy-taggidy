@@ -228,11 +228,13 @@ object BackupCodec {
                 if (song.ownCover) put("own_cover", true)
                 song.tempo?.let { put("tempo", it.toLong()) }
                 if (song.noes.isNotEmpty()) put("noes", JSONArray(song.noes.map(::noJson)))
+                if (song.pairs.isNotEmpty()) put("pairs", JSONArray(song.pairs))
             }
 
     /** The song [json] stands for; what this version cannot read of it is left out. */
     internal fun songOf(json: JSONObject): BackupSong {
         val noes = if (json.has("noes")) json.getJSONArray("noes") else JSONArray()
+        val pairs = if (json.has("pairs")) json.getJSONArray("pairs") else JSONArray()
         return BackupSong(
             json.getString("folder"),
             json.getString("name"),
@@ -245,6 +247,7 @@ object BackupCodec {
             json.has("own_cover") && json.getBoolean("own_cover"),
             if (json.has("tempo")) json.getLong("tempo").takeIf { it in TEMPO }?.toUInt() else null,
             (0 until noes.length()).mapNotNull { noOf(noes.getJSONObject(it)) },
+            (0 until pairs.length()).map { pairs.getInt(it) },
         )
     }
 

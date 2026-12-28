@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.backup
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.duplicates.KeptDuplicates
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Declined
@@ -196,6 +197,79 @@ class RestoreTest {
         new.index.refresh()
         assertEquals(Recalled.Found(identityOf("A")), new.identity(here))
         assertEquals(emptyList<String>(), new.restore.left()?.waiting)
+    }
+
+    /** Which songs [phone] keeps both of, as file names. */
+    private fun kept(phone: Phone): List<Set<String>> =
+        KeptDuplicates(phone.database).all().map { pair ->
+            phone.media.rows
+                .filter { it.uri.toString() in listOf(pair.a, pair.b) }
+                .map { it.displayName }
+                .toSet()
+        }
+
+    /** The old phone's owner keeps a.flac and a.mp3, and a.mp3 and a.ogg; b.mp3 is in no pair. */
+    private fun keepPairs() {
+        val flac = old.media.put("a.flac", size = 9_000)
+        val mp3 = old.media.put("a.mp3")
+        val ogg = old.media.put("a.ogg", size = 700)
+        old.media.put("b.mp3", size = 5)
+        KeptDuplicates(old.database).keep(listOf(flac, mp3))
+        KeptDuplicates(old.database).keep(listOf(mp3, ogg))
+    }
+
+    @Test
+    fun songsTheOwnerKeepsBothOfAreNotAskedAboutAgain() {
+        keepPairs()
+        assertEquals(setOf("a.flac", "a.mp3", "a.ogg"), backup().songs.map { it.name }.toSet())
+        // Other files first, so that the URIs are other ones than on the old phone.
+        new.media.put("x.mp3", size = 1)
+        new.media.put("a.ogg", "Music/New/", size = 700)
+        new.media.put("a.mp3", "Music/New/")
+        val flac = new.media.put("a.flac", "Music/New/", size = 9_000)
+        move()
+        assertEquals(setOf(setOf("a.flac", "a.mp3"), setOf("a.mp3", "a.ogg")), kept(new).toSet())
+        assertEquals(2, kept(new).size)
+        assertNull("nothing about the song itself has changed", new.words.of(flac))
+        new.restore.undo()
+        assertEquals(emptyList<Set<String>>(), kept(new))
+    }
+
+    @Test
+    fun aPairIsKeptOnceItsSecondSongArrives() {
+        keepPairs()
+        new.media.put("a.flac", size = 9_000)
+        new.index.refresh()
+        move()
+        assertEquals(emptyList<Set<String>>(), kept(new))
+        assertEquals(listOf("a.mp3", "a.ogg"), new.restore.left()?.waiting)
+        new.media.put("a.mp3")
+        new.index.refresh()
+        assertEquals(listOf(setOf("a.flac", "a.mp3")), kept(new))
+        new.media.put("a.ogg", size = 700)
+        new.index.refresh()
+        assertEquals(setOf(setOf("a.flac", "a.mp3"), setOf("a.mp3", "a.ogg")), kept(new).toSet())
+    }
+
+    @Test
+    fun aPairThatWasKeptHereAlreadyStaysThroughTheUndo() {
+        keepPairs()
+        val flac = new.media.put("a.flac", size = 9_000)
+        val mp3 = new.media.put("a.mp3")
+        KeptDuplicates(new.database).keep(listOf(flac, mp3))
+        move()
+        assertEquals(1, kept(new).size)
+        new.restore.undo()
+        assertEquals(listOf(setOf("a.flac", "a.mp3")), kept(new))
+    }
+
+    @Test
+    fun aPairWithAFileThatIsGoneIsNotInTheBackup() {
+        val here = old.media.put("a.mp3")
+        val gone = old.media.put("a.flac", size = 9_000)
+        KeptDuplicates(old.database).keep(listOf(here, gone))
+        old.media.rows.removeAll { it.uri == gone }
+        assertEquals(emptyList<BackupSong>(), backup().songs)
     }
 
     @Test

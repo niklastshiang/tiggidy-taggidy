@@ -165,7 +165,7 @@
     <string name="backup_in_left_out">What you leave out</string>
     <string name="backup_in_left_out_sub">Folders and single songs</string>
     <string name="backup_in_songs">What belongs to your songs</string>
-    <string name="backup_in_songs_sub">Recognised songs, own covers and tempos, declined suggestions</string>
+    <string name="backup_in_songs_sub">Recognised songs, own covers and tempos, declined suggestions, duplicates you keep</string>
     <string name="backup_out_title">What is not</string>
     <string name="backup_out_music">Music, covers and lyrics</string>
     <string name="backup_out_music_sub">Copy your music folders yourself, with the .lrc files</string>

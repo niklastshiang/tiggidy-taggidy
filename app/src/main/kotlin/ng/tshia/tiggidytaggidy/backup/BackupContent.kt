@@ -8,7 +8,8 @@ data class BackupNo(val item: SuggestionItem, val value: String?, val said: Stri
 /**
  * What the owner decided about one song, and how to find its file on another phone (SPEC-backup 3
  * and 9): its [folder], [name], [size] and length. [title] and [artist] are there for a song that
- * is [leftOut] by itself; [identity] is the core's JSON, [tempo] the owner's.
+ * is [leftOut] by itself; [identity] is the core's JSON, [tempo] the owner's. [pairs] are the
+ * numbers of the pairs it is in that the owner keeps both of: the other song has the same number.
  */
 data class BackupSong(
     val folder: String,
@@ -22,6 +23,7 @@ data class BackupSong(
     val ownCover: Boolean = false,
     val tempo: UInt? = null,
     val noes: List<BackupNo> = emptyList(),
+    val pairs: List<Int> = emptyList(),
 )
 
 /**
