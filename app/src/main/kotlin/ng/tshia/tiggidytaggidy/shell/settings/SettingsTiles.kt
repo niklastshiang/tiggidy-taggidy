@@ -92,7 +92,7 @@ fun SettingsTiles(
                 val typed = search.field.typed.orEmpty()
                 val words = typedWords(typed)
                 if (words.isEmpty()) {
-                    TileRows(state, details, large, tiles, Modifier.padding(top = 10.dp)) {
+                    TileRows(state, details, beats, large, tiles, Modifier.padding(top = 10.dp)) {
                         openPage(it, null)
                     }
                 } else {
@@ -109,6 +109,7 @@ fun SettingsTiles(
         TileRows(
             state,
             details,
+            beats,
             large,
             tiles,
             title = {
@@ -147,6 +148,7 @@ private fun Title(onSearch: () -> Unit) {
 private fun TileRows(
     state: SettingsState,
     details: StatusDetails?,
+    beats: Beats,
     large: Boolean,
     scroll: ScrollState,
     modifier: Modifier = Modifier,
