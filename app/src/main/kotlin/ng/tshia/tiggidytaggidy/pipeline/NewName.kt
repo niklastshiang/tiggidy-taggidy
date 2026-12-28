@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
+import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
@@ -8,7 +10,9 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
 
 /**
  * The song at [uri] gets a new name: "not recognised", "no cover found" and a genre MusicBrainz was
@@ -58,5 +62,35 @@ class NewName(
             requeue(song)
             start()
         }
+    }
+}
+
+/**
+ * What follows when the owner said which song it is (SPEC-assign 8): the lyrics' memory goes
+ * whatever it says (also that a song failed or was taken back: his word starts it again), the
+ * misses under the old name go, and what `identify` remembered gives way to the match he chose, or
+ * to nothing when he only typed the name. All of it and the song's place in the queue change in one
+ * transaction, counted, so that a run holding the song does not end it for its old name; then a run
+ * is asked for ([start]).
+ */
+class AssignedSong(
+    private val database: QueueDatabase,
+    private val memory: PipelineMemory,
+    private val identities: IdentityMemory,
+    private val covers: CoverMemory,
+    private val genres: GenreMoodMemory,
+    private val queue: SongQueue,
+    private val start: () -> Unit,
+) {
+    /** [song] is what the owner said in the file that now has [stamp]. */
+    fun written(song: Song, stamp: FileStamp, identity: Identity?) {
+        database.writableDatabase.transaction {
+            memory.forget(song.uri)
+            forgetNameMisses(identities, covers, genres, song.uri, stamp)
+            if (identity == null) identities.forget(song.uri)
+            else identities.remember(song.uri, stamp, Recalled.Found(identity))
+            queue.requeueIn(this, song.uri)
+        }
+        start()
     }
 }

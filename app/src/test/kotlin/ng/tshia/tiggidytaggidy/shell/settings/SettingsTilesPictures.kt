@@ -100,8 +100,9 @@ abstract class SettingsTilesPictures(private val lang: String) {
             val layout = results.single()
             val text = layout.layoutInput.text.text
             assertFalse("\"$text\" is too high", layout.didOverflowHeight)
-            assertFalse("\"$text\" is too wide", layout.didOverflowWidth)
             for (line in 0 until layout.lineCount) {
+                val right = layout.getLineRight(line)
+                assertTrue("\"$text\" is too wide", right <= layout.size.width)
                 val end = layout.getLineEnd(line)
                 val broken = end < text.length && text[end - 1].isLetter() && text[end].isLetter()
                 assertFalse("\"$text\" is broken inside a word", broken)
@@ -145,6 +146,7 @@ abstract class SettingsTilesPictures(private val lang: String) {
             SettingsPlace.COVER -> state.copy(coverQuality = CoverQuality.HUGE)
             SettingsPlace.LYRICS -> state.copy(models = lyricsModels(ModelCondition.Missing))
             SettingsPlace.WORK -> state.copy(writeMode = WriteMode.AUTOMATIC)
+            SettingsPlace.LEAVE_OUT -> state.copy(leftOutFolders = state.leftOutFolders + 2)
             SettingsPlace.GENRE_MOOD ->
                 state.copy(
                     genreMood = state.genreMood.copy(rows = lyricsModels(ModelCondition.Missing)),

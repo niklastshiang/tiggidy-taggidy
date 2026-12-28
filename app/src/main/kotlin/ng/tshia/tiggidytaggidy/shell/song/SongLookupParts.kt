@@ -40,6 +40,9 @@ const val SONG_MORE = "song-more"
 const val SONG_LOOK = "song-look"
 const val SONG_LOOK_NOTE = "song-look-note"
 
+/** The test tag of the menu's "Leave out this song". */
+const val SONG_LEAVE_OUT = "song-leave-out"
+
 /** The test tags of the menu's "Start over", its dialog's two buttons and the note after it. */
 const val SONG_START_OVER = "song-start-over"
 const val SONG_START_OVER_CONFIRM = "song-start-over-confirm"
@@ -57,9 +60,10 @@ sealed interface LookState {
 
 /**
  * The song view's menu: a button with three dots on the cover (opposite the back button) and up to
- * two entries: "Look for suggestions" ([onLook]; greyed, saying "Looking…", while a lookup runs)
+ * three entries: "Look for suggestions" ([onLook]; greyed, saying "Looking…", while a lookup runs)
  * and "Start over" ([onStartOver], only where the app remembers a miss, SPEC-standings 22; greyed
- * while one is on its way, [startingOver]). Each is null where it is not offered.
+ * while one is on its way, [startingOver]) and "Leave out this song" ([onLeaveOut], SPEC-leave-out
+ * 12). Each is null where it is not offered.
  */
 @Composable
 internal fun SongMenu(
@@ -68,6 +72,7 @@ internal fun SongMenu(
     onStartOver: (() -> Unit)?,
     startingOver: Boolean,
     modifier: Modifier = Modifier,
+    onLeaveOut: (() -> Unit)? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -117,6 +122,21 @@ internal fun SongMenu(
                     },
                     Modifier.heightIn(min = 48.dp).testTag(SONG_START_OVER),
                     enabled = !startingOver,
+                )
+            }
+            if (onLeaveOut != null) {
+                DropdownMenuItem(
+                    text = {
+                        EntryText(
+                            stringResource(R.string.song_leave_out),
+                            stringResource(R.string.song_leave_out_hint),
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onLeaveOut()
+                    },
+                    Modifier.heightIn(min = 48.dp).testTag(SONG_LEAVE_OUT),
                 )
             }
         }

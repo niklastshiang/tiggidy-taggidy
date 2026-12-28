@@ -36,6 +36,63 @@
     <string name="tile_look_day">%1$s, nach Tag</string>
     <string name="tile_look_month">%1$s, nach Monat</string>
     <string name="tile_undo_room">%1$s belegt</string>
+    <string name="tile_leave_out">Auslassen</string>
+    <string name="tile_leave_out_none">Nichts ausgelassen</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <string name="leave_out_both">%1$s und %2$s</string>
+    <string name="leave_out_what">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</string>
+    <string name="leave_out_failed">Das ließ sich nicht speichern. Es ist alles wie vorher.</string>
+    <string name="leave_out_folders_title">Ordner</string>
+    <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur die ausgelassenen.</string>
+    <string name="leave_out_is_out">Ausgelassen: %1$s</string>
+    <string name="leave_out_with">Ausgelassen mit %1$s</string>
+    <string name="leave_out_show">Ordner darin zeigen</string>
+    <string name="leave_out_hide">Ordner darin ausblenden</string>
+    <string name="leave_out_songs_title">Einzelne Songs</string>
+    <string name="leave_out_songs_hint">Einen einzelnen Song lässt du über sein Menü aus.</string>
+    <string name="leave_out_bring_back">Aufnehmen</string>
+    <string name="leave_out_bring_back_song">%1$s wieder aufnehmen</string>
+    <string name="song_leave_out">Song auslassen</string>
+    <string name="song_leave_out_hint">Nicht mehr zeigen und nicht mehr anfassen. Die Datei bleibt.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Song zuordnen</string>
+    <string name="assign_field_title">Titel</string>
+    <string name="assign_field_artist">Interpret</string>
+    <string name="assign_search">Suchen</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d Treffer bei MusicBrainz</item>
+        <item quantity="other">%1$d Treffer bei MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Kein Treffer bei MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz ist gerade nicht erreichbar. Prüfe das Netz und suche noch einmal.</string>
+    <string name="assign_same_length">gleich lang</string>
+    <string name="assign_longer">%1$d s länger</string>
+    <string name="assign_shorter">%1$d s kürzer</string>
+    <string name="assign_name_title">Nichts davon passt?</string>
+    <string name="assign_name_text">Dann schreibt die App nur Titel und Interpret so, wie du sie oben eingibst.</string>
+    <string name="assign_name_use">Nur den Namen übernehmen</string>
+    <string name="assign_writes">Das schreibt die App</string>
+    <string name="assign_nothing">Das steht alles schon in der Datei</string>
+    <string name="assign_hint">Titel und Interpret sind immer angehakt, alles andere nur, wenn es bisher fehlte. Subgenre, Stimmung und Songtext sucht die App danach mit dem neuen Namen.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">Jahr</string>
+    <string name="assign_track">Titelnummer</string>
+    <string name="assign_cover">Cover</string>
+    <string name="assign_empty">leer</string>
+    <string name="assign_no_cover">keins</string>
+    <string name="assign_old_cover">das bisherige</string>
+    <string name="assign_cover_of">das von %1$s</string>
+    <string name="assign_another">Anderer Treffer</string>
+    <string name="assign_use">Übernehmen</string>
+
     <string name="tile_undo_none">Keine Daten</string>
     <string name="tile_running_none">Gerade nichts</string>
     <string name="tile_running_job">Ein Lauf ist am Werk</string>
@@ -578,6 +635,7 @@
     <string name="owners_change_bpm">BPM geändert</string>
     <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
     <string name="owners_change_name">Name geändert</string>
+    <string name="owners_change_album">Albumangaben geändert</string>
     <string name="name_change_not">%1$s: Der Name konnte nicht geschrieben werden: %2$s</string>
     <string name="song_tempo_half">Halbieren: %1$d</string>
     <string name="song_tempo_double">Verdoppeln: %1$d</string>

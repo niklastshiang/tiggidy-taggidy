@@ -2,10 +2,13 @@ package ng.tshia.tiggidytaggidy.identify
 
 import java.io.IOException
 import java.net.URLEncoder
+import ng.tshia.tiggidytaggidy.core.AssignMatch
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.assignMatches
+import ng.tshia.tiggidytaggidy.core.assignQuery
 import ng.tshia.tiggidytaggidy.core.identifyByFingerprint
 import ng.tshia.tiggidytaggidy.core.identifyByText
 import ng.tshia.tiggidytaggidy.core.searchQuery
@@ -33,6 +36,15 @@ sealed interface SuggestResult {
 
     /** No usable answer now; the run stops handing over songs. */
     data class TryLater(val reason: String) : SuggestResult
+}
+
+/** What a search the owner asked for came to (SPEC-assign 2). */
+sealed interface AssignResult {
+    /** MusicBrainz answered: what there is to choose from, maybe nothing. */
+    data class Answer(val matches: List<AssignMatch>) : AssignResult
+
+    /** No usable answer now. */
+    data class TryLater(val reason: String) : AssignResult
 }
 
 /**
@@ -104,6 +116,28 @@ class MusicBrainzClient(
             SuggestResult.Answer(suggestByText(clues, reply.body))
         } catch (e: IdentifyException) {
             SuggestResult.TryLater("unusable answer: ${e.message}")
+        }
+    }
+
+    /**
+     * The search the owner asked for (SPEC-assign 2), paced like every other: [title] and [artist]
+     * as typed, and nothing else, are sent; the file's [durationMs] only orders the answer. Without
+     * a title nothing is asked.
+     */
+    fun matches(title: String, artist: String, durationMs: ULong?): AssignResult {
+        val query = assignQuery(title, artist) ?: return AssignResult.Answer(emptyList())
+        val reply =
+            try {
+                sender.sendUntilTaken(request(query))
+            } catch (e: IOException) {
+                return AssignResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
+            }
+        if (reply.status in NEVER_TAKEN) return AssignResult.Answer(emptyList())
+        if (reply.status != OK) return AssignResult.TryLater(sender.refusal(reply))
+        return try {
+            AssignResult.Answer(assignMatches(reply.body, durationMs))
+        } catch (e: IdentifyException) {
+            AssignResult.TryLater("unusable answer: ${e.message}")
         }
     }
 

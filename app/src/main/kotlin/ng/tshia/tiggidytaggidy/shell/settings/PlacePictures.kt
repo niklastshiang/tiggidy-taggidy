@@ -11,9 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawOutline
@@ -59,6 +63,10 @@ internal fun PlacePicture(
             Canvas(silent) { fit(140f, 66f) { lyrics(readiness(state.models), ink) } }
         SettingsPlace.WORK ->
             Canvas(silent) { fit(162f, 86f) { modes(state.writeMode == WriteMode.MANUAL, ink) } }
+        SettingsPlace.LEAVE_OUT ->
+            Canvas(silent) {
+                fit(158f, 66f) { folders(state.leftOutFolders + state.leftOutSongs > 0, ink) }
+            }
         SettingsPlace.GENRE_MOOD ->
             Canvas(silent) { fit(129f, 76f) { sound(readiness(state.genreMood.rows), ink) } }
         SettingsPlace.ACOUSTID ->
@@ -231,6 +239,33 @@ private fun DrawScope.modes(asks: Boolean, ink: Ink) {
         pill(if (chosen) ink.onMain else ink.faint, 44f, y + 14.5f, if (second) 70f else 92f, 9f)
     }
 }
+
+/** A folder, and beside it a dashed one as soon as something [isOut]. */
+private fun DrawScope.folders(isOut: Boolean, ink: Ink) {
+    drawPath(folder(0f, 0f, 84f, 64f), ink.main)
+    if (isOut) {
+        val dashes = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))
+        drawPath(folder(96f, 2f, 60f, 60f), ink.line, style = Stroke(2.5f, pathEffect = dashes))
+    } else {
+        drawPath(folder(96f, 2f, 60f, 60f), ink.faint)
+    }
+}
+
+/** A folder's outline of [width] and [height] with its tab, its corner at ([x], [y]). */
+private fun folder(x: Float, y: Float, width: Float, height: Float): Path =
+    Path().apply {
+        val tab = Rect(x, y, x + width * TAB, y + height / 2)
+        val body = Rect(x, y + height * TAB_HEIGHT, x + width, y + height)
+        addRoundRect(RoundRect(tab, CornerRadius(8f)))
+        op(
+            this,
+            Path().apply { addRoundRect(RoundRect(body, CornerRadius(8f))) },
+            PathOperation.Union,
+        )
+    }
+
+private const val TAB = 0.42f
+private const val TAB_HEIGHT = 0.16f
 
 /** A sound's bars, coloured as far as the models that hear it are [ready]. */
 private fun DrawScope.sound(ready: Float, ink: Ink) {

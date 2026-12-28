@@ -39,6 +39,63 @@
     <string name="tile_look_day">%1$s, by day</string>
     <string name="tile_look_month">%1$s, by month</string>
     <string name="tile_undo_room">Takes %1$s</string>
+    <string name="tile_leave_out">Leave out</string>
+    <string name="tile_leave_out_none">Nothing left out</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="leave_out_both">%1$s and %2$s</string>
+    <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
+    <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
+    <string name="leave_out_folders_title">Folders</string>
+    <string name="leave_out_unreadable">The folders cannot be read just now. Only those left out are listed.</string>
+    <string name="leave_out_is_out">Left out: %1$s</string>
+    <string name="leave_out_with">Left out with %1$s</string>
+    <string name="leave_out_show">Show the folders in it</string>
+    <string name="leave_out_hide">Hide the folders in it</string>
+    <string name="leave_out_songs_title">Single songs</string>
+    <string name="leave_out_songs_hint">You leave out a single song through its menu.</string>
+    <string name="leave_out_bring_back">Bring back</string>
+    <string name="leave_out_bring_back_song">Bring %1$s back</string>
+    <string name="song_leave_out">Leave out this song</string>
+    <string name="song_leave_out_hint">No longer show it, no longer touch it. The file stays.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Assign song</string>
+    <string name="assign_field_title">Title</string>
+    <string name="assign_field_artist">Artist</string>
+    <string name="assign_search">Search</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d match at MusicBrainz</item>
+        <item quantity="other">%1$d matches at MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">No match at MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz cannot be reached right now. Check the network and search again.</string>
+    <string name="assign_same_length">same length</string>
+    <string name="assign_longer">%1$d s longer</string>
+    <string name="assign_shorter">%1$d s shorter</string>
+    <string name="assign_name_title">None of these fits?</string>
+    <string name="assign_name_text">Then the app writes only the title and the artist, just as you type them above.</string>
+    <string name="assign_name_use">Use only the name</string>
+    <string name="assign_writes">This is what the app writes</string>
+    <string name="assign_nothing">The file says all of this already</string>
+    <string name="assign_hint">Title and artist are always ticked, everything else only when it was missing. The app then looks for subgenre, mood and lyrics with the new name.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">Year</string>
+    <string name="assign_track">Track number</string>
+    <string name="assign_cover">Cover</string>
+    <string name="assign_empty">empty</string>
+    <string name="assign_no_cover">none</string>
+    <string name="assign_old_cover">the one it has</string>
+    <string name="assign_cover_of">the one of %1$s</string>
+    <string name="assign_another">Another match</string>
+    <string name="assign_use">Use</string>
+
     <string name="tile_undo_none">No data</string>
     <string name="tile_running_none">Nothing at the moment</string>
     <string name="tile_running_job">A run is at work</string>
@@ -589,6 +646,7 @@
     <string name="owners_change_bpm">BPM changed</string>
     <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
     <string name="owners_change_name">name changed</string>
+    <string name="owners_change_album">album details changed</string>
     <string name="name_change_not">%1$s: the name could not be written: %2$s</string>
     <string name="song_tempo_half">Half: %1$d</string>
     <string name="song_tempo_double">Double: %1$d</string>

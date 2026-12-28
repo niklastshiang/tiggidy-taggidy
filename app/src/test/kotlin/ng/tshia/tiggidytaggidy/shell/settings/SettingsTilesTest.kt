@@ -46,6 +46,7 @@ class SettingsTilesTest {
             "Cover",
             "Lyrics",
             "Work",
+            "Leave out",
             "Genre, mood",
             "AcoustID",
             "Look",
@@ -107,6 +108,7 @@ class SettingsTilesTest {
                 listOf(SettingsPlace.BAR),
                 listOf(SettingsPlace.COVER, SettingsPlace.LYRICS),
                 listOf(SettingsPlace.WORK),
+                listOf(SettingsPlace.LEAVE_OUT),
                 listOf(SettingsPlace.GENRE_MOOD, SettingsPlace.ACOUSTID),
                 listOf(SettingsPlace.LOOK),
                 listOf(SettingsPlace.UNDO, SettingsPlace.RUNNING),
@@ -119,7 +121,7 @@ class SettingsTilesTest {
     @Test
     fun withoutTheAppsKeyThereIsNoAcoustIdTileAndItsNeighbourIsAlone() {
         val rows = tileRows(everySetting().copy(acoustId = null))
-        assertEquals(listOf(SettingsPlace.GENRE_MOOD), rows[3])
+        assertEquals(listOf(SettingsPlace.GENRE_MOOD), rows[4])
         assertEquals(SettingsPlace.entries - SettingsPlace.ACOUSTID, rows.flatten())
     }
 

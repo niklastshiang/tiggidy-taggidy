@@ -203,28 +203,56 @@ fn matched(passing: &[&Recording], clues: &SongClues, via: Via) -> Choice {
         Some((recording, release)) => (recording, Some(release)),
         None => (passing[0], None),
     };
+    Choice::Match {
+        identity: Box::new(Identity {
+            via,
+            ..identity(passing, &pool, recording, release, clues.album.as_deref())
+        }),
+    }
+}
+
+/// What a song is when it is `recording`, on `release`, among the `passing` recordings and the
+/// `pool` of their releases.
+fn identity(
+    passing: &[&Recording],
+    pool: &[Carried],
+    recording: &Recording,
+    release: Option<&FoundRelease>,
+    album: Option<&str>,
+) -> Identity {
     // Without a release the album tag names none: the album the song would have without it.
     let editions = match release {
-        Some(release) => editions(&pool, release),
+        Some(release) => editions(pool, release),
         None => Vec::new(),
     };
     let own_album = match release {
         Some(_) => None,
-        None => own_release(&pool).map(|(_, release)| release_of(release)),
+        None => own_release(pool).map(|(_, release)| release_of(release)),
     };
-    Choice::Match {
-        identity: Box::new(Identity {
-            recording_id: recording.id.clone(),
-            title: recording.title.clone(),
-            artist: recording.credit.clone(),
-            release: release.map(release_of),
-            via,
-            other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
-            cover_releases: cover_releases(&pool, release, clues.album.as_deref()),
-            own_album,
-            editions,
-        }),
+    Identity {
+        recording_id: recording.id.clone(),
+        title: recording.title.clone(),
+        artist: recording.credit.clone(),
+        release: release.map(release_of),
+        via: Via::Text,
+        other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
+        cover_releases: cover_releases(pool, release, album),
+        own_album,
+        editions,
     }
+}
+
+/// What a song is when the owner says it is `recording` (SPEC-assign 3): the release of rule 3
+/// without an album tag, else the artist's earliest of any kind, else the earliest of all, because
+/// the owner sees the album before it is written.
+pub(super) fn chosen_by_owner(recording: &Recording) -> Identity {
+    let passing = [recording];
+    let pool = release_pool(&passing);
+    let release = own_release(&pool)
+        .or_else(|| earliest(&pool, own))
+        .or_else(|| earliest(&pool, |_, _| true))
+        .map(|(_, release)| release);
+    identity(&passing, &pool, recording, release, None)
 }
 
 /// How many editions of an album the identity keeps.

@@ -49,7 +49,14 @@ interface MediaSource {
      * error): never a guess and never zero for "do not know". The default is "do not know", for a
      * source that cannot count.
      */
-    fun countInScope(): Int? = null
+    fun countInScope(): Int? = folders()?.values?.sum()
+
+    /**
+     * The folders that hold songs now, by path, each with the number of songs directly in it, the
+     * left-out ones included (SPEC-leave-out 9); null when that cannot be told, never an empty
+     * answer for "do not know".
+     */
+    fun folders(): Map<String, Int>? = null
 }
 
 /**
@@ -67,21 +74,26 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
      * row now lies outside the scope (another folder or type; a pending row is no such move) leaves
      * the queue and `pipeline`'s memory, as a deleted one does. Returns the in-scope songs it saw,
      * new ones and known ones whose row changed (a moved or renamed one with its new folder and
-     * name), and the known songs that left.
+     * name), and the known songs that left. What the owner left out is outside the scope
+     * (SPEC-leave-out 2), and what came back in is read first ([readAgain]).
      */
     fun refresh(): IndexChanges {
         val seen = mutableListOf<Song>()
         val gone = mutableListOf<Uri>()
         val volumes = source.volumes()
+        seen += readAgain(volumes)
         for (volume in volumes) {
             val generation = source.generation(volume)
             val stored = queue.storedGeneration(volume)
             val all = source.rowsModifiedAbove(volume, stored)
-            val rows = all.filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+            val rows = all.filter {
+                inScope(it.relativePath, it.mimeType, it.isPending) && !queue.leftOut(it.toSong())
+            }
             for (row in all) {
-                // Only the folder and the type take a known song out of scope, not "pending".
-                if (row.isPending || inScope(row.relativePath, row.mimeType, false)) continue
                 val song = row.toSong()
+                // Only the folder and the type take a known song out of scope, not "pending".
+                if (row.isPending) continue
+                if (inScope(row.relativePath, row.mimeType, false) && !queue.leftOut(song)) continue
                 if (queue.state(song) == null) continue
                 queue.remove(song)
                 gone += song.uri
@@ -92,7 +104,24 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
             seen += songs
         }
         gone += dropGone(volumes)
-        return IndexChanges(seen, gone)
+        return IndexChanges(seen.distinctBy { it.uri }, gone)
+    }
+
+    /**
+     * Reads every one of [volumes] in full that was marked since something left out came back in,
+     * and queues the songs in scope the queue does not know as new ones (SPEC-leave-out 6). The
+     * mark goes with that, so an error, a death or a volume that is not mounted leaves it for the
+     * next refresh. Returns the songs queued.
+     */
+    fun readAgain(volumes: Set<String> = source.volumes()): List<Song> = volumes.flatMap { volume ->
+        val marked = queue.rereads(volume)
+        if (marked == 0) return@flatMap emptyList()
+        val songs =
+            source
+                .rowsModifiedAbove(volume, null)
+                .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+                .map { it.toSong() }
+        queue.enqueueUnknown(volume, songs, marked)
     }
 
     /**
@@ -193,7 +222,7 @@ class MediaStoreSource(private val context: Context) : MediaSource {
     override fun present(uris: List<Uri>): Set<Uri>? =
         presentUris(context.contentResolver, uris, includeTrashed = true)
 
-    override fun countInScope(): Int? {
+    override fun folders(): Map<String, Int>? {
         // Without the permission every query answers nothing, which says nothing of the library.
         if (
             context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) !=
@@ -202,11 +231,11 @@ class MediaStoreSource(private val context: Context) : MediaSource {
             return null
         }
         return try {
-            volumes().sumOf { volume ->
-                rowsModifiedAbove(volume, null).count {
-                    inScope(it.relativePath, it.mimeType, it.isPending)
-                }
-            }
+            volumes()
+                .flatMap { volume -> rowsModifiedAbove(volume, null) }
+                .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+                .groupingBy { it.relativePath }
+                .eachCount()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -6,6 +6,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.R
@@ -25,6 +26,7 @@ enum class SettingsPlace(@param:StringRes val title: Int, val wide: Boolean = fa
     COVER(R.string.tile_cover),
     LYRICS(R.string.settings_lyrics_title),
     WORK(R.string.settings_work_title, wide = true),
+    LEAVE_OUT(R.string.tile_leave_out, wide = true),
     GENRE_MOOD(R.string.tile_genre_mood),
     ACOUSTID(R.string.settings_acoustid_title),
     LOOK(R.string.tile_look, wide = true),
@@ -91,6 +93,7 @@ internal fun SettingsPlace.line(state: SettingsState, details: StatusDetails?): 
                 stringResource(state.writeMode.title),
                 stringResource(state.interval.label),
             )
+        SettingsPlace.LEAVE_OUT -> leftOutLine(state.leftOutFolders, state.leftOutSongs)
         SettingsPlace.GENRE_MOOD -> stringResource(modelsLine(state.genreMood.rows))
         SettingsPlace.ACOUSTID ->
             stringResource(
@@ -127,6 +130,19 @@ internal fun SettingsPlace.line(state: SettingsState, details: StatusDetails?): 
         }
         SettingsPlace.ABOUT -> stringResource(R.string.tile_about_version, BuildConfig.VERSION_NAME)
     }
+
+/** What is left out: the folders, the songs left out by themselves, or that there is nothing. */
+@Composable
+private fun leftOutLine(folders: Int, songs: Int): String {
+    val folderText = pluralStringResource(R.plurals.leave_out_folders, folders, folders)
+    val songText = pluralStringResource(R.plurals.leave_out_songs, songs, songs)
+    return when {
+        folders > 0 && songs > 0 -> stringResource(R.string.leave_out_both, folderText, songText)
+        folders > 0 -> folderText
+        songs > 0 -> songText
+        else -> stringResource(R.string.tile_leave_out_none)
+    }
+}
 
 /** Where the models of [rows] stand together: a failure first, then what is still to come. */
 @StringRes

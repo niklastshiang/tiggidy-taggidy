@@ -135,6 +135,8 @@ internal fun PlaceContent(
         SettingsPlace.COVER -> CoverPage(state, actions)
         SettingsPlace.LYRICS -> LyricsPage(state, actions)
         SettingsPlace.WORK -> WorkPage(state, actions, modeSwitch)
+        // It has a page of its own, which is lazy: LeaveOutPage.
+        SettingsPlace.LEAVE_OUT -> Unit
         SettingsPlace.GENRE_MOOD ->
             GenreMoodModels(state.genreMood, actions.downloadGenreMood, actions.deleteGenreMood)
         SettingsPlace.ACOUSTID ->

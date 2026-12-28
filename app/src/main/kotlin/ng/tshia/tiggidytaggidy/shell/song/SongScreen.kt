@@ -104,6 +104,8 @@ fun SongScreen(
     look: LookState = LookState.Idle,
     onLook: (() -> Unit)? = null,
     quietSign: Boolean = false,
+    onLeaveOut: (() -> Unit)? = null,
+    onAssign: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -186,7 +188,7 @@ fun SongScreen(
                     )
                 }
                 // The song view's menu lies opposite the back button (SPEC-suggestions 17).
-                if (onLook != null || startOver != null) {
+                if (onLook != null || startOver != null || onLeaveOut != null) {
                     SongMenu(
                         look,
                         onLook,
@@ -194,6 +196,7 @@ fun SongScreen(
                         startingOver,
                         Modifier.align(Alignment.TopEnd)
                             .padding(end = 12.dp, top = 8.dp + topInset),
+                        onLeaveOut,
                     )
                 }
             }
@@ -278,7 +281,9 @@ fun SongScreen(
                 )
             }
             DeclinedCard(state.declined, wayBackNote, wayBackWorking, onWayBack)
-            if (state.facts.isNotEmpty()) FactsCard(state.facts)
+            if (state.facts.isNotEmpty()) {
+                FactsCard(state.facts, onAssign.takeIf { state.writable })
+            }
             LyricsCard(state, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
             UndoCard(state.undoWrittenAt, state.undoCard, undoResult, undoneStepAt, onTakeBack)

@@ -50,7 +50,8 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * stamp in [stamps] is the one the app's own write left (see [keep]). A song without a kept
      * stamp, or without a current one in [stamps], is queued again. Queued and skipped songs stay
      * as they are. A known URI takes the folder, name and type of its row (SPEC-library, "A known
-     * song that moved or was renamed"); its state, origin and `generationAdded` stay.
+     * song that moved or was renamed"); its state, origin and `generationAdded` stay. A song that
+     * is [LeftOut] when the transaction runs is not queued.
      */
     fun enqueue(
         volume: String,
@@ -63,11 +64,47 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             val origin = if (stored == null) Origin.BACKLOG else Origin.NEW
             for (song in songs) insert(this, volume, song, origin, stamps[song.uri])
             val row = ContentValues()
-            row.put("volume", volume)
             row.put("generation", newGeneration)
-            insertWithOnConflict("generations", null, row, SQLiteDatabase.CONFLICT_REPLACE)
+            // An update, not a replacement: the row also says whether to read in full ([rereads]).
+            if (update("generations", row, "volume = ?", arrayOf(volume)) == 0) {
+                row.put("volume", volume)
+                insertOrThrow("generations", null, row)
+            }
         }
     }
+
+    /**
+     * How often [volume] was marked to be read in full since it last was (SPEC-leave-out 6); 0 for
+     * none, and for a volume that was never filled: its first fill reads everything.
+     */
+    fun rereads(volume: String): Int =
+        db.readableDatabase
+            .rawQuery("SELECT reread FROM generations WHERE volume = ?", arrayOf(volume))
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    /**
+     * After [volume] was read in full: queues the songs of [songs] the queue does not know as new
+     * ones, the left-out ones excepted, and takes the volume's mark away unless it was marked again
+     * since [seen] was read; all in one transaction. Known songs stay as they are. Returns the
+     * songs queued.
+     */
+    fun enqueueUnknown(volume: String, songs: List<Song>, seen: Int): List<Song> =
+        db.writableDatabase.transaction {
+            val queued = songs.filter { song ->
+                val known =
+                    rawQuery("SELECT 1 FROM songs WHERE uri = ?", arrayOf(song.uri.toString()))
+                        .use { it.moveToFirst() }
+                !known && insert(this, volume, song, Origin.NEW, null)
+            }
+            val row = ContentValues()
+            row.put("reread", 0)
+            update("generations", row, "volume = ? AND reread = ?", arrayOf(volume, "$seen"))
+            queued
+        }
+
+    /** Whether the owner left [song] out (SPEC-leave-out 4). */
+    override fun leftOut(song: Song): Boolean =
+        LeftOut.holdsIn(db.readableDatabase, song.uri, song.relativePath)
 
     /**
      * Up to [limit] queued songs: all new before any backlog, oldest generation first; without
@@ -308,9 +345,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     fun requeueIn(w: android.database.sqlite.SQLiteDatabase, uri: Uri): Int {
         // Counted: a run that holds the song since before the tap sees that it must not end it.
         val statement =
-            w.compileStatement(
-                "UPDATE songs SET state = ?, requeues = requeues + 1 WHERE uri = ?",
-            )
+            w.compileStatement("UPDATE songs SET state = ?, requeues = requeues + 1 WHERE uri = ?")
         statement.bindString(1, QueueState.QUEUED.name)
         statement.bindString(2, uri.toString())
         return statement.executeUpdateDelete()
@@ -472,13 +507,15 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 else null
             }
 
+    /** Queues [song], or brings a known one up to date; false when it is left out. */
     private fun insert(
         writable: SQLiteDatabase,
         volume: String,
         song: Song,
         origin: Origin,
         current: FileStamp?,
-    ) {
+    ): Boolean {
+        if (LeftOut.holdsIn(writable, song.uri, song.relativePath)) return false
         val row = ContentValues()
         row.put("uri", song.uri.toString())
         row.put("volume", volume)
@@ -526,6 +563,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 args.toTypedArray(),
             )
         }
+        return true
     }
 
     private fun takeableArgs(includeBacklog: Boolean): Array<String> =

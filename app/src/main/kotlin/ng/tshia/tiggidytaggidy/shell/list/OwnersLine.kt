@@ -48,6 +48,7 @@ private fun ChangedPart.done(): String =
             ChangedPart.UNMARKED_EXPLICIT -> R.string.owners_change_explicit_off
             ChangedPart.BPM -> R.string.owners_change_bpm
             ChangedPart.NAME -> R.string.owners_change_name
+            ChangedPart.ALBUM -> R.string.owners_change_album
         },
     )
 
@@ -60,6 +61,7 @@ private fun NotWritten.line(song: String): String =
             ChangedPart.UNMARKED_EXPLICIT -> R.string.explicit_change_not
             ChangedPart.BPM -> R.string.bpm_change_not
             ChangedPart.NAME -> R.string.name_change_not
+            ChangedPart.ALBUM,
             null -> R.string.owners_change_not
         },
         song,

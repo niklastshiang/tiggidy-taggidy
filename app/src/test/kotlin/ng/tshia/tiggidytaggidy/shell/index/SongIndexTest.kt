@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.createVersionThreeIndex
+import ng.tshia.tiggidytaggidy.library.dropLeftOut
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.WaitingSong
 import org.junit.After
@@ -328,6 +329,7 @@ class SongIndexTest {
         db.writableDatabase.execSQL("DROP TABLE run_journal")
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
+        dropLeftOut(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")

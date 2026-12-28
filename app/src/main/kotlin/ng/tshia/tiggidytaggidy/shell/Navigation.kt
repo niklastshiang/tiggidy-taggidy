@@ -20,6 +20,9 @@ sealed interface Destination {
     /** One song, by the URI of its file. */
     data class Song(val uri: Uri) : Destination
 
+    /** Which song the file at the URI is, for the owner to say (SPEC-assign). */
+    data class Assign(val uri: Uri) : Destination
+
     /** The settings: the page of tiles. */
     data object Settings : Destination
 
@@ -106,6 +109,7 @@ class Navigator(start: List<Destination>) {
         private const val SETTINGS_PAGE = "settings:"
         private const val LOG = "log"
         private const val SONG = "song:"
+        private const val ASSIGN = "assign:"
         private const val CLEAN_UP = "clean-up"
         private const val LICENCES = "licences"
         private const val LICENCE = "licence:"
@@ -118,6 +122,7 @@ class Navigator(start: List<Destination>) {
                 is Destination.SettingsPage -> SETTINGS_PAGE + destination.place.name
                 Destination.Log -> LOG
                 is Destination.Song -> SONG + destination.uri
+                is Destination.Assign -> ASSIGN + destination.uri
                 Destination.CleanUp -> CLEAN_UP
                 Destination.Licences -> LICENCES
                 is Destination.Licence -> LICENCE + destination.id
@@ -130,6 +135,7 @@ class Navigator(start: List<Destination>) {
                 text.startsWith(SETTINGS_PAGE) -> settingsPage(text.removePrefix(SETTINGS_PAGE))
                 text == LOG -> Destination.Log
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
+                text.startsWith(ASSIGN) -> Destination.Assign(text.removePrefix(ASSIGN).toUri())
                 text == CLEAN_UP -> Destination.CleanUp
                 text == LICENCES -> Destination.Licences
                 text.startsWith(LICENCE) -> Destination.Licence(text.removePrefix(LICENCE))

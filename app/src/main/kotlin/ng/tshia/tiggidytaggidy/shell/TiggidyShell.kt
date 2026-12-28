@@ -72,8 +72,8 @@ private class BackJobs {
  * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
  * draws the setup, [list] the list, [song] a song, [settings] the settings' tiles, [settingsPage]
  * the page of one of them, [log] the log and [cleanUp] the clean-up of the lyrics; each is given
- * whether it is on top. [licences] and [licence] draw the list of licences and one of them, which
- * do nothing when they come to the front.
+ * whether it is on top. [assign] draws the page to say which song it is. [licences] and [licence]
+ * draw the list of licences and one of them, which do nothing when they come to the front.
  */
 @Composable
 fun TiggidyShell(
@@ -90,6 +90,9 @@ fun TiggidyShell(
     cleanUp: @Composable (onTop: Boolean) -> Unit = {},
     licences: @Composable () -> Unit = {},
     licence: @Composable (Destination.Licence) -> Unit = {},
+    assign: @Composable (Destination.Assign) -> Unit = {},
+    /** The page to say which song it is was left by back. */
+    onLeaveAssign: () -> Unit = {},
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -133,6 +136,7 @@ fun TiggidyShell(
             leaving?.let { flight.startReturn(it.uri, motionAllowed(context)) }
             motion.commit()
             leaving?.let(onLeave)
+            if (navigator.current is Destination.Assign) onLeaveAssign()
             navigator.back()
             motion.reset()
         } finally {
@@ -160,6 +164,7 @@ fun TiggidyShell(
                     Destination.Setup -> setup(onTop)
                     Destination.List -> list(onTop)
                     is Destination.Song -> song(destination, onTop)
+                    is Destination.Assign -> assign(destination)
                     Destination.Settings -> settings(onTop)
                     is Destination.SettingsPage -> settingsPage(destination, onTop)
                     Destination.Log -> log(onTop)

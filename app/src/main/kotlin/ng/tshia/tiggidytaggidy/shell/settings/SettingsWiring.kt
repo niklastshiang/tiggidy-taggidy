@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.identify.acoustIdKeys
 import ng.tshia.tiggidytaggidy.identify.acoustIdLinker
 import ng.tshia.tiggidytaggidy.identify.linkDevice
+import ng.tshia.tiggidytaggidy.library.LeftOut
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.UndoSteps
@@ -22,6 +23,8 @@ import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
+import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutSources
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
 import ng.tshia.tiggidytaggidy.shell.owner.startAcceptAll
@@ -49,6 +52,7 @@ fun settingsController(
     val steps = { stepStatuses(readSetupFacts(app), setup::refusals) }
     val undo = undoStore(app)
     val undoSteps = UndoSteps(QueueDatabase.shared(app))
+    val leftOut = LeftOut(QueueDatabase.shared(app))
     val linker = acoustIdLinker(app)
     val keys = acoustIdKeys(app)
     return SettingsController(
@@ -67,6 +71,8 @@ fun settingsController(
                 genreMoodConsented = genreMood.hasConsent,
                 undoSteps = undoSteps.all().size,
                 undoBytes = undo.bytes(),
+                leftOutFolders = leftOut.folders().size,
+                leftOutSongs = leftOut.songs().size,
                 acoustId = linker?.let { keys.standing },
             )
         },
@@ -110,6 +116,9 @@ fun settingsController(
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     /** The settings on the real system. */
     val controller: SettingsController = settingsController(application, viewModelScope)
+
+    /** The page "Leave out", on the real media index and queue. */
+    val leaveOut = LeaveOutController(viewModelScope, Dispatchers.IO, leaveOutSources(application))
 
     /** The section "What the app is doing", read on the real system. */
     val details =

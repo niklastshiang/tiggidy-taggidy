@@ -30,7 +30,10 @@ import android.database.sqlite.SQLiteOpenHelper
  * version 20 (library-33) the `run_journal` table: one row for each run of the job and of the
  * service ([RunJournal], SPEC-status 9), version 21 (library-84) the column `undo.changes`: the
  * change record of a step, JSON text (SPEC-changes-shown 1), version 22 (review fix F3) the column
- * `songs.requeues`: how often the owner's taps put the song back in the queue (SPEC-standings 15).
+ * `songs.requeues`: how often the owner's taps put the song back in the queue (SPEC-standings 15),
+ * version 23 (library-87) the `left_out` table and the column `generations.reread`: what the owner
+ * left out, and how often a volume was marked to be read in full since it last was
+ * (SPEC-leave-out).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -58,8 +61,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 .trimIndent(),
         )
         db.execSQL(
-            "CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)",
+            "CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL, " +
+                "reread INTEGER NOT NULL DEFAULT 0)",
         )
+        createLeftOut(db)
         createPipeline(db)
         createIndex(db)
         createSafety(db)
@@ -140,6 +145,29 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion < 22) {
             db.execSQL("ALTER TABLE songs ADD COLUMN requeues INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 23) {
+            createLeftOut(db)
+            db.execSQL("ALTER TABLE generations ADD COLUMN reread INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    /**
+     * What the owner left out (SPEC-leave-out): `kind` is `folder` (`key` is its path) or `song`
+     * (`key` is its URI, with the title and artist it had then).
+     */
+    private fun createLeftOut(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE left_out (
+                kind TEXT NOT NULL,
+                key TEXT NOT NULL,
+                title TEXT,
+                artist TEXT,
+                PRIMARY KEY (kind, key)
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -547,7 +575,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 22
+        private const val VERSION = 23
 
         @Volatile private var shared: QueueDatabase? = null
 

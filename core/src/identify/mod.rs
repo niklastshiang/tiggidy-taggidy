@@ -2,6 +2,7 @@
 //! module builds the search, reads the answers and decides.
 
 pub mod answer;
+pub mod assign;
 pub mod choose;
 pub mod differs;
 pub mod fingerprint;
@@ -14,6 +15,7 @@ use std::fmt;
 
 pub use crate::tags::BasicTags;
 use crate::tags::SongDetails;
+pub use assign::{AssignMatch, AssignNames, assign_matches, assign_query, assign_start};
 pub use differs::{Differing, differing};
 pub use memory::{identity_from_json, identity_to_json, search_again};
 pub use names::{Names, clean_names};

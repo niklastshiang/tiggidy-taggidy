@@ -14,6 +14,8 @@ import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.Place
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
@@ -27,7 +29,7 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
  * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [suggestions]
- * and [onPlace] are the bar's.
+ * and [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out".
  */
 @Composable
 fun SettingsRoute(
@@ -43,7 +45,12 @@ fun SettingsRoute(
     onOpen: (SettingsPlace) -> Unit = {},
     suggestions: Int = 0,
     onPlace: (Place) -> Unit = {},
+    leaveOut: LeaveOutController? = null,
 ) {
+    if (place == SettingsPlace.LEAVE_OUT && leaveOut != null) {
+        LeaveOutRoute(leaveOut, onBack, onTop, modifier)
+        return
+    }
     val shownDetails = details.takeIf { place == null || place == SettingsPlace.RUNNING }
     val context = LocalContext.current
     val dialog =

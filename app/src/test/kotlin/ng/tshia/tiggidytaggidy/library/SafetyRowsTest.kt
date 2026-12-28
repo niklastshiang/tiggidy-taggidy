@@ -111,6 +111,7 @@ class SafetyRowsTest {
                 """
                     .trimIndent(),
             )
+            createOldGenerations(v9)
             v9.version = 9
         }
         db = QueueDatabase(context, name)

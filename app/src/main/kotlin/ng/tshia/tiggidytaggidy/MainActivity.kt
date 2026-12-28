@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.map
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
+import ng.tshia.tiggidytaggidy.shell.assign.AssignRoute
+import ng.tshia.tiggidytaggidy.shell.assign.AssignViewModel
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
 import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
@@ -51,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private val setup: SetupViewModel by viewModels()
     private val list: ListViewModel by viewModels()
     private val songs: SongViewModel by viewModels()
+    private val assigning: AssignViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
@@ -71,6 +75,19 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (PlatformSuggestionNotifier.opens(intent)) taps.intValue++
+    }
+
+    /**
+     * How many songs have suggestions, for the bar under the settings and the log. Asked for only
+     * where the bar is drawn: the list's state holder must not start working during the setup.
+     */
+    @Composable
+    private fun waitingSongs(): Int {
+        val controller = list.controller
+        val waiting by
+            remember(controller) { controller.state.map { it?.suggestionSongs ?: 0 } }
+                .collectAsState(0)
+        return waiting
     }
 
     override fun onStart() {
@@ -120,10 +137,6 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
-                val waiting by remember {
-                    list.controller.state.map { it?.suggestionSongs ?: 0 }
-                }
-                    .collectAsState(0)
                 val showPlace = { place: Place ->
                     if (place == Place.SUGGESTIONS) list.controller.lookThrough()
                     // Also under the log and the settings, so that back leads to the songs.
@@ -163,8 +176,20 @@ class MainActivity : ComponentActivity() {
                             songs.controller(destination.uri),
                             onBack = backs::onBackPressed,
                             onTop = onTop,
+                            onAssign = { navigator.open(Destination.Assign(destination.uri)) },
                         )
                     },
+                    assign = { destination ->
+                        AssignRoute(
+                            assigning.controller(destination.uri),
+                            onBack = backs::onBackPressed,
+                            onUsed = {
+                                navigator.back()
+                                assigning.leave()
+                            },
+                        )
+                    },
+                    onLeaveAssign = assigning::leave,
                     onLeave = { songs.leave(it.uri) },
                     settings = { onTop ->
                         SettingsRoute(
@@ -173,7 +198,7 @@ class MainActivity : ComponentActivity() {
                             onTop = onTop,
                             details = settings.details,
                             onOpen = { navigator.open(Destination.SettingsPage(it)) },
-                            suggestions = waiting,
+                            suggestions = waitingSongs(),
                             onPlace = showPlace,
                         )
                     },
@@ -190,6 +215,7 @@ class MainActivity : ComponentActivity() {
                             onWhatIsNew = newsController::openNewest,
                             details = settings.details,
                             place = page.place,
+                            leaveOut = settings.leaveOut,
                         )
                     },
                     log = { onTop ->
@@ -198,7 +224,7 @@ class MainActivity : ComponentActivity() {
                             thumbnails,
                             onOpenSong = { navigator.open(Destination.Song(it)) },
                             onTop = onTop,
-                            suggestions = waiting,
+                            suggestions = waitingSongs(),
                             onPlace = showPlace,
                         )
                     },

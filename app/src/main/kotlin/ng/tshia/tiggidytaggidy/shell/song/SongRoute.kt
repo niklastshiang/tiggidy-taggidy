@@ -35,6 +35,7 @@ fun SongRoute(
     onBack: () -> Unit,
     onTop: Boolean,
     modifier: Modifier = Modifier,
+    onAssign: (() -> Unit)? = null,
 ) {
     val widthPx = LocalResources.current.displayMetrics.widthPixels
     // Opened from the list, the row's small cover is at hand: the view's colours come from it.
@@ -123,6 +124,16 @@ fun SongRoute(
                         .takeIf { it }
                         ?.let { { controller.lookForSuggestions(widthPx) } },
                 quietSign = quiet,
+                onAssign = onAssign,
+                onLeaveOut =
+                    controller.canLeaveOut
+                        .takeIf { it }
+                        ?.let {
+                            {
+                                controller.leaveOut()
+                                onBack()
+                            }
+                        },
             )
         }
     }

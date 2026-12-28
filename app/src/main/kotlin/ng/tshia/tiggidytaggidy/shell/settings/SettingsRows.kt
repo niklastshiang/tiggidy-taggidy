@@ -78,10 +78,10 @@ internal fun SwitchRow(
     sub: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     shape: Shape? = null,
     /** The sub-line says the app fills the item: drawn in the primary colour, bolder. */
     fills: Boolean = false,
-    modifier: Modifier = Modifier,
 ) {
     val surface =
         if (shape == null) Modifier
