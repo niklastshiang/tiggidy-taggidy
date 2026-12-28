@@ -127,3 +127,10 @@ artists are invented.
 
 `new-songs-badge.html` and its render `new-songs-badge.png` (Claude, 2026-12-28, `SPEC-new-songs-badge.md`; the owner sees it with the
 pull request) show the bar six times: the number of new songs in the pill, at the corner, "99+", light and dark.
+
+## Release 12: backup (`release12/`)
+
+Drawn by Claude on 2026-12-28 (`SPEC-backup.md`), **approved by the owner the same day** ("So bauen") for pictures 1 to 6. Pictures 7 and
+8, the AcoustID key with its password, follow his addition of that day; he sees them with the pull request. `backup.html` holds eight
+boards (the tile, its page, the first start, the preview, after the restore, the files that do not fit, the key, the password),
+`backup.png` is its render. Folders and numbers are invented.

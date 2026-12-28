@@ -53,6 +53,8 @@ Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three 
 
 Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs. `SPEC-cover-steps.md` (`app-shell`, `cover`, `pipeline`): larger minimum sizes for covers and the upper limit as a setting, off at first. `SPEC-music-tone.md` (`app-shell`, `library`, `pipeline`): the words of the app, playful in rare moments, a light touch in daily ones, plain where it matters.
 
+Release 12 (owner, 2026-12-28, in part): no new module; `SPEC-backup.md` (`library`, `app-shell`, `identify`, `cover`, `tempo`, `pipeline`): a backup file with the settings, what is left out and what the owner said about the songs, restored on another phone, with the AcoustID key only behind a password. The other parts of release 12 have branches and lines of their own.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner
