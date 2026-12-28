@@ -73,8 +73,8 @@ class JourneyTest {
     fun t4_a_song_is_found_opened_and_left() {
         app.open()
         app.tap(app.described("search_button"))
-        app.type(app.described("search_hint"), "Testsong 0421")
-        app.waitFor("the search", By.pkg(App.PACKAGE).text(app.plural("group_count", 1)), SCREEN)
+        val oneHit = By.pkg(App.PACKAGE).text(app.plural("group_count", 1))
+        app.type(app.described("search_hint"), "Testsong 0421", result = oneHit)
         // The row, not the search field, which says the same.
         app.tap(By.pkg(App.PACKAGE).clazz("android.widget.TextView").text("Testsong 0421"))
         app.waitFor("the song", app.described("song_back"), SCREEN)

@@ -115,37 +115,25 @@ class App {
     }
 
     /**
-     * Types [text], letters, digits and spaces only, into the field [what], which has the focus.
-     * Android shows its own window while the app gets write access to the songs, and that window
-     * takes the keys: what is missing in the field is typed anew, and the output says so.
+     * Types [text], letters, digits and spaces only, into the field [what], which has the focus,
+     * and waits for [result]. Keys can be lost, for one when Android shows its own window while the
+     * app gets write access to the songs: without the result the text is deleted and typed anew,
+     * and the output says so.
      */
-    fun type(what: BySelector, text: String) {
+    fun type(what: BySelector, text: String, result: BySelector) {
         waitFor("the field", what, PATIENCE)
         val end = SystemClock.elapsedRealtime() + PATIENCE
         while (true) {
             shell("input text ${text.replace(" ", "%s")}")
-            val seen = SystemClock.elapsedRealtime() + 3_000
-            while (fieldText(what) != text && SystemClock.elapsedRealtime() < seen) {
-                SystemClock.sleep(100)
-            }
-            val typed = fieldText(what)
-            if (typed == text) return
-            tell("typed '$text', the field has '$typed'; on the screen: ${windows()}")
+            if (device.wait(Until.hasObject(result), 5_000)) return
+            tell("typed '$text' without $result; windows on the screen: ${windows()}")
             if (SystemClock.elapsedRealtime() > end) {
-                throw AssertionError("the field has '$typed' and not '$text'")
+                throw AssertionError("typed '$text' and never saw $result")
             }
             // To the end of the field, then as many deletions as it can need.
             shell("input keyevent 123" + " 67".repeat(text.length))
         }
     }
-
-    private fun fieldText(what: BySelector): String? =
-        try {
-            device.findObject(what)?.text
-        } catch (e: StaleObjectException) {
-            tell("the field was drawn anew: ${e.message}")
-            null
-        }
 
     /** Which programs have a window on the screen. */
     private fun windows(): String =
