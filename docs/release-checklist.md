@@ -17,10 +17,19 @@ that matters adds a line under "Tried by hand".
       `--summary`; the README's figures are regenerated.
 - [ ] The release number raised by one (`gradle.properties`, `core/Cargo.toml`, `core/fd/Cargo.toml`); the tests that hold `versionName` and
       `versionCode` pass.
-- [ ] The release APK built with the owner's key and its signature checked
-      (`apksigner verify --print-certs`, the certificate's digest as in ADR 0006).
+- [ ] `tasks/release-<n>-notes.md` is final: the comment at its top no longer says DRAFT.
+- [ ] Once, before the first release by tag: the owner ran `python3 scripts/release_setup.py` where the key is (ADR 0013).
 
-## Tried by hand, on the phone, with the release APK
+## The tag and the draft (ADR 0013)
+
+- [ ] The release commit is on `main`. The tag is `v` and the release number, with the title as its message:
+      `git tag -a v9 -m 'Release v9: <catcher>'`, then `git push origin v9`.
+- [ ] In the run of `release.yml`, "check" and "build" are green; then the owner approves "sign" (Review deployments).
+      It signs, compares the certificate with ADR 0006 and the number with the tag, and makes a draft release.
+- [ ] The draft's APK is the one tried below. If it fails: delete the draft and the tag
+      (`git push origin :v9`, `git tag -d v9`), mend it on `main`, set the tag again.
+
+## Tried by hand, on the phone, with the draft's APK
 
 - [ ] Install over the previous release: the app starts, settings, queue and index are kept.
 - [ ] Fresh install: the setup's steps (nine on GrapheneOS, eight elsewhere: `SetupStep` has nine entries, and the Network step shows only on GrapheneOS or when that permission is off), GrapheneOS's own dialogs included; a skipped step
@@ -85,15 +94,14 @@ that matters adds a line under "Tried by hand".
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.
 
-## The tag
+## Publishing
 
-- [ ] The release commit; the tag is `v` and the release number (`v6`), the number equals `versionName`.
 - [ ] What is new (release 7 on; SPEC-whats-new 8): the release has its entry in `shell/news/NewsEntries.kt` and its strings in
       both languages (`news_<release>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
       when the entry is missing once the number is bumped; the window is seen once on the phone after an update, and not
       after a fresh install.
-- [ ] The APK attached to the GitHub release, titled `Release v<n>: <catcher>`; the release notes say what is new and what is known
-      not to work.
+- [ ] The draft read once more: titled `Release v<n>: <catcher>`, the APK attached, the notes say what is new and what is known
+      not to work. Then the owner presses "Publish release"; not a workflow, or the announcement does not start.
 - [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.
 - [ ] Obtainium finds the release and installs it (first public release: after the repository is
       public, ADR 0005).
