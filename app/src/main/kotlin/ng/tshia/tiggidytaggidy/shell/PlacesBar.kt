@@ -38,7 +38,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -126,7 +128,7 @@ internal fun badgeText(count: Int): String? =
  * to 11): [selected] is the place shown, [counts] the numbers on the badges, [onPlace] a tap on
  * another place. [onWork], where given, is the button "Work on songs now" beside it. Only the bar
  * of the screen [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for
- * each tap that is counted (SPEC-lively-look 12).
+ * each tap that is counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
  */
 @Composable
 fun BoxScope.PlacesBar(
@@ -136,7 +138,7 @@ fun BoxScope.PlacesBar(
     onTop: Boolean = true,
     onWork: (() -> Unit)? = null,
     taps: Int = 0,
-    workModifier: Modifier = Modifier,
+    onWorkPlaced: (LayoutCoordinates) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val background = colors.background
@@ -174,7 +176,7 @@ fun BoxScope.PlacesBar(
                 )
             Surface(
                 onClick = onWork,
-                workModifier.size(BAR_HEIGHT),
+                Modifier.onPlaced(onWorkPlaced).size(BAR_HEIGHT),
                 shape = RoundedCornerShape(22.dp),
                 color = colors.primaryContainer,
                 contentColor = colors.onPrimaryContainer,
