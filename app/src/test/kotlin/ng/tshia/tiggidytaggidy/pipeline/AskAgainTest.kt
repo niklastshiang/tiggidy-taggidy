@@ -296,6 +296,7 @@ class AskAgainTest {
                     BeforeCovers(File(folder.root, "before")),
                     readCover = { null },
                     minSide = { 600u },
+                    maxSide = { null },
                     today = { today },
                 ),
             covers = covers,

@@ -70,6 +70,21 @@ enum class CoverQuality(val minPx: Int) {
 }
 
 /**
+ * The sizes the owner can have large covers made smaller to (SPEC-cover-steps 6): the longer side
+ * in pixels, [maxPx]. Used only while the switch "Make large covers smaller" is on.
+ */
+enum class CoverLimit(val maxPx: Int) {
+    PX_1200(1200),
+    PX_1500(1500),
+    PX_2000(2000);
+
+    companion object {
+        /** The size before the owner chooses one. */
+        val DEFAULT = PX_1200
+    }
+}
+
+/**
  * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, the
  * source of the colours, whether LRCLIB's lyrics are checked, and, delegated to the stores that
  * already hold them, "Also work on existing songs" and the check interval, so each setting has one
@@ -95,7 +110,7 @@ class SettingsStore(
         get() = prefs.getBoolean(barKey(BarItem.COVER), true)
         set(value) = prefs.edit { putBoolean(barKey(BarItem.COVER), value) }
 
-    /** Whether the app improves a cover that is there: replaces and shrinks it. */
+    /** Whether the app improves a cover that is there: replaces it, or makes it smaller. */
     var coverImprove: Boolean
         get() = prefs.getBoolean(COVER_IMPROVE_KEY, true)
         set(value) = prefs.edit { putBoolean(COVER_IMPROVE_KEY, value) }
@@ -177,6 +192,25 @@ class SettingsStore(
     var coverQuality: CoverQuality
         get() = CoverQuality.fromStored(prefs.getString(COVER_QUALITY_KEY, null))
         set(value) = prefs.edit { putString(COVER_QUALITY_KEY, value.name) }
+
+    /**
+     * Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6); off until the owner
+     * turns it on, also after an update.
+     */
+    var coverShrink: Boolean
+        get() = prefs.getBoolean(COVER_SHRINK_KEY, false)
+        set(value) = prefs.edit { putBoolean(COVER_SHRINK_KEY, value) }
+
+    /** The size for [coverShrink]; anything unknown reads as [CoverLimit.DEFAULT]. */
+    var coverLimit: CoverLimit
+        get() =
+            CoverLimit.entries.firstOrNull { it.name == prefs.getString(COVER_LIMIT_KEY, null) }
+                ?: CoverLimit.DEFAULT
+        set(value) = prefs.edit { putString(COVER_LIMIT_KEY, value.name) }
+
+    /** The longer side a cover may have; null while covers are not made smaller. */
+    val coverMaxSide: UInt?
+        get() = if (coverShrink) coverLimit.maxPx.toUInt() else null
 
     /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
     var colours: ColourSource
@@ -305,6 +339,8 @@ class SettingsStore(
         const val COLOUR_BLOCK_KEY = "colour_block"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val COVER_IMPROVE_KEY = "cover_improve"
+        const val COVER_SHRINK_KEY = "cover_shrink"
+        const val COVER_LIMIT_KEY = "cover_limit"
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
         const val NEWS_WANTED_KEY = "news_wanted"

@@ -85,18 +85,24 @@ class CoverMemoryTest {
     }
 
     @Test
-    fun aDoneCoverRemembersTheStepItWasDoneForAndTheStepMovesAlong() {
-        memory.remember(uri(1), stamp, CoverRecalled.Done("Hits (1999)"), step = 800u)
-        assertEquals(800u, memory.doneFor(uri(1), stamp))
+    fun aDoneCoverRemembersTheSizesItWasDoneForAndTheyMoveAlong() {
+        val sizes = DoneFor(800u, 1500u)
+        memory.remember(uri(1), stamp, CoverRecalled.Done("Hits (1999)"), sizes)
+        assertEquals(sizes, memory.doneFor(uri(1), stamp))
         assertEquals(CoverRecalled.Done("Hits (1999)"), memory.recall(uri(1), stamp))
         memory.follow(uri(1), stamp, written)
-        assertEquals(800u, memory.doneFor(uri(1), written))
-        assertEquals(0u, memory.doneFor(uri(1), stamp))
-        // A row from before release 10 has no step, and a number of misses is none.
-        db.writableDatabase.execSQL("UPDATE cover SET misses = 0")
-        assertEquals(0u, memory.doneFor(uri(1), written))
+        assertEquals(sizes, memory.doneFor(uri(1), written))
+        assertEquals(DoneFor.UNKNOWN, memory.doneFor(uri(1), stamp))
+        // A row from before release 10 has no sizes, and the numbers of a miss are none.
+        db.writableDatabase.execSQL("UPDATE cover SET misses = 0, last_day = 0")
+        assertEquals(DoneFor.UNKNOWN, memory.doneFor(uri(1), written))
         memory.remember(uri(1), stamp, CoverRecalled.NoneFound(2u, 20_000))
-        assertEquals(0u, memory.doneFor(uri(1), stamp))
+        assertEquals(DoneFor.UNKNOWN, memory.doneFor(uri(1), stamp))
+        assertEquals(CoverRecalled.NoneFound(2u, 20_000), memory.recall(uri(1), stamp))
+        // A stand-in may be over the limit, too; without a limit there is none to remember.
+        val unlimited = DoneFor(800u, null)
+        memory.remember(uri(1), stamp, CoverRecalled.StandIn("Hits (1999)"), unlimited)
+        assertEquals(unlimited, memory.doneFor(uri(1), stamp))
     }
 
     @Test

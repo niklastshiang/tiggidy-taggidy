@@ -50,17 +50,27 @@ fn equal_is_not_better() {
 }
 
 #[test]
-fn too_large_is_over_1200_pixels_or_over_one_megabyte() {
-    assert!(!is_too_large(&picture(1200, 1200)));
-    assert!(is_too_large(&picture(1201, 1200)));
-    assert!(is_too_large(&picture(1200, 1201)));
-    let heavy = |bytes| Picture {
+fn too_large_is_a_longer_side_over_the_owners_limit() {
+    for max in [1200, 1500, 2000] {
+        assert!(!is_too_large(&picture(max, max), Some(max)));
+        assert!(is_too_large(&picture(max + 1, max), Some(max)));
+        assert!(is_too_large(&picture(max, max + 1), Some(max)));
+    }
+}
+
+#[test]
+fn without_a_limit_no_cover_is_too_large() {
+    assert!(!is_too_large(&picture(10_000, 10_000), None));
+}
+
+#[test]
+fn many_bytes_alone_are_not_too_large() {
+    let heavy = Picture {
         width: 1000,
         height: 1000,
-        bytes,
+        bytes: 9_000_000,
     };
-    assert!(!is_too_large(&heavy(1_000_000)));
-    assert!(is_too_large(&heavy(1_000_001)));
+    assert!(!is_too_large(&heavy, Some(1200)));
 }
 
 /// A 9 × 8 grey picture from a function of column and row.

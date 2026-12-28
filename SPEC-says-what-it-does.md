@@ -27,7 +27,7 @@ Read from the code and the README's "Warnings and limits". The write only touche
 | C3 | Genre | A genre that has only top categories ("Electronic") counts as missing and is **replaced as a whole** by the subgenre from MusicBrainz or heard. | `core/src/tags/bar.rs:50, 197` (`TOP_CATEGORIES`, `has_subgenre`), `TagsAndCover.kt:333` (`missesGenre`) |
 | C4 | Cover, too small or not square | Replaced by the album's agreed cover, or by the archive's front, when the new one is better. "Good" is the shorter side at least the owner's step (500, 800 or 1000 px since release 10) and the sides at most 2 % apart. | `core/src/cover/plan.rs:154-168` (`plan`), `bar.rs:44, 182` (`cover_ok`) |
 | C5 | Cover of another release | A cover whose picture equals another release's front is replaced by the right release's front. | `plan.rs:191` (`wrong_cover`, `ReplaceWrong`), `Coverer.kt` |
-| C6 | Cover too large | A cover whose longer side is over 1200 px or whose file is over 1 000 000 bytes is re-encoded smaller (JPEG, quality 90 down to 75). It meets the bar before; this is not about the bar. | `core/src/cover/mod.rs:70-78`, `cover/Pictures.kt:67-91` (`shrink`), `plan.rs:157` |
+| C6 | Cover too large | A cover whose longer side is over 1200 px or whose file is over 1 000 000 bytes is re-encoded smaller (JPEG, quality 90 down to 75). It meets the bar before; this is not about the bar. Since release 10 only while the owner asks for it, by pixels alone (`SPEC-cover-steps.md` 6). | `core/src/cover/mod.rs:70-78`, `cover/Pictures.kt:67-91` (`shrink`), `plan.rs:157` |
 | C7 | BPM | A range such as "120-130" counts as empty and a whole number replaces it. | `core/src/tags/bpm.rs:88, 144` |
 | C8 | Cover that does not decode | The bytes count as "no cover" for the plan (`current = null`) and are replaced. | `Coverer.kt` (`current?.let(Pictures::facts)`), `plan.rs` |
 
@@ -151,7 +151,7 @@ In both notes `%1$s` is the button's own name, read from `song_undo_action` (EN 
 | `settings_cover_fill` (the row's label; the item's name `bar_item_cover` "Cover" stays elsewhere) | (row label: Cover) | (Cover) | Fill in missing covers | Fehlende Cover ergänzen |
 | `settings_cover_fill_sub` (replaces `settings_sub_cover`) | Square, %1$d px or more · the app can find, replace and shrink it | Quadratisch, %1$d px oder mehr · die App kann es suchen, ersetzen und verkleinern | Finds a cover for a song that has none, maybe one from another release of the album. | Sucht ein Cover für einen Song ohne Cover, notfalls von einer anderen Veröffentlichung des Albums. |
 | `settings_cover_improve` | — | — | Improve existing covers | Vorhandene Cover verbessern |
-| `settings_cover_improve_sub` | — | — | Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller. | Ersetzt ein Cover, das zu klein, nicht quadratisch oder von einer anderen Veröffentlichung ist. Verkleinert eines über 1200 px oder 1 MB. |
+| `settings_cover_improve_sub` | — | — | Replaces a cover that is too small, not square or from another release. | Ersetzt ein Cover, das zu klein, nicht quadratisch oder von einer anderen Veröffentlichung ist. |
 | `settings_cover_quality_note` | — | — | Used while “Improve existing covers” is on. | Gilt, solange „Vorhandene Cover verbessern“ an ist. |
 
 The setup's bar step uses the same keys (`settings_cover_fill` with its sub-line, `settings_cover_improve` with its sub-line), and the same `settings_sub_title`, `settings_sub_artist`, `settings_sub_subgenre`: one text, one key (see `SPEC-setup-bar.md`).

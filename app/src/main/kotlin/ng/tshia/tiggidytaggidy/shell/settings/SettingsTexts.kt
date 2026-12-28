@@ -80,6 +80,16 @@ internal val Grouping.label: Int
             Grouping.MONTH -> R.string.settings_grouping_month
         }
 
+/** The size on the button of a cover limit. */
+@get:StringRes
+internal val CoverLimit.label: Int
+    get() =
+        when (this) {
+            CoverLimit.PX_1200 -> R.string.settings_cover_limit_1200
+            CoverLimit.PX_1500 -> R.string.settings_cover_limit_1500
+            CoverLimit.PX_2000 -> R.string.settings_cover_limit_2000
+        }
+
 /** The cover quality's name on its button; the size is [CoverQuality.minPx]. */
 @get:StringRes
 internal val CoverQuality.label: Int

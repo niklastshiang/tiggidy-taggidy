@@ -24,11 +24,18 @@ data class SettingsSnapshot(
     val newsWanted: Boolean = true,
     /** Whether the app fills a missing cover (SPEC-says-what-it-does 17). */
     val coverFill: Boolean = true,
-    /** Whether the app improves a cover that is there: replaces and shrinks it. */
+    /** Whether the app improves a cover that is there: replaces it, or makes it smaller. */
     val coverImprove: Boolean = true,
     /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
+    /** Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6). */
+    val coverShrink: Boolean = false,
+    val coverLimit: CoverLimit = CoverLimit.DEFAULT,
 ) {
+    /** The longer side a cover may have; null while covers are not made smaller. */
+    val coverMaxSide: UInt?
+        get() = if (coverShrink) coverLimit.maxPx.toUInt() else null
+
     /** The two cover switches together. */
     val coverSwitches: CoverSwitches
         get() = CoverSwitches(coverFill, coverImprove)
@@ -57,4 +64,6 @@ fun SettingsStore.snapshot() =
         coverFill,
         coverImprove,
         manualMetered,
+        coverShrink,
+        coverLimit,
     )

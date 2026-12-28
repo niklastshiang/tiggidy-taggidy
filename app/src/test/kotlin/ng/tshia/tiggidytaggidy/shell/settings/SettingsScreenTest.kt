@@ -66,6 +66,8 @@ class SettingsScreenTest {
     private val existing = mutableListOf<Boolean>()
     private val coverFills = mutableListOf<Boolean>()
     private val coverImproves = mutableListOf<Boolean>()
+    private val coverShrinks = mutableListOf<Boolean>()
+    private val coverLimits = mutableListOf<CoverLimit>()
     private val checks = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
@@ -133,6 +135,8 @@ class SettingsScreenTest {
                     onBar = { item, on -> bar += item to on },
                     onCoverFill = { coverFills += it },
                     onCoverImprove = { coverImproves += it },
+                    onCoverShrink = { coverShrinks += it },
+                    onCoverLimit = { coverLimits += it },
                     onGrouping = { groupings += it },
                     onCoverQuality = { qualities += it },
                     onColours = { coloursChosen += it },
@@ -299,7 +303,7 @@ class SettingsScreenTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.",
+                "Replaces a cover that is too small, not square or from another release.",
             )
             .assertExists()
         compose.onAllNodes(isToggleable() and hasText("Cover")).assertCountEquals(0)
@@ -312,6 +316,23 @@ class SettingsScreenTest {
             emptyList<Pair<BarItem, Boolean>>(),
             bar,
         )
+    }
+
+    @Test
+    fun largeCoversAreMadeSmallerOnlyOnceTheOwnerTurnsItOn() {
+        val state = mutableStateOf(state())
+        showChanging { state.value }
+        compose.onNodeWithText("Make large covers smaller").assertIsOff()
+        for (size in listOf("1200 px", "1500 px", "2000 px")) {
+            compose.onNodeWithText(size).assertIsNotEnabled()
+        }
+        compose.onNodeWithText("Make large covers smaller").performClick()
+        assertEquals(listOf(true), coverShrinks)
+        state.value = state().copy(coverShrink = true)
+        compose.onNodeWithText("Make large covers smaller").assertIsOn()
+        compose.onNodeWithText("1200 px").assertIsOn()
+        compose.onNodeWithText("2000 px").performClick()
+        assertEquals(listOf(CoverLimit.PX_2000), coverLimits)
     }
 
     @Test

@@ -30,6 +30,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.DoneFor
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.genremood.Field
@@ -82,6 +83,7 @@ class TagsAndCoverTest {
     private var details = details()
     private var current: ByteArray? = null
     private var step = 600u
+    private var limit: UInt? = null
     private val index = mutableMapOf<Uri, IndexedSong>()
     private val requeued = mutableListOf<Uri>()
 
@@ -167,6 +169,7 @@ class TagsAndCoverTest {
                     BeforeCovers(folder),
                     readCover = { null },
                     minSide = { step },
+                    maxSide = { limit },
                     today = { 20_000 },
                 ),
             covers = covers,
@@ -475,7 +478,7 @@ class TagsAndCoverTest {
         fun row(id: Int, side: UInt?, doneFor: UInt): IndexedSong {
             val cover = side?.let { CoverInfo(it, it, "image/png") }
             val row = indexed(TestRows.complete(id).copy(cover = cover))
-            covers.remember(row.uri, row.stamp, CoverRecalled.Done(null), doneFor)
+            covers.remember(row.uri, row.stamp, CoverRecalled.Done(null), DoneFor(doneFor, null))
             return row
         }
         val small = row(2, 700u, 600u)
@@ -493,13 +496,35 @@ class TagsAndCoverTest {
     }
 
     @Test
+    fun aLimitTurnedOnMakesTheSongsOverItDueWhileCoversAreImproved() {
+        // SPEC-cover-steps 7: every song was done without a limit, as after the update.
+        fun row(id: Int, side: UInt): IndexedSong {
+            val cover = CoverInfo(side, side, "image/png")
+            return coverDone(indexed(TestRows.complete(id).copy(cover = cover)))
+        }
+        val large = row(1, 3000u)
+        row(3, 1200u)
+        val chosen = row(4, 3000u)
+        covers.remember(chosen.uri, chosen.stamp, CoverRecalled.KeptByOwner)
+        assertTrue(extras.due().isEmpty())
+        limit = 1200u
+        assertEquals(listOf(large.uri), extras.due())
+        // The app's own write is within the limit and remembered for it.
+        val write = ExtrasFound.Write(null, front, null, emptyList())
+        extras.written(song, large.stamp, after, write)
+        assertEquals(DoneFor(600u, 1200u), covers.doneFor(song.uri, after))
+        indexed(large.copy(stamp = after))
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
     fun theAppsOwnWriteIsDoneForTheStepOfToday() {
         // CLAUDE.md "Triggers": the best cover there was may be below the step; the write that put
         // it in does not make the song due again, only a larger step does.
         step = 800u
         writtenPicture = Picture(700u, 700u, 4u)
         extras.written(song, stamp, after, ExtrasFound.Write(null, front, null, emptyList()))
-        assertEquals(800u, covers.doneFor(song.uri, after))
+        assertEquals(DoneFor(800u, null), covers.doneFor(song.uri, after))
         val cover = CoverInfo(700u, 700u, "image/png")
         indexed(TestRows.complete(1).copy(stamp = after, cover = cover))
         assertTrue(extras.due().isEmpty())

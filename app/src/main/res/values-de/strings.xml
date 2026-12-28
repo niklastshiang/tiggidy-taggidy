@@ -681,7 +681,7 @@
     <string name="song_swipe_archive">Cover Art Archive</string>
     <string name="song_swipe_compilation">%1$s · Compilation</string>
     <string name="song_swipe_own">Dein eigenes Bild</string>
-    <string name="song_swipe_own_large">%1$s · wird zu 1200 px</string>
+    <string name="song_swipe_own_large">%1$s · wird zu %2$d px</string>
     <string name="song_swipe_end">Anderes Bild</string>
     <string name="song_swipe_stays">Das Cover in der Datei bleibt</string>
     <string name="song_swipe_pick">Bild aus Datei</string>
@@ -728,7 +728,7 @@
     <string name="settings_cover_fill">Fehlende Cover ergänzen</string>
     <string name="settings_cover_fill_sub">Sucht ein Cover für einen Song ohne Cover, notfalls von einer anderen Veröffentlichung des Albums.</string>
     <string name="settings_cover_improve">Vorhandene Cover verbessern</string>
-    <string name="settings_cover_improve_sub">Ersetzt ein Cover, das zu klein, nicht quadratisch oder von einer anderen Veröffentlichung ist. Verkleinert eines über 1200 px oder 1 MB.</string>
+    <string name="settings_cover_improve_sub">Ersetzt ein Cover, das zu klein, nicht quadratisch oder von einer anderen Veröffentlichung ist.</string>
     <string name="settings_cover_quality_note">Gilt, solange „Vorhandene Cover verbessern“ an ist.</string>
     <string name="settings_sub_artist">Wird ergänzt, wenn er fehlt. Ein „ - Topic“ am Ende wird entfernt.</string>
     <string name="settings_bar_legend">Fett: Die App ergänzt es, wenn es fehlt. Grau: wird gesucht oder gehört, oder nur geprüft.</string>
@@ -743,6 +743,12 @@
     <string name="settings_cover_nice">Ganz nett</string>
     <string name="settings_cover_huge">Riesig</string>
     <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Zu große Cover verkleinern</string>
+    <string name="settings_cover_shrink_sub">Neue Cover, und vorhandene, solange „Vorhandene Cover verbessern“ an ist. Aus: Die App verkleinert kein Cover wegen seiner Größe.</string>
+    <string name="settings_cover_limit_title">Längste Seite</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
     <string name="settings_grouping_title">Neue Songs gruppieren nach</string>
     <string name="settings_grouping_week">Woche</string>
     <string name="settings_grouping_day">Tag</string>

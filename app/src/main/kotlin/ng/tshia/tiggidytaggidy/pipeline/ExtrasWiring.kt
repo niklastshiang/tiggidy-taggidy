@@ -382,6 +382,7 @@ fun tagsAndCover(
     val differs = differs(context, database)
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
+    val maxSide = { settingsStore(context).coverMaxSide }
     val musicBrainz =
         MusicBrainzClient(
             HttpServiceHttp(),
@@ -408,6 +409,7 @@ fun tagsAndCover(
                 BeforeCovers(File(context.filesDir, "covers/before")),
                 readCover = { uri -> coverOf(files, uri) },
                 minSide = minSide,
+                maxSide = maxSide,
                 today = today,
             ),
         covers = covers,

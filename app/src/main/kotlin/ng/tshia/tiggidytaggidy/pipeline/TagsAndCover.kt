@@ -209,8 +209,7 @@ class TagsAndCover(
      * suggestion or no settles it.
      */
     private fun coverWork(uri: Uri, stamp: FileStamp, cover: CoverInfo?): Boolean =
-        coverer.wantsWork(uri, stamp) { cover != null && !isGoodCover(cover) } &&
-            !there(uri, stamp, SuggestionItem.COVER)
+        coverer.wantsWork(uri, stamp, cover) && !there(uri, stamp, SuggestionItem.COVER)
 
     /** What the bar misses of [items] and is not there as a suggestion or a no for this file. */
     private fun missing(
@@ -275,7 +274,7 @@ class TagsAndCover(
             val recalled =
                 found.standIn?.let { CoverRecalled.StandIn(it) }
                     ?: CoverRecalled.Done(found.replaced)
-            covers.remember(song.uri, after, recalled, minSide())
+            coverer.written(song.uri, after, recalled)
         }
         // A cover that is not good itself (not square, too small) is none the album's other songs
         // could take: queued again, each would send all the others round once more.
@@ -283,7 +282,7 @@ class TagsAndCover(
         val switches = coverSwitches()
         for (other in found.album) {
             val row = indexed(other) ?: continue
-            if (row.cover?.let(::isGoodCover) == true) continue
+            if (row.cover?.let(coverer::reachesStep) == true) continue
             // A song the switches do not want is not queued, and its memory is not touched.
             if (!switches.wants(row.cover != null)) continue
             // A stand-in is only for songs without a cover: the others would go round for nothing.
@@ -293,12 +292,6 @@ class TagsAndCover(
             covers.forget(other)
             requeue(other)
         }
-    }
-
-    private fun isGoodCover(cover: CoverInfo): Boolean {
-        val width = cover.width ?: return false
-        val height = cover.height ?: return false
-        return isGood(Picture(width, height, 0u), minSide())
     }
 
     private companion object {

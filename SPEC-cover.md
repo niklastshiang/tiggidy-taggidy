@@ -17,7 +17,8 @@ shrinking and the swipe are Kotlin, because Android decodes and encodes pictures
 Without a tap, in the background, as the lyrics: a song without a cover gets one; a cover that is
 too small or not square is replaced by a better one; the songs of one album share one cover; a
 cover from another release (a sampler's instead of the album's) is recognised and replaced by
-the right one; a cover over 1200 px or 1 MB is made smaller, the picture staying the same. In the
+the right one; a cover over the size the owner chose is made smaller when they turned that on
+(since release 10, `SPEC-cover-steps.md` 6), the picture staying the same. In the
 song view the owner swipes through the candidates and keeps another, from the Cover Art Archive,
 from a file, or found on COV. Every change is one write with an undo step (SPEC-undo).
 
@@ -39,7 +40,7 @@ the user to pick by hand, with visible text naming it (`docs/cover-sources.md`).
 pub struct Picture { width: u32, height: u32, bytes: u64 }
 pub fn is_good(p: &Picture, min_side: u32) -> bool;           // the bar's rule (SPEC-tags-bar)
 pub fn is_better(new: &Picture, old: &Picture) -> bool;       // rule 2
-pub fn is_too_large(p: &Picture) -> bool;                     // rule 6: > 1200 px or > 1 MB
+pub fn is_too_large(p: &Picture, max_side: Option<u32>) -> bool; // rule 6: over the owner's limit
 pub fn picture_hash(grey_9x8: Vec<u8>) -> Option<u64>;             // a difference hash, rule 5
 pub fn same_picture(a: u64, b: u64) -> bool;                  // Hamming distance ≤ 10
 pub fn parse_listing(json: &str) -> Result<Vec<ArchiveImage>, CoverError>;
@@ -129,7 +130,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    the closest two are a name and a logo on a dark ground), an album and the samplers it is
    compared with at least 20. Before, when the grey version was made by `Bitmap.scale`, 28 of
    the 61 were not recognised between 250 and 1200 px.
-6. **Too large** (intent: "several thousand pixels, several MB … to about 1200 px and under
+6. **Too large, since release 10** (owner, 2026-12-28, `SPEC-cover-steps.md` 6 to 8): made smaller only while the owner's
+   switch is on (off at first), to 1200, 1500 or 2000 px on the longer side, JPEG at quality 90, no limit of bytes; the picture's
+   type and description stay; a cover that is too large and wrong (5) is replaced, not shrunk. **Until release 9** (intent: "several thousand pixels, several MB … to about 1200 px and under
    about 1 MB"; decision 4: everything over the target): a cover whose longer side is over
    1200 px or whose bytes are over 1 MB is made smaller: scaled to 1200 px on its longer side
    when it is longer (the sides' ratio kept), encoded as JPEG at quality 90, and if still over
@@ -251,7 +254,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     file's, and leaving writes nothing. The tap chooses it, and so does swiping away and back. The app going to the background
     or being closed by the system writes nothing; the candidate shown is kept as long
     as the process lives and written when the owner leaves it later. The write uses the
-    1200 px version (a file's picture made smaller by rule 6), one undo step; the list shows its
+    archive's 1200 px version (a file's picture made smaller by rule 6), one undo step; the list shows its
     result in one line ("Cover changed", "The cover could not be written: <reason>"). A song
     whose cover the owner chose is not changed by the job any more (rules 3, 5 and 6 included)
     until its file changes from outside or the owner taps Retry. Who writes here: the owner's
@@ -276,7 +279,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     change from outside shows at once. What is kept goes when the song's file changes from outside (its stamp,
     as rule 13's "until its file changes from outside") or the owner taps Retry, or when the song leaves the
     library; it is kept across a restart of the app and of the phone (owner, 2026-12-11: "über den Neustart
-    hinaus"): the pictures as files in the app's own storage (the archive's covers as their 500 px previews, a picked picture and an earlier cover as the 1200 px version a write uses), their names and order with the song in the
+    hinaus"): the pictures as files in the app's own storage (the archive's covers as their 500 px previews, a picked picture and an earlier cover as the version a write uses, rule 6), their names and order with the song in the
     queue's database, and counted with the undo data's room in the settings. Who changes what is kept: the
     owner's swipe (the first loads it) and pick; opening the song, which adds the file's own cover as an
     earlier one when it is none of the kept ones yet and removes nothing; Retry, the song leaving the
@@ -352,12 +355,12 @@ app/src/main/…/shell/owner/   OwnersWrite: the write on leaving (SPEC-explicit
 
 ## Testing Strategy
 
-- **Rust:** `is_good`, `is_better`, `is_too_large` at their edges (2 %, the three steps, 1200 px,
-  1 MB); `same_picture` over saved hashes of real covers (the same cover in two sizes and as a
+- **Rust:** `is_good`, `is_better`, `is_too_large` at their edges (2 %, the three steps, the limit
+  and none); `same_picture` over saved hashes of real covers (the same cover in two sizes and as a
   recompressed JPEG count as the same; a sampler's and the album's cover do not); `plan` over every
   combination of facts; broken listings.
-- **Kotlin (Robolectric, native graphics mode):** `Pictures.shrink` (size, ratio, under 1 MB,
-  PNG in, JPEG out, a 1200 px picture over 1 MB re-encoded only), the grey version; the client with a fake connection (redirect, 404 thumbnail,
+- **Kotlin (Robolectric, native graphics mode):** `Pictures.shrink` (size, ratio,
+  PNG in, JPEG out, no limit of bytes), the grey version; the client with a fake connection (redirect, 404 thumbnail,
   503, the 10 MB cap); `Coverer` with fakes for each rule; the memory and its stamp rules; the
   swipe's states (loading, offline, not recognised, the line "used when you leave", a write's
   result) and the write on leaving (written once; nothing after a swipe back; nothing when the
@@ -382,7 +385,7 @@ app/src/main/…/shell/owner/   OwnersWrite: the write on leaving (SPEC-explicit
 1. The rules pass their tests; `scripts/check.sh task` green, coverage as `CONSTRAINTS.md` says.
 2. On the Pixel 6, without a tap: a download without a cover gets the album's; a 300 px cover
    gets a better one; the album's other songs get the same picture without a request (the
-   network log shows none); a 4000 px cover and a 1500 px one are shrunk to 1200 px under 1 MB.
+   network log shows none); with the limit at 1200 px, a 4000 px cover and a 1500 px one are shrunk to it.
 3. A song with a sampler's cover gets the album's cover without a tap; its song view says which
    cover it had, and the sampler's is the "before the app" candidate of the swipe.
 4. Swipe to another candidate and leave the song view: it is written; "Take back change": the
@@ -411,7 +414,7 @@ song view; correcting tags that are filled (`identify`, later).
    chosen: marked and offered only; the tags alone.
 4. **What is too large** (b, not the recommendation): anything over 1200 px or 1 MB, made
    smaller to 1200 px and under 1 MB; more songs are rewritten once. Not chosen: over 2000 px or
-   2 MB.
+   2 MB. Changed by the owner on 2026-12-28 for release 10: off at first, the size to choose (rule 6).
 5. **When a swiped cover is written** (b, not the recommendation): the candidate shown when the
    owner leaves the song view, without a button; a line says so while it is shown. Not chosen:
    a button "Use this cover".

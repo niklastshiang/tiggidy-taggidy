@@ -141,6 +141,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
 - **Cover quality** (owner, 2026-12-02; three steps since 2026-12-03): how large a cover must be
   to meet the bar: 500 × 500 ("schon okay"), 800 × 800 ("ganz nett", the default) or 1000 × 1000
   ("riesig") since release 10 (owner, 2026-12-28, `SPEC-cover-steps.md`; before 500, 600 and 800).
+  Below it, since release 10, the switch "Make large covers smaller" (off at first) with the longer side: 1200, 1500 or 2000 px (`SPEC-cover-steps.md` 6).
   A chosen step keeps its name and gets the new size; a stored "sharp" or "epic" reads as "riesig". The names
   are the owner's German ones, the English ones a first wording ("okay", "quite nice", "huge").
   Three connected buttons in one row; name and size are not cut on the Pixel 6 (412 dp wide). The

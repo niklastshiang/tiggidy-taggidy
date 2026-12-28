@@ -386,10 +386,11 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
 
     /**
      * What `cover` did per song, for the file as it was (SPEC-cover rule 11): `outcome` is `done`
-     * (`note`: the release of a wrong cover replaced; `misses`: the owner's step in pixels it was
-     * done for, 0 in rows from before release 10, SPEC-cover-steps 3), `stand_in` (`note`: the
-     * release the cover is from), `none_found` (`misses`, `last_day`), `from_another` (`note`: that
-     * release) or `kept` (the owner chose the cover).
+     * (`note`: the release of a wrong cover replaced; `misses` and `last_day`: the owner's step and
+     * limit in pixels it was done for, 0 when not known or without a limit, SPEC-cover-steps 3 and
+     * 7), `stand_in` (`note`: the release the cover is from; the limit as for `done`), `none_found`
+     * (`misses`, `last_day`), `from_another` (`note`: that release) or `kept` (the owner chose the
+     * cover).
      */
     private fun createCover(db: SQLiteDatabase) {
         db.execSQL(

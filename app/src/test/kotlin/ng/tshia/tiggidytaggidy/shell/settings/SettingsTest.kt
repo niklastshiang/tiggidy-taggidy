@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -288,6 +289,24 @@ class SettingsTest {
         checkIntervalStore(context).interval = CheckInterval.HOUR_4
         assertTrue(settings.workOnExisting)
         assertEquals(CheckInterval.HOUR_4, settings.interval)
+    }
+
+    @Test
+    fun coversAreNotMadeSmallerUntilTheOwnerSaysSo() {
+        val settings = store()
+        assertFalse(settings.coverShrink)
+        assertNull(settings.coverMaxSide)
+        assertNull(SettingsSnapshot().coverMaxSide)
+        // The size is kept while the switch is off, and means nothing.
+        settings.coverLimit = CoverLimit.PX_1500
+        assertNull(settings.coverMaxSide)
+        assertNull(settings.snapshot().coverMaxSide)
+        settings.coverShrink = true
+        assertEquals(1500u, store().coverMaxSide)
+        assertEquals(1500u, store().snapshot().coverMaxSide)
+        prefs().edit().putString("cover_limit", "PX_9").commit()
+        assertEquals(CoverLimit.DEFAULT, settings.coverLimit)
+        assertEquals(listOf(1200, 1500, 2000), CoverLimit.entries.map { it.maxPx })
     }
 
     @Test

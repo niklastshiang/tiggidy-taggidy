@@ -6,13 +6,17 @@ import java.security.MessageDigest
 import ng.tshia.tiggidytaggidy.core.AlbumCover
 import ng.tshia.tiggidytaggidy.core.Comparison
 import ng.tshia.tiggidytaggidy.core.CoverFacts
+import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.CoverStep
 import ng.tshia.tiggidytaggidy.core.Fetched
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherCover
+import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.ReleaseRef
 import ng.tshia.tiggidytaggidy.core.StandIn
 import ng.tshia.tiggidytaggidy.core.fetchAgain
+import ng.tshia.tiggidytaggidy.core.isGood
+import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.plan
 import ng.tshia.tiggidytaggidy.library.FileStamp
 
@@ -37,8 +41,8 @@ sealed interface CoverResult {
  * does what it says: compares with the archive's small fronts, fetches, takes the album's agreed
  * cover, shrinks. What it finds is remembered for the file as it is, except a cover to write: the
  * job remembers that once the write is done. Before a cover is changed, the one the song had is
- * kept ([BeforeCovers]). [readCover] reads a song's cover, [minSide] is the owner's step, [today]
- * the day.
+ * kept ([BeforeCovers]). [readCover] reads a song's cover, [minSide] is the owner's step, [maxSide]
+ * the owner's limit (null: none), [today] the day.
  */
 class Coverer(
     private val archive: CoverArchive,
@@ -46,21 +50,55 @@ class Coverer(
     private val before: BeforeCovers,
     private val readCover: (Uri) -> ByteArray?,
     private val minSide: () -> UInt,
+    private val maxSide: () -> UInt?,
     private val today: () -> Long,
 ) {
     /**
      * Whether the cover of [uri], as the file is ([stamp]), is to be worked on: nothing is
-     * remembered for it, or no cover was found and it is time to ask again (rule 11), or it was
-     * done for a smaller step than the owner's of today and does not reach that one ([belowStep]:
-     * the song has a cover that is not good; SPEC-cover-steps 3).
+     * remembered for it, or no cover was found and it is time to ask again (rule 11), or [cover],
+     * the one the song has, does not suit the owner's sizes of today: it was done for a smaller
+     * step and does not reach this one (SPEC-cover-steps 3), or it is over the limit and was not
+     * done for it (7).
      */
-    fun wantsWork(uri: Uri, stamp: FileStamp, belowStep: () -> Boolean): Boolean =
+    fun wantsWork(uri: Uri, stamp: FileStamp, cover: CoverInfo?): Boolean =
         when (val recalled = memory.recall(uri, stamp)) {
             CoverRecalled.New -> true
-            is CoverRecalled.NoneFound -> fetchAgain(recalled.misses, recalled.lastDay, today())
-            is CoverRecalled.Done -> belowStep() && memory.doneFor(uri, stamp) < minSide()
-            else -> false
+            is CoverRecalled.NoneFound ->
+                fetchAgain(recalled.misses, recalled.lastDay, today()) || isOverLimit(cover)
+            is CoverRecalled.Done -> {
+                val below = cover != null && !reachesStep(cover)
+                val over = isOverLimit(cover)
+                (below || over) &&
+                    memory.doneFor(uri, stamp).let {
+                        (below && it.minSide < minSide()) || (over && !it.isForLimit(maxSide()))
+                    }
+            }
+            is CoverRecalled.StandIn ->
+                isOverLimit(cover) && !memory.doneFor(uri, stamp).isForLimit(maxSide())
+            is CoverRecalled.FromAnotherRelease,
+            CoverRecalled.KeptByOwner -> false
         }
+
+    /** Whether [cover] is good for the owner's step of today (rule 1). */
+    fun reachesStep(cover: CoverInfo): Boolean {
+        val width = cover.width ?: return false
+        val height = cover.height ?: return false
+        return isGood(Picture(width, height, 0u), minSide())
+    }
+
+    private fun isOverLimit(cover: CoverInfo?): Boolean {
+        val width = cover?.width ?: return false
+        val height = cover.height ?: return false
+        return isTooLarge(Picture(width, height, 0u), maxSide())
+    }
+
+    /** Whether the cover was looked at with [limit] or a smaller one. */
+    private fun DoneFor.isForLimit(limit: UInt?): Boolean =
+        limit == null || (this.maxSide != null && this.maxSide <= limit)
+
+    /** Remembers [recalled] for the file the job wrote a cover into, now [stamp]. */
+    fun written(uri: Uri, stamp: FileStamp, recalled: CoverRecalled) =
+        memory.remember(uri, stamp, recalled, DoneFor(minSide(), maxSide()))
 
     /**
      * Works on the cover of [uri], whose file is [stamp] with the cover [current]; [identity] is
@@ -73,32 +111,37 @@ class Coverer(
         identity: Identity?,
         album: List<Uri>,
     ): CoverResult {
-        // One step for the whole work: the owner may choose another meanwhile.
-        val step = minSide()
+        // The same sizes for the whole work: the owner may choose others meanwhile.
+        val sizes = DoneFor(minSide(), maxSide())
+        val picture = current?.let(Pictures::facts)
         val recalled = memory.recall(uri, stamp)
         val misses =
             when (recalled) {
                 CoverRecalled.New -> 0u
-                is CoverRecalled.Done ->
-                    if (memory.doneFor(uri, stamp) < step) {
-                        0u
-                    } else {
-                        return CoverResult.Nothing("remembered: $recalled")
+                is CoverRecalled.Done -> {
+                    val good = picture != null && isGood(picture, sizes.minSide)
+                    if (good || memory.doneFor(uri, stamp).minSide >= sizes.minSide) {
+                        return onlyShrunk(uri, stamp, current, recalled, sizes)
                     }
+                    0u
+                }
                 is CoverRecalled.NoneFound ->
                     if (fetchAgain(recalled.misses, recalled.lastDay, today())) {
                         recalled.misses
                     } else {
-                        return CoverResult.Nothing("no cover found; not asked again yet")
+                        return onlyShrunk(uri, stamp, current, recalled, sizes)
                     }
-                else -> return CoverResult.Nothing("remembered: $recalled")
+                is CoverRecalled.StandIn -> return onlyShrunk(uri, stamp, current, recalled, sizes)
+                is CoverRecalled.FromAnotherRelease,
+                CoverRecalled.KeptByOwner -> return CoverResult.Nothing("remembered: $recalled")
             }
         val albumCovers = album.mapNotNull { other -> albumCover(other) }
         var facts =
             CoverFacts(
-                current = current?.let(Pictures::facts),
+                current = picture,
                 currentHash = current?.let(Pictures::hash),
-                minSide = step,
+                minSide = sizes.minSide,
+                maxSide = sizes.maxSide,
                 keptByOwner = false,
                 release = identity?.release?.let { ReleaseRef(it.groupId, it.id) },
                 standIns =
@@ -112,7 +155,7 @@ class Coverer(
         // Looked at again for a larger step, a cover put in for a wrong one keeps its line.
         val replaced = (recalled as? CoverRecalled.Done)?.replaced
         fun done(reason: String): CoverResult {
-            memory.remember(uri, stamp, CoverRecalled.Done(replaced), step)
+            memory.remember(uri, stamp, CoverRecalled.Done(replaced), sizes)
             return CoverResult.Nothing(reason)
         }
         var fetched: ByteArray? = null
@@ -122,16 +165,16 @@ class Coverer(
                 CoverStep.Keep -> return done("the cover is good")
                 CoverStep.Shrink -> {
                     val shrunk =
-                        current?.let(Pictures::shrink)
+                        madeSmaller(current, sizes.maxSide)
                             ?: return done("too large, and could not be made smaller")
-                    return write(uri, current, shrunk, null)
+                    return write(uri, current, shrunk, replaced)
                 }
                 is CoverStep.TakeFromAlbum -> {
                     val bytes =
                         albumCovers.firstOrNull { it.first.song == next.from }?.second
                             ?: return CoverResult.Nothing("the album's cover could not be read")
                     val writable =
-                        Pictures.prepared(bytes)
+                        Pictures.prepared(bytes, sizes.maxSide)
                             ?: bytes.takeIf(Pictures::isWritable)
                             ?: return done("the album's cover cannot be written")
                     return write(uri, current, writable, null, memory.standIn(next.from.toUri()))
@@ -159,14 +202,14 @@ class Coverer(
                 is CoverStep.Fetch -> {
                     fetched =
                         when (val front = archive.front(next.groupId, next.releaseId)) {
-                            is FrontResult.Found -> Pictures.prepared(front.bytes)
+                            is FrontResult.Found -> Pictures.prepared(front.bytes, sizes.maxSide)
                             FrontResult.NoneThere -> null
                             is FrontResult.TryLater -> return CoverResult.TryLater(front.reason)
                         }
-                    val picture = fetched?.let(Pictures::facts)
+                    val front = fetched?.let(Pictures::facts)
                     facts =
-                        if (picture != null) {
-                            facts.copy(fetched = Fetched.Picture(picture))
+                        if (front != null) {
+                            facts.copy(fetched = Fetched.Picture(front))
                         } else {
                             // The next release the cover may come from is asked.
                             facts.copy(
@@ -187,7 +230,7 @@ class Coverer(
                     when (val front = archive.front(next.groupId, next.releaseId)) {
                         is FrontResult.Found -> {
                             val bytes =
-                                Pictures.prepared(front.bytes)
+                                Pictures.prepared(front.bytes, sizes.maxSide)
                                     ?: return wrongStays(uri, stamp, next.was)
                             return write(uri, current, bytes, next.was)
                         }
@@ -204,6 +247,38 @@ class Coverer(
         }
         return CoverResult.Nothing("no decision after $MAX_STEPS steps")
     }
+
+    /**
+     * A cover that is settled ([recalled]) and only made smaller when it is over the owner's limit
+     * (SPEC-cover-steps 7): nothing is asked of the archive. What cannot be made smaller is
+     * remembered as done for these [sizes].
+     */
+    private fun onlyShrunk(
+        uri: Uri,
+        stamp: FileStamp,
+        current: ByteArray?,
+        recalled: CoverRecalled,
+        sizes: DoneFor,
+    ): CoverResult {
+        val picture = current?.let(Pictures::facts)
+        val tooLarge = picture != null && isTooLarge(picture, sizes.maxSide)
+        val shrunk = if (tooLarge) madeSmaller(current, sizes.maxSide) else null
+        val standIn = (recalled as? CoverRecalled.StandIn)?.release
+        if (shrunk != null) {
+            return write(uri, current, shrunk, (recalled as? CoverRecalled.Done)?.replaced, standIn)
+        }
+        if (recalled !is CoverRecalled.NoneFound) {
+            // The larger step it was done for stays: going back to it is no new work.
+            val step = maxOf(memory.doneFor(uri, stamp).minSide, sizes.minSide)
+            memory.remember(uri, stamp, recalled, DoneFor(step, sizes.maxSide))
+        } else if (tooLarge) {
+            memory.remember(uri, stamp, CoverRecalled.Done(null), sizes)
+        }
+        return CoverResult.Nothing("remembered: $recalled")
+    }
+
+    private fun madeSmaller(current: ByteArray?, limit: UInt?): ByteArray? =
+        if (current == null || limit == null) null else Pictures.shrink(current, limit.toInt())
 
     /** The cover of another song of the album, with its facts and SHA-256. */
     private fun albumCover(song: Uri): Pair<AlbumCover, ByteArray>? {

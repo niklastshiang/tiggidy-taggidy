@@ -245,6 +245,7 @@ class ServiceDownTest {
                         BeforeCovers(File(folder.root, "before")),
                         readCover = { null },
                         minSide = { 600u },
+                        maxSide = { null },
                         today = { 20_000 },
                     ),
                 covers = covers,
