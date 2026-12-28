@@ -37,7 +37,10 @@ jobs:
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         env:
           BASE: ${{ github.event.before }}
-        run: python3 scripts/floor_guard.py --base "$BASE"
+        run: |
+          # After a forced push the state before it is on no branch, so the checkout lacks it.
+          git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --quiet origin "$BASE"
+          python3 scripts/floor_guard.py --base "$BASE"
 
   check:
     needs: scope
@@ -119,7 +122,11 @@ jobs:
       - name: The full tier, one part of it
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: scripts/check.sh full "${{ matrix.part }}"
+        run: |
+          if [[ "$BASE" != 0000000000000000000000000000000000000000 ]]; then # as in the scope job
+            git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --quiet origin "$BASE"
+          fi
+          scripts/check.sh full "${{ matrix.part }}"
       # A failed test's report holds what the log does not, such as an exception an earlier test
       # left behind (UncaughtExceptionsBeforeTest) and the standard error of every test.
       - name: Test reports, when the checks failed
