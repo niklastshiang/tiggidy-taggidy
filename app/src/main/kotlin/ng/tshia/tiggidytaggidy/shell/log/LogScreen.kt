@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.Place
@@ -76,13 +77,13 @@ fun LogRoute(
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
     onTop: Boolean,
-    suggestions: Int,
+    counts: BarCounts,
     onPlace: (Place) -> Unit,
 ) {
     ComesToFrontEffect(onTop) { controller.reload() }
     LaunchedEffect(controller, onTop) { if (onTop) controller.follow() }
     val state by controller.state.collectAsState()
-    LogScreen(state, thumbnails, onOpenSong, suggestions, onPlace, onTop)
+    LogScreen(state, thumbnails, onOpenSong, counts, onPlace, onTop)
 }
 
 /**
@@ -94,7 +95,7 @@ fun LogScreen(
     state: LogState?,
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
-    suggestions: Int = 0,
+    counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     onTop: Boolean = true,
 ) {
@@ -124,7 +125,7 @@ fun LogScreen(
                 }
             }
         }
-        PlacesBar(Place.LOG, suggestions, onPlace, onTop)
+        PlacesBar(Place.LOG, counts, onPlace, onTop)
     }
 }
 

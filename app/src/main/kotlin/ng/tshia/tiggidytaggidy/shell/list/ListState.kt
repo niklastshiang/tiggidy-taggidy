@@ -158,6 +158,11 @@ data class ListState(
     val suggestionSongs: Int = 0,
     /** How many of them have one that fills or mends: the songs "Accept all" would write. */
     val writableSongs: Int = 0,
+    /**
+     * The new songs the number on Songs counts (SPEC-new-songs-badge): those the owner has not seen
+     * yet, and while he looks at the songs also those he sees for the first time in this visit.
+     */
+    val arrived: Set<Uri> = emptySet(),
     /** The songs with a suggestion, newest first, whatever the filter and the folds say. */
     val suggested: List<SongRow> = emptyList(),
     /** The place Suggestions is shown instead of the songs (SPEC-settings-tiles 12). */

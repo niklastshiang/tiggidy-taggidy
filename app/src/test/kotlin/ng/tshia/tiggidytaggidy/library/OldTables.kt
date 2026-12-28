@@ -46,8 +46,9 @@ internal fun dropLeftOut(v: SQLiteDatabase) {
     v.execSQL("ALTER TABLE generations DROP COLUMN reread")
 }
 
-/** Takes away what version 24 added, as [dropLeftOut]; the journal may be gone already. */
+/** Takes away what versions 24 and 25 added, as [dropLeftOut]; the journal may be gone already. */
 internal fun dropMoreTags(v: SQLiteDatabase) {
+    dropSeen(v)
     v.execSQL("DROP TABLE loudness")
     v.execSQL("ALTER TABLE song_index DROP COLUMN disc_number")
     v.execSQL("ALTER TABLE song_index DROP COLUMN track_gain")
@@ -57,6 +58,9 @@ internal fun dropMoreTags(v: SQLiteDatabase) {
         }
     if (journal) v.execSQL("ALTER TABLE run_journal DROP COLUMN loudness")
 }
+
+/** Takes away what version 25 added. */
+internal fun dropSeen(v: SQLiteDatabase) = v.execSQL("ALTER TABLE songs DROP COLUMN seen")
 
 /** The `generations` table as every version before 23 had it. */
 internal fun createOldGenerations(v: SQLiteDatabase) =

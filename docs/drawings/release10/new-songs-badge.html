@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Release 10: Zahl für neue Songs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#8d8b94;font-family:Roboto,'Noto Sans','DejaVu Sans',sans-serif;display:grid;grid-template-columns:412px 412px;gap:28px 32px;width:920px}
+figure{margin:0}figcaption{font-size:17px;font-weight:700;color:#fff;margin:0 0 10px 8px}
+.p{--pr:#5B4AB8;--op:#fff;--pc:#E4DFFF;--opc:#2A1C85;--bg:#FCF8FF;--ov:#48464F;--ch:#E5E0EE;background:var(--bg);border-radius:28px;padding:22px 12px;display:flex;gap:8px}
+.p.d{--pr:#C6BFFF;--op:#2D1F88;--pc:#44399F;--opc:#E4DFFF;--bg:#141318;--ov:#C9C5D0;--ch:#2B292F}
+.nav{flex:1;height:64px;border-radius:32px;background:var(--ch);padding:8px;display:flex;justify-content:space-between;box-shadow:0 2px 10px #0002}
+.nav span{height:48px;width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--ov);position:relative}
+.nav .on{width:auto;background:var(--pr);color:var(--op);padding:0 18px;gap:8px;font-size:15px;font-weight:650}
+.act{width:64px;height:64px;border-radius:22px;background:var(--pc);color:var(--opc);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0002}
+u{position:absolute;top:2px;right:2px;background:var(--pr);color:var(--op);font-size:11px;line-height:16px;font-weight:700;border-radius:9px;padding:0 6px;text-decoration:none}
+.on u{position:static;background:var(--op);color:var(--pr);margin-left:-2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body><script>
+const I=["M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z","M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z","M12 7v5l3.5 2 M20.5 12a8.5 8.5 0 1 1-2.6-6.1 M20.5 3.5v4h-4","M4 7h9 M19 7h1 M4 17h1 M11 17h9 M16 4.5v5 M8 14.5v5"],
+W="M20 11A8 8 0 0 0 5.6 6.6L4 8.3 M4 4v4.3h4.3 M4 13a8 8 0 0 0 14.4 4.4l1.6-1.7 M20 20v-4.3h-4.3",N=["Songs","Vorschläge","Log","Einstellungen"],
+s=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,
+bar=(t,on,n,dark)=>document.body.insertAdjacentHTML("beforeend",`<figure><figcaption>${t}</figcaption><div class="p${dark?" d":""}"><div class="nav">${I.map((d,i)=>`<span${i==on?' class="on"':""}>${s(d)}${i==on?N[i]:""}${n[i]&&(i!=on||!i)?`<u>${n[i]}</u>`:""}</span>`).join("")}</div>${on<2?`<div class="act">${s(W)}</div>`:""}</div></figure>`);
+bar("App geöffnet, zwei Songs sind neu",0,[2,5]);bar("Danach, oder nichts Neues",0,[0,5]);
+bar("Im Log, inzwischen kam ein Song dazu",2,[1,5]);bar("Mehr als 99",0,["99+",5]);
+bar("Dunkel, bei den Songs",0,[2,5],1);bar("Dunkel, in den Vorschlägen",1,[1,5],1);
+</script></body></html>

@@ -8,6 +8,10 @@
     <string name="place_suggestions">Vorschläge</string>
     <string name="place_log">Log</string>
     <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d neuer Song</item>
+        <item quantity="other">%1$d neue Songs</item>
+    </plurals>
     <plurals name="suggestions_waiting">
         <item quantity="one">%1$d Song wartet auf dein Ja oder Nein.</item>
         <item quantity="other">%1$d Songs warten auf dein Ja oder Nein.</item>

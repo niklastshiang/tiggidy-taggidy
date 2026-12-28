@@ -28,7 +28,7 @@ Drawings: `docs/drawings/release9/`. Release 9. Changes `app-shell` only: nothin
    opened tile, the clean-up, the licences, the setup, and not while the search is open. The place shown is a pill with its name;
    the others are icons that a screen reader names. A name that does not fit (font scale 2) is left out, never cut.
 7. **The badge** on Suggestions is the number of songs that have some (`ListState.suggestionSongs`); none at 0 and none while the place itself is shown, "99+" above 99. It
-   shows in both modes.
+   shows in both modes. Since release 10 Songs has one too, for the new songs (`SPEC-new-songs-badge.md`).
 8. **"Work on songs now"** is a button beside the bar on Songs and Suggestions, with the same dialog as before. It and the
    settings leave the top of the list; "Undo the last run" and the search stay there.
 9. **Back** from Suggestions, Log and Settings leads to Songs; from Songs it leaves the app. Changing places never piles screens up.

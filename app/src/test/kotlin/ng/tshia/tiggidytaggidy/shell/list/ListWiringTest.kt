@@ -92,6 +92,26 @@ class ListWiringTest {
     }
 
     @Test
+    fun aNewSongIsCountedAndKeptAsSeenInTheRealQueue() {
+        val database = QueueDatabase.shared(app)
+        val queue = SongQueue(database)
+        val uri = Uri.parse("content://media/external/audio/media/701")
+        queue.enqueue("wiring-test", emptyList(), 1L)
+        queue.enqueue(
+            "wiring-test",
+            listOf(Song(uri, "Music/", "new.mp3", "audio/mpeg", 1_000L, 2L)),
+            2L,
+        )
+        ng.tshia.tiggidytaggidy.shell.index
+            .SongIndex(database)
+            .put(ng.tshia.tiggidytaggidy.shell.TestRows.complete(701))
+        val controller = controller()
+        assertEquals(setOf(uri), controller.state.value!!.arrived)
+        controller.watchSongs(true)
+        assertEquals(emptySet<Uri>(), queue.unseen())
+    }
+
+    @Test
     fun theTopBarsQuestionListsTheLastRunsSongsFromTheRealStores() {
         val database = QueueDatabase.shared(app)
         val uris = (601..603).map { Uri.parse("content://media/external/audio/media/$it") }

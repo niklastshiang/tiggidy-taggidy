@@ -69,6 +69,8 @@ class ListSources(
      * How many songs a pass could not unlock for writing, while the list shows it; 0 by default.
      */
     val grantsLeft: () -> Int = { 0 },
+    /** The new songs the owner has not seen in the list yet; none by default. */
+    val unseen: () -> Set<Uri> = { emptySet() },
 )
 
 /**
@@ -110,6 +112,8 @@ class ListController(
     private val startGrantPass: () -> Unit = {},
     /** The status card's state holder (SPEC-status); the list tells it what it holds. */
     private val status: StatusController? = null,
+    /** Keeps that the owner has seen these new songs. */
+    private val markSeen: (Set<Uri>) -> Unit = {},
 ) {
     /** The status card to show above the notices; null: none (SPEC-status 1). */
     val statusCard: StateFlow<StatusCardState?> = status?.state ?: MutableStateFlow(null)
@@ -117,6 +121,23 @@ class ListController(
     /** The list is started and in front, or not: the card listens to a run's signals only then. */
     fun watchStatus(active: Boolean) {
         status?.watch(active)
+    }
+
+    /**
+     * The songs are in front of the owner, or not any more: what he sees for the first time keeps
+     * its number until he leaves (SPEC-new-songs-badge 2).
+     */
+    fun watchSongs(active: Boolean) {
+        look.update { it.copy(watching = active, visit = emptySet()) }
+        songsSeen()
+    }
+
+    /** The unseen songs of the last build are seen now, if the owner looks at the songs. */
+    private fun songsSeen() {
+        val fresh = built.value?.arrived.orEmpty()
+        if (!look.value.watching || fresh.isEmpty()) return
+        look.update { it.copy(seen = it.seen + fresh, visit = it.visit + fresh) }
+        scope.launch { withContext(io) { guarded { markSeen(fresh) } } }
     }
 
     /** Reads the card's facts again: a plug or network change, the minute's tick. */
@@ -182,6 +203,8 @@ class ListController(
     private val onlyMissing = MutableStateFlow(false)
     /** The place Suggestions is shown; what is built does not depend on it. */
     private val onlySuggestions = MutableStateFlow(false)
+    /** What the owner has seen of the new songs since the process began. */
+    private val look = MutableStateFlow(NewSongsLook())
     /** The next build is the first since the list came to the front, as the very first one is. */
     private val front = AtomicBoolean(true)
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -194,8 +217,8 @@ class ListController(
     /** The list to draw; null until the first build is done. */
     val state: StateFlow<ListState?> =
         combine(
-                combine(built, onlySuggestions) { state, only ->
-                    state?.copy(onlySuggestions = only)
+                combine(built, onlySuggestions, look) { state, only, seen ->
+                    state?.copy(onlySuggestions = only, arrived = seen.counted(state.arrived))
                 },
                 aligning,
                 acceptAll.live,
@@ -213,7 +236,10 @@ class ListController(
     init {
         scope.launch {
             for (request in requests) {
-                built.value = withContext(io) { build() }
+                val next = withContext(io) { build() }
+                built.value = next
+                look.update { it.copy(seen = it.seen intersect next.arrived) }
+                songsSeen()
             }
         }
         scope.launch {
@@ -422,7 +448,7 @@ class ListController(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w("TiggidyList", "accept all: $e", e)
+            Log.w("TiggidyList", "not done: $e", e)
             null
         }
 
@@ -557,6 +583,10 @@ class ListController(
                     reading = scanning.isLocked,
                 ),
             )
-        return state.copy(ownersNote = ownersWrites.value)
+        // Only what the list holds: a song counts once it is read, and no more once it is gone.
+        val listed = songs.mapTo(HashSet()) { it.uri }
+        look.update { it.copy(visit = it.visit intersect listed) }
+        val arrived = guarded { sources.unseen() }.orEmpty() intersect listed
+        return state.copy(ownersNote = ownersWrites.value, arrived = arrived)
     }
 }

@@ -51,7 +51,7 @@ Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped on
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three delta specs. `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed. `SPEC-assign.md` (`identify`, `app-shell`, `pipeline`): the owner says which song it is. `SPEC-leave-out.md` (`library`, `app-shell`): folders and songs the app does not touch.
 
-Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`).
+Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs.
 
 ## V1
 
