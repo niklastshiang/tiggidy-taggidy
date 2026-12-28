@@ -1639,6 +1639,17 @@
     <string name="news_9_4_text">Si l’appli ne reconnaît pas un morceau, tu le cherches et choisis le bon résultat. Le bouton se trouve dans le morceau.</string>
     <string name="news_9_5_title">Exclusions</string>
     <string name="news_9_5_text">L’appli ne touche plus aux dossiers et morceaux que tu exclus. Tu trouves cela dans les réglages et dans le menu d’un morceau.</string>
+    <string name="news_10_catcher">Monter le son ? Pas la peine.</string>
+    <string name="news_10_1_title">Tous les morceaux au même volume</string>
+    <string name="news_10_1_text">L’appli mesure le volume pendant la charge et l’écrit dans le morceau. Les lecteurs compatibles ReplayGain jouent alors tous les morceaux au même volume. Désactivé au départ, sous « Tes critères ».</string>
+    <string name="news_10_2_title">Artiste de l’album et numéro de disque</string>
+    <string name="news_10_2_text">Deux points de plus pour tes critères : ils gardent ensemble les albums avec invités et mettent les doubles albums dans l’ordre. Désactivés au départ, eux aussi.</string>
+    <string name="news_10_3_title">Des pochettes plus grandes</string>
+    <string name="news_10_3_text">« Qualité des pochettes » signifie maintenant 500, 800 ou 1000 pixels. Les pochettes en dessous de ton choix sont recherchées à nouveau.</string>
+    <string name="news_10_4_title">Les grandes pochettes restent grandes</string>
+    <string name="news_10_4_text">L’appli ne réduit plus les pochettes d’elle-même. Si tu le veux, la page « Pochette » a un interrupteur pour cela, et tu choisis la taille.</string>
+    <string name="news_10_5_title">Les nouveaux morceaux, comptés</string>
+    <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

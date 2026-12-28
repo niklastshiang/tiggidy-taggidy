@@ -149,4 +149,13 @@ class NewsLayoutTest {
     @Test fun release9WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(nine), nineLast)
 
     @Test fun release9WholeAtFontScale2() = assertWholeAt(2.0f, listOf(nine), nineLast)
+
+    private val ten = NEWS_ENTRIES.single { it.release == 10 }
+
+    private val tenLast =
+        "Eine Zahl bei „Songs“ sagt, wie viele neue Songs du noch nicht gesehen hast. Hast du nachgesehen, ist sie weg."
+
+    @Test fun release10WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(ten), tenLast)
+
+    @Test fun release10WholeAtFontScale2() = assertWholeAt(2.0f, listOf(ten), tenLast)
 }

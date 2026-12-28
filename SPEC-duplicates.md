@@ -27,7 +27,8 @@ measurements: `spikes/duplicates/RESULTS.md`.
 10. A format that cannot be decoded is remembered as such; a read error leaves the song due, except for a song the job leaves alone, which is
     settled, as its check is. The beginnings counted for such a song (rule 8 of the check) cover the listening, too.
 11. The memory goes along in every path that writes the file: the job (`QualityStep.written`), the alignment service, the owner's change and the
-    clean-up (`extrasFollow`), the undo (`undoFollow`), a settled write. "Start over" and a song that left the library drop it.
+    clean-up (`extrasFollow`), the undo (`undoFollow`), a settled write, "Look for suggestions"
+    (`measuredFollow`: its chain has no file check). "Start over" and a song that left the library drop it.
 
 ## Shown
 

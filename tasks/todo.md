@@ -15,6 +15,11 @@ from the kickoff follows below.
       app-shell-160, cover-7).
 - [x] Large covers are made smaller only when the owner turns it on, to 1200, 1500 or 2000 px, without a limit of bytes
       (app-shell-161, cover-8).
+- [ ] Found by the review of 2026-12-28 and left (the README names them): with the limit on, a song whose file holds only a back cover over
+      it is due in every run (`Coverer.wantsWork` judges the index's cover, `onlyShrunk` the one to replace); a cover accepted after the
+      limit was turned on is remembered as done for it (`Coverer.written`); suggestions of release 9 that only shrink stay; `TempoDue` leaves out
+      a BPM that was measured and not written (as `LoudnessDue` did until then; a text that is no number has to be settled first,
+      or the song is due for ever).
 - [ ] Release notes of release 10: who never chose a step gets 800 px instead of 600, so songs that were done can be missing a cover again,
       and in "Just do it" the app replaces those covers where it finds larger ones. Making large covers smaller is off after the update, for everybody.
 - [ ] On a phone: the list at the end of the spec.

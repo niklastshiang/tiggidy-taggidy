@@ -106,6 +106,12 @@ that matters adds a line under "Tried by hand".
       run looks for lyrics and genre under the new name; a line without its tick stays unwritten after that run.
 - [ ] Leave out (release 9; SPEC-leave-out): a folder off: its songs leave the list and the counts; on again: they come back
       as new ones; the same for one song through its menu.
+- [ ] The three new tags (release 10; SPEC-more-tags): off after the update; switched on, a song gets its album artist, disc number and
+      (at the charger) loudness; another player shows them and plays the song at the level of the others; undo gives the file back.
+- [ ] The cover steps (release 10; SPEC-cover-steps): the three sizes on the page "Cover"; "Make large covers smaller" is off after the
+      update; switched on, a cover over the size is made smaller, and undone.
+- [ ] The number on Songs (release 10; SPEC-new-songs-badge): none after the update; a new song raises it, it stays while the list is looked
+      at and is gone after leaving it.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

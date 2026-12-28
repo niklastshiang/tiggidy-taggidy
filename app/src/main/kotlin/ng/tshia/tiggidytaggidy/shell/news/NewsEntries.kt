@@ -130,6 +130,39 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
+        // Release 10: the catcher was chosen by the owner on 2026-12-28.
+        NewsEntry(
+            release = 10,
+            catcher = R.string.news_10_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_fact_sound,
+                        R.string.news_10_1_title,
+                        R.string.news_10_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_fact_tags,
+                        R.string.news_10_2_title,
+                        R.string.news_10_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_swipe_picture,
+                        R.string.news_10_3_title,
+                        R.string.news_10_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_fact_swap,
+                        R.string.news_10_4_title,
+                        R.string.news_10_4_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_setup_music,
+                        R.string.news_10_5_title,
+                        R.string.news_10_5_text,
+                    ),
+                ),
+        ),
     )
 
 /**

@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: f0c4f98 (2026-12-28, before release 9; before that 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: cf870484 (2026-12-28, before release 10; before that f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -68,6 +68,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   windows between two steps and in what the rows carry, not in a path nobody had listed.
 - **Next time (2):** the table of paths gets the order of two holders as well (the index before the follow and
   the follow before the index, as TagDiffersAlongTheStampTest runs them), and a row moves inside the song's claim.
+- **Seen again:** 2026-12-28, by the review of release 10: "Look for suggestions" writes with a chain that has no measuring steps, so
+  the memories of the tempo (before release 10, too) and of the loudness stayed behind. `FollowingExtras` moves them.
 - **Became a rule:** 2026-12-08, `CLAUDE.md` ("Memories"); release 4's plan has "One place that moves
   the memories to the new stamp".
 
@@ -270,6 +272,9 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   fault), 2d2c3ab (a test read the owner's changes before the controller judged them; red with a sleep, then 30
   runs green) and a8e161d (UI tests ran the real grant pass on a thread no test owns). The two entries below
   on static state and on a flow's dispatcher are further shapes of the same lesson.
+- **Seen again:** 2026-12-28, cf870484: CI hung until its limit, twice. `ListWiringTest` never ended its controllers, and two of
+  them blocked each other in a later test class. Found only by thread dumps out of the CI run. `ControllerScopeRule` ends
+  them, and `RealControllersEndWithTheirTestTest` is red for a class that builds one without it.
 - **Became a rule:** 2026-12-08, `CLAUDE.md` ("Background work in tests").
 
 ## Work that arrives by cherry-pick or rebase passes the task tier again
@@ -435,6 +440,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   grant was taken but whose pass ended early stayed WAITING_FOR_GRANT, and a song set aside while the app was open
   had no pass and no run waiting for it. Each new state that sets a song aside was found without a way back to
   work only by a review.
+- **Seen again:** 2026-12-28, by the review of release 10: a loudness that was measured and could not be written was no work any more.
+  The test of that case called the step itself and never asked what is due; it asks now.
 - **Became a rule:** 2026-12-21, `CLAUDE.md` ("Work left"; owner: "Ja, regeln aufnehmen").
 
 ## A test writes only below the repository's build folder

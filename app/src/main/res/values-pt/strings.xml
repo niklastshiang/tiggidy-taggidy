@@ -1639,6 +1639,17 @@
     <string name="news_9_4_text">Se a app não reconhecer uma música, procura-a e escolhe o resultado certo. O botão está na música.</string>
     <string name="news_9_5_title">Exclusões</string>
     <string name="news_9_5_text">A app já não toca nas pastas e músicas que excluíres. Encontras isto nas definições e no menu de uma música.</string>
+    <string name="news_10_catcher">Aumentar o som? Não é preciso.</string>
+    <string name="news_10_1_title">Todas as músicas ao mesmo volume</string>
+    <string name="news_10_1_text">A app mede o volume durante o carregamento e escreve-o na música. Os leitores que conhecem ReplayGain tocam então todas as músicas ao mesmo volume. No início está desligado, em “Os teus critérios”.</string>
+    <string name="news_10_2_title">Artista do álbum e número do disco</string>
+    <string name="news_10_2_text">Mais dois pontos para os teus critérios: mantêm juntos os álbuns com convidados e põem os álbuns duplos por ordem. No início também estão desligados.</string>
+    <string name="news_10_3_title">Capas maiores</string>
+    <string name="news_10_3_text">“Qualidade da capa” significa agora 500, 800 ou 1000 píxeis. As capas abaixo da tua escolha são procuradas de novo.</string>
+    <string name="news_10_4_title">As capas grandes continuam grandes</string>
+    <string name="news_10_4_text">A app já não reduz as capas por si só. Se quiseres isso, a página “Capa” tem um interruptor, e tu escolhes o tamanho.</string>
+    <string name="news_10_5_title">Músicas novas, contadas</string>
+    <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>

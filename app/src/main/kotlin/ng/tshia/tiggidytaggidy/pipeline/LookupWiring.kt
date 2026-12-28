@@ -1,22 +1,27 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.content.Context
+import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryRun
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
  * The claim of the owner's lookup (SPEC-suggestions 17): [work] runs in the place of a run of the
@@ -56,7 +61,18 @@ fun songLookup(
     )
 }
 
-private fun answeredSyncsOfUri(differs: Differs): (android.net.Uri) -> Unit = { differs.sync(it) }
+private fun answeredSyncsOfUri(differs: Differs): (Uri) -> Unit = { differs.sync(it) }
+
+/**
+ * What the steps at the charger remember of a file and the chain of the lookup has no step for: the
+ * tempo, the loudness (SPEC-more-tags 11) and the fingerprint (SPEC-duplicates 11).
+ */
+internal fun measuredFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
+    { uri, before, after ->
+        TempoMemory(database).follow(uri, before, after)
+        LoudnessMemory(database).follow(uri, before, after)
+        SoundPrintMemory(database).follow(uri, before, after)
+    }
 
 private fun lookupParts(
     context: Context,
@@ -65,7 +81,7 @@ private fun lookupParts(
 ): LookupParts {
     val breaker = ServiceBreaker()
     val genres = breaker.guardingGenres(genreClient(breaker)::lookUp)
-    val extras =
+    val steps =
         GenreMoodStep(
             tagsAndCover(context, database, queue, breaker),
             { emptyList() },
@@ -75,6 +91,7 @@ private fun lookupParts(
             genres,
             breaker = breaker,
         )
+    val extras = FollowingExtras(steps, measuredFollow(database))
     val lyricsLater = LyricsLater()
     val lrclib = LrclibClient(HttpLrclibHttp())
     val pipeline =

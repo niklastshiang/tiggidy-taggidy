@@ -1639,6 +1639,17 @@
     <string name="news_9_4_text">Dacă aplicația nu recunoaște o piesă, o cauți și alegi rezultatul potrivit. Butonul este la piesă.</string>
     <string name="news_9_5_title">Excluse</string>
     <string name="news_9_5_text">Aplicația nu se mai atinge de dosarele și piesele pe care le excluzi. Găsești asta în setări și în meniul unei piese.</string>
+    <string name="news_10_catcher">Dai mai tare? Nu e nevoie.</string>
+    <string name="news_10_1_title">Toate piesele la fel de tare</string>
+    <string name="news_10_1_text">Aplicația măsoară volumul în timpul încărcării și îl scrie în piesă. Playerele care cunosc ReplayGain redau atunci toate piesele la fel de tare. La început este dezactivat, la „Criteriile tale”.</string>
+    <string name="news_10_2_title">Artistul albumului și numărul discului</string>
+    <string name="news_10_2_text">Încă două puncte pentru criteriile tale: albumele cu invitați rămân întregi, iar albumele duble sunt puse în ordine. Și ele sunt dezactivate la început.</string>
+    <string name="news_10_3_title">Coperți mai mari</string>
+    <string name="news_10_3_text">„Calitatea coperții” înseamnă acum 500, 800 sau 1000 de pixeli. Coperțile sub alegerea ta sunt căutate din nou.</string>
+    <string name="news_10_4_title">Coperțile mari rămân mari</string>
+    <string name="news_10_4_text">Aplicația nu mai micșorează coperțile de la sine. Dacă vrei asta, pagina „Copertă” are un comutator, iar tu alegi dimensiunea.</string>
+    <string name="news_10_5_title">Piese noi, numărate</string>
+    <string name="news_10_5_text">Un număr la „Piese” spune câte piese noi nu ai văzut încă. Dispare după ce te-ai uitat.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

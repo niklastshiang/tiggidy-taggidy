@@ -15,5 +15,6 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 ## Open
 
 - [ ] The phone steps at the end of `SPEC-languages.md`.
-- [ ] Texts that release 10 still changes (its speed part) are changed in the nine languages as well.
+- [x] The news of release 10 in the nine languages (2026-12-28), after its branch was merged in.
+- [ ] Texts that release 10 still changes after that are changed in the nine languages as well.
 - [x] Release 12's new texts (built beside this) in all eleven languages: done on release 12's branch (app-shell-174).

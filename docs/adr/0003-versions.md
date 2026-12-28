@@ -178,6 +178,8 @@ CI, for the scaffold:
   **Not checked:** AGP, Compose and the other AndroidX libraries, the SDK, NDK and build tools (Google's hosts could not
   be reached from that machine) and the GitHub Actions. No open Dependabot alert.
   Release 9 follows on the same day with the same versions; it adds no library to the app.
+  Release 10 is prepared on the same day with the same versions and adds the crate `ebur128` 0.1.11; if it is released on a later
+  day, the versions are checked again first.
 
 ## Consequences
 
