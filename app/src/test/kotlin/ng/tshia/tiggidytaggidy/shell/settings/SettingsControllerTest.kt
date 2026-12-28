@@ -174,6 +174,9 @@ class SettingsControllerTest {
         controller.setCoverLimit(CoverLimit.PX_2000)
         assertEquals(2000u, store.coverMaxSide)
         assertEquals(CoverLimit.PX_2000, controller.state.value!!.coverLimit)
+        controller.setCoverShrink(false)
+        assertNull(store.coverMaxSide)
+        assertEquals(false, controller.state.value!!.coverShrink)
     }
 
     @Test
