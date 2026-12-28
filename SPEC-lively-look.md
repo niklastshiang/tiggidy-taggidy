@@ -14,8 +14,8 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
    rise, one after the other. Back, the head shrinks into the tile with the back's own exit. Built like the cover's way into a song:
    both are a `Flight`.
 2. **Who can start it:** the owner's tap on a tile, and the owner's back from that page. A page that is opened any other way
-   (the saved back stack, the search in the settings) has no tile and is simply there. A back from a page whose head is scrolled
-   away, or whose tile is no longer known (the page came back from "Licences"), is the usual back.
+   (the saved back stack, the search in the settings) has no tile and is simply there. A back from a page
+   whose tile is no longer known (the page came back from "Licences") is the usual back.
 3. **The picture follows a setting:** what is changed on a page moves in the picture at its head: a segment fills, the cover
    grows, the pill goes to the other way of working, the chosen colour grows.
 4. **The pictures move by themselves** on the tiles and at the head of a page (owner, 2026-12-28: "Jetzt animier die Kacheln noch wie
@@ -24,6 +24,13 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
    nothing is left out, the arrow is drawn anew only when there is something to undo. All read one clock, so a tile and its page's head are
    at the same point. **The clock stops** when the screen is not on top, when the app is not seen, and when animations are removed; a picture
    that is scrolled off the screen does not read it. At most about 60 pictures are drawn in a second.
+4a. **The head shrinks when the page is scrolled** (owner, 2026-12-28: "Bei Mornye wird die Kachel, wenn man in dem passenden
+   Abschnitt ist und nach oben scrollt, kleiner. Bitte auch übernehmen"; read as: when the content goes up). The way back and the
+   page's name stay at the top. The content's first way folds the head from 200 dp to 84 dp, its picture shrinks with it and keeps
+   moving, the app's name on "About" fades; then the content leaves below the small head. Back at the top it is large again. It follows
+   the finger and has no movement of its own, so it is the same with animations removed. The room the page scrolls in begins below the
+   *small* head, so nothing that is scrolled to (a field, a screen reader's next item) lies under it. In a window lower than 480 dp the
+   head folds away entirely. A back from a scrolled page flies from the small head.
 
 ## The bar
 
@@ -66,6 +73,8 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 - `TileFlightTest`, modelled on `CoverFlightTest`: a tap sends the tile to its page's head and back; a page opened without a tap, or
   with animations removed, starts nothing; back during the way in ends it at once.
 - `BeatTest`, in native graphics: every picture moves, stands still at rest or unseen, and shows what is changed.
+- `HeadedPageTest`: the head follows the content down to its small height and back, stays with the name, can be dragged itself, folds away in
+  a low window, and nothing scrolled to lies under it.
 - `PlacesBarTest`: the pill is one, lies on the chosen place at rest and between two on the way.
 - `AboutPageTest`: every row opens its address; the form's text has version, model and Android and nothing else; it also
   compares the figure of the tokens with the records.

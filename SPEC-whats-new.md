@@ -79,7 +79,8 @@ tick on again brings no old news.
 - The tick of the window is set at the close, not at each tap; the switch in the settings is set at each tap.
   (As built; owner not asked.)
 - The settings' section is called "News" ("Neuigkeiten"), holds the switch and the button "What is new", and is the last one,
-  below "About" (since release 9 on that tile's page). (As built; owner not asked.)
+  below "About" (since release 9 on that tile's page). (As built; owner not asked.) Since release 12 the two rows come first on
+  the page "About", without a heading (the draft the owner approved on 2026-12-28).
 
 ### The check for a missing entry (8)
 
