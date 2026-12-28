@@ -1,5 +1,8 @@
 # Release 8: README passages for the owner to approve
 
+**Put into `README.md` on 2026-12-28 on the branch of the pull request**, with small changes where the text did not match the
+code (the list's button still says "Accept all"); the owner reads it there and approves it with the merge.
+
 Draft of 2026-12-23 (task app-shell-150). `README.md` is not edited: the owner approves README text (CLAUDE.md). Each passage is
 "today's text" (from `README.md` as it stands, with its line) and "proposed text". The words are those of `docs/wording.md`;
 the facts are read from the code and from the five delta specs of release 8, all built and not yet seen on a phone, so the
