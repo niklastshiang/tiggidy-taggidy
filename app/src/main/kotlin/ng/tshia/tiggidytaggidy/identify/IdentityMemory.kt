@@ -146,6 +146,19 @@ class IdentityMemory(private val db: QueueDatabase) {
                 }
             }
 
+    /**
+     * Puts [to] (null: nothing) in the place of [from] for [uri], whatever its file is by now; does
+     * nothing when something else is remembered (SPEC-backup 15). Says whether it did.
+     */
+    fun exchange(uri: Uri, from: Identity, to: Identity?): Boolean {
+        val where = "uri = ? AND outcome = ? AND identity = ?"
+        val args = arrayOf(uri.toString(), FOUND, identityToJson(from))
+        if (to == null) return db.writableDatabase.delete(TABLE, where, args) > 0
+        val row = ContentValues()
+        row.put("identity", identityToJson(to))
+        return db.writableDatabase.update(TABLE, row, where, args) > 0
+    }
+
     /** Forgets [uri] (Retry): the next run identifies the song anew. */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))

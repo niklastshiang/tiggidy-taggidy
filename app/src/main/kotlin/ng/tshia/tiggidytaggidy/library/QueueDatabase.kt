@@ -36,7 +36,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * (SPEC-leave-out), version 24 (loudness-2) the `loudness` table: what was measured per song and
  * file, the columns `disc_number` and `track_gain` of `song_index`, and `loudness` of
  * `run_journal`: the songs left to measure (SPEC-more-tags), version 25 (library-88) the column
- * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge).
+ * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge), version
+ * 26 (library-90) the `restore_waiting` and `restore_step` tables: the songs of a backup that are
+ * not on the phone yet, and what the last restore did (SPEC-backup 10, 11 and 15).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -83,6 +85,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createSuggestions(db)
         createDeclined(db)
         createRunJournal(db)
+        createRestore(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -167,6 +170,38 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE songs ADD COLUMN seen INTEGER NOT NULL DEFAULT 0")
             db.execSQL("UPDATE songs SET seen = 1")
         }
+        if (oldVersion < 26) createRestore(db)
+    }
+
+    /**
+     * Restoring a backup (SPEC-backup): the songs that are not here yet, each with the name and size
+     * it is looked for by and the whole `song` as it is in the file, and the steps of the last
+     * restore with the value `before` and `after` each (`kind` says what `key` names).
+     */
+    private fun createRestore(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE restore_waiting (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                song TEXT NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE restore_step (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                key TEXT NOT NULL,
+                before TEXT,
+                after TEXT
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -620,7 +655,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 25
+        private const val VERSION = 26
 
         @Volatile private var shared: QueueDatabase? = null
 

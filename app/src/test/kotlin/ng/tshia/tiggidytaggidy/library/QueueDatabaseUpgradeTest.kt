@@ -2,6 +2,10 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.backup.AwaitedSongs
+import ng.tshia.tiggidytaggidy.backup.BackupSong
+import ng.tshia.tiggidytaggidy.backup.RestoreStep
+import ng.tshia.tiggidytaggidy.backup.RestoreSteps
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TrackGain
@@ -25,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * Versions 15 to 25 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
+ * Versions 15 to 26 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
  * owner kept (SPEC-names 8) in release 5, the tables `quality_check` (SPEC-quality-check 1, 5) and
  * `covers_found` (SPEC-cover 13) in release 6, the tables `suggestions` and `declined`
  * (SPEC-suggestions 1, 9) in release 7, to which the names kept moved; added to a database that has
@@ -33,7 +37,8 @@ import org.robolectric.RuntimeEnvironment
  * (SPEC-lyrics-artist-fallback 9) in release 8, and the table `run_journal` (SPEC-status 9,
  * library-33), and the column `undo.changes` (SPEC-changes-shown 1, library-84); the table
  * `loudness` and the columns for it and the disc (SPEC-more-tags) and the column `songs.seen`
- * (SPEC-new-songs-badge) in release 10.
+ * (SPEC-new-songs-badge) in release 10, and the tables `restore_waiting` and `restore_step`
+ * (SPEC-backup) in release 12.
  */
 @RunWith(RobolectricTestRunner::class)
 class QueueDatabaseUpgradeTest {
@@ -60,8 +65,8 @@ class QueueDatabaseUpgradeTest {
         }
 
     @Test
-    fun aNewDatabaseHasTheTablesOfVersionTwentyFive() {
-        assertEquals(25, db.readableDatabase.version)
+    fun aNewDatabaseHasTheTablesOfVersionTwentySix() {
+        assertEquals(26, db.readableDatabase.version)
         // How often the owner's taps put a song back in the queue (review fix F3), and whether he
         // has seen it in the list (SPEC-new-songs-badge).
         assertEquals(
@@ -238,7 +243,7 @@ class QueueDatabaseUpgradeTest {
             db.writableDatabase.execSQL("INSERT INTO names_kept VALUES ('$two', 'U', 'B')")
         }
 
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         assertEquals(
@@ -266,7 +271,7 @@ class QueueDatabaseUpgradeTest {
     @Test
     fun theUpgradeFromVersionSixteenWithNothingKeptAddsBothTablesEmpty() {
         upgradeFromSixteen {}
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(0L, count("declined"))
         assertEquals(0L, count("suggestions"))
         assertEquals(emptyList<String>(), columns(db, "names_kept"))
@@ -307,7 +312,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(
             before - "names_kept",
             (before - "names_kept").keys.associateWith { count(it) },
@@ -345,7 +350,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(listOf(uri), SongQueue(db).all().map { it.uri })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         for ((table, expected) in fresh) assertEquals(table, expected, columns(db, table))
@@ -375,7 +380,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(2L, count("pipeline"))
         val again = PipelineMemory(db)
         assertEquals(Memory.Waiting("words"), again.recall(uri, stamp))
@@ -414,7 +419,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         val again = PipelineMemory(db)
         assertEquals(Memory.NoLyrics(2u, 19_000), again.recall(two, stamp))
         assertEquals(
@@ -458,7 +463,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         assertEquals(Memory.NoLyrics(2u, 19_000), PipelineMemory(db).recall(two, stamp))
         assertEquals(0L, count("run_journal"))
@@ -495,7 +500,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         val old = UndoSteps(db).newest(uri)!!
         assertEquals("p", old.part)
@@ -532,7 +537,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(before, tables.associateWith { count(it) })
         val again = SongQueue(db)
         assertEquals(
@@ -567,7 +572,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(tables, columns(db, "left_out") to columns(db, "generations"))
         val queue = SongQueue(db)
         assertEquals(listOf(song), queue.all())
@@ -593,7 +598,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(now, now.keys.associateWith { columns(db, it) })
         assertEquals(listOf(song), SongQueue(db).all())
         // Not counted then: unknown, not zero.
@@ -619,7 +624,7 @@ class QueueDatabaseUpgradeTest {
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(25, db.readableDatabase.version)
+        assertEquals(26, db.readableDatabase.version)
         assertEquals(now, columns(db, "songs"))
         val queue = SongQueue(db)
         assertEquals(listOf(there), queue.all())
@@ -627,5 +632,23 @@ class QueueDatabaseUpgradeTest {
         // One that comes after the update is new.
         queue.enqueue("external", listOf(later), 9)
         assertEquals(setOf(later.uri), queue.unseen())
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwentyFiveAddsWhatARestoreKeeps() {
+        val now = listOf("restore_waiting", "restore_step").associateWith { columns(db, it) }
+        val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 8)
+        SongQueue(db).enqueue("external", listOf(song), 7, mapOf(uri to stamp))
+        dropRestore(db.writableDatabase)
+        db.writableDatabase.version = 25
+        db.close()
+
+        db = QueueDatabase(context, name)
+        assertEquals(26, db.readableDatabase.version)
+        assertEquals(now, now.keys.associateWith { columns(db, it) })
+        assertEquals(listOf(song), SongQueue(db).all())
+        assertEquals(emptyList<RestoreStep>(), RestoreSteps(db).all())
+        AwaitedSongs(db).replace(listOf(BackupSong("Music/", "b.mp3", 9, 9)))
+        assertEquals(listOf("b.mp3"), AwaitedSongs(db).names())
     }
 }

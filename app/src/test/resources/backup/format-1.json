@@ -1,0 +1,8 @@
+{
+ "app": "tiggidy-taggidy-backup",
+ "format": 1,
+ "version": 12,
+ "created": 1798466400000,
+ "sha256": "a0ac0bcf4837c5a7c1112bee992bc5146bac89f45a200e5de860549e735991a3",
+ "content": "{\"settings\":{\"bar_year\":\"false\",\"write_mode\":\"automatic\"},\"folders\":[\"Music\\\/Books\\\/\",\"Download\\\/Mixes 50%_\\\/\"],\"songs\":[{\"folder\":\"Music\\\/\",\"name\":\"a \\\"quoted\\\" ü.mp3\",\"size\":1000,\"duration\":180000,\"identity\":\"{\\\"artist\\\":\\\"Band\\\",\\\"cover_releases\\\":[],\\\"editions\\\":[],\\\"knows_discs\\\":false,\\\"other_groups\\\":[],\\\"own_album\\\":null,\\\"recording_id\\\":\\\"recording-Ä\\\",\\\"release\\\":{\\\"album_artist\\\":null,\\\"disc_number\\\":null,\\\"group_id\\\":\\\"group\\\",\\\"id\\\":\\\"release\\\",\\\"title\\\":\\\"LP\\\",\\\"track_number\\\":3,\\\"year\\\":1990},\\\"title\\\":\\\"Ä\\\",\\\"via\\\":\\\"text\\\"}\"},{\"folder\":\"Download\\\/\",\"name\":\"b.flac\",\"size\":1000,\"duration\":180000,\"title\":\"B\",\"left_out\":true},{\"folder\":\"Music\\\/\",\"name\":\"c.opus\",\"size\":1000,\"duration\":180000,\"own_cover\":true,\"tempo\":128,\"noes\":[{\"item\":\"ALBUM\",\"value\":\"LP\",\"said\":\"Single\"},{\"item\":\"NAME\",\"value\":null,\"said\":\"[null,\\\"X\\\"]\"}]}],\"acoustid\":true}"
+}
