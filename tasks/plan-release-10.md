@@ -3,8 +3,7 @@
 Begun on 2026-12-28, stacked on release 9 (`claude/project-thread-ifqxfz`). The owner's words: "v10 für Geschwindigkeit und weitere
 Tags und bessere Texte". Each part was built on a branch of its own; on 2026-12-28 the four that were ready (#9, #10, #11, #12)
 were brought together on one branch and checked as a whole. Speed is still to come: it waits for measurements on the owner's
-machine. The release number is raised with the release, not here.
-
+machine.
 ## More tags (`SPEC-more-tags.md`, drawing `docs/drawings/release10/`)
 
 Chosen by the owner on 2026-12-28 from a card: album artist, disc number, loudness, all off at first.
@@ -46,3 +45,13 @@ Its phone steps are in the spec.
 - [ ] The longer titles of the setup, the status card and the cover swipe at font scale 1 and 2 (`SPEC-music-tone.md`).
 - [ ] The number on Songs (`SPEC-new-songs-badge.md`) and the cover sizes (`SPEC-cover-steps.md`): the lists at the end of the specs.
 - [ ] The upgrade from release 9's database (version 23 to 25 in one step) with the owner's library.
+
+## Towards the release
+
+- [x] The code of the four parts reviewed by a reviewer without knowledge of the sessions (2026-12-28). Mended: a loudness that was measured
+      and not written is work left; a tag the write would refuse is known before the measurement (the BPM too); "Look for suggestions"
+      moves the memories of the tempo and the loudness along; an album's songs are found by the album artist the write gives.
+- [x] The number, the news window, the notes as a draft, the README, the checklist, the lessons.
+- [ ] The catcher and the first paragraph settled with the owner.
+- [ ] The phone steps above, with the owner's yes of 2026-12-28 (a test app beside his, one test song changed); the results in the notes and the README.
+- [ ] Speed: in this release or the next, when the owner's measurements are there.

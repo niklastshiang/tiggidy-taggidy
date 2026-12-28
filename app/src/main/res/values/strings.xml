@@ -1357,6 +1357,17 @@
     <string name="news_9_4_text">If the app does not recognise a song, you search for it and choose the match. The button is in the song.</string>
     <string name="news_9_5_title">Leave out</string>
     <string name="news_9_5_text">The app no longer touches the folders and songs you leave out. You find it in the settings and in a song’s menu.</string>
+    <string name="news_10_catcher">Turn it up? No need.</string>
+    <string name="news_10_1_title">Every song equally loud</string>
+    <string name="news_10_1_text">The app measures the loudness while charging and writes it into the song. Players that know ReplayGain then play all songs equally loud. Off at first, under “Your bar”.</string>
+    <string name="news_10_2_title">Album artist and disc number</string>
+    <string name="news_10_2_text">Two more items for your bar: they keep albums with guests together and put double albums in order. Off at first, too.</string>
+    <string name="news_10_3_title">Larger covers</string>
+    <string name="news_10_3_text">“Cover quality” now means 500, 800 or 1000 pixels. Covers below your choice are looked for again.</string>
+    <string name="news_10_4_title">Large covers stay large</string>
+    <string name="news_10_4_text">The app no longer makes covers smaller by itself. If you want that, the page “Cover” has a switch for it, and you choose the size.</string>
+    <string name="news_10_5_title">New songs, counted</string>
+    <string name="news_10_5_text">A number on Songs says how many new songs you have not seen yet. It is gone once you have looked.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

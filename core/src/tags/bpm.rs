@@ -14,7 +14,9 @@ use super::details::read_song_details_from;
 use super::guard::{Goes, read_raw_tag, walk};
 use super::raw::{BPM_KEY, TMPO, is_bpm_atom};
 use super::read::{TagsError, parse_options, probe};
-use super::write::{edit_fields, edit_id3v2, read_id3v2, remove_comments, rewind};
+use super::write::{
+    check_first_tag_walks, edit_fields, edit_id3v2, read_id3v2, remove_comments, rewind,
+};
 
 /// Writes `bpm` into the format's own field in place of every value it has there, a decimal one
 /// next to it included (`TXXX:BPM`, MP4's `----:com.apple.iTunes:BPM`, a `BPM` with decimals), so
@@ -96,7 +98,7 @@ pub fn bpm_is_open_in<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     if read_song_details_from(file)?.bpm.is_some() {
         return Ok(false);
     }
-    rewind(file)?;
+    check_first_tag_walks(file)?;
     let tagged = probe(file)?;
     let kind = tagged.file_type();
     let known = tagged.tags().iter().any(|tag| {

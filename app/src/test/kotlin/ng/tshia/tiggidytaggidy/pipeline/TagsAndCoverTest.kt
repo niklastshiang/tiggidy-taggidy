@@ -782,6 +782,19 @@ class TagsAndCoverTest {
     }
 
     @Test
+    fun theAlbumsOtherSongsAreFoundByTheAlbumArtistTheWriteGivesTheSong() {
+        bar = both + BarItem.COVER
+        details = { details("LP", 1990u, 3u) }
+        val same = TestRows.complete(2).copy(album = "LP", albumArtist = "VA", artist = "Other")
+        index[same.uri] = same
+        fronts["g"] = FrontResult.Found(front)
+        searches += SearchResult.Answer(Choice.Match(withDisc))
+        val found = find() as ExtrasFound.Write
+        assertEquals("VA", found.basic?.albumArtist)
+        assertEquals(listOf(same.uri), found.album)
+    }
+
+    @Test
     fun aSongRecognisedBeforeTheSwitchIsDueOnceTheItemIsOnTheBarAndNotAfterTheWrite() {
         hasNeither()
         bar = setOf(BarItem.TITLE)

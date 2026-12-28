@@ -242,7 +242,7 @@ class LoudnessStepTest {
 
     @Test
     fun aTagThatCannotBeWalkedCostsTheSongItsLoudnessOnly() {
-        broken = TagsException.Unreadable("a broken frame")
+        broken = TagsException.Unsupported("the ID3 tag cannot be checked")
         assertNull(find())
         assertEquals(Measured.None, remembered())
         memory.forget(song.uri)
@@ -332,7 +332,10 @@ class LoudnessStepTest {
     @Test
     fun aValueThatCouldNotBeWrittenIsWrittenByTheNextRunWithoutMeasuring() {
         val files = Files().apply { result = WriteResult.NO_ROOM }
+        index += TestRows.complete(1).copy(uri = song.uri, stamp = before, trackGain = null)
         val _ = process(files)
+        // Work left: a song that is not handed over again would keep its gap for good.
+        assertEquals(listOf(song.uri), step.due())
         files.result = WriteResult.WRITTEN
         val _ = process(files)
         assertEquals(listOf<TrackGain?>(gain, gain), files.batches.map { it.trackGain })

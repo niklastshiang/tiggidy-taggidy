@@ -288,7 +288,7 @@ class TagsAndCover(
         albumSongs.of(
             uri,
             basic?.album ?: details.tags.album,
-            details.albumArtist,
+            basic?.albumArtist ?: details.albumArtist,
             basic?.artist ?: details.tags.artist,
             identity,
         )
