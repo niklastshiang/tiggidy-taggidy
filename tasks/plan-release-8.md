@@ -353,7 +353,8 @@ Open after round 3 (not built):
 - [x] The interview on the lyrics: **not needed for release 8 as it is built** (Claude's reading: the owner put it off on
       2026-12-22, "das interview machen wir später", and dropped the new view of the lyrics on 2026-12-23). Its points
       stay below for a later release.
-- [ ] The owner: the look on the Pixel 9 Pro XL, the catcher and the first paragraph, the README's text, the texts of the
+- [x] The catcher, chosen by the owner on 2026-12-28: "It tells you what it did last night".
+- [ ] The owner: the look on the Pixel 9 Pro XL, the first paragraph of the notes, the README's text, the texts of the
       update window.
 - [ ] The release commit, after that: the README's latest release, "Release 8 was tried", the roadmap line, the AI cost
       (a price for claude-opus-5-6 is missing in `scripts/ai_usage.py`) and the badges; then the APK with the owner's key and

@@ -1,6 +1,6 @@
 <!-- DRAFT of the GitHub release notes of release 8 (2026-12-28). Nothing is published.
-Title, proposed to the owner, not settled: Release v8: It tells you what it did last night
-The title and the first paragraph wait for the owner; Taaada announces those two and nothing else.
+Title (settled by the owner, 2026-12-28): Release v8: It tells you what it did last night
+The first paragraph waits for the owner; Taaada announces those two and nothing else.
 "Tried" waits for the owner's look on the Pixel 9 Pro XL. -->
 
 Tiggidy Taggidy used to work in silence. Now a card at the top of the list says what it is doing and what it is waiting for, and every song shows what the app changed in it, before and after. What you declined is no longer gone for good either: one tap and the app suggests it again.
