@@ -92,14 +92,14 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 ## `> THE APP`
 
 <p align="center">
-  <img src="docs/screenshots/list.png" width="270" alt="The list: the newest songs on top, each with a strip that shows which items of the bar it meets" />
+  <img src="docs/screenshots/list.png" width="270" alt="The list from A to Z: each song with a strip that shows which items of the bar it meets, and the bar with the four places at the bottom" />
   <img src="docs/screenshots/song.png" width="270" alt="A song: the items of the bar one by one, the synced lyrics, and the file's quality as a traffic light" />
   <img src="docs/screenshots/settings.png" width="270" alt="The settings: tiles that show with a picture and a line how each part is set" />
 </p>
 
-<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
+<p align="center"><sub><b>The list</b>: what each song still lacks, by time or from A to Z &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
 
-<p align="center"><sub>The songs here and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
 
 **How it goes**
 
