@@ -65,7 +65,17 @@ device shell wm density 280
 device shell settings put system screen_off_timeout 1800000
 
 device push "$out/songs/." "$staged/" >/dev/null
-device shell "mkdir -p /sdcard/Music && cp $staged/Music/* /sdcard/Music/"
+# The shared storage can refuse writes for a moment after the system says it has booted (seen in CI
+# on 2026-12-28: the first 12 of 751 songs), so the copy is tried again, for a minute at most.
+copied=false
+for _ in $(seq 20); do
+  if device shell "mkdir -p /sdcard/Music && cp $staged/Music/* /sdcard/Music/"; then
+    copied=true
+    break
+  fi
+  sleep 3
+done
+[[ "$copied" == true ]] || { echo "emulator.sh: the songs could not be copied" >&2; exit 1; }
 device shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 found=0
 for _ in $(seq 60); do
