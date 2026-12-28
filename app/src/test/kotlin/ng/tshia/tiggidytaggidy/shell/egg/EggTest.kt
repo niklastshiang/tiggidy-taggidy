@@ -75,7 +75,7 @@ class EggTest {
         compose.mainClock.autoAdvance = false
     }
 
-    private fun wait(ms: Long) = compose.mainClock.advanceTimeBy(ms)
+    private fun elapse(ms: Long) = compose.mainClock.advanceTimeBy(ms)
 
     /** Taps beside the dialog where the button lies under it, or [off] from there. */
     private fun knock(off: Offset = Offset.Zero) {
@@ -84,12 +84,12 @@ class EggTest {
         val ground = compose.onNodeWithTag(SYNC_GROUND_TAG)
         val at = on - ground.fetchSemanticsNode().positionOnScreen + off
         ground.performTouchInput { click(at) }
-        wait(200)
+        elapse(200)
     }
 
     private fun open() {
         compose.onNodeWithContentDescription(spot).performClick()
-        wait(300)
+        elapse(300)
         compose.onNodeWithTag(SYNC_GROUND_TAG).assertExists()
     }
 
@@ -121,7 +121,7 @@ class EggTest {
         knock()
         assertTrue(egg.runs)
         assertEquals(0, runs)
-        wait(50)
+        elapse(50)
         compose.onNodeWithTag(SYNC_GROUND_TAG).assertDoesNotExist()
         compose.onNodeWithTag(EGG_TAG).assertExists()
     }
@@ -130,9 +130,9 @@ class EggTest {
     fun oneTapOpensTheDialogWhichStaysAndStartsARun() {
         show()
         open()
-        wait(3_000)
+        elapse(3_000)
         compose.onNodeWithText("Start").performClick()
-        wait(300)
+        elapse(300)
         assertEquals(1, runs)
         assertFalse(egg.runs)
         compose.onNodeWithTag(SYNC_GROUND_TAG).assertDoesNotExist()
@@ -143,12 +143,12 @@ class EggTest {
         show()
         open()
         repeat(KNOCKS - 2) { knock() }
-        wait(KNOCK_PAUSE_MS + 100)
+        elapse(KNOCK_PAUSE_MS + 100)
         compose.onNodeWithTag(SYNC_GROUND_TAG).assertDoesNotExist()
         open()
         knock()
         knock(Offset(0f, -200f))
-        wait(100)
+        elapse(100)
         compose.onNodeWithTag(SYNC_GROUND_TAG).assertDoesNotExist()
         open()
         repeat(KNOCKS - 2) { knock() }
@@ -162,12 +162,12 @@ class EggTest {
         wake()
         val acts = mutableListOf<List<Int>>()
         for (step in 0..(EggTimes.END / 700)) {
-            wait(700)
+            elapse(700)
             if (egg.runs) acts += compose.onRoot().pixels()
         }
         assertFalse(egg.runs)
         assertTrue("different pictures: ${acts.toSet().size}", acts.toSet().size > 8)
-        wait(100)
+        elapse(100)
         compose.onNodeWithTag(EGG_TAG).assertDoesNotExist()
         compose.onNodeWithContentDescription(spot).assertExists()
         assertEquals(0, ShadowToast.shownToastCount())
@@ -177,13 +177,13 @@ class EggTest {
     fun aTapEndsItButNotOneThatComesTooSoon() {
         show()
         wake()
-        wait(100)
+        elapse(100)
         compose.onNodeWithTag(EGG_TAG).performTouchInput { click() }
-        wait(50)
+        elapse(50)
         assertTrue(egg.runs)
-        wait(EggTimes.TAP_ENDS.toLong())
+        elapse(EggTimes.TAP_ENDS.toLong())
         compose.onNodeWithTag(EGG_TAG).performTouchInput { click() }
-        wait(50)
+        elapse(50)
         assertFalse(egg.runs)
         assertEquals("Fooled you. Your songs are fine.", ShadowToast.getTextOfLatestToast())
     }
@@ -192,9 +192,9 @@ class EggTest {
     fun backEndsItAndStaysInTheApp() {
         show()
         wake()
-        wait(100)
+        elapse(100)
         back()
-        wait(50)
+        elapse(50)
         assertFalse(egg.runs)
         assertFalse(compose.activity.isFinishing)
     }
@@ -209,16 +209,16 @@ class EggTest {
         )
         show()
         wake()
-        wait(100)
+        elapse(100)
         val first = compose.onRoot().pixels()
-        wait(1_500)
+        elapse(1_500)
         assertEquals(first, compose.onRoot().pixels())
-        wait(1_500)
+        elapse(1_500)
         assertEquals(first, compose.onRoot().pixels())
-        wait(1_500)
+        elapse(1_500)
         val ending = compose.onRoot().pixels()
         assertFalse(first == ending)
-        wait(EggTimes.STILL_END.toLong())
+        elapse(EggTimes.STILL_END.toLong())
         assertFalse(egg.runs)
     }
 
