@@ -70,9 +70,10 @@ private class BackJobs {
  * screen finishes leaving in [EXIT_MILLIS] and the stack is popped, with everything reset in the
  * same frame; cancelled, it settles back in [SETTLE_MILLIS]. A back that is no gesture (the back
  * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
- * draws the setup, [list] the list, [song] a song, [settings] the settings and [cleanUp] the
- * clean-up of the lyrics; each is given whether it is on top. [licences] and [licence] draw the
- * list of licences and one of them, which do nothing when they come to the front.
+ * draws the setup, [list] the list, [song] a song, [settings] the settings' tiles, [settingsPage]
+ * the page of one of them, [log] the log and [cleanUp] the clean-up of the lyrics; each is given
+ * whether it is on top. [licences] and [licence] draw the list of licences and one of them, which
+ * do nothing when they come to the front.
  */
 @Composable
 fun TiggidyShell(
@@ -81,6 +82,8 @@ fun TiggidyShell(
     list: @Composable (onTop: Boolean) -> Unit,
     song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
     settings: @Composable (onTop: Boolean) -> Unit,
+    settingsPage: @Composable (Destination.SettingsPage, onTop: Boolean) -> Unit = { _, _ -> },
+    log: @Composable (onTop: Boolean) -> Unit = {},
     flight: CoverFlight = remember { CoverFlight() },
     /** A song's view is left by back (not by the app going to the background, SPEC-cover 13). */
     onLeave: (Destination.Song) -> Unit = {},
@@ -90,6 +93,8 @@ fun TiggidyShell(
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
+    // One pill for the bars of every place, so that it moves on from where it was.
+    val glide = remember { BarGlide() }
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val density = LocalDensity.current
@@ -146,13 +151,18 @@ fun TiggidyShell(
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        CompositionLocalProvider(LocalCoverFlight provides flight) {
+        CompositionLocalProvider(
+            LocalCoverFlight provides flight,
+            LocalBarGlide provides glide,
+        ) {
             Screens(navigator, motion, flight, states, keys) { destination, onTop ->
                 when (destination) {
                     Destination.Setup -> setup(onTop)
                     Destination.List -> list(onTop)
                     is Destination.Song -> song(destination, onTop)
                     Destination.Settings -> settings(onTop)
+                    is Destination.SettingsPage -> settingsPage(destination, onTop)
+                    Destination.Log -> log(onTop)
                     Destination.CleanUp -> cleanUp(onTop)
                     Destination.Licences -> licences()
                     is Destination.Licence -> licence(destination)

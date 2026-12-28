@@ -129,6 +129,10 @@ data class SettingsState(
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
         get() = coverImprove
+
+    /** Whether there is anything to undo, or room to free. */
+    val hasUndoData: Boolean
+        get() = undoSteps > 0 || undoBytes > 0
 }
 
 /** The values one [SettingsState] is built from; none of them needs Android. */

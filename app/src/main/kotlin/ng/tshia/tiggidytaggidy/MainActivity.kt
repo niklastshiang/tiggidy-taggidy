@@ -10,8 +10,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.map
 import ng.tshia.tiggidytaggidy.shell.Destination
+import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
 import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
@@ -21,6 +24,8 @@ import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
 import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.log.LogRoute
+import ng.tshia.tiggidytaggidy.shell.log.LogViewModel
 import ng.tshia.tiggidytaggidy.shell.news.NewsRoute
 import ng.tshia.tiggidytaggidy.shell.news.NewsViewModel
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
@@ -49,12 +54,12 @@ class MainActivity : ComponentActivity() {
     private val settings: SettingsViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
+    private val log: LogViewModel by viewModels()
 
     /**
      * Counts the taps on the notification about suggestions that were not handled yet
      * (SPEC-app-shell, "The notification"): the first from the intent that started the activity,
-     * later ones from [onNewIntent]. The composition opens the list with the filter "With
-     * suggestions" for each.
+     * later ones from [onNewIntent]. The composition opens the place Suggestions for each.
      */
     private val taps = mutableIntStateOf(0)
 
@@ -115,6 +120,23 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                val waiting by remember {
+                    list.controller.state.map { it?.suggestionSongs ?: 0 }
+                }
+                    .collectAsState(0)
+                val showPlace = { place: Place ->
+                    if (place == Place.SUGGESTIONS) list.controller.lookThrough()
+                    // Also under the log and the settings, so that back leads to the songs.
+                    else list.controller.showSongs()
+                    navigator.showPlace(
+                        when (place) {
+                            Place.SONGS,
+                            Place.SUGGESTIONS -> Destination.List
+                            Place.LOG -> Destination.Log
+                            Place.SETTINGS -> Destination.Settings
+                        },
+                    )
+                }
                 TiggidyShell(
                     navigator,
                     setup = { onTop ->
@@ -131,8 +153,9 @@ class MainActivity : ComponentActivity() {
                             thumbnails,
                             consent = { consentToModels(this) },
                             onOpenSong = { navigator.open(Destination.Song(it)) },
-                            onOpenSettings = { navigator.open(Destination.Settings) },
+                            onOpenSettings = { showPlace(Place.SETTINGS) },
                             onTop = onTop,
+                            onOpenLog = { showPlace(Place.LOG) },
                         )
                     },
                     song = { destination, onTop ->
@@ -148,6 +171,17 @@ class MainActivity : ComponentActivity() {
                             settings.controller,
                             onBack = backs::onBackPressed,
                             onTop = onTop,
+                            details = settings.details,
+                            onOpen = { navigator.open(Destination.SettingsPage(it)) },
+                            suggestions = waiting,
+                            onPlace = showPlace,
+                        )
+                    },
+                    settingsPage = { page, onTop ->
+                        SettingsRoute(
+                            settings.controller,
+                            onBack = backs::onBackPressed,
+                            onTop = onTop,
                             onLicences = { navigator.open(Destination.Licences) },
                             onCleanUp = {
                                 cleanUp.controller.open()
@@ -155,6 +189,17 @@ class MainActivity : ComponentActivity() {
                             },
                             onWhatIsNew = newsController::openNewest,
                             details = settings.details,
+                            place = page.place,
+                        )
+                    },
+                    log = { onTop ->
+                        LogRoute(
+                            log.controller,
+                            thumbnails,
+                            onOpenSong = { navigator.open(Destination.Song(it)) },
+                            onTop = onTop,
+                            suggestions = waiting,
+                            onPlace = showPlace,
                         )
                     },
                     cleanUp = { onTop ->

@@ -112,8 +112,8 @@ icon `ic_declined` that minus (24 grid, `M7 12h10`, stroke 2.4, round cap).
 
 ## Release 9: the settings as tiles, a bar at the bottom (`release9/`)
 
-Drawn by Claude on 2026-12-28 as one plain HTML page that opens in any browser; **not yet approved by the owner**
-(`docs/intent/release-9.md`). `settings-tiles.html` holds eight boards (settings from the top and scrolled, two opened tiles,
-the list and the suggestions with the bar, two dark ones), `settings-tiles.png` is its render. The idea of tiles with a picture
+Drawn by Claude on 2026-12-28 as one plain HTML page that opens in any browser; **approved by the owner on
+2026-12-28** (`docs/intent/release-9.md`), the log's board drawn after it at his wish. `settings-tiles.html` holds eight boards (settings from the top and scrolled, two opened tiles,
+the list, the suggestions and the log with the bar, the settings dark), `settings-tiles.png` is its render. The idea of tiles with a picture
 of the present setting and of the floating bar comes from Mornye (https://github.com/mornyeapp/Mornye); the pictures are drawn
 anew, nothing of its code or graphics is in the file. Songs and artists are invented, every text is a first wording.

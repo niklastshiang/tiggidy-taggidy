@@ -5,8 +5,9 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -46,10 +47,9 @@ import org.robolectric.annotation.Config
 
 /**
  * The tap on the notification (SPEC-suggestions 16, app-shell-77), through the real intent the
- * notification carries and the real activity, list and stores: it opens the list with the filter
- * "With suggestions" on, from a closed app, from the background and from another screen, during a
- * running "Accept all", and as the plain list when nothing waits any more. In English here, in
- * German below.
+ * notification carries and the real activity, list and stores: it opens the place Suggestions, from
+ * a closed app, from the background and from another screen, during a running "Accept all", and
+ * says that none waits when nothing waits any more. In English here, in German below.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h2400dp-xhdpi")
@@ -60,8 +60,10 @@ open class SuggestionTapTest {
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(NoticeWorkRule()).around(compose)
 
-    /** The chip "With suggestions" is read out as this. */
-    protected open val chip = "Only songs with suggestions"
+    /** The two places of the bar, as they are read out. */
+    protected open val place = "Suggestions"
+    protected open val songs = "Songs"
+    protected open val none = "No song is waiting for your answer."
     protected open val settings = "Settings"
     protected open val workTitle = "Work"
     protected open val card = "2 songs have suggestions"
@@ -152,15 +154,18 @@ open class SuggestionTapTest {
     private fun shown(text: String) =
         compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
-    private fun chipShown() =
-        compose.onAllNodesWithContentDescription(chip).fetchSemanticsNodes().isNotEmpty()
+    private fun placeShown() =
+        compose
+            .onAllNodes(hasContentDescription(place) and isSelected())
+            .fetchSemanticsNodes()
+            .isNotEmpty()
 
     private fun deliver(intent: Intent) {
         activity!!.newIntent(intent)
     }
 
-    private fun assertFiltered() {
-        compose.waitUntil(10_000) { chipShown() }
+    private fun assertSuggestions() {
+        compose.waitUntil(10_000) { placeShown() && shown("Title 1") }
         assertTrue(shown("Title 1"))
         assertTrue(shown("Title 2"))
         assertFalse(shown("Title 3"))
@@ -170,14 +175,14 @@ open class SuggestionTapTest {
         waitFor("Title 3")
         assertTrue(shown("Title 1"))
         assertTrue(shown("Title 3"))
-        assertFalse(chipShown())
+        assertFalse(placeShown())
     }
 
     @Test
-    fun fromAClosedAppTheListOpensWithTheFilterOn() {
+    fun fromAClosedAppThePlaceSuggestionsOpens() {
         suggest(1, 2)
         launch(tap())
-        assertFiltered()
+        assertSuggestions()
         compose.onNodeWithText(card).assertExists()
     }
 
@@ -195,11 +200,11 @@ open class SuggestionTapTest {
             Intent(PlatformSuggestionNotifier.ACTION_OPEN)
                 .setClass(context, MainActivity::class.java),
         )
-        assertFiltered()
+        assertSuggestions()
     }
 
     @Test
-    fun anOrdinaryStartShowsTheListWithoutTheFilter() {
+    fun anOrdinaryStartShowsTheSongs() {
         suggest(1, 2)
         launch()
         assertPlain()
@@ -216,23 +221,23 @@ open class SuggestionTapTest {
         // `restart()` starts the activity itself (Activity.performRestart): a `start()` after it
         // would be a second start with one stop, and the app would stay "open" for the next class.
         activity!!.restart().resume()
-        assertFiltered()
+        assertSuggestions()
     }
 
     @Test
-    fun fromAnotherScreenOfTheAppItLeavesThatScreenForTheList() {
+    fun fromAnotherScreenOfTheAppItLeavesThatScreenForThePlace() {
         suggest(1, 2)
         val intent = tap()
         launch()
         compose.onNodeWithContentDescription(settings).performClick()
         waitFor(workTitle)
         deliver(intent)
-        assertFiltered()
+        assertSuggestions()
         assertFalse(shown(workTitle))
     }
 
     @Test
-    fun duringARunningAcceptAllTheFilterIsOnBesideTheProgress() {
+    fun duringARunningAcceptAllThePlaceShowsTheProgressToo() {
         suggest(1, 2)
         AcceptAllProgress.SHARED.set(
             AcceptAllState(7, 10, 3, emptyMap(), null, "Night shift", null),
@@ -242,28 +247,30 @@ open class SuggestionTapTest {
         // The card of the run names the song in hand.
         waitFor("Night shift")
         deliver(intent)
-        assertFiltered()
+        assertSuggestions()
         assertTrue(shown("Night shift"))
     }
 
     @Test
-    fun whenNothingWaitsAnyMoreItIsThePlainListWithNoEmptyFilter() {
+    fun whenNothingWaitsAnyMoreThePlaceSaysSo() {
         suggest(1, 2)
         val intent = tap()
         suggestions.forget(TestRows.uri(1))
         suggestions.forget(TestRows.uri(2))
         launch()
         deliver(intent)
-        assertPlain()
+        compose.waitUntil(10_000) { placeShown() }
+        compose.onNodeWithText(none, substring = true).assertExists()
+        assertFalse(shown("Title 1"))
         assertFalse(shown(card))
     }
 
     @Test
-    fun theFilterCanBeTurnedOffAndARecreatedActivityDoesNotOpenItAgain() {
+    fun thePlaceCanBeLeftAndARecreatedActivityDoesNotOpenItAgain() {
         suggest(1, 2)
         launch(tap())
-        assertFiltered()
-        compose.onNodeWithContentDescription(chip).performClick()
+        assertSuggestions()
+        compose.onNodeWithContentDescription(songs).performClick()
         assertPlain()
         activity!!.recreate()
         waitFor("Title 1")
@@ -275,7 +282,8 @@ open class SuggestionTapTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
 class SuggestionTapGermanTest : SuggestionTapTest() {
-    override val chip = "Nur Songs mit Vorschlägen"
+    override val place = "Vorschläge"
+    override val none = "Kein Song wartet auf deine Antwort."
     override val settings = "Einstellungen"
     override val workTitle = "Arbeit"
     override val card = "2 Songs haben Vorschläge"

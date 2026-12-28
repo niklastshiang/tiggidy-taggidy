@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -55,7 +56,6 @@ class ListSuggestionsGermanTest {
                         onFix = {},
                         onCancel = {},
                         onStartSync = {},
-                        onToggleSuggestions = { taps += "chip" },
                         onLookThrough = { taps += "look" },
                         onAcceptAll = { taps += "ask" },
                         onConfirmAcceptAll = { taps += "confirm" },
@@ -76,6 +76,7 @@ class ListSuggestionsGermanTest {
                 mode = WriteMode.MANUAL,
                 suggestionSongs = songs,
                 writableSongs = writable,
+                onlySuggestions = true,
             )
 
     private fun run(
@@ -100,17 +101,13 @@ class ListSuggestionsGermanTest {
                 "Die App hat alles vorbereitet und noch nichts in deine Dateien geschrieben.",
             )
             .assertExists()
-        compose
-            .onNodeWithText("Durchsehen")
-            .assertHasClickAction()
-            .assertHeightIsAtLeast(48.dp)
-            .performClick()
+        compose.onNodeWithText("Durchsehen").assertDoesNotExist()
         compose
             .onNodeWithText("Alle übernehmen")
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        assertEquals(listOf("look", "ask"), taps)
+        assertEquals(listOf("ask"), taps)
     }
 
     @Test
@@ -145,7 +142,6 @@ class ListSuggestionsGermanTest {
             assertTrue(read?.invoke(results) == true)
             assertFalse("cut off: $text", results.single().didOverflowHeight)
         }
-        compose.onNodeWithText("Durchsehen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
         compose.onNodeWithText("Alle übernehmen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
     }
 
@@ -217,23 +213,25 @@ class ListSuggestionsGermanTest {
     }
 
     @Test
-    fun theRowAndTheChipAreInGerman() {
+    fun theRowAndThePlaceAreInGerman() {
         val rows = listOf(row(1, "Alpha").copy(suggestions = 5, countSuggestions = true))
-        show(
-            manual(songs = 1)
-                .copy(
-                    onlySuggestions = true,
-                    newSongs = listOf(SongGroup(GroupLabel.ThisWeek, rows, large = true)),
-                ),
-        )
+        show(manual(songs = 1).copy(suggested = rows))
         compose.onNodeWithText("5 Vorschläge").assertExists()
-        compose.onNodeWithContentDescription("Nur Songs mit Vorschlägen").assertHasClickAction()
+        compose.onNodeWithText("1 Song wartet auf dein Ja oder Nein.").assertExists()
+        compose.onNodeWithContentDescription("Vorschläge").assertIsSelected()
+    }
+
+    @Test
+    fun theEmptyPlaceSaysInGermanThatNoneWaits() {
+        show(manual(songs = 0, writable = 0))
+        compose
+            .onNodeWithText("Kein Song wartet auf deine Antwort.", substring = true)
+            .assertExists()
     }
 
     @Test
     fun theCardsKeepEveryButtonWholeAtTwiceTheFontSize() {
         show(manual(), fontScale = 2f)
-        compose.onNodeWithText("Durchsehen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
         compose.onNodeWithText("Alle übernehmen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
     }
 

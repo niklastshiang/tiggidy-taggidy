@@ -35,6 +35,7 @@ fun ListRoute(
     onOpenSettings: () -> Unit,
     onTop: Boolean,
     modifier: Modifier = Modifier,
+    onOpenLog: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dialog =
@@ -69,7 +70,8 @@ fun ListRoute(
             onToggleExisting = controller::toggleExisting,
             onToggleGroup = controller::toggleGroup,
             onOrder = controller::setOrder,
-            onToggleSuggestions = controller::toggleSuggestions,
+            onShowSongs = controller::showSongs,
+            onOpenLog = onOpenLog,
             onLookThrough = controller::lookThrough,
             onAcceptAll = controller::askAcceptAll,
             onConfirmAcceptAll = controller::confirmAcceptAll,

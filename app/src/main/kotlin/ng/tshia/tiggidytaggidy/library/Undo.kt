@@ -291,6 +291,14 @@ class UndoSteps(
      */
     fun all(): List<UndoStep> = query("ORDER BY id", null)
 
+    /**
+     * What [map] makes of the newest [limit] steps with their change records, the newest first
+     * (SPEC-settings-tiles 15 to 17). One step is held at a time, so the pictures in the records
+     * stay in memory only when [map] keeps them.
+     */
+    fun <T> newestFirst(limit: Int, map: (UndoStep) -> T): List<T> =
+        query("ORDER BY id DESC LIMIT ?", arrayOf(limit.toString()), withChanges = true, map)
+
     /** The steps of [uri] older than its newest, or null when there are none. */
     fun earlier(uri: Uri): EarlierSteps? {
         val ofSong = query("WHERE uri = ? ORDER BY id", arrayOf(uri.toString()))
@@ -394,7 +402,14 @@ class UndoSteps(
         tail: String,
         args: Array<String>?,
         withChanges: Boolean = false,
-    ): List<UndoStep> =
+    ): List<UndoStep> = query(tail, args, withChanges) { it }
+
+    private fun <T> query(
+        tail: String,
+        args: Array<String>?,
+        withChanges: Boolean,
+        map: (UndoStep) -> T,
+    ): List<T> =
         db.readableDatabase
             .rawQuery(
                 """
@@ -409,7 +424,7 @@ class UndoSteps(
             .use {
                 buildList {
                     while (it.moveToNext()) {
-                        add(
+                        val step =
                             UndoStep(
                                 it.getLong(0),
                                 Uri.parse(it.getString(1)),
@@ -426,8 +441,8 @@ class UndoSteps(
                                 it.getString(12),
                                 if (it.isNull(13)) null
                                 else FileStamp(it.getLong(13), it.getLong(14), it.getLong(15)),
-                            ),
-                        )
+                            )
+                        add(map(step))
                     }
                 }
             }

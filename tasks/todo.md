@@ -3,6 +3,10 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 9: begun on 2026-12-28 (the plan: `tasks/plan-release-9.md`)
+
+- [ ] Settings as tiles, the bar at the bottom, suggestions as a place, the log (`SPEC-settings-tiles.md`, app-shell-151 to 155).
+
 ## Release 8: begun on 2026-12-21 (the plan: `tasks/plan-release-8.md`)
 
 - [ ] The interview on the theme "the lyrics" (owner, 2026-12-17), then `docs/intent/release-8.md`, confirmed by the

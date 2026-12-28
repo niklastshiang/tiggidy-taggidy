@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.net.toUri
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 
 /** The places the app has (SPEC-app-shell, *Screens*). */
 sealed interface Destination {
@@ -19,8 +20,14 @@ sealed interface Destination {
     /** One song, by the URI of its file. */
     data class Song(val uri: Uri) : Destination
 
-    /** The settings. */
+    /** The settings: the page of tiles. */
     data object Settings : Destination
+
+    /** One page of the settings, opened from its tile (SPEC-settings-tiles 3). */
+    data class SettingsPage(val place: SettingsPlace) : Destination
+
+    /** What the app changed, and when (SPEC-settings-tiles 15). */
+    data object Log : Destination
 
     /** The clean-up of every song's lyrics (SPEC-lyrics-cleanup 12). */
     data object CleanUp : Destination
@@ -64,6 +71,17 @@ class Navigator(start: List<Destination>) {
         stack.add(destination)
     }
 
+    /**
+     * Shows [destination], one of the places of the bar: on top of the first entry, in place of
+     * whatever was above it, so that changing places never piles screens up and back always leads
+     * to the list. The first entry itself is shown by leaving the rest.
+     */
+    fun showPlace(destination: Destination) {
+        if (current == destination) return
+        while (canGoBack) stack.removeAt(stack.lastIndex)
+        if (current != destination) stack.add(destination)
+    }
+
     /** Goes back one entry; false when there is none. */
     fun back(): Boolean {
         if (!canGoBack) return false
@@ -85,6 +103,8 @@ class Navigator(start: List<Destination>) {
         private const val SETUP = "setup"
         private const val LIST = "list"
         private const val SETTINGS = "settings"
+        private const val SETTINGS_PAGE = "settings:"
+        private const val LOG = "log"
         private const val SONG = "song:"
         private const val CLEAN_UP = "clean-up"
         private const val LICENCES = "licences"
@@ -95,6 +115,8 @@ class Navigator(start: List<Destination>) {
                 Destination.Setup -> SETUP
                 Destination.List -> LIST
                 Destination.Settings -> SETTINGS
+                is Destination.SettingsPage -> SETTINGS_PAGE + destination.place.name
+                Destination.Log -> LOG
                 is Destination.Song -> SONG + destination.uri
                 Destination.CleanUp -> CLEAN_UP
                 Destination.Licences -> LICENCES
@@ -105,12 +127,20 @@ class Navigator(start: List<Destination>) {
             when {
                 text == SETUP -> Destination.Setup
                 text == SETTINGS -> Destination.Settings
+                text.startsWith(SETTINGS_PAGE) -> settingsPage(text.removePrefix(SETTINGS_PAGE))
+                text == LOG -> Destination.Log
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
                 text == CLEAN_UP -> Destination.CleanUp
                 text == LICENCES -> Destination.Licences
                 text.startsWith(LICENCE) -> Destination.Licence(text.removePrefix(LICENCE))
                 else -> Destination.List
             }
+
+        /** The page named [name]; the tiles for one that this version does not have. */
+        private fun settingsPage(name: String): Destination =
+            SettingsPlace.entries
+                .firstOrNull { it.name == name }
+                ?.let { Destination.SettingsPage(it) } ?: Destination.Settings
 
         /** Saves the back stack as a list of strings, so it survives a recreated activity. */
         val Saver: Saver<Navigator, Any> =

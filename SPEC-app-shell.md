@@ -208,6 +208,14 @@ The rules are in the five delta specs; what follows says only where each piece s
 - **The setup** has two changes (`SPEC-says-what-it-does.md` A, `SPEC-setup-bar.md`): the mode step carries the switch "Also work on existing songs" and a sentence that says how many songs are on the phone ("This takes many nights" from 100 songs), and a new step, `SetupStep.BAR`, with one row for each item of the bar, sits right after it, before `MANAGE_MEDIA`. The setup so has ten steps (nine without GrapheneOS's Network step). A phone that updates from release 6 or 7 with a finished setup sees neither change.
 - **News after an update:** release 8's entry has five points (`SPEC-whats-new.md`); the window shows it only once the release number is raised to 8.
 
+### Since release 9 (built on 2026-12-28, not yet seen on a phone)
+
+`SPEC-settings-tiles.md` has the rules. The settings are a page of eleven tiles, each with a page of its own
+(`SettingsPlace`, `SettingsTiles`, `SettingsPage`); a bar at the bottom leads to Songs, Suggestions, Log and Settings
+(`PlacesBar`), so the list's top has no buttons for the settings and for "Work on songs now" any more: that one is
+beside the bar. The filter "With suggestions" is the place Suggestions. The log (`LogScreen`) lists what the app changed, from
+the undo steps.
+
 ## Rules (tested)
 
 - **The bar for a song** is decided by `tags` in Rust from the song's facts and the chosen items

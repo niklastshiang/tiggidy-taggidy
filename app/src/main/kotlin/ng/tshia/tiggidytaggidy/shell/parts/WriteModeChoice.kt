@@ -38,8 +38,9 @@ enum class WriteModeStyle {
     SETTINGS,
 }
 
+/** The mode's name. */
 @get:StringRes
-private val WriteMode.title: Int
+internal val WriteMode.title: Int
     get() =
         when (this) {
             WriteMode.AUTOMATIC -> R.string.mode_auto_title

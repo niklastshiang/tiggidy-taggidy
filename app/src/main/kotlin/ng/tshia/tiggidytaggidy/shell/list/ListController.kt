@@ -180,6 +180,7 @@ class ListController(
     }
 
     private val onlyMissing = MutableStateFlow(false)
+    /** The place Suggestions is shown; what is built does not depend on it. */
     private val onlySuggestions = MutableStateFlow(false)
     /** The next build is the first since the list came to the front, as the very first one is. */
     private val front = AtomicBoolean(true)
@@ -190,12 +191,15 @@ class ListController(
 
     /** The list to draw; null until the first build is done. */
     val state: StateFlow<ListState?> =
-        combine(built, aligning, acceptAll.live, storedRun, acceptPart) {
-                state,
-                now,
-                live,
-                stored,
-                part ->
+        combine(
+                combine(built, onlySuggestions) { state, only ->
+                    state?.copy(onlySuggestions = only)
+                },
+                aligning,
+                acceptAll.live,
+                storedRun,
+                acceptPart,
+            ) { state, now, live, stored, part ->
                 val run = live ?: stored
                 state?.copy(
                     progress = now?.toCard(),
@@ -420,16 +424,15 @@ class ListController(
             null
         }
 
-    /** The chip "With suggestions" was pressed. */
-    fun toggleSuggestions() {
-        onlySuggestions.update { !it }
-        reload()
+    /** The place Suggestions is shown; an open search belongs to the songs and is closed. */
+    fun lookThrough() {
+        search.close()
+        onlySuggestions.value = true
     }
 
-    /** "Look through" on the card: the filter "With suggestions" is on. */
-    fun lookThrough() {
-        onlySuggestions.value = true
-        reload()
+    /** The place Songs is shown. */
+    fun showSongs() {
+        onlySuggestions.value = false
     }
 
     /** The existing songs' card was pressed; the fold is kept across starts. */
@@ -538,13 +541,10 @@ class ListController(
                     cameToFront = front.getAndSet(false),
                     order = fold.order,
                     answers = sources.answers(),
-                    onlySuggestions = onlySuggestions.value,
                     genreMoodOpen = sources.genreMoodOpen(),
                     grantsLeft = sources.grantsLeft(),
                 ),
             )
-        // The last suggestion went: the filter is closed, and stays closed.
-        if (state.suggestionSongs == 0) onlySuggestions.value = false
         return state.copy(ownersNote = ownersWrites.value)
     }
 }

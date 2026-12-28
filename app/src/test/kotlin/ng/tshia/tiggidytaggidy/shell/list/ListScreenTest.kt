@@ -335,9 +335,7 @@ class ListScreenTest {
     fun theEmptyListNamesTwoPermissionsWithAnAnd() {
         show(
             emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
-                .copy(
-                    emptyBlockedBy = listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET),
-                ),
+                .copy(emptyBlockedBy = listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET)),
         )
         compose
             .onNodeWithText("Songs are read as soon as Media management and Network is allowed.")
@@ -383,9 +381,7 @@ class ListScreenTest {
     fun theGermanEmptyListSpeaksGerman() {
         show(
             emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
-                .copy(
-                    emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO, Requirement.INTERNET),
-                ),
+                .copy(emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO, Requirement.INTERNET)),
         )
         compose
             .onNodeWithText(
@@ -733,7 +729,7 @@ class ListScreenTest {
         openSync(state, "Jetzt bearbeiten")
 
     @Test
-    fun theSyncButtonSitsLeftOfSettingsAndOpensTheDialogWithoutStarting() {
+    fun theWorkButtonIsBesideTheBarAndOpensTheDialogWithoutStarting() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose.onNodeWithContentDescription("Settings").assertExists()
         compose.onNodeWithText("Work on songs now").assertExists()
@@ -790,9 +786,7 @@ class ListScreenTest {
     fun withTheBatterySettingMissingTheDialogSaysNothingWillBeAligned() {
         openSync(mainState().copy(progress = null, notices = listOf(notice(SetupStep.BATTERY))))
         compose
-            .onNodeWithText(
-                "Nothing will be timed: the battery setting “Unrestricted” is missing.",
-            )
+            .onNodeWithText("Nothing will be timed: the battery setting “Unrestricted” is missing.")
             .assertExists()
     }
 
@@ -902,9 +896,7 @@ class ListScreenTest {
         )
         compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
         compose
-            .onNodeWithText(
-                "Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
-            )
+            .onNodeWithText("Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.")
             .assertExists()
         compose
             .onNodeWithText(
@@ -1041,8 +1033,7 @@ class ListScreenTest {
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theLastRunIsInGermanToo() {
         show(
-            mainState()
-                .copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
+            mainState().copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
         )
         compose
             .onNodeWithText("3 Songs rückgängig gemacht, 2 ließen sich nicht rückgängig machen")

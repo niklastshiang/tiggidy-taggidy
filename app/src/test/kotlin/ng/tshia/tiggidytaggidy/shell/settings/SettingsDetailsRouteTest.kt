@@ -110,7 +110,11 @@ class SettingsDetailsRouteTest {
         libraryPrefs.edit().clear().commit()
     }
 
-    private fun show(onTop: Boolean = true, withDetails: Boolean = true) {
+    private fun show(
+        onTop: Boolean = true,
+        withDetails: Boolean = true,
+        place: SettingsPlace? = SettingsPlace.RUNNING,
+    ) {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 SettingsRoute(
@@ -118,6 +122,7 @@ class SettingsDetailsRouteTest {
                     onBack = {},
                     onTop = onTop,
                     details = if (withDetails) details else null,
+                    place = place,
                 )
             }
         }
@@ -156,8 +161,24 @@ class SettingsDetailsRouteTest {
     fun withoutAStateHolderThereIsNoSection() {
         show(withDetails = false)
         compose.waitForIdle()
-        compose.onNodeWithText("Your bar").assertExists()
+        compose.onNodeWithText("What is running").assertExists()
         assertEquals(0, compose.onAllNodesWithTextCount("What the app is doing"))
+        assertEquals(0, detailReads)
+    }
+
+    @Test
+    fun theTilesReadItTooForTheirLine() {
+        show(place = null)
+        compose.waitForIdle()
+        assertEquals(1, detailReads)
+        compose.onNodeWithText("Nothing at the moment").assertExists()
+    }
+
+    @Test
+    fun anotherPageReadsNothingOfIt() {
+        show(place = SettingsPlace.WORK)
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(3_000)
         assertEquals(0, detailReads)
     }
 

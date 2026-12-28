@@ -478,7 +478,10 @@ class ListControllerTest {
         assertNull(controller.state.value!!.letters)
     }
 
-    // ---- suggestions: the filter, the numbers and the reads (app-shell-75) ----
+    // ---- suggestions: the place, the numbers and the reads (app-shell-75) ----
+
+    private fun suggested() =
+        controller.state.value!!.suggested.map { it.uri.lastPathSegment!!.toInt() }.toSet()
 
     private fun waiting(id: Int, item: SuggestionItem, kind: SuggestionKind) =
         WaitingKind(TestRows.uri(id), TestRows.stamp, item, kind)
@@ -487,7 +490,7 @@ class ListControllerTest {
         controller.state.value!!.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet()
 
     @Test
-    fun theChipsFilterShowsTheSongsWithSuggestionsAndIsClosedAgain() {
+    fun thePlaceSuggestionsHasTheSongsWithSuggestionsAndThePlaceSongsAllOfThem() {
         answers =
             Answers(
                 listOf(
@@ -499,44 +502,57 @@ class ListControllerTest {
         controller.reload()
         assertEquals(2, controller.state.value!!.suggestionSongs)
         assertFalse(controller.state.value!!.onlySuggestions)
-        assertEquals(setOf(1, 2, 3), shown())
-        controller.toggleSuggestions()
+        controller.lookThrough()
         assertTrue(controller.state.value!!.onlySuggestions)
-        assertEquals(setOf(2, 3), shown())
-        controller.toggleSuggestions()
+        assertEquals(setOf(2, 3), suggested())
+        controller.showSongs()
         assertFalse(controller.state.value!!.onlySuggestions)
         assertEquals(setOf(1, 2, 3), shown())
     }
 
     @Test
-    fun lookThroughTurnsTheFilterOnAndTapsItTwiceLeavesItOn() {
+    fun lookThroughShowsThePlaceClosesTheSearchAndTwiceLeavesItShown() {
         answers =
             Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
         controller.reload()
+        controller.search.open()
         controller.lookThrough()
         controller.lookThrough()
+        assertNull(controller.search.input)
         assertTrue(controller.state.value!!.onlySuggestions)
-        assertEquals(setOf(2), shown())
+        assertEquals(setOf(2), suggested())
     }
 
     @Test
-    fun whenTheLastSuggestionGoesTheFilterClosesAndStaysClosed() {
+    fun whenTheLastSuggestionGoesThePlaceStaysAndIsEmpty() {
         answers =
             Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
         controller.reload()
-        controller.toggleSuggestions()
-        assertEquals(setOf(2), shown())
+        controller.lookThrough()
+        assertEquals(setOf(2), suggested())
         answers = Answers.NONE
         runs.tryEmit(Unit)
-        assertFalse(controller.state.value!!.onlySuggestions)
-        assertEquals(setOf(1, 2, 3), shown())
-        // A suggestion that comes later does not bring the filter back by itself.
+        assertTrue(controller.state.value!!.onlySuggestions)
+        assertEquals(emptySet<Int>(), suggested())
+        // A suggestion that comes later is there, and only the owner changes the place.
         answers =
             Answers(listOf(waiting(3, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
         runs.tryEmit(Unit)
         assertEquals(1, controller.state.value!!.suggestionSongs)
+        assertEquals(setOf(3), suggested())
+        controller.showSongs()
+        runs.tryEmit(Unit)
         assertFalse(controller.state.value!!.onlySuggestions)
         assertEquals(setOf(1, 2, 3), shown())
+    }
+
+    @Test
+    fun changingThePlaceReadsNothingAndStartsNothing() {
+        controller.reload()
+        val before = listOf(answerReads, scans, syncs)
+        controller.lookThrough()
+        controller.showSongs()
+        assertEquals(before, listOf(answerReads, scans, syncs))
     }
 
     @Test
@@ -592,6 +608,6 @@ class ListControllerTest {
         settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.AUTOMATIC)
         controller.cameToFront()
         assertFalse(controller.state.value!!.offersSuggestions)
-        assertTrue(controller.state.value!!.suggestionChip)
+        assertEquals(1, controller.state.value!!.suggestionSongs)
     }
 }

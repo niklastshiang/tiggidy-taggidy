@@ -48,6 +48,8 @@ Release 7 (owner, 2026-12-15, `docs/intent/release-7.md`; on 2026-12-18 the owne
 
 Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped ones, built on 2026-12-22 and 23 and not yet seen on a phone. `SPEC-status.md` (`app-shell`, `library`, `pipeline`): a card that says what the app is doing and what it waits for, and the run journal behind it. `SPEC-says-what-it-does.md` and `SPEC-setup-bar.md` (`app-shell`, `pipeline`, `library`): the setup says that existing songs are worked on too and asks for the bar; the cover has two switches; the texts say what "Just do it" changes. `SPEC-standings.md` (`app-shell`, `library`, `pipeline`): a declined item and a low-quality song have their own marks, a way back for each declined item, "Start over" for the whole song. `SPEC-changes-shown.md` (`app-shell`, `library`, `models`): the undo card shows before and after, the dialog of "Undo the last run" lists the songs, a failed model download says why. The word list is `docs/wording.md`. No module's scope line changes.
 
+Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; one delta spec, `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

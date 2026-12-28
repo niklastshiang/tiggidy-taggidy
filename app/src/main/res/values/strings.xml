@@ -4,6 +4,47 @@
 
     <!-- Titles of the four destinations -->
     <string name="title_settings">Settings</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Songs</string>
+    <string name="place_suggestions">Suggestions</string>
+    <string name="place_log">Log</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d song is waiting for your yes or no.</item>
+        <item quantity="other">%1$d songs are waiting for your yes or no.</item>
+    </plurals>
+    <string name="suggestions_none">No song is waiting for your answer. When the app finds something that you should decide, the song is here.</string>
+    <string name="log_sub">What the app changed in your songs.</string>
+    <string name="log_none">Nothing here yet. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
+    <string name="log_unreadable">The log could not be read. Open it again later.</string>
+    <string name="log_more">Only the newest %1$d changes are shown.</string>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Cover</string>
+    <string name="tile_genre_mood">Genre, mood</string>
+    <string name="tile_look">Look</string>
+    <string name="tile_running">What is running</string>
+    <string name="tile_bar_all">All %1$d items count</string>
+    <string name="tile_bar_some">%1$d of %2$d items count</string>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Covers you have stay as they are</string>
+    <string name="tile_models_ready">Models ready</string>
+    <string name="tile_models_missing">Models not downloaded</string>
+    <string name="tile_models_waiting">Download still to finish</string>
+    <string name="tile_models_failed">The download failed</string>
+    <string name="tile_work_line">%1$s, look every %2$s</string>
+    <string name="tile_acoustid_none">Not connected</string>
+    <string name="tile_look_week">%1$s, by week</string>
+    <string name="tile_look_day">%1$s, by day</string>
+    <string name="tile_look_month">%1$s, by month</string>
+    <string name="tile_undo_room">Takes %1$s</string>
+    <string name="tile_undo_none">No data</string>
+    <string name="tile_running_none">Nothing at the moment</string>
+    <string name="tile_running_job">A run is at work</string>
+    <string name="tile_setup_done">Everything is allowed</string>
+    <string name="tile_setup_open">Not allowed: %1$d</string>
+    <string name="tile_about_version">Version %1$s</string>
 
     <!-- Names of the requirements, as the notices list them -->
     <string name="requirement_read_media_audio">Music access</string>
@@ -1033,9 +1074,6 @@
         <item quantity="one">%1$d suggestion</item>
         <item quantity="other">%1$d suggestions</item>
     </plurals>
-    <string name="list_suggestions_short">With suggestions</string>
-    <string name="list_suggestions_filter">Only songs with suggestions</string>
-    <string name="search_none_suggestions">“%1$s” is on, so songs without suggestions are not searched.</string>
     <plurals name="list_sugg_title">
         <item quantity="one">%1$d song has suggestions</item>
         <item quantity="other">%1$d songs have suggestions</item>

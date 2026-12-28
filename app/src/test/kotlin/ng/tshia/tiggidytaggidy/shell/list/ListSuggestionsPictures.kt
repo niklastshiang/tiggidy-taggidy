@@ -99,6 +99,12 @@ abstract class ListSuggestionsPictures(private val lang: String) {
                 suggestionSongs = 12,
                 writableSongs = 9,
                 newSongs = rows(mode == WriteMode.MANUAL, mode),
+                suggested =
+                    rows(mode == WriteMode.MANUAL, mode)
+                        .flatMap { it.rows }
+                        .filter { it.suggestions > 0 },
+                // The card and the question of the manual mode are at the place Suggestions.
+                onlySuggestions = mode == WriteMode.MANUAL,
             )
 
     private class Look(val state: ListState, val dark: Boolean, val scale: Float)
@@ -159,14 +165,26 @@ abstract class ListSuggestionsPictures(private val lang: String) {
     @Test fun manual() = every("manual", base(WriteMode.MANUAL))
 
     @Test
-    fun manualFiltered() =
+    fun manualSongs() =
         every(
-            "manual-filtered",
-            base(WriteMode.MANUAL).copy(onlySuggestions = true),
+            "manual-songs",
+            base(WriteMode.MANUAL).copy(onlySuggestions = false),
             scales = listOf(1f),
         )
 
     @Test fun automatic() = every("auto", base(WriteMode.AUTOMATIC))
+
+    @Test
+    fun automaticSuggestions() =
+        every("auto-suggestions", base(WriteMode.AUTOMATIC).copy(onlySuggestions = true))
+
+    @Test
+    fun noSuggestions() =
+        every(
+            "none",
+            base(WriteMode.MANUAL)
+                .copy(suggestionSongs = 0, writableSongs = 0, suggested = emptyList()),
+        )
 
     @Test
     fun question() =
@@ -244,8 +262,7 @@ abstract class ListSuggestionsPictures(private val lang: String) {
                 .copy(
                     accept =
                         AcceptAllPart(
-                            run =
-                                AcceptAllState(7, 3, 3, emptyMap(), null, null, AcceptAllEnd.DONE),
+                            run = AcceptAllState(7, 3, 3, emptyMap(), null, null, AcceptAllEnd.DONE),
                         ),
                     lastRunSongs = 3,
                     lastRunId = 7,

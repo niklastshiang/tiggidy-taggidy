@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -301,7 +302,7 @@ class SettingsScreenTest {
                 "Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.",
             )
             .assertExists()
-        compose.onNodeWithText("Cover", useUnmergedTree = true).assertDoesNotExist()
+        compose.onAllNodes(isToggleable() and hasText("Cover")).assertCountEquals(0)
         compose.onNodeWithText("Fill in missing covers").performClick()
         compose.onNodeWithText("Improve existing covers").performClick()
         assertEquals(listOf(false), coverFills)
@@ -503,7 +504,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun checkingLyricsFromLrclibIsAnOffSwitchInTheWorkSection() {
+    fun checkingLyricsFromLrclibIsAnOffSwitch() {
         show(state())
         compose.onNodeWithText("Check LRCLIB’s times on the phone").assertIsOff()
         compose
@@ -530,9 +531,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("1 week").assertExists()
         compose
             .onNodeWithContentDescription("Also look for new songs every")
-            .performSemanticsAction(
-                SemanticsActions.SetProgress,
-            ) {
+            .performSemanticsAction(SemanticsActions.SetProgress) {
                 val _ = it(2f)
             }
         compose.waitForIdle()
@@ -547,9 +546,7 @@ class SettingsScreenTest {
         labels.forEachIndexed { step, label ->
             compose
                 .onNodeWithContentDescription("Also look for new songs every")
-                .performSemanticsAction(
-                    SemanticsActions.SetProgress,
-                ) {
+                .performSemanticsAction(SemanticsActions.SetProgress) {
                     val _ = it(step.toFloat())
                 }
             compose.waitForIdle()
@@ -947,12 +944,16 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theTitleIsHeroTypeBackIs56dpAndTheSectionsHaveSectionTitles() {
-        show(state())
-        assertTrue(sizeOf("Settings") >= 34.sp)
+    fun aPagesTitleIsLargeBackIs56dpAndItsSectionsHaveSectionTitles() {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SettingsPage(SettingsPlace.LOOK, state(), PageActions(), onBack = { backs++ })
+            }
+        }
+        assertTrue(sizeOf("Look") >= 34.sp)
         compose.onNodeWithContentDescription("Back").assertHeightIsAtLeast(56.dp)
-        assertEquals(20.sp, sizeOf("Your bar"))
-        assertEquals(20.sp, sizeOf("Setup"))
+        assertEquals(20.sp, sizeOf("Colours"))
+        assertEquals(20.sp, sizeOf("Group new songs by"))
     }
 
     @Test

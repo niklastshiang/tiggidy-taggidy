@@ -1,8 +1,8 @@
 # Intent: release 9, settings you can see
 
-**Draft by Claude, 2026-12-28; not yet confirmed by the owner.** There was no interview: this is Claude's reading of the owner's
-request ("Bitte den Style der Einstellungen übernehmen. Vielleicht können wir auch die Leiste unten so ähnlich sinnvoll
-einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. The spec follows the confirmation.
+**Confirmed by the owner on 2026-12-28** with the choice "Kacheln und Leiste bauen" on the drawings. There was no interview: this
+is Claude's reading of the owner's request ("Bitte den Style der Einstellungen übernehmen. Vielleicht können wir auch die Leiste unten so ähnlich sinnvoll
+einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. Spec: `SPEC-settings-tiles.md`.
 
 - **Outcome:** the settings are a page of tiles instead of one long scroll. Each tile has a small picture and one line that
   show how it is set now; a tap opens a short page with that subject only, the picture at its head following each change.
@@ -24,11 +24,14 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. The spe
   | Setup | the requirements |
   | About | licences, news |
 
-- **First version, the bar at the bottom (the owner's question; Claude's proposal):** three places, Songs, Suggestions (with
-  the number of songs that have some) and Settings, and beside them a button of its own for "Work on songs now". It takes
+- **First version, the bar at the bottom (the owner's question; Claude's proposal, chosen by him):** four places, Songs, Suggestions (with
+  the number of songs that have some), Log and Settings, and beside them a button of its own for "Work on songs now". It takes
   over the icons for the settings and for that work from the top of the list, where up to four icons crowd the title. The
   suggestions are today's filtered list and its card as a place of their own, so the chip "With suggestions" goes. The bar
-  shows on these three places only, not in a song, an opened tile or the setup; back from the other two leads to the songs.
+  shows on these places only, not in a song, an opened tile or the setup; back from the others leads to the songs.
+- **First version, the log (the owner's idea after the confirmation: "Als Idee für v9 vielleicht noch ein Tab mit dem "Log", also
+  wann was gemacht wurde?"):** a fourth place in the bar, what the app changed in which song and when, from the undo data
+  that is kept already. Told to the owner with the drawing: a change that was undone is not in it.
 - **Afterwards:** a search in the settings, as Mornye has it.
 - **Distribution:** release 9, after release 8 is out.
 - **Success:** on the phone, every setting of release 8 is found and works as before; each tile's picture and line are right
@@ -36,8 +39,4 @@ einbauen?", with a link to Mornye). Drawings: `docs/drawings/release9/`. The spe
 - **Out of scope:** new settings, Mornye's profile card, its font, its player.
 - **Licence:** Mornye is LGPL-3.0-only (its `NOTICE`, read on 2026-12-28). It is written in Flutter, so the look is built anew in
   Compose; no code and no graphics are taken.
-- **Open, for the owner:** whether the bar comes, and with which places.
-- **Open, for the spec:**
-  - Where "Undo the last run" goes, an icon at the top of the list today: Claude proposes to leave it there.
-  - The bar beside the letters of A–Z, over the keyboard, and at font scale 2.
-  - The way a tile grows into its page together with the shell's own back gesture.
+- **Open:** nothing; what was open for the spec is settled there.

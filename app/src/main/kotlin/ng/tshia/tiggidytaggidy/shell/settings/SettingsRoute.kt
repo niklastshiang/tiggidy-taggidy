@@ -13,19 +13,21 @@ import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
+import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
 /**
- * The settings as the app shows them: [controller]'s state drawn by [SettingsScreen], the
- * requirements' fixes carried out through [FixLauncher] (the models' consent is part of Download),
- * and the state read again each time the screen comes to the front and every second while the model
- * download runs. [onTop] says whether the screen is the one on top: the shell keeps the previous
- * screen composed under it, and a screen only comes to the front when it is on top. [onLicences]
- * opens the licences, [onCleanUp] the clean-up of the lyrics, [onWhatIsNew] the news window.
- * [details] is the state holder of the section "What the app is doing" (SPEC-status 14): read when
- * the screen comes to the front and every second while it is on top; without it the section is not
- * shown.
+ * The settings as the app shows them: [controller]'s state drawn as [SettingsTiles] or, with a
+ * [place], as its [SettingsPage], the requirements' fixes carried out through [FixLauncher] (the
+ * models' consent is part of Download), and the state read again each time the screen comes to the
+ * front and every second while the model download runs. [onTop] says whether the screen is the one
+ * on top: the shell keeps the previous screen composed under it, and a screen only comes to the
+ * front when it is on top. [onLicences] opens the licences, [onCleanUp] the clean-up of the lyrics,
+ * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
+ * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
+ * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [suggestions]
+ * and [onPlace] are the bar's.
  */
 @Composable
 fun SettingsRoute(
@@ -37,7 +39,12 @@ fun SettingsRoute(
     onCleanUp: () -> Unit = {},
     onWhatIsNew: () -> Unit = {},
     details: StatusDetailsController? = null,
+    place: SettingsPlace? = null,
+    onOpen: (SettingsPlace) -> Unit = {},
+    suggestions: Int = 0,
+    onPlace: (Place) -> Unit = {},
 ) {
+    val shownDetails = details.takeIf { place == null || place == SettingsPlace.RUNNING }
     val context = LocalContext.current
     val dialog =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -53,7 +60,7 @@ fun SettingsRoute(
         controller.reload()
         // The owner may come back from approving the key in the browser.
         controller.checkAcoustId()
-        details?.reload()
+        shownDetails?.reload()
     }
 
     val state by controller.state.collectAsState()
@@ -67,35 +74,43 @@ fun SettingsRoute(
         } == true
     FollowWhile(onTop && downloading) { controller.reload() }
     // What the app is doing changes without a signal, so the section is read every second.
-    FollowWhile(onTop && details != null) { details?.reload() }
-    val shownDetails = details?.state?.collectAsState()?.value
+    FollowWhile(onTop && shownDetails != null) { shownDetails?.reload() }
+    val doing = shownDetails?.state?.collectAsState()?.value
     val waiting = state?.acoustId?.standing is KeyStanding.Waiting
     FollowWhile(onTop && waiting, ACOUSTID_EVERY_MILLIS) { controller.checkAcoustId() }
     val open =
         remember(context) {
             { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         }
-    state?.let { shown ->
-        SettingsScreen(
-            shown,
-            onBack = onBack,
-            onBar = controller::setOnBar,
-            onCoverFill = controller::setCoverFill,
-            onCoverImprove = controller::setCoverImprove,
-            onGrouping = controller::setGrouping,
-            onCoverQuality = controller::setCoverQuality,
-            onColours = controller::setColours,
-            onColourBlock = controller::setColourBlock,
-            onWorkOnExisting = controller::setWorkOnExisting,
-            onCheckLyrics = controller::setCheckLyrics,
-            onInterval = controller::setInterval,
-            onDownload = controller::download,
-            onDeleteModels = controller::deleteModels,
-            onDeleteUndo = controller::deleteUndo,
-            onDownloadGenreMood = controller::downloadGenreMood,
-            onDeleteGenreMood = controller::deleteGenreMood,
-            onFix = { status -> controller.fix(status, launcher::launch) },
-            modifier = modifier,
+    val shown = state ?: return
+    if (place == null) {
+        SettingsTiles(shown, onOpen, modifier, doing, suggestions, onPlace, onTop)
+        return
+    }
+    SettingsPage(
+        place,
+        shown,
+        PageActions(
+            bar = controller::setOnBar,
+            coverFill = controller::setCoverFill,
+            coverImprove = controller::setCoverImprove,
+            coverQuality = controller::setCoverQuality,
+            grouping = controller::setGrouping,
+            colours = controller::setColours,
+            colourBlock = controller::setColourBlock,
+            writeMode = controller::setWriteMode,
+            confirmModeSwitch = controller::confirmModeSwitch,
+            cancelModeSwitch = controller::cancelModeSwitch,
+            workOnExisting = controller::setWorkOnExisting,
+            checkLyrics = controller::setCheckLyrics,
+            interval = controller::setInterval,
+            manualMetered = controller::setManualMetered,
+            download = controller::download,
+            deleteModels = controller::deleteModels,
+            downloadGenreMood = controller::downloadGenreMood,
+            deleteGenreMood = controller::deleteGenreMood,
+            deleteUndo = controller::deleteUndo,
+            fix = { status -> controller.fix(status, launcher::launch) },
             acoustId =
                 AcoustIdActions(
                     connect = { controller.connectAcoustId(open) },
@@ -105,18 +120,16 @@ fun SettingsRoute(
                     pasteClosed = controller::pasteClosed,
                     remove = controller::removeAcoustId,
                 ),
-            onLicences = onLicences,
-            onCleanUp = onCleanUp,
-            modeSwitch = modeSwitch,
-            onWriteMode = controller::setWriteMode,
-            onConfirmModeSwitch = controller::confirmModeSwitch,
-            onCancelModeSwitch = controller::cancelModeSwitch,
-            onNewsWanted = controller::setNewsWanted,
-            onWhatIsNew = onWhatIsNew,
-            details = shownDetails,
-            onManualMetered = controller::setManualMetered,
-        )
-    }
+            licences = onLicences,
+            cleanUp = onCleanUp,
+            newsWanted = controller::setNewsWanted,
+            whatIsNew = onWhatIsNew,
+        ),
+        onBack,
+        modifier,
+        modeSwitch,
+        doing,
+    )
 }
 
 /** How often a key waiting for its approval is asked about while the settings are shown. */
