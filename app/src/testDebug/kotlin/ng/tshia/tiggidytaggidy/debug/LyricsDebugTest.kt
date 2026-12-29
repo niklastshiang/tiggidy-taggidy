@@ -213,6 +213,20 @@ class LyricsDebugTest {
     }
 
     @Test
+    fun alignLogsTheCoresNotes() {
+        lyricsTextFile(filesDir, "a.mp3").also {
+            it.parentFile!!.mkdirs()
+            it.writeText(LRC)
+        }
+        align = { _, _, _, progress ->
+            progress.note("cores: 4 threads")
+            ALIGNED
+        }
+        val lines = controller().perform(LyricsAction.ALIGN, "a.mp3")
+        assertEquals("action=align note cores: 4 threads", lines[1])
+    }
+
+    @Test
     fun alignWithAnLrcReferenceLogsEverything() {
         lyricsTextFile(filesDir, "a.mp3").also {
             it.parentFile!!.mkdirs()

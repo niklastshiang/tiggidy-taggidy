@@ -554,7 +554,7 @@ class Pipeline(
             put(SuggestionItem.NAME, "musicbrainz")
         }
         for (item in FROM_THE_RELEASE) put(item, "musicbrainz")
-        if (found?.cover != null) put(SuggestionItem.COVER, "cover_archive")
+        if (found?.cover != null) put(SuggestionItem.COVER, found.coverOrigin.source)
         if (found?.bpm != null) put(SuggestionItem.BPM, "measured")
         if (found?.trackGain != null) put(SuggestionItem.LOUDNESS, "measured")
         if (found?.genres != null) put(SuggestionItem.GENRE, "musicbrainz")

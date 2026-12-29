@@ -465,7 +465,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Trabajar mientras se carga</string>
-    <string name="setup_battery_text">Sincronizar las letras lleva unos 10 minutos por canción. En segundo plano, Android solo lo permite con el ajuste de batería «Sin restricciones».</string>
+    <string name="setup_battery_text">Sincronizar las letras lleva unos 5 minutos por canción. En segundo plano, Android solo lo permite con el ajuste de batería «Sin restricciones».</string>
     <string name="setup_battery_action">Poner «Sin restricciones»</string>
     <string name="setup_battery_state_off">Batería: Optimizado</string>
     <string name="setup_battery_state_on">Batería: Sin restricciones</string>
@@ -473,9 +473,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Descargar los modelos de letras</string>
     <string name="setup_models_text">Para sincronizar las letras en el propio teléfono, la app descarga una vez dos modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="setup_models_part_text">Para sincronizar las letras en el propio teléfono, a la app le falta todavía una parte de los modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
     <string name="setup_models_action">Descargar</string>
     <string name="setup_models_state_off">Sin descargar</string>
     <string name="setup_models_state_waiting">Esperando una red sin límite de datos</string>
+    <string name="setup_models_state_waiting_part">Esperando una red sin límite de datos: faltan %1$s</string>
     <string name="setup_models_state_downloading">Descargando: %1$s de %2$s</string>
     <string name="setup_models_state_on">Descargados</string>
     <string name="setup_genre_mood_title">Modelos de género y ambiente</string>
@@ -539,6 +541,7 @@
         <item quantity="other">%1$d canciones esperan a que se sincronicen sus letras.</item>
     </plurals>
     <string name="notice_models_title">Modelos de letras sin descargar</string>
+    <string name="notice_model_title">Nuevo modelo de letras no descargado</string>
     <string name="notice_models_text">%1$s, solo con una red sin límite de datos (normalmente wifi).</string>
     <string name="list_genre_mood_title">Género y ambiente</string>
     <string name="list_genre_mood_text">Para reconocer el género y el ambiente en el teléfono, la app descarga una vez tres modelos: %1$s, solo sin límite de datos.</string>
@@ -674,7 +677,7 @@
         <item quantity="other">%1$d canciones esperan la sincronización.</item>
     </plurals>
     <string name="sync_none">Aún no hay canciones que esperen la sincronización.</string>
-    <string name="sync_cost">Sincronizar una canción lleva unos 10 minutos, también sin cargador. Eso gasta batería y calienta el teléfono.</string>
+    <string name="sync_cost">Sincronizar una canción lleva unos 5 minutos, también sin cargador. Eso gasta batería y calienta el teléfono.</string>
     <string name="sync_stop">La app se detiene cuando la batería llega al %1$d %% y el teléfono no se está cargando.</string>
     <string name="sync_no_models">Los modelos de letras no están descargados. Sin ellos no hay sincronización: solo se buscan canciones nuevas, letras, etiquetas y portadas.</string>
     <string name="sync_no_battery">No se sincronizará nada: falta el ajuste de batería «Sin restricciones».</string>
@@ -1023,7 +1026,7 @@
     <string name="settings_work_existing">Procesar también las canciones existentes</string>
     <string name="settings_work_existing_sub">Las canciones nuevas van siempre primero. Una gran colección de discos necesita muchas noches de carga.</string>
     <string name="settings_work_check">Comprobar los tiempos de LRCLIB en el teléfono</string>
-    <string name="settings_work_check_sub">Unos 10 minutos por canción, solo durante la carga o con «Procesar ahora»</string>
+    <string name="settings_work_check_sub">Unos 5 minutos por canción, solo durante la carga o con «Procesar ahora»</string>
     <string name="settings_interval_title">Buscar canciones nuevas también a intervalos</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1036,7 +1039,7 @@
     <string name="settings_work_metered_on">Activado: las búsquedas de esa pasada pueden usar una red con límite de datos.</string>
     <string name="settings_models_title">Modelos de letras</string>
     <string name="settings_model_aligner">Sincronización (MMS)</string>
-    <string name="settings_model_separation">Separación de la voz (Demucs)</string>
+    <string name="settings_model_separation">Separación de la voz (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Listo</string>
     <string name="settings_model_missing">Sin descargar</string>
@@ -1058,7 +1061,7 @@
     <string name="settings_consent_title">¿Descargar los modelos de letras?</string>
     <string name="settings_consent_text">%1$s, solo con una red sin límite de datos (normalmente wifi). La descarga empieza en cuanto haya una red así.</string>
     <string name="notice_storage_short">Queda poco espacio: no se pueden cambiar canciones</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, no comercial. htdemucs: código MIT, licencia de los pesos sin aclarar, quizá no comercial.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, no comercial. HTD_16k de KTibow: declarado MIT, pero publicado sin texto de licencia. Las licencias de los modelos de los que aprendió no están aclaradas, quizá no comerciales.</string>
     <string name="settings_delete_title">¿Eliminar los modelos de letras?</string>
     <string name="settings_delete_text">Se liberan %1$s. Las letras no se podrán sincronizar en el teléfono hasta que se descarguen de nuevo los modelos.</string>
     <string name="settings_delete_confirm">Eliminar</string>
@@ -1250,7 +1253,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">No forman parte de la app; se descargan si aceptas.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, no comercial</string>
-    <string name="licences_model_htdemucs">Código MIT, licencia de los pesos sin aclarar, quizá no comercial</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow: declarado MIT, pero publicado sin texto de licencia. Las licencias de los modelos de los que aprendió no están aclaradas, quizá no comerciales.</string>
     <string name="licences_gm_hint">No forman parte de la app; se descargan si aceptas, sin cambios, desde github.com/niklastshiang/models y se comprueban con su SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, no comercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: «Music Representation Learning Based on Editorial Metadata from Discogs», ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, no comercial · Music Technology Group, Universitat Pompeu Fabra · la cabeza MTG-Jamendo de ambiente y tema sobre EffNet</string>
@@ -1336,6 +1339,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · mismo álbum «%1$s»</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Tu propia portada, reducida</string>
+    <string name="song_sugg_source_album_cover">Otra canción del álbum</string>
     <string name="song_sugg_source_measured">Medido en tu teléfono</string>
     <string name="song_sugg_source_heard">Reconocido de oído en tu teléfono</string>
     <string name="song_sugg_source_aligned">Sincronizada en tu teléfono</string>
@@ -1639,15 +1644,15 @@
     <string name="news_9_4_text">Si la app no reconoce una canción, la buscas y eliges el resultado correcto. El botón está en la canción.</string>
     <string name="news_9_5_title">Exclusiones</string>
     <string name="news_9_5_text">La app ya no toca las carpetas y canciones que excluyes. Lo encuentras en los ajustes y en el menú de una canción.</string>
-    <string name="news_10_catcher">¿Subir el volumen? No hace falta.</string>
-    <string name="news_10_1_title">Todas las canciones al mismo volumen</string>
-    <string name="news_10_1_text">La app mide el volumen durante la carga y lo escribe en la canción. Los reproductores que conocen ReplayGain ponen entonces todas las canciones al mismo volumen. Al principio está desactivado, en «Tus criterios».</string>
-    <string name="news_10_2_title">Artista del álbum y número de disco</string>
-    <string name="news_10_2_text">Dos puntos más para tus criterios: mantienen juntos los álbumes con invitados y ponen en orden los álbumes dobles. Al principio también están desactivados.</string>
-    <string name="news_10_3_title">Portadas más grandes</string>
-    <string name="news_10_3_text">«Calidad de la portada» significa ahora 500, 800 o 1000 píxeles. Las portadas por debajo de tu elección se buscan de nuevo.</string>
-    <string name="news_10_4_title">Las portadas grandes siguen siendo grandes</string>
-    <string name="news_10_4_text">La app ya no reduce las portadas por su cuenta. Si lo quieres, la página «Portada» tiene un interruptor para ello, y tú eliges el tamaño.</string>
+    <string name="news_10_catcher">Letras a doble tempo</string>
+    <string name="news_10_1_title">Letras sincronizadas más rápido</string>
+    <string name="news_10_1_text">Sincronizar la letra de una canción lleva ahora unos 5 minutos en vez de 10. Para eso, la app descarga una vez un modelo más pequeño (26 MB, por wifi).</string>
+    <string name="news_10_2_title">Todas las canciones al mismo volumen</string>
+    <string name="news_10_2_text">La app mide el volumen durante la carga y lo escribe en la canción. Los reproductores que conocen ReplayGain ponen entonces todas las canciones al mismo volumen. Al principio está desactivado, en «Tus criterios».</string>
+    <string name="news_10_3_title">Artista del álbum y número de disco</string>
+    <string name="news_10_3_text">Dos puntos más para tus criterios: mantienen juntos los álbumes con invitados y ponen en orden los álbumes dobles. Al principio también están desactivados.</string>
+    <string name="news_10_4_title">Portadas más grandes</string>
+    <string name="news_10_4_text">«Calidad de la portada» significa ahora 500, 800 o 1000 píxeles. Las portadas por debajo de tu elección se buscan de nuevo. La app solo reduce las portadas grandes si tú quieres.</string>
     <string name="news_10_5_title">Canciones nuevas, contadas</string>
     <string name="news_10_5_text">Un número en «Canciones» dice cuántas canciones nuevas no has visto todavía. Desaparece en cuanto las miras.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>

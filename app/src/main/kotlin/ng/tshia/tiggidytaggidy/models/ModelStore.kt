@@ -75,8 +75,16 @@ enum class ModelGroup(
     val manifest: Manifest,
     val consentKey: String,
     val workName: String,
+    /** Files of earlier versions of the app that nothing reads any more, by name. */
+    val retired: List<String> = emptyList(),
 ) {
-    LYRICS("lyrics", Manifest.PINNED, "consent", ModelDownloadScheduler.WORK),
+    LYRICS(
+        "lyrics",
+        Manifest.PINNED,
+        "consent",
+        ModelDownloadScheduler.WORK,
+        retired = listOf("htdemucs.onnx"),
+    ),
     GENRE_MOOD(
         "genre-mood",
         Manifest.GENRE_MOOD,
@@ -87,6 +95,10 @@ enum class ModelGroup(
     /** Where the store keeps that the user decided about this group (see [ModelStore.decided]). */
     val decidedKey: String
         get() = "decided.$id"
+
+    /** Where the store keeps which files a download was asked for (see [ModelStore.toFetch]). */
+    val askedKey: String
+        get() = "asked.$id"
 
     companion object {
         /** The group with [id], or null. */
@@ -105,6 +117,8 @@ class ModelStore(
     private val manifest: Manifest = Manifest.PINNED,
     private val consentKey: String = ModelGroup.LYRICS.consentKey,
     private val decidedKey: String = ModelGroup.LYRICS.decidedKey,
+    private val askedKey: String = ModelGroup.LYRICS.askedKey,
+    private val retired: List<String> = emptyList(),
 ) {
     /** Whether the user agreed to the download. */
     val hasConsent: Boolean
@@ -142,15 +156,60 @@ class ModelStore(
         return finalFile(file).takeIf { stateOf(file) == FileState.Ready }
     }
 
+    /**
+     * Records the files a download that is asked for now has to fetch: those that are not ready. A
+     * record that still names one of them is the same download going on and stays, so what it has
+     * already fetched keeps counting (SPEC-lyrics-speed 16).
+     */
+    fun noteAsked() {
+        val missing = notReady().map { it.name }.toSet()
+        if (missing.isEmpty() || missing.any { it in asked() }) return
+        prefs.edit { putStringSet(askedKey, missing) }
+    }
+
+    /**
+     * The files the download has to fetch: those recorded when it was asked for ([noteAsked]) and
+     * every other that is not ready. Empty when all are ready.
+     */
+    fun toFetch(): List<ModelFile> {
+        val missing = notReady()
+        if (missing.isEmpty()) return emptyList()
+        val asked = asked()
+        return manifest.files.filter { it in missing || it.name in asked }
+    }
+
+    private fun notReady() = manifest.files.filter { stateOf(it) != FileState.Ready }
+
+    private fun asked(): Set<String> = prefs.getStringSet(askedKey, null).orEmpty()
+
+    /**
+     * Removes what an earlier version of the app downloaded and this one cannot use: the [retired]
+     * files, their part files and their stored failures, and nothing else (SPEC-lyrics-speed 13). A
+     * file that cannot be deleted is logged and tried again at the next call.
+     */
+    fun deleteRetired() {
+        for (name in retired) {
+            for (file in listOf(File(dir, name), File(dir, "$name.part"))) {
+                if (file.exists() && !file.delete()) {
+                    Log.w(TAG, "the old model file ${file.name} could not be deleted")
+                }
+            }
+            val failure = failureKey(name)
+            if (prefs.contains(failure)) prefs.edit { remove(failure) }
+        }
+    }
+
     /** Removes this group's model files and parts and failures, and takes its consent back. */
     fun delete() {
+        deleteRetired()
         manifest.files.forEach {
             finalFile(it).delete()
             partFile(it).delete()
         }
         prefs.edit {
-            manifest.files.forEach { remove(failureKey(it)) }
+            manifest.files.forEach { remove(failureKey(it.name)) }
             remove(consentKey)
+            remove(askedKey)
         }
     }
 
@@ -169,17 +228,19 @@ class ModelStore(
         var finished = 0L
         for (file in manifest.files) {
             if (stateOf(file) != FileState.Ready) {
-                prefs.edit { remove(failureKey(file)) }
+                prefs.edit { remove(failureKey(file.name)) }
                 val failure = fetch(source, file) { onProgress(finished + it, total) }
                 prefs.edit {
-                    if (failure == null) remove(failureKey(file))
-                    else putString(failureKey(file), failure)
+                    if (failure == null) remove(failureKey(file.name))
+                    else putString(failureKey(file.name), failure)
                 }
             }
             finished += if (stateOf(file) == FileState.Ready) file.size else 0L
         }
         onProgress(finished, total)
-        return DownloadResult.Finished(state())
+        val result = DownloadResult.Finished(state())
+        if (result.allReady) prefs.edit { remove(askedKey) }
+        return result
     }
 
     /** Fetches one file; returns the failure reason, or null when it is ready. */
@@ -263,7 +324,7 @@ class ModelStore(
 
     private fun stateOf(file: ModelFile): FileState {
         if (finalFile(file).isFile) return FileState.Ready
-        prefs.getString(failureKey(file), null)?.let {
+        prefs.getString(failureKey(file.name), null)?.let {
             return FileState.Failed(it)
         }
         val part = partFile(file)
@@ -274,7 +335,7 @@ class ModelStore(
 
     private fun partFile(file: ModelFile) = File(dir, file.name + ".part")
 
-    private fun failureKey(file: ModelFile) = "failure." + file.name
+    private fun failureKey(name: String) = "failure.$name"
 
     private fun hashInto(digest: MessageDigest, part: File) {
         part.inputStream().use { input ->
@@ -305,6 +366,8 @@ fun modelStore(context: Context, group: ModelGroup) =
         group.manifest,
         group.consentKey,
         group.decidedKey,
+        group.askedKey,
+        group.retired,
     )
 
 /** The store of the lyrics' models. */

@@ -9,6 +9,58 @@ from the kickoff follows below.
       (duplicates-3), the card, the pages and the log (app-shell-164); `SPEC-duplicates.md`.
 - [ ] On a phone: the list at the end of the spec.
 
+## Release 10: faster timing of lyrics (plan: `tasks/plan-release-10.md`, "Speed"; `SPEC-lyrics-speed.md`)
+
+- [x] **lyrics-18**: HTD_16k separates, htdemucs is gone (rules 1 to 3). Its tests were seen red one by one by changing the finished
+      code (scale, padding, zero filling, size check, cancel, chunk count, input name), not by writing them before it.
+- [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
+      frame count of short pieces against the real MMS (lyrics-20).
+- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
+      `core/examples/evaluate_speed.rs` (`spikes/speed/core.sh` runs it); tried in the cloud with stand-in models and sound only.
+      Run on 2026-12-29 on another computer of the owner's (Core i5-8365U, WSL), the 12 songs copied from the phone, the stored figures
+      from his Linux computer. Criterion 1 met: 89.0 % within 1 s, 4.0 % over 3 s; hard electronic 88.2 % and 6.9 %; lowest
+      agreement 0.62, confidence 0.20. Criterion 3 met. Criterion 2 missed as it runs there: **15 of 132** wrong texts pass (limit 9).
+      That CPU has no VNNI, where ONNX Runtime saturates `mms.onnx`'s 8-bit products; with `session.x64quantprecision` = 1 (a
+      local change, not committed) it is **8**, 89.2 % within 1 s. The phone's CPU should calculate exactly; not measured there.
+      Starts: 60 of 687 lines are over 20 ms from the stored `htd-skip40` (54 in the precise mode, cause open), but in the 8 songs
+      concerned the core and the spike's own program (at 3510d808) agree on every line on that computer; the other 4 songs equal the
+      stored starts. Still running: the wrong texts of the spike's program there, `demucs` among its ways.
+- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides. The owner had release 10 merged on 2026-12-29 knowing both figures,
+      before the last comparison was done.
+- [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
+      note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
+- [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
+- [x] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
+- [ ] Checkpoint `lyrics`, cores: a first look on the phone if the owner agrees. Reviewed on 2026-12-29 without knowledge of the
+      session: with the real models the core separates bit for bit as the spike (synthetic sound), and the computed frame count of ten
+      lengths is the real MMS's. Mended: a song waiting for timing and genre was not heard while the new file was missing.
+- [x] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10). Downloaded from the app's URL on 2026-12-29:
+      26,146,702 B, SHA-256 `1a91f51a11743ad07ff2bc1ac1326b1d9a55e624e131f796776b224faf335f49`, as pinned.
+- [x] **models-48**: The old file goes (rule 13).
+- [x] **models-49**: The missing file is asked for without a tap (rules 11, 12). That a stopped download goes on is held by
+      `aStoppedJobStopsAtOnceKeepsThePartAndResumesLater`, which was there.
+- [x] **models-50**: A library run after the download (rule 15).
+- [x] **models-51**: The record of what a download has to fetch (rule 16). The tests of models-47 to 51 and pipeline-53 were written
+      in the cloud, where the Android part does not build, so none was seen red; CI ran them green first.
+- [x] **pipeline-53**: Songs across the change (rules 14, 15, 18). Tests only: they hold behaviour that was there.
+- [ ] Checkpoint `models`, the upgrade over the old files, end to end.
+- [x] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
+- [x] **app-shell-177**: The step and the notice name what is missing (rule 16). Its tests and those of 176 and 178 were not seen red
+      (the cloud does not build the Android part).
+- [x] **app-shell-178**: The names and the licence lines (rule 20).
+- [x] **app-shell-179**: The papers and the news (rule 20). The README's changes, the news sentence (at the end of the last point) and
+      the notes are drafts for the owner; the time per song waits for the phone.
+- [ ] Checkpoint `app-shell`, `scripts/check.sh task` green, coverage kept.
+- [ ] **lyrics-24**: Phone and owner: the real app timed, release 9 first; screen off and locked longer; app opened and left (criterion 4).
+      Pixel 9 Pro XL, 2026-12-29, debug build, service in the background, screen on, charging, battery 35 degrees at the start, one
+      song of 3:37: release 9 10 min 9 s and 2.6 GB (`VmHWM`), release 10 3 min 58 s and 1.2 GB, 3 threads on CPUs 4 to 6, no
+      reopening. 19 of 21 lines start within 0.02 s of release 9's, one is 0.16 s and one 1.78 s apart. The Pixel 6 is open.
+- [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).
+      Pixel 9 Pro XL, 2026-12-29: database 23 to 25 whole, 734 songs and the settings kept, the old file gone, the others there, the
+      notice names 26 MB. Open: the download by itself, which that network's firewall kept from starting (the owner looks at it with
+      the draft release's APK), and the Pixel 6.
+- [ ] **app-shell-181**: Owner: time per song ("about 5 minutes", owner, 2026-12-29), licence line, notice title, news sentence.
+
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 
 - [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
@@ -3019,6 +3071,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       optimisation saved to disk, XNNPACK or other execution providers again inside the app, a
       smaller or differently quantised separator, overlapping the two passes, reusing work between
       them. Results and options go to the owner.
+      **2026-12-28, for release 10:** the owner chose all three steps of the proposal, tested first
+      (a smaller separator, the service's cores, pieces without vocals left out). The tests are
+      written: `spikes/speed/RESULTS.md`. Open: running them (accuracy on the Linux PC, times on the Pixel).
 
 ### Feature ideas for later (owner, 2026-12-02)
 

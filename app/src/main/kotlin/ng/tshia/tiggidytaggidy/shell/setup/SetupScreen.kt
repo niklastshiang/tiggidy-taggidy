@@ -112,6 +112,8 @@ fun SetupStepScreen(
         (fix as? Fix.DownloadModels)
             ?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }
             .orEmpty()
+    // "Two models" is said only while both are to come.
+    val onlyPart = (fix as? Fix.DownloadModels)?.let { it.part > 0 } == true
     Column(
         modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
     ) {
@@ -131,7 +133,7 @@ fun SetupStepScreen(
                     ),
             )
             Text(
-                stringResource(texts.text, size),
+                stringResource(if (onlyPart) R.string.setup_models_part_text else texts.text, size),
                 Modifier.padding(top = 14.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 17.sp,

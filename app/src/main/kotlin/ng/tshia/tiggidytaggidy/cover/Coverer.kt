@@ -20,14 +20,31 @@ import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.plan
 import ng.tshia.tiggidytaggidy.library.FileStamp
 
+/** Where a cover to write comes from; [source] is what a suggestion kept of it says. */
+enum class CoverOrigin(val source: String) {
+    /** The Cover Art Archive. */
+    ARCHIVE("cover_archive"),
+
+    /** The file itself: its own cover, made smaller. */
+    OWN("own_cover"),
+
+    /** Another song of the album. */
+    ALBUM("album_cover"),
+}
+
 /** What working on a song's cover came to. */
 sealed interface CoverResult {
     /**
      * Write [bytes] as the song's cover; [replaced] names the release of a wrong cover, [standIn]
-     * the release the picture is from when that is not the song's album.
+     * the release the picture is from when that is not the song's album, [origin] where the picture
+     * was taken from.
      */
-    class Write(val bytes: ByteArray, val replaced: String?, val standIn: String? = null) :
-        CoverResult
+    class Write(
+        val bytes: ByteArray,
+        val replaced: String?,
+        val standIn: String? = null,
+        val origin: CoverOrigin = CoverOrigin.ARCHIVE,
+    ) : CoverResult
 
     /** Nothing to write, for [reason]. */
     data class Nothing(val reason: String) : CoverResult
@@ -167,7 +184,7 @@ class Coverer(
                     val shrunk =
                         madeSmaller(current, sizes.maxSide)
                             ?: return done("too large, and could not be made smaller")
-                    return write(uri, current, shrunk, replaced)
+                    return write(uri, current, shrunk, replaced, origin = CoverOrigin.OWN)
                 }
                 is CoverStep.TakeFromAlbum -> {
                     val bytes =
@@ -177,7 +194,8 @@ class Coverer(
                         Pictures.prepared(bytes, sizes.maxSide)
                             ?: bytes.takeIf(Pictures::isWritable)
                             ?: return done("the album's cover cannot be written")
-                    return write(uri, current, writable, null, memory.standIn(next.from.toUri()))
+                    val theirs = memory.standIn(next.from.toUri())
+                    return write(uri, current, writable, null, theirs, CoverOrigin.ALBUM)
                 }
                 is CoverStep.Compare -> {
                     val right =
@@ -265,7 +283,8 @@ class Coverer(
         val shrunk = if (tooLarge) madeSmaller(current, sizes.maxSide) else null
         val standIn = (recalled as? CoverRecalled.StandIn)?.release
         if (shrunk != null) {
-            return write(uri, current, shrunk, (recalled as? CoverRecalled.Done)?.replaced, standIn)
+            val replaced = (recalled as? CoverRecalled.Done)?.replaced
+            return write(uri, current, shrunk, replaced, standIn, CoverOrigin.OWN)
         }
         if (recalled !is CoverRecalled.NoneFound) {
             // The larger step it was done for stays: going back to it is no new work.
@@ -294,9 +313,10 @@ class Coverer(
         bytes: ByteArray,
         replaced: String?,
         standIn: String? = null,
+        origin: CoverOrigin = CoverOrigin.ARCHIVE,
     ): CoverResult {
         before.keep(uri, current)
-        return CoverResult.Write(bytes, replaced, standIn)
+        return CoverResult.Write(bytes, replaced, standIn, origin)
     }
 
     private fun wrongStays(uri: Uri, stamp: FileStamp, was: String): CoverResult {

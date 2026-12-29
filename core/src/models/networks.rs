@@ -4,7 +4,6 @@
 
 use std::path::Path;
 
-use super::ffi::{ModelKind, inputs_for};
 use super::{Input, ModelError, Output, Session, Settings};
 
 /// What MMS says about a piece of audio: `frames` rows of `labels` scores, row-major in `data`.
@@ -68,87 +67,61 @@ impl Mms {
     }
 }
 
-/// Both outputs of one Demucs window, in the model's order.
-#[derive(Debug, Clone, PartialEq)]
-pub struct DemucsOut {
-    /// The first output (the separated waveform, `wave`).
-    pub first: Output,
-    /// The second output.
-    pub second: Output,
-}
+/// The shape of `HTD_16k`'s input and output: one chunk, real and imaginary part of two channels, the
+/// lowest 1536 bins, 336 frames.
+pub const HTD_SHAPE: [usize; 4] = [1, 4, 1536, 336];
 
-/// The `HTDemucs` inner network: one fixed-size window and its spectrogram per run.
+/// The `HTD_16k` separation network: the spectrogram of one chunk in, that of its vocals out.
 #[derive(Debug)]
-pub struct Demucs {
+pub struct Htd {
     session: Session,
-    mix_shape: Vec<usize>,
-    mag_shape: Vec<usize>,
+    input: String,
+    shape: Vec<usize>,
 }
 
-impl Demucs {
-    /// Opens the model at `path` for the shapes of the real network (`inputs_for`).
+impl Htd {
+    /// Opens the model at `path` for the shape of the real network (`HTD_SHAPE`).
     ///
     /// # Errors
     ///
-    /// What `Session::open` returns.
+    /// As `open_with_shape`.
     pub fn open(path: &Path, settings: Settings) -> Result<Self, ModelError> {
-        let mut shapes = inputs_for(ModelKind::Demucs).into_iter().map(|(_, s)| s);
-        let mix = shapes.next().unwrap_or_default();
-        let mag = shapes.next().unwrap_or_default();
-        Self::open_with_shapes(path, settings, mix, mag)
+        Self::open_with_shape(path, settings, HTD_SHAPE.to_vec())
     }
 
-    /// Like `open`, with the shapes of `mix` and `mag` given (small ones for tests).
+    /// Like `open`, with the shape of the input given (a small one for tests).
     ///
     /// # Errors
     ///
-    /// What `Session::open` returns.
-    pub fn open_with_shapes(
+    /// What `Session::open` returns; `Load` when the model has no input.
+    pub fn open_with_shape(
         path: &Path,
         settings: Settings,
-        mix_shape: Vec<usize>,
-        mag_shape: Vec<usize>,
+        shape: Vec<usize>,
     ) -> Result<Self, ModelError> {
+        let session = Session::open(path, settings)?;
+        // The file names its one input; its name is not written down anywhere else.
+        let input = session
+            .input_name()
+            .ok_or_else(|| ModelError::Load("the model has no input".into()))?;
         Ok(Self {
-            session: Session::open(path, settings)?,
-            mix_shape,
-            mag_shape,
+            session,
+            input,
+            shape,
         })
     }
 
-    /// Runs one window: `mix` (the audio) and `mag` (its spectrogram), each with exactly as many
-    /// values as its shape holds.
+    /// Runs one chunk (as many values as the shape holds) and returns the first output.
     ///
     /// # Errors
     ///
-    /// `Input` for a wrong length; `Run` when the runtime fails or the model has no two outputs.
-    pub fn run_window(&mut self, mix: &[f32], mag: &[f32]) -> Result<DemucsOut, ModelError> {
-        for (name, shape, data) in [("mix", &self.mix_shape, mix), ("mag", &self.mag_shape, mag)] {
-            let expected: usize = shape.iter().product();
-            if data.len() != expected {
-                return Err(ModelError::Input(format!(
-                    "{name} holds {} values, a window needs {expected} (shape {shape:?})",
-                    data.len()
-                )));
-            }
-        }
-        let outputs = self.session.run(&[
-            Input {
-                name: "mix",
-                shape: &self.mix_shape,
-                data: mix,
-            },
-            Input {
-                name: "mag",
-                shape: &self.mag_shape,
-                data: mag,
-            },
-        ])?;
-        let mut outputs = outputs.into_iter();
-        match (outputs.next(), outputs.next(), outputs.next()) {
-            (Some(first), Some(second), None) => Ok(DemucsOut { first, second }),
-            _ => Err(ModelError::Run("expected exactly two outputs".into())),
-        }
+    /// `Input` for a wrong length; `Run` when the runtime fails or gives no output.
+    pub fn run(&mut self, spec: &[f32]) -> Result<Output, ModelError> {
+        first(self.session.run(&[Input {
+            name: &self.input,
+            shape: &self.shape,
+            data: spec,
+        }])?)
     }
 }
 

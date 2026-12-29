@@ -497,7 +497,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Praca podczas ładowania</string>
-    <string name="setup_battery_text">Synchronizacja tekstu trwa około 10 minut na utwór. W tle Android pozwala na to tylko z ustawieniem baterii „Bez ograniczeń”.</string>
+    <string name="setup_battery_text">Synchronizacja tekstu trwa około 5 minut na utwór. W tle Android pozwala na to tylko z ustawieniem baterii „Bez ograniczeń”.</string>
     <string name="setup_battery_action">Ustaw „Bez ograniczeń”</string>
     <string name="setup_battery_state_off">Bateria: Z optymalizacją</string>
     <string name="setup_battery_state_on">Bateria: Bez ograniczeń</string>
@@ -505,9 +505,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Pobierz modele tekstów</string>
     <string name="setup_models_text">Aby synchronizować teksty na samym telefonie, aplikacja raz pobiera dwa modele: %1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
+    <string name="setup_models_part_text">Aby synchronizować teksty na samym telefonie, aplikacja potrzebuje jeszcze części modeli: %1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
     <string name="setup_models_action">Pobierz</string>
     <string name="setup_models_state_off">Niepobrane</string>
     <string name="setup_models_state_waiting">Czeka na sieć bez limitu danych</string>
+    <string name="setup_models_state_waiting_part">Czeka na sieć bez limitu danych: jeszcze %1$s</string>
     <string name="setup_models_state_downloading">Pobieranie: %1$s z %2$s</string>
     <string name="setup_models_state_on">Pobrane</string>
     <string name="setup_genre_mood_title">Modele gatunku i nastroju</string>
@@ -572,6 +574,7 @@
         <item quantity="other">%1$d utworów czeka na synchronizację tekstu.</item>
     </plurals>
     <string name="notice_models_title">Modele tekstów niepobrane</string>
+    <string name="notice_model_title">Nowy model tekstów nie został pobrany</string>
     <string name="notice_models_text">%1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
     <string name="list_genre_mood_title">Gatunek i nastrój</string>
     <string name="list_genre_mood_text">Aby rozpoznawać gatunek i nastrój na telefonie, aplikacja raz pobiera trzy modele: %1$s, tylko bez limitu danych.</string>
@@ -720,7 +723,7 @@
         <item quantity="other">%1$d utworów czeka na synchronizację.</item>
     </plurals>
     <string name="sync_none">Żaden utwór nie czeka jeszcze na synchronizację.</string>
-    <string name="sync_cost">Synchronizacja utworu trwa około 10 minut, także bez ładowarki. Zużywa baterię i nagrzewa telefon.</string>
+    <string name="sync_cost">Synchronizacja utworu trwa około 5 minut, także bez ładowarki. Zużywa baterię i nagrzewa telefon.</string>
     <string name="sync_stop">Aplikacja zatrzyma się, gdy bateria spadnie do %1$d %%, a telefon nie będzie się ładował.</string>
     <string name="sync_no_models">Modele tekstów nie są pobrane. Bez nich nie ma synchronizacji, działa tylko szukanie nowych utworów, tekstów, tagów i okładek.</string>
     <string name="sync_no_battery">Nic nie zostanie zsynchronizowane: brakuje ustawienia baterii „Bez ograniczeń”.</string>
@@ -1086,7 +1089,7 @@
     <string name="settings_work_existing">Przetwarzaj też obecne utwory</string>
     <string name="settings_work_existing_sub">Nowe utwory mają zawsze pierwszeństwo. Duża kolekcja płyt wymaga wielu nocy ładowania.</string>
     <string name="settings_work_check">Sprawdzaj czasy z LRCLIB na telefonie</string>
-    <string name="settings_work_check_sub">Około 10 minut na utwór, tylko podczas ładowania lub z „Przetwórz teraz”</string>
+    <string name="settings_work_check_sub">Około 5 minut na utwór, tylko podczas ładowania lub z „Przetwórz teraz”</string>
     <string name="settings_interval_title">Szukaj nowych utworów także co</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 godz.</string>
@@ -1099,7 +1102,7 @@
     <string name="settings_work_metered_on">Włączone: wyszukiwanie w tym przebiegu może używać sieci z limitem danych.</string>
     <string name="settings_models_title">Modele tekstów</string>
     <string name="settings_model_aligner">Synchronizacja (MMS)</string>
-    <string name="settings_model_separation">Oddzielanie wokalu (Demucs)</string>
+    <string name="settings_model_separation">Oddzielanie wokalu (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Gotowy</string>
     <string name="settings_model_missing">Niepobrane</string>
@@ -1121,7 +1124,7 @@
     <string name="settings_consent_title">Pobrać modele tekstów?</string>
     <string name="settings_consent_text">%1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi). Pobieranie zacznie się, gdy taka sieć będzie dostępna.</string>
     <string name="notice_storage_short">Mało miejsca: nie można zmieniać utworów</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, niekomercyjnie. htdemucs: kod MIT, licencja wag niejasna, być może niekomercyjna.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, niekomercyjnie. HTD_16k od KTibow: oznaczony jako MIT, ale opublikowany bez tekstu licencji. Licencje modeli, z których się uczył, są niejasne, być może niekomercyjne.</string>
     <string name="settings_delete_title">Usunąć modele tekstów?</string>
     <string name="settings_delete_text">Zwolni się %1$s. Tekstów nie da się synchronizować na telefonie, dopóki modele nie zostaną pobrane ponownie.</string>
     <string name="settings_delete_confirm">Usuń</string>
@@ -1316,7 +1319,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Nie są częścią aplikacji; pobierane za twoją zgodą.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, niekomercyjnie</string>
-    <string name="licences_model_htdemucs">Kod MIT, licencja wag niejasna, być może niekomercyjna</string>
+    <string name="licences_model_htd_16k">HTD_16k od KTibow: oznaczony jako MIT, ale opublikowany bez tekstu licencji. Licencje modeli, z których się uczył, są niejasne, być może niekomercyjne.</string>
     <string name="licences_gm_hint">Nie są częścią aplikacji; pobierane za twoją zgodą, bez zmian, z github.com/niklastshiang/models i sprawdzane z ich SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, niekomercyjnie · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, niekomercyjnie · Music Technology Group, Universitat Pompeu Fabra · głowica MTG-Jamendo dla nastroju i tematu na EffNet</string>
@@ -1404,6 +1407,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · ten sam album „%1$s”</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Twoja własna okładka, zmniejszona</string>
+    <string name="song_sugg_source_album_cover">Inny utwór z albumu</string>
     <string name="song_sugg_source_measured">Zmierzono na twoim telefonie</string>
     <string name="song_sugg_source_heard">Rozpoznano ze słuchu na twoim telefonie</string>
     <string name="song_sugg_source_aligned">Zsynchronizowano na twoim telefonie</string>
@@ -1734,15 +1739,15 @@
     <string name="news_9_4_text">Jeśli aplikacja nie rozpozna utworu, wyszukaj go i wybierz właściwy wynik. Przycisk jest w widoku utworu.</string>
     <string name="news_9_5_title">Pominięte</string>
     <string name="news_9_5_text">Aplikacja nie rusza już folderów i utworów, które pominiesz. Znajdziesz to w ustawieniach i w menu utworu.</string>
-    <string name="news_10_catcher">Podgłośnić? Nie trzeba.</string>
-    <string name="news_10_1_title">Wszystkie utwory równie głośne</string>
-    <string name="news_10_1_text">Aplikacja mierzy głośność podczas ładowania i zapisuje ją w utworze. Odtwarzacze znające ReplayGain odtwarzają wtedy wszystkie utwory równie głośno. Na początku wyłączone, w sekcji „Twoje wymagania”.</string>
-    <string name="news_10_2_title">Wykonawca albumu i numer płyty</string>
-    <string name="news_10_2_text">Dwa kolejne punkty twoich wymagań: albumy z gośćmi trzymają się razem, a albumy dwupłytowe mają właściwą kolejność. One też są na początku wyłączone.</string>
-    <string name="news_10_3_title">Większe okładki</string>
-    <string name="news_10_3_text">„Jakość okładki” oznacza teraz 500, 800 lub 1000 pikseli. Okładki poniżej twojego wyboru są wyszukiwane ponownie.</string>
-    <string name="news_10_4_title">Duże okładki zostają duże</string>
-    <string name="news_10_4_text">Aplikacja nie zmniejsza już okładek sama z siebie. Jeśli tego chcesz, na stronie „Okładka” jest przełącznik, a rozmiar wybierasz ty.</string>
+    <string name="news_10_catcher">Teksty w podwójnym tempie</string>
+    <string name="news_10_1_title">Szybsza synchronizacja tekstów</string>
+    <string name="news_10_1_text">Synchronizacja tekstu utworu trwa teraz około 5 minut zamiast 10. W tym celu aplikacja raz pobiera mniejszy model (26 MB, przez Wi-Fi).</string>
+    <string name="news_10_2_title">Wszystkie utwory równie głośne</string>
+    <string name="news_10_2_text">Aplikacja mierzy głośność podczas ładowania i zapisuje ją w utworze. Odtwarzacze znające ReplayGain odtwarzają wtedy wszystkie utwory równie głośno. Na początku wyłączone, w sekcji „Twoje wymagania”.</string>
+    <string name="news_10_3_title">Wykonawca albumu i numer płyty</string>
+    <string name="news_10_3_text">Dwa kolejne punkty twoich wymagań: albumy z gośćmi trzymają się razem, a albumy dwupłytowe mają właściwą kolejność. One też są na początku wyłączone.</string>
+    <string name="news_10_4_title">Większe okładki</string>
+    <string name="news_10_4_text">„Jakość okładki” oznacza teraz 500, 800 lub 1000 pikseli. Okładki poniżej twojego wyboru są wyszukiwane ponownie. Duże okładki aplikacja zmniejsza tylko wtedy, gdy tego chcesz.</string>
     <string name="news_10_5_title">Nowe utwory, policzone</string>
     <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>

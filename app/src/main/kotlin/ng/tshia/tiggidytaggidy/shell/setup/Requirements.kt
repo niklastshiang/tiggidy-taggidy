@@ -49,10 +49,15 @@ data class SetupFacts(
     val modelsReady: Boolean,
     /** The user agreed to the model download. */
     val modelsConsented: Boolean,
-    /** The size of all model files in bytes (441 MB). */
+    /** The size in bytes of the model files the download has to fetch: at first, all of them. */
     val modelBytes: Long,
-    /** The bytes of the model files already on the disk (finished files and part files). */
+    /** The bytes of those files already on the disk (finished files and part files). */
     val modelBytesOnDisk: Long = 0L,
+    /**
+     * How many files that is when it is only a part of them, as after an update that brings a new
+     * model; 0 when it is all (SPEC-lyrics-speed 16).
+     */
+    val modelsPart: Int = 0,
     /** Why the last download attempt failed; null when it did not. */
     val modelFailure: String? = null,
     /** Every file of the genre-and-mood models is ready. */
@@ -108,6 +113,8 @@ sealed interface Fix {
         val failure: String? = null,
         /** The group of files this consent and download are for. */
         val group: ModelGroup = ModelGroup.LYRICS,
+        /** How many files are to be fetched when they are only a part of the group; 0: all. */
+        val part: Int = 0,
     ) : Fix {
         /** Bytes have arrived and more are to come: what the download bar shows. */
         val underWay: Boolean
@@ -168,6 +175,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                         facts.modelsConsented,
                         facts.modelBytesOnDisk,
                         facts.modelFailure,
+                        part = facts.modelsPart,
                     )
                 step == SetupStep.GENRE_MOOD_MODELS ->
                     Fix.DownloadModels(
