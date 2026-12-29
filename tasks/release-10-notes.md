@@ -1,6 +1,6 @@
-<!-- DRAFT: The GitHub release notes of release 10 (2026-12-28).
+<!-- The GitHub release notes of release 10 (2026-12-29).
 Title (chosen by the owner, 2026-12-28): Release v10: Turn it up? No need.
-The first paragraph is Claude's proposal, not confirmed yet; Taaada announces those two and nothing else. "Tried" is filled in after the phone. -->
+The first paragraph was shown to the owner on 2026-12-29 with the question to merge and tag, which he answered with yes; Taaada announces those two and nothing else. -->
 
 Your songs can now all play equally loud: the app measures each one while the phone charges and writes the value into the file, for players that know ReplayGain. Also new: the album artist and the disc number, larger covers, and a number that says how many new songs you have not seen yet.
 

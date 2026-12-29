@@ -181,6 +181,10 @@ CI, for the scaffold:
   Release 9 follows on the same day with the same versions; it adds no library to the app.
   Release 10 is prepared on the same day with the same versions and adds the crate `ebur128` 0.1.11; if it is released on a later
   day, the versions are checked again first.
+- **2026-12-29, before release 10** (crates.io, Maven Central, services.gradle.org and the Rust release channel, read that day).
+  Nothing is updated; the same newer versions as the day before exist and stay held for the same reasons (Rust 1.101.0,
+  `rubato` 5.2.0, Gradle 9.9.4, ONNX Runtime 1.32.0). **Not checked:** what lies on Google's hosts, ktfmt, the coroutines, Spotless
+  and the GitHub Actions. No open Dependabot alert.
 
 ## Consequences
 

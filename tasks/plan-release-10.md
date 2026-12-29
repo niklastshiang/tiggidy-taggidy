@@ -81,7 +81,7 @@ No title, artist or folder name of his songs goes into a report or a picture.
 8. **After it:** the list of step 2 again, no other file changed; the test song deleted, the phone's settings back, WLAN debugging off.
 9. **With the owner:** the test song in Symfonium with ReplayGain on, before step 6 undoes it.
 
-**Done on 2026-12-29** on the Pixel 9 Pro XL with 6610f845: steps 1 to 4, 7 and 8; of step 5 the number and the badge were looked at.
+**Done on 2026-12-29** on the Pixel 9 Pro XL with 6610f845: steps 1 to 4, 7 and 8; of step 5 the badge in large type.
 All 1,586 audio files have their size and time of before. Of step 6 only the counts: of 735 songs 57 miss the album artist, 52 the
 disc number, 722 the loudness; 275 instead of 310 songs reach the bar, now that 800 pixels count. Nothing was measured or written of
 the three tags, because the job waits for a network Android calls connected, and the firewall there replaces certificates. The
