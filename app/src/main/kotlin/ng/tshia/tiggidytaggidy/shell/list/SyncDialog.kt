@@ -184,7 +184,7 @@ internal fun syncLines(
                 if (waiting == 0) SyncLine.Str(R.string.sync_none)
                 else SyncLine.Count(R.plurals.sync_waiting, waiting),
             )
-            // About 10 minutes a song is a cost of the songs that wait for timing: no such song,
+            // About 5 minutes a song is a cost of the songs that wait for timing: no such song,
             // no such cost.
             if (waiting > 0) add(SyncLine.Str(R.string.sync_cost))
             // At or under the floor and not charging, nothing starts at all (LibraryRun, the

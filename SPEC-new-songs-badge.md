@@ -21,6 +21,7 @@ Drawing: `docs/drawings/release10/new-songs-badge.png`.
    it lies at the icon's corner. A name that does not fit beside its number is left out as before, and the number moves to the corner.
 5. The badge at the corner is never cut (the owner saw it on Suggestions in release 9, 2026-12-28: the item's round shape cut its upper right corner).
    Only the touch's ripple is cut to that shape, not the item. Where "99+" is wider than the item in large type, it gets smaller.
+   At the corner it is at most 20 dp high, so that in the largest type the icon under it can still be told (seen on the phone, 2026-12-29).
 
 ## Who can change it (CLAUDE.md, "Triggers")
 

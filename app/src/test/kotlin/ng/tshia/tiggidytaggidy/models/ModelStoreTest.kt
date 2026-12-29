@@ -123,18 +123,23 @@ class ModelStoreTest {
                     "237adeefdbf28ffa58e144642b9393cc6db4bb770839a46611b852e19c43d1fa",
                 ),
                 Triple(
-                    "htdemucs.onnx",
-                    85126406L,
-                    "bcb958a7d78ee82a393cc7de7c97e2a48788c0366905a8094ec335101130216e",
+                    "htd_16k.onnx",
+                    26146702L,
+                    "1a91f51a11743ad07ff2bc1ac1326b1d9a55e624e131f796776b224faf335f49",
                 ),
             ),
             m.files.map { Triple(it.name, it.size, it.sha256) },
         )
         assertEquals(
-            m.files.map { "$base/${it.name}" },
+            listOf(
+                "$base/mms.onnx",
+                "$base/mms_vocab.json",
+                "https://github.com/niklastshiang/models/releases/download/lyrics-2/htd_16k.onnx",
+            ),
             m.files.map { m.url(it) },
         )
-        assertEquals(356188094L + 179L + 85126406L, m.totalSize)
+        assertEquals(382_334_975L, m.totalSize)
+        assertEquals(356188094L + 179L + 26146702L, m.totalSize)
     }
 
     @Test
@@ -521,10 +526,146 @@ class ModelStoreTest {
     }
 
     @Test
+    fun eachFileHasItsOwnUrl() {
+        val two =
+            Manifest(
+                "https://one.test",
+                listOf(
+                    ModelFile("a", 1, "x"),
+                    ModelFile("b", 1, "y", baseUrl = "https://two.test/b"),
+                ),
+            )
+        assertEquals(
+            listOf("https://one.test/a", "https://two.test/b/b"),
+            two.files.map { two.url(it) },
+        )
+    }
+
+    private fun lyrics() = ModelStore(dir, prefs, retired = ModelGroup.LYRICS.retired)
+
+    private fun put(vararg names: String) = names.forEach { File(dir, it).writeText("x") }
+
+    @Test
+    fun theOldFilesAreDeleted() {
+        put("htdemucs.onnx", "htdemucs.onnx.part", "mms.onnx", "htd_16k.onnx.part", "other")
+        prefs.edit().putString("failure.htdemucs.onnx", "HTTP 503").commit()
+        prefs.edit().putString("failure.mms_vocab.json", "HTTP 503").commit()
+        lyrics().consent()
+        lyrics().deleteRetired()
+        assertEquals(
+            listOf("htd_16k.onnx.part", "mms.onnx", "other"),
+            dir.list()!!.sorted(),
+        )
+        assertFalse(prefs.contains("failure.htdemucs.onnx"))
+        assertEquals("HTTP 503", prefs.getString("failure.mms_vocab.json", null))
+        assertTrue(lyrics().hasConsent)
+        // Nothing left to do: it changes nothing.
+        lyrics().deleteRetired()
+        assertEquals(3, dir.list()!!.size)
+    }
+
+    @Test
+    fun theGenreMoodFilesStayWhenTheOldFilesGo() {
+        val models = File(context.filesDir, "models").also { it.mkdirs() }
+        val names = Manifest.GENRE_MOOD.files.map { it.name }
+        try {
+            (names + "htdemucs.onnx").forEach { File(models, it).writeText("x") }
+            modelStore(context).deleteRetired()
+            assertEquals(names.sorted(), models.list()!!.sorted())
+            assertTrue(genreMoodStore(context).state().values.all { it == FileState.Ready })
+            // The genre-and-mood group has no old file of its own.
+            File(models, "htdemucs.onnx").writeText("x")
+            genreMoodStore(context).delete()
+            assertEquals(listOf("htdemucs.onnx"), models.list()!!.toList())
+        } finally {
+            models.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun deleteModelsRemovesTheOldFiles() {
+        put("htdemucs.onnx", "htdemucs.onnx.part", "mms.onnx")
+        prefs.edit().putString("failure.htdemucs.onnx", "HTTP 503").commit()
+        lyrics().delete()
+        assertEquals(0, dir.list()!!.size)
+        assertFalse(prefs.contains("failure.htdemucs.onnx"))
+    }
+
+    @Test
+    fun aFailedDeleteIsTriedAtTheNextStart() {
+        // A folder that is not empty cannot be deleted, like a file the system refuses.
+        val stuck = File(dir, "htdemucs.onnx").also { it.mkdirs() }
+        val inside = File(stuck, "x").also { it.writeText("x") }
+        put("htdemucs.onnx.part")
+        lyrics().deleteRetired()
+        assertEquals(listOf("htdemucs.onnx"), dir.list()!!.toList())
+        inside.delete()
+        lyrics().deleteRetired()
+        assertEquals(0, dir.list()!!.size)
+    }
+
+    private fun namesToFetch() = store().toFetch().map { it.name }
+
+    @Test
+    fun withoutARecordTheFilesThatAreNotReadyAreToFetch() {
+        assertEquals(listOf("big.onnx", "small.json"), namesToFetch())
+        put("big.onnx")
+        assertEquals(listOf("small.json"), namesToFetch())
+        put("small.json")
+        assertEquals(emptyList<String>(), namesToFetch())
+    }
+
+    @Test
+    fun theRecordKeepsWhatHasArrivedUntilAllIsReady() {
+        store().consent()
+        store().noteAsked()
+        put("big.onnx")
+        assertEquals(listOf("big.onnx", "small.json"), namesToFetch())
+        // Asked again in the middle (the start of the app, a tap): the same download goes on.
+        store().noteAsked()
+        assertEquals(listOf("big.onnx", "small.json"), namesToFetch())
+        store().download(FakeSource(data))
+        assertEquals(emptyList<String>(), namesToFetch())
+        assertFalse(prefs.contains(ModelGroup.LYRICS.askedKey))
+    }
+
+    @Test
+    fun aRecordOfOnlyWhatIsMissingNamesNothingElse() {
+        put("big.onnx")
+        store().noteAsked()
+        assertEquals(listOf("small.json"), namesToFetch())
+    }
+
+    @Test
+    fun aRecordLeftBehindByAFinishedDownloadIsReplaced() {
+        // The process ended between the last file and the end of the record.
+        prefs.edit().putStringSet(ModelGroup.LYRICS.askedKey, setOf("big.onnx")).commit()
+        put("big.onnx")
+        store().noteAsked()
+        assertEquals(listOf("small.json"), namesToFetch())
+    }
+
+    @Test
+    fun nothingIsRecordedWhenAllIsReady() {
+        put("big.onnx", "small.json")
+        store().noteAsked()
+        assertFalse(prefs.contains(ModelGroup.LYRICS.askedKey))
+    }
+
+    @Test
+    fun deleteModelsDropsTheRecord() {
+        put("big.onnx")
+        store().noteAsked()
+        store().delete()
+        assertFalse(prefs.contains(ModelGroup.LYRICS.askedKey))
+        assertEquals(listOf("big.onnx", "small.json"), namesToFetch())
+    }
+
+    @Test
     fun theKeysOfAnInstalledLyricsGroupAreRead() {
         val models = File(context.filesDir, "models").also { it.mkdirs() }
         File(models, "mms_vocab.json").writeBytes(byteArrayOf(1))
-        File(models, "htdemucs.onnx.part").writeBytes(ByteArray(7))
+        File(models, "htd_16k.onnx.part").writeBytes(ByteArray(7))
         context
             .getSharedPreferences("models", Context.MODE_PRIVATE)
             .edit()
@@ -539,7 +680,7 @@ class ModelStoreTest {
                 mapOf(
                     "mms.onnx" to FileState.Failed("HTTP 503"),
                     "mms_vocab.json" to FileState.Ready,
-                    "htdemucs.onnx" to FileState.Partial(7),
+                    "htd_16k.onnx" to FileState.Partial(7),
                 ),
                 lyrics.state(),
             )

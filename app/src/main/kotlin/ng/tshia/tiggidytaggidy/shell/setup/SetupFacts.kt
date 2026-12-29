@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.readPermissionState
 import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.models.ModelFile
 import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
@@ -31,18 +32,21 @@ fun readSetupFacts(
 ): SetupFacts {
     val files = models.state()
     val genreMoodFiles = genreMood.state()
+    // What the lyrics' download has to fetch: after an update that is the new file alone.
+    val toFetch = models.toFetch().ifEmpty { manifest.files }
     return SetupFacts(
         permissions = permissions(),
         batteryExempt = batteryExempt(),
         modelsReady = files.values.all { it == FileState.Ready },
         modelsConsented = models.hasConsent,
-        modelBytes = manifest.totalSize,
-        modelBytesOnDisk = bytesOnDisk(manifest, files),
+        modelBytes = toFetch.sumOf { it.size },
+        modelBytesOnDisk = bytesOnDisk(toFetch, files),
+        modelsPart = if (toFetch.size < manifest.files.size) toFetch.size else 0,
         modelFailure = files.values.filterIsInstance<FileState.Failed>().firstOrNull()?.reason,
         genreMoodReady = genreMoodFiles.values.all { it == FileState.Ready },
         genreMoodConsented = genreMood.hasConsent,
         genreMoodBytes = genreMoodManifest.totalSize,
-        genreMoodOnDisk = bytesOnDisk(genreMoodManifest, genreMoodFiles),
+        genreMoodOnDisk = bytesOnDisk(genreMoodManifest.files, genreMoodFiles),
         genreMoodFailure =
             genreMoodFiles.values.filterIsInstance<FileState.Failed>().firstOrNull()?.reason,
         modeChosen = modeChosen(),
@@ -51,9 +55,9 @@ fun readSetupFacts(
     )
 }
 
-/** The bytes of [manifest]'s files on the disk: finished files and part files. */
-private fun bytesOnDisk(manifest: Manifest, files: Map<String, FileState>): Long =
-    manifest.files.sumOf {
+/** The bytes of [wanted] on the disk: finished files and part files. */
+private fun bytesOnDisk(wanted: List<ModelFile>, files: Map<String, FileState>): Long =
+    wanted.sumOf {
         when (val state = files[it.name]) {
             FileState.Ready -> it.size
             is FileState.Partial -> state.bytes

@@ -50,7 +50,7 @@ class SetupFlowTest {
             battery,
             modelsReady,
             consented,
-            441_314_679L,
+            382_334_975L,
             genreMoodReady = genreMoodReady,
             genreMoodConsented = genreMoodConsented,
             genreMoodBytes = 112_922_657L,
@@ -179,10 +179,10 @@ class SetupFlowTest {
     fun consentIsGivenAndTheModelStepShowsIt() {
         val flow = flow()
         flow.advanceTo(SetupStep.MODELS)
-        assertEquals(Fix.DownloadModels(441_314_679L, true, false), flow.step().current.fix)
+        assertEquals(Fix.DownloadModels(382_334_975L, true, false), flow.step().current.fix)
         flow.consent(ModelGroup.LYRICS)
         assertEquals(1, consents)
-        assertEquals(Fix.DownloadModels(441_314_679L, true, true), flow.step().current.fix)
+        assertEquals(Fix.DownloadModels(382_334_975L, true, true), flow.step().current.fix)
         assertFalse(flow.step().current.met)
     }
 

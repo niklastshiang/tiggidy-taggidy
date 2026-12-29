@@ -91,8 +91,8 @@ abstract class SongSuggestionsBase {
             "musicbrainz",
         )
 
-    protected fun cover(key: String = "cover-1") =
-        suggestion(SuggestionItem.COVER, SuggestionKind.MENDS, key, "cover_archive")
+    protected fun cover(key: String = "cover-1", source: String = "cover_archive") =
+        suggestion(SuggestionItem.COVER, SuggestionKind.MENDS, key, source)
 
     protected fun lyrics(count: Int = 42, timed: Boolean = true) =
         suggestion(

@@ -3,6 +3,7 @@
 
 pub mod align;
 pub mod clean;
+pub mod cores;
 pub mod ctc;
 pub mod ffi;
 pub mod lrclib;

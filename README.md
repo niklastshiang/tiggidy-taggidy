@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v10"><strong>Turn it up? No need.</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v10"><strong>Lyrics in double time</strong></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,8 @@
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
-place every line. That takes about 10 minutes per song.
+place every line. That takes about 5 minutes per song since release 10, which uses a smaller model
+and the phone's faster cores (one song of 3:37 on a Pixel 9 Pro XL: 4 minutes, with release 9 it was 10).
 
 It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
@@ -111,7 +112,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    reason for it. One step asks whether the app shall just do it or ask first, and whether it also works on the songs
    already on the phone (from 100 songs on it says that this takes many nights); the next asks which items make up your
    bar. A step can be skipped and fixed later from the list.
-2. In the last two steps, which come only while your bar needs the models, agree to the download of the lyrics' models (441 MB) and of the genre and
+2. In the last two steps, which come only while your bar needs the models, agree to the download of the lyrics' models (382 MB) and of the genre and
    mood models (113 MB), each once, or skip either: without the first no text is timed on the phone,
    without the second the genre comes only from MusicBrainz and no mood is heard. LRCLIB's timed
    lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
@@ -175,7 +176,12 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 10 has not been tried on a phone yet**, only by its tests and on an emulator.
+- **Release 10 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-29, as a second app with a debug build and
+  changes to one test song only: the update over release 9 kept all 734 songs and the settings and removed the old model; the
+  test song's lyrics (3:37) were timed in 3 min 58 s instead of 10 min 9 s, with 1.2 GB of memory at the most instead of 2.6; a
+  cover of 2000 pixels was made smaller and undone byte for byte. None of the 1,586 audio files changed in size or time.
+  One run each, with the screen on. Not tried on a phone: measuring and writing the loudness, writing the album artist and the
+  disc number, the download of the new model by itself, the time on a Pixel 6.
 - **Release 9 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-28, as a second app beside release 7 and
   with changes to one test song only: the update over a build of release 8, the bar at the bottom, the tiles in the light
   theme, the log, leaving out and bringing back, assigning a song and undoing it, after which the file was byte for byte
@@ -240,8 +246,8 @@ Read this before you install it.
 | `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release or its release group | looking for a cover, also when you swipe, and for the matches under "Assign song" |
 | `api.acoustid.org` | a fingerprint of the first two minutes, the length, the app's key and yours; the phone's model when you tap "Connect AcoustID" | only if you connect a key |
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Covers on COV (browser)" |
-| Hugging Face | the download of the lyrics' models | once, after you agree |
-| GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
+| Hugging Face | the download of the lyrics' alignment model (MMS) | once, after you agree |
+| GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
 <summary><b>Known in release 10</b>: smaller things that are not fixed yet</summary>
@@ -300,9 +306,9 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
 | The app | 44 MB |
-| Download on first start | 441 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
-| Memory | about 2.8 GB while a song is timed on the phone |
-| Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
+| Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
+| Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
+| Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |
 
 **With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): tap the button at
 the top of this page on your phone, or add the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
@@ -335,7 +341,7 @@ times run up to 5 s late against the recording. For such songs the settings have
 default, that checks LRCLIB's times against the audio on the phone and replaces them only when
 they are clearly off.
 
-**What it costs on a Pixel 6**, measured with real songs: 7 to 14 minutes per song of three to
+**What it costs on a Pixel 6**, measured with real songs before release 10 (not measured there since; on a Pixel 9 Pro XL release 10 needs less than half of release 9's time): 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
 only while the phone charges (or when you tap "Work on songs now"), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.
@@ -356,7 +362,7 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
   (Music/,     (background  lookup  │
    Download/)   job)                ├─ plain text ──► timed on the phone ───────► written
                                     │                (while charging)
-                                    │                 Demucs: vocals ─┐
+                                    │                HTD_16k: vocals ─┐
                                     │                 MMS on vocals ──┼─ agree?
                                     │                 MMS on the mix ─┘
                                     └─ nothing ─────► asked again later
@@ -367,7 +373,7 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
   or changed.
 - **Timing on the phone.** The text is aligned with the audio twice with
   [MMS](https://github.com/facebookresearch/fairseq/tree/main/examples/mms): once on the vocals
-  that [Demucs](https://github.com/adefossez/demucs) separates, once on the plain mix. Every line
+  that [HTD_16k](https://huggingface.co/KTibow/HTD_16k) separates, once on the plain mix. Every line
   gets the start from the vocals; the share of lines on which both passes agree says whether the
   text belongs to the song at all.
 - **Recognising.** MusicBrainz is searched by the tags or the file name, and with your AcoustID key the
@@ -394,16 +400,21 @@ its `SPEC-<module>.md`, the decisions in [`docs/adr/`](docs/adr/).
 
 ## `> MODELS`
 
-Tiggidy Taggidy ships no model. For the lyrics it downloads two files once, after you agree, from a
-fixed commit of a public conversion and checks each against a stored SHA-256.
+Tiggidy Taggidy ships no model. For the lyrics it downloads two models once, after you agree, from
+fixed places and checks each file against a stored SHA-256.
 
 | Model | For | Size | Licence |
 |---|---|---|---|
 | [MMS forced aligner](https://github.com/facebookresearch/fairseq/tree/main/examples/mms) (Meta) | placing each line in the audio | 356 MB | CC BY-NC 4.0 |
-| [htdemucs](https://github.com/adefossez/demucs) (Meta) | separating the vocals | 85 MB | code MIT; weights not clear, possibly non-commercial |
+| [HTD_16k](https://huggingface.co/KTibow/HTD_16k) (KTibow) | separating the vocals | 26 MB | declared MIT, but published without a licence text |
 
-Both as ONNX files from [`Mes51/potlyrics-align`](https://huggingface.co/Mes51/potlyrics-align) on
-Hugging Face. The app names the licences before the download. Read on 2026-12-03.
+MMS comes as an ONNX file from a fixed commit of [`Mes51/potlyrics-align`](https://huggingface.co/Mes51/potlyrics-align) on
+Hugging Face, HTD_16k unchanged from the release [`lyrics-2`](https://github.com/niklastshiang/models/releases/tag/lyrics-2) of
+[`niklastshiang/models`](https://github.com/niklastshiang/models). The licences of the models HTD_16k learned from are unclear,
+possibly non-commercial: it starts from the weights of [HTDemucs](https://github.com/adefossez/demucs), whose author calls their
+licence "not clear", and was trained to imitate UVR-MDX-NET Voc_FT, for whose weights no licence was found; its own code is at
+[`KTibow/dichroic`](https://github.com/KTibow/dichroic) (MIT). The app names the licences before the download. Read on 2026-12-03
+(MMS) and 2026-12-28 (HTD_16k).
 
 For genre and mood it downloads three more files, with a consent of their own, from the release
 [`genre-mood-2`](https://github.com/niklastshiang/models/releases/tag/genre-mood-2) of
@@ -566,7 +577,7 @@ licence, with its source code. Copyright © 2026 Niklas Tshiang Tshiananga.
 
 **The models** are not affected by this. The app downloads them only when you agree; they are not
 in the repository and come with their own licences, see [`> MODELS`](#-models). MMS is for
-non-commercial use only, and for the Demucs weights that is not clear: whoever downloads them is
+non-commercial use only, and for HTD_16k that is not clear: whoever downloads them is
 bound by those terms.
 
 **The libraries** built into the app keep their own licences; the checks let no Rust library in

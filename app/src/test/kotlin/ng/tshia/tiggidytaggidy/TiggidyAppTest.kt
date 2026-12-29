@@ -9,6 +9,8 @@ import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.modelStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,6 +56,30 @@ class TiggidyAppTest {
     }
 
     @Test
+    fun theStartOfTheAppRemovesTheOldModelAndAsksForTheMissingOne() {
+        val models = File(app.filesDir, "models").apply { mkdirs() }
+        val store = modelStore(app)
+        runBlocking { app.modelsJob.join() }
+        val jobs = {
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK)
+                .get()
+        }
+        assertEquals(0, jobs().size)
+        File(models, "htdemucs.onnx").writeText("x")
+        store.consent()
+        try {
+            app.onCreate()
+            runBlocking { app.modelsJob.join() }
+            assertEquals(emptyList<String>(), models.list().orEmpty().toList())
+            assertEquals(1, jobs().size)
+        } finally {
+            runBlocking { app.catchUpJob.join() }
+            store.delete()
+        }
+    }
+
+    @Test
     fun aFailureOfTheResumeOfAnUnfinishedAcceptAllRunDoesNotTakeTheStartDown() {
         // The one call of onCreate that had no guard: WorkManager or the run's files may throw.
         var asked = 0
@@ -65,7 +91,10 @@ class TiggidyAppTest {
             app.onCreate()
         } finally {
             // The start's own background work, begun again by the second call, is waited for.
-            runBlocking { app.catchUpJob.join() }
+            runBlocking {
+                app.catchUpJob.join()
+                app.modelsJob.join()
+            }
         }
         assertEquals(1, asked)
     }

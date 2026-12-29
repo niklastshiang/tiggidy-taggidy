@@ -99,7 +99,7 @@ class SettingsScreenTest {
         models: List<ModelRow> =
             listOf(
                 ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
-                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Missing),
+                ModelRow(ModelGroup.SEPARATION, 26_146_702L, ModelCondition.Missing),
             ),
     ) =
         SettingsState(
@@ -531,7 +531,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Check LRCLIB’s times on the phone").assertIsOff()
         compose
             .onNodeWithText(
-                "About 10 minutes per song, only while charging or with “Work on songs now”",
+                "About 5 minutes per song, only while charging or with “Work on songs now”",
             )
             .assertExists()
         compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
@@ -584,9 +584,9 @@ class SettingsScreenTest {
         show(state())
         compose.onNodeWithText("Lyrics models").assertExists()
         compose.onNodeWithText("Timing (MMS)").assertExists()
-        compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
+        compose.onNodeWithText("Vocal separation (HTD_16k)").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
-        compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
+        compose.onNodeWithText("${size(26_146_702L)} · Not downloaded").assertExists()
         compose.onNodeWithText("Delete models").performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithText("Download").performClick()
@@ -663,7 +663,7 @@ class SettingsScreenTest {
         val ready =
             listOf(
                 ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
-                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Ready),
+                ModelRow(ModelGroup.SEPARATION, 26_146_702L, ModelCondition.Ready),
             )
         show(state(models = ready))
         compose.onAllNodesWithText("Delete").assertCountEquals(0)
@@ -700,8 +700,9 @@ class SettingsScreenTest {
         // The consent names the licences, as its own text under the first one (app-shell-20).
         compose
             .onNodeWithText(
-                "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, " +
-                    "possibly non-commercial.",
+                "MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published " +
+                    "without a licence text. The licences of the models it learned from are " +
+                    "unclear, possibly non-commercial.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()
@@ -838,7 +839,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Zeiten von LRCLIB am Handy prüfen").assertExists()
         compose
             .onNodeWithText(
-                "Etwa 10 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“",
+                "Etwa 5 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“",
             )
             .assertExists()
         compose.onNodeWithText("Außerdem nach neuen Songs suchen alle").assertExists()
