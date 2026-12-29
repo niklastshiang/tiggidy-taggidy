@@ -46,7 +46,7 @@ class TagTest(unittest.TestCase):
         self.repo = Path(folder.name)
         self.git("init", "--quiet", "--initial-branch=main")
         (self.repo / "tasks").mkdir()
-        (self.repo / "gradle.properties").write_text("# number\ntiggidy.version=9\nother=1\n")
+        (self.repo / "gradle.properties").write_text("# number\ntiggidy.version=10.1\nother=1\n")
         self.write_notes("<!-- As published. -->\n\nFirst paragraph.\n\n### New\n")
         self.commit()
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
@@ -64,39 +64,41 @@ class TagTest(unittest.TestCase):
         self.git("-c", "commit.gpgSign=false", "commit", "--quiet", "--message", "state")
 
     def write_notes(self, text: str) -> None:
-        (self.repo / "tasks" / "release-9-notes.md").write_text(text)
+        (self.repo / "tasks" / "release-10.1-notes.md").write_text(text)
 
-    def tag(self, name: str = "v9", message: str = "Release v9: A catcher") -> None:
+    def tag(self, name: str = "v10.1", message: str = "Release 10.1: A catcher") -> None:
         self.git("tag", "--annotate", "--message", message, name)
 
-    def refused(self, reason: str, tag: str = "v9") -> None:
+    def refused(self, reason: str, tag: str = "v10.1") -> None:
         with self.assertRaisesRegex(release.Refused, reason):
             release.check_tag(tag, self.repo)
 
     def test_a_tag_that_fits_passes_and_gives_title_and_notes(self):
         self.tag()
-        release.check_tag("v9", self.repo)
-        self.assertEqual("Release v9: A catcher", release.title("v9", self.repo))
-        self.assertEqual("First paragraph.\n\n### New\n", release.notes("v9", self.repo))
+        release.check_tag("v10.1", self.repo)
+        self.assertEqual("Release 10.1: A catcher", release.title("v10.1", self.repo))
+        self.assertEqual("First paragraph.\n\n### New\n", release.notes("v10.1", self.repo))
 
     def test_names_that_are_no_release_tag(self):
-        for name in ("9", "v0", "v09", "v9.1", "v9-rc1", "version9", "v"):
+        names = ("10.1", "v9", "v10", "v9.1.0", "v9.01", "v09.1", "v0.1", "v10.1-rc1", "version10.1", "v")
+        for name in names:
             with self.subTest(name):
                 self.refused("is not a release tag", name)
 
     def test_a_number_that_is_not_the_apps(self):
-        self.tag("v10", "Release v10: A catcher")
-        self.refused("tiggidy.version is 9", "v10")
+        self.tag("v11.0", "Release 11.0: A catcher")
+        self.refused("tiggidy.version is 10.1", "v11.0")
 
     def test_a_tag_without_a_message(self):
-        self.git("tag", "v9")
+        self.git("tag", "v10.1")
         self.refused("has no message")
 
     def test_a_title_of_another_form(self):
-        for message in ("Release 9: A catcher", "Release v8: A catcher", "Release v9", "v9"):
+        messages = ("Release v10.1: A catcher", "Release 10.0: A catcher", "Release 10.1", "v10.1")
+        for message in messages:
             with self.subTest(message):
-                self.git("tag", "--force", "--annotate", "--message", message, "v9")
-                self.refused("not 'Release v9: <catcher>'")
+                self.git("tag", "--force", "--annotate", "--message", message, "v10.1")
+                self.refused("not 'Release 10.1: <catcher>'")
 
     def test_notes_that_are_missing_empty_or_a_draft(self):
         self.tag()
@@ -108,7 +110,7 @@ class TagTest(unittest.TestCase):
             with self.subTest(text):
                 self.write_notes(text)
                 self.refused(reason)
-        (self.repo / "tasks" / "release-9-notes.md").unlink()
+        (self.repo / "tasks" / "release-10.1-notes.md").unlink()
         self.refused("is missing")
 
     def test_a_commit_that_is_not_on_main(self):
@@ -122,30 +124,60 @@ class TagTest(unittest.TestCase):
         (self.repo / "later").write_text("x")
         self.commit()
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        release.check_tag("v9", self.repo)
+        release.check_tag("v10.1", self.repo)
+
+
+class VersionCodeTest(unittest.TestCase):
+    """The rule of app/build.gradle.kts (ADR 0014)."""
+
+    def test_the_examples_of_the_rule(self):
+        examples = {"7.0": 8, "10.0": 11, "10.1": 10001, "11.0": 11000, "12.34": 12034}
+        for number, code in examples.items():
+            with self.subTest(number):
+                self.assertEqual(code, release.version_code(number))
+
+    def test_numbers_that_no_release_can_have(self):
+        for number in ("9", "9.1", "10.1000", "10.01", "10.0.0"):
+            with self.subTest(number), self.assertRaises(release.Refused):
+                release.version_code(number)
+
+
+def badging(number: str, code: int) -> str:
+    """The measured output with another number and code."""
+    return BADGING.replace("versionCode='8'", f"versionCode='{code}'").replace(
+        "versionName='7'", f"versionName='{number}'"
+    )
 
 
 class ApkTest(unittest.TestCase):
-    def faults(self, badging: str = BADGING, certificates: str = CERTIFICATES, number: int = 7):
-        found = release.apk_faults(badging, certificates, number, release.OWNER_CERTIFICATE)
+    def faults(
+        self,
+        output: str = badging("10.1", 10001),
+        certificates: str = CERTIFICATES,
+        number: str = "10.1",
+    ):
+        found = release.apk_faults(output, certificates, number, release.OWNER_CERTIFICATE)
         return " / ".join(found)
 
-    def test_the_published_release_7_passes(self):
+    def test_an_apk_that_fits_passes(self):
         self.assertEqual("", self.faults())
+        self.assertEqual("", self.faults(badging("10.0", 11), number="10.0"))
 
     def test_another_number_or_id(self):
-        self.assertIn("versionCode", self.faults(number=8))
-        self.assertIn("versionCode", self.faults(BADGING.replace("versionCode='8'", "versionCode='7'")))
-        self.assertIn("versionCode", self.faults(BADGING.replace("taggidy' ", "taggidy.bench' ")))
+        fits = badging("10.1", 10001)
+        self.assertIn("versionCode", self.faults(number="11.0"))
+        self.assertIn("versionCode", self.faults(badging("10.1", 11)))
+        self.assertIn("versionCode", self.faults(badging("10", 10001)))
+        self.assertIn("versionCode", self.faults(fits.replace("taggidy' ", "taggidy.bench' ")))
         self.assertIn("nothing", self.faults(""))
 
     def test_a_debug_build(self):
-        self.assertIn("debug build", self.faults(BADGING + "application-debuggable\n"))
+        self.assertIn("debug build", self.faults(badging("10.1", 10001) + "application-debuggable\n"))
 
     def test_native_code_for_the_emulator_or_none(self):
-        both = BADGING.replace("'arm64-v8a'", "'arm64-v8a' 'x86_64'")
+        both = badging("10.1", 10001).replace("'arm64-v8a'", "'arm64-v8a' 'x86_64'")
         self.assertIn("native code", self.faults(both))
-        self.assertIn("native code", self.faults(BADGING.replace("native-code", "densities")))
+        self.assertIn("native code", self.faults(badging("10.1", 10001).replace("native-code", "densities")))
 
     def test_a_foreign_a_second_or_no_signature(self):
         foreign = CERTIFICATES.replace("af2d", "0000")

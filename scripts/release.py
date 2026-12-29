@@ -26,8 +26,10 @@ APPLICATION_ID = "ng.tshia.tiggidytaggidy"
 # Public, every APK carries it (ADR 0006, checked on the APKs of the releases).
 OWNER_CERTIFICATE = "af2d151e42c67ecec6552d180ed76ff1bd22053fc03fd2343fb2ffc92dccdfd4"
 
-_TAG = re.compile(r"v([1-9]\d*)")
-_VERSION = re.compile(r"^tiggidy\.version=(\d+)\s*$", re.MULTILINE)
+# A release number, <major>.<minor> (ADR 0014): two numbers, no leading zeros.
+_NUMBER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)")
+_TAG = re.compile(r"v([1-9]\d*\.(?:0|[1-9]\d*))")
+_VERSION = re.compile(r"^tiggidy\.version=(\S+)\s*$", re.MULTILINE)
 _COMMENT = re.compile(r"\A\s*<!--(.*?)-->", re.DOTALL)
 _CERTIFICATE = re.compile(r"certificate SHA-256 digest: ([0-9a-f]{64})")
 _PACKAGE = re.compile(r"^package: name='([^']*)' versionCode='([^']*)' versionName='([^']*)'", re.M)
@@ -46,23 +48,35 @@ def run(*command: str, cwd: Path | None = None) -> str:
     return result.stdout
 
 
-def release_number(tag: str) -> int:
+def version_code(number: str) -> int:
+    """The version code of release <number>, as app/build.gradle.kts has it: the major number plus
+    one up to release 10.0, whose codes are published, and major * 1000 + minor after it."""
+    match = _NUMBER.fullmatch(number)
+    if match:
+        major, minor = int(match[1]), int(match[2])
+        if minor <= 999 and (minor == 0 or major >= 10):
+            return major + 1 if major <= 10 and minor == 0 else major * 1000 + minor
+    raise Refused(f"'{number}' is no release number")
+
+
+def release_number(tag: str) -> str:
     match = _TAG.fullmatch(tag)
     if not match:
-        raise Refused(f"'{tag}' is not a release tag: 'v' and the release number, such as v9")
-    return int(match[1])
+        raise Refused(f"'{tag}' is not a release tag: 'v' and <major>.<minor>, such as v11.0")
+    version_code(match[1])
+    return match[1]
 
 
 def title(tag: str, root: Path = ROOT) -> str:
     """The release's title, which is the first line of the annotated tag's message."""
     number = release_number(tag)
     if run("git", "cat-file", "-t", f"refs/tags/{tag}", cwd=root).strip() != "tag":
-        raise Refused(f"{tag} has no message: git tag -a {tag} -m 'Release {tag}: <catcher>'")
+        raise Refused(f"{tag} has no message: git tag -a {tag} -m 'Release {number}: <catcher>'")
     subject = run(
         "git", "for-each-ref", "--format=%(contents:subject)", f"refs/tags/{tag}", cwd=root
     ).strip()
-    if not re.fullmatch(rf"Release v{number}: \S.*", subject):
-        raise Refused(f"the tag's message is '{subject}', not 'Release {tag}: <catcher>'")
+    if not re.fullmatch(rf"Release {re.escape(number)}: \S.*", subject):
+        raise Refused(f"the tag's message is '{subject}', not 'Release {number}: <catcher>'")
     return subject
 
 
@@ -86,7 +100,7 @@ def check_tag(tag: str, root: Path = ROOT) -> None:
     """The tag, the number in the code, the title and the notes fit, and the commit is on main."""
     number = release_number(tag)
     version = _VERSION.search((root / "gradle.properties").read_text(encoding="utf-8"))
-    if not version or int(version[1]) != number:
+    if not version or version[1] != number:
         found = version[1] if version else "missing"
         raise Refused(f"the tag is {tag}, but tiggidy.version is {found}")
     title(tag, root)
@@ -126,11 +140,11 @@ def sign(unsigned: Path, signed: Path) -> None:
         )  # fmt: skip
 
 
-def apk_faults(badging: str, certificates: str, number: int, certificate: str) -> list[str]:
+def apk_faults(badging: str, certificates: str, number: str, certificate: str) -> list[str]:
     """What `aapt2 dump badging` and `apksigner verify --print-certs` say against the APK."""
     faults = []
     package = _PACKAGE.search(badging)
-    expected = (APPLICATION_ID, str(number + 1), str(number))
+    expected = (APPLICATION_ID, str(version_code(number)), number)
     if not package or package.groups() != expected:
         found = package.groups() if package else "nothing"
         faults.append(f"id, versionCode and versionName are {found}, not {expected}")
@@ -145,7 +159,7 @@ def apk_faults(badging: str, certificates: str, number: int, certificate: str) -
     return faults
 
 
-def check_apk(apk: Path, number: int, certificate: str) -> None:
+def check_apk(apk: Path, number: str, certificate: str) -> None:
     badging = run(build_tool("aapt2"), "dump", "badging", str(apk))
     certificates = run(build_tool("apksigner"), "verify", "--print-certs", str(apk))
     run(build_tool("zipalign"), "-c", "-P", "16", "4", str(apk))
@@ -164,7 +178,7 @@ def main(arguments: list[str]) -> int:
     step.add_argument("signed", type=Path)
     step = steps.add_parser("apk")
     step.add_argument("apk", type=Path)
-    step.add_argument("number", type=int)
+    step.add_argument("number")
     step.add_argument("--certificate", default=OWNER_CERTIFICATE)
     step = steps.add_parser("notes")
     step.add_argument("tag")

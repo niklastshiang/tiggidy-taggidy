@@ -42,7 +42,7 @@ KOTLIN_COVERAGE = ["./gradlew", "--quiet", ":app:koverLogDebug"]
 
 def version(properties: str) -> str | None:
     """The release number in `gradle.properties`."""
-    found = re.search(r"^tiggidy\.version=(\d+)$", properties, re.M)
+    found = re.search(r"^tiggidy\.version=(\d+\.\d+)$", properties, re.M)
     return found.group(1) if found else None
 
 

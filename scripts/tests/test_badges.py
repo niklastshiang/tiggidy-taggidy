@@ -22,10 +22,11 @@ TOTAL              4459  177   96.03%  526   37   92.97%  3365  108   96.79%   0
 
 class Figures(unittest.TestCase):
     def test_the_version_is_the_release_number_of_gradle_properties(self):
-        self.assertEqual("12", badges.version("# a comment\ntiggidy.version=12\norg.gradle.x=1\n"))
+        self.assertEqual("12.34", badges.version("# a comment\ntiggidy.version=12.34\norg.gradle.x=1\n"))
 
-    def test_a_version_that_is_not_an_integer_is_not_read(self):
-        self.assertIsNone(badges.version("tiggidy.version=1.2\n"))
+    def test_a_version_that_is_not_two_numbers_is_not_read(self):
+        self.assertIsNone(badges.version("tiggidy.version=10\n"))
+        self.assertIsNone(badges.version("tiggidy.version=1.2.3\n"))
 
     def test_rust_coverage_is_the_total_rows_line_share_rounded_down(self):
         self.assertEqual("96", badges.rust_lines(LLVM_COV))
