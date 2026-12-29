@@ -1545,6 +1545,15 @@
     <string name="news_10_4_text">„Jakość okładki” oznacza teraz 500, 800 lub 1000 pikseli. Okładki poniżej twojego wyboru są wyszukiwane ponownie. Duże okładki aplikacja zmniejsza tylko wtedy, gdy tego chcesz.</string>
     <string name="news_10_5_title">Nowe utwory, policzone</string>
     <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę.</string>
+    <string name="news_11_catcher">Ta skala sięga jedenastu</string>
+    <string name="news_11_1_title">Dziewięć nowych języków</string>
+    <string name="news_11_1_text">Aplikacja mówi teraz także po francusku, włosku, hiszpańsku, polsku, rumuńsku, niderlandzku, portugalsku, turecku i ukraińsku.</string>
+    <string name="news_11_2_title">Język, który chcesz</string>
+    <string name="news_11_2_text">Aplikacja mówi w języku telefonu. Inny język tylko dla niej ustawisz w ustawieniach Androida, przy językach aplikacji.</string>
+    <string name="news_11_3_title">A–Z z cyrylicą</string>
+    <string name="news_11_3_text">Wykonawcy i utwory z nazwami pisanymi cyrylicą mają teraz własne litery, po Z.</string>
+    <string name="news_11_4_title">Coś brzmi źle?</string>
+    <string name="news_11_4_text">Teksty napisała i przetłumaczyła AI. Powiedz, co się nie zgadza: w ustawieniach, w części „O aplikacji”, przez „Zgłoś błąd w tłumaczeniu”.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

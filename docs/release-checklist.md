@@ -112,6 +112,8 @@ that matters adds a line under "Tried by hand".
       update; switched on, a cover over the size is made smaller, and undone.
 - [ ] The number on Songs (release 10; SPEC-new-songs-badge): none after the update; a new song raises it, it stays while the list is looked
       at and is gone after leaving it.
+- [ ] The languages (release 11; SPEC-languages): the app's page in Android's settings offers the eleven languages; Polish and Ukrainian once
+      each on the list, a song, the suggestions, the settings and a notification; "Report a mistake in the texts" opens GitHub's form.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.
@@ -119,7 +121,7 @@ that matters adds a line under "Tried by hand".
 ## Publishing
 
 - [ ] What is new (release 7 on; SPEC-whats-new 8): the release has its entry in `shell/news/NewsEntries.kt` and its strings in
-      both languages (`news_<release>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
+      all eleven languages (`news_<release>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
       when the entry is missing once the number is bumped; the window is seen once on the phone after an update, and not
       after a fresh install.
 - [ ] The draft read once more: titled `Release v<n>: <catcher>`, the APK attached, the notes say what is new and what is known

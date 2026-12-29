@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 2b5d7655 (2026-12-29, before release 10; before that cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: d7a887bd (2026-12-29, before release 11; before that 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,18 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## A test run that ran nothing is not a passed one
+
+2026-12-29: the message of 3579bd8b says the tests of the texts passed. Gradle had reported them as up to date and run none, because
+the texts were no declared input of the throwaway project. Run with `cleanTest` afterwards, they passed. A check outside `scripts/check.sh`
+is run so that it cannot be skipped, and the number of tests it ran is read before "passed" is written down.
+
+## Translate a text once it is settled
+
+2026-12-28 and 2026-12-29: the news of release 10 went into nine languages, and then again (4091249d, 3a9a253c), and its texts in three
+more rounds (cf084d87, 3579bd8b, 9d04b035), because the release under this branch was still changing its words. Every text exists eleven
+times now: a catcher and the points of the news are settled in English and German first, and translated then.
 
 ## A figure of a quantised model belongs to the CPU it was measured on
 

@@ -1232,7 +1232,7 @@ dependencies = [
 
 [[package]]
 name = "tiggidy-core"
-version = "10.0.0"
+version = "11.0.0"
 dependencies = [
  "ebur128",
  "lofty",
@@ -1251,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "tiggidy-fd"
-version = "10.0.0"
+version = "11.0.0"
 
 [[package]]
 name = "toml"

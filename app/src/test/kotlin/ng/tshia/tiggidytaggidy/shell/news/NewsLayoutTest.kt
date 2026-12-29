@@ -158,4 +158,13 @@ class NewsLayoutTest {
     @Test fun release10WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(ten), tenLast)
 
     @Test fun release10WholeAtFontScale2() = assertWholeAt(2.0f, listOf(ten), tenLast)
+
+    private val eleven = NEWS_ENTRIES.single { it.release == 11 }
+
+    private val elevenLast =
+        "Eine KI hat die Texte geschrieben und übersetzt. Sag, was nicht stimmt: in den Einstellungen unter „Über die App“ mit „Fehler in den Texten melden“."
+
+    @Test fun release11WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(eleven), elevenLast)
+
+    @Test fun release11WholeAtFontScale2() = assertWholeAt(2.0f, listOf(eleven), elevenLast)
 }

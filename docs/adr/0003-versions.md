@@ -185,6 +185,10 @@ CI, for the scaffold:
   Nothing is updated; the same newer versions as the day before exist and stay held for the same reasons (Rust 1.101.0,
   `rubato` 5.2.0, Gradle 9.9.4, ONNX Runtime 1.32.0). **Not checked:** what lies on Google's hosts, ktfmt, the coroutines, Spotless
   and the GitHub Actions. No open Dependabot alert.
+- **2026-12-29, for release 11** (the same sources, read again in the afternoon; also Robolectric, Kover, JNA and Spotless on Maven
+  Central). Nothing is updated; Rust 1.101.0, `rubato` 5.2.0, Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons, and
+  Kotlin 2.5.20 and Robolectric 4.19 are betas. Release 11 adds no library. **Not checked:** what lies on Google's hosts, ktfmt after
+  0.64 and the GitHub Actions. No open Dependabot alert. If it is released on a later day, the versions are checked again first.
 
 ## Consequences
 
