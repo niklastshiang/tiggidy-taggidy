@@ -38,9 +38,9 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
    einzelnen Tabs springt"; Mornye's bar was the example, as an idea only). It goes straight to the place chosen:
    - the places it passes stay closed: no name, no colour, no width changes there;
    - its edge that shows the way is ahead and the other one follows, in about a quarter of a second, and neither passes its target;
-     names, colours, the bar's width and the button beside it (7a) go with the edge ahead;
+     names, colours, the bar's width and the button beside it (7a) go between the two;
    - a tap in the middle of a movement turns it round from where everything is, without a jump;
-   - a name fades in once its place is half open, and is gone before the place left is closed.
+   - a name fades in once its place is more than half open, and is gone before the place left is closed.
    With animations removed the pill is there at once.
 6. **The icon moves once**, a little, when its place is chosen: the note swings, the stars grow, the clock's hand goes round, the
    sliders slide. Every movement begins and ends at rest, so nothing jumps, also when the next place is tapped meanwhile: the icon left

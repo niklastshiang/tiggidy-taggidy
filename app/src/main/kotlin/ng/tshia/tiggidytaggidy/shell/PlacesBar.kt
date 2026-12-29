@@ -117,7 +117,7 @@ internal class PillGlide(var shown: Place) {
     suspend fun glideTo(place: Place) = coroutineScope {
         val target = sharesOf(place)
         val forward = place.ordinal > start.value.mix { it.toFloat() }
-        launch { places.animateTo(target, sharesSpec(AHEAD)) }
+        launch { places.animateTo(target, sharesSpec(OPENING)) }
         launch { start.animateTo(target, sharesSpec(if (forward) BEHIND else AHEAD)) }
         launch { end.animateTo(target, sharesSpec(if (forward) AHEAD else BEHIND)) }
     }
@@ -218,7 +218,7 @@ fun BoxScope.PlacesBar(
         if (!onTop) return@LaunchedEffect
         // With the pill, and like it without passing the target: the bar's end does not swing.
         if (motion)
-            button.animateTo(target, spring(stiffness = AHEAD, visibilityThreshold = SETTLED))
+            button.animateTo(target, spring(stiffness = OPENING, visibilityThreshold = SETTLED))
         else button.snapTo(target)
     }
     val there = {
@@ -447,7 +447,7 @@ private fun PlaceItem(
                     name,
                     // From nothing, when it is composed, to whole at rest.
                     Modifier.layoutId(Part.NAME).graphicsLayer {
-                        alpha = ((near() - HALF) / HALF).coerceIn(0f, 1f)
+                        alpha = ((near() - NAME_FROM) / (1f - NAME_FROM)).coerceIn(0f, 1f)
                     },
                     color = colors.onPrimary,
                     style = NameStyle,
@@ -599,11 +599,17 @@ private const val BADGE_MOST = 99
 private const val POP = 1.3f
 private const val NOD_MS = 450
 
-/** The springs' stiffness: of the pill's edge that shows the way and all that opens with it. */
-private const val AHEAD = 700f
+/** How far a place is open when its name begins to show: the pill is under it by then. */
+private const val NAME_FROM = 0.65f
+
+/** The springs' stiffness: of the pill's edge that shows the way. */
+private const val AHEAD = 1200f
+
+/** Of the places, their names, the bar's width and the button beside it. */
+private const val OPENING = 700f
 
 /** Of the pill's other edge, which comes after. */
-private const val BEHIND = 380f
+private const val BEHIND = 420f
 
 /** What is left of a movement when it counts as done; less than half a pixel of the bar. */
 private const val SETTLED = 0.0005f
