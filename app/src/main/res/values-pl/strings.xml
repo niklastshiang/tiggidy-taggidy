@@ -1759,6 +1759,15 @@
     <string name="news_11_3_text">Wykonawcy i utwory z nazwami pisanymi cyrylicą mają teraz własne litery, po Z.</string>
     <string name="news_11_4_title">Coś brzmi źle?</string>
     <string name="news_11_4_text">Teksty napisała i przetłumaczyła AI. Powiedz, co się nie zgadza: w ustawieniach, w części „O aplikacji”, przez „Zgłoś błąd w tłumaczeniu”.</string>
+    <string name="news_12_catcher">Nowe ubranie, spakowane walizki</string>
+    <string name="news_12_1_title">Nowy wygląd</string>
+    <string name="news_12_1_text">Bardziej zaokrąglona czcionka, kafelki, które się ruszają, i pasek, który spokojnie przesuwa się z miejsca na miejsce. Przy wyłączonych animacjach Androida wszystko stoi w miejscu.</string>
+    <string name="news_12_2_title">Przeprowadzka na nowy telefon</string>
+    <string name="news_12_2_text">„Kopia zapasowa” w ustawieniach zapisuje w jednym pliku twoje ustawienia i decyzje dotyczące utworów. Otwórz go na nowym telefonie, a wszystko potoczy się dalej od tego samego miejsca. Muzykę kopiujesz samodzielnie.</string>
+    <string name="news_12_3_title">Podwójne utwory</string>
+    <string name="news_12_3_text">Aplikacja rozpoznaje je po brzmieniu i pokazuje w części „Propozycje”. Ty decydujesz, który plik zostaje. Drugi trafia do kosza Androida.</string>
+    <string name="news_12_4_title">Znajdź ustawienie</string>
+    <string name="news_12_4_text">Dotknij lupy w ustawieniach i wpisz, czego szukasz. Zmienisz to od razu na miejscu.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

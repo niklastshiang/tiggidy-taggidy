@@ -114,6 +114,14 @@ that matters adds a line under "Tried by hand".
       at and is gone after leaving it.
 - [ ] The languages (release 11; SPEC-languages): the app's page in Android's settings offers the eleven languages; Polish and Ukrainian once
       each on the list, a song, the suggestions, the settings and a notification; "Report a mistake in the texts" opens GitHub's form.
+- [ ] The backup (release 12; SPEC-backup): saved, opened again on the same phone and on a fresh install; the preview counts the songs rightly; the
+      undo takes it back; no music file changed.
+- [ ] Songs that are there twice (release 12; SPEC-duplicates): two copies of a test song, after the check at the charger; one goes to the trash
+      and comes back from the log.
+- [ ] The settings' search (release 12; SPEC-settings-search): something found is switched there and shows so on its page.
+- [ ] The look (release 12; SPEC-rounder-font, SPEC-lively-look): the bar between all four places, slowly and with quick taps; tiles into their pages; Ukrainian
+      and German with large letters; animations switched off.
+- [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

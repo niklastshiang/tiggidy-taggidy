@@ -1555,6 +1555,15 @@
     <string name="news_11_3_text">Interpreten und Songs mit kyrillischen Namen haben jetzt eigene Buchstaben, hinter dem Z.</string>
     <string name="news_11_4_title">Etwas klingt falsch?</string>
     <string name="news_11_4_text">Eine KI hat die Texte geschrieben und übersetzt. Sag, was nicht stimmt: in den Einstellungen unter „Über die App“ mit „Fehler in den Texten melden“.</string>
+    <string name="news_12_catcher">Frisch umgezogen</string>
+    <string name="news_12_1_title">Neues Aussehen</string>
+    <string name="news_12_1_text">Rundere Schrift, Kacheln, die sich bewegen, und eine Leiste, die ruhig von Ort zu Ort gleitet. Hast du die Animationen in Android ausgeschaltet, steht alles still.</string>
+    <string name="news_12_2_title">Auf ins neue Handy</string>
+    <string name="news_12_2_text">„Sicherung“ in den Einstellungen packt deine Einstellungen und deine Entscheidungen zu den Songs in eine Datei. Öffne sie auf dem neuen Handy, und es geht da weiter, wo du aufgehört hast. Die Musik kopierst du selbst.</string>
+    <string name="news_12_3_title">Songs, die doppelt liegen</string>
+    <string name="news_12_3_text">Die App erkennt sie am Klang und zeigt sie unter „Vorschläge“. Du entscheidest, welche Datei bleibt. Die andere kommt in den Papierkorb von Android.</string>
+    <string name="news_12_4_title">Einstellungen finden</string>
+    <string name="news_12_4_text">Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

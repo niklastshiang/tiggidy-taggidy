@@ -191,6 +191,34 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
+        // The catcher is Claude's proposal (2026-12-29); the owner chooses it.
+        NewsEntry(
+            release = 12,
+            catcher = R.string.news_12_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_swipe_picture,
+                        R.string.news_12_1_title,
+                        R.string.news_12_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_file,
+                        R.string.news_12_2_title,
+                        R.string.news_12_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_fact_both,
+                        R.string.news_12_3_title,
+                        R.string.news_12_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_search,
+                        R.string.news_12_4_title,
+                        R.string.news_12_4_text,
+                    ),
+                ),
+        ),
     )
 
 /**

@@ -1664,6 +1664,15 @@
     <string name="news_11_3_text">Los artistas y las canciones con nombres en cirílico tienen ahora sus propias letras, después de la Z.</string>
     <string name="news_11_4_title">¿Algo suena mal?</string>
     <string name="news_11_4_text">Una IA ha escrito y traducido los textos. Di qué falla: en los ajustes, en «Acerca de», con «Avisar de un error de traducción».</string>
+    <string name="news_12_catcher">Ropa nueva y maletas hechas</string>
+    <string name="news_12_1_title">Nuevo aspecto</string>
+    <string name="news_12_1_text">Letra más redonda, mosaicos que se mueven y una barra que se desliza con calma de un sitio a otro. Si has desactivado las animaciones de Android, todo se queda quieto.</string>
+    <string name="news_12_2_title">Rumbo al teléfono nuevo</string>
+    <string name="news_12_2_text">«Copia de seguridad», en los ajustes, guarda en un archivo tus ajustes y lo que has decidido sobre tus canciones. Ábrelo en el teléfono nuevo y sigue donde lo dejaste. La música la copias tú.</string>
+    <string name="news_12_3_title">Canciones repetidas</string>
+    <string name="news_12_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
+    <string name="news_12_4_title">Encontrar un ajuste</string>
+    <string name="news_12_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

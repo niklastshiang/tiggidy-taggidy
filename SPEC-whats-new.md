@@ -169,3 +169,11 @@ in their language. The points are Claude's wording for the owner's eyes. Four po
 choosing one for this app alone, the Cyrillic letters, reporting a mistake. The fourth quotes "About" and "Report a mistake in the
 texts"; `WordingTest` holds both in every language. Android's own page is described and not quoted, because its name differs
 between phones. Tests: `NewsEntriesTest.release11*`, `NewsLayoutTest.release11*` (German, font scale 1 and 2); pictures `*-eleven-*.png`.
+
+### Release 12's entry (2026-12-29)
+
+The catcher ("Dressed up, backed up", German "Frisch umgezogen", which says both new clothes and a new home) is Claude's proposal; the owner chooses
+among three. The other languages speak of new clothes and packed bags, French of "Tout beau, tout sauvegardé". Four points: the new look, the
+backup, the songs that are there twice, the search in the settings. The second quotes "Backup" and the third "Suggestions"; `WordingTest` holds both
+in every language. The Easter egg is not named. Tests: `NewsEntriesTest.release12*`, `NewsLayoutTest.release12*` (German, font scale 1 and 2);
+pictures `*-twelve-*.png`.

@@ -158,4 +158,13 @@ class NewsLayoutTest {
     @Test fun release11WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(eleven), elevenLast)
 
     @Test fun release11WholeAtFontScale2() = assertWholeAt(2.0f, listOf(eleven), elevenLast)
+
+    private val twelve = NEWS_ENTRIES.single { it.release == 12 }
+
+    private val twelveLast =
+        "Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen."
+
+    @Test fun release12WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(twelve), twelveLast)
+
+    @Test fun release12WholeAtFontScale2() = assertWholeAt(2.0f, listOf(twelve), twelveLast)
 }

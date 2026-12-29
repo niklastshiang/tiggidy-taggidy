@@ -1569,6 +1569,15 @@
     <string name="news_11_3_text">Adı Kiril harfleriyle yazılan sanatçıların ve şarkıların artık Z’den sonra kendi harfleri var.</string>
     <string name="news_11_4_title">Kulağa yanlış gelen bir şey mi var?</string>
     <string name="news_11_4_text">Metinleri bir yapay zekâ yazdı ve çevirdi. Neyin yanlış olduğunu ayarlarda, “Hakkında” altındaki “Çeviri hatası bildir” ile söyle.</string>
+    <string name="news_12_catcher">Yeni kıyafet, hazır bavul</string>
+    <string name="news_12_1_title">Yeni görünüm</string>
+    <string name="news_12_1_text">Daha yuvarlak bir yazı tipi, hareket eden karolar ve bir yerden diğerine sakince kayan bir çubuk. Android’in animasyonlarını kapattıysan her şey yerinde durur.</string>
+    <string name="news_12_2_title">Yeni telefona doğru</string>
+    <string name="news_12_2_text">Ayarlardaki “Yedek”, ayarlarını ve şarkıların için verdiğin kararları tek bir dosyaya koyar. Dosyayı yeni telefonda aç, kaldığın yerden devam et. Müziği kendin kopyalarsın.</string>
+    <string name="news_12_3_title">Yinelenen şarkılar</string>
+    <string name="news_12_3_text">Uygulama onları sesinden tanır ve “Öneriler” altında gösterir. Hangi dosyanın kalacağına sen karar verirsin. Diğeri Android’in çöp kutusuna gider.</string>
+    <string name="news_12_4_title">Bir ayarı bul</string>
+    <string name="news_12_4_text">Ayarlarda büyütece dokun ve aradığını yaz. Onu hemen orada değiştirebilirsin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

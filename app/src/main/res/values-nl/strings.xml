@@ -1569,6 +1569,15 @@
     <string name="news_11_3_text">Artiesten en nummers met cyrillische namen hebben nu eigen letters, na de Z.</string>
     <string name="news_11_4_title">Klinkt er iets verkeerd?</string>
     <string name="news_11_4_text">Een AI heeft de teksten geschreven en vertaald. Zeg wat er niet klopt: in de instellingen, onder ‘Over’, met ‘Een vertaalfout melden’.</string>
+    <string name="news_12_catcher">Nieuwe kleren, koffers gepakt</string>
+    <string name="news_12_1_title">Nieuw uiterlijk</string>
+    <string name="news_12_1_text">Rondere letters, tegels die bewegen en een balk die rustig van plek naar plek glijdt. Heb je de animaties van Android uitgezet, dan staat alles stil.</string>
+    <string name="news_12_2_title">Op naar je nieuwe telefoon</string>
+    <string name="news_12_2_text">‘Back-up’ in de instellingen zet je instellingen en wat je over je nummers hebt beslist in één bestand. Open het op je nieuwe telefoon en ga verder waar je was gebleven. De muziek kopieer je zelf.</string>
+    <string name="news_12_3_title">Dubbele nummers</string>
+    <string name="news_12_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
+    <string name="news_12_4_title">Een instelling vinden</string>
+    <string name="news_12_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

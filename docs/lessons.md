@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: d7a887bd (2026-12-29, before release 11; before that 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 66376675 (2026-12-29, before release 12, by the subjects and the messages of the fixes; before that d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,23 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## Where the tests run only in CI, a commit is read once more before it is pushed
+
+2026-12-28 and 2026-12-29: the parts of release 12 were built without the Android SDK, and CI found one after the other what a compiler or a
+formatter says in seconds (043ddda0, b71684cf, b25531ae, 16127353), and tests that expected the screens of before (747cc493, ab786f67, 96422498).
+Every round costs about 11 minutes. Before the push: ktfmt over the changed files, every use of a changed name and a changed screen searched in the
+tests, and the database's version looked up in them.
+
+## Work on two branches takes the same number
+
+2026-12-28 and 2026-12-29: backup and duplicates both took database version 26, and releases 11 and 12 both had a task `app-shell-174`. Whoever begins a branch
+beside another looks for the highest number on all open branches, and the merge looks for doubles.
+
+## A commit is there when the branch shows it
+
+2026-12-29: the floor guard refused a merge's commit, and the checklist already said "merged". After every commit and push, HEAD is compared with the
+remote branch before anybody is told.
 
 ## A test run that ran nothing is not a passed one
 

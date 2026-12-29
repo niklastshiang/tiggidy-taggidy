@@ -1664,6 +1664,15 @@
     <string name="news_11_3_text">Les artistes et les morceaux aux noms cyrilliques ont maintenant leurs propres lettres, après le Z.</string>
     <string name="news_11_4_title">Une phrase sonne faux ?</string>
     <string name="news_11_4_text">Une IA a écrit et traduit les textes. Dis ce qui ne va pas : dans les réglages, sous « À propos », avec « Signaler une erreur de traduction ».</string>
+    <string name="news_12_catcher">Tout beau, tout sauvegardé</string>
+    <string name="news_12_1_title">Nouvelle apparence</string>
+    <string name="news_12_1_text">Une écriture plus ronde, des tuiles qui bougent et une barre qui glisse calmement d’un endroit à l’autre. Si tu as désactivé les animations d’Android, rien ne bouge.</string>
+    <string name="news_12_2_title">En route vers le nouveau téléphone</string>
+    <string name="news_12_2_text">« Sauvegarde », dans les réglages, met dans un fichier tes réglages et ce que tu as décidé pour tes morceaux. Ouvre-le sur le nouveau téléphone et reprends là où tu en étais. La musique, tu la copies toi-même.</string>
+    <string name="news_12_3_title">Des morceaux en double</string>
+    <string name="news_12_3_text">L’appli les reconnaît au son et les montre sous « Suggestions ». Tu décides quel fichier reste. L’autre va dans la corbeille d’Android.</string>
+    <string name="news_12_4_title">Trouver un réglage</string>
+    <string name="news_12_4_text">Appuie sur la loupe dans les réglages et écris ce que tu cherches. Tu peux le changer sur place.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

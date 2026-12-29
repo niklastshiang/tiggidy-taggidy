@@ -35,4 +35,9 @@ Confirmed by the owner on 2026-12-28 ("passt"), the way to the trash included.
       the write of "Look for suggestions", as release 10 now does it for tempo and loudness.
       Merged again on 2026-12-29, with the faster timing of release 10, its final texts, and release 11 made ready.
 
+## Made ready for the release
+
+- [x] **app-shell-187**: the release number 12, the news in eleven languages (`SPEC-whats-new.md`), the notes as a draft, the README, the versions read
+      again, the lessons. Open: the owner's choice of the catcher and of the first paragraph; the phone steps.
+
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

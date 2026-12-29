@@ -189,6 +189,9 @@ CI, for the scaffold:
   Central). Nothing is updated; Rust 1.101.0, `rubato` 5.2.0, Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons, and
   Kotlin 2.5.20 and Robolectric 4.19 are betas. Release 11 adds no library. **Not checked:** what lies on Google's hosts, ktfmt after
   0.64 and the GitHub Actions. No open Dependabot alert. If it is released on a later day, the versions are checked again first.
+- **2026-12-29, for release 12** (crates.io, Rust, Gradle and Maven Central, read once more that evening). Nothing is updated, for the same reasons
+  as in release 11. Release 12 adds no library, only the font file of Nunito. **Not checked:** ONNX Runtime on Maven Central, which gave no
+  answer, what lies on Google's hosts and the GitHub Actions. No open Dependabot alert. Checked again if it is released on a later day.
 
 ## Consequences
 
