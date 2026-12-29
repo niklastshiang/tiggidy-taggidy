@@ -1,6 +1,6 @@
-<!-- DRAFT of the GitHub release notes of release 11 (2026-12-29).
+<!-- The GitHub release notes of release 11 (2026-12-29).
 Title (chosen by the owner, 2026-12-29): Release v11: This one goes to eleven
-The first paragraph is Claude's proposal, not settled with the owner yet; Taaada announces those two and nothing else. "Tried" waits for the phone. -->
+The first paragraph was approved by the owner on 2026-12-29 ("Der Absatz passt so"); Taaada announces those two and nothing else. "Tried" waits for the phone. -->
 
 The app speaks eleven languages now: French, Italian, Spanish, Polish, Romanian, Dutch, Portuguese, Turkish and Ukrainian join English and German. An AI translated them, so if something reads wrong, the app has a button to say so.
 
