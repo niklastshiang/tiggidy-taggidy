@@ -298,9 +298,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Descargar los modelos de letras</string>
     <string name="setup_models_text">Para sincronizar las letras en el propio teléfono, la app descarga una vez dos modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="setup_models_part_text">Para sincronizar las letras en el propio teléfono, a la app le falta todavía una parte de los modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
     <string name="setup_models_action">Descargar</string>
     <string name="setup_models_state_off">Sin descargar</string>
     <string name="setup_models_state_waiting">Esperando una red sin límite de datos</string>
+    <string name="setup_models_state_waiting_part">Esperando una red sin límite de datos: faltan %1$s</string>
     <string name="setup_models_state_downloading">Descargando: %1$s de %2$s</string>
     <string name="setup_models_state_on">Descargados</string>
     <string name="setup_genre_mood_title">Modelos de género y ambiente</string>
@@ -364,6 +366,7 @@
         <item quantity="other">%1$d canciones esperan a que se sincronicen sus letras.</item>
     </plurals>
     <string name="notice_models_title">Modelos de letras sin descargar</string>
+    <string name="notice_model_title">Nuevo modelo de letras no descargado</string>
     <string name="notice_models_text">%1$s, solo con una red sin límite de datos (normalmente wifi).</string>
     <string name="list_genre_mood_title">Género y ambiente</string>
     <string name="list_genre_mood_text">Para reconocer el género y el ambiente en el teléfono, la app descarga una vez tres modelos: %1$s, solo sin límite de datos.</string>
@@ -861,7 +864,7 @@
     <string name="settings_work_metered_on">Activado: las búsquedas de esa pasada pueden usar una red con límite de datos.</string>
     <string name="settings_models_title">Modelos de letras</string>
     <string name="settings_model_aligner">Sincronización (MMS)</string>
-    <string name="settings_model_separation">Separación de la voz (Demucs)</string>
+    <string name="settings_model_separation">Separación de la voz (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Listo</string>
     <string name="settings_model_missing">Sin descargar</string>
@@ -883,7 +886,7 @@
     <string name="settings_consent_title">¿Descargar los modelos de letras?</string>
     <string name="settings_consent_text">%1$s, solo con una red sin límite de datos (normalmente wifi). La descarga empieza en cuanto haya una red así.</string>
     <string name="notice_storage_short">Queda poco espacio: no se pueden cambiar canciones</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, no comercial. htdemucs: código MIT, licencia de los pesos sin aclarar, quizá no comercial.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, no comercial. HTD_16k de KTibow: declarado MIT, pero publicado sin texto de licencia. Las licencias de los modelos de los que aprendió no están aclaradas, quizá no comerciales.</string>
     <string name="settings_delete_title">¿Eliminar los modelos de letras?</string>
     <string name="settings_delete_text">Se liberan %1$s. Las letras no se podrán sincronizar en el teléfono hasta que se descarguen de nuevo los modelos.</string>
     <string name="settings_delete_confirm">Eliminar</string>
@@ -1054,7 +1057,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">No forman parte de la app; se descargan si aceptas.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, no comercial</string>
-    <string name="licences_model_htdemucs">Código MIT, licencia de los pesos sin aclarar, quizá no comercial</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow: declarado MIT, pero publicado sin texto de licencia. Las licencias de los modelos de los que aprendió no están aclaradas, quizá no comerciales.</string>
     <string name="licences_gm_hint">No forman parte de la app; se descargan si aceptas, sin cambios, desde github.com/niklastshiang/models y se comprueban con su SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, no comercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: «Music Representation Learning Based on Editorial Metadata from Discogs», ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, no comercial · Music Technology Group, Universitat Pompeu Fabra · la cabeza MTG-Jamendo de ambiente y tema sobre EffNet</string>
@@ -1454,7 +1457,7 @@
     <string name="news_10_4_title">Las portadas grandes siguen siendo grandes</string>
     <string name="news_10_4_text">La app ya no reduce las portadas por su cuenta. Si lo quieres, la página «Portada» tiene un interruptor para ello, y tú eliges el tamaño.</string>
     <string name="news_10_5_title">Canciones nuevas, contadas</string>
-    <string name="news_10_5_text">Un número en «Canciones» dice cuántas canciones nuevas no has visto todavía. Desaparece en cuanto las miras.</string>
+    <string name="news_10_5_text">Un número en «Canciones» dice cuántas canciones nuevas no has visto todavía. Desaparece en cuanto las miras. Y una cosa más: las letras se sincronizan ahora con un modelo más pequeño, que la app descarga una vez (26 MB).</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

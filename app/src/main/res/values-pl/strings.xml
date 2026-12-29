@@ -320,9 +320,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Pobierz modele tekstów</string>
     <string name="setup_models_text">Aby synchronizować teksty na samym telefonie, aplikacja raz pobiera dwa modele: %1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
+    <string name="setup_models_part_text">Aby synchronizować teksty na samym telefonie, aplikacja potrzebuje jeszcze części modeli: %1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
     <string name="setup_models_action">Pobierz</string>
     <string name="setup_models_state_off">Niepobrane</string>
     <string name="setup_models_state_waiting">Czeka na sieć bez limitu danych</string>
+    <string name="setup_models_state_waiting_part">Czeka na sieć bez limitu danych: jeszcze %1$s</string>
     <string name="setup_models_state_downloading">Pobieranie: %1$s z %2$s</string>
     <string name="setup_models_state_on">Pobrane</string>
     <string name="setup_genre_mood_title">Modele gatunku i nastroju</string>
@@ -387,6 +389,7 @@
         <item quantity="other">%1$d utworów czeka na synchronizację tekstu.</item>
     </plurals>
     <string name="notice_models_title">Modele tekstów niepobrane</string>
+    <string name="notice_model_title">Nowy model tekstów nie został pobrany</string>
     <string name="notice_models_text">%1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi).</string>
     <string name="list_genre_mood_title">Gatunek i nastrój</string>
     <string name="list_genre_mood_text">Aby rozpoznawać gatunek i nastrój na telefonie, aplikacja raz pobiera trzy modele: %1$s, tylko bez limitu danych.</string>
@@ -914,7 +917,7 @@
     <string name="settings_work_metered_on">Włączone: wyszukiwanie w tym przebiegu może używać sieci z limitem danych.</string>
     <string name="settings_models_title">Modele tekstów</string>
     <string name="settings_model_aligner">Synchronizacja (MMS)</string>
-    <string name="settings_model_separation">Oddzielanie wokalu (Demucs)</string>
+    <string name="settings_model_separation">Oddzielanie wokalu (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Gotowy</string>
     <string name="settings_model_missing">Niepobrane</string>
@@ -936,7 +939,7 @@
     <string name="settings_consent_title">Pobrać modele tekstów?</string>
     <string name="settings_consent_text">%1$s, tylko w sieci bez limitu danych (zwykle Wi-Fi). Pobieranie zacznie się, gdy taka sieć będzie dostępna.</string>
     <string name="notice_storage_short">Mało miejsca: nie można zmieniać utworów</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, niekomercyjnie. htdemucs: kod MIT, licencja wag niejasna, być może niekomercyjna.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, niekomercyjnie. HTD_16k od KTibow: oznaczony jako MIT, ale opublikowany bez tekstu licencji. Licencje modeli, z których się uczył, są niejasne, być może niekomercyjne.</string>
     <string name="settings_delete_title">Usunąć modele tekstów?</string>
     <string name="settings_delete_text">Zwolni się %1$s. Tekstów nie da się synchronizować na telefonie, dopóki modele nie zostaną pobrane ponownie.</string>
     <string name="settings_delete_confirm">Usuń</string>
@@ -1110,7 +1113,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Nie są częścią aplikacji; pobierane za twoją zgodą.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, niekomercyjnie</string>
-    <string name="licences_model_htdemucs">Kod MIT, licencja wag niejasna, być może niekomercyjna</string>
+    <string name="licences_model_htd_16k">HTD_16k od KTibow: oznaczony jako MIT, ale opublikowany bez tekstu licencji. Licencje modeli, z których się uczył, są niejasne, być może niekomercyjne.</string>
     <string name="licences_gm_hint">Nie są częścią aplikacji; pobierane za twoją zgodą, bez zmian, z github.com/niklastshiang/models i sprawdzane z ich SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, niekomercyjnie · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, niekomercyjnie · Music Technology Group, Universitat Pompeu Fabra · głowica MTG-Jamendo dla nastroju i tematu na EffNet</string>
@@ -1539,7 +1542,7 @@
     <string name="news_10_4_title">Duże okładki zostają duże</string>
     <string name="news_10_4_text">Aplikacja nie zmniejsza już okładek sama z siebie. Jeśli tego chcesz, na stronie „Okładka” jest przełącznik, a rozmiar wybierasz ty.</string>
     <string name="news_10_5_title">Nowe utwory, policzone</string>
-    <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę.</string>
+    <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę. I jeszcze jedno: teksty synchronizuje teraz mniejszy model, który aplikacja pobiera raz (26 MB).</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

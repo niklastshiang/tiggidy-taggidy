@@ -320,9 +320,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Завантажити моделі для текстів</string>
     <string name="setup_models_text">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_part_text">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
     <string name="setup_models_action">Завантажити</string>
     <string name="setup_models_state_off">Не завантажено</string>
     <string name="setup_models_state_waiting">Чекає на мережу без обмеження трафіку</string>
+    <string name="setup_models_state_waiting_part">Чекає на мережу без обмеження трафіку: ще %1$s</string>
     <string name="setup_models_state_downloading">Завантаження: %1$s з %2$s</string>
     <string name="setup_models_state_on">Завантажено</string>
     <string name="setup_genre_mood_title">Моделі жанру й настрою</string>
@@ -387,6 +389,7 @@
         <item quantity="other">%1$d пісень чекають на синхронізацію тексту.</item>
     </plurals>
     <string name="notice_models_title">Моделі для текстів не завантажено</string>
+    <string name="notice_model_title">Нову модель для текстів не завантажено</string>
     <string name="notice_models_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
     <string name="list_genre_mood_title">Жанр і настрій</string>
     <string name="list_genre_mood_text">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, лише без обмеження трафіку.</string>
@@ -914,7 +917,7 @@
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
     <string name="settings_models_title">Моделі для текстів</string>
     <string name="settings_model_aligner">Синхронізація (MMS)</string>
-    <string name="settings_model_separation">Відокремлення вокалу (Demucs)</string>
+    <string name="settings_model_separation">Відокремлення вокалу (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Готово</string>
     <string name="settings_model_missing">Не завантажено</string>
@@ -936,7 +939,7 @@
     <string name="settings_consent_title">Завантажити моделі для текстів?</string>
     <string name="settings_consent_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Завантаження почнеться, коли буде така мережа.</string>
     <string name="notice_storage_short">Мало місця: пісні неможливо змінювати</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. htdemucs: код MIT, ліцензія ваг незрозуміла, можливо, некомерційна.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="settings_delete_title">Видалити моделі для текстів?</string>
     <string name="settings_delete_text">Звільниться %1$s. Тексти неможливо буде синхронізувати на телефоні, поки моделі не буде завантажено знову.</string>
     <string name="settings_delete_confirm">Видалити</string>
@@ -1110,7 +1113,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Не є частиною застосунку; завантажуються за твоєю згодою.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, некомерційно</string>
-    <string name="licences_model_htdemucs">Код MIT, ліцензія ваг незрозуміла, можливо, некомерційна</string>
+    <string name="licences_model_htd_16k">HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="licences_gm_hint">Не є частиною застосунку; за твоєю згодою завантажуються без змін із github.com/niklastshiang/models і перевіряються за SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: «Music Representation Learning Based on Editorial Metadata from Discogs», ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · вихідний шар MTG-Jamendo для настрою й теми на EffNet</string>
@@ -1539,7 +1542,7 @@
     <string name="news_10_4_title">Великі обкладинки лишаються великими</string>
     <string name="news_10_4_text">Застосунок більше не зменшує обкладинки сам. Якщо ти цього хочеш, на сторінці «Обкладинка» є перемикач, а розмір обираєш ти.</string>
     <string name="news_10_5_title">Нові пісні, пораховані</string>
-    <string name="news_10_5_text">Число біля «Пісні» показує, скільки нових пісень ще не переглянуто. Воно зникає, щойно ти зазирнеш у список.</string>
+    <string name="news_10_5_text">Число біля «Пісні» показує, скільки нових пісень ще не переглянуто. Воно зникає, щойно ти зазирнеш у список. І ще одне: тексти тепер синхронізує менша модель, яку застосунок завантажує один раз (26 МБ).</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
     <string name="news_8_1_title">Що робить застосунок</string>
     <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>

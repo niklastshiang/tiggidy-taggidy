@@ -298,9 +298,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Télécharger les modèles de paroles</string>
     <string name="setup_models_text">Pour synchroniser les paroles sur le téléphone même, l’appli télécharge une fois deux modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="setup_models_part_text">Pour synchroniser les paroles sur le téléphone même, il manque encore à l’appli une partie des modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
     <string name="setup_models_action">Télécharger</string>
     <string name="setup_models_state_off">Non téléchargés</string>
     <string name="setup_models_state_waiting">En attente d’un réseau sans limite de données</string>
+    <string name="setup_models_state_waiting_part">En attente d’un réseau sans limite de données : encore %1$s</string>
     <string name="setup_models_state_downloading">Téléchargement : %1$s sur %2$s</string>
     <string name="setup_models_state_on">Téléchargés</string>
     <string name="setup_genre_mood_title">Modèles de genre et d’ambiance</string>
@@ -364,6 +366,7 @@
         <item quantity="other">%1$d morceaux attendent la synchronisation de leurs paroles.</item>
     </plurals>
     <string name="notice_models_title">Modèles de paroles non téléchargés</string>
+    <string name="notice_model_title">Nouveau modèle de paroles non téléchargé</string>
     <string name="notice_models_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
     <string name="list_genre_mood_title">Genre et ambiance</string>
     <string name="list_genre_mood_text">Pour reconnaître le genre et l’ambiance sur le téléphone, l’appli télécharge une fois trois modèles : %1$s, seulement sans limite de données.</string>
@@ -861,7 +864,7 @@
     <string name="settings_work_metered_on">Activé : les recherches de ce passage peuvent utiliser un réseau avec limite de données.</string>
     <string name="settings_models_title">Modèles de paroles</string>
     <string name="settings_model_aligner">Synchronisation (MMS)</string>
-    <string name="settings_model_separation">Séparation de la voix (Demucs)</string>
+    <string name="settings_model_separation">Séparation de la voix (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Prêt</string>
     <string name="settings_model_missing">Non téléchargés</string>
@@ -883,7 +886,7 @@
     <string name="settings_consent_title">Télécharger les modèles de paroles ?</string>
     <string name="settings_consent_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi). Le téléchargement commence dès qu’un tel réseau est là.</string>
     <string name="notice_storage_short">Espace insuffisant : impossible de modifier les morceaux</string>
-    <string name="models_licences">MMS : CC BY-NC 4.0, non commercial. htdemucs : code MIT, poids à la licence incertaine, peut-être non commerciale.</string>
+    <string name="models_licences">MMS : CC BY-NC 4.0, non commercial. HTD_16k de KTibow : déclaré MIT, mais publié sans texte de licence. Les licences des modèles dont il a appris sont incertaines, peut-être non commerciales.</string>
     <string name="settings_delete_title">Supprimer les modèles de paroles ?</string>
     <string name="settings_delete_text">%1$s seront libérés. Les paroles ne pourront plus être synchronisées sur le téléphone tant que les modèles ne seront pas retéléchargés.</string>
     <string name="settings_delete_confirm">Supprimer</string>
@@ -1054,7 +1057,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Ne font pas partie de l’appli ; téléchargés avec ton accord.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, non commercial</string>
-    <string name="licences_model_htdemucs">Code MIT, licence des poids incertaine, peut-être non commerciale</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow : déclaré MIT, mais publié sans texte de licence. Les licences des modèles dont il a appris sont incertaines, peut-être non commerciales.</string>
     <string name="licences_gm_hint">Ne font pas partie de l’appli ; téléchargés avec ton accord, sans modification, depuis github.com/niklastshiang/models et vérifiés avec leur SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, non commercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov : « Music Representation Learning Based on Editorial Metadata from Discogs », ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, non commercial · Music Technology Group, Universitat Pompeu Fabra · la tête MTG-Jamendo pour l’ambiance et le thème sur EffNet</string>
@@ -1454,7 +1457,7 @@
     <string name="news_10_4_title">Les grandes pochettes restent grandes</string>
     <string name="news_10_4_text">L’appli ne réduit plus les pochettes d’elle-même. Si tu le veux, la page « Pochette » a un interrupteur pour cela, et tu choisis la taille.</string>
     <string name="news_10_5_title">Les nouveaux morceaux, comptés</string>
-    <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé.</string>
+    <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé. Et encore une chose : les paroles sont maintenant synchronisées avec un modèle plus petit, que l’appli télécharge une fois (26 Mo).</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

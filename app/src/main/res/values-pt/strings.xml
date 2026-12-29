@@ -298,9 +298,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Transferir os modelos de letras</string>
     <string name="setup_models_text">Para sincronizar letras no próprio telemóvel, a app transfere uma vez dois modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_models_part_text">Para sincronizar letras no próprio telemóvel, ainda falta à app uma parte dos modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
     <string name="setup_models_action">Transferir</string>
     <string name="setup_models_state_off">Por transferir</string>
     <string name="setup_models_state_waiting">À espera de uma rede sem limite de dados</string>
+    <string name="setup_models_state_waiting_part">À espera de uma rede sem limite de dados: faltam %1$s</string>
     <string name="setup_models_state_downloading">A transferir: %1$s de %2$s</string>
     <string name="setup_models_state_on">Transferidos</string>
     <string name="setup_genre_mood_title">Modelos de género e ambiente</string>
@@ -364,6 +366,7 @@
         <item quantity="other">%1$d músicas esperam a sincronização da letra.</item>
     </plurals>
     <string name="notice_models_title">Modelos de letras por transferir</string>
+    <string name="notice_model_title">Novo modelo de letras não transferido</string>
     <string name="notice_models_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
     <string name="list_genre_mood_title">Género e ambiente</string>
     <string name="list_genre_mood_text">Para reconhecer o género e o ambiente no telemóvel, a app transfere uma vez três modelos: %1$s, só sem limite de dados.</string>
@@ -861,7 +864,7 @@
     <string name="settings_work_metered_on">Ativado: as pesquisas dessa execução podem usar uma rede com limite de dados.</string>
     <string name="settings_models_title">Modelos de letras</string>
     <string name="settings_model_aligner">Sincronização (MMS)</string>
-    <string name="settings_model_separation">Separação da voz (Demucs)</string>
+    <string name="settings_model_separation">Separação da voz (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Pronto</string>
     <string name="settings_model_missing">Por transferir</string>
@@ -883,7 +886,7 @@
     <string name="settings_consent_title">Transferir os modelos de letras?</string>
     <string name="settings_consent_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi). A transferência começa quando houver uma rede assim.</string>
     <string name="notice_storage_short">Pouco espaço: não é possível alterar músicas</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, não comercial. htdemucs: código MIT, licença dos pesos pouco clara, possivelmente não comercial.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, não comercial. HTD_16k de KTibow: declarado MIT, mas publicado sem texto de licença. As licenças dos modelos com que aprendeu são pouco claras, possivelmente não comerciais.</string>
     <string name="settings_delete_title">Eliminar os modelos de letras?</string>
     <string name="settings_delete_text">Ficam livres %1$s. As letras não podem ser sincronizadas no telemóvel até os modelos serem transferidos de novo.</string>
     <string name="settings_delete_confirm">Eliminar</string>
@@ -1054,7 +1057,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Não fazem parte da app; são transferidos se concordares.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, não comercial</string>
-    <string name="licences_model_htdemucs">Código MIT, licença dos pesos pouco clara, possivelmente não comercial</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow: declarado MIT, mas publicado sem texto de licença. As licenças dos modelos com que aprendeu são pouco claras, possivelmente não comerciais.</string>
     <string name="licences_gm_hint">Não fazem parte da app; se concordares, são transferidos sem alterações de github.com/niklastshiang/models e verificados com o SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · a cabeça MTG-Jamendo para ambiente e tema sobre EffNet</string>
@@ -1454,7 +1457,7 @@
     <string name="news_10_4_title">As capas grandes continuam grandes</string>
     <string name="news_10_4_text">A app já não reduz as capas por si só. Se quiseres isso, a página “Capa” tem um interruptor, e tu escolhes o tamanho.</string>
     <string name="news_10_5_title">Músicas novas, contadas</string>
-    <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires.</string>
+    <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires. E mais uma coisa: as letras são agora sincronizadas com um modelo mais pequeno, que a app transfere uma vez (26 MB).</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>

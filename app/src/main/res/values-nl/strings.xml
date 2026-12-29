@@ -276,9 +276,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Songtekstmodellen downloaden</string>
     <string name="setup_models_text">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_part_text">Om songteksten op de telefoon zelf te synchroniseren, mist de app nog een deel van de modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
     <string name="setup_models_action">Downloaden</string>
     <string name="setup_models_state_off">Niet gedownload</string>
     <string name="setup_models_state_waiting">Wacht op een netwerk zonder datalimiet</string>
+    <string name="setup_models_state_waiting_part">Wacht op een netwerk zonder datalimiet: nog %1$s</string>
     <string name="setup_models_state_downloading">Downloaden: %1$s van %2$s</string>
     <string name="setup_models_state_on">Gedownload</string>
     <string name="setup_genre_mood_title">Modellen voor genre en sfeer</string>
@@ -341,6 +343,7 @@
         <item quantity="other">Bij %1$d nummers wachten de songteksten op synchronisatie.</item>
     </plurals>
     <string name="notice_models_title">Songtekstmodellen niet gedownload</string>
+    <string name="notice_model_title">Nieuw songtekstmodel niet gedownload</string>
     <string name="notice_models_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
     <string name="list_genre_mood_title">Genre en sfeer</string>
     <string name="list_genre_mood_text">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, alleen zonder datalimiet.</string>
@@ -808,7 +811,7 @@
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
     <string name="settings_models_title">Songtekstmodellen</string>
     <string name="settings_model_aligner">Synchronisatie (MMS)</string>
-    <string name="settings_model_separation">Zang scheiden (Demucs)</string>
+    <string name="settings_model_separation">Zang scheiden (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Klaar</string>
     <string name="settings_model_missing">Niet gedownload</string>
@@ -830,7 +833,7 @@
     <string name="settings_consent_title">Songtekstmodellen downloaden?</string>
     <string name="settings_consent_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi). De download begint zodra zo’n netwerk er is.</string>
     <string name="notice_storage_short">Weinig ruimte: er kunnen geen nummers worden gewijzigd</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, niet-commercieel. htdemucs: MIT-code, licentie van de gewichten onduidelijk, mogelijk niet-commercieel.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, niet-commercieel. HTD_16k van KTibow: opgegeven als MIT, maar gepubliceerd zonder licentietekst. De licenties van de modellen waarvan het heeft geleerd, zijn onduidelijk, mogelijk niet-commercieel.</string>
     <string name="settings_delete_title">Songtekstmodellen verwijderen?</string>
     <string name="settings_delete_text">Er komt %1$s vrij. Songteksten kunnen niet op de telefoon worden gesynchroniseerd tot de modellen opnieuw zijn gedownload.</string>
     <string name="settings_delete_confirm">Verwijderen</string>
@@ -998,7 +1001,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Geen deel van de app; worden gedownload als je akkoord gaat.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, niet-commercieel</string>
-    <string name="licences_model_htdemucs">MIT-code, licentie van de gewichten onduidelijk, mogelijk niet-commercieel</string>
+    <string name="licences_model_htd_16k">HTD_16k van KTibow: opgegeven als MIT, maar gepubliceerd zonder licentietekst. De licenties van de modellen waarvan het heeft geleerd, zijn onduidelijk, mogelijk niet-commercieel.</string>
     <string name="licences_gm_hint">Geen deel van de app; worden als je akkoord gaat ongewijzigd gedownload van github.com/niklastshiang/models en gecontroleerd met hun SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, niet-commercieel · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: ‘Music Representation Learning Based on Editorial Metadata from Discogs’, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, niet-commercieel · Music Technology Group, Universitat Pompeu Fabra · het MTG-Jamendo-onderdeel voor sfeer en thema op EffNet</string>
@@ -1369,7 +1372,7 @@
     <string name="news_10_4_title">Grote hoezen blijven groot</string>
     <string name="news_10_4_text">De app verkleint hoezen niet meer uit zichzelf. Wil je dat wel, dan heeft de pagina ‘Hoes’ er een schakelaar voor en kies jij het formaat.</string>
     <string name="news_10_5_title">Nieuwe nummers, geteld</string>
-    <string name="news_10_5_text">Een getal bij ‘Nummers’ zegt hoeveel nieuwe nummers je nog niet hebt gezien. Zodra je hebt gekeken, is het weg.</string>
+    <string name="news_10_5_text">Een getal bij ‘Nummers’ zegt hoeveel nieuwe nummers je nog niet hebt gezien. Zodra je hebt gekeken, is het weg. En nog iets: songteksten worden nu gesynchroniseerd met een kleiner model, dat de app één keer downloadt (26 MB).</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>
