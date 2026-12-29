@@ -1655,6 +1655,15 @@
     <string name="news_10_4_text">“Qualità delle copertine” ora significa 500, 800 o 1000 pixel. Le copertine sotto la tua scelta vengono cercate di nuovo. L’app rimpicciolisce le copertine grandi solo se lo vuoi.</string>
     <string name="news_10_5_title">Nuovi brani, contati</string>
     <string name="news_10_5_text">Un numero su “Brani” dice quanti nuovi brani non hai ancora visto. Sparisce appena hai guardato.</string>
+    <string name="news_11_catcher">Questa arriva fino a undici</string>
+    <string name="news_11_1_title">Nove nuove lingue</string>
+    <string name="news_11_1_text">Ora l’app parla anche francese, italiano, spagnolo, polacco, rumeno, olandese, portoghese, turco e ucraino.</string>
+    <string name="news_11_2_title">La lingua che vuoi</string>
+    <string name="news_11_2_text">L’app parla la lingua del tuo telefono. Puoi sceglierne un’altra solo per lei, nelle impostazioni di Android, tra le lingue delle app.</string>
+    <string name="news_11_3_title">A–Z con le lettere cirilliche</string>
+    <string name="news_11_3_text">Gli artisti e i brani con nomi in cirillico ora hanno lettere tutte loro, dopo la Z.</string>
+    <string name="news_11_4_title">Qualcosa suona male?</string>
+    <string name="news_11_4_text">Un’IA ha scritto e tradotto i testi. Di’ che cosa non va: nelle impostazioni, in “Informazioni”, con “Segnala un errore di traduzione”.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

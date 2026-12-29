@@ -1655,6 +1655,15 @@
     <string name="news_10_4_text">«Calidad de la portada» significa ahora 500, 800 o 1000 píxeles. Las portadas por debajo de tu elección se buscan de nuevo. La app solo reduce las portadas grandes si tú quieres.</string>
     <string name="news_10_5_title">Canciones nuevas, contadas</string>
     <string name="news_10_5_text">Un número en «Canciones» dice cuántas canciones nuevas no has visto todavía. Desaparece en cuanto las miras.</string>
+    <string name="news_11_catcher">Esta llega hasta el once</string>
+    <string name="news_11_1_title">Nueve idiomas nuevos</string>
+    <string name="news_11_1_text">La aplicación habla ahora también francés, italiano, español, polaco, rumano, neerlandés, portugués, turco y ucraniano.</string>
+    <string name="news_11_2_title">El idioma que quieras</string>
+    <string name="news_11_2_text">La aplicación habla el idioma de tu teléfono. Puedes elegir otro solo para ella en los ajustes de Android, en los idiomas de las aplicaciones.</string>
+    <string name="news_11_3_title">A–Z con letras cirílicas</string>
+    <string name="news_11_3_text">Los artistas y las canciones con nombres en cirílico tienen ahora sus propias letras, después de la Z.</string>
+    <string name="news_11_4_title">¿Algo suena mal?</string>
+    <string name="news_11_4_text">Una IA ha escrito y traducido los textos. Di qué falla: en los ajustes, en «Acerca de», con «Avisar de un error de traducción».</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

@@ -160,3 +160,12 @@ gets release 8's entry below it. Words from `docs/wording.md` and from the scree
 The catcher ("Lyrics in double time") is the owner's choice of 2026-12-29: he wanted the speed at the centre once it was measured, in
 the place of "Turn it up? No need." of the day before. The points are Claude's wording for his eyes. Five points, in the order of the
 notes: the faster timing with its new model, the loudness, the album artist and the disc, the covers, the number on Songs. Tests: `NewsEntriesTest.release10*`, `NewsLayoutTest.release10*` (German, font scale 1 and 2); pictures `*-ten-*.png`.
+
+### Release 11's entry (2026-12-29)
+
+The catcher ("This one goes to eleven", German "Der hier geht bis elf") is the owner's choice of 2026-12-29 from three proposals:
+release 11 has eleven languages, and Spinal Tap's amplifier goes to eleven. The other nine say it as an amplifier or a scale would
+in their language. The points are Claude's wording for the owner's eyes. Four points, in the order of the notes: the nine languages,
+choosing one for this app alone, the Cyrillic letters, reporting a mistake. The fourth quotes "About" and "Report a mistake in the
+texts"; `WordingTest` holds both in every language. Android's own page is described and not quoted, because its name differs
+between phones. Tests: `NewsEntriesTest.release11*`, `NewsLayoutTest.release11*` (German, font scale 1 and 2); pictures `*-eleven-*.png`.

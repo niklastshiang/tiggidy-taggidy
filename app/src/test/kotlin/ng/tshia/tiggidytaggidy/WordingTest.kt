@@ -117,6 +117,8 @@ class WordingTest {
             "news_10_2_text" to "settings_bar_title",
             "news_10_4_text" to "settings_cover_title",
             "news_10_5_text" to "place_songs",
+            "news_11_4_text" to "settings_about_title",
+            "news_11_4_text" to "settings_report_title",
             "settings_cover_limit_note" to "settings_cover_shrink",
             "settings_search_none_songs" to "place_songs",
             "backup_folder_open_sub" to "mode_manual_title",

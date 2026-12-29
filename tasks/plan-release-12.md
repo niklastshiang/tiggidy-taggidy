@@ -28,11 +28,11 @@ Confirmed by the owner on 2026-12-28 ("passt"), the way to the trash included.
 
 ## Release 11 taken over (`SPEC-languages.md`)
 
-- [x] **app-shell-174**: release 11's branch (#19) merged; the 200 new texts and search words in the nine languages, the words for
+- [x] **app-shell-186**: release 11's branch (#19) merged; the 200 new texts and search words in the nine languages, the words for
       backup and duplicates in `docs/wording.md`; "Report a mistake in the texts" on the new page "About" and in the search; the new
       pages and the search measured in every language.
 - [x] **app-shell-175**: release 11's branch merged again, with release 10's version number, news and fixes; the fingerprint goes along with
       the write of "Look for suggestions", as release 10 now does it for tempo and loudness.
-      Merged once more on 2026-12-29 (3a9a253c), with the faster timing of release 10 and its final texts.
+      Merged again on 2026-12-29, with the faster timing of release 10, its final texts, and release 11 made ready.
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

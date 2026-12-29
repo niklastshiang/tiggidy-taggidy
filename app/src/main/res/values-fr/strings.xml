@@ -1655,6 +1655,15 @@
     <string name="news_10_4_text">« Qualité des pochettes » signifie maintenant 500, 800 ou 1000 pixels. Les pochettes en dessous de ton choix sont recherchées à nouveau. L’appli ne réduit les grandes pochettes que si tu le veux.</string>
     <string name="news_10_5_title">Les nouveaux morceaux, comptés</string>
     <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé.</string>
+    <string name="news_11_catcher">Celle-ci monte jusqu’à onze</string>
+    <string name="news_11_1_title">Neuf nouvelles langues</string>
+    <string name="news_11_1_text">L’appli parle maintenant aussi français, italien, espagnol, polonais, roumain, néerlandais, portugais, turc et ukrainien.</string>
+    <string name="news_11_2_title">La langue que tu veux</string>
+    <string name="news_11_2_text">L’appli parle la langue de ton téléphone. Tu peux en choisir une autre pour elle seule, dans les réglages d’Android, aux langues des applis.</string>
+    <string name="news_11_3_title">A–Z avec les lettres cyrilliques</string>
+    <string name="news_11_3_text">Les artistes et les morceaux aux noms cyrilliques ont maintenant leurs propres lettres, après le Z.</string>
+    <string name="news_11_4_title">Une phrase sonne faux ?</string>
+    <string name="news_11_4_text">Une IA a écrit et traduit les textes. Dis ce qui ne va pas : dans les réglages, sous « À propos », avec « Signaler une erreur de traduction ».</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

@@ -1560,6 +1560,15 @@
     <string name="news_10_4_text">‘Hoeskwaliteit’ betekent nu 500, 800 of 1000 pixels. Hoezen onder je keuze worden opnieuw gezocht. Grote hoezen verkleint de app alleen als jij dat wilt.</string>
     <string name="news_10_5_title">Nieuwe nummers, geteld</string>
     <string name="news_10_5_text">Een getal bij ‘Nummers’ zegt hoeveel nieuwe nummers je nog niet hebt gezien. Zodra je hebt gekeken, is het weg.</string>
+    <string name="news_11_catcher">Deze gaat tot elf</string>
+    <string name="news_11_1_title">Negen nieuwe talen</string>
+    <string name="news_11_1_text">De app spreekt nu ook Frans, Italiaans, Spaans, Pools, Roemeens, Nederlands, Portugees, Turks en Oekraïens.</string>
+    <string name="news_11_2_title">De taal die jij wilt</string>
+    <string name="news_11_2_text">De app spreekt de taal van je telefoon. Een andere taal voor alleen deze app kies je in de instellingen van Android, bij de talen van de apps.</string>
+    <string name="news_11_3_title">A–Z met cyrillische letters</string>
+    <string name="news_11_3_text">Artiesten en nummers met cyrillische namen hebben nu eigen letters, na de Z.</string>
+    <string name="news_11_4_title">Klinkt er iets verkeerd?</string>
+    <string name="news_11_4_text">Een AI heeft de teksten geschreven en vertaald. Zeg wat er niet klopt: in de instellingen, onder ‘Over’, met ‘Een vertaalfout melden’.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

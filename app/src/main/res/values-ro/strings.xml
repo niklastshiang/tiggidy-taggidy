@@ -1655,6 +1655,15 @@
     <string name="news_10_4_text">„Calitatea coperții” înseamnă acum 500, 800 sau 1000 de pixeli. Coperțile sub alegerea ta sunt căutate din nou. Aplicația micșorează coperțile mari doar dacă vrei tu.</string>
     <string name="news_10_5_title">Piese noi, numărate</string>
     <string name="news_10_5_text">Un număr la „Piese” spune câte piese noi nu ai văzut încă. Dispare după ce te-ai uitat.</string>
+    <string name="news_11_catcher">Asta merge până la unsprezece</string>
+    <string name="news_11_1_title">Nouă limbi noi</string>
+    <string name="news_11_1_text">Aplicația vorbește acum și franceză, italiană, spaniolă, poloneză, română, neerlandeză, portugheză, turcă și ucraineană.</string>
+    <string name="news_11_2_title">Limba pe care o vrei</string>
+    <string name="news_11_2_text">Aplicația vorbește limba telefonului tău. Poți alege alta doar pentru ea, în setările Android, la limbile aplicațiilor.</string>
+    <string name="news_11_3_title">A–Z cu litere chirilice</string>
+    <string name="news_11_3_text">Artiștii și piesele cu nume chirilice au acum propriile litere, după Z.</string>
+    <string name="news_11_4_title">Sună ceva greșit?</string>
+    <string name="news_11_4_text">O IA a scris și a tradus textele. Spune ce nu e în regulă: în setări, la „Despre aplicație”, cu „Raportează o greșeală de traducere”.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

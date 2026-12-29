@@ -1655,6 +1655,15 @@
     <string name="news_10_4_text">“Qualidade da capa” significa agora 500, 800 ou 1000 píxeis. As capas abaixo da tua escolha são procuradas de novo. A app só reduz as capas grandes se tu quiseres.</string>
     <string name="news_10_5_title">Músicas novas, contadas</string>
     <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires.</string>
+    <string name="news_11_catcher">Esta vai até ao onze</string>
+    <string name="news_11_1_title">Nove línguas novas</string>
+    <string name="news_11_1_text">A aplicação fala agora também francês, italiano, espanhol, polaco, romeno, neerlandês, português, turco e ucraniano.</string>
+    <string name="news_11_2_title">A língua que quiseres</string>
+    <string name="news_11_2_text">A aplicação fala a língua do teu telemóvel. Podes escolher outra só para ela nas definições do Android, nos idiomas das aplicações.</string>
+    <string name="news_11_3_title">A–Z com letras cirílicas</string>
+    <string name="news_11_3_text">Os artistas e as músicas com nomes em cirílico têm agora letras próprias, depois do Z.</string>
+    <string name="news_11_4_title">Algo soa mal?</string>
+    <string name="news_11_4_text">Uma IA escreveu e traduziu os textos. Diz o que está errado: nas definições, em “Acerca de”, com “Comunicar um erro de tradução”.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>
