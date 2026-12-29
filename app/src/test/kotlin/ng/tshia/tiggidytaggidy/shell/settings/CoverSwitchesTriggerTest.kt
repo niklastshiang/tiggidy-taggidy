@@ -33,6 +33,8 @@ class CoverSwitchesTriggerTest {
         settings.coverFill = false
         settings.coverImprove = false
         settings.coverFill = true
+        settings.coverShrink = true
+        settings.coverLimit = CoverLimit.PX_2000
         settings.setOnBar(BarItem.COVER, false)
         settings.setBar(BarItem.entries.toSet(), coverImprove = true)
         assertEquals("no job was enqueued by a switch", before, allWork().size)

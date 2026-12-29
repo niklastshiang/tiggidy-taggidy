@@ -29,6 +29,7 @@ pub fn identity_to_json(identity: &Identity) -> String {
             "track_number": edition.track_number,
             "later_disc": edition.later_disc,
         })).collect::<Vec<_>>(),
+        "knows_discs": identity.knows_discs,
         "via": match identity.via {
             Via::Text => "text",
             Via::Fingerprint => "fingerprint",
@@ -59,6 +60,8 @@ fn release_json(release: &Release) -> Value {
         "title": release.title,
         "year": release.year,
         "track_number": release.track_number,
+        "album_artist": release.album_artist,
+        "disc_number": release.disc_number,
     })
 }
 
@@ -72,6 +75,9 @@ fn release_of(value: &Value, key: &str) -> Result<Option<Release>, ()> {
             title: string(release, "title").ok_or(())?,
             year: number(release, "year").and_then(|year| u16::try_from(year).ok()),
             track_number: number(release, "track_number").and_then(|n| u32::try_from(n).ok()),
+            // Release 9 kept neither of these two.
+            album_artist: string(release, "album_artist"),
+            disc_number: number(release, "disc_number").and_then(|n| u32::try_from(n).ok()),
         })),
     }
 }
@@ -144,6 +150,10 @@ pub fn identity_from_json(text: &str) -> Option<Identity> {
         cover_releases,
         own_album,
         editions,
+        knows_discs: value
+            .get("knows_discs")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
     })
 }
 

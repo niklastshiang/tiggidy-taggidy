@@ -157,7 +157,7 @@ object StatusResolver {
         if (refused > 0 && waitingForApp > 0) {
             return StatusCardState.SongsCannotBeWritten(waitingForApp)
         }
-        // "Everything is done" also needs the count of the songs that wait for the app (W2).
+        // "All in tune" also needs the count of the songs that wait for the app (W2).
         if (
             facts.runLock.isFalse() &&
                 doors != null &&

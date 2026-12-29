@@ -157,7 +157,8 @@ class SongScreenTest {
 
     @Test
     fun anItemDroppedFromTheBarHasNoMarkButKeepsItsValue() {
-        val settings = SettingsSnapshot(barItems = BarItem.entries - BarItem.MOOD - BarItem.BPM)
+        val settings =
+            SettingsSnapshot(barItems = SettingsSnapshot().barItems - BarItem.MOOD - BarItem.BPM)
         show(songState(teardrop(), settings = settings))
         compose
             .onAllNodesWithContentDescription(

@@ -125,6 +125,8 @@ fn the_disc_is_the_one_that_has_the_recording_not_the_first_of_the_release() {
     let body = heard_answer(&[&heard_release_json("later", Some(&list))]);
     let release = parsed_release(&body, "later");
     assert!(release.later_disc);
+    assert_eq!(release.disc, Some(2));
+    assert_eq!(release.album_artist.as_deref(), Some("Band"));
     assert_eq!(release.position, Some(3));
 }
 
@@ -134,6 +136,7 @@ fn a_medium_without_a_position_is_not_a_later_disc() {
     let body = heard_answer(&[&heard_release_json("bare", Some(list))]);
     let release = parsed_release(&body, "bare");
     assert!(!release.later_disc);
+    assert_eq!(release.disc, None);
     assert_eq!(release.position, Some(4));
 }
 
@@ -214,6 +217,7 @@ fn a_heard_samplers_credit_is_its_own() {
         sampler.artist_ids,
         vec!["89ad4ac3-39f7-470e-963a-56509c546377".to_owned()]
     );
+    assert_eq!(sampler.album_artist.as_deref(), Some("Various Artists"));
     assert_eq!(sampler.secondary_types, vec!["Compilation".to_owned()]);
 }
 

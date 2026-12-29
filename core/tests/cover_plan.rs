@@ -29,6 +29,7 @@ fn facts(current: Option<Picture>) -> CoverFacts {
         current,
         current_hash: current.map(|_| 0xAAAA_0000_0000_0000),
         min_side: STEP,
+        max_side: Some(1200),
         kept_by_owner: false,
         release: None,
         stand_ins: Vec::new(),
@@ -362,13 +363,20 @@ fn a_song_not_recognised_and_without_an_album_cover_gets_nothing() {
 }
 
 #[test]
-fn a_small_cover_that_is_too_heavy_is_shrunk_when_nothing_better_is_found() {
-    let heavy = Picture {
-        width: 500,
+fn without_a_limit_a_large_cover_is_kept() {
+    let mut song = compared(recognised(Some(square(3000))), Some(MINE), &[]);
+    song.max_side = None;
+    assert_eq!(plan(&song), CoverStep::Keep);
+}
+
+#[test]
+fn a_poor_cover_that_is_too_large_is_shrunk_when_nothing_better_is_found() {
+    let wide = Picture {
+        width: 2000,
         height: 500,
-        bytes: 2_000_000,
+        bytes: 200_000,
     };
-    let mut song = facts(Some(heavy));
+    let mut song = facts(Some(wide));
     song.current_hash = Some(MINE);
     assert_eq!(plan(&song), CoverStep::Shrink);
 }

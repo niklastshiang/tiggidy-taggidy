@@ -69,7 +69,7 @@ class SetupStepScreenTest {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
         compose.onNodeWithText("Step 1 of 10").assertExists()
         compose.onNodeWithContentDescription("Step 1 of 10").assertExists()
-        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Your songs, centre stage").assertExists()
         compose.onNodeWithText("Tiggidy Taggidy reads the songs", substring = true).assertExists()
         compose.onNodeWithText("Not allowed yet").assertExists()
         compose.onNodeWithText("Skip").assertExists()
@@ -365,7 +365,7 @@ class SetupStepScreenTest {
     fun theTextsAreGermanWithTheGermanLocale() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
         compose.onNodeWithText("Schritt 1 von 10").assertExists()
-        compose.onNodeWithText("Finde deine Songs").assertExists()
+        compose.onNodeWithText("Bühne frei für deine Songs").assertExists()
         compose.onNodeWithText("Noch nicht erlaubt").assertExists()
         compose.onNodeWithText("Überspringen").assertExists()
         compose.onNodeWithText("Musikzugriff erlauben").assertExists()
@@ -394,5 +394,6 @@ class SetupStepScreenTest {
 }
 
 private const val LICENCES =
-    "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly " +
+    "MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published without a " +
+        "licence text. The licences of the models it learned from are unclear, possibly " +
         "non-commercial."

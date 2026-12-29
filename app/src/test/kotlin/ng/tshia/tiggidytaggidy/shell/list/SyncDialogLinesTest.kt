@@ -45,6 +45,17 @@ class SyncDialogLinesTest {
     }
 
     @Test
+    fun theLoudnessIsNamedInTheLineWhenItIsOnTheBar() {
+        val loud = idle(3).copy(loudnessWanted = true)
+        assertTrue(R.string.sync_loudness in ids(syncLines(loud, false, false)))
+        val both = idle(3, bpm = true).copy(loudnessWanted = true)
+        val lines = ids(syncLines(both, false, false))
+        assertTrue(R.string.sync_bpm_loudness in lines)
+        assertFalse(R.string.sync_bpm in lines)
+        assertFalse(R.string.sync_bpm_loudness in ids(syncLines(both, false, charging = true)))
+    }
+
+    @Test
     fun theStopLineIsReplacedByTheFloorLineWhenTheBatteryIsLowAndNotCharging() {
         assertTrue(R.string.sync_stop in ids(syncLines(idle(3), false, false)))
         val low = ids(syncLines(idle(3), true, false))

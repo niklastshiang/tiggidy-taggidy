@@ -11,12 +11,14 @@ import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
  * The claim of the owner's lookup (SPEC-suggestions 17): [work] runs in the place of a run of the
@@ -65,7 +67,9 @@ private fun lookupParts(
 ): LookupParts {
     val breaker = ServiceBreaker()
     val genres = breaker.guardingGenres(genreClient(breaker)::lookUp)
-    val extras =
+    val tempos = TempoMemory(database)
+    val loudness = LoudnessMemory(database)
+    val steps =
         GenreMoodStep(
             tagsAndCover(context, database, queue, breaker),
             { emptyList() },
@@ -75,6 +79,11 @@ private fun lookupParts(
             genres,
             breaker = breaker,
         )
+    val extras =
+        FollowingExtras(steps) { uri, before, after ->
+            tempos.follow(uri, before, after)
+            loudness.follow(uri, before, after)
+        }
     val lyricsLater = LyricsLater()
     val lrclib = LrclibClient(HttpLrclibHttp())
     val pipeline =

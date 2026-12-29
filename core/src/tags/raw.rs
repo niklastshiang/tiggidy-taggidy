@@ -45,6 +45,23 @@ pub(super) fn is_bpm_atom(ident: &AtomIdent<'_>) -> bool {
     }
 }
 
+/// The names of the loudness' fields, in any case, in Vorbis comments, `TXXX` frames and freeform MP4
+/// items (`ReplayGain`).
+pub(super) const GAIN_KEY: &str = "REPLAYGAIN_TRACK_GAIN";
+pub(super) const PEAK_KEY: &str = "REPLAYGAIN_TRACK_PEAK";
+
+/// Whether `name` is one of the loudness' fields.
+pub(super) fn is_loudness_key(name: &str) -> bool {
+    [GAIN_KEY, PEAK_KEY]
+        .iter()
+        .any(|key| name.eq_ignore_ascii_case(key))
+}
+
+/// Whether an MP4 atom holds the song's loudness: a freeform item of that name.
+pub(super) fn is_loudness_atom(ident: &AtomIdent<'_>) -> bool {
+    matches!(ident, AtomIdent::Freeform { name, .. } if is_loudness_key(name))
+}
+
 /// The name of the mood's field in Vorbis comments, in a `TXXX` frame and in a freeform MP4 item.
 pub(super) const MOOD_KEY: &str = "MOOD";
 

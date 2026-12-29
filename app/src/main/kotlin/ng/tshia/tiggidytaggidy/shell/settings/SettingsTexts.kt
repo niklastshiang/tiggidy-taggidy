@@ -22,6 +22,9 @@ internal val BarItem.subLine: Int
             BarItem.TRACK_NUMBER -> R.string.settings_sub_fills
             BarItem.TITLE -> R.string.settings_sub_title
             BarItem.ARTIST -> R.string.settings_sub_artist
+            BarItem.ALBUM_ARTIST -> R.string.settings_sub_album_artist
+            BarItem.DISC_NUMBER -> R.string.settings_sub_disc
+            BarItem.LOUDNESS -> R.string.settings_sub_loudness
             BarItem.YEAR -> R.string.settings_sub_year
             BarItem.COVER -> R.string.settings_cover_fill_sub
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
@@ -34,8 +37,9 @@ internal val BarItem.subLine: Int
 /**
  * Whether the item is drawn bold in the primary colour: the app fills it from the tags' own lookups
  * or measures it when it is empty (the basic tags and the cover since release 3, the BPM since
- * release 4). The others are looked up or heard with a model, or only checked. The settings' legend
- * (`settings_bar_legend`) says so in words and describes this set and nothing more.
+ * release 4, the album artist, the disc and the loudness since release 10). The others are looked
+ * up or heard with a model, or only checked. The settings' legend (`settings_bar_legend`) says so
+ * in words and describes this set and nothing more.
  */
 internal val BarItem.isFilled: Boolean
     get() =
@@ -48,6 +52,9 @@ internal val BarItem.isFilled: Boolean
                 BarItem.TRACK_NUMBER,
                 BarItem.COVER,
                 BarItem.BPM,
+                BarItem.ALBUM_ARTIST,
+                BarItem.DISC_NUMBER,
+                BarItem.LOUDNESS,
             )
 
 /** The sub-line of the item's switch. */
@@ -78,6 +85,16 @@ internal val Grouping.label: Int
             Grouping.WEEK -> R.string.settings_grouping_week
             Grouping.DAY -> R.string.settings_grouping_day
             Grouping.MONTH -> R.string.settings_grouping_month
+        }
+
+/** The size on the button of a cover limit. */
+@get:StringRes
+internal val CoverLimit.label: Int
+    get() =
+        when (this) {
+            CoverLimit.PX_1200 -> R.string.settings_cover_limit_1200
+            CoverLimit.PX_1500 -> R.string.settings_cover_limit_1500
+            CoverLimit.PX_2000 -> R.string.settings_cover_limit_2000
         }
 
 /** The cover quality's name on its button; the size is [CoverQuality.minPx]. */

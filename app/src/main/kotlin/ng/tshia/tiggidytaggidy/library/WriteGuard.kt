@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.core.Completeness
 import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.core.audioCompleteness
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
@@ -501,7 +502,8 @@ class WriteGuard(
      * reads back as given, its chosen picture has the SHA-256 of [cover], it is marked as
      * [explicit] or not, its lyrics are the [replaced] ones, and its tempo is [bpm] ([null]: not
      * compared), its title and artist are the [names] given, and its genre and mood are each the
-     * [genres] and the [moods] given, joined as the core writes them ([null]: not compared).
+     * [genres] and the [moods] given, joined as the core writes them ([null]: not compared), and
+     * its loudness is [trackGain].
      */
     fun checks(
         ticket: Ticket,
@@ -515,6 +517,7 @@ class WriteGuard(
         names: NewNames? = null,
         genres: List<String>? = null,
         moods: List<String>? = null,
+        trackGain: TrackGain? = null,
     ): Boolean {
         val after =
             try {
@@ -563,6 +566,10 @@ class WriteGuard(
         }
         if (moods != null && after.mood != moods.joinToString(VALUE_SEPARATOR)) {
             Log.w(TAG, "the mood read back is not the one written")
+            return false
+        }
+        if (trackGain != null && after.trackGain != trackGain.gain) {
+            Log.w(TAG, "the loudness read back is not the one written")
             return false
         }
         return true
@@ -982,7 +989,9 @@ internal fun holds(read: SongDetails, written: BasicTags): Boolean {
         same(read.tags.artist, written.artist) &&
         same(read.tags.album, written.album) &&
         (written.year == null || read.year == written.year) &&
-        (written.trackNumber == null || read.trackNumber == written.trackNumber)
+        (written.trackNumber == null || read.trackNumber == written.trackNumber) &&
+        same(read.albumArtist, written.albumArtist) &&
+        (written.discNumber == null || read.discNumber == written.discNumber)
 }
 
 /** Whether [read] holds each name given in [written] (SPEC-names 12); compared trimmed. */

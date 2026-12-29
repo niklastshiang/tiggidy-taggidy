@@ -70,6 +70,8 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 **Proposal [mine]:** the three app texts all say "about 10 minutes per song" (the middle of the measured range), the README keeps the measured "7 to 14 minutes on a Pixel 6 (about 10 on average)", and `SPEC-app-shell.md` line 85 and `SPEC-pipeline.md` line 321 follow. The word is "per song" with "a song" being a song of three to five minutes; the dialog (`sync_cost`) says "Timing a song takes about 10 minutes". [unsure: "about 10 minutes" in the app / "7 to 14 minutes" in the app; pick "about 10", because the range would need the Pixel 6 qualifier in a text that is read on other phones; the owner's own Pixel 9 Pro XL was not measured for this.] **Decided (owner, 2026-12-22, item b):** "about 10 minutes" / "etwa 10 Minuten" per song everywhere in the app. The texts are in the key list (setup_battery_text, sync_cost; settings_work_check_sub already says 10).
 
+**Changed (owner, 2026-12-29, by card):** "about 5 minutes" / "etwa 5 Minuten" since release 10, in the same three texts. Measured: 3 min 58 s for a song of 3:37 on a Pixel 9 Pro XL (release 9: 10 min 9 s); projected for the Pixel 6, networks only: 295 s for a song of 4 minutes.
+
 ## Counts and words that do not match the effect (A7)
 
 1. **"Accept all" does not accept all** (`list_sugg_accept_all`, `list_accept_confirm`, title `list_accept_title`). The run writes the suggestions that fill a gap or repair a mistake and skips those that change something already there (`list_accept_differs`). Proposal: EN "Accept fills and repairs", DE "Füllungen und Korrekturen übernehmen"; the title "Accept the fills and repairs?" / "Füllungen und Korrekturen übernehmen?". These reuse the words of the marks "fills / repairs / changes what is there" (song_sugg_fills, mends, differs), so the three marks and the button agree. [unsure: "Accept fills and repairs" / "Accept all that are safe", pick the first; "safe" would overpromise, since a "repair" can rewrite a title (B2). German is clumsy; alternative: "Alle ohne Änderung übernehmen" / "Accept all that change nothing".]
@@ -730,6 +732,10 @@ Texts changed after the third phone round (Pixel 6); one new term.
 
 - **Follow-up run / Folgelauf** (new concept): the run the app queues when one ends (a continuation, the run for the charger, a retry), as against the "Regular look" / "Regelmäßiger Blick", which comes on its own. A sentence that says no run is planned says which: "No follow-up run planned: you started this run yourself." / "Kein Folgelauf geplant: Du hast diesen Lauf selbst gestartet." (the same prefix for a missing permission, a failed run, a service that did not answer three times), "No follow-up run needed: nothing is left to do." / "Kein Folgelauf nötig: Es ist nichts mehr zu tun."; the fact "Follow-up run planned" / "Folgelauf geplant" (was "Next run planned" / "Nächster Lauf geplant", which the regular look contradicted). "No further run" / "Kein weiterer Lauf" is no longer used. "Run for the charger" stays its own name.
 - **Journal heading for a run that did nothing:** "Nothing to do" / "Nichts zu tun" (a job's run that handed over, did no song and ended with nothing left); "Worked on songs" / "Songs bearbeitet" stays for a run that did songs or stopped for another reason.
+
+## Release 10: the tone (owner, 2026-12-28)
+
+The concepts above stay. On top of them, `SPEC-music-tone.md` says where a text may be playful (rare moments), where it has only a light touch from the world of music (what is seen daily) and where it stays plain (errors, permissions, writing and undoing, buttons). 30 texts changed. The status card's titles are now "Songs in the studio" / "Songs sind im Studio" for a run (concept 1 named "Working on songs") and "All in tune" / "Alles im Takt" when nothing is left (concept 10 named "Everything is done"); its sentence "x of y songs done" stays.
 
 ## The test that will hold the list
 

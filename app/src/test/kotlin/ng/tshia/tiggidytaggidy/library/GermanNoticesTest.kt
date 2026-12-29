@@ -37,7 +37,7 @@ class GermanNoticesTest {
     fun theProgressNotificationIsGerman() {
         ProgressNotifier(context).update(2, 5)
         val n = posted(1)
-        assertEquals("Songs werden bearbeitet", text(n, "android.title"))
+        assertEquals("Songs sind im Studio", text(n, "android.title"))
         assertEquals("2 von 5 Songs fertig", text(n, "android.text"))
         assertEquals("Fortschritt", manager.getNotificationChannel("progress").name.toString())
     }
@@ -49,7 +49,7 @@ class GermanNoticesTest {
         assertEquals("0 von 1 Song fertig", text(posted(1), "android.text"))
         notifier.looking(0, handsOver = true)
         assertEquals(
-            "Die App sieht nach, welche Songs Arbeit brauchen.",
+            "Die App schaut, welche Songs ins Studio müssen.",
             text(posted(1), "android.text"),
         )
     }

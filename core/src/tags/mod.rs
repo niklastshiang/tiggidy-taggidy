@@ -13,6 +13,7 @@ mod genre_mood;
 mod guard;
 mod id3v1;
 mod in_place;
+mod loudness;
 pub mod lrc;
 mod names;
 mod raw;
@@ -34,6 +35,7 @@ pub use details::{
 pub use explicit::write_explicit_to;
 pub use genre_mood::{write_genre_to, write_mood_to};
 pub use in_place::{replace_synced_lyrics_to, write_plain_lyrics_to};
+pub use loudness::{TrackGain, track_gain_is_open_in, write_track_gain_to};
 pub use names::write_names_to;
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 pub use write::write_synced_lyrics_to;

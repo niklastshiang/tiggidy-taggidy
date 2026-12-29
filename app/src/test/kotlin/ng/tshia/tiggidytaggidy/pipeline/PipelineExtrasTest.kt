@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
@@ -229,6 +230,19 @@ class PipelineExtrasTest {
         val planned =
             SuggestionPlans.plannedOf(suggestions.of(song.uri, after)) { suggestions.cover(it) }
         assertEquals(notes, planned.coverNotes)
+    }
+
+    @Test
+    fun aSuggestedCoverSaysWhereItIsFrom() {
+        // The app's own smaller copy of a large cover said "Cover Art Archive" (phone, 2026-12-29).
+        mode = WriteMode.MANUAL
+        for (origin in CoverOrigin.entries) {
+            suggestions.forget(song.uri)
+            extras.found = ExtrasFound.Write(null, cover, null, emptyList(), coverOrigin = origin)
+            process()
+            val kept = suggestions.of(song.uri, before).single { it.item == SuggestionItem.COVER }
+            assertEquals(origin.source, kept.source)
+        }
     }
 
     @Test

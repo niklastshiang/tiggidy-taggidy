@@ -22,10 +22,12 @@ class ModelDownloadScheduler(
 
     /**
      * Enqueues the job with [network] and [policy] under the group's unique name, with the group in
-     * its input; needs consent.
+     * its input; needs consent. The lyrics' store records what the download has to fetch, for the
+     * setup's step and the list's notice (SPEC-lyrics-speed 16).
      */
     fun enqueue(network: NetworkType, policy: ExistingWorkPolicy): Boolean {
         if (!store.hasConsent) return false
+        if (group == ModelGroup.LYRICS) store.noteAsked()
         val request: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ModelDownloadWorker>()
                 .setInputData(workDataOf(GROUP_KEY to group.id))

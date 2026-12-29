@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.dropLeftOut
+import ng.tshia.tiggidytaggidy.library.dropMoreTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -133,6 +134,7 @@ class IdentityMemoryTest {
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
         dropLeftOut(db.writableDatabase)
+        dropMoreTags(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
@@ -170,6 +172,7 @@ class IdentityMemoryTest {
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
         db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
         dropLeftOut(db.writableDatabase)
+        dropMoreTags(db.writableDatabase)
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")

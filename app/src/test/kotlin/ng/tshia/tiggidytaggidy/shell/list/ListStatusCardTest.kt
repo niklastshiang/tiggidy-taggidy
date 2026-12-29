@@ -86,7 +86,7 @@ class ListStatusCardTest {
     @Test
     fun workingShowsTheCountAndABarWithAValue() {
         show(plain(), StatusCardState.Working(7, 40))
-        compose.onNodeWithText("Working on songs").assertExists()
+        compose.onNodeWithText("Songs in the studio").assertExists()
         compose.onNodeWithText("7 of 40 songs done.").assertExists()
         compose.onNodeWithContentDescription("Progress: 17%").assertExists()
     }
@@ -94,7 +94,7 @@ class ListStatusCardTest {
     @Test
     fun workingWithoutATotalLooksAtTheSongsAndHasABarWithoutAValue() {
         show(plain(), StatusCardState.Working(0, null))
-        compose.onNodeWithText("Looking at which songs need work.").assertExists()
+        compose.onNodeWithText("Checking which songs need studio time.").assertExists()
         compose.onAllNodesWithContentDescription("Progress", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("0 of 0", substring = true).assertCountEquals(0)
     }
@@ -102,7 +102,7 @@ class ListStatusCardTest {
     @Test
     fun theChargerWaitHasOneButtonThatOpensTheDialogAndStartsNothingItself() {
         show(plain(), StatusCardState.WaitingForCharger(5, alsoNetwork = false))
-        compose.onNodeWithText("Waiting for the charger").assertExists()
+        compose.onNodeWithText("Back on at the charger").assertExists()
         assertEquals(0, syncs)
         compose
             .onNodeWithText("Work on songs now")
@@ -119,7 +119,7 @@ class ListStatusCardTest {
     @Test
     fun theNetworkWaitAndTheCannotTellCardHaveNoButton() {
         show(plain(), StatusCardState.WaitingForNetwork(3))
-        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
+        compose.onNodeWithText("Back on with a network without a data limit").assertExists()
         compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
     }
 
@@ -143,7 +143,7 @@ class ListStatusCardTest {
     @Test
     fun theDoneStateIsHiddenAndSoIsNoState() {
         show(plain(), StatusCardState.Done(1_000L, 11))
-        compose.onAllNodesWithText("Everything is done").assertCountEquals(0)
+        compose.onAllNodesWithText("All in tune").assertCountEquals(0)
         compose.onAllNodesWithText("Last looked", substring = true).assertCountEquals(0)
     }
 
@@ -202,7 +202,7 @@ class ListStatusCardTest {
     @Test
     fun theOwnerWaitLeadsBackToTheSuggestionsAndStartsNothingElse() {
         show(plain(), StatusCardState.WaitingForOwner(3))
-        compose.onNodeWithText("Waiting for your answer").assertExists()
+        compose.onNodeWithText("That’s your cue").assertExists()
         compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
         assertEquals(0, looks)
         compose.onNodeWithText("Look through").performClick()

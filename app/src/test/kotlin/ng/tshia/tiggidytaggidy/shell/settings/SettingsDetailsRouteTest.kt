@@ -179,7 +179,7 @@ class SettingsDetailsRouteTest {
         show(place = null)
         compose.waitForIdle()
         assertEquals(1, detailReads)
-        compose.onNodeWithText("Nothing at the moment").assertExists()
+        compose.onNodeWithText("The studio is quiet").assertExists()
     }
 
     @Test

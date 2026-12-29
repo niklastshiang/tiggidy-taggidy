@@ -63,6 +63,10 @@ data class IndexedSong(
     val dateAdded: Long,
     val origin: Origin,
     val thumbnail: String?,
+    /** The disc the song is on (SPEC-more-tags). */
+    val discNumber: UInt? = null,
+    /** The track gain in hundredths of a decibel (SPEC-more-tags). */
+    val trackGain: Int? = null,
 ) {
     /** The row as `check_bar` and the song view take it. */
     fun toDetails(): SongDetails =
@@ -89,6 +93,8 @@ data class IndexedSong(
             cover = cover,
             explicit = explicit,
             file = file,
+            discNumber = discNumber,
+            trackGain = trackGain,
         )
 }
 
@@ -137,6 +143,8 @@ class SongIndex(
         row.put("date_added", song.dateAdded)
         row.put("origin", song.origin.name)
         row.put("thumbnail", song.thumbnail)
+        row.put("disc_number", song.discNumber?.toLong())
+        row.put("track_gain", song.trackGain)
         row.put("read_version", readVersion)
         db.writableDatabase.insertWithOnConflict(
             TABLE,
@@ -243,6 +251,8 @@ class SongIndex(
             dateAdded = checkNotNull(long("date_added")),
             origin = Origin.valueOf(text("origin")),
             thumbnail = text("thumbnail"),
+            discNumber = long("disc_number")?.toUInt(),
+            trackGain = long("track_gain")?.toInt(),
         )
     }
 

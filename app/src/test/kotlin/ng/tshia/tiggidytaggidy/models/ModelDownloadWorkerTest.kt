@@ -2,6 +2,8 @@ package ng.tshia.tiggidytaggidy.models
 
 import android.content.Context
 import androidx.work.Configuration
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
@@ -20,7 +22,9 @@ import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,6 +93,8 @@ class ModelDownloadWorkerTest {
     private lateinit var manager: WorkManager
     private val served = Served()
     private var lastParams: WorkerParameters? = null
+    private var readyCalls = 0
+    private var readyFails: RuntimeException? = null
 
     @Before
     fun setUp() {
@@ -119,7 +125,10 @@ class ModelDownloadWorkerTest {
                         workerParameters: WorkerParameters,
                     ): ListenableWorker {
                         lastParams = workerParameters
-                        return ModelDownloadWorker(appContext, workerParameters, store, served)
+                        return ModelDownloadWorker(appContext, workerParameters, store, served) {
+                            readyCalls++
+                            readyFails?.let { throw it }
+                        }
                     }
                 },
             )
@@ -130,6 +139,139 @@ class ModelDownloadWorkerTest {
         store.consent()
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         assertTrue(store.state().values.all { it == FileState.Ready })
+        assertEquals(1, readyCalls)
+    }
+
+    @Test
+    fun aFailureOfTheStepAfterTheDownloadLeavesItASuccess() = runBlocking {
+        store.consent()
+        readyFails = IllegalStateException("WorkManager is not there")
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals(1, readyCalls)
+    }
+
+    @Test
+    fun withoutEveryFileReadyNoStepFollowsTheDownload() = runBlocking {
+        build().doWork()
+        store.consent()
+        served.status = 503
+        build().doWork()
+        served.status = 0
+        served.corrupt = true
+        build().doWork()
+        served.corrupt = false
+        val stopped = build()
+        served.onRead = { if (it == 2) stopped.stop(WorkInfo.STOP_REASON_USER) }
+        stopped.doWork()
+        assertEquals(0, readyCalls)
+    }
+
+    /** A library run that waits for [gate], in place of the real one. */
+    private class HeldRun(
+        context: Context,
+        params: WorkerParameters,
+        private val gate: CompletableDeferred<Unit>,
+    ) : CoroutineWorker(context, params) {
+        override suspend fun doWork(): Result {
+            gate.await()
+            return Result.success()
+        }
+    }
+
+    private fun followUps() =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
+
+    /** The app's own worker of [group], whose files are all on the disk, runs to its success. */
+    private fun finishDownloadOf(group: ModelGroup) {
+        val models = File(context.filesDir, "models").also { it.mkdirs() }
+        try {
+            group.manifest.files.forEach { File(models, it.name).writeText("x") }
+            modelStore(context, group).consent()
+            val worker =
+                ModelDownloadWorkerFactory(context, served)
+                    .createWorker(
+                        context,
+                        ModelDownloadWorker::class.java.name,
+                        paramsOf(group),
+                    )
+            assertEquals(
+                ListenableWorker.Result.success(),
+                runBlocking { (worker as ModelDownloadWorker).doWork() },
+            )
+        } finally {
+            models.deleteRecursively()
+            context.getSharedPreferences("models", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun aFinishedLyricsDownloadEnqueuesOneLibraryRun() {
+        finishDownloadOf(ModelGroup.GENRE_MOOD)
+        assertEquals(0, followUps().size)
+        finishDownloadOf(ModelGroup.LYRICS)
+        val run = followUps().single()
+        assertEquals(WorkInfo.State.ENQUEUED, run.state)
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in run.tags)
+        assertFalse(LibraryScheduler.MANUAL_TAG in run.tags)
+        assertFalse(LibraryScheduler.CONTINUATION_TAG in run.tags)
+        assertEquals(NetworkType.UNMETERED, run.constraints.requiredNetworkType)
+        assertTrue(served.calls.isEmpty())
+    }
+
+    @Test
+    fun itsRunIsAppendedBehindARunningFollowUpAndRunsAfterIt() {
+        val gate = CompletableDeferred<Unit>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder()
+                .setExecutor(SynchronousExecutor())
+                .setWorkerFactory(
+                    object : WorkerFactory() {
+                        override fun createWorker(
+                            appContext: Context,
+                            workerClassName: String,
+                            workerParameters: WorkerParameters,
+                        ): ListenableWorker = HeldRun(appContext, workerParameters, gate)
+                    },
+                )
+                .build(),
+        )
+        manager = WorkManager.getInstance(context)
+        val driver = WorkManagerTestInitHelper.getTestDriver(context)!!
+        LibraryScheduler(manager).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        val first = followUps().single().id
+        driver.setAllConstraintsMet(first)
+        awaitState(first) { it == WorkInfo.State.RUNNING }
+
+        finishDownloadOf(ModelGroup.LYRICS)
+        val second = followUps().single { it.id != first }
+        assertEquals(WorkInfo.State.BLOCKED, second.state)
+
+        gate.complete(Unit)
+        awaitState(first) { it == WorkInfo.State.SUCCEEDED }
+        driver.setAllConstraintsMet(second.id)
+        awaitState(second.id) { it == WorkInfo.State.SUCCEEDED }
+    }
+
+    @Test
+    fun itsRunReplacesACancelledChain() {
+        LibraryScheduler(manager).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        manager.cancelUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).result.get()
+        finishDownloadOf(ModelGroup.LYRICS)
+        assertEquals(
+            1,
+            followUps().count { it.state == WorkInfo.State.ENQUEUED },
+        )
+    }
+
+    private fun awaitState(id: UUID, reached: (WorkInfo.State?) -> Boolean) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        while (!reached(manager.getWorkInfoById(id).get()?.state)) {
+            check(System.nanoTime() < deadline) {
+                "the run stayed ${manager.getWorkInfoById(id).get()?.state}"
+            }
+            Thread.sleep(5)
+        }
     }
 
     @Test
@@ -211,8 +353,13 @@ class ModelDownloadWorkerTest {
         assertFalse(scheduler.enqueue())
         assertEquals(0, manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().size)
 
+        assertFalse(prefs.contains(ModelGroup.LYRICS.askedKey))
         store.consent()
         assertTrue(scheduler.enqueue())
+        assertEquals(
+            setOf("big.bin", "small.bin"),
+            prefs.getStringSet(ModelGroup.LYRICS.askedKey, null),
+        )
         val first = manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().single()
         assertEquals(NetworkType.UNMETERED, first.constraints.requiredNetworkType)
 

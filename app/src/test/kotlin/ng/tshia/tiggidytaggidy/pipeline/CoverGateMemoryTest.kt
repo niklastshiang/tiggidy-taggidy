@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.DoneFor
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.Identifier
@@ -33,6 +34,7 @@ import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
+import ng.tshia.tiggidytaggidy.shell.settings.onAtFirst
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -62,7 +64,7 @@ class CoverGateMemoryTest {
     private val index = mutableMapOf<Uri, IndexedSong>()
     private val requeued = mutableListOf<Uri>()
     private var switches = CoverSwitches(fill = true, improve = true)
-    private var bar = BarItem.entries.toSet()
+    private var bar = BarItem.entries.filter { it.onAtFirst }.toSet()
     private val readCovers = mutableListOf<Int>()
     private var fileCover: ByteArray? = null
 
@@ -137,6 +139,7 @@ class CoverGateMemoryTest {
                     BeforeCovers(folder),
                     readCover = { null },
                     minSide = { 600u },
+                    maxSide = { null },
                     today = { 20_000 },
                 ),
             covers = covers,
@@ -179,7 +182,8 @@ class CoverGateMemoryTest {
             Memory.NEW -> Unit
             Memory.NONE_FOUND ->
                 covers.remember(song.uri, stamp, CoverRecalled.NoneFound(1u, 1_000))
-            Memory.DONE -> covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+            Memory.DONE ->
+                covers.remember(song.uri, stamp, CoverRecalled.Done(null), DoneFor(600u, null))
         }
     }
 
@@ -235,7 +239,7 @@ class CoverGateMemoryTest {
                     // on.
                     bar = setOf(BarItem.COVER)
                     assertEquals("wanted: $label", pair.fill || pair.improve, extras.wanted())
-                    bar = BarItem.entries.toSet()
+                    bar = BarItem.entries.filter { it.onAtFirst }.toSet()
                     cases++
                 }
             }

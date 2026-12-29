@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 
 /**
  * What identifies a file's content at a moment: size, `DATE_MODIFIED` and `GENERATION_MODIFIED`.
@@ -108,6 +109,8 @@ class SongResult(
      * number ("Accept all", SPEC-suggestions 10); null: the one the counter stands at.
      */
     val run: Long? = null,
+    /** The loudness [edit] writes (SPEC-more-tags 7); null: unchecked. */
+    val trackGain: TrackGain? = null,
 )
 
 /**
@@ -588,6 +591,7 @@ class MediaLibrary(
                     result.names,
                     result.genres,
                     result.moods,
+                    result.trackGain,
                 ) ->
                 try {
                     ticket

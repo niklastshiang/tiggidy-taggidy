@@ -308,7 +308,11 @@ class ListScreenTest {
         )
         compose.onNodeWithText("Music access needed").assertExists()
         compose.onNodeWithText("Songs are read as soon as Music access is allowed.").assertExists()
-        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+        compose
+            .onAllNodesWithText(
+                "Silence in the hall: no songs in Music or Download yet. Download one and the show begins.",
+            )
+            .assertCountEquals(0)
     }
 
     @Test
@@ -345,7 +349,11 @@ class ListScreenTest {
     @Test
     fun anEmptyListWithEverythingAllowedSaysThereAreNoSongs() {
         show(emptyState(EmptyReason.NO_SONGS))
-        compose.onNodeWithText("No songs in Music or Download yet.").assertExists()
+        compose
+            .onNodeWithText(
+                "Silence in the hall: no songs in Music or Download yet. Download one and the show begins.",
+            )
+            .assertExists()
         compose
             .onAllNodesWithText("Songs are read as soon as", substring = true)
             .assertCountEquals(0)
@@ -355,15 +363,25 @@ class ListScreenTest {
     fun anEmptyListWhoseSongsAreBeingReadDoesNotSayThereAreNone() {
         show(emptyState(EmptyReason.READING))
         compose
-            .onNodeWithText("Reading your songs. The first time this can take a few minutes.")
+            .onNodeWithText(
+                "Still at the soundcheck: the app is reading your songs. The first time this can take a few minutes.",
+            )
             .assertExists()
-        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+        compose
+            .onAllNodesWithText(
+                "Silence in the hall: no songs in Music or Download yet. Download one and the show begins.",
+            )
+            .assertCountEquals(0)
     }
 
     @Test
     fun aListWithSongsSaysNothingAboutBeingEmpty() {
         show(mainState().copy(progress = null))
-        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+        compose
+            .onAllNodesWithText(
+                "Silence in the hall: no songs in Music or Download yet. Download one and the show begins.",
+            )
+            .assertCountEquals(0)
     }
 
     @Test
@@ -403,7 +421,11 @@ class ListScreenTest {
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanListWithoutSongsSaysThereAreNone() {
         show(emptyState(EmptyReason.NO_SONGS))
-        compose.onNodeWithText("Noch keine Songs in Music oder Download.").assertExists()
+        compose
+            .onNodeWithText(
+                "Stille im Saal: noch keine Songs in Music oder Download. Lade einen herunter, dann geht die Show los.",
+            )
+            .assertExists()
     }
 
     @Test
@@ -756,7 +778,7 @@ class ListScreenTest {
         compose.onNodeWithText("3 songs are waiting for timing.").assertExists()
         compose
             .onNodeWithText(
-                "Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.",
+                "Timing a song takes about 5 minutes, also without the charger. That uses battery and warms the phone.",
             )
             .assertExists()
         compose

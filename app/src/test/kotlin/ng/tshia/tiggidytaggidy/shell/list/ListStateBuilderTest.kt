@@ -230,7 +230,7 @@ class ListStateBuilderTest {
         assertEquals(ExistingSummary(2, 1, BarItem.BPM), state.existing.summary)
         val row = state.existing.groups.single().rows[0]
         assertFalse(row.marks.any { it.item == BarItem.MOOD })
-        assertEquals(10, row.marks.size)
+        assertEquals(BarItem.entries.size - 1, row.marks.size)
         val allDropped = builder.build(input(existing, SettingsSnapshot(barItems = emptyList())))
         assertEquals(ExistingSummary(2, 2, null), allDropped.existing.summary)
     }
@@ -240,9 +240,9 @@ class ListStateBuilderTest {
         val existing =
             listOf(
                 TestRows.complete(1, origin = Origin.BACKLOG)
-                    .copy(cover = CoverInfo(700u, 700u, "image/jpeg")),
+                    .copy(cover = CoverInfo(800u, 800u, "image/jpeg")),
                 TestRows.complete(2, origin = Origin.BACKLOG)
-                    .copy(cover = CoverInfo(900u, 900u, "image/jpeg")),
+                    .copy(cover = CoverInfo(1000u, 1000u, "image/jpeg")),
             )
         fun state(quality: CoverQuality) =
             builder.build(input(existing, SettingsSnapshot(coverQuality = quality)))
@@ -260,7 +260,7 @@ class ListStateBuilderTest {
                 .state,
         )
         assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.OKAY).existing.summary)
-        val small = existing.map { it.copy(cover = CoverInfo(550u, 550u, "image/jpeg")) }
+        val small = existing.map { it.copy(cover = CoverInfo(799u, 799u, "image/jpeg")) }
         assertEquals(
             ExistingSummary(2, 0, BarItem.COVER),
             builder
@@ -328,7 +328,7 @@ class ListStateBuilderTest {
         assertNull(row.artist)
         assertNull(row.thumbnail)
         assertFalse(row.meetsBar)
-        assertEquals(BarItem.entries, row.marks.map { it.item })
+        assertEquals(SettingsSnapshot().barItems, row.marks.map { it.item })
         assertEquals(
             Mark(BarItem.SYNCED_LYRICS, MarkState.MISSING_FILLABLE),
             row.marks.single { it.item == BarItem.SYNCED_LYRICS },
@@ -341,7 +341,7 @@ class ListStateBuilderTest {
             Mark(BarItem.QUALITY, MarkState.LOW_QUALITY),
             row.marks.last(),
         )
-        assertEquals(BarItem.entries, row.gaps)
+        assertEquals(SettingsSnapshot().barItems, row.gaps)
 
         val full = build(listOf(TestRows.complete(2))).newSongs.single().rows.single()
         assertEquals("Title 2", full.title)

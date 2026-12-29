@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
@@ -95,6 +96,23 @@ abstract class SongSuggestionsCases : SongSuggestionsBase() {
                 "2016",
                 w.sourceSameAlbum,
             )) {}
+    }
+
+    @Test
+    fun aCoverTheArchiveDoesNotHaveIsNotSaidToBeFromIt() {
+        val w = words
+        waiting += cover(source = CoverOrigin.OWN.source)
+        show()
+        inTheLines(w.sourceOwnCover)
+        compose.onNodeWithText(w.sourceCoverArchive).assertDoesNotExist()
+    }
+
+    @Test
+    fun aCoverOfTheAlbumsOtherSongSaysSo() {
+        val w = words
+        waiting += cover(source = CoverOrigin.ALBUM.source)
+        show()
+        inTheLines(w.sourceAlbumCover)
     }
 
     @Test
@@ -653,6 +671,8 @@ class Words(
     val sourceCleaning: String,
     val sourceMusicBrainz: String,
     val sourceCoverArchive: String,
+    val sourceOwnCover: String,
+    val sourceAlbumCover: String,
     val sourceLrclib: String,
     val sourceSameAlbum: String,
     val read42: String,

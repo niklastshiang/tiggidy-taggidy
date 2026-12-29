@@ -23,9 +23,12 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 
 use super::TimedLine;
+use super::basic::kind_of;
 use super::guard::{self, Goes};
 use super::lrc::format_lrc;
-use super::raw::{self, ADVISORY_KEY, BPM_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, RTNG};
+use super::raw::{
+    self, ADVISORY_KEY, BPM_KEY, GAIN_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, PEAK_KEY, RTNG,
+};
 use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -307,6 +310,10 @@ pub(super) fn edit_fields<F: FileLike>(
         Goes::Mood => {
             had.remove(MOOD_KEY);
         }
+        Goes::Loudness => {
+            had.remove(GAIN_KEY);
+            had.remove(PEAK_KEY);
+        }
         Goes::Names { title, artist } => {
             for key in super::names::keys_that_go(title, artist) {
                 had.remove(&key);
@@ -359,6 +366,7 @@ pub(super) fn edit_fields<F: FileLike>(
                 Goes::Bpm => raw::is_bpm_atom(ident),
                 Goes::Genre => raw::is_genre_atom(ident),
                 Goes::Mood => raw::is_mood_atom(ident),
+                Goes::Loudness => raw::is_loudness_atom(ident),
                 _ => false,
             };
             for atom in (&ilst).into_iter().filter(|a| goes_with(a.ident())) {
@@ -444,6 +452,16 @@ fn first_tag(raw: &[u8]) -> Result<Id3v2Tag, TagsError> {
     )
     .map(|file| file.id3v2().cloned().unwrap_or_default())
     .map_err(|e| TagsError::Unreadable(e.to_string()))
+}
+
+/// Fails for a file whose first `ID3v2` tag cannot be walked, as [`edit_id3v2`] would: who asks
+/// whether a field is open learns it before anything is measured for it. Leaves the file at its start.
+pub(super) fn check_first_tag_walks<F: FileLike>(file: &mut F) -> Result<(), TagsError> {
+    let edited_there = matches!(kind_of(file)?, Some(FileType::Mpeg | FileType::Aac));
+    if edited_there && let Some(raw) = guard::read_raw_tag(file)? {
+        guard::walk(&raw)?;
+    }
+    rewind(file)
 }
 
 /// Moves to the start of the file.

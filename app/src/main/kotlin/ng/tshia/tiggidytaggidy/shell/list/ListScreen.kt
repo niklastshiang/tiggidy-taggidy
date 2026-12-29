@@ -61,6 +61,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.Place
@@ -342,7 +343,7 @@ fun ListScreen(
         if (search.input == null) {
             PlacesBar(
                 if (suggestions) Place.SUGGESTIONS else Place.SONGS,
-                state.suggestionSongs,
+                BarCounts(state.arrived.size, state.suggestionSongs),
                 onPlace = {
                     when (it) {
                         Place.SONGS -> onShowSongs()

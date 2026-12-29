@@ -34,10 +34,10 @@ import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.settings.subLineText
 
 /**
- * The step "What should the app look after?" (SPEC-setup-bar 1): twelve switches, one line each
- * (the cover has two rows, as in the settings), a note, a hint while everything is off, and
- * Continue. No Skip: the owner is asked once, and until Continue has stored the choice nothing
- * changes. A tap only reports; the flow holds the choice.
+ * The step that asks what a song needs (SPEC-setup-bar 1): fifteen switches, one line each (the
+ * cover has two rows, as in the settings), a note, a hint while everything is off, and Continue. No
+ * Skip: the owner is asked once, and until Continue has stored the choice nothing changes. A tap
+ * only reports; the flow holds the choice.
  */
 @Composable
 internal fun BarStep(
@@ -147,10 +147,13 @@ private fun BarItem.stepLine(): String =
         BarItem.ARTIST,
         BarItem.SUBGENRE,
         BarItem.BPM,
+        BarItem.ALBUM_ARTIST,
+        BarItem.DISC_NUMBER,
+        BarItem.LOUDNESS,
         BarItem.COVER -> subLineText()
     }
 
-/** "With everything switched off the app does nothing." read out when it appears. */
+/** The hint that the app does nothing with everything off, read out when it appears. */
 @Composable
 private fun NothingHint() {
     Row(

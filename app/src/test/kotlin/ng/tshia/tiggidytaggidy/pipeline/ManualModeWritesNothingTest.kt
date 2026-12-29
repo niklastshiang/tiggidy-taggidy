@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.CheckVerdict
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.flacWithComments
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.library.Declined
@@ -206,13 +207,14 @@ class ManualModeWritesNothingTest {
             override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?) =
                 PendingExtras {
                     ExtrasFound.Write(
-                        BasicTags("Song", "Band", "Album", 1999u.toUShort(), 3u),
+                        BasicTags("Song", "Band", "Album", 1999u.toUShort(), 3u, "Band", 1u),
                         picture,
                         null,
                         emptyList(),
                         bpm = 128u,
                         genres = listOf("Hardstyle"),
                         moods = listOf("energetic"),
+                        trackGain = TrackGain(-650, 988_553u),
                     )
                 }
 

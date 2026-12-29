@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
@@ -40,8 +41,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 
 /**
  * The settings as tiles (SPEC-settings-tiles 1 and 2; `docs/drawings/release9/`): each shows with a
- * picture and one line how it is set, and [onOpen]s its page. [suggestions] is the number on the
- * bar's badge, [onPlace] a tap on another place of the bar.
+ * picture and one line how it is set, and [onOpen]s its page. [counts] are the numbers on the bar's
+ * badges, [onPlace] a tap on another place of the bar.
  */
 @Composable
 fun SettingsTiles(
@@ -49,7 +50,7 @@ fun SettingsTiles(
     onOpen: (SettingsPlace) -> Unit,
     modifier: Modifier = Modifier,
     details: StatusDetails? = null,
-    suggestions: Int = 0,
+    counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     onTop: Boolean = true,
 ) {
@@ -84,7 +85,7 @@ fun SettingsTiles(
                 }
             }
         }
-        PlacesBar(Place.SETTINGS, suggestions, onPlace, onTop)
+        PlacesBar(Place.SETTINGS, counts, onPlace, onTop)
     }
 }
 

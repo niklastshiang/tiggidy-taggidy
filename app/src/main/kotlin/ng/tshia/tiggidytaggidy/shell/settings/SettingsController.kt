@@ -348,6 +348,18 @@ class SettingsController(
         reload()
     }
 
+    /** The switch "Make large covers smaller" was turned. */
+    fun setCoverShrink(on: Boolean) {
+        store.coverShrink = on
+        reload()
+    }
+
+    /** The size large covers are made smaller to was chosen. */
+    fun setCoverLimit(limit: CoverLimit) {
+        store.coverLimit = limit
+        reload()
+    }
+
     /** A colour source was chosen. */
     fun setColours(colours: ColourSource) {
         store.colours = colours

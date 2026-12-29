@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WaitingKind
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
@@ -69,6 +70,8 @@ class SongStateBuilder(
      * song's "meets the bar" is the list's, which counts a waiting fill or mend as missing.
      */
     private val waiting: (IndexedSong) -> List<WaitingKind> = { emptyList() },
+    /** What `loudness` measured of the song as the file is (SPEC-more-tags 11). */
+    private val loudness: (Uri, FileStamp) -> Measured = { _, _ -> Measured.NotYet },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -87,6 +90,7 @@ class SongStateBuilder(
         val verdict = qualityVerdict(row.file, deep)
         val tempoRecalled = tempo(row.uri, row.stamp)
         val genreMoodRecalled = genreMood(row.uri, row.stamp)
+        val loudnessRecalled = loudness(row.uri, row.stamp)
         // What the app remembers it cannot fill is no promise on the strip, as in the list.
         val view =
             barView(
@@ -96,7 +100,9 @@ class SongStateBuilder(
                     deep = deep,
                     switches = settings.coverSwitches,
                 )
-                .withNotFillable(unfillableItems(tempoRecalled, genreMoodRecalled))
+                .withNotFillable(
+                    unfillableItems(tempoRecalled, genreMoodRecalled, loudnessRecalled),
+                )
         // The owner's noes put into the view as the list does, so that both tell one thing: what
         // waits is the card's (the screen marks it), what was declined is a mark of its own and
         // no gap (SPEC-standings 1, 2 and 7).
@@ -152,6 +158,8 @@ class SongStateBuilder(
                     genre = row.genre,
                     mood = row.mood,
                     bpm = row.bpm?.toInt(),
+                    discNumber = row.discNumber?.toInt(),
+                    trackGain = row.trackGain,
                 ),
             lyrics = LyricsView(row.lyrics, row.syncedLines, row.plainText, line),
             declined = declinedItems,
@@ -187,6 +195,7 @@ class SongStateBuilder(
                     cover(row.uri, row.stamp),
                     tempoRecalled,
                     genreMoodRecalled,
+                    loudnessRecalled,
                 ),
             undoWrittenAt = card?.writtenAt ?: undoWrittenAt(row.uri),
             undoCard = card,

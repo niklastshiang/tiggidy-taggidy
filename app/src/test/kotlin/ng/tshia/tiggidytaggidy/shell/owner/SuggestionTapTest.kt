@@ -63,7 +63,7 @@ open class SuggestionTapTest {
     /** The two places of the bar, as they are read out. */
     protected open val place = "Suggestions"
     protected open val songs = "Songs"
-    protected open val none = "No song is waiting for your answer."
+    protected open val none = "No requests from the audience."
     protected open val settings = "Settings"
     protected open val workTitle = "Work"
     protected open val card = "2 songs have suggestions"
@@ -283,7 +283,7 @@ open class SuggestionTapTest {
 @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
 class SuggestionTapGermanTest : SuggestionTapTest() {
     override val place = "Vorschläge"
-    override val none = "Kein Song wartet auf deine Antwort."
+    override val none = "Gerade keine Wünsche aus dem Publikum."
     override val settings = "Einstellungen"
     override val workTitle = "Arbeit"
     override val card = "2 Songs haben Vorschläge"

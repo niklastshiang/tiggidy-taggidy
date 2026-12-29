@@ -117,3 +117,13 @@ Drawn by Claude on 2026-12-28 as one plain HTML page that opens in any browser; 
 the list, the suggestions and the log with the bar, the settings dark), `settings-tiles.png` is its render. The idea of tiles with a picture
 of the present setting and of the floating bar comes from Mornye (https://github.com/mornyeapp/Mornye); the pictures are drawn
 anew, nothing of its code or graphics is in the file. Songs and artists are invented, every text is a first wording.
+
+## Release 10: album artist, disc number, loudness (`release10/`)
+
+Drawn by Claude on 2026-12-28 (`SPEC-more-tags.md`), after the owner had chosen the three tags; he sees it with the pull request.
+`more-tags.html` holds six boards (the bar's page with the three off and on, the song with gaps and filled, the log, the bar dark),
+`more-tags.png` is its render. The "neu" beside the three names marks them in the drawing only, the app does not show it. Songs and
+artists are invented.
+
+`new-songs-badge.html` and its render `new-songs-badge.png` (Claude, 2026-12-28, `SPEC-new-songs-badge.md`; the owner sees it with the
+pull request) show the bar six times: the number of new songs in the pill, at the corner, "99+", light and dark.

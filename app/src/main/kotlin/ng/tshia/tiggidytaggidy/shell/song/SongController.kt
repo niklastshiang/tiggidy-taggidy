@@ -246,6 +246,11 @@ class SongController(
     }
 
     private val swiping = MutableStateFlow<SwipeView?>(null)
+
+    /**
+     * The owner's limit when the view was last built, read with its settings off the main thread.
+     */
+    @Volatile private var coverLimit: UInt? = null
     private var swipeAsked = false
     private var fileHue: Int? = null
     private var settling: Job? = null
@@ -409,7 +414,7 @@ class SongController(
     private fun showPages() {
         val file = SwipePage(null, large.value, built.value?.coverSize)
         val pages = listOf(file) + others + earlier.map { it.page } + listOfNotNull(own)
-        swiping.value = SwipeView(pages, note, picks)
+        swiping.value = SwipeView(pages, note, picks, coverLimit)
     }
 
     /**
@@ -886,6 +891,7 @@ class SongController(
         val queued = sources.queued(uri) && !sources.lyricsSettled(uri)
         val settings = sources.settings()
         automatic.value = settings.writeMode == WriteMode.AUTOMATIC
+        coverLimit = settings.coverMaxSide
         return builder.build(row, entry, queued, settings) to row.stamp
     }
 
@@ -912,9 +918,15 @@ class SwipePage(val candidate: Candidate?, val image: ImageBitmap?, val size: Co
 
 /**
  * The swipe's [pages], the line when the archive's candidates are missing ([note], SPEC-cover 14),
- * and how many pictures the owner has [picked][picks]: with each the pager goes to the last page.
+ * how many pictures the owner has [picked][picks]: with each the pager goes to the last page, and
+ * the longer side a picked one is made smaller to ([limit], null: to none).
  */
-class SwipeView(val pages: List<SwipePage>, val note: ArchiveNote?, val picks: Int = 0)
+class SwipeView(
+    val pages: List<SwipePage>,
+    val note: ArchiveNote?,
+    val picks: Int = 0,
+    val limit: UInt? = null,
+)
 
 private fun sizeOfPicture(bytes: ByteArray): CoverSize? =
     Pictures.facts(bytes)?.let { CoverSize(it.width.toInt(), it.height.toInt()) }

@@ -12,11 +12,13 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.setup.BarChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,10 +33,11 @@ class SettingsTest {
     private fun store() = settingsStore(context)
 
     @Test
-    fun defaultsAreEveryItemOnWeekAndTheLibraryDefaults() {
+    fun defaultsAreEveryItemButTheThreeOfRelease10OnWeekAndTheLibraryDefaults() {
         val settings = store()
-        assertEquals(BarItem.entries, settings.barItems)
-        assertTrue(BarItem.entries.all(settings::isOnBar))
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+        assertEquals(BarItem.entries - off, settings.barItems)
+        assertEquals(off, BarItem.entries.filterNot(settings::isOnBar).toSet())
         assertTrue(settings.lyricsWanted)
         assertEquals(Grouping.WEEK, settings.grouping)
         assertEquals(Grouping.WEEK, Grouping.DEFAULT)
@@ -79,14 +82,30 @@ class SettingsTest {
         val settings = store()
         settings.setOnBar(BarItem.BPM, false)
         assertFalse(settings.isOnBar(BarItem.BPM))
-        assertEquals(BarItem.entries - BarItem.BPM, settings.barItems)
+        assertEquals(atFirst - BarItem.BPM, settings.barItems)
         settings.setOnBar(BarItem.BPM, true)
-        assertEquals(BarItem.entries, settings.barItems)
+        assertEquals(atFirst, settings.barItems)
+    }
+
+    private val new = listOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.LOUDNESS)
+    private val atFirst = BarItem.entries - new.toSet()
+
+    @Test
+    fun theItemsOfReleaseTenAreOffUntilTheOwnerSwitchesThemOn() {
+        val settings = store()
+        assertEquals(atFirst, settings.barItems)
+        assertEquals(atFirst, SettingsSnapshot().barItems)
+        assertEquals(atFirst.toSet(), BarChoice.DEFAULT.items)
+        new.forEach { settings.setOnBar(it, true) }
+        assertEquals(BarItem.entries, store().barItems)
+        new.forEach { settings.setOnBar(it, false) }
+        assertEquals(atFirst, store().barItems)
     }
 
     @Test
     fun everyItemHasItsOwnSwitch() {
         val settings = store()
+        new.forEach { settings.setOnBar(it, true) }
         BarItem.entries.forEach { dropped ->
             settings.setOnBar(dropped, false)
             assertEquals(BarItem.entries - dropped, settings.barItems)
@@ -123,7 +142,7 @@ class SettingsTest {
         val settings = store()
         assertEquals(CoverQuality.NICE, settings.coverQuality)
         assertEquals(CoverQuality.NICE, CoverQuality.DEFAULT)
-        assertEquals(listOf(500, 600, 800), CoverQuality.entries.map { it.minPx })
+        assertEquals(listOf(500, 800, 1000), CoverQuality.entries.map { it.minPx })
         CoverQuality.entries.forEach {
             settings.coverQuality = it
             assertEquals(it, settings.coverQuality)
@@ -143,9 +162,20 @@ class SettingsTest {
         for (old in listOf("EPIC", "SHARP")) {
             prefs().edit().putString("cover_quality", old).commit()
             assertEquals(old, CoverQuality.HUGE, settings.coverQuality)
-            assertEquals(old, 800, settings.coverQuality.minPx)
+            assertEquals(old, 1000, settings.coverQuality.minPx)
             assertEquals(old, CoverQuality.HUGE, settings.snapshot().coverQuality)
             assertEquals(old, prefs().getString("cover_quality", null))
+        }
+    }
+
+    @Test
+    fun aStepChosenBeforeReleaseTenKeepsItsNameAndGetsItsNewSize() {
+        val settings = store()
+        for ((stored, px) in listOf("OKAY" to 500, "NICE" to 800, "HUGE" to 1000)) {
+            prefs().edit().putString("cover_quality", stored).commit()
+            assertEquals(stored, settings.coverQuality.name)
+            assertEquals(stored, px, settings.coverQuality.minPx)
+            assertEquals(stored, prefs().getString("cover_quality", null))
         }
     }
 
@@ -248,6 +278,7 @@ class SettingsTest {
     fun everythingSurvivesANewStoreObject() {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
+        first.setOnBar(BarItem.LOUDNESS, true)
         first.grouping = Grouping.MONTH
         first.coverQuality = CoverQuality.HUGE
         first.colours = ColourSource.OWN
@@ -256,7 +287,8 @@ class SettingsTest {
         first.checkLyrics = true
         first.interval = CheckInterval.HOUR_4
         val second = store()
-        assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
+        val off = setOf(BarItem.ALBUM_ARTIST, BarItem.DISC_NUMBER, BarItem.MOOD)
+        assertEquals(BarItem.entries - off, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
         assertEquals(CoverQuality.HUGE, second.coverQuality)
         assertEquals(ColourSource.OWN, second.colours)
@@ -277,6 +309,24 @@ class SettingsTest {
         checkIntervalStore(context).interval = CheckInterval.HOUR_4
         assertTrue(settings.workOnExisting)
         assertEquals(CheckInterval.HOUR_4, settings.interval)
+    }
+
+    @Test
+    fun coversAreNotMadeSmallerUntilTheOwnerSaysSo() {
+        val settings = store()
+        assertFalse(settings.coverShrink)
+        assertNull(settings.coverMaxSide)
+        assertNull(SettingsSnapshot().coverMaxSide)
+        // The size is kept while the switch is off, and means nothing.
+        settings.coverLimit = CoverLimit.PX_1500
+        assertNull(settings.coverMaxSide)
+        assertNull(settings.snapshot().coverMaxSide)
+        settings.coverShrink = true
+        assertEquals(1500u, store().coverMaxSide)
+        assertEquals(1500u, store().snapshot().coverMaxSide)
+        prefs().edit().putString("cover_limit", "PX_9").commit()
+        assertEquals(CoverLimit.DEFAULT, settings.coverLimit)
+        assertEquals(listOf(1200, 1500, 2000), CoverLimit.entries.map { it.maxPx })
     }
 
     @Test

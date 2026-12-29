@@ -11,6 +11,7 @@ use lofty::tag::{Accessor, ItemKey};
 
 use super::explicit::explicit_of;
 use super::genre_mood::{genre_in_text, mood_in_text};
+use super::loudness::track_gain_of;
 use super::raw::TMPO;
 use super::read::{first_of, id3v2_of, probe, song_tags_with, text_of};
 use super::{SongTags, TagsError};
@@ -34,6 +35,12 @@ pub struct SongDetails {
     pub explicit: bool,
     /// What `quality` judges.
     pub file: FileFacts,
+    /// The disc the song is on; `None` when missing (SPEC-more-tags).
+    #[uniffi(default = None)]
+    pub disc_number: Option<u32>,
+    /// The track gain in hundredths of a decibel, for a loudness of -18 LUFS (SPEC-more-tags 7).
+    #[uniffi(default = None)]
+    pub track_gain: Option<i32>,
 }
 
 /// The size and type of the chosen cover.
@@ -85,6 +92,7 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
         .flatten();
     let codec = codec_of(&file, mp4.as_ref());
     let explicit = explicit_of(reader, &file);
+    let track_gain = track_gain_of(reader, &file);
     let properties = file.properties();
     Ok(SongDetails {
         tags,
@@ -123,6 +131,12 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
             bit_depth: properties.bit_depth(),
             channels: properties.channels(),
         },
+        disc_number: file
+            .primary_tag()
+            .into_iter()
+            .chain(file.tags())
+            .find_map(Accessor::disk),
+        track_gain,
     })
 }
 

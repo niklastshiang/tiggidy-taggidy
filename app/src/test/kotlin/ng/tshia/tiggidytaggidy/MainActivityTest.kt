@@ -26,7 +26,7 @@ class MainActivityTest {
 
     @Test
     fun aFreshInstallStartsAtTheFirstSetupStep() {
-        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Your songs, centre stage").assertExists()
         compose.onNodeWithText("Allow music access").assertExists()
     }
 
@@ -54,7 +54,7 @@ class MainActivityTest {
         // tick are tested on the real stores in NewsWiringTest: a second activity in one test
         // run gets the first one's application in its view models, so preferences cannot be read
         // back here.)
-        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Your songs, centre stage").assertExists()
         compose.onAllNodesWithText("Got it").assertCountEquals(0)
         compose.onAllNodesWithText("New in version", substring = true).assertCountEquals(0)
     }

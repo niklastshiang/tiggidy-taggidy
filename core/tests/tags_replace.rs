@@ -23,6 +23,8 @@ fn old() -> BasicTags {
         album: Some("Old Album".to_owned()),
         year: Some(1999),
         track_number: Some(7),
+        album_artist: None,
+        disc_number: None,
     }
 }
 
@@ -33,6 +35,8 @@ fn new() -> BasicTags {
         album: Some("New Album".to_owned()),
         year: Some(2005),
         track_number: Some(2),
+        album_artist: None,
+        disc_number: None,
     }
 }
 
@@ -59,6 +63,8 @@ fn basic(details: &SongDetails) -> BasicTags {
         album: details.tags.album.clone(),
         year: details.year,
         track_number: details.track_number,
+        album_artist: None,
+        disc_number: None,
     }
 }
 

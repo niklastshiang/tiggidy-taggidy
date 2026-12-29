@@ -673,6 +673,11 @@ class AlignmentLoop(
         object : Progress {
             override fun step(done: UInt, total: UInt) =
                 notice.progress(done.toInt(), total.toInt())
+
+            // Which cores the song runs on, and each session opened again (the core has no logger).
+            override fun note(text: String) {
+                Log.i(TAG, text)
+            }
         }
 
     private companion object {

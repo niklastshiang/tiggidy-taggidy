@@ -30,6 +30,8 @@ class SongSuggestionsGermanTest : SongSuggestionsCases() {
             sourceCleaning = "Aufgeräumt von der App",
             sourceMusicBrainz = "MusicBrainz",
             sourceCoverArchive = "Cover Art Archive",
+            sourceOwnCover = "Dein eigenes Cover, verkleinert",
+            sourceAlbumCover = "Ein anderer Song des Albums",
             sourceLrclib = "LRCLIB",
             sourceSameAlbum = "MusicBrainz · gleiches Album „Neonreste“",
             read42 = "42 Zeilen lesen",
@@ -41,7 +43,7 @@ class SongSuggestionsGermanTest : SongSuggestionsCases() {
             nothingTicked = "Nichts ist angehakt, also kommt nichts in deine Datei.",
             ticked = { n, of ->
                 "$n von $of " +
-                    (if (of == 1) "ist" else "sind") +
+                    (if (n == 1) "ist" else "sind") +
                     " angehakt. In deine Datei kommt nur, was angehakt ist."
             },
             barWaiting = { n ->

@@ -15,6 +15,8 @@ struct Silent;
 
 impl Progress for Silent {
     fn step(&self, _: u32, _: u32) {}
+
+    fn note(&self, _: String) {}
 }
 
 /// A temp directory with files, removed on drop.
@@ -97,7 +99,7 @@ fn missing_model_files_are_a_model_error_before_any_work() {
     let file = File::open(dir.put("a.flac", &bytes)).expect("opens");
     let result = call(file.as_raw_fd(), "la la la", &dir.0);
     assert!(
-        matches!(&result, Err(LyricsError::Model(why)) if why.contains("htdemucs.onnx")),
+        matches!(&result, Err(LyricsError::Model(why)) if why.contains("htd_16k.onnx")),
         "{result:?}"
     );
 }
@@ -107,7 +109,7 @@ fn a_runtime_that_does_not_load_is_a_model_error() {
     let dir = Dir::new("noruntime");
     let (bytes, _) = support::flac_sine(440.0, 1.0, 44_100, 2);
     let file = File::open(dir.put("a.flac", &bytes)).expect("opens");
-    dir.put("htdemucs.onnx", b"x");
+    dir.put("htd_16k.onnx", b"x");
     dir.put("mms.onnx", b"x");
     // No other test in this binary loads the runtime, so this one fails to load it.
     let result = align_with_library(

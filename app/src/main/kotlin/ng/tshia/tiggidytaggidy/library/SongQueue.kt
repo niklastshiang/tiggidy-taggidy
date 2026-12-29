@@ -51,7 +51,8 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * stamp, or without a current one in [stamps], is queued again. Queued and skipped songs stay
      * as they are. A known URI takes the folder, name and type of its row (SPEC-library, "A known
      * song that moved or was renamed"); its state, origin and `generationAdded` stay. A song that
-     * is [LeftOut] when the transaction runs is not queued.
+     * is [LeftOut] when the transaction runs is not queued. A new song is [unseen] until
+     * [markSeen]; the backlog never is.
      */
     fun enqueue(
         volume: String,
@@ -62,7 +63,9 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         db.writableDatabase.transaction {
             val stored = storedGeneration(volume)
             val origin = if (stored == null) Origin.BACKLOG else Origin.NEW
-            for (song in songs) insert(this, volume, song, origin, stamps[song.uri])
+            for (song in songs) {
+                insert(this, volume, song, origin, stamps[song.uri], seen = stored == null)
+            }
             val row = ContentValues()
             row.put("generation", newGeneration)
             // An update, not a replacement: the row also says whether to read in full ([rereads]).
@@ -85,22 +88,40 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     /**
      * After [volume] was read in full: queues the songs of [songs] the queue does not know as new
      * ones, the left-out ones excepted, and takes the volume's mark away unless it was marked again
-     * since [seen] was read; all in one transaction. Known songs stay as they are. Returns the
-     * songs queued.
+     * since [seen] was read; all in one transaction. Known songs stay as they are. A song that was
+     * on the phone at the last refresh is no news to the owner, who took it back in himself; one
+     * that came since is [unseen]. Returns the songs queued.
      */
     fun enqueueUnknown(volume: String, songs: List<Song>, seen: Int): List<Song> =
         db.writableDatabase.transaction {
+            val stored = storedGeneration(volume) ?: 0
             val queued = songs.filter { song ->
                 val known =
                     rawQuery("SELECT 1 FROM songs WHERE uri = ?", arrayOf(song.uri.toString()))
                         .use { it.moveToFirst() }
-                !known && insert(this, volume, song, Origin.NEW, null)
+                val there = song.generationAdded <= stored
+                !known && insert(this, volume, song, Origin.NEW, null, seen = there)
             }
             val row = ContentValues()
             row.put("reread", 0)
             update("generations", row, "volume = ? AND reread = ?", arrayOf(volume, "$seen"))
             queued
         }
+
+    /** The new songs the owner has not seen in the list yet (SPEC-new-songs-badge 1). */
+    fun unseen(): Set<Uri> =
+        db.readableDatabase.rawQuery("SELECT uri FROM songs WHERE seen = 0", null).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+        }
+
+    /** The owner has seen the songs at [uris]; one the queue does not know is ignored. */
+    fun markSeen(uris: Collection<Uri>) {
+        val row = ContentValues()
+        row.put("seen", 1)
+        db.writableDatabase.transaction {
+            for (uri in uris) update("songs", row, "uri = ?", arrayOf(uri.toString()))
+        }
+    }
 
     /** Whether the owner left [song] out (SPEC-leave-out 4). */
     override fun leftOut(song: Song): Boolean =
@@ -514,6 +535,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         song: Song,
         origin: Origin,
         current: FileStamp?,
+        seen: Boolean,
     ): Boolean {
         if (LeftOut.holdsIn(writable, song.uri, song.relativePath)) return false
         val row = ContentValues()
@@ -526,6 +548,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         row.put("generation_added", song.generationAdded)
         row.put("origin", origin.name)
         row.put("state", QueueState.QUEUED.name)
+        row.put("seen", if (seen) 1 else 0)
         val inserted =
             writable.insertWithOnConflict("songs", null, row, SQLiteDatabase.CONFLICT_IGNORE)
         if (inserted == -1L) {

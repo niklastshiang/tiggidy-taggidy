@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
@@ -344,13 +345,14 @@ class AcceptAllTest {
                 {},
                 lrc = if (withLyrics) formatLrc(lines) else null,
                 lyrics = if (withLyrics) lines else null,
-                basic = BasicTags(null, null, "Album", 1999u.toUShort(), 3u),
+                basic = BasicTags(null, null, "Album", 1999u.toUShort(), 3u, "Album Artist", 2u),
                 cover = picture,
                 bpm = 128u,
                 names = NewNames("Clean Title $i", "Clean Artist"),
                 genres = listOf("Hardstyle"),
                 moods = listOf("energetic"),
                 sources = mapOf(SuggestionItem.LYRICS to "lrclib"),
+                trackGain = TrackGain(-650, 988_553u),
             )
 
         /** What the job would have kept in the manual mode for song [i]: one row per item. */
@@ -400,6 +402,9 @@ class AcceptAllTest {
                 if (d.genre == "Hardstyle") add(SuggestionItem.GENRE)
                 if (d.mood == "energetic") add(SuggestionItem.MOOD)
                 if (d.bpm == 128u) add(SuggestionItem.BPM)
+                if (d.albumArtist == "Album Artist") add(SuggestionItem.ALBUM_ARTIST)
+                if (d.discNumber == 2u) add(SuggestionItem.DISC)
+                if (d.trackGain == -650) add(SuggestionItem.LOUDNESS)
             }
         }
 

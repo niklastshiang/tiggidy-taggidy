@@ -1,5 +1,6 @@
-//! Writing the basic tags `identify` found: title, artist, album, year and track number, each only
-//! where the file has no value (SPEC-identify rule 6, its `tags` delta).
+//! Writing the basic tags `identify` found: title, artist, album, year, track number and, since
+//! release 10 (SPEC-more-tags), album artist and disc number, each only where the file has no value
+//! (SPEC-identify rule 6, its `tags` delta).
 
 use std::borrow::Cow;
 
@@ -8,7 +9,7 @@ use lofty::file::FileType;
 use lofty::flac::FlacFile;
 use lofty::id3::v2::{Frame, FrameId, Id3v2Tag, TextInformationFrame, TimestampFrame};
 use lofty::io::FileLike;
-use lofty::mp4::{AtomData, AtomIdent, Ilst, Mp4File};
+use lofty::mp4::{Atom, AtomData, AtomIdent, Ilst, Mp4File};
 use lofty::ogg::tag::VorbisComments;
 use lofty::ogg::{OpusFile, SpeexFile, VorbisFile};
 use lofty::prelude::*;
@@ -36,6 +37,12 @@ pub struct BasicTags {
     pub year: Option<u16>,
     /// The track number.
     pub track_number: Option<u32>,
+    /// The album's artist.
+    #[uniffi(default = None)]
+    pub album_artist: Option<String>,
+    /// The number of the disc the song is on.
+    #[uniffi(default = None)]
+    pub disc_number: Option<u32>,
 }
 
 impl BasicTags {
@@ -47,6 +54,8 @@ impl BasicTags {
             && self.album.is_none()
             && self.year.is_none()
             && self.track_number.is_none()
+            && self.album_artist.is_none()
+            && self.disc_number.is_none()
     }
 
     /// The fields that are among `items`; the others are left out.
@@ -58,6 +67,11 @@ impl BasicTags {
             album: self.album.clone().filter(|_| has(BarItem::Album)),
             year: self.year.filter(|_| has(BarItem::Year)),
             track_number: self.track_number.filter(|_| has(BarItem::TrackNumber)),
+            album_artist: self
+                .album_artist
+                .clone()
+                .filter(|_| has(BarItem::AlbumArtist)),
+            disc_number: self.disc_number.filter(|_| has(BarItem::DiscNumber)),
         }
     }
 }
@@ -131,13 +145,15 @@ fn empty_fields<F: FileLike>(file: &mut F, kind: FileType) -> Result<Vec<BarItem
 }
 
 /// The items whose field is empty, from one answer per field, in the order of `BasicTags`.
-fn items(empty: [bool; 5]) -> Vec<BarItem> {
-    const FIELDS: [BarItem; 5] = [
+fn items(empty: [bool; 7]) -> Vec<BarItem> {
+    const FIELDS: [BarItem; 7] = [
         BarItem::Title,
         BarItem::Artist,
         BarItem::Album,
         BarItem::Year,
         BarItem::TrackNumber,
+        BarItem::AlbumArtist,
+        BarItem::DiscNumber,
     ];
     FIELDS
         .into_iter()
@@ -257,11 +273,17 @@ fn write_basic<F: FileLike>(
 ///
 /// # Errors
 ///
-/// As `write_basic_tags_to`; `Unsupported` when a title or an artist is given.
+/// As `write_basic_tags_to`; `Unsupported` when a title, an artist, an album artist or a disc
+/// number is given.
 pub fn replace_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Result<(), TagsError> {
     if tags.title.is_some() || tags.artist.is_some() {
         return Err(TagsError::Unsupported(
             "the title and the artist are replaced by write_names".to_owned(),
+        ));
+    }
+    if tags.album_artist.is_some() || tags.disc_number.is_some() {
+        return Err(TagsError::Unsupported(
+            "the album artist and the disc number are only filled".to_owned(),
         ));
     }
     write_basic(file, tags, true)
@@ -292,12 +314,22 @@ fn id3_text(tag: &Id3v2Tag, name: &'static str) -> Option<String> {
 
 fn empty_id3v2(tag: &Id3v2Tag, dated: bool) -> Vec<BarItem> {
     let none = |name| blank(id3_text(tag, name).as_deref());
+    // A `TXXX` under a name other programs give the field: `lofty` reads it as the field.
+    let beside = |names: &[&str]| {
+        tag.into_iter().any(|frame| {
+            matches!(frame, Frame::UserText(text)
+                if names.iter().any(|name| text.description.eq_ignore_ascii_case(name))
+                    && !blank(Some(&text.content)))
+        })
+    };
     items([
         none("TIT2"),
         none("TPE1"),
         none("TALB"),
         !dated,
         no_track(id3_text(tag, "TRCK").as_deref()),
+        none("TPE2") && !beside(&["ALBUMARTIST", "ALBUM ARTIST"]),
+        no_track(id3_text(tag, "TPOS").as_deref()),
     ])
 }
 
@@ -308,23 +340,34 @@ fn empty_vorbis(comments: &VorbisComments) -> Vec<BarItem> {
         blank(comments.get("ALBUM")),
         no_year_field(comments.get("DATE")) && no_year_field(comments.get("YEAR")),
         no_track(comments.get("TRACKNUMBER")),
+        blank(comments.get("ALBUMARTIST")) && blank(comments.get("ALBUM ARTIST")),
+        no_track(comments.get("DISCNUMBER")) && no_track(comments.get("DISC")),
     ])
 }
 
-fn empty_ilst(ilst: &Ilst) -> Vec<BarItem> {
-    let day = ilst
-        .get(&AtomIdent::Fourcc(*b"\xa9day"))
+/// The MP4 atom of the album's artist.
+const AART: [u8; 4] = *b"aART";
+
+/// The first value of the atom `name`, when it is a text.
+fn ilst_text(ilst: &Ilst, name: [u8; 4]) -> Option<String> {
+    ilst.get(&AtomIdent::Fourcc(name))
         .and_then(|atom| atom.data().next())
         .and_then(|data| match data {
             AtomData::UTF8(text) => Some(text.clone()),
             _ => None,
-        });
+        })
+}
+
+fn empty_ilst(ilst: &Ilst) -> Vec<BarItem> {
+    let day = ilst_text(ilst, *b"\xa9day");
     items([
         blank(ilst.title().as_deref()),
         blank(ilst.artist().as_deref()),
         blank(ilst.album().as_deref()),
         no_year_field(day.as_deref()),
         ilst.track().is_none_or(|n| n == 0),
+        blank(ilst_text(ilst, AART).as_deref()),
+        ilst.disk().is_none_or(|n| n == 0),
     ])
 }
 
@@ -342,6 +385,7 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
         ("TIT2", &tags.title),
         ("TPE1", &tags.artist),
         ("TALB", &tags.album),
+        ("TPE2", &tags.album_artist),
     ] {
         if let Some(value) = value {
             set(tag, name, value.clone());
@@ -367,6 +411,13 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
         };
         set(tag, "TRCK", value);
     }
+    if let Some(disc) = tags.disc_number {
+        let value = match tag.disk_total() {
+            Some(total) => format!("{disc}/{total}"),
+            None => disc.to_string(),
+        };
+        set(tag, "TPOS", value);
+    }
 }
 
 /// Sets the fields given, all of them empty in `comments`.
@@ -376,6 +427,8 @@ fn fill_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
         ("ARTIST", tags.artist.clone()),
         ("ALBUM", tags.album.clone()),
         ("TRACKNUMBER", tags.track_number.map(|n| n.to_string())),
+        ("ALBUMARTIST", tags.album_artist.clone()),
+        ("DISCNUMBER", tags.disc_number.map(|n| n.to_string())),
     ] {
         if let Some(value) = value {
             comments.insert(key.to_owned(), value);
@@ -443,6 +496,16 @@ fn fill_ilst(ilst: &mut Ilst, tags: &BasicTags) {
     }
     if let Some(track) = tags.track_number {
         ilst.set_track(track);
+    }
+    if let Some(artist) = &tags.album_artist {
+        ilst.retain(|atom| *atom.ident() != AtomIdent::Fourcc(AART));
+        ilst.insert(Atom::new(
+            AtomIdent::Fourcc(AART),
+            AtomData::UTF8(artist.clone()),
+        ));
+    }
+    if let Some(disc) = tags.disc_number {
+        ilst.set_disk(disc);
     }
 }
 

@@ -44,6 +44,8 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.appGrantTaker
 import ng.tshia.tiggidytaggidy.library.guardOver
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+import ng.tshia.tiggidytaggidy.models.FileState
+import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
 import ng.tshia.tiggidytaggidy.shell.owner.GrantPass
 import ng.tshia.tiggidytaggidy.shell.owner.SongsWaitingForTheApp
@@ -61,6 +63,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowLog
 
 private val STAMP = FileStamp(10, 20, 30)
 private const val DAY = 20_000L
@@ -222,6 +225,7 @@ class AlignmentLoopTest {
 
     private var genre: GenreHearing? = null
     private var alignWanted = true
+    private var note: String? = null
     private var mode = WriteMode.AUTOMATIC
 
     /** The songs the app may write to now; null: every song (the system's answer, per song). */
@@ -243,6 +247,7 @@ class AlignmentLoopTest {
                 aligned += text
                 onAlign(text)
                 progress.step(1u, 2u)
+                note?.let(progress::note)
                 failure?.let { throw it }
                 result
             },
@@ -319,6 +324,17 @@ class AlignmentLoopTest {
                 "clear",
             ),
             notices.calls,
+        )
+    }
+
+    @Test
+    fun aNoteOfTheCoreReachesTheLog() {
+        waiting(1)
+        note = "cores: 2 threads on CPUs 4,5 (mask 30)"
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(
+            1,
+            ShadowLog.getLogsForTag("TiggidyPipeline").count { it.msg == note },
         )
     }
 
@@ -508,6 +524,102 @@ class AlignmentLoopTest {
         assertEquals(listOf("text 1"), aligned)
         assertEquals(true, "model mms.onnx missing" in notices.calls)
         assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun aModelErrorInTheMiddleOfASongLeavesItWaiting() {
+        // A session that cannot be opened again (SPEC-lyrics-speed 8). It is no fault of the song:
+        // however often it comes, the song's attempts are not used up.
+        waiting(1)
+        failure = LyricsException.Model("the session could not be opened")
+        repeat(4) { assertEquals(LoopEnd.MODEL, run()) }
+        assertEquals(4, aligned.size)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        assertEquals(1, memory.toAlign())
+        failure = null
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.New, recall(1))
+        assertEquals(1, files.batches.size)
+    }
+
+    /**
+     * The lyrics' model files as [names] on the disk, and whether the service would align with them
+     * (its own reading, `AlignmentService`); the folder is the test's.
+     */
+    private fun modelsReady(vararg names: String): Boolean {
+        val models = File(folder.root, "models").also { it.mkdirs() }
+        names.forEach { File(models, it).writeText("x") }
+        val prefs = context.getSharedPreferences("loop-models", Context.MODE_PRIVATE)
+        return ModelStore(models, prefs).state().values.all { it == FileState.Ready }
+    }
+
+    private fun startsTheService(): Boolean {
+        val none =
+            object : BatteryNotice {
+                override fun show(waiting: Int, forGenre: Int) = Unit
+
+                override fun clear() = Unit
+            }
+        return AfterRun(
+                BatteryCheck({ memory.toAlign() }, { true }, none),
+                { true },
+                { alignWanted },
+                {},
+            )
+            .run()
+    }
+
+    @Test
+    fun aWaitingSongStaysWaitingWithoutTheNewFileAndIsAlignedAfterTheDownload() {
+        // After the update: the aligner is there, the new separator is not (SPEC-lyrics-speed 14).
+        waiting(1)
+        checking(2)
+        alignWanted = modelsReady("mms.onnx", "mms_vocab.json", "htdemucs.onnx")
+        assertEquals(false, startsTheService())
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        assertEquals(1, memory.checks().size)
+        assertEquals(2, memory.toAlign())
+
+        // The library run after the download starts the service, and both are done (15).
+        alignWanted = modelsReady("htd_16k.onnx")
+        assertEquals(true, startsTheService())
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(2, aligned.size)
+        assertEquals(Memory.New, recall(1))
+        assertEquals(0, memory.toAlign())
+    }
+
+    @Test
+    fun alignedLinesWaitForTheNewFileBeforeTheyAreWritten() {
+        waiting(1)
+        memory.keepAligned(song(1).uri, STAMP, lines)
+        alignWanted = modelsReady("mms.onnx", "mms_vocab.json")
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(0, files.batches.size)
+        assertEquals(lines, memory.aligned().single().lines)
+
+        alignWanted = modelsReady("htd_16k.onnx")
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(formatLrc(lines), files.batches.single().lrc)
+        // Written as they were aligned before the update, not aligned again.
+        assertEquals(emptyList<String>(), aligned)
+    }
+
+    @Test
+    fun anUpdateAlignsNoFinishedSongAgain() {
+        // Songs the old model finished: written, without lyrics, failed (SPEC-lyrics-speed 18).
+        SongQueue(db).enqueue("external_primary", listOf(song(1), song(2), song(3)), 10)
+        memory.remember(song(1).uri, STAMP, Memory.New)
+        memory.remember(song(2).uri, STAMP, Memory.NoLyrics(1u, DAY))
+        memory.remember(song(3).uri, STAMP, Memory.Failed)
+        alignWanted = modelsReady("mms.onnx", "mms_vocab.json", "htd_16k.onnx")
+        assertEquals(0, memory.toAlign())
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(Memory.NoLyrics(1u, DAY), recall(2))
+        assertEquals(Memory.Failed, recall(3))
     }
 
     @Test

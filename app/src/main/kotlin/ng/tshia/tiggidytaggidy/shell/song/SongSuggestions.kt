@@ -4,12 +4,15 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import ng.tshia.tiggidytaggidy.core.SuggestionKind as CoreSuggestionKind
 import ng.tshia.tiggidytaggidy.core.suggestionKind as coreSuggestionKind
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.loudness.gainText
+import ng.tshia.tiggidytaggidy.loudness.suggestedGain
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptSuggestions
@@ -49,6 +52,8 @@ enum class LineSource {
     LRCLIB,
     MUSICBRAINZ,
     COVER_ARCHIVE,
+    OWN_COVER,
+    ALBUM_COVER,
     MEASURED,
     HEARD,
     ALIGNED,
@@ -279,6 +284,18 @@ private fun SuggestionDesk.lineOf(
             SuggestionItem.MOOD -> line.copy(before = said(tags.mood), after = joined(row.after))
             SuggestionItem.BPM ->
                 line.copy(before = said(tags.bpm?.toString()), after = Said.Words(row.after))
+            SuggestionItem.ALBUM_ARTIST ->
+                line.copy(before = said(tags.albumArtist), after = Said.Words(row.after))
+            SuggestionItem.DISC ->
+                line.copy(
+                    before = said(tags.discNumber?.toString()),
+                    after = Said.Words(row.after),
+                )
+            SuggestionItem.LOUDNESS ->
+                line.copy(
+                    before = said(tags.trackGain?.let { gainText(it) }),
+                    after = said(suggestedGain(row.after)?.let { gainText(it.gain) }),
+                )
         }
     } catch (_: org.json.JSONException) {
         // A row this build cannot read is not shown (and so never tied to a tap).
@@ -358,7 +375,9 @@ private fun sourceOf(source: String?): LineSource? =
     when (source) {
         "lrclib" -> LineSource.LRCLIB
         "musicbrainz" -> LineSource.MUSICBRAINZ
-        "cover_archive" -> LineSource.COVER_ARCHIVE
+        CoverOrigin.ARCHIVE.source -> LineSource.COVER_ARCHIVE
+        CoverOrigin.OWN.source -> LineSource.OWN_COVER
+        CoverOrigin.ALBUM.source -> LineSource.ALBUM_COVER
         "measured" -> LineSource.MEASURED
         "heard" -> LineSource.HEARD
         "aligned" -> LineSource.ALIGNED

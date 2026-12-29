@@ -552,6 +552,7 @@ class AcceptSuggestions(
                     planned.genres,
                     planned.moods,
                     planned.replacing,
+                    planned.trackGain,
                 ),
                 lrc = planned.lrc,
                 lyrics = planned.lines,
@@ -567,6 +568,7 @@ class AcceptSuggestions(
                 alongsideStep = tagsStep,
                 alongsideLrcOnly = lrcStep,
                 run = run,
+                trackGain = planned.trackGain,
             )
         return Preparation.Ready(
             result,
@@ -667,6 +669,7 @@ class AcceptSuggestions(
             planned.allBasic != null ||
                 planned.cover != null ||
                 planned.bpm != null ||
+                planned.trackGain != null ||
                 planned.genres != null ||
                 planned.moods != null
         step("extras") {

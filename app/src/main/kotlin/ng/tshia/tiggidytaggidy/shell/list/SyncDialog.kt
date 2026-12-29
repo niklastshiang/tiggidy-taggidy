@@ -26,11 +26,11 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
  * costs (how many songs wait, about 12 minutes each, also without the charger), that it stops at 20
  * % battery when the phone is not charging, and Start and Cancel. With no song waiting it says so
  * instead of a count; with the lyrics models missing it says that alignment needs them and only the
- * search and the lookups run; that the quality check, and with BPM on the bar the BPM, run only
- * with the charger (SPEC-quality-check, SPEC-tempo 7); [lowWithoutCharger] (the charge is at the
- * floor or under it and the phone is not charging) says that nothing starts instead of where it
- * stops. While an alignment already runs (the progress card is shown) there is nothing to start: it
- * says so and only closes.
+ * search and the lookups run; that the quality check, and with BPM or the loudness on the bar
+ * those, run only with the charger (SPEC-quality-check, SPEC-tempo 7); [lowWithoutCharger] (the
+ * charge is at the floor or under it and the phone is not charging) says that nothing starts
+ * instead of where it stops. While an alignment already runs (the progress card is shown) there is
+ * nothing to start: it says so and only closes.
  */
 @Composable
 internal fun SyncDialog(
@@ -100,8 +100,8 @@ internal sealed interface SyncLine {
  * works, only what it does; else what the run does, how many songs wait for timing, and the cost of
  * timing only when some do; where it stops (or that nothing starts, at or under the floor without
  * the charger); the network rule; the setup steps that are not met and the bar's lyrics; and,
- * **only while the phone is not charging**, that BPM and the quality are left out until it is
- * ([charging] is read when the dialog opens).
+ * **only while the phone is not charging**, that BPM, the loudness and the quality are left out
+ * until it is ([charging] is read when the dialog opens).
  */
 internal fun syncLines(
     state: ListState,
@@ -123,7 +123,7 @@ internal fun syncLines(
                 if (waiting == 0) SyncLine.Str(R.string.sync_none)
                 else SyncLine.Count(R.plurals.sync_waiting, waiting),
             )
-            // About 10 minutes a song is a cost of the songs that wait for timing: no such song,
+            // About 5 minutes a song is a cost of the songs that wait for timing: no such song,
             // no such cost.
             if (waiting > 0) add(SyncLine.Str(R.string.sync_cost))
             // At or under the floor and not charging, nothing starts at all (LibraryRun, the
@@ -152,7 +152,12 @@ internal fun syncLines(
             if (!charging) {
                 add(
                     SyncLine.Str(
-                        if (state.bpmWanted) R.string.sync_bpm else R.string.sync_quality,
+                        when {
+                            state.bpmWanted && state.loudnessWanted -> R.string.sync_bpm_loudness
+                            state.bpmWanted -> R.string.sync_bpm
+                            state.loudnessWanted -> R.string.sync_loudness
+                            else -> R.string.sync_quality
+                        },
                     ),
                 )
             }

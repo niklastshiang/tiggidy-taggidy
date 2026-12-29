@@ -225,7 +225,7 @@ class ListSuggestionsGermanTest {
     fun theEmptyPlaceSaysInGermanThatNoneWaits() {
         show(manual(songs = 0, writable = 0))
         compose
-            .onNodeWithText("Kein Song wartet auf deine Antwort.", substring = true)
+            .onNodeWithText("Gerade keine Wünsche aus dem Publikum.", substring = true)
             .assertExists()
     }
 

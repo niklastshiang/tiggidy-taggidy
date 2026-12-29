@@ -3,12 +3,14 @@ package ng.tshia.tiggidytaggidy.shell
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import java.io.File
+import kotlin.math.abs
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -51,18 +54,21 @@ class PlacesBarTest {
 
     private var place by mutableStateOf(Place.SONGS)
     private var count by mutableStateOf(0)
+    private var new by mutableStateOf(0)
     private val taps = mutableListOf<Place>()
     private var works = 0
+    private var primary = 0
 
     private fun show(scale: Float = 1f, work: Boolean = true) {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
                 TiggidyTheme(darkTheme = false) {
+                    primary = MaterialTheme.colorScheme.primary.toArgb()
                     Box(Modifier.fillMaxSize()) {
                         PlacesBar(
                             place,
-                            count,
+                            BarCounts(new, count),
                             onPlace = { taps += it },
                             onWork = if (work) ({ works++ }) else null,
                         )
@@ -139,9 +145,94 @@ class PlacesBarTest {
         compose.onNodeWithContentDescription("Songs").assert(none)
     }
 
+    @Test
+    fun songsSayHowManyAreNewWhetherShownOrNot() {
+        show()
+        val none = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+        compose.onNodeWithContentDescription("Songs").assert(none)
+        for (shown in listOf(Place.SONGS, Place.LOG)) {
+            place = shown
+            for ((number, words) in listOf(1 to "1 new song", 2 to "2 new songs")) {
+                new = number
+                compose.waitForIdle()
+                compose
+                    .onNodeWithContentDescription("Songs")
+                    .assert(
+                        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, words),
+                    )
+            }
+        }
+        compose.onNodeWithContentDescription("Suggestions").assert(none)
+    }
+
+    @Test
+    fun thePillMakesRoomForTheNumberBesideTheName() {
+        show()
+        val without = widthOf("Songs")
+        new = 1
+        compose.waitForIdle()
+        val one = widthOf("Songs")
+        assertTrue("$one is wider than $without", one >= without + 18.dp)
+        // The largest number has room beside the name on a phone, too.
+        new = 100
+        compose.waitForIdle()
+        assertTrue(widthOf("Songs") > one)
+        picture("new-songs-many")
+    }
+
+    private fun isPrimary(pixel: Int) =
+        listOf(16, 8, 0).all { abs((pixel shr it and 0xff) - (primary shr it and 0xff)) <= 2 }
+
+    /**
+     * The badge at the corner of [name] is whole: in every row of its picture it begins as far from
+     * its left end as it stops before its right one. A cut corner or end is not so.
+     */
+    private fun assertBadgeWhole(name: String, said: String) {
+        val item = compose.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val rows =
+            (item.top.toInt() until item.bottom.toInt()).mapNotNull { y ->
+                val inRow =
+                    (item.left.toInt() until item.right.toInt()).filter {
+                        isPrimary(image.getPixel(it, y))
+                    }
+                if (inRow.isEmpty()) null else inRow.first() to inRow.last()
+            }
+        // One line of 11 sp is about 13 dp high: Compose trims the line height of a single line.
+        assertTrue("$said: a badge is there, ${rows.size} rows", rows.size >= 22)
+        // In large type too the lower half of the icon stays in sight (phone, 2026-12-29).
+        assertTrue("$said: 20 dp at the most, ${rows.size} rows", rows.size <= 42)
+        val left = rows.minOf { it.first }
+        val right = rows.maxOf { it.second }
+        for ((index, row) in rows.withIndex()) {
+            val before = row.first - left
+            val after = right - row.second
+            assertTrue("$said, row $index: $before and $after", abs(before - after) <= 2)
+        }
+    }
+
+    private fun checkBadges(scale: Float) {
+        place = Place.SETTINGS
+        show(scale)
+        for (number in listOf(1, 12, 99, 120)) {
+            count = number
+            new = number
+            compose.waitForIdle()
+            for (name in listOf("Songs", "Suggestions")) {
+                assertBadgeWhole(name, "$number on $name at $scale")
+            }
+            picture("badge-$number-scale$scale")
+        }
+    }
+
+    @Test fun noBadgeAtACornerIsCutAtFontScale1() = checkBadges(1f)
+
+    @Test fun noBadgeAtACornerIsCutAtFontScale2() = checkBadges(2f)
+
     /** The bar's items lie in it side by side, and the one shown is a pill or a whole icon. */
     private fun check(names: List<String>, scale: Float, picture: String) {
         count = 120
+        new = 2
         show(scale)
         val bar = compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot()
         for (shown in Place.entries) {

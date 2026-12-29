@@ -18,6 +18,8 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
@@ -183,6 +185,7 @@ class LibraryWorkerTest {
                             failedAndDue = { failedDue },
                             meteredAllowed = { meteredAllowed },
                             wallClock = { wall.also { wall += 500 } },
+                            keepModels = { events += "models" },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -201,6 +204,16 @@ class LibraryWorkerTest {
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         permissions = PermissionState(emptyMap(), false)
         assertEquals(ListenableWorker.Result.success(), build().doWork())
+    }
+
+    @Test
+    fun everyRunLooksAfterTheLyricsModels() = runBlocking {
+        build().doWork()
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        failing = true
+        build().doWork()
+        assertEquals(3, events.count { it == "models" })
     }
 
     @Test
@@ -224,7 +237,7 @@ class LibraryWorkerTest {
             SinkResult.DONE
         }
         assertEquals(ListenableWorker.Result.success(), build().doWork())
-        assertEquals(listOf("restore", "song"), events.take(2))
+        assertEquals(listOf("restore", "models", "song"), events.take(3))
     }
 
     @Test
@@ -443,6 +456,17 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun theFactorysWorkerRemovesTheOldLyricsModel() = runBlocking {
+        val models = File(context.filesDir, "models").also { it.mkdirs() }
+        File(models, "htdemucs.onnx").writeText("x")
+        TestListenableWorkerBuilder<LibraryWorker>(context)
+            .setWorkerFactory(LibraryWorkerFactory(context))
+            .build()
+            .doWork()
+        assertEquals(0, models.list()!!.size)
+    }
+
+    @Test
     fun factoryWorkerRunsWithTheRealDependencies() = runBlocking {
         // No permission is granted under Robolectric, so the real run pauses and touches nothing.
         val worker =
@@ -546,7 +570,7 @@ class LibraryWorkerTest {
 
     private val seenRuns = mutableSetOf<java.util.UUID>()
 
-    private fun allKnown(queued: Int) = JournalCounts(queued, 0, 0, 0, 0, 0, 0, 0)
+    private fun allKnown(queued: Int) = JournalCounts(queued, 0, 0, 0, 0, 0, 0, 0, 0)
 
     /** The waits, in minutes, of the runs queued since the last call. */
     private fun newWaits(): List<Long> =
@@ -1004,6 +1028,32 @@ class LibraryWorkerTest {
         assertTrue(factory.workLeft(db))
         TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
         assertFalse(factory.workLeft(db))
+    }
+
+    @Test
+    fun aSongToMeasureForItsLoudnessIsWorkLeftForTheChargerWhileItIsWanted() {
+        val row = TestRows.complete(1).copy(origin = Origin.BACKLOG, trackGain = null)
+        SongIndex(db).put(row)
+        QualityMemory(db).rememberUnsupported(row.uri, row.stamp)
+        TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
+        val factory = LibraryWorkerFactory(context)
+        // Off the bar, as it is at first.
+        assertFalse(factory.workLeft(db))
+        assertEquals(0, songsLeftNow(context, db).loudness)
+        settingsStore(context).setOnBar(BarItem.LOUDNESS, true)
+        assertTrue(factory.workLeft(db))
+        assertEquals(1, songsLeftNow(context, db).loudness)
+        existingSongsStore(context).workOnExisting = false
+        assertFalse(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = true
+        // Taken back: the job leaves the song alone, so nothing waits for a charger.
+        PipelineMemory(db).rememberTakingBack(row.uri)
+        assertFalse(factory.workLeft(db))
+        PipelineMemory(db).forget(row.uri)
+        assertTrue(factory.workLeft(db))
+        LoudnessMemory(db).remember(row.uri, row.stamp, Measured.None)
+        assertFalse(factory.workLeft(db))
+        assertEquals(0, songsLeftNow(context, db).loudness)
     }
 
     private fun maest(present: Boolean) {

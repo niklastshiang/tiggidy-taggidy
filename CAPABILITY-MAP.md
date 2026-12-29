@@ -10,13 +10,14 @@ index of what exists.
 | `tags` | Read and write tags (lofty), `SYLT` in MP3 and the `.lrc` text; decide whether a song meets the bar | — | V1 |
 | `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (the lyrics' models: a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files; since release 5 the genre and mood models: a release of the owner's model repository on GitHub, SPEC-genre-mood decision 1), check them against pinned SHA-256 sums, store them | — | V1 |
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
-| `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
-| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo`, `genre-mood`, `quality`, `models` | V1 |
+| `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals HTD_16k separates (since release 10, before that htdemucs), on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
+| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo`, `loudness`, `genre-mood`, `quality`, `models` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
-| `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
+| `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), large ones made smaller if the owner wants it, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | One to three precise genres, from MusicBrainz or heard by a model, and one to three moods (`SPEC-genre-mood.md`) | `audio`, `tags`, `models`, `identify` | release 5 |
 | `tempo` | The song's BPM, measured with `taktus`, beat tracking in Rust (`SPEC-tempo.md`) | `audio`, `tags` | release 4 |
+| `loudness` | The song's loudness, measured with `ebur128`, as the ReplayGain that brings it to that of all others (`SPEC-more-tags.md`) | `audio`, `tags` | release 10 |
 | `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; since release 6 damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), release 6 (damage, transcode: `SPEC-quality-check.md`) |
 
 Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics`,
@@ -50,6 +51,8 @@ Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped on
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; three delta specs. `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed. `SPEC-assign.md` (`identify`, `app-shell`, `pipeline`): the owner says which song it is. `SPEC-leave-out.md` (`library`, `app-shell`): folders and songs the app does not touch.
 
+Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`). `SPEC-new-songs-badge.md` (`app-shell`, `library`): a number on Songs for the new songs. `SPEC-cover-steps.md` (`app-shell`, `cover`, `pipeline`): larger minimum sizes for covers and the upper limit as a setting, off at first. `SPEC-music-tone.md` (`app-shell`, `library`, `pipeline`): the words of the app, playful in rare moments, a light touch in daily ones, plain where it matters. `SPEC-lyrics-speed.md` (`lyrics`, `models`, `app-shell`; approved by the owner on 2026-12-28, built, not yet timed on a phone): a smaller separator, HTD_16k, in place of htdemucs, both lyrics networks on the service's faster cores, and pass A without the pieces nobody sings in.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner
@@ -64,6 +67,8 @@ confirmed on 2026-11-28:
    more than 1 s gets no timestamp.*
    *Amended 2026-12-02 (owner, lyrics-9): such a line gets the first pass's start; a song whose
    passes agree on fewer than 0.4 of its lines gets no timestamps at all.*
+   *Amended 2026-12-28 (owner, SPEC-lyrics-speed): HTD_16k separates the vocals instead of Demucs, and pass A leaves out the
+   pieces nobody sings in.*
 3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well. *Amended
    2026-11-29 (owner, SPEC-tags): the LRC text also goes into the file's lyrics field in every
    format, because common players read synced lyrics only from there.*

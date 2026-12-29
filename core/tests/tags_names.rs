@@ -51,6 +51,8 @@ fn named(bytes: Vec<u8>) -> Vec<u8> {
         album: Some("The Album".to_owned()),
         year: Some(1999),
         track_number: Some(3),
+        album_artist: None,
+        disc_number: None,
     };
     write_basic_tags_to(&mut cursor, &tags).expect("writes");
     cursor.into_inner()

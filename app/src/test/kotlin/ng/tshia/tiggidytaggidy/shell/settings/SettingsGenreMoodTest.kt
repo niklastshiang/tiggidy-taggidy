@@ -72,7 +72,7 @@ class SettingsGenreMoodTest {
             models =
                 listOf(
                     ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
-                    ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Ready),
+                    ModelRow(ModelGroup.SEPARATION, 26_146_702L, ModelCondition.Ready),
                 ),
             modelsConsented = true,
             modelBytes = 441_000_000L,

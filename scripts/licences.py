@@ -41,6 +41,8 @@ CRATE_TEXTS = {
     "uniffi_core": "uniffi.txt",
     "uniffi_pipeline": "uniffi.txt",
     "rusty-chromaprint": None,
+    "dasp_frame": "dasp.txt",
+    "dasp_sample": "dasp.txt",
 }
 
 _APACHE = ("Apache-2.0", ["apache-2.0.txt"])

@@ -11,13 +11,15 @@ import ng.tshia.tiggidytaggidy.core.pictureHash
 
 /** Reads, compares and shrinks pictures with Android's decoder (SPEC-cover rules 5 and 6). */
 object Pictures {
-    /** The longer side a kept cover may have, as the core's `is_too_large` counts. */
-    const val MAX_SIDE = 1200
+    /** The quality of a JPEG the app makes. */
+    private const val QUALITY = 90
 
-    /** The bytes a kept cover may have, as the core's `is_too_large` counts. */
-    const val MAX_BYTES = 1_000_000
+    /**
+     * The longer side of a picture made a JPEG for its format, while the owner set no limit: it is
+     * decoded in full for that, and a larger one could take more memory than the app has.
+     */
+    private const val CONVERTED_SIDE = 3000
 
-    private val QUALITIES = listOf(90, 85, 80, 75)
     private const val HASH_WIDTH = 9
     private const val HASH_HEIGHT = 8
 
@@ -64,17 +66,16 @@ object Pictures {
         LUMA_R * Color.red(pixel) + LUMA_G * Color.green(pixel) + LUMA_B * Color.blue(pixel)
 
     /**
-     * The picture made smaller (rule 6): at most [MAX_SIDE] on its longer side, the ratio kept, as
-     * JPEG at quality 90, else 85, 80, 75 until it is at most [MAX_BYTES]. Null when it cannot be
-     * read or is over the limit even at 75 (it is then left as it is).
+     * The picture made smaller (rule 6): at most [maxSide] on its longer side, the ratio kept, as a
+     * JPEG. Null when it cannot be read (it is then left as it is).
      */
-    fun shrink(bytes: ByteArray): ByteArray? {
+    fun shrink(bytes: ByteArray, maxSide: Int): ByteArray? {
         val (width, height) = bounds(bytes) ?: return null
         val longer = maxOf(width, height)
-        val decoded = decode(bytes, sampleFor(width, height, MAX_SIDE)) ?: return null
+        val decoded = decode(bytes, sampleFor(width, height, maxSide)) ?: return null
         val scaled =
-            if (longer > MAX_SIDE) {
-                val factor = MAX_SIDE.toDouble() / longer
+            if (longer > maxSide) {
+                val factor = maxSide.toDouble() / longer
                 decoded.scale(
                     Math.round(width * factor).toInt().coerceAtLeast(1),
                     Math.round(height * factor).toInt().coerceAtLeast(1),
@@ -82,25 +83,25 @@ object Pictures {
             } else {
                 decoded
             }
-        return QUALITIES.asSequence()
-            .map { quality ->
-                ByteArrayOutputStream()
-                    .also { scaled.compress(Bitmap.CompressFormat.JPEG, quality, it) }
-                    .toByteArray()
-            }
-            .firstOrNull { it.size <= MAX_BYTES }
+        return ByteArrayOutputStream()
+            .also { scaled.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+            .toByteArray()
     }
 
     /** Whether the core writes [bytes] as a cover: JPEG or PNG, by their first bytes. */
     fun isWritable(bytes: ByteArray): Boolean = JPEG.startsIn(bytes) || PNG.startsIn(bytes)
 
     /**
-     * The picture as it may be written (rules 6 and 7): as it is when it is a JPEG or PNG that is
-     * not too large, else made a JPEG within the limits; null when it cannot be.
+     * The picture as it may be written (rules 6 and 7): as it is when it is a JPEG or PNG within
+     * [maxSide], the owner's limit (null: none), else made a JPEG; null when it cannot be.
      */
-    fun prepared(bytes: ByteArray): ByteArray? {
+    fun prepared(bytes: ByteArray, maxSide: UInt?): ByteArray? {
         val picture = facts(bytes) ?: return null
-        return if (isTooLarge(picture) || !isWritable(bytes)) shrink(bytes) else bytes
+        return if (isTooLarge(picture, maxSide) || !isWritable(bytes)) {
+            shrink(bytes, maxSide?.toInt() ?: CONVERTED_SIDE)
+        } else {
+            bytes
+        }
     }
 
     private fun ByteArray.startsIn(bytes: ByteArray) =

@@ -57,6 +57,8 @@ class PageActions(
     val coverFill: (Boolean) -> Unit = {},
     val coverImprove: (Boolean) -> Unit = {},
     val coverQuality: (CoverQuality) -> Unit = {},
+    val coverShrink: (Boolean) -> Unit = {},
+    val coverLimit: (CoverLimit) -> Unit = {},
     val grouping: (Grouping) -> Unit = {},
     val colours: (ColourSource) -> Unit = {},
     val colourBlock: (Int) -> Unit = {},
@@ -208,6 +210,23 @@ private fun CoverPage(state: SettingsState, actions: PageActions) {
             lineHeight = 18.sp,
         )
     }
+    SwitchRow(
+        stringResource(R.string.settings_cover_shrink),
+        stringResource(R.string.settings_cover_shrink_sub),
+        state.coverShrink,
+        onChange = actions.coverShrink,
+        shape = segmentedShape(0, 1),
+        modifier = Modifier.padding(top = 24.dp),
+    )
+    Section(R.string.settings_cover_limit_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+    ChoiceButtons(
+        R.string.settings_cover_limit_title,
+        CoverLimit.entries,
+        state.coverLimit,
+        { it.label },
+        actions.coverLimit,
+        enabled = state.coverShrink,
+    )
 }
 
 @Composable

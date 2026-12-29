@@ -11,7 +11,7 @@ use std::io::Read;
 
 use lofty::id3::v2::{upgrade_v2, upgrade_v3};
 
-use super::raw::{ADVISORY_KEY, BPM_KEY, MOOD_KEY};
+use super::raw::{ADVISORY_KEY, BPM_KEY, GAIN_KEY, MOOD_KEY, PEAK_KEY};
 use super::read::TagsError;
 
 /// The frames of v2.4 that v2.3 has no place for; `lofty` drops them when it writes v2.3.
@@ -184,6 +184,11 @@ fn is_mood(frame: &RawFrame<'_>) -> bool {
     key(&frame.id) == "TMOO" || is_user_text(frame, MOOD_KEY)
 }
 
+/// Whether a frame holds the track gain or peak: a `TXXX` of that name, in any case.
+fn is_loudness(frame: &RawFrame<'_>) -> bool {
+    is_user_text(frame, GAIN_KEY) || is_user_text(frame, PEAK_KEY)
+}
+
 /// Whether a frame is a `TXXX` with this name (plain ASCII), in any case.
 fn is_user_text(frame: &RawFrame<'_>, wanted: &str) -> bool {
     if upgrade_v2(&frame.id).unwrap_or(&frame.id) != "TXXX" {
@@ -268,6 +273,7 @@ fn counts(frames: &[RawFrame<'_>], mp3: bool, goes: Goes) -> BTreeMap<String, us
                 Goes::Bpm => is_bpm(frame),
                 Goes::Genre => key(&frame.id) == "TCON",
                 Goes::Mood => is_mood(frame),
+                Goes::Loudness => is_loudness(frame),
             },
         };
         if ours {
@@ -293,6 +299,8 @@ pub(super) enum Goes {
     Genre,
     /// The mood's, which the write replaces: `TMOO` and `TXXX:MOOD`, `MOOD`, a freeform `MOOD`.
     Mood,
+    /// The track gain's and peak's, which the write replaces.
+    Loudness,
     /// The title's and the artist's, each when the write replaces it: several values become one.
     Names {
         title: bool,

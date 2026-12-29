@@ -110,6 +110,30 @@ class AfterRunTest {
     }
 
     @Test
+    fun withoutTheLyricsModelsASongThatWaitsForBothIsStillHeardForItsGenre() {
+        // (plugged in, manual, songs to hear, started)
+        val table =
+            listOf(
+                listOf(true, false, 1, true),
+                listOf(true, true, 1, true),
+                listOf(false, true, 1, false),
+                listOf(true, false, 0, false),
+            )
+        for ((plugged, manual, hear, started) in table) {
+            // Counted once, with the alignment: the battery's state has nothing to hear.
+            val step =
+                AfterRun(
+                    BatteryCheck({ 1 }, { true }, notice, { 0 }),
+                    { plugged as Boolean },
+                    { false },
+                    {},
+                    toHear = { hear as Int },
+                )
+            assertEquals("$plugged $manual $hear", started, step.run(manual as Boolean))
+        }
+    }
+
+    @Test
     fun aRefusedStartIsLoggedAndNotThrown() {
         val step =
             AfterRun(

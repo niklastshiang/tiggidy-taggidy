@@ -16,7 +16,7 @@ class SettingsStateTest {
     private val manifest = Manifest.PINNED
     private val files = manifest.files.associate { it.name to it }
     private val aligner = files.getValue("mms.onnx").size + files.getValue("mms_vocab.json").size
-    private val separation = files.getValue("htdemucs.onnx").size
+    private val separation = files.getValue("htd_16k.onnx").size
 
     private fun input(
         states: Map<String, FileState> = emptyMap(),
@@ -70,6 +70,54 @@ class SettingsStateTest {
     }
 
     @Test
+    fun htd16kIsInTheSeparationRow() {
+        val state =
+            buildSettingsState(input(states = mapOf("htd_16k.onnx" to FileState.Partial(7))))
+        val row = state.models.single { it.group == ModelGroup.SEPARATION }
+        assertEquals(26_146_702L, row.bytes)
+        assertEquals(ModelCondition.Partial(7, 26_146_702L), row.condition)
+    }
+
+    @Test
+    fun theSeparationRowCountsItsFileAlone() {
+        // After an update: the aligner is there, the new separator is on its way.
+        val models =
+            buildSettingsState(
+                    input(
+                        states = allReady + ("htd_16k.onnx" to FileState.Partial(5_000_000)),
+                        consented = true,
+                    ),
+                )
+                .models
+        assertEquals(
+            listOf(ModelCondition.Ready, ModelCondition.Partial(5_000_000, 26_146_702L)),
+            models.map { it.condition },
+        )
+    }
+
+    @Test
+    fun syncedLyricsOffTheRowReadsNotDownloadedAndOffersDownload() {
+        val off = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        fun row(state: FileState): ModelCondition =
+            buildSettingsState(
+                    input(allReady + ("htd_16k.onnx" to state), consented = true, settings = off),
+                )
+                .models
+                .single { it.group == ModelGroup.SEPARATION }
+                .condition
+        // Missing is "Not downloaded" with the button Download, not "Waiting".
+        assertEquals(ModelCondition.Missing, row(FileState.Missing))
+        // What is there, half there or failed reads as before.
+        assertEquals(ModelCondition.Ready, row(FileState.Ready))
+        assertEquals(ModelCondition.Partial(5, separation), row(FileState.Partial(5)))
+        assertEquals(ModelCondition.Failed("HTTP 503"), row(FileState.Failed("HTTP 503")))
+        // Only the lyrics' models: genre and mood wait as before.
+        val genreMood =
+            buildSettingsState(input(settings = off).copy(genreMoodConsented = true)).genreMood
+        assertEquals(setOf(ModelCondition.Waiting), genreMood.rows.map { it.condition }.toSet())
+    }
+
+    @Test
     fun noFilesAreMissingUntilTheUserAgrees() {
         assertEquals(
             listOf(ModelCondition.Missing, ModelCondition.Missing),
@@ -92,7 +140,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Ready,
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Missing,
+                            "htd_16k.onnx" to FileState.Missing,
                         ),
                 ),
             )
@@ -115,7 +163,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Partial(1_000),
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Partial(5),
+                            "htd_16k.onnx" to FileState.Partial(5),
                         ),
                     consented = true,
                 ),
@@ -139,7 +187,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Failed("hash mismatch"),
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Ready,
+                            "htd_16k.onnx" to FileState.Ready,
                         ),
                 ),
             )
@@ -299,7 +347,7 @@ class SettingsStateTest {
         )
         assertEquals(
             true,
-            buildSettingsState(input(states = mapOf("htdemucs.onnx" to FileState.Partial(5))))
+            buildSettingsState(input(states = mapOf("htd_16k.onnx" to FileState.Partial(5))))
                 .modelsOnDisk,
         )
         assertEquals(true, buildSettingsState(input(states = allReady)).modelsOnDisk)
@@ -382,6 +430,9 @@ class SettingsStateTest {
                 BarItem.TRACK_NUMBER,
                 BarItem.COVER,
                 BarItem.BPM,
+                BarItem.ALBUM_ARTIST,
+                BarItem.DISC_NUMBER,
+                BarItem.LOUDNESS,
             ),
             BarItem.entries.filter { it.isFilled }.toSet(),
         )

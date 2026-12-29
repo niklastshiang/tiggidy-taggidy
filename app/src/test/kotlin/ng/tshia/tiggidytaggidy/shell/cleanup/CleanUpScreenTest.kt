@@ -72,7 +72,7 @@ class CleanUpScreenTest {
     fun whileTheIndexIsLookedThroughThePageSaysSo() {
         show(null)
         compose.onNodeWithContentDescription("Looking through the lyrics").assertIsDisplayed()
-        compose.onNodeWithText("Nothing to clean up").assertDoesNotExist()
+        compose.onNodeWithText("A clean take").assertDoesNotExist()
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)
     }
@@ -80,7 +80,7 @@ class CleanUpScreenTest {
     @Test
     fun withNothingToDoItSaysSoAndHasNoButton() {
         show(emptyList())
-        compose.onNodeWithText("Nothing to clean up").assertIsDisplayed()
+        compose.onNodeWithText("A clean take").assertIsDisplayed()
         compose
             .onNodeWithText("No credits or adverts were found in your songs’ lyrics.")
             .assertIsDisplayed()
@@ -178,7 +178,7 @@ class CleanUpScreenTest {
         show(emptyList(), CleanUpState.Done(0, mapOf(WriteResult.GONE to 1)))
         compose.onNodeWithText("0 songs cleaned up").assertIsDisplayed()
         compose.onNodeWithText("“Undo the last run”", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Nothing to clean up").assertDoesNotExist()
+        compose.onNodeWithText("A clean take").assertDoesNotExist()
     }
 
     @Test

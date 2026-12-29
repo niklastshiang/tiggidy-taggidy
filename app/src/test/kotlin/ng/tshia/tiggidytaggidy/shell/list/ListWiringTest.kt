@@ -5,14 +5,16 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Looper
+import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.ControllerScopeRule
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -44,6 +46,7 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(RobolectricTestRunner::class)
 class ListWiringTest {
     @get:Rule val sharedDatabase = SharedDatabaseRule()
+    @get:Rule(order = 1) val controllers = ControllerScopeRule()
 
     private val app: Application = RuntimeEnvironment.getApplication()
     private val folder = Files.createTempDirectory("thumbs").toFile()
@@ -61,8 +64,7 @@ class ListWiringTest {
 
     @Test
     fun theControllerOnTheRealSystemBuildsAnEmptyListWithTheSetupNotices() {
-        val controller =
-            listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        val controller = controller()
         controller.reload()
         val state = controller.state.value!!
         assertEquals(emptyList<SongGroup>(), state.newSongs)
@@ -85,10 +87,29 @@ class ListWiringTest {
         SongQueue(database).enqueue("wiring-test", listOf(song), 1L)
         PipelineMemory(database)
             .rememberCheck(song.uri, FileStamp(1, 2, 3), listOf(TimedLine(1_000u, "la")))
-        val controller =
-            listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        val controller = controller()
         controller.reload()
         assertEquals(1, controller.state.value!!.waitingForAlignment)
+    }
+
+    @Test
+    fun aNewSongIsCountedAndKeptAsSeenInTheRealQueue() {
+        val database = QueueDatabase.shared(app)
+        val queue = SongQueue(database)
+        val uri = Uri.parse("content://media/external/audio/media/701")
+        queue.enqueue("wiring-test", emptyList(), 1L)
+        queue.enqueue(
+            "wiring-test",
+            listOf(Song(uri, "Music/", "new.mp3", "audio/mpeg", 1_000L, 2L)),
+            2L,
+        )
+        ng.tshia.tiggidytaggidy.shell.index
+            .SongIndex(database)
+            .put(ng.tshia.tiggidytaggidy.shell.TestRows.complete(701))
+        val controller = controller()
+        assertEquals(setOf(uri), controller.state.value!!.arrived)
+        controller.watchSongs(true)
+        assertEquals(emptySet<Uri>(), queue.unseen())
     }
 
     @Test
@@ -127,8 +148,7 @@ class ListWiringTest {
         assertEquals(listOf(false, false, true), accept.takeBackList.orEmpty().map { it.gone })
     }
 
-    private fun controller() =
-        listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+    private fun controller() = listController(app, controllers.scope, Dispatchers.Unconfined)
 
     private fun ListController.offer(): Long? {
         reload()
@@ -209,16 +229,14 @@ class ListWiringTest {
     @Test
     fun comingToTheFrontScansWithoutThePermissionAndStillBuilds() {
         shadowOf(app).denyPermissions(Manifest.permission.READ_MEDIA_AUDIO)
-        val controller =
-            listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        val controller = controller()
         controller.cameToFront()
         assertNotNull(controller.state.value)
     }
 
     @Test
     fun cancelSendsTheNotificationsCancelToTheService() {
-        val controller =
-            listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        val controller = controller()
         controller.cancel()
         assertEquals(
             AlignmentService.ACTION_CANCEL,
@@ -228,7 +246,8 @@ class ListWiringTest {
 
     @Test
     fun theViewModelHoldsTheController() {
-        val state = ListViewModel(app).controller.state
+        val model = ListViewModel(app)
+        val state = model.controller.state
         // The first build runs on Dispatchers.IO. A test that ended before it left it to run in
         // the next test's Robolectric environment, and its exception failed that one (CI,
         // 2026-12-08: UncaughtExceptionsBeforeTest in SettingsAcoustIdRouteTest).
@@ -237,6 +256,7 @@ class ListWiringTest {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(5)
         }
+        model.viewModelScope.cancel()
         assertNotNull(state.value)
     }
 

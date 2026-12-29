@@ -64,18 +64,13 @@ fn rank(picture: &Picture) -> (bool, u32) {
     )
 }
 
-/// Whether the cover is made smaller before it is kept (rule 6).
+/// Whether the cover is made smaller before it is kept (rule 6): its longer side is over
+/// `max_side`, the owner's limit; without one no cover is too large.
 #[uniffi::export]
 #[must_use]
-pub fn is_too_large(picture: &Picture) -> bool {
-    picture.width.max(picture.height) > MAX_SIDE || picture.bytes > MAX_BYTES
+pub fn is_too_large(picture: &Picture, max_side: Option<u32>) -> bool {
+    max_side.is_some_and(|max| picture.width.max(picture.height) > max)
 }
-
-/// The longer side a kept cover may have, in pixels (rule 6).
-pub const MAX_SIDE: u32 = 1200;
-
-/// The size a kept cover may have, in bytes (rule 6): 1 MB, decimal.
-pub const MAX_BYTES: u64 = 1_000_000;
 
 /// How many bits two hashes of the same picture may differ in (rule 5).
 const SAME_PICTURE_BITS: u32 = 10;

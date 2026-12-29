@@ -9,7 +9,7 @@ Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other m
 ## Objective
 
 `audio` turns a song into samples a model can use: it decodes the file and resamples it to what
-the model expects. MMS (alignment) wants 16 kHz mono; Demucs (vocal separation, on every song,
+the model expects. MMS (alignment) wants 16 kHz mono; HTD_16k (until release 9 Demucs; vocal separation, on every song,
 CAPABILITY-MAP assumption 2 as amended) works at 44.1 kHz stereo. Nothing is written; the song is only
 read.
 

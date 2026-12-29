@@ -12,8 +12,11 @@ import ng.tshia.tiggidytaggidy.library.Song
 
 /** What identifying a song came to. */
 sealed interface Identified {
-    /** Recognised. */
-    data class Known(val identity: Identity) : Identified
+    /**
+     * Recognised; [later] says why the one more search for its album artist and disc has no answer
+     * yet (null: nothing is still to be asked).
+     */
+    data class Known(val identity: Identity, val later: String? = null) : Identified
 
     /** Not recognised with confidence; nothing is written. */
     data class Unsure(val reason: String) : Identified
@@ -57,35 +60,44 @@ class Identifier(
     /**
      * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
      * the owner's key, when nothing is remembered for it or a song not found is due again. The
-     * fingerprint is made while the file is open, before [identify].
+     * fingerprint is made while the file is open, before [identify]. [discs] as in [wantsSearch].
      */
-    fun wantsFingerprint(uri: Uri, stamp: FileStamp): Boolean =
-        lookUp() != null && acoustIdDown() == null && wantsSearch(uri, stamp)
+    fun wantsFingerprint(uri: Uri, stamp: FileStamp, discs: Boolean = false): Boolean =
+        lookUp() != null && acoustIdDown() == null && wantsSearch(uri, stamp, discs)
 
     /**
      * Whether [identify] would ask for the file at [uri] as it is ([stamp]): nothing is remembered
-     * for it, or it was not found and is due again (rule 8).
+     * for it, or it was not found and is due again (rule 8), or, when its album artist or its disc
+     * is wanted ([discs]), it was recognised before the app kept them (SPEC-more-tags 5).
      */
-    fun wantsSearch(uri: Uri, stamp: FileStamp): Boolean =
+    fun wantsSearch(uri: Uri, stamp: FileStamp, discs: Boolean = false): Boolean =
         when (val recalled = memory.recall(uri, stamp)) {
             Recalled.New -> true
             is Recalled.NotFound -> searchAgain(recalled.misses, recalled.lastDay, today())
-            else -> false
+            is Recalled.Found -> discs && recalled.identity.lacksDiscs()
+            is Recalled.Unsure -> false
         }
 
     /**
      * Identifies [song], whose file is [stamp] and reads as [details]; [fingerprint] is its
-     * fingerprint when [wantsFingerprint] asked for one.
+     * fingerprint when [wantsFingerprint] asked for one. With [discs] a song recognised before the
+     * app kept the album artist and the disc is searched once more for them (SPEC-more-tags 5).
      */
     fun identify(
         song: Song,
         stamp: FileStamp,
         details: SongDetails,
         fingerprint: String? = null,
+        discs: Boolean = false,
     ): Identified {
         val misses =
             when (val recalled = memory.recall(song.uri, stamp)) {
-                is Recalled.Found -> return Identified.Known(recalled.identity)
+                is Recalled.Found ->
+                    return if (discs && recalled.identity.lacksDiscs()) {
+                        withDiscs(song, stamp, details, fingerprint, recalled.identity)
+                    } else {
+                        Identified.Known(recalled.identity)
+                    }
                 is Recalled.Unsure -> return Identified.Unsure(recalled.reason)
                 is Recalled.NotFound ->
                     if (searchAgain(recalled.misses, recalled.lastDay, today())) {
@@ -95,23 +107,96 @@ class Identifier(
                     }
                 Recalled.New -> 0u
             }
+        val clues = cluesOf(song, details)
+        return when (val result = ask(song, details, fingerprint, clues)) {
+            SearchResult.NoQuery -> Identified.NoClues
+            is SearchResult.TryLater -> Identified.TryLater(result.reason)
+            is SearchResult.Answer -> remember(song, stamp, result.choice, misses, clues)
+        }
+    }
+
+    /**
+     * The one more search for a song recognised as [old] before the app kept the album artist and
+     * the disc. [old] stays what the song is, whoever said so (the owner's choice too): an answer
+     * that names the same album gives it the two, any other leaves it as it is, and either way it
+     * is not asked for again. Without an answer [old] serves, and the song stays due.
+     */
+    private fun withDiscs(
+        song: Song,
+        stamp: FileStamp,
+        details: SongDetails,
+        fingerprint: String?,
+        old: Identity,
+    ): Identified {
+        val choice =
+            when (val result = ask(song, details, fingerprint, cluesOf(song, details))) {
+                is SearchResult.TryLater -> return Identified.Known(old, later = result.reason)
+                is SearchResult.Answer -> result.choice
+                SearchResult.NoQuery -> null
+            }
+        val same =
+            (choice as? Choice.Match)?.identity?.release?.takeIf {
+                it.groupId == old.release?.groupId
+            }
+        val identity =
+            old.copy(
+                release =
+                    old.release?.copy(
+                        albumArtist = same?.albumArtist,
+                        // Under another number the song is on another edition.
+                        discNumber =
+                            same?.takeIf { it.trackNumber == old.release?.trackNumber }?.discNumber,
+                    ),
+                knowsDiscs = true,
+            )
+        memory.remember(song.uri, stamp, Recalled.Found(identity))
+        return Identified.Known(identity)
+    }
+
+    /**
+     * The album artist ([albumArtist]) or the disc ([disc]) of [uri] can never be written into the
+     * file as it is ([stamp]): its field has a value the app cannot read. What is remembered of
+     * them is dropped for this file, or the song would be due in every run (SPEC-more-tags 4).
+     */
+    fun leave(uri: Uri, stamp: FileStamp, albumArtist: Boolean, disc: Boolean) {
+        val identity = (memory.recall(uri, stamp) as? Recalled.Found)?.identity ?: return
+        val release = identity.release ?: return
+        val left =
+            release.copy(
+                albumArtist = release.albumArtist.takeUnless { albumArtist },
+                discNumber = release.discNumber.takeUnless { disc },
+            )
+        if (left != release) {
+            memory.remember(uri, stamp, Recalled.Found(identity.copy(release = left)))
+        }
+    }
+
+    private fun cluesOf(song: Song, details: SongDetails): SongClues {
+        val tags = details.tags
+        return SongClues(
+            tags.title,
+            tags.artist,
+            tags.album,
+            tags.durationMs.takeIf { it > 0u },
+            song.displayName,
+        )
+    }
+
+    /** Asks AcoustID, when there is a key, and then MusicBrainz. */
+    private fun ask(
+        song: Song,
+        details: SongDetails,
+        fingerprint: String?,
+        clues: SongClues,
+    ): SearchResult {
         // With the key, the text search waits for AcoustID's answer (rule 5): a door that is closed
         // is a reason to come again, and the fingerprint is not even made.
         if (lookUp() != null)
             acoustIdDown()?.let {
-                return Identified.TryLater(it)
+                return SearchResult.TryLater(it)
             }
-        val tags = details.tags
-        val clues =
-            SongClues(
-                tags.title,
-                tags.artist,
-                tags.album,
-                tags.durationMs.takeIf { it > 0u },
-                song.displayName,
-            )
         val heard =
-            when (val looked = askAcoustId(fingerprint, tags.durationMs / MS_PER_SECOND)) {
+            when (val looked = askAcoustId(fingerprint, details.tags.durationMs / MS_PER_SECOND)) {
                 is AcoustIdResult.Answer -> looked.body
                 // The key is missing or refused: the song is searched by text; the settings show
                 // the key's state.
@@ -121,14 +206,10 @@ class Identifier(
                     Log.w("TiggidyIdentify", "${song.displayName}: ${looked.reason}, by text only")
                     null
                 }
-                is AcoustIdResult.TryLater -> return Identified.TryLater(looked.reason)
+                is AcoustIdResult.TryLater -> return SearchResult.TryLater(looked.reason)
                 null -> null
             }
-        return when (val result = search(clues, heard)) {
-            SearchResult.NoQuery -> Identified.NoClues
-            is SearchResult.TryLater -> Identified.TryLater(result.reason)
-            is SearchResult.Answer -> remember(song, stamp, result.choice, misses, clues)
-        }
+        return search(clues, heard)
     }
 
     /** AcoustID's answer for [fingerprint]; null when there is nothing to look up. */
@@ -173,3 +254,6 @@ class Identifier(
         const val MS_PER_SECOND = 1_000uL
     }
 }
+
+/** Recognised with a release, before the app kept a release's artist and the song's disc. */
+private fun Identity.lacksDiscs() = !knowsDiscs && release != null

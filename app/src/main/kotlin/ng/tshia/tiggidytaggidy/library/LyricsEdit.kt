@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.library
 import android.os.ParcelFileDescriptor
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.TrackGain
 import ng.tshia.tiggidytaggidy.core.replaceBasicTags
 import ng.tshia.tiggidytaggidy.core.replaceSyncedLyrics
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
@@ -14,6 +15,7 @@ import ng.tshia.tiggidytaggidy.core.writeMood
 import ng.tshia.tiggidytaggidy.core.writeNames
 import ng.tshia.tiggidytaggidy.core.writePlainLyrics
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
+import ng.tshia.tiggidytaggidy.core.writeTrackGain
 
 /**
  * The edit of [song] (whose MIME type is not consulted) that carries [lines]: the LRC text in the
@@ -53,8 +55,9 @@ fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit =
  * set or removed, the tempo [bpm] in place of the one there and the [names] in place of the song's
  * own (first, so that [basic] finds them there), the [genres] and the [moods] each as one value in
  * place of the song's own (SPEC-genre-mood 7), each through the core; a null part is left as it is.
- * The [replacing] tags (album, year, track number only) come in place of the song's own. A
- * `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
+ * The [replacing] tags (album, year, track number only) come in place of the song's own; the
+ * [trackGain] is the loudness (SPEC-more-tags 7). A `TagsException` propagates, as in
+ * [syncedLyricsEdit], and the copy goes back over the file.
  */
 fun songEdit(
     lines: List<TimedLine>?,
@@ -66,6 +69,7 @@ fun songEdit(
     genres: List<String>? = null,
     moods: List<String>? = null,
     replacing: BasicTags? = null,
+    trackGain: TrackGain? = null,
 ): (ParcelFileDescriptor) -> Unit = { descriptor ->
     names?.let { writeNames(descriptor.fd, it.title, it.artist) }
     lines?.let { writeSyncedLyrics(descriptor.fd, it) }
@@ -77,4 +81,5 @@ fun songEdit(
     bpm?.let { writeBpm(descriptor.fd, it) }
     genres?.let { writeGenre(descriptor.fd, it) }
     moods?.let { writeMood(descriptor.fd, it) }
+    trackGain?.let { writeTrackGain(descriptor.fd, it) }
 }
