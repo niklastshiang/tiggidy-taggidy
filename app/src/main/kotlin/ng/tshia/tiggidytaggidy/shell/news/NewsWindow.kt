@@ -109,7 +109,7 @@ private fun NewsEntryView(entry: NewsEntry) {
     val colors = MaterialTheme.colorScheme
     Column {
         Text(
-            stringResource(R.string.news_label, entry.release),
+            stringResource(R.string.news_label, entry.release.toString()),
             color = colors.onSurfaceVariant,
             fontSize = 13.sp,
             lineHeight = 18.sp,

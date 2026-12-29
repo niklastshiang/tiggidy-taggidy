@@ -1342,7 +1342,7 @@
     </plurals>
     <string name="setup_mode_not_saved">The choice could not be saved. Please try again.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">New in version %1$d</string>
+    <string name="news_label">New in version %1$s</string>
     <string name="news_tick">Tell me again after the next update</string>
     <string name="news_close">Got it</string>
     <string name="news_settings_title">News</string>

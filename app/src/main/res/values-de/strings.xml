@@ -1329,7 +1329,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal.</string>
     <!-- Neu nach einem Update (SPEC-whats-new). Der Eintrag für Release 7 ist ein ENTWURF. -->
-    <string name="news_label">Neu in Version %1$d</string>
+    <string name="news_label">Neu in Version %1$s</string>
     <string name="news_tick">Nach dem nächsten Update wieder Bescheid sagen</string>
     <string name="news_close">Verstanden</string>
     <string name="news_settings_title">Neuigkeiten</string>

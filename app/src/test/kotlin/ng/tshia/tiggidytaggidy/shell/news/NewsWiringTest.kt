@@ -49,7 +49,7 @@ class NewsWiringTest {
     fun aFinishedSetupWithoutANumberIsReleaseSixAndShowsWhatTheEntriesSay() {
         setupStore(context).finished = true
         val news = newsController(context, code = 8)
-        assertEquals(listOf(7), news.shown.value?.entries?.map { it.release })
+        assertEquals(listOf(7), news.shown.value?.entries?.map { it.release.major })
         assertNull(opened())
         news.close(true)
         assertEquals(8, opened())

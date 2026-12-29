@@ -46,7 +46,7 @@ class NewsLayoutTest {
 
     private fun show(
         fontScale: Float,
-        entries: List<NewsEntry> = listOf(seven.copy(release = 8), seven),
+        entries: List<NewsEntry> = listOf(seven.copy(release = ReleaseNumber(8, 0)), seven),
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
@@ -68,7 +68,7 @@ class NewsLayoutTest {
 
     private fun assertWholeAt(
         fontScale: Float,
-        entries: List<NewsEntry> = listOf(seven.copy(release = 8), seven),
+        entries: List<NewsEntry> = listOf(seven.copy(release = ReleaseNumber(8, 0)), seven),
         lastText: String = this.lastText,
     ) {
         show(fontScale, entries)
@@ -127,7 +127,7 @@ class NewsLayoutTest {
 
     @Test fun wholeAtFontScale2() = assertWholeAt(2.0f)
 
-    private val eight = NEWS_ENTRIES.single { it.release == 8 }
+    private val eight = NEWS_ENTRIES.single { it.release == ReleaseNumber(8, 0) }
 
     // Release 8's entry has five points: the last one is the one at the end of the scroll.
     private val eightLast =
@@ -141,7 +141,7 @@ class NewsLayoutTest {
     fun release8WithRelease7BelowItWholeAtFontScale2() =
         assertWholeAt(2.0f, listOf(eight, seven), lastText)
 
-    private val nine = NEWS_ENTRIES.single { it.release == 9 }
+    private val nine = NEWS_ENTRIES.single { it.release == ReleaseNumber(9, 0) }
 
     private val nineLast =
         "Ordner und Songs, die du auslässt, fasst die App nicht mehr an. Du findest es in den Einstellungen und im Menü eines Songs."
@@ -150,7 +150,7 @@ class NewsLayoutTest {
 
     @Test fun release9WholeAtFontScale2() = assertWholeAt(2.0f, listOf(nine), nineLast)
 
-    private val ten = NEWS_ENTRIES.single { it.release == 10 }
+    private val ten = NEWS_ENTRIES.single { it.release == ReleaseNumber(10, 0) }
 
     private val tenLast =
         "Eine Zahl bei „Songs“ sagt, wie viele neue Songs du noch nicht gesehen hast. Hast du nachgesehen, ist sie weg."
