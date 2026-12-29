@@ -176,8 +176,8 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 - **Forced alignment:** hand-sized cases (one line, a `*` stretch, a repeated line) and a fixture
   of torchaudio's `forced_align` on random emissions, made by a script in
   `spikes/alignment-quality/` and committed as a small JSON file; the Rust path equals it.
-- **Separation:** the inverse STFT of the STFT gives the input back (within 1e-4); overlap-add of
-  windows rebuilds a signal exactly; a tiny ONNX graph built in the test (as in `models`) stands in
+- **Separation:** the inverse STFT of the STFT gives the input back (within 1e-4);
+  the chunks put together again rebuild a signal; a tiny ONNX graph built in the test (as in `models`) stands in
   for HTD_16k on the host.
 - **Kotlin:** `LrclibClient` with a fake connection: query encoding, the User-Agent, 500 ms spacing,
   429 with `Retry-After`, 404, 5xx, a network failure; the requests with one artist name (SPEC-lyrics-artist-fallback).
