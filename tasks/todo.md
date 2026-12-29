@@ -16,7 +16,9 @@ from the kickoff follows below.
       note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
 - [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
 - [x] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
-- [ ] Checkpoint `lyrics`, cores: review; a first look on the phone if the owner agrees.
+- [ ] Checkpoint `lyrics`, cores: a first look on the phone if the owner agrees. Reviewed on 2026-12-29 without knowledge of the
+      session: with the real models the core separates bit for bit as the spike (synthetic sound), and the computed frame count of ten
+      lengths is the real MMS's. Mended: a song waiting for timing and genre was not heard while the new file was missing.
 - [x] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10). Downloaded from the app's URL on 2026-12-29:
       26,146,702 B, SHA-256 `1a91f51a11743ad07ff2bc1ac1326b1d9a55e624e131f796776b224faf335f49`, as pinned.
 - [x] **models-48**: The old file goes (rule 13).

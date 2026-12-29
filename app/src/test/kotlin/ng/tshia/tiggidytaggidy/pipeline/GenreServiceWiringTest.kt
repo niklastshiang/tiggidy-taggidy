@@ -8,6 +8,7 @@ import android.os.PowerManager
 import java.io.File
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.FieldState
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
@@ -92,6 +93,18 @@ class GenreServiceWiringTest {
     fun theServiceStartsForASongToHearAloneWithoutLyricsOrTheirModels() {
         assertTrue(step().run())
         assertNotNull(shadowOf(context).nextStartedService)
+    }
+
+    @Test
+    fun aSongThatAlsoWaitsForItsTimingIsHeardWhileTheLyricsModelsAreMissing() {
+        // As after the update to release 10, until the new model's file has arrived.
+        settingsStore(context).setOnBar(BarItem.SYNCED_LYRICS, true)
+        PipelineMemory(db).remember(row.uri, row.stamp, Memory.Waiting("la la"))
+        assertTrue(step().run())
+        assertNotNull(shadowOf(context).nextStartedService)
+        // Without the genre's model there is nothing the service could do.
+        maest(false)
+        assertFalse(step().run())
     }
 
     @Test

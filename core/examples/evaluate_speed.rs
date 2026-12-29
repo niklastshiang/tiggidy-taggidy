@@ -382,10 +382,12 @@ fn main() -> Result<()> {
     init_runtime(folders.library)?;
     let mut faults = frame_counts_differ(folders.models)?;
     let mut first = true;
+    let mut skipped = 0;
     for (n, song) in songs.iter().enumerate() {
         let name = format!("{}.tsv", song.id);
         let wanted = only.is_empty() || only.iter().any(|o| song.id.contains(o.as_str()));
         if !wanted || out_accuracy.join(&name).exists() {
+            skipped += 1;
             continue;
         }
         println!("{}", song.id);
@@ -450,8 +452,13 @@ fn main() -> Result<()> {
     if faults > 0 {
         return Err(format!("{faults} things are not as they must be").into());
     }
+    if skipped > 0 {
+        println!(
+            "{skipped} songs were left out in this run: whether they are right, the run that heard them said"
+        );
+    }
     println!(
-        "everything is as it must be; the limits are in table.py's and wrong_table.py's output"
+        "everything checked is as it must be; the limits are in table.py's and wrong_table.py's output"
     );
     Ok(())
 }
