@@ -312,7 +312,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Працювати під час заряджання</string>
-    <string name="setup_battery_text">Синхронізація тексту триває близько 10 хвилин на пісню. У фоні Android дозволяє це лише з налаштуванням батареї «Без обмежень».</string>
+    <string name="setup_battery_text">Синхронізація тексту триває близько 5 хвилин на пісню. У фоні Android дозволяє це лише з налаштуванням батареї «Без обмежень».</string>
     <string name="setup_battery_action">Установити «Без обмежень»</string>
     <string name="setup_battery_state_off">Батарея: Оптимізовано</string>
     <string name="setup_battery_state_on">Батарея: Без обмежень</string>
@@ -538,7 +538,7 @@
         <item quantity="other">%1$d пісень чекають на синхронізацію.</item>
     </plurals>
     <string name="sync_none">Ще жодна пісня не чекає на синхронізацію.</string>
-    <string name="sync_cost">Синхронізація пісні триває близько 10 хвилин, також без зарядки. Це витрачає заряд і нагріває телефон.</string>
+    <string name="sync_cost">Синхронізація пісні триває близько 5 хвилин, також без зарядки. Це витрачає заряд і нагріває телефон.</string>
     <string name="sync_stop">Застосунок зупиниться, коли заряд упаде до %1$d %%, а телефон не заряджатиметься.</string>
     <string name="sync_no_models">Моделі для текстів не завантажено. Без них немає синхронізації, лише пошук нових пісень, текстів, тегів і обкладинок.</string>
     <string name="sync_no_battery">Нічого не буде синхронізовано: бракує налаштування батареї «Без обмежень».</string>
@@ -904,7 +904,7 @@
     <string name="settings_work_existing">Обробляти також наявні пісні</string>
     <string name="settings_work_existing_sub">Нові пісні завжди мають перевагу. Велика колекція платівок потребує багатьох ночей на зарядці.</string>
     <string name="settings_work_check">Перевіряти час із LRCLIB на телефоні</string>
-    <string name="settings_work_check_sub">Близько 10 хвилин на пісню, лише під час заряджання або з «Обробити зараз»</string>
+    <string name="settings_work_check_sub">Близько 5 хвилин на пісню, лише під час заряджання або з «Обробити зараз»</string>
     <string name="settings_interval_title">Шукати нові пісні також з інтервалом</string>
     <string name="settings_interval_15">15 хв</string>
     <string name="settings_interval_60">1 год</string>
@@ -1201,6 +1201,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · той самий альбом «%1$s»</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Твоя власна обкладинка, зменшена</string>
+    <string name="song_sugg_source_album_cover">Інша пісня з альбому</string>
     <string name="song_sugg_source_measured">Виміряно на твоєму телефоні</string>
     <string name="song_sugg_source_heard">Розпізнано на слух на твоєму телефоні</string>
     <string name="song_sugg_source_aligned">Синхронізовано на твоєму телефоні</string>

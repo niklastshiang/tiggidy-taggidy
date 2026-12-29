@@ -290,7 +290,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Lucru în timpul încărcării</string>
-    <string name="setup_battery_text">Sincronizarea versurilor durează cam 10 minute de piesă. În fundal, Android o permite doar cu setarea bateriei „Fără restricții”.</string>
+    <string name="setup_battery_text">Sincronizarea versurilor durează cam 5 minute de piesă. În fundal, Android o permite doar cu setarea bateriei „Fără restricții”.</string>
     <string name="setup_battery_action">Setează „Fără restricții”</string>
     <string name="setup_battery_state_off">Baterie: Optimizată</string>
     <string name="setup_battery_state_on">Baterie: Fără restricții</string>
@@ -502,7 +502,7 @@
         <item quantity="other">%1$d de piese așteaptă sincronizarea.</item>
     </plurals>
     <string name="sync_none">Încă nu așteaptă nicio piesă sincronizarea.</string>
-    <string name="sync_cost">Sincronizarea unei piese durează cam 10 minute, și fără încărcător. Consumă baterie și încălzește telefonul.</string>
+    <string name="sync_cost">Sincronizarea unei piese durează cam 5 minute, și fără încărcător. Consumă baterie și încălzește telefonul.</string>
     <string name="sync_stop">Aplicația se oprește când bateria ajunge la %1$d %% și telefonul nu se încarcă.</string>
     <string name="sync_no_models">Modelele de versuri nu sunt descărcate. Fără ele nu există sincronizare, se caută doar piese noi, versuri, etichete și coperți.</string>
     <string name="sync_no_battery">Nu se va sincroniza nimic: lipsește setarea bateriei „Fără restricții”.</string>
@@ -851,7 +851,7 @@
     <string name="settings_work_existing">Prelucrează și piesele existente</string>
     <string name="settings_work_existing_sub">Piesele noi au mereu prioritate. O colecție mare de discuri are nevoie de multe nopți de încărcare.</string>
     <string name="settings_work_check">Verifică pe telefon timpii de la LRCLIB</string>
-    <string name="settings_work_check_sub">Cam 10 minute de piesă, doar în timpul încărcării sau cu „Prelucrează acum”</string>
+    <string name="settings_work_check_sub">Cam 5 minute de piesă, doar în timpul încărcării sau cu „Prelucrează acum”</string>
     <string name="settings_interval_title">Caută piese noi și la intervale</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1143,6 +1143,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · același album „%1$s”</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Coperta ta, micșorată</string>
+    <string name="song_sugg_source_album_cover">Altă piesă de pe album</string>
     <string name="song_sugg_source_measured">Măsurat pe telefonul tău</string>
     <string name="song_sugg_source_heard">Recunoscut după ureche pe telefonul tău</string>
     <string name="song_sugg_source_aligned">Sincronizate pe telefonul tău</string>

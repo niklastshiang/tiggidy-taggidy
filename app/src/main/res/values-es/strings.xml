@@ -290,7 +290,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Trabajar mientras se carga</string>
-    <string name="setup_battery_text">Sincronizar las letras lleva unos 10 minutos por canción. En segundo plano, Android solo lo permite con el ajuste de batería «Sin restricciones».</string>
+    <string name="setup_battery_text">Sincronizar las letras lleva unos 5 minutos por canción. En segundo plano, Android solo lo permite con el ajuste de batería «Sin restricciones».</string>
     <string name="setup_battery_action">Poner «Sin restricciones»</string>
     <string name="setup_battery_state_off">Batería: Optimizado</string>
     <string name="setup_battery_state_on">Batería: Sin restricciones</string>
@@ -502,7 +502,7 @@
         <item quantity="other">%1$d canciones esperan la sincronización.</item>
     </plurals>
     <string name="sync_none">Aún no hay canciones que esperen la sincronización.</string>
-    <string name="sync_cost">Sincronizar una canción lleva unos 10 minutos, también sin cargador. Eso gasta batería y calienta el teléfono.</string>
+    <string name="sync_cost">Sincronizar una canción lleva unos 5 minutos, también sin cargador. Eso gasta batería y calienta el teléfono.</string>
     <string name="sync_stop">La app se detiene cuando la batería llega al %1$d %% y el teléfono no se está cargando.</string>
     <string name="sync_no_models">Los modelos de letras no están descargados. Sin ellos no hay sincronización: solo se buscan canciones nuevas, letras, etiquetas y portadas.</string>
     <string name="sync_no_battery">No se sincronizará nada: falta el ajuste de batería «Sin restricciones».</string>
@@ -851,7 +851,7 @@
     <string name="settings_work_existing">Procesar también las canciones existentes</string>
     <string name="settings_work_existing_sub">Las canciones nuevas van siempre primero. Una gran colección de discos necesita muchas noches de carga.</string>
     <string name="settings_work_check">Comprobar los tiempos de LRCLIB en el teléfono</string>
-    <string name="settings_work_check_sub">Unos 10 minutos por canción, solo durante la carga o con «Procesar ahora»</string>
+    <string name="settings_work_check_sub">Unos 5 minutos por canción, solo durante la carga o con «Procesar ahora»</string>
     <string name="settings_interval_title">Buscar canciones nuevas también a intervalos</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1143,6 +1143,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · mismo álbum «%1$s»</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Tu propia portada, reducida</string>
+    <string name="song_sugg_source_album_cover">Otra canción del álbum</string>
     <string name="song_sugg_source_measured">Medido en tu teléfono</string>
     <string name="song_sugg_source_heard">Reconocido de oído en tu teléfono</string>
     <string name="song_sugg_source_aligned">Sincronizada en tu teléfono</string>

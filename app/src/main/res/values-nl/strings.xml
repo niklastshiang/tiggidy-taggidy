@@ -268,7 +268,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Werken tijdens het opladen</string>
-    <string name="setup_battery_text">Een songtekst synchroniseren duurt ongeveer 10 minuten per nummer. Op de achtergrond staat Android dat alleen toe met de batterij-instelling ‘Onbeperkt’.</string>
+    <string name="setup_battery_text">Een songtekst synchroniseren duurt ongeveer 5 minuten per nummer. Op de achtergrond staat Android dat alleen toe met de batterij-instelling ‘Onbeperkt’.</string>
     <string name="setup_battery_action">‘Onbeperkt’ instellen</string>
     <string name="setup_battery_state_off">Batterij: Geoptimaliseerd</string>
     <string name="setup_battery_state_on">Batterij: Onbeperkt</string>
@@ -466,7 +466,7 @@
         <item quantity="other">%1$d nummers wachten op synchronisatie.</item>
     </plurals>
     <string name="sync_none">Er wacht nog geen nummer op synchronisatie.</string>
-    <string name="sync_cost">Eén nummer synchroniseren duurt ongeveer 10 minuten, ook zonder oplader. Dat kost batterij en maakt de telefoon warm.</string>
+    <string name="sync_cost">Eén nummer synchroniseren duurt ongeveer 5 minuten, ook zonder oplader. Dat kost batterij en maakt de telefoon warm.</string>
     <string name="sync_stop">De app stopt als de batterij op %1$d %% komt en de telefoon niet oplaadt.</string>
     <string name="sync_no_models">De songtekstmodellen zijn niet gedownload. Zonder modellen geen synchronisatie; alleen zoeken naar nieuwe nummers, songteksten, tags en hoezen.</string>
     <string name="sync_no_battery">Er wordt niets gesynchroniseerd: de batterij-instelling ‘Onbeperkt’ ontbreekt.</string>
@@ -798,7 +798,7 @@
     <string name="settings_work_existing">Ook bestaande nummers bewerken</string>
     <string name="settings_work_existing_sub">Nieuwe nummers gaan altijd voor. Een grote platencollectie heeft veel nachten opladen nodig.</string>
     <string name="settings_work_check">Tijden van LRCLIB op de telefoon controleren</string>
-    <string name="settings_work_check_sub">Ongeveer 10 minuten per nummer, alleen tijdens het opladen of met ‘Nu bewerken’</string>
+    <string name="settings_work_check_sub">Ongeveer 5 minuten per nummer, alleen tijdens het opladen of met ‘Nu bewerken’</string>
     <string name="settings_interval_title">Ook met een interval nieuwe nummers zoeken</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 uur</string>
@@ -1085,6 +1085,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · zelfde album ‘%1$s’</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Je eigen hoes, verkleind</string>
+    <string name="song_sugg_source_album_cover">Een ander nummer van het album</string>
     <string name="song_sugg_source_measured">Gemeten op je telefoon</string>
     <string name="song_sugg_source_heard">Op het gehoor herkend op je telefoon</string>
     <string name="song_sugg_source_aligned">Gesynchroniseerd op je telefoon</string>

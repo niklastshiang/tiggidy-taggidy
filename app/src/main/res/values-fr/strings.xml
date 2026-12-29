@@ -290,7 +290,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Travailler pendant la charge</string>
-    <string name="setup_battery_text">Synchroniser les paroles prend environ 10 minutes par morceau. En arrière-plan, Android ne le permet qu’avec le réglage de batterie « Sans restriction ».</string>
+    <string name="setup_battery_text">Synchroniser les paroles prend environ 5 minutes par morceau. En arrière-plan, Android ne le permet qu’avec le réglage de batterie « Sans restriction ».</string>
     <string name="setup_battery_action">Choisir « Sans restriction »</string>
     <string name="setup_battery_state_off">Batterie : Optimisée</string>
     <string name="setup_battery_state_on">Batterie : Sans restriction</string>
@@ -502,7 +502,7 @@
         <item quantity="other">%1$d morceaux attendent la synchronisation.</item>
     </plurals>
     <string name="sync_none">Aucun morceau n’attend encore la synchronisation.</string>
-    <string name="sync_cost">Synchroniser un morceau prend environ 10 minutes, même sans chargeur. Cela consomme de la batterie et chauffe le téléphone.</string>
+    <string name="sync_cost">Synchroniser un morceau prend environ 5 minutes, même sans chargeur. Cela consomme de la batterie et chauffe le téléphone.</string>
     <string name="sync_stop">L’appli s’arrête quand la batterie atteint %1$d %% et que le téléphone n’est pas en charge.</string>
     <string name="sync_no_models">Les modèles de paroles ne sont pas téléchargés. La synchronisation en a besoin : seules la recherche de nouveaux morceaux et celle des paroles, tags et pochettes ont lieu.</string>
     <string name="sync_no_battery">Rien ne sera synchronisé : le réglage de batterie « Sans restriction » manque.</string>
@@ -851,7 +851,7 @@
     <string name="settings_work_existing">Traiter aussi les morceaux existants</string>
     <string name="settings_work_existing_sub">Les nouveaux morceaux passent toujours en premier. Une grande discothèque demande beaucoup de nuits de charge.</string>
     <string name="settings_work_check">Vérifier les temps de LRCLIB sur le téléphone</string>
-    <string name="settings_work_check_sub">Environ 10 minutes par morceau, seulement en charge ou avec « Traiter maintenant »</string>
+    <string name="settings_work_check_sub">Environ 5 minutes par morceau, seulement en charge ou avec « Traiter maintenant »</string>
     <string name="settings_interval_title">Chercher aussi les nouveaux morceaux à intervalle régulier</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1143,6 +1143,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · même album « %1$s »</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Ta propre pochette, réduite</string>
+    <string name="song_sugg_source_album_cover">Un autre morceau de l’album</string>
     <string name="song_sugg_source_measured">Mesuré sur ton téléphone</string>
     <string name="song_sugg_source_heard">Reconnu à l’écoute sur ton téléphone</string>
     <string name="song_sugg_source_aligned">Synchronisées sur ton téléphone</string>

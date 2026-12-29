@@ -312,7 +312,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Praca podczas ładowania</string>
-    <string name="setup_battery_text">Synchronizacja tekstu trwa około 10 minut na utwór. W tle Android pozwala na to tylko z ustawieniem baterii „Bez ograniczeń”.</string>
+    <string name="setup_battery_text">Synchronizacja tekstu trwa około 5 minut na utwór. W tle Android pozwala na to tylko z ustawieniem baterii „Bez ograniczeń”.</string>
     <string name="setup_battery_action">Ustaw „Bez ograniczeń”</string>
     <string name="setup_battery_state_off">Bateria: Z optymalizacją</string>
     <string name="setup_battery_state_on">Bateria: Bez ograniczeń</string>
@@ -538,7 +538,7 @@
         <item quantity="other">%1$d utworów czeka na synchronizację.</item>
     </plurals>
     <string name="sync_none">Żaden utwór nie czeka jeszcze na synchronizację.</string>
-    <string name="sync_cost">Synchronizacja utworu trwa około 10 minut, także bez ładowarki. Zużywa baterię i nagrzewa telefon.</string>
+    <string name="sync_cost">Synchronizacja utworu trwa około 5 minut, także bez ładowarki. Zużywa baterię i nagrzewa telefon.</string>
     <string name="sync_stop">Aplikacja zatrzyma się, gdy bateria spadnie do %1$d %%, a telefon nie będzie się ładował.</string>
     <string name="sync_no_models">Modele tekstów nie są pobrane. Bez nich nie ma synchronizacji, działa tylko szukanie nowych utworów, tekstów, tagów i okładek.</string>
     <string name="sync_no_battery">Nic nie zostanie zsynchronizowane: brakuje ustawienia baterii „Bez ograniczeń”.</string>
@@ -904,7 +904,7 @@
     <string name="settings_work_existing">Przetwarzaj też obecne utwory</string>
     <string name="settings_work_existing_sub">Nowe utwory mają zawsze pierwszeństwo. Duża kolekcja płyt wymaga wielu nocy ładowania.</string>
     <string name="settings_work_check">Sprawdzaj czasy z LRCLIB na telefonie</string>
-    <string name="settings_work_check_sub">Około 10 minut na utwór, tylko podczas ładowania lub z „Przetwórz teraz”</string>
+    <string name="settings_work_check_sub">Około 5 minut na utwór, tylko podczas ładowania lub z „Przetwórz teraz”</string>
     <string name="settings_interval_title">Szukaj nowych utworów także co</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 godz.</string>
@@ -1201,6 +1201,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · ten sam album „%1$s”</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Twoja własna okładka, zmniejszona</string>
+    <string name="song_sugg_source_album_cover">Inny utwór z albumu</string>
     <string name="song_sugg_source_measured">Zmierzono na twoim telefonie</string>
     <string name="song_sugg_source_heard">Rozpoznano ze słuchu na twoim telefonie</string>
     <string name="song_sugg_source_aligned">Zsynchronizowano na twoim telefonie</string>
