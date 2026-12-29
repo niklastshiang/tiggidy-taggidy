@@ -1,0 +1,1490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_settings">Setări</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Piese</string>
+    <string name="place_suggestions">Sugestii</string>
+    <string name="place_log">Jurnal</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d piesă nouă</item>
+        <item quantity="few">%1$d piese noi</item>
+        <item quantity="other">%1$d de piese noi</item>
+    </plurals>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d piesă așteaptă un da sau un nu de la tine.</item>
+        <item quantity="few">%1$d piese așteaptă un da sau un nu de la tine.</item>
+        <item quantity="other">%1$d de piese așteaptă un da sau un nu de la tine.</item>
+    </plurals>
+    <string name="suggestions_none">Nicio dedicație din public. Când aplicația găsește ceva ce trebuie să hotărăști tu, piesa apare aici.</string>
+    <string name="log_sub">Ce a schimbat aplicația la piesele tale.</string>
+    <string name="log_none">Discul e încă gol. De îndată ce aplicația schimbă o piesă, vezi aici când și ce. Ce desfaci nu mai apare.</string>
+    <string name="log_unreadable">Jurnalul nu a putut fi citit. Deschide-l din nou mai târziu.</string>
+    <plurals name="log_more">
+        <item quantity="one">Este afișată doar cea mai nouă schimbare (%1$d).</item>
+        <item quantity="few">Sunt afișate doar cele mai noi %1$d schimbări.</item>
+        <item quantity="other">Sunt afișate doar cele mai noi %1$d de schimbări.</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Copertă</string>
+    <string name="tile_genre_mood">Gen, atmosferă</string>
+    <string name="tile_look">Aspect</string>
+    <string name="tile_running">Ce rulează</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">%1$d criteriu, activ</item>
+        <item quantity="few">%1$d criterii, toate active</item>
+        <item quantity="other">%1$d de criterii, toate active</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">Criterii active: %1$d din %2$d</item>
+        <item quantity="few">Criterii active: %1$d din %2$d</item>
+        <item quantity="other">Criterii active: %1$d din %2$d</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">Coperțile existente rămân</string>
+    <string name="tile_models_ready">Modele pregătite</string>
+    <string name="tile_models_missing">Modele nedescărcate</string>
+    <string name="tile_models_waiting">Descărcare în așteptare</string>
+    <string name="tile_models_failed">Descărcarea a eșuat</string>
+    <string name="tile_work_line">%1$s, interval: %2$s</string>
+    <string name="tile_acoustid_none">Neconectat</string>
+    <string name="tile_look_week">%1$s, pe săptămâni</string>
+    <string name="tile_look_day">%1$s, pe zile</string>
+    <string name="tile_look_month">%1$s, pe luni</string>
+    <string name="tile_undo_room">Ocupă %1$s</string>
+    <string name="tile_leave_out">Excluse</string>
+    <string name="tile_leave_out_none">Nimic exclus</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d dosar</item>
+        <item quantity="few">%1$d dosare</item>
+        <item quantity="other">%1$d de dosare</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d piesă</item>
+        <item quantity="few">%1$d piese</item>
+        <item quantity="other">%1$d de piese</item>
+    </plurals>
+    <string name="leave_out_both">%1$s și %2$s</string>
+    <string name="leave_out_what">Ce dezactivezi aici nu mai apare în listă și aplicația nu se atinge de el. Fișierele rămân cum sunt.</string>
+    <string name="leave_out_failed">Nu s-a putut salva. Totul este ca înainte.</string>
+    <string name="leave_out_folders_title">Dosare</string>
+    <string name="leave_out_unreadable">Dosarele nu pot fi citite acum. Aici apar doar Music, Download și ce este exclus.</string>
+    <string name="leave_out_is_out">Exclus: %1$s</string>
+    <string name="leave_out_out">Exclus</string>
+    <string name="leave_out_with">Exclus împreună cu %1$s</string>
+    <string name="leave_out_show">Arată dosarele din interior</string>
+    <string name="leave_out_hide">Ascunde dosarele din interior</string>
+    <string name="leave_out_songs_title">Piese individuale</string>
+    <string name="leave_out_songs_hint">O singură piesă se exclude din meniul ei.</string>
+    <string name="leave_out_bring_back">Adu înapoi</string>
+    <string name="leave_out_bring_back_song">Adu înapoi: %1$s</string>
+    <string name="song_leave_out">Exclude această piesă</string>
+    <string name="song_leave_out_hint">Nu o mai arăta și nu te mai atinge de ea. Fișierul rămâne.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Identifică piesa</string>
+    <string name="assign_field_title">Titlu</string>
+    <string name="assign_field_artist">Artist</string>
+    <string name="assign_search">Caută</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d rezultat în MusicBrainz</item>
+        <item quantity="few">%1$d rezultate în MusicBrainz</item>
+        <item quantity="other">%1$d de rezultate în MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Niciun hit în MusicBrainz</string>
+    <string name="assign_failed">MusicBrainz nu poate fi contactat acum. Verifică rețeaua și caută din nou.</string>
+    <string name="assign_same_length">aceeași durată</string>
+    <string name="assign_longer">cu %1$d\u00A0s mai lungă</string>
+    <string name="assign_shorter">cu %1$d\u00A0s mai scurtă</string>
+    <string name="assign_name_title">Nu se potrivește niciunul?</string>
+    <string name="assign_name_text">Atunci aplicația scrie doar titlul și artistul, exact cum le introduci mai sus.</string>
+    <string name="assign_name_use">Folosește doar numele</string>
+    <string name="assign_writes">Asta scrie aplicația</string>
+    <string name="assign_nothing">Toate acestea sunt deja în fișier</string>
+    <string name="assign_hint">Titlul și artistul sunt mereu bifate, restul doar dacă lipsea. Apoi aplicația caută subgenul, atmosfera și versurile cu noul nume.</string>
+    <string name="assign_album">Album</string>
+    <string name="assign_year">An</string>
+    <string name="assign_track">Numărul piesei</string>
+    <string name="assign_cover">Copertă</string>
+    <string name="assign_empty">gol</string>
+    <string name="assign_no_cover">niciuna</string>
+    <string name="assign_old_cover">cea existentă</string>
+    <string name="assign_cover_of">de la %1$s</string>
+    <string name="assign_another">Alt rezultat</string>
+    <string name="assign_use">Folosește</string>
+
+    <string name="tile_undo_none">Fără date</string>
+    <string name="tile_running_none">Liniște în studio</string>
+    <string name="tile_running_job">Se lucrează în studio</string>
+    <string name="tile_setup_done">Totul este permis</string>
+    <string name="tile_setup_open">Nepermise: %1$d</string>
+    <string name="tile_about_version">Versiunea %1$s</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Acces la muzică</string>
+    <string name="requirement_access_media_location">Locația fișierelor media</string>
+    <string name="requirement_manage_media">Gestionare media</string>
+    <string name="requirement_post_notifications">Notificări</string>
+    <string name="requirement_internet">Rețea</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Progres</string>
+    <string name="channel_notices">Indicații</string>
+    <string name="channel_alignment">Sincronizare</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Sugestii</string>
+    <string name="channel_grants">Te așteaptă</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d piesă așteaptă să deschizi aplicația</item>
+        <item quantity="few">%1$d piese așteaptă să deschizi aplicația</item>
+        <item quantity="other">%1$d de piese așteaptă să deschizi aplicația</item>
+    </plurals>
+    <string name="notification_grants_text">Android lasă aplicația să scrie în piesele tale doar cât este deschisă.</string>
+    <string name="notification_suggestions_text">Uită-te la ele și acceptă ce vrei. Nu s-a scris nimic în fișierele tale.</string>
+    <string name="notification_progress_title">Piesele sunt în studio</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">Piese prelucrate: %1$d din %2$d</item>
+        <item quantity="few">Piese prelucrate: %1$d din %2$d</item>
+        <item quantity="other">Piese prelucrate: %1$d din %2$d</item>
+    </plurals>
+    <string name="progress_looking">Aplicația verifică ce piese trebuie să intre în studio.</string>
+    <string name="status_paused_title">În pauză</string>
+    <string name="status_paused_text">Până când sunt acordate permisiunile de mai sus, aplicația nu lucrează deloc, nici măcar nu caută piese noi.</string>
+    <string name="status_working_title">Piesele sunt în studio</string>
+    <plurals name="status_working_text">
+        <item quantity="one">Piese prelucrate: %1$d din %2$d.</item>
+        <item quantity="few">Piese prelucrate: %1$d din %2$d.</item>
+        <item quantity="other">Piese prelucrate: %1$d din %2$d.</item>
+    </plurals>
+    <string name="status_charger_title">Continuă la încărcător</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d piesă așteaptă. Căutările, sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+        <item quantity="few">%1$d piese așteaptă. Căutările, sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+        <item quantity="other">%1$d de piese așteaptă. Căutările, sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+    </plurals>
+    <string name="status_network_title">Continuă pe o rețea fără limită de date</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d piesă așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
+        <item quantity="few">%1$d piese așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
+        <item quantity="other">%1$d de piese așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
+    </plurals>
+    <string name="status_both_title">Continuă la încărcător și pe o rețea fără limită de date</string>
+    <string name="status_done_title">Totul e acordat</string>
+    <string name="status_done_last">Ultima verificare: %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Următoarea verificare: peste vreo %1$d minut.</item>
+        <item quantity="few">Următoarea verificare: peste vreo %1$d minute.</item>
+        <item quantity="other">Următoarea verificare: peste vreo %1$d de minute.</item>
+    </plurals>
+    <string name="status_done_never">Aplicația nu a verificat încă nimic.</string>
+    <string name="status_unknown_title">Nu se poate spune ce face aplicația</string>
+    <string name="status_unknown_text">Vezi în setări, la „Ce rulează”.</string>
+    <string name="status_work_now">Prelucrează acum</string>
+    <string name="status_stopped_title">Oprită la %1$d %% baterie</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d piesă încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+        <item quantity="few">%1$d piese încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+        <item quantity="other">%1$d de piese încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+    </plurals>
+    <string name="status_silent_title">Fără răspuns: %1$s</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d piesă așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
+        <item quantity="few">%1$d piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
+        <item quantity="other">%1$d de piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">peste vreo %1$d minut</item>
+        <item quantity="few">peste vreo %1$d minute</item>
+        <item quantity="other">peste vreo %1$d de minute</item>
+    </plurals>
+    <string name="status_asks_charging">când telefonul se încarcă</string>
+    <string name="status_asks_other">când apare o piesă nouă sau atingi „Prelucrează acum”</string>
+    <string name="status_access_title">Se cere acces la scriere</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Aplicația cere de la Android acces la scriere pentru %1$d piesă.</item>
+        <item quantity="few">Aplicația cere de la Android acces la scriere pentru %1$d piese.</item>
+        <item quantity="other">Aplicația cere de la Android acces la scriere pentru %1$d de piese.</item>
+    </plurals>
+    <string name="status_owner_title">E rândul tău</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d piesă are sugestii.</item>
+        <item quantity="few">%1$d piese au sugestii.</item>
+        <item quantity="other">%1$d de piese au sugestii.</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy este în pauză</string>
+    <string name="notification_paused_text">Lipsește: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Setarea bateriei este necesară pentru a sincroniza %1$d piesă</item>
+        <item quantity="few">Setarea bateriei este necesară pentru a sincroniza %1$d piese</item>
+        <item quantity="other">Setarea bateriei este necesară pentru a sincroniza %1$d de piese</item>
+    </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">Setarea bateriei este necesară pentru a prelucra %1$d piesă</item>
+        <item quantity="few">Setarea bateriei este necesară pentru a prelucra %1$d piese</item>
+        <item quantity="other">Setarea bateriei este necesară pentru a prelucra %1$d de piese</item>
+    </plurals>
+    <string name="notification_battery_text">Setări → Aplicații → Tiggidy Taggidy → Baterie: Fără restricții</string>
+    <string name="notification_low_battery_title">Sincronizare în pauză la %1$d %% baterie</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d piesă încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+        <item quantity="few">%1$d piese încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+        <item quantity="other">%1$d de piese încă așteaptă. Conectează telefonul sau pornește din nou.</item>
+    </plurals>
+    <string name="notification_aligning">Se sincronizează versurile</string>
+    <string name="notification_aligning_song">Se sincronizează versurile: %1$s (%2$d din %3$d)</string>
+    <string name="notification_hearing_song">Se ascultă genul: %1$s (%2$d din %3$d)</string>
+    <string name="notification_cancel">Anulează</string>
+    <string name="notification_models_title">Sincronizare oprită</string>
+    <string name="notification_models_text">Modelele de versuri lipsesc sau sunt deteriorate: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Pasul %1$d din %2$d</string>
+    <string name="setup_skip">Omite</string>
+    <string name="setup_continue">Continuă</string>
+    <string name="setup_action_app_settings">Deschide setările aplicației</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Piesele tale, pe scenă</string>
+    <string name="setup_music_text">Tiggidy Taggidy citește piesele din Music și Download, ca să vadă ce îi lipsește fiecăreia.</string>
+    <string name="setup_music_action">Permite accesul la muzică</string>
+    <string name="setup_music_state_off">Încă nepermis</string>
+    <string name="setup_music_state_on">Permis</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Permite scrierea, partea 1</string>
+    <string name="setup_location_text">Împreună cu pasul următor, aplicația poate scrie versuri, etichete și coperți în piesele tale fără să întrebe la fiecare fișier.</string>
+    <string name="setup_location_hint_label">Ce arată Android</string>
+    <string name="setup_location_hint">Fereastra întreabă de „fotografii și videoclipuri”. Așa numește Android permisiunea; aplicația se atinge doar de piese. Alege acolo accesul complet.</string>
+    <string name="setup_location_action">Permite</string>
+    <string name="setup_location_state_off">Încă nepermis</string>
+    <string name="setup_location_state_on">Permis</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Permite scrierea, partea 2</string>
+    <string name="setup_manage_text">Activează gestionarea media pentru Tiggidy Taggidy; astfel versurile, etichetele și coperțile pot fi scrise în fundal.</string>
+    <string name="setup_manage_hint_label">Pe GrapheneOS</string>
+    <string name="setup_manage_hint">GrapheneOS arată întâi propria fereastră. Confirm-o, apoi activează aplicația în listă.</string>
+    <string name="setup_manage_action">Deschide setarea</string>
+    <string name="setup_manage_state_off">Dezactivată</string>
+    <string name="setup_manage_state_on">Activată</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Arată ce se întâmplă</string>
+    <string name="setup_notifications_text">O notificare apare cât se sincronizează versurile și îți spune când lipsește o setare.</string>
+    <string name="setup_notifications_action">Permite notificările</string>
+    <string name="setup_notifications_state_off">Încă nepermis</string>
+    <string name="setup_notifications_state_on">Permis</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Permite accesul la rețea</string>
+    <string name="setup_network_text">Versurile vin de la LRCLIB, etichetele de la MusicBrainz, coperțile de la Cover Art Archive; modelele de versuri se descarcă o singură dată. Lasă activă permisiunea pentru rețea.</string>
+    <string name="setup_network_hint_label">Doar pe GrapheneOS</string>
+    <string name="setup_network_hint">Storage Scopes nu funcționează cu această aplicație. Lasă funcția dezactivată.</string>
+    <string name="setup_network_state_off">Rețea: dezactivată</string>
+    <string name="setup_network_state_on">Rețea: activată</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Lucru în timpul încărcării</string>
+    <string name="setup_battery_text">Sincronizarea versurilor durează cam 5 minute de piesă. În fundal, Android o permite doar cu setarea bateriei „Fără restricții”.</string>
+    <string name="setup_battery_action">Setează „Fără restricții”</string>
+    <string name="setup_battery_state_off">Baterie: Optimizată</string>
+    <string name="setup_battery_state_on">Baterie: Fără restricții</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Descarcă modelele de versuri</string>
+    <string name="setup_models_text">Ca să sincronizeze versurile chiar pe telefon, aplicația descarcă o dată două modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_models_part_text">Ca să sincronizeze versurile chiar pe telefon, aplicației îi mai lipsește o parte din modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_models_action">Descarcă</string>
+    <string name="setup_models_state_off">Nedescărcate</string>
+    <string name="setup_models_state_waiting">Se așteaptă o rețea fără limită de date</string>
+    <string name="setup_models_state_waiting_part">Se așteaptă o rețea fără limită de date: încă %1$s</string>
+    <string name="setup_models_state_downloading">Se descarcă: %1$s din %2$s</string>
+    <string name="setup_models_state_on">Descărcate</string>
+    <string name="setup_genre_mood_title">Modele de gen și atmosferă</string>
+    <string name="setup_genre_mood_text">Ca să recunoască după ureche genul și atmosfera chiar pe telefon, aplicația descarcă o dată trei modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_genre_mood_licence">De la Music Technology Group, Barcelona; libere pentru uz necomercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Probă de sunet: cine e în trupă?</string>
+    <string name="scan_of">din %1$d</string>
+    <string name="scan_progress">Progres: %1$d din %2$d</string>
+    <string name="scan_text">Fiecare piesă din Music și Download urcă o dată pe scenă, ca aplicația să vadă ce are și ce îi lipsește.</string>
+    <string name="scan_hint">Poți ieși din aplicație. Proba de sunet continuă în fundal, iar lista va fi aici când te întorci.</string>
+
+    <!-- The list -->
+    <string name="list_title">Piesele tale</string>
+    <string name="list_filter">Doar piese incomplete</string>
+    <string name="list_filter_short">Incomplete</string>
+    <string name="list_order">Ordine</string>
+    <string name="list_order_time">După dată</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">explicită</string>
+    <string name="letter_bar">Literă</string>
+    <string name="letter_other">Cifre, semne și alte scrieri</string>
+    <string name="list_fix">Rezolvă</string>
+    <string name="list_download">Descarcă</string>
+    <string name="list_cancel">Anulează</string>
+    <string name="list_empty_waiting">Piesele vor fi citite de îndată ce se permite: %1$s.</string>
+    <string name="list_empty_names_and">%1$s și %2$s</string>
+    <string name="list_empty_reading">Proba de sunet e încă în curs: aplicația citește piesele tale. Prima dată poate dura câteva minute.</string>
+    <string name="list_empty_none">Liniște în sală: încă nu sunt piese în Music și Download. Descarcă una și începe spectacolul.</string>
+    <string name="list_progress_title">Se sincronizează versurile · %1$d din %2$d</string>
+    <string name="list_progress_description">Progres: %1$d%%</string>
+    <string name="list_progress_label">Se sincronizează versurile</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Se ascultă genul · %1$d din %2$d</string>
+    <string name="list_hearing_label">Se ascultă genul</string>
+
+    <!-- The search in the list -->
+    <string name="search_button">Caută</string>
+    <string name="search_hint">Titlu, artist sau album</string>
+    <string name="search_close">Închide căutarea</string>
+    <string name="search_none">„%1$s” nu cântă în seara asta</string>
+    <string name="search_none_filter">„%1$s” este activ, așa că nu se caută printre piesele care îndeplinesc criteriile.</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">E nevoie de acces la muzică</string>
+    <string name="notice_music_text">Fără el, aplicația nu vede piesele tale.</string>
+    <string name="notice_location_title">E nevoie de locația fișierelor media</string>
+    <string name="notice_location_text">Necesară pentru a scrie în piesele tale fără să întrebe.</string>
+    <string name="notice_manage_title">E nevoie de gestionarea media</string>
+    <string name="notice_manage_text">Necesară pentru a scrie versuri, etichete și coperți în fundal.</string>
+    <string name="notice_notifications_title">Notificările sunt dezactivate</string>
+    <string name="notice_notifications_text">Aplicația merge și fără ele, dar nu îți poate spune ce face.</string>
+    <string name="notice_network_title">Rețeaua este dezactivată</string>
+    <string name="notice_network_text">Versurile, etichetele și coperțile nu pot fi căutate.</string>
+    <string name="notice_battery_title">E nevoie de setarea bateriei</string>
+    <string name="notice_battery_text">Versurile se sincronizează doar cu setarea bateriei „Fără restricții”.</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">%1$d piesă așteaptă sincronizarea versurilor.</item>
+        <item quantity="few">%1$d piese așteaptă sincronizarea versurilor.</item>
+        <item quantity="other">%1$d de piese așteaptă sincronizarea versurilor.</item>
+    </plurals>
+    <string name="notice_models_title">Modelele de versuri nu sunt descărcate</string>
+    <string name="notice_model_title">Noul model de versuri nu este descărcat</string>
+    <string name="notice_models_text">%1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="list_genre_mood_title">Gen și atmosferă</string>
+    <string name="list_genre_mood_text">Ca să recunoască genul și atmosfera pe telefon, aplicația descarcă o dată trei modele: %1$s, doar fără limită de date.</string>
+    <string name="list_not_now">Nu acum</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">%1$d piesă nu a putut fi deblocată pentru scriere</item>
+        <item quantity="few">%1$d piese nu au putut fi deblocate pentru scriere</item>
+        <item quantity="other">%1$d de piese nu au putut fi deblocate pentru scriere</item>
+    </plurals>
+    <string name="list_grants_left_text">Android nu a dat aplicației acces la scriere. Deschide din nou aplicația sau încearcă acum.</string>
+    <string name="list_grants_try_again">Încearcă din nou</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Săptămâna aceasta</string>
+    <string name="group_last_week">Săptămâna trecută</string>
+    <string name="group_week">Săptămâna %1$d · %2$d</string>
+    <string name="group_today">Astăzi</string>
+    <string name="group_yesterday">Ieri</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d piesă</item>
+        <item quantity="few">%1$d piese</item>
+        <item quantity="other">%1$d de piese</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">Piese: %1$d din %2$d</item>
+        <item quantity="few">Piese: %1$d din %2$d</item>
+        <item quantity="other">Piese: %1$d din %2$d</item>
+    </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d piesă · îndeplinește criteriile</item>
+        <item quantity="few">%1$d piese · toate îndeplinesc criteriile</item>
+        <item quantity="other">%1$d de piese · toate îndeplinesc criteriile</item>
+    </plurals>
+    <string name="group_show">Arată piesele</string>
+    <string name="group_hide">Ascunde piesele</string>
+    <string name="group_folded">Restrâns</string>
+    <string name="group_open">Extins</string>
+    <string name="existing_title">Piese existente</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d piesă</item>
+        <item quantity="few">%1$d piese</item>
+        <item quantity="other">%1$d de piese</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d îndeplinește criteriile</item>
+        <item quantity="few">%1$d îndeplinesc criteriile</item>
+        <item quantity="other">%1$d îndeplinesc criteriile</item>
+    </plurals>
+    <string name="existing_gap">lipsește cel mai des: %1$s</string>
+    <string name="existing_show">Arată piesele existente</string>
+    <string name="existing_hide">Ascunde piesele existente</string>
+    <string name="row_unknown_artist">Artist necunoscut</string>
+    <string name="row_meets">Îndeplinește criteriile</string>
+    <string name="row_missing">Lipsește: %1$s</string>
+    <string name="row_low_quality">Calitatea sunetului este slabă</string>
+    <string name="row_low_quality_tail">calitate slabă a sunetului</string>
+    <string name="row_damaged">Fișierul este deteriorat</string>
+    <string name="row_damaged_tail">fișier deteriorat</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">refuzat: %1$d</item>
+        <item quantity="few">refuzate: %1$d</item>
+        <item quantity="other">refuzate: %1$d</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">mai lipsește %1$d</item>
+        <item quantity="few">mai lipsesc %1$d</item>
+        <item quantity="other">mai lipsesc %1$d</item>
+    </plurals>
+    <string name="row_lyrics_waiting">Versuri: așteaptă sincronizarea</string>
+    <string name="row_lyrics_nothing">Versuri: nu s-a găsit nimic</string>
+    <string name="row_lyrics_nothing_again">Versuri: nu s-a găsit nimic · se caută din nou pe %1$s</string>
+    <string name="row_lyrics_failed">Versuri: eroare</string>
+    <string name="row_lyrics_queued">Versuri: în coadă</string>
+    <string name="row_lyrics_taken_back">Versuri: lăsate în pace după „Desfă”</string>
+    <string name="last_run_button">Desfă ultima rulare</string>
+    <string name="last_run_title">Desfaci ultima rulare?</string>
+    <plurals name="last_run_text">
+        <item quantity="one">%1$d piesă va fi din nou ca înainte de ultima rulare. Apoi aplicația o lasă în pace până atingi „Ia-o de la capăt” la ea.</item>
+        <item quantity="few">%1$d piese vor fi din nou ca înainte de ultima rulare. Apoi aplicația le lasă în pace până atingi „Ia-o de la capăt” la ele.</item>
+        <item quantity="other">%1$d de piese vor fi din nou ca înainte de ultima rulare. Apoi aplicația le lasă în pace până atingi „Ia-o de la capăt” la ele.</item>
+    </plurals>
+    <string name="last_run_confirm">Desfă</string>
+    <string name="last_run_row_changed">Schimbat: %1$s</string>
+    <string name="last_run_row_no_details">Detaliile nu au fost păstrate</string>
+    <string name="last_run_row_gone">nu mai este pe telefon</string>
+    <string name="last_run_loading">Se citesc piesele…</string>
+    <plurals name="last_run_done">
+        <item quantity="one">%1$d piesă readusă la starea dinainte</item>
+        <item quantity="few">%1$d piese readuse la starea dinainte</item>
+        <item quantity="other">%1$d de piese readuse la starea dinainte</item>
+    </plurals>
+    <plurals name="last_run_done_not">
+        <item quantity="one">%1$s, nu s-a putut desface: %2$d</item>
+        <item quantity="few">%1$s, nu s-a putut desface: %2$d</item>
+        <item quantity="other">%1$s, nu s-a putut desface: %2$d</item>
+    </plurals>
+    <plurals name="row_bar_description">
+        <item quantity="one">Criterii îndeplinite: %1$d din %2$d</item>
+        <item quantity="few">Criterii îndeplinite: %1$d din %2$d</item>
+        <item quantity="other">Criterii îndeplinite: %1$d din %2$d</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">titlu</string>
+    <string name="bar_item_artist">artist</string>
+    <string name="bar_item_album">album</string>
+    <string name="bar_item_album_artist">artistul albumului</string>
+    <string name="bar_item_year">an</string>
+    <string name="bar_item_track_number">numărul piesei</string>
+    <string name="bar_item_disc_number">numărul discului</string>
+    <string name="bar_item_cover">copertă</string>
+    <string name="bar_item_subgenre">subgen</string>
+    <string name="bar_item_mood">atmosferă</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">volum</string>
+    <string name="bar_item_synced_lyrics">versuri sincronizate</string>
+    <string name="bar_item_quality">calitate</string>
+
+    <!-- A song -->
+    <string name="song_back">Înapoi</string>
+    <string name="song_tag_genre">Gen</string>
+    <string name="song_missing_value">Lipsește</string>
+    <string name="song_no_cover">Încă fără copertă</string>
+    <string name="song_gap">Lipsă</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Dimensiune necunoscută</string>
+    <string name="sync_button">Prelucrează acum</string>
+    <string name="sync_title">Prelucrează acum</string>
+    <string name="sync_what">Aplicația caută piese noi, versurile lor, etichetele și coperțile care lipsesc și sincronizează versurile pieselor care așteaptă.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d piesă așteaptă sincronizarea.</item>
+        <item quantity="few">%1$d piese așteaptă sincronizarea.</item>
+        <item quantity="other">%1$d de piese așteaptă sincronizarea.</item>
+    </plurals>
+    <string name="sync_none">Încă nu așteaptă nicio piesă sincronizarea.</string>
+    <string name="sync_cost">Sincronizarea unei piese durează cam 5 minute, și fără încărcător. Consumă baterie și încălzește telefonul.</string>
+    <string name="sync_stop">Aplicația se oprește când bateria ajunge la %1$d %% și telefonul nu se încarcă.</string>
+    <string name="sync_no_models">Modelele de versuri nu sunt descărcate. Fără ele nu există sincronizare, se caută doar piese noi, versuri, etichete și coperți.</string>
+    <string name="sync_no_battery">Nu se va sincroniza nimic: lipsește setarea bateriei „Fără restricții”.</string>
+    <string name="sync_no_lyrics">Versurile sincronizate sunt dezactivate în criterii, așa că se caută doar piese noi, etichetele și coperțile lor.</string>
+    <string name="sync_bpm">BPM și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
+    <string name="sync_bpm_loudness">BPM, volumul și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
+    <string name="sync_loudness">Volumul și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
+    <string name="sync_quality">Calitatea se verifică doar cât telefonul se încarcă. Fără încărcător este omisă.</string>
+    <string name="sync_low_battery">La %1$d %% baterie sau mai puțin, fără încărcător, aplicația caută doar piese noi. Nu aduce versuri, etichete sau coperți și nu sincronizează nimic.</string>
+    <string name="sync_running">Chiar acum se sincronizează versuri. Pentru a opri, atinge Anulează pe cardul de progres sau în notificare.</string>
+    <string name="sync_running_hearing">Aplicația ascultă acum o piesă ca să îi afle genul. Pentru a opri, atinge Anulează pe cardul de progres sau în notificare.</string>
+    <string name="sync_start">Pornește</string>
+    <string name="sync_metered_off">Căutările de versuri, etichete și coperți așteaptă o rețea fără limită de date; piesele care așteaptă sincronizarea pornesc imediat.</string>
+    <string name="sync_metered_on">Căutările de versuri, etichete și coperți pot folosi o rețea cu limită de date, fiindcă ai permis asta în setări.</string>
+    <string name="dialog_close">Închide</string>
+    <string name="marks_title">Ce înseamnă marcajele</string>
+    <string name="marks_bar_sentence">Criteriile sunt tot ce îi trebuie unei piese: elementele alese de tine în setări, la „Criteriile tale”. O piesă care le are pe toate îndeplinește criteriile.</string>
+    <string name="marks_legend">Legendă</string>
+    <string name="marks_fillable">Lipsește, aplicația poate completa</string>
+    <string name="marks_unfillable">Lipsește. Aplicația a încercat și nu poate adăuga asta în acest fișier.</string>
+    <string name="marks_declined">Refuzat de tine. Aplicația nu se atinge de el; piesa îndeplinește oricum criteriile.</string>
+    <string name="marks_low_quality">Calitatea sunetului este slabă. Aplicația nu poate schimba asta; ajută doar un fișier mai bun.</string>
+    <string name="marks_damaged">Fișierul este deteriorat. Aplicația nu îl poate repara; ajută doar altă copie.</string>
+    <string name="song_mark_met">Îndeplinit</string>
+    <string name="song_mark_declined">Refuzat de tine</string>
+    <string name="song_mark_low_quality">Calitatea sunetului este slabă</string>
+    <string name="song_mark_damaged">Fișierul este deteriorat</string>
+    <string name="song_mark_missing">Lipsește</string>
+    <string name="song_mark_missing_unfillable">Lipsește. Aplicația a încercat și nu poate adăuga asta în acest fișier.</string>
+    <string name="song_gap_unfillable">Nu se poate adăuga</string>
+    <string name="song_bar_count">%1$d din %2$d</string>
+    <string name="song_bar_meets">îndeplinește criteriile</string>
+    <string name="song_bar_low_quality">calitatea sunetului este slabă</string>
+    <string name="song_bar_damaged">fișierul este deteriorat</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">refuzat de tine: %1$s</item>
+        <item quantity="few">refuzate de tine: %1$s</item>
+        <item quantity="other">refuzate de tine: %1$s</item>
+    </plurals>
+    <string name="song_quality_cannot_change">Calitatea sunetului este slabă. Aplicația nu poate schimba asta; ajută doar un fișier mai bun.</string>
+    <string name="song_quality_damaged_cannot_change">Fișierul este deteriorat. Aplicația nu îl poate repara; ajută doar altă copie.</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">nu se poate adăuga în acest fișier: %1$s</item>
+        <item quantity="few">nu se pot adăuga în acest fișier: %1$s</item>
+        <item quantity="other">nu se pot adăuga în acest fișier: %1$s</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d vers, cu timpi: %2$d</item>
+        <item quantity="few">%1$d versuri, cu timpi: %2$d</item>
+        <item quantity="other">%1$d de versuri, cu timpi: %2$d</item>
+    </plurals>
+    <string name="song_lyrics_waiting">Așteaptă sincronizarea</string>
+    <string name="song_lyrics_aligning">Se sincronizează acum</string>
+    <string name="song_lyrics_nothing">Nu s-a găsit nimic</string>
+    <string name="song_lyrics_nothing_again">Nu s-a găsit nimic · se caută din nou pe %1$s</string>
+    <string name="song_lyrics_failed">Eroare</string>
+    <string name="song_lyrics_queued">În coadă pentru următoarea rulare</string>
+    <string name="song_lyrics_instrumental">Instrumentală</string>
+    <string name="song_lyrics_plain">Versuri simple, fără timpi</string>
+    <string name="song_lyrics_none">Fără versuri</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">Arată %1$d vers</item>
+        <item quantity="few">Arată toate cele %1$d versuri</item>
+        <item quantity="other">Arată toate cele %1$d de versuri</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Arată mai puține versuri</string>
+    <string name="song_lyrics_taken_back">Desfăcut. Aplicația lasă piesa în pace.</string>
+    <string name="song_retry">Ia-o de la capăt</string>
+    <string name="song_retry_hint">Uită ce a găsit și ce nu a găsit aplicația pentru această piesă.</string>
+    <string name="song_retry_title">O iei de la capăt cu această piesă?</string>
+    <string name="song_retry_text">Aplicația uită ce a găsit, ce nu a găsit și ce sugestii așteaptă pentru această piesă. Apoi caută din nou la următoarea rulare. Ce ai refuzat rămâne refuzat.</string>
+    <string name="song_retry_confirm">Ia-o de la capăt</string>
+    <string name="song_retry_done">Aplicația a uitat ce a găsit pentru această piesă și caută din nou la următoarea rulare.</string>
+    <string name="song_retry_done_charger">Aplicația a uitat ce a găsit pentru această piesă și caută din nou data viitoare când telefonul se încarcă.</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Curăță versurile</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Curăță versurile</string>
+    <string name="clean_up_sub">Găsește mențiuni și reclame în versurile pieselor tale. Vezi întâi fiecare vers.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d vers conține mențiuni sau reclame</item>
+        <item quantity="few">%1$d versuri conțin mențiuni sau reclame</item>
+        <item quantity="other">%1$d de versuri conțin mențiuni sau reclame</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d vers dispare</item>
+        <item quantity="few">%1$d versuri dispar</item>
+        <item quantity="other">%1$d de versuri dispar</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d vers se schimbă</item>
+        <item quantity="few">%1$d versuri se schimbă</item>
+        <item quantity="other">%1$d de versuri se schimbă</item>
+    </plurals>
+    <string name="clean_up_before">Înainte</string>
+    <string name="clean_up_after">După</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Dispare: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Poți desface asta în vizualizarea piesei.</string>
+    <string name="clean_up_confirm">Curăță</string>
+    <string name="clean_up_song_done">Versurile sunt curățate.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">Versurile nu au putut fi curățate: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d piesă are în versuri mențiuni sau reclame. Debifeaz-o ca să rămână cum este.</item>
+        <item quantity="few">%1$d piese au în versuri mențiuni sau reclame. Debifează o piesă ca să rămână cum este.</item>
+        <item quantity="other">%1$d de piese au în versuri mențiuni sau reclame. Debifează o piesă ca să rămână cum este.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">Curăță %1$d piesă</item>
+        <item quantity="few">Curăță %1$d piese</item>
+        <item quantity="other">Curăță %1$d de piese</item>
+    </plurals>
+    <string name="clean_up_none_ticked">Nicio piesă bifată</string>
+    <string name="clean_up_running">Se curăță</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">Piese: %1$d din %2$d</item>
+        <item quantity="few">Piese: %1$d din %2$d</item>
+        <item quantity="other">Piese: %1$d din %2$d</item>
+    </plurals>
+    <string name="clean_up_stop">Oprește după această piesă</string>
+    <string name="clean_up_stopping">Se oprește după această piesă</string>
+    <string name="clean_up_leave_hint">Poți părăsi această pagină, curățarea continuă.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d piesă curățată</item>
+        <item quantity="few">%1$d piese curățate</item>
+        <item quantity="other">%1$d de piese curățate</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d piesă omisă: %2$s.</item>
+        <item quantity="few">%1$d piese omise: %2$s.</item>
+        <item quantity="other">%1$d de piese omise: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">„Desfă ultima rulare” din listă desface toată curățarea.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d piesă are încă mențiuni sau reclame în versuri.</item>
+        <item quantity="few">%1$d piese au încă mențiuni sau reclame în versuri.</item>
+        <item quantity="other">%1$d de piese au încă mențiuni sau reclame în versuri.</item>
+    </plurals>
+    <string name="clean_up_empty_title">O înregistrare curată</string>
+    <string name="clean_up_empty_text">Nu sunt mențiuni sau reclame în versurile pieselor tale.</string>
+    <string name="clean_up_looking">Se verifică versurile</string>
+    <string name="settings_lyrics_title">Versuri</string>
+    <string name="song_undo_label">Desfă</string>
+    <string name="song_undo_written">Aplicația a schimbat acest fișier pe %1$s.</string>
+    <string name="song_undo_before">Înainte: %1$s</string>
+    <string name="song_undo_after">După: %1$s</string>
+    <string name="song_undo_cover_before">Coperta dinainte</string>
+    <string name="song_undo_cover_after">Coperta de după</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d vers, fără timpi</item>
+        <item quantity="few">%1$d versuri, fără timpi</item>
+        <item quantity="other">%1$d de versuri, fără timpi</item>
+    </plurals>
+    <string name="song_undo_explicit_on">marcată ca explicită</string>
+    <string name="song_undo_explicit_off">nemarcată ca explicită</string>
+    <string name="song_undo_item_lrc">Fișier cu versuri</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">După aceasta mai poate fi desfăcută %1$d schimbare anterioară a aplicației (cea mai veche, din %2$s).</item>
+        <item quantity="few">După aceasta mai pot fi desfăcute %1$d schimbări anterioare ale aplicației, una după alta (cea mai veche, din %2$s).</item>
+        <item quantity="other">După aceasta mai pot fi desfăcute %1$d de schimbări anterioare ale aplicației, una după alta (cea mai veche, din %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Tu sau altă aplicație poate ați schimbat fișierul de atunci. Aplicația verifică asta înainte de a desface.</string>
+    <string name="song_undo_no_details">Pentru această schimbare nu s-a păstrat ce anume s-a schimbat.</string>
+    <string name="song_undo_nothing_visible">Aplicația a scris fișierul din nou, dar nicio valoare vizibilă nu diferă.</string>
+    <string name="song_undo_action">Desfă schimbarea</string>
+    <string name="song_undo_title">Desfaci schimbarea?</string>
+    <string name="song_undo_text">Fișierul va fi din nou ca înainte de %1$s.</string>
+    <string name="song_undo_confirm">Desfă</string>
+    <string name="song_undo_cancel">Anulează</string>
+    <string name="song_undo_done">Schimbarea din %1$s a fost desfăcută.</string>
+    <string name="song_undo_changed">Fișierul a fost schimbat în afara aplicației și nu mai poate fi readus.</string>
+    <string name="song_undo_no_room">Nu este destul spațiu pentru a desface schimbarea.</string>
+    <string name="song_undo_failed">Nu s-a putut desface.</string>
+    <string name="song_undo_busy">Aplicația lucrează acum la piese. Încearcă din nou după aceea.</string>
+    <string name="song_quality_good">Top</string>
+    <string name="song_quality_ok">OK</string>
+    <string name="song_quality_low">Slabă</string>
+    <string name="song_quality_damaged">Deteriorat</string>
+    <string name="song_quality_show">Arată detaliile</string>
+    <string name="song_quality_hide">Ascunde detaliile</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d bit</item>
+        <item quantity="few">%1$d biți</item>
+        <item quantity="other">%1$d de biți</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbps</string>
+    <string name="song_codec_other">Altul</string>
+    <string name="song_fact_format">Format</string>
+    <string name="song_fact_codec">Codec</string>
+    <string name="song_fact_bitrate">Rată de biți</string>
+    <string name="song_fact_sample_rate">Frecvență de eșantionare</string>
+    <string name="song_fact_bit_depth">Adâncime de biți</string>
+    <string name="song_fact_channels">Canale</string>
+    <string name="song_fact_duration">Durată</string>
+    <string name="song_fact_size">Dimensiunea fișierului</string>
+    <string name="song_fact_path">Cale</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (mono)</string>
+    <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_swipe_tap">Atinge coperta ca să o folosești</string>
+    <string name="song_swipe_choose">Folosește această copertă</string>
+    <string name="song_swipe_used">Coperta va fi folosită când părăsești vizualizarea</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">copertă schimbată</string>
+    <string name="owners_change_explicit_on">marcată ca explicită</string>
+    <string name="owners_change_explicit_off">nu mai este marcată ca explicită</string>
+    <string name="owners_change_not">%1$s: schimbările nu au putut fi scrise: %2$s</string>
+    <string name="owners_change_bpm">BPM schimbat</string>
+    <string name="bpm_change_not">%1$s: BPM nu a putut fi scris: %2$s</string>
+    <string name="owners_change_name">nume schimbat</string>
+    <string name="owners_change_album">datele albumului schimbate</string>
+    <string name="name_change_not">%1$s: numele nu a putut fi scris: %2$s</string>
+    <string name="song_tempo_half">Jumătate: %1$d</string>
+    <string name="song_tempo_double">Dublu: %1$d</string>
+    <string name="song_tempo_measured">Măsurat: %1$d</string>
+    <string name="song_tempo_use">Folosește %1$d</string>
+    <string name="song_tempo_none">Nu s-a găsit niciun tempo</string>
+    <string name="song_tempo_unsupported">Acest format nu poate fi măsurat</string>
+    <string name="song_genre_from_musicbrainz">De la MusicBrainz</string>
+    <string name="song_genre_heard">Recunoscut după ureche pe acest telefon</string>
+    <string name="song_genre_none">Fără gen</string>
+    <string name="song_genre_cannot_be_heard">Telefonul nu poate asculta fișiere Opus, iar MusicBrainz nu cunoaște niciun gen.</string>
+    <string name="song_genre_nothing_heard">Prea scurtă sau deteriorată pentru a fi ascultată, iar MusicBrainz nu cunoaște niciun gen.</string>
+    <string name="song_mood_none">Fără atmosferă</string>
+    <string name="song_mood_not_yet">Încă nu</string>
+    <string name="song_mood_cannot_be_heard">Telefonul nu poate asculta fișiere Opus.</string>
+    <string name="song_mood_nothing_heard">Prea scurtă sau deteriorată pentru a fi ascultată.</string>
+    <string name="song_mood_needs_models">Necesită modelele de gen și atmosferă</string>
+    <string name="explicit_change_not">%1$s: marcajul „Explicită” nu a putut fi scris: %2$s</string>
+    <string name="song_explicit">Explicită</string>
+    <string name="song_used_on_leaving">Se folosește când părăsești vizualizarea</string>
+    <string name="cover_change_not">%1$s: coperta nu a putut fi scrisă: %2$s</string>
+    <string name="cover_change_why_picture">imaginea nu a putut fi obținută sau citită</string>
+    <string name="cover_change_why_changed">fișierul s-a schimbat între timp</string>
+    <string name="cover_change_why_gone">fișierul nu mai există</string>
+    <string name="cover_change_why_refused">accesul la scriere nu a fost acordat</string>
+    <string name="cover_change_why_failed">scrierea a eșuat și fișierul a fost readus la starea dinainte</string>
+    <string name="cover_change_why_room">nu este destul spațiu sau piesa este ocupată; încearcă mai târziu</string>
+    <string name="cover_change_why_unsupported">acest tip de fișier nu permite asta</string>
+    <string name="song_swipe_in_file">În fișier</string>
+    <string name="song_swipe_no_cover">Fără copertă</string>
+    <string name="song_swipe_before">Înainte de aplicație</string>
+    <string name="song_swipe_earlier">Mai demult în fișier</string>
+    <string name="song_swipe_archive">Cover Art Archive</string>
+    <string name="song_swipe_compilation">%1$s · compilație</string>
+    <string name="song_swipe_own">Imaginea ta</string>
+    <string name="song_swipe_own_large">%1$s · micșorată la %2$d px</string>
+    <string name="song_swipe_end">Altă imagine</string>
+    <string name="song_swipe_stays">Coperta din fișier rămâne</string>
+    <string name="song_swipe_pick">Imagine dintr-un fișier</string>
+    <string name="song_swipe_cov">Coperți pe COV (browser)</string>
+    <string name="song_swipe_cov_back">Ai salvat o imagine în COV? Folosește-o prin „Imagine dintr-un fișier”.</string>
+    <string name="song_swipe_loading">Se răscolesc viniluri după coperți</string>
+    <string name="song_swipe_unreachable">Arhiva nu poate fi contactată, coperțile ei lipsesc</string>
+    <string name="song_swipe_not_recognised">Nerecunoscută, deci fără coperți din arhivă</string>
+    <string name="song_swipe_dots">%1$d din %2$d</string>
+    <string name="song_fact_by_tags">Recunoscută după etichete</string>
+    <string name="song_fact_by_sound">Recunoscută după sunet</string>
+    <string name="song_fact_by_both">Recunoscută după sunet și etichete</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. În eticheta de titlu era „%2$s”.</string>
+    <string name="song_fact_not_recognised">Nerecunoscută</string>
+    <string name="song_fact_not_recognised_text">Nicio înregistrare din MusicBrainz nu se potrivește cu titlul, artistul și durata. „Ia-o de la capăt” din meniu întreabă din nou.</string>
+    <string name="song_fact_unsure">Recunoaștere nesigură</string>
+    <string name="song_fact_unsure_differ">Sunetul și etichetele indică piese diferite. Nu s-a scris nimic.</string>
+    <string name="song_fact_unsure_version">O înregistrare se potrivește doar fără versiunea din paranteze. Nu s-a scris nimic.</string>
+    <string name="song_fact_unsure_other">Nu s-a scris nimic.</string>
+    <string name="song_fact_cover_replaced">Copertă înlocuită</string>
+    <string name="song_fact_cover_replaced_text">Era cea de la %1$s.</string>
+    <string name="song_fact_cover_from">Copertă de la %1$s</string>
+    <string name="song_fact_cover_from_text">Arhiva nu are o copertă pentru ediția acestei piese, așa că rămâne aceasta.</string>
+    <string name="song_fact_cover_stand_in_text">Nu exista o copertă pentru albumul acestei piese, așa că aplicația a luat-o pe aceasta.</string>
+    <string name="song_check_cutoff_red">Spectrul se oprește la %1$s kHz, tipic pentru un MP3 de %2$d kbps.</string>
+    <string name="song_check_cutoff_yellow">Spectrul se oprește la %1$s kHz; ar putea proveni dintr-un MP3 de %2$d kbps.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Deteriorat: %1$d loc nu poate fi citit.</item>
+        <item quantity="few">Deteriorat: %1$d locuri nu pot fi citite.</item>
+        <item quantity="other">Deteriorat: %1$d de locuri nu pot fi citite.</item>
+    </plurals>
+    <string name="song_check_unreadable">Fișierul nu poate fi citit.</string>
+    <string name="song_check_none">Deteriorări și calitate falsă: nu s-a găsit nimic.</string>
+    <string name="song_check_none_unmeasured">Deteriorări și calitate falsă: nu s-a găsit nimic; spectrul nu a putut fi măsurat.</string>
+    <string name="song_check_not_yet">Deteriorări și calitate falsă: încă neverificate (se întâmplă în timpul încărcării).</string>
+    <string name="song_check_cannot">Deteriorări și calitate falsă: nu se pot verifica pentru acest format.</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Criteriile tale</string>
+    <string name="settings_bar_hint">Ce îi trebuie unei piese ca să îndeplinească criteriile. Ce dezactivezi nu se numără și nu se prelucrează.</string>
+    <string name="settings_sub_fills">Aplicația poate completa dacă este gol</string>
+    <string name="settings_sub_title">Completat dacă este gol. Se elimină „(Official Video)”, „[HD]” și artistul de la început.</string>
+    <string name="settings_cover_fill">Completează coperțile care lipsesc</string>
+    <string name="settings_cover_fill_sub">Caută o copertă pentru o piesă fără copertă, uneori din altă ediție a albumului.</string>
+    <string name="settings_cover_improve">Îmbunătățește coperțile existente</string>
+    <string name="settings_cover_improve_sub">Înlocuiește o copertă prea mică, care nu e pătrată sau e din altă ediție.</string>
+    <string name="settings_cover_quality_note">Se aplică atât timp cât „Îmbunătățește coperțile existente” este activ.</string>
+    <string name="settings_sub_artist">Completat dacă este gol. Se elimină „ - Topic” de la final.</string>
+    <string name="settings_bar_legend">Îngroșat: aplicația completează dacă este gol. Gri: căutat sau ascultat, ori doar verificat.</string>
+    <string name="settings_sub_year">Aplicația îl poate completa dacă este gol: anul albumului</string>
+    <string name="settings_sub_subgenre">De la MusicBrainz sau, altfel, recunoscut după ureche în timpul încărcării. Un gen larg, ca „Electronic”, este înlocuit.</string>
+    <string name="settings_sub_bpm">Măsurat în timpul încărcării, dacă lipsește sau este un interval ca „120–130”.</string>
+    <string name="settings_sub_album_artist">Completat dacă este gol: al cui este tot albumul. Astfel albumele cu invitați rămân întregi.</string>
+    <string name="settings_sub_disc">Completat dacă este gol: pe ce disc al albumului este piesa.</string>
+    <string name="settings_sub_loudness">Măsurat în timpul încărcării. Playerele care cunosc ReplayGain redau atunci toate piesele la fel de tare. Muzica în sine nu se schimbă.</string>
+    <string name="settings_sub_mood">Recunoscută după ureche în timpul încărcării, dacă lipsește</string>
+    <string name="settings_sub_lyrics">Căutate sau sincronizate pe telefon</string>
+    <string name="settings_sub_quality">Calitatea slabă nu îndeplinește criteriile</string>
+    <string name="settings_cover_title">Calitatea coperții</string>
+    <string name="settings_cover_okay">Merge</string>
+    <string name="settings_cover_nice">Frumoasă</string>
+    <string name="settings_cover_huge">Uriașă</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Micșorează coperțile mari</string>
+    <string name="settings_cover_shrink_sub">Coperțile noi, iar cele existente cât timp „Îmbunătățește coperțile existente” este activ. Dezactivat: aplicația nu schimbă nicio copertă pentru că e prea mare.</string>
+    <string name="settings_cover_limit_title">Latura cea mai lungă</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
+    <string name="settings_grouping_title">Grupează piesele noi după</string>
+    <string name="settings_grouping_week">Săptămână</string>
+    <string name="settings_grouping_day">Zi</string>
+    <string name="settings_grouping_month">Lună</string>
+    <string name="settings_colours_title">Culori</string>
+    <string name="settings_colours_original">Original</string>
+    <string name="settings_colours_own">Culoare proprie</string>
+    <string name="settings_colours_material_you">Material You</string>
+    <string name="settings_hue_red">Roșu</string>
+    <string name="settings_hue_orange">Portocaliu</string>
+    <string name="settings_hue_amber">Chihlimbar</string>
+    <string name="settings_hue_olive">Oliv</string>
+    <string name="settings_hue_green">Verde</string>
+    <string name="settings_hue_mint">Mentă</string>
+    <string name="settings_hue_teal">Turcoaz</string>
+    <string name="settings_hue_cyan">Cyan</string>
+    <string name="settings_hue_blue">Albastru</string>
+    <string name="settings_hue_violet">Violet</string>
+    <string name="settings_hue_purple">Mov</string>
+    <string name="settings_hue_pink">Roz</string>
+    <string name="settings_work_title">Lucru</string>
+    <string name="settings_work_existing">Prelucrează și piesele existente</string>
+    <string name="settings_work_existing_sub">Piesele noi au mereu prioritate. O colecție mare de discuri are nevoie de multe nopți de încărcare.</string>
+    <string name="settings_work_check">Verifică pe telefon timpii de la LRCLIB</string>
+    <string name="settings_work_check_sub">Cam 5 minute de piesă, doar în timpul încărcării sau cu „Prelucrează acum”</string>
+    <string name="settings_interval_title">Caută piese noi și la intervale</string>
+    <string name="settings_interval_15">15 min</string>
+    <string name="settings_interval_60">1 h</string>
+    <string name="settings_interval_240">4 h</string>
+    <string name="settings_interval_720">12 h</string>
+    <string name="settings_interval_1440">1 zi</string>
+    <string name="settings_interval_10080">1 săpt.</string>
+    <string name="settings_work_metered">„Prelucrează acum” poate folosi datele mobile</string>
+    <string name="settings_work_metered_off">Dezactivat: căutările așteaptă o rețea fără limită de date.</string>
+    <string name="settings_work_metered_on">Activat: căutările din acea rulare pot folosi o rețea cu limită de date.</string>
+    <string name="settings_models_title">Modele de versuri</string>
+    <string name="settings_model_aligner">Sincronizare (MMS)</string>
+    <string name="settings_model_separation">Separarea vocii (HTD_16k)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Pregătit</string>
+    <string name="settings_model_missing">Nedescărcate</string>
+    <string name="settings_model_partial">%1$s din %2$s descărcați</string>
+    <string name="settings_model_failed">Eroare: %1$s</string>
+    <string name="model_problem_missing">serverul nu are fișierul</string>
+    <string name="model_problem_missing_next">Aplicația nu poate repara asta. Încearcă din când în când, iar o versiune mai nouă poate cunoaște noul loc.</string>
+    <string name="model_problem_busy">serverul este suprasolicitat</string>
+    <string name="model_problem_busy_next">Aplicația încearcă din nou singură. Nu trebuie să faci nimic.</string>
+    <string name="model_problem_wrong">fișierul nu este cel așteptat</string>
+    <string name="model_problem_wrong_next">Aplicația l-a aruncat. Atinge Descarcă pentru a încerca din nou. Dacă eșuează iar, ajută doar o actualizare a aplicației.</string>
+    <string name="model_problem_interrupted">descărcarea s-a întrerupt</string>
+    <string name="model_problem_interrupted_next">Ce a ajuns se păstrează. Aplicația continuă singură de îndată ce există o rețea fără limită de date.</string>
+    <string name="model_problem_space">nu este destul spațiu</string>
+    <string name="model_problem_space_next">Eliberează spațiu pe telefon. Apoi aplicația continuă singură.</string>
+    <string name="model_problem_other">descărcarea nu a reușit</string>
+    <string name="model_problem_other_next">Aplicația încearcă din nou singură. Dacă tot eșuează, poate ajuta o versiune mai nouă a aplicației.</string>
+    <string name="settings_model_delete">Șterge modelele</string>
+    <string name="settings_consent_title">Descarci modelele de versuri?</string>
+    <string name="settings_consent_text">%1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi). Descărcarea începe când există o astfel de rețea.</string>
+    <string name="notice_storage_short">Spațiu puțin: piesele nu pot fi schimbate</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, necomercial. HTD_16k de KTibow: declarat MIT, dar publicat fără textul licenței. Licențele modelelor din care a învățat sunt neclare, posibil necomerciale.</string>
+    <string name="settings_delete_title">Ștergi modelele de versuri?</string>
+    <string name="settings_delete_text">Se eliberează %1$s. Versurile nu mai pot fi sincronizate pe telefon până când modelele sunt descărcate din nou.</string>
+    <string name="settings_delete_confirm">Șterge</string>
+    <string name="settings_genre_mood_title">Modele de gen și atmosferă</string>
+    <string name="settings_gm_mood">Atmosferă (EffNet și modelul de atmosferă)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Libere pentru uz necomercial: CC BY-NC-ND 4.0 și CC BY-NC-SA 4.0, Music Technology Group, Barcelona.</string>
+    <string name="settings_gm_consent_title">Descarci modelele de gen și atmosferă?</string>
+    <string name="settings_gm_consent_text">Cu ele, aplicația recunoaște după ureche genul și atmosfera chiar pe telefon. Nimic din muzica ta nu părăsește telefonul.</string>
+    <string name="settings_gm_consent_size">Dimensiune</string>
+    <string name="settings_gm_consent_from">De la</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Licență</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · necomercial</string>
+    <string name="settings_gm_consent_wifi">Doar pe o rețea fără limită de date (de obicei Wi-Fi). Poți șterge modelele oricând.</string>
+    <string name="settings_gm_delete_title">Ștergi modelele de gen și atmosferă?</string>
+    <string name="settings_gm_delete_text">Se eliberează %1$s. Genul și atmosfera nu mai sunt recunoscute pe telefon până când modelele sunt descărcate din nou.</string>
+    <string name="settings_undo_title">Desfă</string>
+    <string name="settings_undo_room">Datele pentru desfacerea schimbărilor ocupă %1$s.</string>
+    <string name="settings_undo_none">Nu există date pentru desfacere. Nimic nu poate fi desfăcut.</string>
+    <string name="settings_undo_delete">Șterge datele pentru desfacere</string>
+    <string name="settings_undo_delete_title">Ștergi datele pentru desfacere?</string>
+    <string name="settings_undo_delete_text">Se eliberează %1$s. Ce a schimbat aplicația până acum nu mai poate fi desfăcut, iar coperțile găsite pentru piese sunt uitate.</string>
+    <string name="settings_status_title">Ce face aplicația</string>
+    <string name="status_details_phone">Telefonul</string>
+    <string name="status_details_charger">Încărcător</string>
+    <string name="status_details_plugged">Conectat</string>
+    <string name="status_details_unplugged">Neconectat</string>
+    <string name="status_details_charge">Nivelul bateriei</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Setarea bateriei „Fără restricții”</string>
+    <string name="status_details_yes">Da</string>
+    <string name="status_details_no">Nu</string>
+    <string name="status_details_network">Rețea</string>
+    <string name="status_details_net_none">Niciuna</string>
+    <string name="status_details_net_metered">Cu limită de date</string>
+    <string name="status_details_net_unmetered">Fără limită de date</string>
+    <string name="status_details_net_permission">Permisiunea pentru rețea</string>
+    <string name="status_details_allowed">Permis</string>
+    <string name="status_details_not_allowed">Nepermis</string>
+    <string name="status_details_unknown">Nu se poate citi</string>
+    <string name="status_details_jobs">Rulări</string>
+    <string name="status_details_job_trigger">Când apar piese</string>
+    <string name="status_details_job_periodic">Verificare periodică</string>
+    <string name="status_details_job_follow_up">Continuare</string>
+    <string name="status_details_job_charging">Rulare la încărcător</string>
+    <string name="status_details_job_not_queued">Nimic planificat</string>
+    <string name="status_details_job_enqueued">Așteaptă să pornească</string>
+    <string name="status_details_job_running">În curs</string>
+    <string name="status_details_job_blocked">Așteaptă altă rulare</string>
+    <string name="status_details_job_charger">Așteaptă încărcătorul</string>
+    <string name="status_details_job_network">Se așteaptă o rețea fără limită de date</string>
+    <string name="status_details_job_both">Așteaptă încărcătorul și o rețea fără limită de date</string>
+    <string name="status_details_every">Interval: %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">următoarea peste vreo %1$d minut</item>
+        <item quantity="few">următoarea peste vreo %1$d minute</item>
+        <item quantity="other">următoarea peste vreo %1$d de minute</item>
+    </plurals>
+    <string name="status_details_service">Sincronizare și ascultare</string>
+    <string name="status_details_service_busy">Lucrează la o piesă</string>
+    <string name="status_details_service_idle">Nu lucrează</string>
+    <string name="status_details_journal">Ultimele rulări</string>
+    <string name="status_details_journal_none">Încă nu este notată nicio rulare.</string>
+    <string name="status_details_kind_job">Rulare</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Piese prelucrate</string>
+    <string name="status_details_out_nothing">Nimic de făcut</string>
+    <string name="status_details_out_queued">S-au căutat doar piese noi</string>
+    <string name="status_details_out_permission">Oprită: lipsește o permisiune</string>
+    <string name="status_details_out_cancelled">Anulată</string>
+    <string name="status_details_out_failed">Eroare</string>
+    <string name="status_details_out_ended">Încheiată</string>
+    <string name="status_details_out_refused">Sistemul nu a lăsat aplicația să o pornească</string>
+    <string name="status_details_stopped">Sfârșitul rulării: %1$s</string>
+    <string name="status_details_stop_empty">nu mai e nimic de făcut</string>
+    <string name="status_details_stop_budget">limita de timp a rulării</string>
+    <string name="status_details_stop_unplugged">telefonul a fost deconectat</string>
+    <string name="status_details_stop_not_ready">un fișier nu era gata</string>
+    <string name="status_details_stop_battery">baterie descărcată</string>
+    <string name="status_details_stop_cancelled">anulată de tine</string>
+    <string name="status_details_stop_model">lipsesc modele</string>
+    <string name="status_details_stop_time_limit">limita de timp a sistemului</string>
+    <string name="status_details_row_done">Piese prelucrate: %1$d</string>
+    <string name="status_details_row_left">Așteaptă rularea: %1$d</string>
+    <string name="status_details_row_manual">Pornită de tine</string>
+    <string name="status_details_row_follow_up">Rulare de continuare planificată</string>
+    <string name="status_details_row_charging">Rulare la încărcător planificată</string>
+    <string name="status_details_why_plugged">Nicio rulare la încărcător planificată: telefonul se încarcă deja, iar rularea periodică vine oricum.</string>
+    <string name="status_details_why_nothing">Nu e nevoie de altă rulare: nu mai e nimic de făcut.</string>
+    <string name="status_details_why_manual">Nicio altă rulare planificată: pe aceasta ai pornit-o tu.</string>
+    <string name="status_details_why_permission">Nicio altă rulare planificată: lipsește o permisiune, așa că aplicația nu poate continua.</string>
+    <string name="status_details_why_failed">Nicio altă rulare planificată: aceasta a eșuat. Aplicația verifică din nou la următoarea rulare periodică.</string>
+    <string name="status_details_why_retries_used">Nicio altă rulare planificată: un serviciu nu a răspuns de trei ori la rând. Aplicația întreabă din nou la următoarea rulare periodică.</string>
+    <string name="status_details_row_closed">Fără răspuns: %1$s</string>
+    <string name="status_details_left">Ce a rămas</string>
+    <string name="status_details_left_total">Piese care au ceva de făcut</string>
+    <string name="status_details_left_queued">Așteaptă rularea</string>
+    <string name="status_details_left_align">Așteaptă sincronizarea</string>
+    <string name="status_details_left_check">Sincronizate, așteaptă verificarea</string>
+    <string name="status_details_left_tempo">Așteaptă BPM</string>
+    <string name="status_details_left_loudness">Așteaptă volumul</string>
+    <string name="status_details_left_quality">Așteaptă verificarea calității</string>
+    <string name="status_details_left_genre">Așteaptă genul și atmosfera</string>
+    <string name="status_details_left_aside">Puse deoparte</string>
+    <string name="status_details_access">Acces la scriere</string>
+    <string name="status_details_waiting_songs">Piese care așteaptă aplicația</string>
+    <string name="status_details_pass">Cererea către Android</string>
+    <string name="status_details_pass_none">Încă nu, de când aplicația este în prim-plan</string>
+    <string name="status_details_pass_going">În curs</string>
+    <string name="status_details_pass_ended_none">Încheiată, nu a rămas nicio piesă</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Încheiată, %1$d piesă încă fără acces</item>
+        <item quantity="few">Încheiată, %1$d piese încă fără acces</item>
+        <item quantity="other">Încheiată, %1$d de piese încă fără acces</item>
+    </plurals>
+    <string name="status_details_doors">Servicii</string>
+    <string name="settings_requirement_network_state_off">Dezactivată</string>
+    <string name="settings_requirement_network_state_on">Activată</string>
+    <string name="settings_requirement_battery_state_off">Optimizată</string>
+    <string name="settings_requirement_battery_state_on">Fără restricții</string>
+    <string name="status_service_musicbrainz_genres">Genurile de la MusicBrainz</string>
+    <string name="status_details_door_open">Accesibil</string>
+    <string name="status_details_door_probing">Se întreabă din nou</string>
+    <string name="status_details_door_closed">Nu răspunde: %1$s</string>
+    <string name="status_details_door_closed_plain">Nu răspunde acum</string>
+    <string name="status_details_models">Modele</string>
+    <string name="settings_setup_title">Configurare</string>
+    <string name="settings_requirement_done">Gata</string>
+    <string name="settings_requirement_battery">Baterie</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Recunoaște piesele după sunet</string>
+    <string name="settings_acoustid_why">Pentru piese cu etichete greșite sau lipsă. Aplicația trimite la acoustid.org o amprentă a primelor două minute, durata piesei și cheia ta, niciodată piesa; la conectare trimite și modelul telefonului. Ai nevoie acolo de un cont gratuit.</string>
+    <string name="settings_acoustid_none">Neconectat · piesele se recunosc doar după etichete sau numele fișierului</string>
+    <string name="settings_acoustid_expired">Neconectat: linkul a expirat înainte de aprobare</string>
+    <string name="settings_acoustid_declined">Neconectat: linkul a fost refuzat</string>
+    <string name="settings_acoustid_not_accepted">Neconectat: AcoustID nu mai acceptă cheia</string>
+    <string name="settings_acoustid_unreachable">AcoustID nu a putut fi contactat. Încearcă mai târziu.</string>
+    <string name="settings_acoustid_connect">Conectează AcoustID</string>
+    <string name="settings_acoustid_connect_again">Conectează din nou</string>
+    <string name="settings_acoustid_paste">Lipește o cheie</string>
+    <string name="settings_acoustid_waiting">Se așteaptă aprobarea ta</string>
+    <string name="settings_acoustid_waiting_text">Aprobă Tiggidy Taggidy pe acoustid.org, în contul tău. Aplicația observă singură.</string>
+    <string name="settings_acoustid_open_again">Deschide linkul din nou</string>
+    <string name="settings_acoustid_cancel">Anulează</string>
+    <string name="settings_acoustid_connected">Conectat</string>
+    <string name="settings_acoustid_ending">Cheie care se termină în …%1$s</string>
+    <string name="settings_acoustid_connected_text">Piesele sunt recunoscute acum și după sunet.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">%1$d piesă negăsită până acum primește o nouă șansă la următoarea rulare.</item>
+        <item quantity="few">%1$d piese negăsite până acum primesc o nouă șansă la următoarea rulare.</item>
+        <item quantity="other">%1$d de piese negăsite până acum primesc o nouă șansă la următoarea rulare.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Elimină cheia</string>
+    <string name="settings_acoustid_paste_title">Lipește cheia ta AcoustID</string>
+    <string name="settings_acoustid_paste_text">acoustid.org o arată pe pagina cheii API după ce te conectezi.</string>
+    <string name="settings_acoustid_paste_label">Cheia ta</string>
+    <string name="settings_acoustid_paste_refused">AcoustID nu acceptă această cheie. Verific-o pe acoustid.org.</string>
+    <string name="settings_acoustid_paste_save">Salvează</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">Despre aplicație</string>
+    <string name="settings_licences_sub">Aplicația, bibliotecile ei și modelele</string>
+    <string name="settings_report_title">Raportează o greșeală de traducere</string>
+    <string name="settings_report_sub">Textele în română sunt traduse de o IA. Sună ceva greșit? Spune pe GitHub.</string>
+    <string name="licences_title">Licențe</string>
+    <string name="licences_app">Această aplicație</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Nu fac parte din aplicație; se descarcă doar cu acordul tău.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, necomercial</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow: declarat MIT, dar publicat fără textul licenței. Licențele modelelor din care a învățat sunt neclare, posibil necomerciale.</string>
+    <string name="licences_gm_hint">Nu fac parte din aplicație; se descarcă doar cu acordul tău, nemodificate, de la github.com/niklastshiang/models și se verifică cu SHA-256.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, necomercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, necomercial · Music Technology Group, Universitat Pompeu Fabra · capul MTG-Jamendo pentru atmosferă și temă peste EffNet</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, necomercial · Music Technology Group, Universitat Pompeu Fabra · cuantizat și convertit în ONNX de Xenova, nu de autori · Alonso-Jiménez, Serra, Bogdanov: „Efficient Supervised Training of Audio Transformers for Music Representation Learning”, ISMIR 2023</string>
+    <string name="licences_libraries">Biblioteci</string>
+    <string name="licences_libraries_hint">Incluse în aplicație, de la A la Z. Atinge una ca să îi citești licența.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, conform declarației</string>
+    <string name="licences_page">Pagina proiectului</string>
+    <string name="licences_no_text">Această bibliotecă nu publică un text de licență. Cargo.toml-ul ei declară licența %1$s.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Calm</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Întunecat</string>
+    <string name="mood_deep">Profund</string>
+    <string name="mood_dramatic">Dramatic</string>
+    <string name="mood_dream">Visător</string>
+    <string name="mood_emotional">Emoționant</string>
+    <string name="mood_energetic">Energic</string>
+    <string name="mood_epic">Epic</string>
+    <string name="mood_fun">Distractiv</string>
+    <string name="mood_funny">Amuzant</string>
+    <string name="mood_groovy">Groovy</string>
+    <string name="mood_happy">Fericit</string>
+    <string name="mood_heavy">Greu</string>
+    <string name="mood_hopeful">Plin de speranță</string>
+    <string name="mood_inspiring">Inspirator</string>
+    <string name="mood_love">Dragoste</string>
+    <string name="mood_meditative">Meditativ</string>
+    <string name="mood_melancholic">Melancolic</string>
+    <string name="mood_motivational">Motivant</string>
+    <string name="mood_party">Petrecere</string>
+    <string name="mood_positive">Pozitiv</string>
+    <string name="mood_powerful">Puternic</string>
+    <string name="mood_relaxing">Relaxant</string>
+    <string name="mood_romantic">Romantic</string>
+    <string name="mood_sad">Trist</string>
+    <string name="mood_sexy">Sexy</string>
+    <string name="mood_soft">Blând</string>
+    <string name="mood_upbeat">Vioi</string>
+    <string name="mood_uplifting">Înălțător</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Agresiv</string>
+    <string name="mood_relaxed">Relaxat</string>
+    <!-- The card "Suggestions" of the song view (SPEC-suggestions 8; drawing release7/song-manual.html) -->
+    <string name="song_sugg_title">Sugestii</string>
+    <plurals name="song_sugg_ticked">
+        <item quantity="one">Bifate: %1$d din %2$d. În fișierul tău ajunge doar ce este bifat.</item>
+        <item quantity="few">Bifate: %1$d din %2$d. În fișierul tău ajunge doar ce este bifat.</item>
+        <item quantity="other">Bifate: %1$d din %2$d. În fișierul tău ajunge doar ce este bifat.</item>
+    </plurals>
+    <string name="song_sugg_nothing_ticked">Nu este bifat nimic, așa că nu ajunge nimic în fișierul tău.</string>
+    <string name="song_sugg_fills">completează</string>
+    <string name="song_sugg_mends">corectează</string>
+    <string name="song_sugg_differs">schimbă ce există</string>
+    <string name="song_sugg_item_title_and_artist">Titlu și artist</string>
+    <string name="song_sugg_item_lyrics">Versuri</string>
+    <string name="song_sugg_now">Acum: %1$s</string>
+    <string name="song_sugg_suggested">Sugerat: %1$s</string>
+    <string name="song_sugg_empty">gol</string>
+    <string name="song_sugg_no_lyrics">niciunele</string>
+    <string name="song_sugg_no_cover">niciuna</string>
+    <string name="song_sugg_lyrics_synced">sincronizate</string>
+    <string name="song_sugg_lyrics_plain">simple, fără timpi</string>
+    <string name="song_sugg_lyrics_instrumental">instrumentală</string>
+    <plurals name="song_sugg_read">
+        <item quantity="one">Citește %1$d vers</item>
+        <item quantity="few">Citește %1$d versuri</item>
+        <item quantity="other">Citește %1$d de versuri</item>
+    </plurals>
+    <string name="song_sugg_lyrics_title">Versurile sugerate</string>
+    <string name="song_sugg_lyrics_close">Închide</string>
+    <string name="song_sugg_px">%1$d × %2$d px</string>
+    <string name="song_sugg_source_reason">%1$s · %2$s</string>
+    <string name="song_sugg_reason_swapped">titlul și artistul par inversate</string>
+    <string name="song_sugg_reason_misspelt">scris diferit</string>
+    <string name="song_sugg_reason_heard">Recunoscută după sunet · etichetele indică alta</string>
+    <string name="song_sugg_cover_now">Coperta actuală</string>
+    <string name="song_sugg_cover_new">Coperta sugerată</string>
+    <string name="song_sugg_source">Sursă: %1$s</string>
+    <string name="song_sugg_source_lrclib">LRCLIB</string>
+    <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
+    <string name="song_sugg_source_musicbrainz_album">MusicBrainz · același album „%1$s”</string>
+    <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Coperta ta, micșorată</string>
+    <string name="song_sugg_source_album_cover">Altă piesă de pe album</string>
+    <string name="song_sugg_source_measured">Măsurat pe telefonul tău</string>
+    <string name="song_sugg_source_heard">Recunoscut după ureche pe telefonul tău</string>
+    <string name="song_sugg_source_aligned">Sincronizate pe telefonul tău</string>
+    <string name="song_sugg_source_cleaning">Curățat de aplicație</string>
+    <string name="song_sugg_source_instrumental">Marcată ca instrumentală de aplicație</string>
+    <string name="song_sugg_own">Alegerea ta de pe această pagină înlocuiește această sugestie.</string>
+    <string name="song_sugg_accept">Acceptă</string>
+    <string name="song_sugg_decline_all">Refuză tot</string>
+    <string name="song_sugg_working">O clipă…</string>
+    <string name="song_sugg_allow">Permite</string>
+    <string name="song_sugg_foot">Ce lași nebifat rămâne cum este în fișier și aplicația nu mai sugerează acel lucru. „Desfă schimbarea” de mai jos desface totul dintr-o dată.</string>
+    <string name="song_sugg_foot_own">Ce ai schimbat pe această pagină se scrie odată cu ele.</string>
+    <string name="song_sugg_done">Gata: ce ai bifat este în fișier.</string>
+    <string name="song_sugg_done_own">Este acolo și ce ai schimbat pe această pagină.</string>
+    <string name="song_sugg_done_declined">Ce ai debifat nu mai este sugerat de aplicație.</string>
+    <string name="song_sugg_done_waiting">Alte sugestii încă așteaptă răspunsul tău.</string>
+    <string name="song_sugg_undo_offered">„Desfă schimbarea” de mai jos desface asta dintr-o dată.</string>
+    <string name="song_sugg_lrc_only">S-au scris doar versurile, într-un fișier .lrc lângă piesă: acest tip de fișier nu poate păstra restul, care rămâne sugestie.</string>
+    <string name="song_sugg_lrc_only_own">Nici ce ai schimbat pe această pagină nu a putut fi scris.</string>
+    <string name="song_sugg_card_changed">Sugestiile s-au schimbat cât te uitai. Aplicația le-a citit din nou și ți-a păstrat bifele unde rândul este același. Nu s-a scris nimic.</string>
+    <string name="song_sugg_behind">Pagina era cu un pas în urma fișierului. Aplicația a citit piesa din nou; mai uită-te o dată la sugestii. Nu s-a scris nimic.</string>
+    <string name="song_sugg_changed">Tu sau altă aplicație ați schimbat fișierul după ce au fost găsite aceste sugestii. Ele nu mai există, iar pentru aplicație piesa este din nou nouă. Nu s-a scris nimic.</string>
+    <string name="song_sugg_gone">Fișierul nu mai există sau nu poate fi deschis acum. Nu s-a scris nimic.</string>
+    <string name="song_sugg_refused">Aplicația nu are încă voie să schimbe fișiere muzicale. Permite asta și atinge din nou Acceptă. Nu s-a scris nimic.</string>
+    <string name="song_sugg_busy">Aplicația lucrează acum la această piesă. Atinge din nou Acceptă peste o clipă. Nu s-a scris nimic.</string>
+    <string name="song_sugg_no_room">Nu este destul spațiu pe telefon pentru copia de rezervă. Nu s-a scris nimic.</string>
+    <string name="song_sugg_failed">Scrierea nu a reușit, fișierul este ca înainte. Sugestiile sunt încă aici.</string>
+    <string name="song_sugg_unclear">Scrierea s-a încheiat cu o eroare și aplicația nu știe ce conține fișierul acum. L-a citit din nou; va fi verificat la următoarea pornire a aplicației.</string>
+    <string name="song_sugg_nothing_waiting">Nu mai așteaptă nimic la această piesă. Nu s-a scris nimic.</string>
+    <string name="song_sugg_none_ticked">Nu era bifat nimic. Nu s-a scris nimic.</string>
+    <string name="song_sugg_picture_missing">Coperta aleasă nu mai poate fi citită. Nu s-a scris nimic.</string>
+    <string name="song_sugg_unsupported">Aplicația nu poate scrie acest tip de fișier și nu există versuri de pus alături. Nu s-a scris nimic.</string>
+    <string name="song_sugg_declined">Refuzat. Aplicația nu mai sugerează asta cât timp conținutul fișierului rămâne același. Poți reveni la „Refuzat de tine”.</string>
+    <string name="song_declined_title">Refuzat de tine</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
+    <string name="song_declined_text">Aplicația nu mai sugerează asta cât timp conținutul fișierului rămâne același.</string>
+    <string name="song_declined_back">Sugerează totuși</string>
+    <string name="song_declined_back_for">Sugerează totuși %1$s</string>
+    <string name="song_declined_acc_name">titlul și artistul</string>
+    <string name="song_declined_acc_album">albumul</string>
+    <string name="song_declined_acc_year">anul</string>
+    <string name="song_declined_acc_track">numărul piesei</string>
+    <string name="song_declined_acc_cover">coperta</string>
+    <string name="song_declined_acc_lyrics">versurile</string>
+    <string name="song_declined_acc_genre">genul</string>
+    <string name="song_declined_acc_mood">atmosfera</string>
+    <string name="song_declined_acc_bpm">BPM</string>
+    <string name="song_declined_acc_album_artist">artistul albumului</string>
+    <string name="song_declined_acc_disc">numărul discului</string>
+    <string name="song_declined_acc_loudness">volumul</string>
+    <string name="song_declined_done_back">Sugestia a revenit.</string>
+    <string name="song_declined_done">Aplicația verifică din nou %1$s la următoarea rulare.</string>
+    <string name="song_declined_done_charger">Aplicația verifică din nou %1$s data viitoare când telefonul se încarcă.</string>
+    <string name="song_declined_gone">Acest refuz nu mai exista deja.</string>
+    <string name="song_declined_changed">Fișierul s-a schimbat între timp. Aici nu s-a schimbat nimic.</string>
+    <string name="song_declined_failed">Nu a reușit. Nu s-a schimbat nimic.</string>
+    <string name="song_declined_busy">Aplicația lucrează acum la această piesă. Încearcă din nou peste o clipă. Nu s-a schimbat nimic.</string>
+    <string name="song_sugg_declined_waiting">Sugestii mai noi încă așteaptă răspunsul tău.</string>
+    <plurals name="song_bar_waiting">
+        <item quantity="one">%1$d element așteaptă răspunsul tău</item>
+        <item quantity="few">%1$d elemente așteaptă răspunsul tău</item>
+        <item quantity="other">%1$d de elemente așteaptă răspunsul tău</item>
+    </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Mai multe</string>
+    <string name="song_look">Caută sugestii</string>
+    <string name="song_look_hint">Caută acum, cu ce ține minte aplicația.</string>
+    <string name="song_look_running">Se caută…</string>
+    <string name="song_look_note_running">Aplicația caută sugestii pentru această piesă.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">S-a găsit %1$d sugestie.</item>
+        <item quantity="few">S-au găsit %1$d sugestii.</item>
+        <item quantity="other">S-au găsit %1$d de sugestii.</item>
+    </plurals>
+    <string name="song_look_written">Aplicația a scris în fișier ce a găsit.</string>
+    <string name="song_look_unanswered">Fără răspuns: %1$s, așa că ar putea lipsi ceva.</string>
+    <string name="song_look_nothing">Fără bis: nimic nou de sugerat.</string>
+    <string name="song_look_no_network">Nu este rețea, așa că nu s-a căutat nimic.</string>
+    <string name="song_look_no_answer">Fără răspuns: %1$s. Încearcă mai târziu.</string>
+    <string name="song_look_busy">Aplicația lucrează acum la alte piese. Încearcă din nou peste o clipă. Nu s-a schimbat nimic.</string>
+    <string name="song_look_left_alone">Aplicația lasă deocamdată această piesă în pace. „Ia-o de la capăt” din meniu o aduce înapoi.</string>
+    <string name="song_look_not_allowed">Aplicația nu are încă voie să schimbe fișiere muzicale. Nu s-a schimbat nimic.</string>
+    <string name="song_look_gone">Această piesă nu mai este pe telefon.</string>
+    <string name="song_look_failed">Căutarea nu a reușit. Încearcă mai târziu.</string>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d sugestie</item>
+        <item quantity="few">%1$d sugestii</item>
+        <item quantity="other">%1$d de sugestii</item>
+    </plurals>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d piesă are sugestii</item>
+        <item quantity="few">%1$d piese au sugestii</item>
+        <item quantity="other">%1$d de piese au sugestii</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d piesă are sugestii, se pot accepta direct: %2$d.</item>
+        <item quantity="few">%1$d piese au sugestii, se pot accepta direct: %2$d.</item>
+        <item quantity="other">%1$d de piese au sugestii, se pot accepta direct: %2$d.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d ar schimba ceva ce există deja; la ea te uiți tu.</item>
+        <item quantity="few">%1$d ar schimba ceva ce există deja; la ele te uiți tu.</item>
+        <item quantity="other">%1$d ar schimba ceva ce există deja; la ele te uiți tu.</item>
+    </plurals>
+    <string name="list_sugg_text">Aplicația a pregătit totul și încă nu a scris nimic în fișierele tale.</string>
+    <string name="list_sugg_look">Uită-te</string>
+    <string name="list_sugg_accept_all">Acceptă tot</string>
+    <string name="list_accept_title">Accepți completările și corecturile?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d piesă</item>
+        <item quantity="few">%1$d piese</item>
+        <item quantity="other">%1$d de piese</item>
+    </plurals>
+    <string name="list_accept_write">Aplicația scrie în %1$s ce este bifat: completează ce lipsește și corectează greșeli.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">La încă %1$d piesă ar schimba ceva ce există deja; la ea te uiți tu.</item>
+        <item quantity="few">La încă %1$d piese ar schimba ceva ce există deja; la ele te uiți tu.</item>
+        <item quantity="other">La încă %1$d de piese ar schimba ceva ce există deja; la ele te uiți tu.</item>
+    </plurals>
+    <string name="list_accept_undo">„%1$s” desface totul dintr-o dată.</string>
+    <string name="list_accept_confirm">Acceptă completările și corecturile</string>
+    <string name="list_accept_label">Se scriu sugestiile</string>
+    <string name="list_accept_progress_title">Se scriu sugestiile · piesa %1$d din %2$d</string>
+    <string name="list_accept_idle">Pornim: un, doi, trei…</string>
+    <string name="list_accept_cancelling">Aplicația termină piesa pe care o scrie acum, apoi se oprește. Poate dura puțin.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Sugestii acceptate</string>
+    <string name="list_accept_end_done_none">Nu s-a scris nimic</string>
+    <string name="list_accept_end_cancelled">Oprită</string>
+    <string name="list_accept_end_no_write_access">Aplicația nu îți poate schimba muzica</string>
+    <string name="list_accept_end_no_room">Nu este destul spațiu</string>
+    <string name="list_accept_end_battery_low">Oprită: baterie descărcată</string>
+    <string name="list_accept_end_unreadable">Rularea nu a putut continua</string>
+    <string name="list_accept_end_interrupted">Rularea a fost întreruptă prea des</string>
+    <string name="list_accept_why_done">Fiecare piesă din rulare este rezolvată.</string>
+    <string name="list_accept_why_cancelled">Ai oprit-o tu. Ce s-a scris rămâne; celelalte piese încă așteaptă.</string>
+    <string name="list_accept_why_no_write_access">Aplicația nu are (sau nu mai are) voie să îți schimbe fișierele muzicale, așa că s-a oprit. Ce s-a scris rămâne; celelalte piese încă așteaptă.</string>
+    <string name="list_accept_why_no_room">Nu mai este spațiu pe telefon pentru copiile de rezervă, așa că aplicația s-a oprit. Ce s-a scris rămâne; celelalte piese încă așteaptă.</string>
+    <string name="list_accept_why_battery_low">Telefonul nu se încarcă și bateria este descărcată, așa că aplicația s-a oprit. Ce s-a scris rămâne; celelalte piese încă așteaptă.</string>
+    <string name="list_accept_why_unreadable">Aplicația nu și-a putut citi planul pentru această rulare, așa că s-a oprit. Ce s-a scris rămâne și poate fi desfăcut; celelalte piese încă așteaptă.</string>
+    <string name="list_accept_why_interrupted">Rularea a fost întreruptă iar și iar fără progres, așa că aplicația s-a oprit. Ce s-a scris rămâne; celelalte piese încă așteaptă.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d piesă nu a fost scrisă:</item>
+        <item quantity="few">%1$d piese nu au fost scrise:</item>
+        <item quantity="other">%1$d de piese nu au fost scrise:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">Nu s-a mai ajuns la %1$d piesă; sugestiile ei încă așteaptă.</item>
+        <item quantity="few">Nu s-a mai ajuns la %1$d piese; sugestiile lor încă așteaptă.</item>
+        <item quantity="other">Nu s-a mai ajuns la %1$d de piese; sugestiile lor încă așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">A fost scrisă %1$d piesă.</item>
+        <item quantity="few">Au fost scrise %1$d piese.</item>
+        <item quantity="other">Au fost scrise %1$d de piese.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d piesă a primit doar versurile, într-un fișier .lrc alături.</item>
+        <item quantity="few">%1$d piese au primit doar versurile, în fișiere .lrc alături.</item>
+        <item quantity="other">%1$d de piese au primit doar versurile, în fișiere .lrc alături.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d piesă nu mai avea nimic de scris: s-a răspuns între timp.</item>
+        <item quantity="few">%1$d piese nu mai aveau nimic de scris: s-a răspuns între timp.</item>
+        <item quantity="other">%1$d de piese nu mai aveau nimic de scris: s-a răspuns între timp.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d piesă a primit alte sugestii după întrebare; ele așteaptă răspunsul tău.</item>
+        <item quantity="few">%1$d piese au primit alte sugestii după întrebare; ele așteaptă răspunsul tău.</item>
+        <item quantity="other">%1$d de piese au primit alte sugestii după întrebare; ele așteaptă răspunsul tău.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d piesă a fost schimbată de tine sau de altă aplicație; sugestiile ei nu mai există și aplicația o ia drept nouă.</item>
+        <item quantity="few">%1$d piese au fost schimbate de tine sau de altă aplicație; sugestiile lor nu mai există și aplicația le ia drept noi.</item>
+        <item quantity="other">%1$d de piese au fost schimbate de tine sau de altă aplicație; sugestiile lor nu mai există și aplicația le ia drept noi.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d piesă nu mai există sau nu poate fi deschisă.</item>
+        <item quantity="few">%1$d piese nu mai există sau nu pot fi deschise.</item>
+        <item quantity="other">%1$d de piese nu mai există sau nu pot fi deschise.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d piesă: Android nu a permis schimbarea; sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese: Android nu a permis schimbarea; sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese: Android nu a permis schimbarea; sugestiile lor așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d piesă a fost folosită tot timpul de aplicație; sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese au fost folosite tot timpul de aplicație; sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese au fost folosite tot timpul de aplicație; sugestiile lor așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d piesă: telefonul nu observase încă ultima schimbare a fișierului, așa că aplicația nu s-a atins de ea; sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese: telefonul nu observase încă ultima schimbare a fișierelor, așa că aplicația nu s-a atins de ele; sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese: telefonul nu observase încă ultima schimbare a fișierelor, așa că aplicația nu s-a atins de ele; sugestiile lor așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d piesă: fără spațiu pentru copia de rezervă; sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese: fără spațiu pentru copia de rezervă; sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese: fără spațiu pentru copia de rezervă; sugestiile lor așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d piesă nu a putut fi scrisă; fișierul este ca înainte și sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese nu au putut fi scrise; fișierele sunt ca înainte și sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese nu au putut fi scrise; fișierele sunt ca înainte și sugestiile lor așteaptă.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d piesă s-a încheiat cu o eroare și aplicația nu știe ce conține fișierul; verifică la următoarea pornire.</item>
+        <item quantity="few">%1$d piese s-au încheiat cu o eroare și aplicația nu știe ce conțin fișierele; verifică la următoarea pornire.</item>
+        <item quantity="other">%1$d de piese s-au încheiat cu o eroare și aplicația nu știe ce conțin fișierele; verifică la următoarea pornire.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d piesă este de un tip de fișier pe care aplicația nu îl poate scrie; sugestiile ei așteaptă.</item>
+        <item quantity="few">%1$d piese sunt de un tip de fișier pe care aplicația nu îl poate scrie; sugestiile lor așteaptă.</item>
+        <item quantity="other">%1$d de piese sunt de un tip de fișier pe care aplicația nu îl poate scrie; sugestiile lor așteaptă.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">O rulare este deja în curs; cardul arată cât a avansat.</string>
+    <string name="list_accept_note_nothing_to_write">Nu mai așteaptă nimic ce aplicația poate scrie. Nu s-a pornit nimic.</string>
+    <string name="list_accept_note_could_not_start">Rularea nu a putut fi pornită. Nu s-a scris nimic.</string>
+    <string name="list_accept_note_run_not_last">Această rulare nu mai este cea mai nouă, așa că nu s-a desfăcut nimic.</string>
+    <string name="list_accept_note_could_not_ask">Aplicația nu a putut citi ce așteaptă. Nu s-a pornit nimic.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Aplicația lucrează direct sau întreabă întâi?</string>
+    <string name="setup_mode_text">Alege cum lucrează aplicația cu fișierele tale muzicale.</string>
+    <string name="setup_mode_state_off">Încă neales</string>
+    <string name="setup_mode_state_on">Ales</string>
+    <string name="mode_group">Cum lucrează aplicația</string>
+    <string name="mode_auto_title">Fă-o direct</string>
+    <string name="mode_manual_title">Întreabă întâi</string>
+    <string name="setup_mode_auto_text">Aplicația completează imediat ce lipsește și îmbunătățește și ce există: titluri, artiști, genuri și coperți. Alte schimbări doar le sugerează.</string>
+    <string name="setup_mode_manual_text">Aplicația pregătește totul și scrie doar cu acordul tău.</string>
+    <string name="setup_mode_note_auto">Aplicația îți schimbă singură fișierele muzicale. Completează etichete, coperți și versuri și îmbunătățește și ce există. Fiecare schimbare are la piesă „%1$s”. Poți modifica asta mai târziu în setări.</string>
+    <string name="setup_mode_note_manual">Aplicația îți schimbă fișierele muzicale doar când accepți ceva: etichete, coperți și versuri. Fiecare schimbare are la piesă „%1$s”. Poți modifica asta mai târziu în setări.</string>
+    <string name="setup_existing_note_unknown">Se prelucrează și piesele care sunt deja pe telefon. Durează multe nopți.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">Se prelucrează și %1$d piesă care este deja pe telefon. Durează multe nopți.</item>
+        <item quantity="few">Se prelucrează și cele %1$d piese care sunt deja pe telefon. Durează multe nopți.</item>
+        <item quantity="other">Se prelucrează și cele %1$d de piese care sunt deja pe telefon. Durează multe nopți.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">Se prelucrează și %1$d piesă care este deja pe telefon.</item>
+        <item quantity="few">Se prelucrează și cele %1$d piese care sunt deja pe telefon.</item>
+        <item quantity="other">Se prelucrează și cele %1$d de piese care sunt deja pe telefon.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Se prelucrează doar piesele noi. Poți modifica asta mai târziu în setări.</string>
+    <string name="setup_bar_title">Ce îi trebuie unei piese ca să urce pe scena ta?</string>
+    <string name="setup_bar_text">Alege ce îi trebuie unei piese ca să îndeplinească criteriile. Ce dezactivezi nu se verifică și nu se prelucrează.</string>
+    <string name="setup_bar_state_off">Încă neales</string>
+    <string name="setup_bar_state_on">Ales</string>
+    <string name="setup_bar_line_album">Caută albumul, dacă lipsește.</string>
+    <string name="setup_bar_line_year">Caută anul, dacă lipsește.</string>
+    <string name="setup_bar_line_track">Caută numărul piesei, dacă lipsește.</string>
+    <string name="setup_bar_line_mood">Recunoaște după ureche atmosfera unei piese. Necesită descărcarea unor modele.</string>
+    <string name="setup_bar_line_lyrics">Găsește versuri cu timpi sau le sincronizează pe telefon. Necesită descărcarea unor modele.</string>
+    <string name="setup_bar_line_quality">Semnalează piesele de calitate slabă.</string>
+    <string name="setup_bar_note">Poți modifica asta mai târziu în setări, la „Criteriile tale”.</string>
+    <string name="setup_bar_nothing">Cu totul dezactivat, aplicația are seară liberă și nu face nimic.</string>
+    <string name="settings_mode_text">Aplicația lucrează direct sau întreabă întâi? Îți schimbă fișierele muzicale doar cum alegi aici.</string>
+    <string name="settings_mode_auto_sub">Completează ce lipsește și îmbunătățește titluri, artiști, genuri și coperți fără să întrebe; alte schimbări sunt doar sugerate</string>
+    <string name="settings_mode_manual_sub">Pregătește totul și nu scrie nimic fără acordul tău</string>
+    <string name="settings_mode_q_title">Înapoi la „Fă-o direct”?</string>
+    <string name="settings_mode_q_text">Aplicația scrie atunci în %1$s ce a pregătit: completează ce lipsește și corectează greșeli. Ce ar schimba ceva deja existent rămâne sugestie, iar ce ai refuzat rămâne refuzat.</string>
+    <string name="settings_mode_q_confirm">Schimbă</string>
+    <string name="settings_mode_note_manual">De acum, aplicația nu mai scrie nimic singură. O piesă care se scrie chiar în acest moment este încă terminată.</string>
+    <string name="settings_mode_note_manual_run">De acum, aplicația nu mai scrie nimic singură. O piesă care se scrie chiar în acest moment este încă terminată, iar rularea „Acceptă tot” continuă până se încheie sau o anulezi în listă.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">Aplicația scrie acum în %1$d piesă. Lista arată cât a avansat.</item>
+        <item quantity="few">Aplicația scrie acum în %1$d piese. Lista arată cât a avansat.</item>
+        <item quantity="other">Aplicația scrie acum în %1$d de piese. Lista arată cât a avansat.</item>
+    </plurals>
+    <string name="settings_mode_note_running">O rulare „Acceptă tot” este în curs. Aplicația rămâne la „Întreabă întâi”; schimbă din nou după ce se încheie.</string>
+    <string name="settings_mode_note_could_not_ask">Aplicația nu a putut număra ce așteaptă, așa că rămâne la „Întreabă întâi”.</string>
+    <string name="settings_mode_note_could_not_start">Aplicația nu a putut începe scrierea, așa că rămâne la „Întreabă întâi”. Nu s-a scris nimic.</string>
+    <string name="settings_mode_note_could_not_save">Alegerea nu a putut fi salvată, așa că aplicația rămâne cum era.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">Aplicația scrie în %d piesă, cum ai acceptat, dar „Fă-o direct” nu a putut fi salvat: aplicația rămâne la „Întreabă întâi”.</item>
+        <item quantity="few">Aplicația scrie în %d piese, cum ai acceptat, dar „Fă-o direct” nu a putut fi salvat: aplicația rămâne la „Întreabă întâi”.</item>
+        <item quantity="other">Aplicația scrie în %d de piese, cum ai acceptat, dar „Fă-o direct” nu a putut fi salvat: aplicația rămâne la „Întreabă întâi”.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">Alegerea nu a putut fi salvată. Încearcă din nou.</string>
+    <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
+    <string name="news_label">Noutăți în versiunea %1$d</string>
+    <string name="news_tick">Anunță-mă din nou după următoarea actualizare</string>
+    <string name="news_close">Am înțeles</string>
+    <string name="news_settings_title">Noutăți</string>
+    <string name="news_settings_switch">Noutăți după o actualizare</string>
+    <string name="news_settings_switch_sub">O fereastră spune ce e nou într-o versiune, la prima ei deschidere</string>
+    <string name="news_settings_open">Ce e nou</string>
+    <string name="news_settings_open_sub">Arată din nou noutățile acestei versiuni</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Setări, proaspăt placate.</string>
+    <string name="news_9_1_title">Setările ca plăci</string>
+    <string name="news_9_1_text">Fiecare placă arată printr-o imagine și un rând cum este setată acea parte. O atingere o deschide.</string>
+    <string name="news_9_2_title">O bară jos</string>
+    <string name="news_9_2_text">Piese, Sugestii, Jurnal și Setări sunt la o atingere distanță. „Prelucrează acum” este butonul de lângă.</string>
+    <string name="news_9_3_title">Jurnalul</string>
+    <string name="news_9_3_text">Zi de zi arată ce a schimbat aplicația la piesele tale, înainte și după.</string>
+    <string name="news_9_4_title">Identifică tu o piesă</string>
+    <string name="news_9_4_text">Dacă aplicația nu recunoaște o piesă, o cauți și alegi rezultatul potrivit. Butonul este la piesă.</string>
+    <string name="news_9_5_title">Excluse</string>
+    <string name="news_9_5_text">Aplicația nu se mai atinge de dosarele și piesele pe care le excluzi. Găsești asta în setări și în meniul unei piese.</string>
+    <string name="news_10_catcher">Versuri în tempo dublu</string>
+    <string name="news_10_1_title">Versuri sincronizate mai repede</string>
+    <string name="news_10_1_text">Sincronizarea versurilor unei piese durează acum cam 5 minute în loc de 10. Pentru asta, aplicația descarcă o dată un model mai mic (26 MB, prin Wi-Fi).</string>
+    <string name="news_10_2_title">Toate piesele la fel de tare</string>
+    <string name="news_10_2_text">Aplicația măsoară volumul în timpul încărcării și îl scrie în piesă. Playerele care cunosc ReplayGain redau atunci toate piesele la fel de tare. La început este dezactivat, la „Criteriile tale”.</string>
+    <string name="news_10_3_title">Artistul albumului și numărul discului</string>
+    <string name="news_10_3_text">Încă două puncte pentru criteriile tale: albumele cu invitați rămân întregi, iar albumele duble sunt puse în ordine. Și ele sunt dezactivate la început.</string>
+    <string name="news_10_4_title">Coperți mai mari</string>
+    <string name="news_10_4_text">„Calitatea coperții” înseamnă acum 500, 800 sau 1000 de pixeli. Coperțile sub alegerea ta sunt căutate din nou. Aplicația micșorează coperțile mari doar dacă vrei tu.</string>
+    <string name="news_10_5_title">Piese noi, numărate</string>
+    <string name="news_10_5_text">Un număr la „Piese” spune câte piese noi nu ai văzut încă. Dispare după ce te-ai uitat.</string>
+    <string name="news_11_catcher">Asta merge până la unsprezece</string>
+    <string name="news_11_1_title">Nouă limbi noi</string>
+    <string name="news_11_1_text">Aplicația vorbește acum și franceză, italiană, spaniolă, poloneză, română, neerlandeză, portugheză, turcă și ucraineană.</string>
+    <string name="news_11_2_title">Limba pe care o vrei</string>
+    <string name="news_11_2_text">Aplicația vorbește limba telefonului tău. Poți alege alta doar pentru ea, în setările Android, la limbile aplicațiilor.</string>
+    <string name="news_11_3_title">A–Z cu litere chirilice</string>
+    <string name="news_11_3_text">Artiștii și piesele cu nume chirilice au acum propriile litere, după Z.</string>
+    <string name="news_11_4_title">Sună ceva greșit?</string>
+    <string name="news_11_4_text">O IA a scris și a tradus textele. Spune ce nu e în regulă: în setări, la „Despre aplicație”, cu „Raportează o greșeală de traducere”.</string>
+    <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
+    <string name="news_8_1_title">Ce face aplicația</string>
+    <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>
+    <string name="news_8_2_title">Refuzat de tine</string>
+    <string name="news_8_2_text">Ce ai refuzat așteaptă la piesă, la „Refuzat de tine”. „Sugerează totuși” aduce înapoi; „Ia-o de la capăt”, în meniul piesei, o pornește de la zero.</string>
+    <string name="news_8_3_title">Ce a schimbat aplicația</string>
+    <string name="news_8_3_text">Piesa arată ce a schimbat aplicația, înainte și după. Fiecare schimbare poate fi desfăcută.</string>
+    <string name="news_8_4_title">Două comutatoare pentru coperți</string>
+    <string name="news_8_4_text">În setări, „Completează coperțile care lipsesc” și „Îmbunătățește coperțile existente” sunt acum două comutatoare.</string>
+    <string name="news_8_5_title">Ce schimbă „Fă-o direct”</string>
+    <string name="news_8_5_text">Setările spun acum ce schimbă cu adevărat „Fă-o direct”, înainte să activezi.</string>
+    <string name="news_7_catcher">Aplicația scrie din nou și, dacă vrei, întreabă întâi.</string>
+    <string name="news_7_1_title">Întreabă întâi</string>
+    <string name="news_7_1_text">Aplicația pregătește totul și scrie doar cu acordul tău. Alegi asta în setări, la Lucru.</string>
+    <string name="news_7_2_title">Sugestii</string>
+    <string name="news_7_2_text">Vezi fiecare schimbare ca „înainte → după” și bifezi ce vrei.</string>
+    <string name="news_7_3_title">Ajunge să o deschizi o dată</string>
+    <string name="news_7_3_text">Versiunile mai noi de GrapheneOS lasă aplicația să scrie doar după ce a fost deschisă. O notificare îți amintește asta după descărcări noi.</string>
+</resources>

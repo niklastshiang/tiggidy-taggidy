@@ -53,7 +53,8 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
     its file name. New and existing songs stand together. The comparison is that of the app's
     language (ä next to a), without case; "The Beatles" stands under T.
 11. **Letters:** a header per letter, the first of what the song is sorted by; an accent counts as
-    its letter. Digits, signs and other scripts stand under "#" at the end. No group is folded and
+    its letter. After Z come the Cyrillic letters, in the order of the Ukrainian alphabet
+    (`SPEC-languages.md` 4, release 11). Digits, signs and other scripts stand under "#" at the end. No group is folded and
     no song has the large card of the current week.
 12. **The letter bar** at the right edge, only in A–Z and not while searching: one entry per
     letter that has songs. A tap or a drag goes to the letter's header, and a drag shows the
@@ -78,13 +79,13 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
   song that was just finished is not hidden at once.
 - Every word must occur (1), rather than any of them.
 - "The" is not skipped (10): which words to skip depends on the language.
-- Other scripts stand together under "#" (11).
+- Other scripts stand together under "#" (11); since release 11 Cyrillic has its own letters.
 
 ## Tech Stack
 
 Kotlin, in pure classes next to `ListStateBuilder`. Comparison and letters with the platform's
 `android.icu.text.Collator` and `java.text.Normalizer`, the letters of 11 by the app itself
-(`AlphabeticIndex` gives other scripts letters of their own). What the bar says of a
+(`AlphabeticIndex` gives every other script letters of its own). What the bar says of a
 song is remembered from one build of the list to the next: asking for 800 songs took 6 s on the
 emulator, too long for a tap on the switch or a header. No new dependency.
 

@@ -78,6 +78,8 @@ class PageActions(
     val fix: (StepStatus) -> Unit = {},
     val acoustId: AcoustIdActions = AcoustIdActions(),
     val licences: () -> Unit = {},
+    /** Opens the page where a mistake in the texts is reported. */
+    val report: () -> Unit = {},
     val cleanUp: () -> Unit = {},
     val newsWanted: (Boolean) -> Unit = {},
     val whatIsNew: () -> Unit = {},
@@ -401,13 +403,20 @@ private fun SetupPage(state: SettingsState, onFix: (StepStatus) -> Unit) {
 
 @Composable
 private fun AboutPage(state: SettingsState, actions: PageActions) {
-    LinkRow(
-        stringResource(R.string.licences_title),
-        stringResource(R.string.settings_licences_sub),
-        segmentedShape(0, 1),
-        actions.licences,
-        Modifier.padding(top = 14.dp),
-    )
+    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        LinkRow(
+            stringResource(R.string.licences_title),
+            stringResource(R.string.settings_licences_sub),
+            segmentedShape(0, 2),
+            actions.licences,
+        )
+        LinkRow(
+            stringResource(R.string.settings_report_title),
+            stringResource(R.string.settings_report_sub),
+            segmentedShape(1, 2),
+            actions.report,
+        )
+    }
     Section(R.string.news_settings_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         SwitchRow(

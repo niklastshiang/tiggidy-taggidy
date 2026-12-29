@@ -983,6 +983,8 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Über die App</string>
     <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Modelle</string>
+    <string name="settings_report_title">Fehler in den Texten melden</string>
+    <string name="settings_report_sub">Eine KI hat die Texte geschrieben. Etwas klingt falsch? Sag es auf GitHub.</string>
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1359,6 +1361,15 @@
     <string name="news_10_4_text">„Cover-Qualität“ heißt jetzt 500, 800 oder 1000 Pixel, und Cover unter deiner Auswahl werden neu gesucht. Große Cover verkleinert die App nur noch, wenn du es willst.</string>
     <string name="news_10_5_title">Neue Songs, gezählt</string>
     <string name="news_10_5_text">Eine Zahl bei „Songs“ sagt, wie viele neue Songs du noch nicht gesehen hast. Hast du nachgesehen, ist sie weg.</string>
+    <string name="news_11_catcher">Der hier geht bis elf</string>
+    <string name="news_11_1_title">Neun neue Sprachen</string>
+    <string name="news_11_1_text">Die App spricht jetzt auch Französisch, Italienisch, Spanisch, Polnisch, Rumänisch, Niederländisch, Portugiesisch, Türkisch und Ukrainisch.</string>
+    <string name="news_11_2_title">Die Sprache, die du willst</string>
+    <string name="news_11_2_text">Die App spricht die Sprache deines Handys. Eine andere nur für diese App stellst du in den Android-Einstellungen bei den Sprachen der Apps ein.</string>
+    <string name="news_11_3_title">A–Z mit kyrillischen Buchstaben</string>
+    <string name="news_11_3_text">Interpreten und Songs mit kyrillischen Namen haben jetzt eigene Buchstaben, hinter dem Z.</string>
+    <string name="news_11_4_title">Etwas klingt falsch?</string>
+    <string name="news_11_4_text">Eine KI hat die Texte geschrieben und übersetzt. Sag, was nicht stimmt: in den Einstellungen unter „Über die App“ mit „Fehler in den Texten melden“.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

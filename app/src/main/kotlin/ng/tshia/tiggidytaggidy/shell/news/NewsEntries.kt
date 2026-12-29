@@ -163,6 +163,34 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
+        // The catcher is the owner's choice (2026-12-29); eleven is the release and the languages.
+        NewsEntry(
+            release = 11,
+            catcher = R.string.news_11_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_setup_network,
+                        R.string.news_11_1_title,
+                        R.string.news_11_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_settings,
+                        R.string.news_11_2_title,
+                        R.string.news_11_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_filter,
+                        R.string.news_11_3_title,
+                        R.string.news_11_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_open_page,
+                        R.string.news_11_4_title,
+                        R.string.news_11_4_text,
+                    ),
+                ),
+        ),
     )
 
 /**

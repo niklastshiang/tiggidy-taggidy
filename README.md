@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v10"><strong>Lyrics in double time</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v11"><strong>This one goes to eleven</strong></a>
 </p>
 
 <p align="center">
@@ -58,6 +58,9 @@ It measures the tempo on the phone and writes the BPM where the file has none.
 If you switch them on, it also fills the album artist and the disc number, and measures how loud a song is and writes that
 as ReplayGain, so that players that know it play all songs equally loud. The music itself is not changed. All three are off
 at first.
+
+The app speaks English, German, French, Italian, Spanish, Polish, Romanian, Dutch, Portuguese, Turkish and Ukrainian: the language
+of the phone, or one chosen for this app alone in Android's settings.
 
 It also checks each song's audio: it reads the spectrum, and a file that claims to be lossless or a high
 bitrate but whose spectrum ends where an MP3's would gets a yellow or red quality light with one line that
@@ -176,6 +179,8 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 11 has not been tried on a phone yet**, only by its tests and on an emulator. An AI translated the nine new languages, and
+  no native speaker has read them; "Report a mistake in the texts" in the settings, under "About", is for what reads wrong.
 - **Release 10 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-29, as a second app with a debug build and
   changes to one test song only: the update over release 9 kept all 734 songs and the settings and removed the old model; the
   test song's lyrics (3:37) were timed in 3 min 58 s instead of 10 min 9 s, with 1.2 GB of memory at the most instead of 2.6; a
@@ -215,7 +220,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 10" below).
+  limits of the check were measured on a PC (see "Known in release 11" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -250,7 +255,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 10</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 11</b>: smaller things that are not fixed yet</summary>
 
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
@@ -443,6 +448,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 11:** the app in eleven languages, with a way to report a mistake in the texts; artists with Cyrillic names under
+  letters of their own in A–Z
 - [x] **Release 10:** the loudness measured and written, the album artist and the disc number; larger covers, and large ones
   made smaller only if you want it; a number for the new songs you have not seen
 - [x] **Release 9:** the settings as tiles that show how they are set; a bar at the bottom for songs, suggestions, log and
@@ -540,7 +547,7 @@ subscription the real cost differs; this is what the same work would cost on the
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
 | **Total** | | 153.4 h | 51,062 | 3,973 M | 1,528.84 |
 
-Not in the table: 2026-12-28, the last day of release 8 and all of releases 9 and 10, worked in cloud sessions whose logs the script
+Not in the table: 2026-12-28, the last day of release 8 and all of releases 9 to 11, worked in cloud sessions whose logs the script
 cannot read.
 
 </details>

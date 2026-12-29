@@ -994,6 +994,8 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">About</string>
     <string name="settings_licences_sub">The app, its libraries and the models</string>
+    <string name="settings_report_title">Report a mistake in the texts</string>
+    <string name="settings_report_sub">An AI wrote the texts. Something reads wrong? Say so on GitHub.</string>
     <string name="licences_title">Licences</string>
     <string name="licences_app">This app</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1373,6 +1375,15 @@
     <string name="news_10_4_text">“Cover quality” now means 500, 800 or 1000 pixels, and covers below your choice are looked for again. The app makes large covers smaller only if you want it.</string>
     <string name="news_10_5_title">New songs, counted</string>
     <string name="news_10_5_text">A number on Songs says how many new songs you have not seen yet. It is gone once you have looked.</string>
+    <string name="news_11_catcher">This one goes to eleven</string>
+    <string name="news_11_1_title">Nine new languages</string>
+    <string name="news_11_1_text">The app now also speaks French, Italian, Spanish, Polish, Romanian, Dutch, Portuguese, Turkish and Ukrainian.</string>
+    <string name="news_11_2_title">The language you want</string>
+    <string name="news_11_2_text">The app speaks your phone’s language. You can set another one for this app alone, in Android’s settings under the languages of the apps.</string>
+    <string name="news_11_3_title">A–Z with Cyrillic letters</string>
+    <string name="news_11_3_text">Artists and songs with Cyrillic names have letters of their own now, after the Z.</string>
+    <string name="news_11_4_title">Something reads wrong?</string>
+    <string name="news_11_4_text">An AI wrote and translated the texts. Tell us what is wrong: in the settings, under “About”, with “Report a mistake in the texts”.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

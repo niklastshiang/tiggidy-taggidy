@@ -1,0 +1,1490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_settings">Definições</string>
+    <!-- The bar at the bottom, the place Suggestions and the log (SPEC-settings-tiles) -->
+    <string name="place_songs">Músicas</string>
+    <string name="place_suggestions">Sugestões</string>
+    <string name="place_log">Registo</string>
+    <string name="place_badge_many">%1$d+</string>
+    <plurals name="place_songs_new">
+        <item quantity="one">%1$d música nova</item>
+        <item quantity="many">%1$d músicas novas</item>
+        <item quantity="other">%1$d músicas novas</item>
+    </plurals>
+    <plurals name="suggestions_waiting">
+        <item quantity="one">%1$d música espera o teu sim ou não.</item>
+        <item quantity="many">%1$d músicas esperam o teu sim ou não.</item>
+        <item quantity="other">%1$d músicas esperam o teu sim ou não.</item>
+    </plurals>
+    <string name="suggestions_none">Nenhum pedido do público. Quando a app encontrar algo que deves ser tu a decidir, a música aparece aqui.</string>
+    <string name="log_sub">O que a app alterou nas tuas músicas.</string>
+    <string name="log_none">O disco ainda está em branco. Assim que a app alterar uma música, vês aqui quando e o quê. O que anulares desaparece daqui.</string>
+    <string name="log_unreadable">Não foi possível ler o registo. Volta a abri-lo mais tarde.</string>
+    <plurals name="log_more">
+        <item quantity="one">Só é mostrada a alteração mais recente (%1$d).</item>
+        <item quantity="many">Só são mostradas as alterações mais recentes (%1$d).</item>
+        <item quantity="other">Só são mostradas as alterações mais recentes (%1$d).</item>
+    </plurals>
+    <string name="log_change">%1$s → %2$s</string>
+
+    <!-- The tiles of the settings: names and the line that says how it is set -->
+    <string name="tile_cover">Capa</string>
+    <string name="tile_genre_mood">Género, ambiente</string>
+    <string name="tile_look">Aspeto</string>
+    <string name="tile_running">Em curso</string>
+    <plurals name="tile_bar_all">
+        <item quantity="one">%1$d critério, ativo</item>
+        <item quantity="many">%1$d critérios, todos ativos</item>
+        <item quantity="other">%1$d critérios, todos ativos</item>
+    </plurals>
+    <plurals name="tile_bar_some">
+        <item quantity="one">%1$d de %2$d critério ativo</item>
+        <item quantity="many">%1$d de %2$d critérios ativos</item>
+        <item quantity="other">%1$d de %2$d critérios ativos</item>
+    </plurals>
+    <string name="tile_cover_line">%1$s, %2$s</string>
+    <string name="tile_cover_off">As capas existentes ficam</string>
+    <string name="tile_models_ready">Modelos prontos</string>
+    <string name="tile_models_missing">Modelos por transferir</string>
+    <string name="tile_models_waiting">Transferência pendente</string>
+    <string name="tile_models_failed">A transferência falhou</string>
+    <string name="tile_work_line">%1$s, intervalo: %2$s</string>
+    <string name="tile_acoustid_none">Não ligado</string>
+    <string name="tile_look_week">%1$s, por semana</string>
+    <string name="tile_look_day">%1$s, por dia</string>
+    <string name="tile_look_month">%1$s, por mês</string>
+    <string name="tile_undo_room">Ocupa %1$s</string>
+    <string name="tile_leave_out">Exclusões</string>
+    <string name="tile_leave_out_none">Nada excluído</string>
+    <plurals name="leave_out_folders">
+        <item quantity="one">%1$d pasta</item>
+        <item quantity="many">%1$d pastas</item>
+        <item quantity="other">%1$d pastas</item>
+    </plurals>
+    <plurals name="leave_out_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="leave_out_both">%1$s e %2$s</string>
+    <string name="leave_out_what">O que desativares aqui deixa de estar na tua lista e a app não lhe toca. Os ficheiros ficam como estão.</string>
+    <string name="leave_out_failed">Não foi possível guardar. Está tudo como antes.</string>
+    <string name="leave_out_folders_title">Pastas</string>
+    <string name="leave_out_unreadable">De momento, não é possível ler as pastas. Aqui estão só Music, Download e o que foi excluído.</string>
+    <string name="leave_out_is_out">Excluído: %1$s</string>
+    <string name="leave_out_out">Excluído</string>
+    <string name="leave_out_with">Excluído com %1$s</string>
+    <string name="leave_out_show">Mostrar as subpastas</string>
+    <string name="leave_out_hide">Ocultar as subpastas</string>
+    <string name="leave_out_songs_title">Músicas individuais</string>
+    <string name="leave_out_songs_hint">Uma só música exclui-se no respetivo menu.</string>
+    <string name="leave_out_bring_back">Recuperar</string>
+    <string name="leave_out_bring_back_song">Recuperar %1$s</string>
+    <string name="song_leave_out">Excluir esta música</string>
+    <string name="song_leave_out_hint">Deixar de a mostrar e não lhe tocar. O ficheiro fica.</string>
+
+    <!-- The page "Assign song" (SPEC-assign) -->
+    <string name="assign_title">Identificar música</string>
+    <string name="assign_field_title">Título</string>
+    <string name="assign_field_artist">Artista</string>
+    <string name="assign_search">Procurar</string>
+    <plurals name="assign_found">
+        <item quantity="one">%1$d resultado no MusicBrainz</item>
+        <item quantity="many">%1$d resultados no MusicBrainz</item>
+        <item quantity="other">%1$d resultados no MusicBrainz</item>
+    </plurals>
+    <string name="assign_none">Nenhum êxito no MusicBrainz</string>
+    <string name="assign_failed">De momento, não é possível aceder ao MusicBrainz. Verifica a rede e procura de novo.</string>
+    <string name="assign_same_length">mesma duração</string>
+    <string name="assign_longer">mais %1$d\u00A0s</string>
+    <string name="assign_shorter">menos %1$d\u00A0s</string>
+    <string name="assign_name_title">Nenhum serve?</string>
+    <string name="assign_name_text">Então a app escreve só o título e o artista, tal como os escreveres acima.</string>
+    <string name="assign_name_use">Usar só o nome</string>
+    <string name="assign_writes">É isto que a app escreve</string>
+    <string name="assign_nothing">Tudo isto já está no ficheiro</string>
+    <string name="assign_hint">O título e o artista estão sempre assinalados, o resto só se faltava. Depois, a app procura subgénero, ambiente e letra com o novo nome.</string>
+    <string name="assign_album">Álbum</string>
+    <string name="assign_year">Ano</string>
+    <string name="assign_track">Número da faixa</string>
+    <string name="assign_cover">Capa</string>
+    <string name="assign_empty">vazio</string>
+    <string name="assign_no_cover">nenhuma</string>
+    <string name="assign_old_cover">a atual</string>
+    <string name="assign_cover_of">a de %1$s</string>
+    <string name="assign_another">Outro resultado</string>
+    <string name="assign_use">Usar</string>
+
+    <string name="tile_undo_none">Sem dados</string>
+    <string name="tile_running_none">Silêncio no estúdio</string>
+    <string name="tile_running_job">Há trabalho no estúdio</string>
+    <string name="tile_setup_done">Tudo permitido</string>
+    <string name="tile_setup_open">Por permitir: %1$d</string>
+    <string name="tile_about_version">Versão %1$s</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Acesso à música</string>
+    <string name="requirement_access_media_location">Localização multimédia</string>
+    <string name="requirement_manage_media">Gestão multimédia</string>
+    <string name="requirement_post_notifications">Notificações</string>
+    <string name="requirement_internet">Rede</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Progresso</string>
+    <string name="channel_notices">Avisos</string>
+    <string name="channel_alignment">Sincronização</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Sugestões</string>
+    <string name="channel_grants">À tua espera</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d música espera que abras a app</item>
+        <item quantity="many">%1$d músicas esperam que abras a app</item>
+        <item quantity="other">%1$d músicas esperam que abras a app</item>
+    </plurals>
+    <string name="notification_grants_text">O Android só deixa a app escrever nas tuas músicas enquanto está aberta.</string>
+    <string name="notification_suggestions_text">Vê as sugestões e aceita o que quiseres. Nada foi escrito nos teus ficheiros.</string>
+    <string name="notification_progress_title">As músicas estão no estúdio</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">%1$d de %2$d música tratada</item>
+        <item quantity="many">%1$d de %2$d músicas tratadas</item>
+        <item quantity="other">%1$d de %2$d músicas tratadas</item>
+    </plurals>
+    <string name="progress_looking">A app verifica que músicas têm de ir ao estúdio.</string>
+    <string name="status_paused_title">Em pausa</string>
+    <string name="status_paused_text">Até serem dadas as permissões acima, a app não faz nada, nem sequer procura músicas novas.</string>
+    <string name="status_working_title">As músicas estão no estúdio</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d de %2$d música tratada.</item>
+        <item quantity="many">%1$d de %2$d músicas tratadas.</item>
+        <item quantity="other">%1$d de %2$d músicas tratadas.</item>
+    </plurals>
+    <string name="status_charger_title">Continua com o carregador</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d música espera. As pesquisas, a sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+        <item quantity="many">%1$d músicas esperam. As pesquisas, a sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+        <item quantity="other">%1$d músicas esperam. As pesquisas, a sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+    </plurals>
+    <string name="status_network_title">Continua numa rede sem limite de dados</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d música espera. A app continua assim que houver Wi-Fi.</item>
+        <item quantity="many">%1$d músicas esperam. A app continua assim que houver Wi-Fi.</item>
+        <item quantity="other">%1$d músicas esperam. A app continua assim que houver Wi-Fi.</item>
+    </plurals>
+    <string name="status_both_title">Continua com o carregador e numa rede sem limite de dados</string>
+    <string name="status_done_title">Tudo afinado</string>
+    <string name="status_done_last">Última verificação: %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Próxima verificação daqui a cerca de %1$d minuto.</item>
+        <item quantity="many">Próxima verificação daqui a cerca de %1$d minutos.</item>
+        <item quantity="other">Próxima verificação daqui a cerca de %1$d minutos.</item>
+    </plurals>
+    <string name="status_done_never">A app ainda não verificou nada.</string>
+    <string name="status_unknown_title">Não é possível saber o que a app está a fazer</string>
+    <string name="status_unknown_text">Vê em “Em curso”, nas definições.</string>
+    <string name="status_work_now">Tratar agora</string>
+    <string name="status_stopped_title">Parada com %1$d %% de bateria</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d música ainda espera. Liga o telemóvel ao carregador ou inicia de novo.</item>
+        <item quantity="many">%1$d músicas ainda esperam. Liga o telemóvel ao carregador ou inicia de novo.</item>
+        <item quantity="other">%1$d músicas ainda esperam. Liga o telemóvel ao carregador ou inicia de novo.</item>
+    </plurals>
+    <string name="status_silent_title">Sem resposta: %1$s</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d música espera uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
+        <item quantity="many">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
+        <item quantity="other">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">daqui a cerca de %1$d minuto</item>
+        <item quantity="many">daqui a cerca de %1$d minutos</item>
+        <item quantity="other">daqui a cerca de %1$d minutos</item>
+    </plurals>
+    <string name="status_asks_charging">quando o telemóvel carregar</string>
+    <string name="status_asks_other">quando chegar uma música nova ou tocares em “Tratar agora”</string>
+    <string name="status_access_title">A pedir acesso de escrita</string>
+    <plurals name="status_access_text">
+        <item quantity="one">A app pede ao Android acesso de escrita para %1$d música.</item>
+        <item quantity="many">A app pede ao Android acesso de escrita para %1$d músicas.</item>
+        <item quantity="other">A app pede ao Android acesso de escrita para %1$d músicas.</item>
+    </plurals>
+    <string name="status_owner_title">É a tua vez de entrar</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d música tem sugestões.</item>
+        <item quantity="many">%1$d músicas têm sugestões.</item>
+        <item quantity="other">%1$d músicas têm sugestões.</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy está em pausa</string>
+    <string name="notification_paused_text">Falta: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Definição da bateria necessária para sincronizar %1$d música</item>
+        <item quantity="many">Definição da bateria necessária para sincronizar %1$d músicas</item>
+        <item quantity="other">Definição da bateria necessária para sincronizar %1$d músicas</item>
+    </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">Definição da bateria necessária para tratar %1$d música</item>
+        <item quantity="many">Definição da bateria necessária para tratar %1$d músicas</item>
+        <item quantity="other">Definição da bateria necessária para tratar %1$d músicas</item>
+    </plurals>
+    <string name="notification_battery_text">Definições → Apps → Tiggidy Taggidy → Bateria: Sem restrições</string>
+    <string name="notification_low_battery_title">Sincronização em pausa com %1$d %% de bateria</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d música ainda espera. Liga o telemóvel ao carregador ou inicia de novo.</item>
+        <item quantity="many">%1$d músicas ainda esperam. Liga o telemóvel ao carregador ou inicia de novo.</item>
+        <item quantity="other">%1$d músicas ainda esperam. Liga o telemóvel ao carregador ou inicia de novo.</item>
+    </plurals>
+    <string name="notification_aligning">A sincronizar letras</string>
+    <string name="notification_aligning_song">A sincronizar letras: %1$s (%2$d de %3$d)</string>
+    <string name="notification_hearing_song">A ouvir o género: %1$s (%2$d de %3$d)</string>
+    <string name="notification_cancel">Cancelar</string>
+    <string name="notification_models_title">Sincronização parada</string>
+    <string name="notification_models_text">Os modelos de letras faltam ou estão danificados: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Passo %1$d de %2$d</string>
+    <string name="setup_skip">Ignorar</string>
+    <string name="setup_continue">Continuar</string>
+    <string name="setup_action_app_settings">Abrir as definições da app</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">As tuas músicas em palco</string>
+    <string name="setup_music_text">Tiggidy Taggidy lê as músicas em Music e Download para ver o que falta a cada uma.</string>
+    <string name="setup_music_action">Permitir acesso à música</string>
+    <string name="setup_music_state_off">Ainda não permitido</string>
+    <string name="setup_music_state_on">Permitido</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Permitir a escrita, parte 1</string>
+    <string name="setup_location_text">Com o passo seguinte, permite que a app escreva letras, etiquetas e capas nas tuas músicas sem perguntar ficheiro a ficheiro.</string>
+    <string name="setup_location_hint_label">O que o Android mostra</string>
+    <string name="setup_location_hint">A janela fala em “fotos e vídeos”. É assim que o Android chama a esta permissão; a app só toca em músicas. Escolhe aí o acesso total.</string>
+    <string name="setup_location_action">Permitir</string>
+    <string name="setup_location_state_off">Ainda não permitido</string>
+    <string name="setup_location_state_on">Permitido</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Permitir a escrita, parte 2</string>
+    <string name="setup_manage_text">Ativa a gestão multimédia para Tiggidy Taggidy, para que letras, etiquetas e capas possam ser escritas em segundo plano.</string>
+    <string name="setup_manage_hint_label">No GrapheneOS</string>
+    <string name="setup_manage_hint">O GrapheneOS mostra primeiro uma janela própria. Confirma-a e depois ativa a app na lista.</string>
+    <string name="setup_manage_action">Abrir a definição</string>
+    <string name="setup_manage_state_off">Desativada</string>
+    <string name="setup_manage_state_on">Ativada</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Mostrar o que se passa</string>
+    <string name="setup_notifications_text">Aparece uma notificação enquanto as letras são sincronizadas e avisa-te quando falta uma definição.</string>
+    <string name="setup_notifications_action">Permitir notificações</string>
+    <string name="setup_notifications_state_off">Ainda não permitido</string>
+    <string name="setup_notifications_state_on">Permitido</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Permitir o acesso à rede</string>
+    <string name="setup_network_text">As letras vêm do LRCLIB, as etiquetas do MusicBrainz e as capas do Cover Art Archive; os modelos de letras são transferidos uma só vez. Deixa ativa a permissão de rede.</string>
+    <string name="setup_network_hint_label">Só no GrapheneOS</string>
+    <string name="setup_network_hint">O Storage Scopes não funciona com esta app. Deixa-o desativado.</string>
+    <string name="setup_network_state_off">Rede: desativada</string>
+    <string name="setup_network_state_on">Rede: ativada</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Trabalhar durante o carregamento</string>
+    <string name="setup_battery_text">Sincronizar a letra demora cerca de 5 minutos por música. Em segundo plano, o Android só o permite com a definição de bateria “Sem restrições”.</string>
+    <string name="setup_battery_action">Definir “Sem restrições”</string>
+    <string name="setup_battery_state_off">Bateria: Otimizado</string>
+    <string name="setup_battery_state_on">Bateria: Sem restrições</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Transferir os modelos de letras</string>
+    <string name="setup_models_text">Para sincronizar letras no próprio telemóvel, a app transfere uma vez dois modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_models_part_text">Para sincronizar letras no próprio telemóvel, ainda falta à app uma parte dos modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_models_action">Transferir</string>
+    <string name="setup_models_state_off">Por transferir</string>
+    <string name="setup_models_state_waiting">À espera de uma rede sem limite de dados</string>
+    <string name="setup_models_state_waiting_part">À espera de uma rede sem limite de dados: faltam %1$s</string>
+    <string name="setup_models_state_downloading">A transferir: %1$s de %2$s</string>
+    <string name="setup_models_state_on">Transferidos</string>
+    <string name="setup_genre_mood_title">Modelos de género e ambiente</string>
+    <string name="setup_genre_mood_text">Para reconhecer de ouvido o género e o ambiente no próprio telemóvel, a app transfere uma vez três modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_genre_mood_licence">Do Music Technology Group, Barcelona; livres para uso não comercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Teste de som: quem está na banda?</string>
+    <string name="scan_of">de %1$d</string>
+    <string name="scan_progress">Progresso: %1$d de %2$d</string>
+    <string name="scan_text">Cada música em Music e Download sobe uma vez ao palco, para a app ver o que tem e o que lhe falta.</string>
+    <string name="scan_hint">Podes sair da app. O teste de som continua em segundo plano e a lista estará aqui quando voltares.</string>
+
+    <!-- The list -->
+    <string name="list_title">As tuas músicas</string>
+    <string name="list_filter">Só músicas incompletas</string>
+    <string name="list_filter_short">Incompletas</string>
+    <string name="list_order">Ordem</string>
+    <string name="list_order_time">Por data</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">explícita</string>
+    <string name="letter_bar">Letra</string>
+    <string name="letter_other">Algarismos, sinais e outras escritas</string>
+    <string name="list_fix">Resolver</string>
+    <string name="list_download">Transferir</string>
+    <string name="list_cancel">Cancelar</string>
+    <string name="list_empty_waiting">As músicas são lidas assim que for permitido: %1$s.</string>
+    <string name="list_empty_names_and">%1$s e %2$s</string>
+    <string name="list_empty_reading">O teste de som ainda decorre: a app está a ler as tuas músicas. Da primeira vez pode demorar alguns minutos.</string>
+    <string name="list_empty_none">Silêncio na sala: ainda não há músicas em Music nem em Download. Transfere uma e começa o espetáculo.</string>
+    <string name="list_progress_title">A sincronizar letras · %1$d de %2$d</string>
+    <string name="list_progress_description">Progresso: %1$d%%</string>
+    <string name="list_progress_label">A sincronizar letras</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">A ouvir o género · %1$d de %2$d</string>
+    <string name="list_hearing_label">A ouvir o género</string>
+
+    <!-- The search in the list -->
+    <string name="search_button">Procurar</string>
+    <string name="search_hint">Título, artista ou álbum</string>
+    <string name="search_close">Fechar a pesquisa</string>
+    <string name="search_none">“%1$s” não toca esta noite</string>
+    <string name="search_none_filter">“%1$s” está ativo, por isso as músicas que cumprem os critérios não são pesquisadas.</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">É necessário acesso à música</string>
+    <string name="notice_music_text">Sem ele, a app não vê as tuas músicas.</string>
+    <string name="notice_location_title">É necessária a localização multimédia</string>
+    <string name="notice_location_text">Necessária para escrever nas tuas músicas sem perguntar.</string>
+    <string name="notice_manage_title">É necessária a gestão multimédia</string>
+    <string name="notice_manage_text">Necessária para escrever letras, etiquetas e capas em segundo plano.</string>
+    <string name="notice_notifications_title">As notificações estão desativadas</string>
+    <string name="notice_notifications_text">A app funciona sem elas, mas não te pode dizer o que faz.</string>
+    <string name="notice_network_title">A rede está desativada</string>
+    <string name="notice_network_text">Não é possível procurar letras, etiquetas nem capas.</string>
+    <string name="notice_battery_title">É necessária a definição da bateria</string>
+    <string name="notice_battery_text">As letras só são sincronizadas com a definição de bateria “Sem restrições”.</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">%1$d música espera a sincronização da letra.</item>
+        <item quantity="many">%1$d músicas esperam a sincronização da letra.</item>
+        <item quantity="other">%1$d músicas esperam a sincronização da letra.</item>
+    </plurals>
+    <string name="notice_models_title">Modelos de letras por transferir</string>
+    <string name="notice_model_title">Novo modelo de letras não transferido</string>
+    <string name="notice_models_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="list_genre_mood_title">Género e ambiente</string>
+    <string name="list_genre_mood_text">Para reconhecer o género e o ambiente no telemóvel, a app transfere uma vez três modelos: %1$s, só sem limite de dados.</string>
+    <string name="list_not_now">Agora não</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">Não foi possível desbloquear %1$d música para escrita</item>
+        <item quantity="many">Não foi possível desbloquear %1$d músicas para escrita</item>
+        <item quantity="other">Não foi possível desbloquear %1$d músicas para escrita</item>
+    </plurals>
+    <string name="list_grants_left_text">O Android não deu acesso de escrita à app. Volta a abrir a app ou tenta agora.</string>
+    <string name="list_grants_try_again">Tentar de novo</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Esta semana</string>
+    <string name="group_last_week">Semana passada</string>
+    <string name="group_week">Semana %1$d · %2$d</string>
+    <string name="group_today">Hoje</string>
+    <string name="group_yesterday">Ontem</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">%1$d de %2$d música</item>
+        <item quantity="many">%1$d de %2$d músicas</item>
+        <item quantity="other">%1$d de %2$d músicas</item>
+    </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d música · cumpre os critérios</item>
+        <item quantity="many">%1$d músicas · todas cumprem os critérios</item>
+        <item quantity="other">%1$d músicas · todas cumprem os critérios</item>
+    </plurals>
+    <string name="group_show">Mostrar as músicas</string>
+    <string name="group_hide">Ocultar as músicas</string>
+    <string name="group_folded">Fechado</string>
+    <string name="group_open">Aberto</string>
+    <string name="existing_title">Músicas existentes</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d cumpre os critérios</item>
+        <item quantity="many">%1$d cumprem os critérios</item>
+        <item quantity="other">%1$d cumprem os critérios</item>
+    </plurals>
+    <string name="existing_gap">o que mais falta: %1$s</string>
+    <string name="existing_show">Mostrar as músicas existentes</string>
+    <string name="existing_hide">Ocultar as músicas existentes</string>
+    <string name="row_unknown_artist">Artista desconhecido</string>
+    <string name="row_meets">Cumpre os critérios</string>
+    <string name="row_missing">Falta: %1$s</string>
+    <string name="row_low_quality">A qualidade do som é baixa</string>
+    <string name="row_low_quality_tail">qualidade do som baixa</string>
+    <string name="row_damaged">O ficheiro está danificado</string>
+    <string name="row_damaged_tail">ficheiro danificado</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">%1$d recusado</item>
+        <item quantity="many">%1$d recusados</item>
+        <item quantity="other">%1$d recusados</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">falta mais %1$d</item>
+        <item quantity="many">faltam mais %1$d</item>
+        <item quantity="other">faltam mais %1$d</item>
+    </plurals>
+    <string name="row_lyrics_waiting">Letra: à espera de sincronização</string>
+    <string name="row_lyrics_nothing">Letra: nada encontrado</string>
+    <string name="row_lyrics_nothing_again">Letra: nada encontrado · nova pesquisa a %1$s</string>
+    <string name="row_lyrics_failed">Letra: falhou</string>
+    <string name="row_lyrics_queued">Letra: em fila</string>
+    <string name="row_lyrics_taken_back">Letra: deixada em paz depois de anular</string>
+    <string name="last_run_button">Anular a última execução</string>
+    <string name="last_run_title">Anular a última execução?</string>
+    <plurals name="last_run_text">
+        <item quantity="one">%1$d música volta a ficar como antes da última execução. Depois, a app deixa-a em paz até tocares em “Recomeçar” nela.</item>
+        <item quantity="many">%1$d músicas voltam a ficar como antes da última execução. Depois, a app deixa-as em paz até tocares em “Recomeçar” nelas.</item>
+        <item quantity="other">%1$d músicas voltam a ficar como antes da última execução. Depois, a app deixa-as em paz até tocares em “Recomeçar” nelas.</item>
+    </plurals>
+    <string name="last_run_confirm">Anular</string>
+    <string name="last_run_row_changed">Alterado: %1$s</string>
+    <string name="last_run_row_no_details">Detalhes não guardados</string>
+    <string name="last_run_row_gone">já não está no telemóvel</string>
+    <string name="last_run_loading">A ler as músicas…</string>
+    <plurals name="last_run_done">
+        <item quantity="one">%1$d música reposta</item>
+        <item quantity="many">%1$d músicas repostas</item>
+        <item quantity="other">%1$d músicas repostas</item>
+    </plurals>
+    <plurals name="last_run_done_not">
+        <item quantity="one">%1$s, não foi possível repor %2$d</item>
+        <item quantity="many">%1$s, não foi possível repor %2$d</item>
+        <item quantity="other">%1$s, não foi possível repor %2$d</item>
+    </plurals>
+    <plurals name="row_bar_description">
+        <item quantity="one">%1$d de %2$d critério cumprido</item>
+        <item quantity="many">%1$d de %2$d critérios cumpridos</item>
+        <item quantity="other">%1$d de %2$d critérios cumpridos</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">título</string>
+    <string name="bar_item_artist">artista</string>
+    <string name="bar_item_album">álbum</string>
+    <string name="bar_item_album_artist">artista do álbum</string>
+    <string name="bar_item_year">ano</string>
+    <string name="bar_item_track_number">número da faixa</string>
+    <string name="bar_item_disc_number">número do disco</string>
+    <string name="bar_item_cover">capa</string>
+    <string name="bar_item_subgenre">subgénero</string>
+    <string name="bar_item_mood">ambiente</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_loudness">volume</string>
+    <string name="bar_item_synced_lyrics">letra sincronizada</string>
+    <string name="bar_item_quality">qualidade</string>
+
+    <!-- A song -->
+    <string name="song_back">Voltar</string>
+    <string name="song_tag_genre">Género</string>
+    <string name="song_missing_value">Em falta</string>
+    <string name="song_no_cover">Ainda sem capa</string>
+    <string name="song_gap">Em falta</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Tamanho desconhecido</string>
+    <string name="sync_button">Tratar agora</string>
+    <string name="sync_title">Tratar agora</string>
+    <string name="sync_what">A app procura músicas novas, as suas letras e as etiquetas e capas em falta, e sincroniza as letras das músicas em espera.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d música espera a sincronização.</item>
+        <item quantity="many">%1$d músicas esperam a sincronização.</item>
+        <item quantity="other">%1$d músicas esperam a sincronização.</item>
+    </plurals>
+    <string name="sync_none">Ainda não há músicas à espera de sincronização.</string>
+    <string name="sync_cost">Sincronizar uma música demora cerca de 5 minutos, também sem carregador. Isso gasta bateria e aquece o telemóvel.</string>
+    <string name="sync_stop">A app para quando a bateria chega a %1$d %% e o telemóvel não está a carregar.</string>
+    <string name="sync_no_models">Os modelos de letras não estão transferidos. Sem eles não há sincronização; só se procuram músicas novas, letras, etiquetas e capas.</string>
+    <string name="sync_no_battery">Nada será sincronizado: falta a definição de bateria “Sem restrições”.</string>
+    <string name="sync_no_lyrics">As letras sincronizadas estão desativadas nos critérios, por isso só se procuram músicas novas, as suas etiquetas e capas.</string>
+    <string name="sync_bpm">Os BPM e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
+    <string name="sync_bpm_loudness">Os BPM, o volume e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
+    <string name="sync_loudness">O volume e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
+    <string name="sync_quality">A qualidade só é verificada enquanto o telemóvel carrega. Sem carregador, é ignorada.</string>
+    <string name="sync_low_battery">Com %1$d %% de bateria ou menos e sem carregador, a app só procura músicas novas. Não vai buscar letras, etiquetas nem capas e não sincroniza nada.</string>
+    <string name="sync_running">Estão a ser sincronizadas letras. Para parar, toca em Cancelar no cartão de progresso ou na notificação.</string>
+    <string name="sync_running_hearing">A app está a ouvir uma música para saber o género. Para parar, toca em Cancelar no cartão de progresso ou na notificação.</string>
+    <string name="sync_start">Iniciar</string>
+    <string name="sync_metered_off">A procura de letras, etiquetas e capas espera por uma rede sem limite de dados; as músicas à espera de sincronização começam já.</string>
+    <string name="sync_metered_on">A procura de letras, etiquetas e capas pode usar uma rede com limite de dados, porque o permitiste nas definições.</string>
+    <string name="dialog_close">Fechar</string>
+    <string name="marks_title">O que significam as marcas</string>
+    <string name="marks_bar_sentence">Os critérios são tudo o que uma música precisa: os elementos que escolheste nas definições, em “Os teus critérios”. Uma música que os tem todos cumpre os critérios.</string>
+    <string name="marks_legend">Legenda</string>
+    <string name="marks_fillable">Em falta, a app pode preencher</string>
+    <string name="marks_unfillable">Em falta. A app tentou e não consegue acrescentá-lo a este ficheiro.</string>
+    <string name="marks_declined">Recusado por ti. A app não lhe toca; a música cumpre os critérios na mesma.</string>
+    <string name="marks_low_quality">A qualidade do som é baixa. A app não pode mudar isso; só um ficheiro melhor ajuda.</string>
+    <string name="marks_damaged">O ficheiro está danificado. A app não o consegue reparar; só outra cópia ajuda.</string>
+    <string name="song_mark_met">Cumprido</string>
+    <string name="song_mark_declined">Recusado por ti</string>
+    <string name="song_mark_low_quality">A qualidade do som é baixa</string>
+    <string name="song_mark_damaged">O ficheiro está danificado</string>
+    <string name="song_mark_missing">Em falta</string>
+    <string name="song_mark_missing_unfillable">Em falta. A app tentou e não consegue acrescentá-lo a este ficheiro.</string>
+    <string name="song_gap_unfillable">Não pode ser acrescentado</string>
+    <string name="song_bar_count">%1$d de %2$d</string>
+    <string name="song_bar_meets">cumpre os critérios</string>
+    <string name="song_bar_low_quality">a qualidade do som é baixa</string>
+    <string name="song_bar_damaged">o ficheiro está danificado</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">recusado por ti: %1$s</item>
+        <item quantity="many">recusados por ti: %1$s</item>
+        <item quantity="other">recusados por ti: %1$s</item>
+    </plurals>
+    <string name="song_quality_cannot_change">A qualidade do som é baixa. A app não pode mudar isso; só um ficheiro melhor ajuda.</string>
+    <string name="song_quality_damaged_cannot_change">O ficheiro está danificado. A app não o consegue reparar; só outra cópia ajuda.</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">não pode ser acrescentado a este ficheiro: %1$s</item>
+        <item quantity="many">não podem ser acrescentados a este ficheiro: %1$s</item>
+        <item quantity="other">não podem ser acrescentados a este ficheiro: %1$s</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d linha, %2$d com tempos</item>
+        <item quantity="many">%1$d linhas, %2$d com tempos</item>
+        <item quantity="other">%1$d linhas, %2$d com tempos</item>
+    </plurals>
+    <string name="song_lyrics_waiting">À espera de sincronização</string>
+    <string name="song_lyrics_aligning">A sincronizar agora</string>
+    <string name="song_lyrics_nothing">Nada encontrado</string>
+    <string name="song_lyrics_nothing_again">Nada encontrado · nova pesquisa a %1$s</string>
+    <string name="song_lyrics_failed">Falhou</string>
+    <string name="song_lyrics_queued">Em fila para a próxima execução</string>
+    <string name="song_lyrics_instrumental">Instrumental</string>
+    <string name="song_lyrics_plain">Letra simples, sem tempos</string>
+    <string name="song_lyrics_none">Sem letra</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">Mostrar a linha (%1$d)</item>
+        <item quantity="many">Mostrar as %1$d linhas</item>
+        <item quantity="other">Mostrar as %1$d linhas</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Mostrar menos linhas</string>
+    <string name="song_lyrics_taken_back">Anulado. A app deixa esta música em paz.</string>
+    <string name="song_retry">Recomeçar</string>
+    <string name="song_retry_hint">Esquece o que a app encontrou e não encontrou para esta música.</string>
+    <string name="song_retry_title">Recomeçar com esta música?</string>
+    <string name="song_retry_text">A app esquece o que encontrou, o que não encontrou e as sugestões em espera desta música. Depois volta a procurar na próxima execução. O que recusaste continua recusado.</string>
+    <string name="song_retry_confirm">Recomeçar</string>
+    <string name="song_retry_done">A app esqueceu o que encontrou para esta música e volta a procurar na próxima execução.</string>
+    <string name="song_retry_done_charger">A app esqueceu o que encontrou para esta música e volta a procurar da próxima vez que o telemóvel carregar.</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Limpar letras</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Limpar a letra</string>
+    <string name="clean_up_sub">Encontra créditos e publicidade nas letras das tuas músicas. Primeiro vês cada linha.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d linha tem créditos ou publicidade</item>
+        <item quantity="many">%1$d linhas têm créditos ou publicidade</item>
+        <item quantity="other">%1$d linhas têm créditos ou publicidade</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d linha desaparece</item>
+        <item quantity="many">%1$d linhas desaparecem</item>
+        <item quantity="other">%1$d linhas desaparecem</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d linha muda</item>
+        <item quantity="many">%1$d linhas mudam</item>
+        <item quantity="other">%1$d linhas mudam</item>
+    </plurals>
+    <string name="clean_up_before">Antes</string>
+    <string name="clean_up_after">Depois</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Desaparece: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Podes anular isto na vista da música.</string>
+    <string name="clean_up_confirm">Limpar</string>
+    <string name="clean_up_song_done">A letra está limpa.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">Não foi possível limpar a letra: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d música tem créditos ou publicidade na letra. Desmarca-a para a deixar como está.</item>
+        <item quantity="many">%1$d músicas têm créditos ou publicidade na letra. Desmarca uma música para a deixar como está.</item>
+        <item quantity="other">%1$d músicas têm créditos ou publicidade na letra. Desmarca uma música para a deixar como está.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">Limpar %1$d música</item>
+        <item quantity="many">Limpar %1$d músicas</item>
+        <item quantity="other">Limpar %1$d músicas</item>
+    </plurals>
+    <string name="clean_up_none_ticked">Nenhuma música assinalada</string>
+    <string name="clean_up_running">A limpar</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">%1$d de %2$d música</item>
+        <item quantity="many">%1$d de %2$d músicas</item>
+        <item quantity="other">%1$d de %2$d músicas</item>
+    </plurals>
+    <string name="clean_up_stop">Parar depois desta música</string>
+    <string name="clean_up_stopping">Para depois desta música</string>
+    <string name="clean_up_leave_hint">Podes sair desta página, a limpeza continua.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d música limpa</item>
+        <item quantity="many">%1$d músicas limpas</item>
+        <item quantity="other">%1$d músicas limpas</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d música ignorada: %2$s.</item>
+        <item quantity="many">%1$d músicas ignoradas: %2$s.</item>
+        <item quantity="other">%1$d músicas ignoradas: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">“Anular a última execução”, na lista, anula toda a limpeza.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d música ainda tem créditos ou publicidade na letra.</item>
+        <item quantity="many">%1$d músicas ainda têm créditos ou publicidade na letra.</item>
+        <item quantity="other">%1$d músicas ainda têm créditos ou publicidade na letra.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Uma gravação limpa</string>
+    <string name="clean_up_empty_text">Não há créditos nem publicidade nas letras das tuas músicas.</string>
+    <string name="clean_up_looking">A ver as letras</string>
+    <string name="settings_lyrics_title">Letras</string>
+    <string name="song_undo_label">Anular</string>
+    <string name="song_undo_written">A app alterou este ficheiro a %1$s.</string>
+    <string name="song_undo_before">Antes: %1$s</string>
+    <string name="song_undo_after">Depois: %1$s</string>
+    <string name="song_undo_cover_before">Capa antes</string>
+    <string name="song_undo_cover_after">Capa depois</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d linha, sem tempos</item>
+        <item quantity="many">%1$d linhas, sem tempos</item>
+        <item quantity="other">%1$d linhas, sem tempos</item>
+    </plurals>
+    <string name="song_undo_explicit_on">marcada como explícita</string>
+    <string name="song_undo_explicit_off">não marcada como explícita</string>
+    <string name="song_undo_item_lrc">Ficheiro da letra</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Depois desta, pode ser anulada mais %1$d alteração anterior da app (a mais antiga, de %2$s).</item>
+        <item quantity="many">Depois desta, podem ser anuladas mais %1$d alterações anteriores da app, uma a uma (a mais antiga, de %2$s).</item>
+        <item quantity="other">Depois desta, podem ser anuladas mais %1$d alterações anteriores da app, uma a uma (a mais antiga, de %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Tu ou outra app podem ter alterado o ficheiro entretanto. A app verifica isso antes de anular.</string>
+    <string name="song_undo_no_details">Desta alteração não ficou guardado o que mudou ao certo.</string>
+    <string name="song_undo_nothing_visible">A app voltou a escrever o ficheiro, mas nenhum valor visível é diferente.</string>
+    <string name="song_undo_action">Anular a alteração</string>
+    <string name="song_undo_title">Anular a alteração?</string>
+    <string name="song_undo_text">O ficheiro volta a ficar como antes de %1$s.</string>
+    <string name="song_undo_confirm">Anular</string>
+    <string name="song_undo_cancel">Cancelar</string>
+    <string name="song_undo_done">Alteração de %1$s anulada.</string>
+    <string name="song_undo_changed">O ficheiro foi alterado fora da app e não pode ser reposto.</string>
+    <string name="song_undo_no_room">Não há espaço suficiente para anular a alteração.</string>
+    <string name="song_undo_failed">Não foi possível anular.</string>
+    <string name="song_undo_busy">A app está a trabalhar em músicas. Tenta de novo depois.</string>
+    <string name="song_quality_good">Top</string>
+    <string name="song_quality_ok">OK</string>
+    <string name="song_quality_low">Baixa</string>
+    <string name="song_quality_damaged">Danificado</string>
+    <string name="song_quality_show">Mostrar detalhes</string>
+    <string name="song_quality_hide">Ocultar detalhes</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d bit</item>
+        <item quantity="many">%1$d bits</item>
+        <item quantity="other">%1$d bits</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbps</string>
+    <string name="song_codec_other">Outro</string>
+    <string name="song_fact_format">Formato</string>
+    <string name="song_fact_codec">Codec</string>
+    <string name="song_fact_bitrate">Taxa de bits</string>
+    <string name="song_fact_sample_rate">Taxa de amostragem</string>
+    <string name="song_fact_bit_depth">Profundidade de bits</string>
+    <string name="song_fact_channels">Canais</string>
+    <string name="song_fact_duration">Duração</string>
+    <string name="song_fact_size">Tamanho do ficheiro</string>
+    <string name="song_fact_path">Caminho</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (mono)</string>
+    <string name="song_channels_stereo">2 (estéreo)</string>
+    <string name="song_swipe_tap">Toca na capa para a usar</string>
+    <string name="song_swipe_choose">Usar esta capa</string>
+    <string name="song_swipe_used">Esta capa será usada quando saíres da vista</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">capa alterada</string>
+    <string name="owners_change_explicit_on">marcada como explícita</string>
+    <string name="owners_change_explicit_off">já não marcada como explícita</string>
+    <string name="owners_change_not">%1$s: não foi possível escrever as alterações: %2$s</string>
+    <string name="owners_change_bpm">BPM alterados</string>
+    <string name="bpm_change_not">%1$s: não foi possível escrever os BPM: %2$s</string>
+    <string name="owners_change_name">nome alterado</string>
+    <string name="owners_change_album">dados do álbum alterados</string>
+    <string name="name_change_not">%1$s: não foi possível escrever o nome: %2$s</string>
+    <string name="song_tempo_half">Metade: %1$d</string>
+    <string name="song_tempo_double">Dobro: %1$d</string>
+    <string name="song_tempo_measured">Medido: %1$d</string>
+    <string name="song_tempo_use">Usar %1$d</string>
+    <string name="song_tempo_none">Nenhum andamento encontrado</string>
+    <string name="song_tempo_unsupported">Este formato não pode ser medido</string>
+    <string name="song_genre_from_musicbrainz">Do MusicBrainz</string>
+    <string name="song_genre_heard">Reconhecido de ouvido neste telemóvel</string>
+    <string name="song_genre_none">Sem género</string>
+    <string name="song_genre_cannot_be_heard">O telemóvel não consegue ouvir ficheiros Opus e o MusicBrainz não conhece nenhum género.</string>
+    <string name="song_genre_nothing_heard">Demasiado curta ou danificada para ser ouvida, e o MusicBrainz não conhece nenhum género.</string>
+    <string name="song_mood_none">Sem ambiente</string>
+    <string name="song_mood_not_yet">Ainda não</string>
+    <string name="song_mood_cannot_be_heard">O telemóvel não consegue ouvir ficheiros Opus.</string>
+    <string name="song_mood_nothing_heard">Demasiado curta ou danificada para ser ouvida.</string>
+    <string name="song_mood_needs_models">Precisa dos modelos de género e ambiente</string>
+    <string name="explicit_change_not">%1$s: não foi possível escrever a marca “Explícita”: %2$s</string>
+    <string name="song_explicit">Explícita</string>
+    <string name="song_used_on_leaving">Será usado quando saíres da vista</string>
+    <string name="cover_change_not">%1$s: não foi possível escrever a capa: %2$s</string>
+    <string name="cover_change_why_picture">não foi possível obter ou ler a imagem</string>
+    <string name="cover_change_why_changed">o ficheiro mudou entretanto</string>
+    <string name="cover_change_why_gone">o ficheiro já não existe</string>
+    <string name="cover_change_why_refused">o acesso de escrita não foi dado</string>
+    <string name="cover_change_why_failed">a escrita falhou e o ficheiro foi reposto</string>
+    <string name="cover_change_why_room">não há espaço suficiente ou a música está ocupada; tenta mais tarde</string>
+    <string name="cover_change_why_unsupported">este tipo de ficheiro não o permite</string>
+    <string name="song_swipe_in_file">No ficheiro</string>
+    <string name="song_swipe_no_cover">Sem capa</string>
+    <string name="song_swipe_before">Antes da app</string>
+    <string name="song_swipe_earlier">Antes no ficheiro</string>
+    <string name="song_swipe_archive">Cover Art Archive</string>
+    <string name="song_swipe_compilation">%1$s · compilação</string>
+    <string name="song_swipe_own">A tua própria imagem</string>
+    <string name="song_swipe_own_large">%1$s · reduzida para %2$d px</string>
+    <string name="song_swipe_end">Outra imagem</string>
+    <string name="song_swipe_stays">A capa do ficheiro fica</string>
+    <string name="song_swipe_pick">Imagem de um ficheiro</string>
+    <string name="song_swipe_cov">Capas no COV (navegador)</string>
+    <string name="song_swipe_cov_back">Guardaste uma imagem no COV? Usa-a com “Imagem de um ficheiro”.</string>
+    <string name="song_swipe_loading">A remexer nos vinis à procura de capas</string>
+    <string name="song_swipe_unreachable">Não é possível aceder ao arquivo, faltam as capas de lá</string>
+    <string name="song_swipe_not_recognised">Não reconhecida, por isso sem capas do arquivo</string>
+    <string name="song_swipe_dots">%1$d de %2$d</string>
+    <string name="song_fact_by_tags">Reconhecida pelas etiquetas</string>
+    <string name="song_fact_by_sound">Reconhecida pelo som</string>
+    <string name="song_fact_by_both">Reconhecida pelo som e pelas etiquetas</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. A etiqueta do título dizia “%2$s”.</string>
+    <string name="song_fact_not_recognised">Não reconhecida</string>
+    <string name="song_fact_not_recognised_text">Nenhuma gravação no MusicBrainz corresponde ao título, ao artista e à duração. “Recomeçar”, no menu, volta a perguntar.</string>
+    <string name="song_fact_unsure">Não reconhecida com certeza</string>
+    <string name="song_fact_unsure_differ">O som e as etiquetas indicam músicas diferentes. Nada foi escrito.</string>
+    <string name="song_fact_unsure_version">Uma gravação só corresponde sem a versão entre parênteses. Nada foi escrito.</string>
+    <string name="song_fact_unsure_other">Nada foi escrito.</string>
+    <string name="song_fact_cover_replaced">Capa substituída</string>
+    <string name="song_fact_cover_replaced_text">Era a de %1$s.</string>
+    <string name="song_fact_cover_from">Capa de %1$s</string>
+    <string name="song_fact_cover_from_text">O arquivo não tem capa para a edição desta música, por isso esta fica.</string>
+    <string name="song_fact_cover_stand_in_text">Não havia capa para o álbum desta música, por isso a app usou esta.</string>
+    <string name="song_check_cutoff_red">O espetro termina nos %1$s kHz, típico de um MP3 de %2$d kbps.</string>
+    <string name="song_check_cutoff_yellow">O espetro termina nos %1$s kHz; pode vir de um MP3 de %2$d kbps.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Danificado: %1$d ponto ilegível.</item>
+        <item quantity="many">Danificado: %1$d pontos ilegíveis.</item>
+        <item quantity="other">Danificado: %1$d pontos ilegíveis.</item>
+    </plurals>
+    <string name="song_check_unreadable">Não é possível ler o ficheiro.</string>
+    <string name="song_check_none">Danos e qualidade falsa: nada encontrado.</string>
+    <string name="song_check_none_unmeasured">Danos e qualidade falsa: nada encontrado; não foi possível medir o espetro.</string>
+    <string name="song_check_not_yet">Danos e qualidade falsa: ainda por verificar (acontece durante o carregamento).</string>
+    <string name="song_check_cannot">Danos e qualidade falsa: não é possível verificar neste formato.</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Os teus critérios</string>
+    <string name="settings_bar_hint">O que uma música precisa para cumprir os critérios. O que desativares não é contado nem tratado.</string>
+    <string name="settings_sub_fills">A app pode preencher isto se estiver vazio</string>
+    <string name="settings_sub_title">Preenchido se estiver vazio. São retirados “(Official Audio)”, “[HD]” e um artista no início.</string>
+    <string name="settings_cover_fill">Preencher as capas em falta</string>
+    <string name="settings_cover_fill_sub">Procura uma capa para uma música que não a tem, por vezes de outra edição do álbum.</string>
+    <string name="settings_cover_improve">Melhorar as capas existentes</string>
+    <string name="settings_cover_improve_sub">Substitui uma capa demasiado pequena, que não é quadrada ou é de outra edição.</string>
+    <string name="settings_cover_quality_note">Aplica-se enquanto “Melhorar as capas existentes” estiver ativo.</string>
+    <string name="settings_sub_artist">Preenchido se estiver vazio. É retirado “ - Topic” no fim.</string>
+    <string name="settings_bar_legend">Negrito: a app preenche se estiver vazio. Cinzento: procurado ou ouvido, ou apenas verificado.</string>
+    <string name="settings_sub_year">A app pode preencher isto se estiver vazio: o ano do álbum</string>
+    <string name="settings_sub_subgenre">Do MusicBrainz ou, se não houver, reconhecido de ouvido durante o carregamento. Um género amplo como “Electronic” é substituído.</string>
+    <string name="settings_sub_bpm">Medidos durante o carregamento, se faltarem ou forem um intervalo como “120–130”.</string>
+    <string name="settings_sub_album_artist">Preenchido se estiver vazio: de quem é o álbum inteiro. Mantém juntos os álbuns com convidados.</string>
+    <string name="settings_sub_disc">Preenchido se estiver vazio: em que disco do álbum está a música.</string>
+    <string name="settings_sub_loudness">Medido durante o carregamento. Os leitores que conhecem ReplayGain tocam então todas as músicas ao mesmo volume. A música em si não muda.</string>
+    <string name="settings_sub_mood">Reconhecido de ouvido durante o carregamento, se estiver vazio</string>
+    <string name="settings_sub_lyrics">Procurada ou sincronizada no telemóvel</string>
+    <string name="settings_sub_quality">A qualidade baixa não cumpre os critérios</string>
+    <string name="settings_cover_title">Qualidade da capa</string>
+    <string name="settings_cover_okay">Serve</string>
+    <string name="settings_cover_nice">Bonita</string>
+    <string name="settings_cover_huge">Enorme</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
+    <string name="settings_cover_shrink">Reduzir as capas grandes</string>
+    <string name="settings_cover_shrink_sub">As capas novas, e as existentes enquanto “Melhorar as capas existentes” estiver ativo. Desativado: a app não altera nenhuma capa por ser demasiado grande.</string>
+    <string name="settings_cover_limit_title">Lado mais longo</string>
+    <string name="settings_cover_limit_1200">1200 px</string>
+    <string name="settings_cover_limit_1500">1500 px</string>
+    <string name="settings_cover_limit_2000">2000 px</string>
+    <string name="settings_grouping_title">Agrupar as músicas novas por</string>
+    <string name="settings_grouping_week">Semana</string>
+    <string name="settings_grouping_day">Dia</string>
+    <string name="settings_grouping_month">Mês</string>
+    <string name="settings_colours_title">Cores</string>
+    <string name="settings_colours_original">Original</string>
+    <string name="settings_colours_own">Cor própria</string>
+    <string name="settings_colours_material_you">Material You</string>
+    <string name="settings_hue_red">Vermelho</string>
+    <string name="settings_hue_orange">Laranja</string>
+    <string name="settings_hue_amber">Âmbar</string>
+    <string name="settings_hue_olive">Azeitona</string>
+    <string name="settings_hue_green">Verde</string>
+    <string name="settings_hue_mint">Menta</string>
+    <string name="settings_hue_teal">Turquesa</string>
+    <string name="settings_hue_cyan">Ciano</string>
+    <string name="settings_hue_blue">Azul</string>
+    <string name="settings_hue_violet">Violeta</string>
+    <string name="settings_hue_purple">Roxo</string>
+    <string name="settings_hue_pink">Rosa</string>
+    <string name="settings_work_title">Trabalho</string>
+    <string name="settings_work_existing">Tratar também as músicas existentes</string>
+    <string name="settings_work_existing_sub">As músicas novas vão sempre primeiro. Uma grande coleção de discos precisa de muitas noites a carregar.</string>
+    <string name="settings_work_check">Verificar no telemóvel os tempos do LRCLIB</string>
+    <string name="settings_work_check_sub">Cerca de 5 minutos por música, só durante o carregamento ou com “Tratar agora”</string>
+    <string name="settings_interval_title">Procurar músicas novas também com intervalo</string>
+    <string name="settings_interval_15">15 min</string>
+    <string name="settings_interval_60">1 h</string>
+    <string name="settings_interval_240">4 h</string>
+    <string name="settings_interval_720">12 h</string>
+    <string name="settings_interval_1440">1 dia</string>
+    <string name="settings_interval_10080">1 sem.</string>
+    <string name="settings_work_metered">“Tratar agora” pode usar dados móveis</string>
+    <string name="settings_work_metered_off">Desativado: as pesquisas esperam por uma rede sem limite de dados.</string>
+    <string name="settings_work_metered_on">Ativado: as pesquisas dessa execução podem usar uma rede com limite de dados.</string>
+    <string name="settings_models_title">Modelos de letras</string>
+    <string name="settings_model_aligner">Sincronização (MMS)</string>
+    <string name="settings_model_separation">Separação da voz (HTD_16k)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Pronto</string>
+    <string name="settings_model_missing">Por transferir</string>
+    <string name="settings_model_partial">%1$s de %2$s transferidos</string>
+    <string name="settings_model_failed">Falhou: %1$s</string>
+    <string name="model_problem_missing">o servidor não tem o ficheiro</string>
+    <string name="model_problem_missing_next">A app não consegue resolver isto. Tenta de vez em quando, e uma versão mais recente pode conhecer o novo local.</string>
+    <string name="model_problem_busy">o servidor está sobrecarregado</string>
+    <string name="model_problem_busy_next">A app tenta de novo sozinha. Não precisas de fazer nada.</string>
+    <string name="model_problem_wrong">não é o ficheiro esperado</string>
+    <string name="model_problem_wrong_next">A app deitou-o fora. Toca em Transferir para tentar outra vez. Se voltar a falhar, só uma atualização da app ajuda.</string>
+    <string name="model_problem_interrupted">a transferência foi interrompida</string>
+    <string name="model_problem_interrupted_next">O que chegou fica guardado. A app continua sozinha assim que houver uma rede sem limite de dados.</string>
+    <string name="model_problem_space">não há espaço suficiente</string>
+    <string name="model_problem_space_next">Liberta espaço no telemóvel. Depois a app continua sozinha.</string>
+    <string name="model_problem_other">a transferência não resultou</string>
+    <string name="model_problem_other_next">A app tenta de novo sozinha. Se continuar a falhar, uma versão mais recente da app pode ajudar.</string>
+    <string name="settings_model_delete">Eliminar os modelos</string>
+    <string name="settings_consent_title">Transferir os modelos de letras?</string>
+    <string name="settings_consent_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi). A transferência começa quando houver uma rede assim.</string>
+    <string name="notice_storage_short">Pouco espaço: não é possível alterar músicas</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, não comercial. HTD_16k de KTibow: declarado MIT, mas publicado sem texto de licença. As licenças dos modelos com que aprendeu são pouco claras, possivelmente não comerciais.</string>
+    <string name="settings_delete_title">Eliminar os modelos de letras?</string>
+    <string name="settings_delete_text">Ficam livres %1$s. As letras não podem ser sincronizadas no telemóvel até os modelos serem transferidos de novo.</string>
+    <string name="settings_delete_confirm">Eliminar</string>
+    <string name="settings_genre_mood_title">Modelos de género e ambiente</string>
+    <string name="settings_gm_mood">Ambiente (EffNet e o modelo de ambiente)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Livres para uso não comercial: CC BY-NC-ND 4.0 e CC BY-NC-SA 4.0, Music Technology Group, Barcelona.</string>
+    <string name="settings_gm_consent_title">Transferir os modelos de género e ambiente?</string>
+    <string name="settings_gm_consent_text">Com eles, a app reconhece de ouvido o género e o ambiente no próprio telemóvel. Nada da tua música sai do telemóvel.</string>
+    <string name="settings_gm_consent_size">Tamanho</string>
+    <string name="settings_gm_consent_from">De</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Licença</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · não comercial</string>
+    <string name="settings_gm_consent_wifi">Só numa rede sem limite de dados (normalmente Wi-Fi). Podes eliminar os modelos quando quiseres.</string>
+    <string name="settings_gm_delete_title">Eliminar os modelos de género e ambiente?</string>
+    <string name="settings_gm_delete_text">Ficam livres %1$s. O género e o ambiente não são reconhecidos no telemóvel até os modelos serem transferidos de novo.</string>
+    <string name="settings_undo_title">Anular</string>
+    <string name="settings_undo_room">Os dados para anular alterações ocupam %1$s.</string>
+    <string name="settings_undo_none">Não há dados para anular. Nada pode ser anulado.</string>
+    <string name="settings_undo_delete">Eliminar os dados para anular</string>
+    <string name="settings_undo_delete_title">Eliminar os dados para anular?</string>
+    <string name="settings_undo_delete_text">Ficam livres %1$s. O que a app alterou até agora deixa de poder ser anulado e as capas encontradas para as músicas são esquecidas.</string>
+    <string name="settings_status_title">O que a app está a fazer</string>
+    <string name="status_details_phone">O telemóvel</string>
+    <string name="status_details_charger">Carregador</string>
+    <string name="status_details_plugged">Ligado</string>
+    <string name="status_details_unplugged">Desligado</string>
+    <string name="status_details_charge">Nível da bateria</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Definição de bateria “Sem restrições”</string>
+    <string name="status_details_yes">Sim</string>
+    <string name="status_details_no">Não</string>
+    <string name="status_details_network">Rede</string>
+    <string name="status_details_net_none">Nenhuma</string>
+    <string name="status_details_net_metered">Com limite de dados</string>
+    <string name="status_details_net_unmetered">Sem limite de dados</string>
+    <string name="status_details_net_permission">Permissão de rede</string>
+    <string name="status_details_allowed">Permitido</string>
+    <string name="status_details_not_allowed">Não permitido</string>
+    <string name="status_details_unknown">Não é possível ler</string>
+    <string name="status_details_jobs">Execuções</string>
+    <string name="status_details_job_trigger">Quando chegam músicas</string>
+    <string name="status_details_job_periodic">Verificação regular</string>
+    <string name="status_details_job_follow_up">Continuação</string>
+    <string name="status_details_job_charging">Execução com o carregador</string>
+    <string name="status_details_job_not_queued">Nada planeado</string>
+    <string name="status_details_job_enqueued">À espera de começar</string>
+    <string name="status_details_job_running">Em curso</string>
+    <string name="status_details_job_blocked">À espera de outra execução</string>
+    <string name="status_details_job_charger">À espera do carregador</string>
+    <string name="status_details_job_network">À espera de uma rede sem limite de dados</string>
+    <string name="status_details_job_both">À espera do carregador e de uma rede sem limite de dados</string>
+    <string name="status_details_every">Intervalo: %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">próxima daqui a cerca de %1$d minuto</item>
+        <item quantity="many">próxima daqui a cerca de %1$d minutos</item>
+        <item quantity="other">próxima daqui a cerca de %1$d minutos</item>
+    </plurals>
+    <string name="status_details_service">Sincronização e audição</string>
+    <string name="status_details_service_busy">A trabalhar numa música</string>
+    <string name="status_details_service_idle">Sem trabalho</string>
+    <string name="status_details_journal">As últimas execuções</string>
+    <string name="status_details_journal_none">Ainda não há nenhuma execução anotada.</string>
+    <string name="status_details_kind_job">Execução</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Músicas tratadas</string>
+    <string name="status_details_out_nothing">Nada para fazer</string>
+    <string name="status_details_out_queued">Só procurou músicas novas</string>
+    <string name="status_details_out_permission">Parada: falta uma permissão</string>
+    <string name="status_details_out_cancelled">Cancelada</string>
+    <string name="status_details_out_failed">Falhou</string>
+    <string name="status_details_out_ended">Terminada</string>
+    <string name="status_details_out_refused">O sistema não deixou a app iniciá-la</string>
+    <string name="status_details_stopped">Fim da execução: %1$s</string>
+    <string name="status_details_stop_empty">já não há nada para fazer</string>
+    <string name="status_details_stop_budget">limite de tempo da execução</string>
+    <string name="status_details_stop_unplugged">telemóvel desligado do carregador</string>
+    <string name="status_details_stop_not_ready">um ficheiro não estava pronto</string>
+    <string name="status_details_stop_battery">bateria fraca</string>
+    <string name="status_details_stop_cancelled">cancelada por ti</string>
+    <string name="status_details_stop_model">faltam modelos</string>
+    <string name="status_details_stop_time_limit">limite de tempo do sistema</string>
+    <string name="status_details_row_done">Músicas tratadas: %1$d</string>
+    <string name="status_details_row_left">À espera da execução: %1$d</string>
+    <string name="status_details_row_manual">Iniciada por ti</string>
+    <string name="status_details_row_follow_up">Execução de continuação planeada</string>
+    <string name="status_details_row_charging">Execução com o carregador planeada</string>
+    <string name="status_details_why_plugged">Nenhuma execução com o carregador planeada: o telemóvel já está a carregar e a execução regular vem de qualquer modo.</string>
+    <string name="status_details_why_nothing">Não é preciso outra execução: já não há nada para fazer.</string>
+    <string name="status_details_why_manual">Nenhuma outra execução planeada: esta foi iniciada por ti.</string>
+    <string name="status_details_why_permission">Nenhuma outra execução planeada: falta uma permissão, por isso a app não pode continuar.</string>
+    <string name="status_details_why_failed">Nenhuma outra execução planeada: esta falhou. A app volta a verificar na próxima execução regular.</string>
+    <string name="status_details_why_retries_used">Nenhuma outra execução planeada: um serviço não respondeu três vezes seguidas. A app volta a perguntar na próxima execução regular.</string>
+    <string name="status_details_row_closed">Sem resposta: %1$s</string>
+    <string name="status_details_left">O que falta fazer</string>
+    <string name="status_details_left_total">Músicas com algo por fazer</string>
+    <string name="status_details_left_queued">À espera da execução</string>
+    <string name="status_details_left_align">À espera de sincronização</string>
+    <string name="status_details_left_check">Sincronizadas, à espera da verificação</string>
+    <string name="status_details_left_tempo">À espera dos BPM</string>
+    <string name="status_details_left_loudness">À espera do volume</string>
+    <string name="status_details_left_quality">À espera da verificação da qualidade</string>
+    <string name="status_details_left_genre">À espera de género e ambiente</string>
+    <string name="status_details_left_aside">Postas de lado</string>
+    <string name="status_details_access">Acesso de escrita</string>
+    <string name="status_details_waiting_songs">Músicas à espera da app</string>
+    <string name="status_details_pass">Pedido ao Android</string>
+    <string name="status_details_pass_none">Ainda não desde que a app está em primeiro plano</string>
+    <string name="status_details_pass_going">Em curso</string>
+    <string name="status_details_pass_ended_none">Terminado, não sobrou nenhuma música</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Terminado, %1$d música ainda sem acesso</item>
+        <item quantity="many">Terminado, %1$d músicas ainda sem acesso</item>
+        <item quantity="other">Terminado, %1$d músicas ainda sem acesso</item>
+    </plurals>
+    <string name="status_details_doors">Serviços</string>
+    <string name="settings_requirement_network_state_off">Desativada</string>
+    <string name="settings_requirement_network_state_on">Ativada</string>
+    <string name="settings_requirement_battery_state_off">Otimizado</string>
+    <string name="settings_requirement_battery_state_on">Sem restrições</string>
+    <string name="status_service_musicbrainz_genres">Géneros do MusicBrainz</string>
+    <string name="status_details_door_open">Acessível</string>
+    <string name="status_details_door_probing">A perguntar de novo</string>
+    <string name="status_details_door_closed">Não responde: %1$s</string>
+    <string name="status_details_door_closed_plain">De momento não responde</string>
+    <string name="status_details_models">Modelos</string>
+    <string name="settings_setup_title">Configuração</string>
+    <string name="settings_requirement_done">Feito</string>
+    <string name="settings_requirement_battery">Bateria</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Reconhecer músicas pelo som</string>
+    <string name="settings_acoustid_why">Para músicas com etiquetas erradas ou em falta. A app envia para acoustid.org uma impressão digital dos primeiros dois minutos, a duração da música e a tua chave, nunca a música; ao ligar, envia também o modelo do telemóvel. Precisas lá de uma conta gratuita.</string>
+    <string name="settings_acoustid_none">Não ligado · as músicas só são reconhecidas pelas etiquetas ou pelo nome do ficheiro</string>
+    <string name="settings_acoustid_expired">Não ligado: a ligação expirou antes de ser aprovada</string>
+    <string name="settings_acoustid_declined">Não ligado: a ligação foi recusada</string>
+    <string name="settings_acoustid_not_accepted">Não ligado: o AcoustID já não aceita a chave</string>
+    <string name="settings_acoustid_unreachable">Não foi possível aceder ao AcoustID. Tenta mais tarde.</string>
+    <string name="settings_acoustid_connect">Ligar ao AcoustID</string>
+    <string name="settings_acoustid_connect_again">Ligar de novo</string>
+    <string name="settings_acoustid_paste">Colar uma chave</string>
+    <string name="settings_acoustid_waiting">À espera da tua aprovação</string>
+    <string name="settings_acoustid_waiting_text">Aprova Tiggidy Taggidy em acoustid.org, com sessão iniciada na tua conta. A app repara sozinha.</string>
+    <string name="settings_acoustid_open_again">Abrir a ligação outra vez</string>
+    <string name="settings_acoustid_cancel">Cancelar</string>
+    <string name="settings_acoustid_connected">Ligado</string>
+    <string name="settings_acoustid_ending">Chave terminada em …%1$s</string>
+    <string name="settings_acoustid_connected_text">Agora as músicas também são reconhecidas pelo som.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">%1$d música não encontrada até agora terá uma nova oportunidade na próxima execução.</item>
+        <item quantity="many">%1$d músicas não encontradas até agora terão uma nova oportunidade na próxima execução.</item>
+        <item quantity="other">%1$d músicas não encontradas até agora terão uma nova oportunidade na próxima execução.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Remover a chave</string>
+    <string name="settings_acoustid_paste_title">Cola a tua chave do AcoustID</string>
+    <string name="settings_acoustid_paste_text">acoustid.org mostra-a na página da chave da API quando tens sessão iniciada.</string>
+    <string name="settings_acoustid_paste_label">A tua chave</string>
+    <string name="settings_acoustid_paste_refused">O AcoustID não aceita esta chave. Verifica-a em acoustid.org.</string>
+    <string name="settings_acoustid_paste_save">Guardar</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">Acerca de</string>
+    <string name="settings_licences_sub">A app, as suas bibliotecas e os modelos</string>
+    <string name="settings_report_title">Comunicar um erro de tradução</string>
+    <string name="settings_report_sub">O português foi traduzido por uma IA. Algo soa mal? Diz no GitHub.</string>
+    <string name="licences_title">Licenças</string>
+    <string name="licences_app">Esta app</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Não fazem parte da app; são transferidos se concordares.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, não comercial</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow: declarado MIT, mas publicado sem texto de licença. As licenças dos modelos com que aprendeu são pouco claras, possivelmente não comerciais.</string>
+    <string name="licences_gm_hint">Não fazem parte da app; se concordares, são transferidos sem alterações de github.com/niklastshiang/models e verificados com o SHA-256.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · a cabeça MTG-Jamendo para ambiente e tema sobre EffNet</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, não comercial · Music Technology Group, Universitat Pompeu Fabra · quantizado e convertido para ONNX por Xenova, não pelos autores · Alonso-Jiménez, Serra, Bogdanov: “Efficient Supervised Training of Audio Transformers for Music Representation Learning”, ISMIR 2023</string>
+    <string name="licences_libraries">Bibliotecas</string>
+    <string name="licences_libraries_hint">Integradas na app, por ordem alfabética. Toca numa para ler a licença.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, segundo declara</string>
+    <string name="licences_page">Página do projeto</string>
+    <string name="licences_no_text">Esta biblioteca não publica nenhum texto de licença. O seu Cargo.toml declara a licença %1$s.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Calmo</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Sombrio</string>
+    <string name="mood_deep">Profundo</string>
+    <string name="mood_dramatic">Dramático</string>
+    <string name="mood_dream">Sonhador</string>
+    <string name="mood_emotional">Emotivo</string>
+    <string name="mood_energetic">Enérgico</string>
+    <string name="mood_epic">Épico</string>
+    <string name="mood_fun">Divertido</string>
+    <string name="mood_funny">Engraçado</string>
+    <string name="mood_groovy">Groovy</string>
+    <string name="mood_happy">Alegre</string>
+    <string name="mood_heavy">Pesado</string>
+    <string name="mood_hopeful">Esperançoso</string>
+    <string name="mood_inspiring">Inspirador</string>
+    <string name="mood_love">Amor</string>
+    <string name="mood_meditative">Meditativo</string>
+    <string name="mood_melancholic">Melancólico</string>
+    <string name="mood_motivational">Motivador</string>
+    <string name="mood_party">Festa</string>
+    <string name="mood_positive">Positivo</string>
+    <string name="mood_powerful">Poderoso</string>
+    <string name="mood_relaxing">Relaxante</string>
+    <string name="mood_romantic">Romântico</string>
+    <string name="mood_sad">Triste</string>
+    <string name="mood_sexy">Sexy</string>
+    <string name="mood_soft">Suave</string>
+    <string name="mood_upbeat">Animado</string>
+    <string name="mood_uplifting">Edificante</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Agressivo</string>
+    <string name="mood_relaxed">Descontraído</string>
+    <!-- The card "Suggestions" of the song view (SPEC-suggestions 8; drawing release7/song-manual.html) -->
+    <string name="song_sugg_title">Sugestões</string>
+    <plurals name="song_sugg_ticked">
+        <item quantity="one">%1$d de %2$d assinalado. Só o que está assinalado entra no teu ficheiro.</item>
+        <item quantity="many">%1$d de %2$d assinalados. Só o que está assinalado entra no teu ficheiro.</item>
+        <item quantity="other">%1$d de %2$d assinalados. Só o que está assinalado entra no teu ficheiro.</item>
+    </plurals>
+    <string name="song_sugg_nothing_ticked">Nada está assinalado, por isso nada entra no teu ficheiro.</string>
+    <string name="song_sugg_fills">preenche</string>
+    <string name="song_sugg_mends">corrige</string>
+    <string name="song_sugg_differs">altera o que existe</string>
+    <string name="song_sugg_item_title_and_artist">Título e artista</string>
+    <string name="song_sugg_item_lyrics">Letra</string>
+    <string name="song_sugg_now">Agora: %1$s</string>
+    <string name="song_sugg_suggested">Sugerido: %1$s</string>
+    <string name="song_sugg_empty">vazio</string>
+    <string name="song_sugg_no_lyrics">nenhuma</string>
+    <string name="song_sugg_no_cover">nenhuma</string>
+    <string name="song_sugg_lyrics_synced">sincronizada</string>
+    <string name="song_sugg_lyrics_plain">simples, sem tempos</string>
+    <string name="song_sugg_lyrics_instrumental">instrumental</string>
+    <plurals name="song_sugg_read">
+        <item quantity="one">Ler %1$d linha</item>
+        <item quantity="many">Ler %1$d linhas</item>
+        <item quantity="other">Ler %1$d linhas</item>
+    </plurals>
+    <string name="song_sugg_lyrics_title">Letra sugerida</string>
+    <string name="song_sugg_lyrics_close">Fechar</string>
+    <string name="song_sugg_px">%1$d × %2$d px</string>
+    <string name="song_sugg_source_reason">%1$s · %2$s</string>
+    <string name="song_sugg_reason_swapped">título e artista parecem trocados</string>
+    <string name="song_sugg_reason_misspelt">escrito de outra forma</string>
+    <string name="song_sugg_reason_heard">Reconhecida pelo som · as etiquetas indicam outra</string>
+    <string name="song_sugg_cover_now">Capa atual</string>
+    <string name="song_sugg_cover_new">Capa sugerida</string>
+    <string name="song_sugg_source">Fonte: %1$s</string>
+    <string name="song_sugg_source_lrclib">LRCLIB</string>
+    <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
+    <string name="song_sugg_source_musicbrainz_album">MusicBrainz · mesmo álbum “%1$s”</string>
+    <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">A tua própria capa, reduzida</string>
+    <string name="song_sugg_source_album_cover">Outra música do álbum</string>
+    <string name="song_sugg_source_measured">Medido no teu telemóvel</string>
+    <string name="song_sugg_source_heard">Reconhecido de ouvido no teu telemóvel</string>
+    <string name="song_sugg_source_aligned">Sincronizada no teu telemóvel</string>
+    <string name="song_sugg_source_cleaning">Limpo pela app</string>
+    <string name="song_sugg_source_instrumental">Marcada como instrumental pela app</string>
+    <string name="song_sugg_own">A tua própria escolha nesta página substitui esta sugestão.</string>
+    <string name="song_sugg_accept">Aceitar</string>
+    <string name="song_sugg_decline_all">Recusar tudo</string>
+    <string name="song_sugg_working">Um momento…</string>
+    <string name="song_sugg_allow">Permitir</string>
+    <string name="song_sugg_foot">O que deixares por assinalar fica como está no ficheiro e a app não volta a sugeri-lo. “Anular a alteração”, mais abaixo, anula tudo de uma vez.</string>
+    <string name="song_sugg_foot_own">O que alteraste nesta página é escrito ao mesmo tempo.</string>
+    <string name="song_sugg_done">Feito: o que assinalaste está no ficheiro.</string>
+    <string name="song_sugg_done_own">O que alteraste nesta página também lá está.</string>
+    <string name="song_sugg_done_declined">A app não volta a sugerir o que desmarcaste.</string>
+    <string name="song_sugg_done_waiting">Outras sugestões ainda esperam a tua resposta.</string>
+    <string name="song_sugg_undo_offered">“Anular a alteração”, mais abaixo, anula isto de uma vez.</string>
+    <string name="song_sugg_lrc_only">Só a letra foi guardada, num ficheiro .lrc ao lado da música: este tipo de ficheiro não aceita o resto, que continua como sugestão.</string>
+    <string name="song_sugg_lrc_only_own">O que alteraste nesta página também não pôde ser escrito.</string>
+    <string name="song_sugg_card_changed">As sugestões mudaram enquanto vias. A app leu-as de novo e manteve as tuas marcas onde a linha é a mesma. Nada foi escrito.</string>
+    <string name="song_sugg_behind">Esta página estava um passo atrás do ficheiro. A app leu a música de novo; vê outra vez as sugestões. Nada foi escrito.</string>
+    <string name="song_sugg_changed">O ficheiro foi alterado por ti ou por outra app depois de encontradas estas sugestões. Já não existem e, para a app, a música volta a ser nova. Nada foi escrito.</string>
+    <string name="song_sugg_gone">O ficheiro desapareceu ou não pode ser aberto agora. Nada foi escrito.</string>
+    <string name="song_sugg_refused">A app ainda não pode alterar ficheiros de música. Permite-o e toca outra vez em Aceitar. Nada foi escrito.</string>
+    <string name="song_sugg_busy">A app está a trabalhar nesta música. Toca outra vez em Aceitar daqui a pouco. Nada foi escrito.</string>
+    <string name="song_sugg_no_room">Não há espaço suficiente no telemóvel para a cópia de segurança. Nada foi escrito.</string>
+    <string name="song_sugg_failed">A escrita não resultou e o ficheiro está como antes. As sugestões continuam aqui.</string>
+    <string name="song_sugg_unclear">A escrita terminou com um erro e a app não sabe o que o ficheiro contém agora. Leu-o de novo; será verificado quando a app voltar a iniciar.</string>
+    <string name="song_sugg_nothing_waiting">Já nada espera nesta música. Nada foi escrito.</string>
+    <string name="song_sugg_none_ticked">Nada estava assinalado. Nada foi escrito.</string>
+    <string name="song_sugg_picture_missing">A capa escolhida já não pode ser lida. Nada foi escrito.</string>
+    <string name="song_sugg_unsupported">A app não consegue escrever este tipo de ficheiro e não há letra para pôr ao lado. Nada foi escrito.</string>
+    <string name="song_sugg_declined">Recusado. A app não volta a sugerir isto enquanto o conteúdo do ficheiro for o mesmo. Podes recuperá-lo em “Recusado por ti”.</string>
+    <string name="song_declined_title">Recusado por ti</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
+    <string name="song_declined_text">A app não volta a sugerir isto enquanto o conteúdo do ficheiro for o mesmo.</string>
+    <string name="song_declined_back">Sugerir mesmo assim</string>
+    <string name="song_declined_back_for">Sugerir mesmo assim %1$s</string>
+    <string name="song_declined_acc_name">o título e o artista</string>
+    <string name="song_declined_acc_album">o álbum</string>
+    <string name="song_declined_acc_year">o ano</string>
+    <string name="song_declined_acc_track">o número da faixa</string>
+    <string name="song_declined_acc_cover">a capa</string>
+    <string name="song_declined_acc_lyrics">a letra</string>
+    <string name="song_declined_acc_genre">o género</string>
+    <string name="song_declined_acc_mood">o ambiente</string>
+    <string name="song_declined_acc_bpm">os BPM</string>
+    <string name="song_declined_acc_album_artist">o artista do álbum</string>
+    <string name="song_declined_acc_disc">o número do disco</string>
+    <string name="song_declined_acc_loudness">o volume</string>
+    <string name="song_declined_done_back">A sugestão está de volta.</string>
+    <string name="song_declined_done">A app volta a ver %1$s na próxima execução.</string>
+    <string name="song_declined_done_charger">A app volta a ver %1$s da próxima vez que o telemóvel carregar.</string>
+    <string name="song_declined_gone">Esta recusa já não existia.</string>
+    <string name="song_declined_changed">O ficheiro mudou entretanto. Aqui nada foi alterado.</string>
+    <string name="song_declined_failed">Não resultou. Nada foi alterado.</string>
+    <string name="song_declined_busy">A app está a trabalhar nesta música. Tenta de novo daqui a pouco. Nada foi alterado.</string>
+    <string name="song_sugg_declined_waiting">Sugestões mais recentes ainda esperam a tua resposta.</string>
+    <plurals name="song_bar_waiting">
+        <item quantity="one">%1$d elemento espera a tua resposta</item>
+        <item quantity="many">%1$d elementos esperam a tua resposta</item>
+        <item quantity="other">%1$d elementos esperam a tua resposta</item>
+    </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Mais</string>
+    <string name="song_look">Procurar sugestões</string>
+    <string name="song_look_hint">Procura agora, com o que a app se lembra.</string>
+    <string name="song_look_running">A procurar…</string>
+    <string name="song_look_note_running">A app procura sugestões para esta música.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">Encontrada %1$d sugestão.</item>
+        <item quantity="many">Encontradas %1$d sugestões.</item>
+        <item quantity="other">Encontradas %1$d sugestões.</item>
+    </plurals>
+    <string name="song_look_written">A app escreveu no ficheiro o que encontrou.</string>
+    <string name="song_look_unanswered">Sem resposta: %1$s, por isso pode faltar algo.</string>
+    <string name="song_look_nothing">Sem encore: nada de novo para sugerir.</string>
+    <string name="song_look_no_network">Não há rede, por isso nada foi procurado.</string>
+    <string name="song_look_no_answer">Sem resposta: %1$s. Tenta mais tarde.</string>
+    <string name="song_look_busy">A app está a trabalhar noutras músicas. Tenta de novo daqui a pouco. Nada foi alterado.</string>
+    <string name="song_look_left_alone">Por agora, a app deixa esta música em paz. “Recomeçar”, no menu, trá-la de volta.</string>
+    <string name="song_look_not_allowed">A app ainda não pode alterar ficheiros de música. Nada foi alterado.</string>
+    <string name="song_look_gone">Esta música já não está no telemóvel.</string>
+    <string name="song_look_failed">A pesquisa não resultou. Tenta mais tarde.</string>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d sugestão</item>
+        <item quantity="many">%1$d sugestões</item>
+        <item quantity="other">%1$d sugestões</item>
+    </plurals>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d música tem sugestões</item>
+        <item quantity="many">%1$d músicas têm sugestões</item>
+        <item quantity="other">%1$d músicas têm sugestões</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d música tem sugestões, já podes aceitar: %2$d.</item>
+        <item quantity="many">%1$d músicas têm sugestões, já podes aceitar: %2$d.</item>
+        <item quantity="other">%1$d músicas têm sugestões, já podes aceitar: %2$d.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d alteraria algo que já existe; essa vês tu.</item>
+        <item quantity="many">%1$d alterariam algo que já existe; essas vês tu.</item>
+        <item quantity="other">%1$d alterariam algo que já existe; essas vês tu.</item>
+    </plurals>
+    <string name="list_sugg_text">A app preparou tudo e ainda não escreveu nada nos teus ficheiros.</string>
+    <string name="list_sugg_look">Ver</string>
+    <string name="list_sugg_accept_all">Aceitar tudo</string>
+    <string name="list_accept_title">Aceitar o que preenche e corrige?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="list_accept_write">A app escreve em %1$s o que está assinalado: preenche o que falta e corrige erros.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">Em mais %1$d música alteraria algo que já existe; essa vês tu.</item>
+        <item quantity="many">Em mais %1$d músicas alteraria algo que já existe; essas vês tu.</item>
+        <item quantity="other">Em mais %1$d músicas alteraria algo que já existe; essas vês tu.</item>
+    </plurals>
+    <string name="list_accept_undo">“%1$s” anula tudo de uma vez.</string>
+    <string name="list_accept_confirm">Aceitar o que preenche e corrige</string>
+    <string name="list_accept_label">A escrever sugestões</string>
+    <string name="list_accept_progress_title">A escrever sugestões · música %1$d de %2$d</string>
+    <string name="list_accept_idle">Vai começar: um, dois, três…</string>
+    <string name="list_accept_cancelling">A app termina a música que está a escrever e depois para. Pode demorar um pouco.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Sugestões aceites</string>
+    <string name="list_accept_end_done_none">Nada escrito</string>
+    <string name="list_accept_end_cancelled">Parada</string>
+    <string name="list_accept_end_no_write_access">A app não pode alterar a tua música</string>
+    <string name="list_accept_end_no_room">Espaço insuficiente</string>
+    <string name="list_accept_end_battery_low">Parada: bateria fraca</string>
+    <string name="list_accept_end_unreadable">A execução não pôde continuar</string>
+    <string name="list_accept_end_interrupted">A execução foi interrompida vezes de mais</string>
+    <string name="list_accept_why_done">Todas as músicas da execução estão resolvidas.</string>
+    <string name="list_accept_why_cancelled">Foste tu que a paraste. O que foi escrito fica; as outras músicas continuam à espera.</string>
+    <string name="list_accept_why_no_write_access">A app não pode (ou já não pode) alterar os teus ficheiros de música, por isso parou. O que foi escrito fica; as outras músicas continuam à espera.</string>
+    <string name="list_accept_why_no_room">Já não há espaço no telemóvel para cópias de segurança, por isso a app parou. O que foi escrito fica; as outras músicas continuam à espera.</string>
+    <string name="list_accept_why_battery_low">O telemóvel não está a carregar e a bateria está fraca, por isso a app parou. O que foi escrito fica; as outras músicas continuam à espera.</string>
+    <string name="list_accept_why_unreadable">A app não conseguiu ler o seu próprio plano para esta execução, por isso parou. O que foi escrito fica e pode ser anulado; as outras músicas continuam à espera.</string>
+    <string name="list_accept_why_interrupted">A execução foi interrompida repetidamente sem avançar, por isso a app parou. O que foi escrito fica; as outras músicas continuam à espera.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d música não foi escrita:</item>
+        <item quantity="many">%1$d músicas não foram escritas:</item>
+        <item quantity="other">%1$d músicas não foram escritas:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">%1$d música não chegou a ser tratada; as suas sugestões continuam à espera.</item>
+        <item quantity="many">%1$d músicas não chegaram a ser tratadas; as suas sugestões continuam à espera.</item>
+        <item quantity="other">%1$d músicas não chegaram a ser tratadas; as suas sugestões continuam à espera.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">%1$d música foi escrita.</item>
+        <item quantity="many">%1$d músicas foram escritas.</item>
+        <item quantity="other">%1$d músicas foram escritas.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d música recebeu só a letra, num ficheiro .lrc ao lado.</item>
+        <item quantity="many">%1$d músicas receberam só a letra, em ficheiros .lrc ao lado.</item>
+        <item quantity="other">%1$d músicas receberam só a letra, em ficheiros .lrc ao lado.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d música já não tinha nada para escrever: houve resposta entretanto.</item>
+        <item quantity="many">%1$d músicas já não tinham nada para escrever: houve resposta entretanto.</item>
+        <item quantity="other">%1$d músicas já não tinham nada para escrever: houve resposta entretanto.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d música recebeu outras sugestões depois da pergunta; esperam a tua resposta.</item>
+        <item quantity="many">%1$d músicas receberam outras sugestões depois da pergunta; esperam a tua resposta.</item>
+        <item quantity="other">%1$d músicas receberam outras sugestões depois da pergunta; esperam a tua resposta.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d música foi alterada por ti ou por outra app; as suas sugestões já não existem e a app considera-a nova.</item>
+        <item quantity="many">%1$d músicas foram alteradas por ti ou por outra app; as suas sugestões já não existem e a app considera-as novas.</item>
+        <item quantity="other">%1$d músicas foram alteradas por ti ou por outra app; as suas sugestões já não existem e a app considera-as novas.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d música desapareceu ou não pode ser aberta.</item>
+        <item quantity="many">%1$d músicas desapareceram ou não podem ser abertas.</item>
+        <item quantity="other">%1$d músicas desapareceram ou não podem ser abertas.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d música: o Android não permitiu a alteração; as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas: o Android não permitiu a alteração; as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas: o Android não permitiu a alteração; as suas sugestões esperam.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d música esteve sempre a ser usada pela app; as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas estiveram sempre a ser usadas pela app; as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas estiveram sempre a ser usadas pela app; as suas sugestões esperam.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d música: o telemóvel ainda não tinha dado pela última alteração do ficheiro, por isso a app não lhe tocou; as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas: o telemóvel ainda não tinha dado pela última alteração dos ficheiros, por isso a app não lhes tocou; as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas: o telemóvel ainda não tinha dado pela última alteração dos ficheiros, por isso a app não lhes tocou; as suas sugestões esperam.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d música: sem espaço para a cópia de segurança; as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas: sem espaço para a cópia de segurança; as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas: sem espaço para a cópia de segurança; as suas sugestões esperam.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d música não pôde ser escrita; o ficheiro está como antes e as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas não puderam ser escritas; os ficheiros estão como antes e as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas não puderam ser escritas; os ficheiros estão como antes e as suas sugestões esperam.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d música terminou com um erro e a app não sabe o que o ficheiro contém; verifica quando voltar a iniciar.</item>
+        <item quantity="many">%1$d músicas terminaram com um erro e a app não sabe o que os ficheiros contêm; verifica quando voltar a iniciar.</item>
+        <item quantity="other">%1$d músicas terminaram com um erro e a app não sabe o que os ficheiros contêm; verifica quando voltar a iniciar.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d música é de um tipo de ficheiro que a app não consegue escrever; as suas sugestões esperam.</item>
+        <item quantity="many">%1$d músicas são de um tipo de ficheiro que a app não consegue escrever; as suas sugestões esperam.</item>
+        <item quantity="other">%1$d músicas são de um tipo de ficheiro que a app não consegue escrever; as suas sugestões esperam.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">Já há uma execução em curso; o cartão mostra até onde chegou.</string>
+    <string name="list_accept_note_nothing_to_write">Já não há nada em espera que a app possa escrever. Nada foi iniciado.</string>
+    <string name="list_accept_note_could_not_start">Não foi possível iniciar a execução. Nada foi escrito.</string>
+    <string name="list_accept_note_run_not_last">Esta execução já não é a mais recente, por isso nada foi anulado.</string>
+    <string name="list_accept_note_could_not_ask">A app não conseguiu ler o que está em espera. Nada foi iniciado.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">A app faz logo ou pergunta primeiro?</string>
+    <string name="setup_mode_text">Escolhe como a app trabalha com os teus ficheiros de música.</string>
+    <string name="setup_mode_state_off">Ainda por escolher</string>
+    <string name="setup_mode_state_on">Escolhido</string>
+    <string name="mode_group">Como a app trabalha</string>
+    <string name="mode_auto_title">Fazer logo</string>
+    <string name="mode_manual_title">Perguntar primeiro</string>
+    <string name="setup_mode_auto_text">A app preenche logo o que falta e melhora também o que existe: títulos, artistas, géneros e capas. Outras alterações são só sugeridas.</string>
+    <string name="setup_mode_manual_text">A app prepara tudo e só escreve quando concordares.</string>
+    <string name="setup_mode_note_auto">A app altera os teus ficheiros de música sozinha. Preenche etiquetas, capas e letras e melhora também o que existe. Cada alteração tem “%1$s” na música. Podes mudar isto mais tarde nas definições.</string>
+    <string name="setup_mode_note_manual">A app só altera os teus ficheiros de música quando aceitas algo: etiquetas, capas e letras. Cada alteração tem “%1$s” na música. Podes mudar isto mais tarde nas definições.</string>
+    <string name="setup_existing_note_unknown">As músicas que já estão no telemóvel também são tratadas. Isso demora muitas noites.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">A %1$d música que já está no telemóvel também é tratada. Isso demora muitas noites.</item>
+        <item quantity="many">As %1$d músicas que já estão no telemóvel também são tratadas. Isso demora muitas noites.</item>
+        <item quantity="other">As %1$d músicas que já estão no telemóvel também são tratadas. Isso demora muitas noites.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">A %1$d música que já está no telemóvel também é tratada.</item>
+        <item quantity="many">As %1$d músicas que já estão no telemóvel também são tratadas.</item>
+        <item quantity="other">As %1$d músicas que já estão no telemóvel também são tratadas.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Só são tratadas as músicas novas. Podes mudar isto mais tarde nas definições.</string>
+    <string name="setup_bar_title">O que precisa uma música para subir ao teu palco?</string>
+    <string name="setup_bar_text">Escolhe o que uma música precisa para cumprir os critérios. O que desativares não é verificado nem tratado.</string>
+    <string name="setup_bar_state_off">Ainda por escolher</string>
+    <string name="setup_bar_state_on">Escolhido</string>
+    <string name="setup_bar_line_album">Procura o álbum, se faltar.</string>
+    <string name="setup_bar_line_year">Procura o ano, se faltar.</string>
+    <string name="setup_bar_line_track">Procura o número da faixa, se faltar.</string>
+    <string name="setup_bar_line_mood">Reconhece de ouvido o ambiente de uma música. É preciso transferir modelos.</string>
+    <string name="setup_bar_line_lyrics">Encontra letras com tempos ou sincroniza-as no telemóvel. É preciso transferir modelos.</string>
+    <string name="setup_bar_line_quality">Assinala as músicas de baixa qualidade.</string>
+    <string name="setup_bar_note">Podes mudar isto mais tarde nas definições, em “Os teus critérios”.</string>
+    <string name="setup_bar_nothing">Com tudo desativado, a app tem a noite livre e não faz nada.</string>
+    <string name="settings_mode_text">A app faz logo ou pergunta primeiro? Só altera os teus ficheiros de música como escolheres aqui.</string>
+    <string name="settings_mode_auto_sub">Preenche o que falta e melhora títulos, artistas, géneros e capas sem perguntar; outras alterações são só sugeridas</string>
+    <string name="settings_mode_manual_sub">Prepara tudo e não escreve nada até concordares</string>
+    <string name="settings_mode_q_title">Voltar a “Fazer logo”?</string>
+    <string name="settings_mode_q_text">A app escreve então em %1$s o que preparou: preenche o que falta e corrige erros. O que alteraria algo já existente continua a ser uma sugestão, e o que recusaste continua recusado.</string>
+    <string name="settings_mode_q_confirm">Mudar</string>
+    <string name="settings_mode_note_manual">A partir de agora, a app não escreve nada sozinha. Uma música que esteja a ser escrita neste preciso momento ainda é terminada.</string>
+    <string name="settings_mode_note_manual_run">A partir de agora, a app não escreve nada sozinha. Uma música que esteja a ser escrita neste preciso momento ainda é terminada, e a execução de “Aceitar tudo” continua até acabar ou até a cancelares na lista.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">A app está a escrever em %1$d música. A lista mostra até onde chegou.</item>
+        <item quantity="many">A app está a escrever em %1$d músicas. A lista mostra até onde chegou.</item>
+        <item quantity="other">A app está a escrever em %1$d músicas. A lista mostra até onde chegou.</item>
+    </plurals>
+    <string name="settings_mode_note_running">Está em curso uma execução de “Aceitar tudo”. A app fica em “Perguntar primeiro”; muda outra vez quando acabar.</string>
+    <string name="settings_mode_note_could_not_ask">A app não conseguiu contar o que está em espera, por isso fica em “Perguntar primeiro”.</string>
+    <string name="settings_mode_note_could_not_start">A app não conseguiu começar a escrever, por isso fica em “Perguntar primeiro”. Nada foi escrito.</string>
+    <string name="settings_mode_note_could_not_save">Não foi possível guardar a escolha, por isso a app fica como estava.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">A app está a escrever em %d música como concordaste, mas não foi possível guardar “Fazer logo”: a app fica em “Perguntar primeiro”.</item>
+        <item quantity="many">A app está a escrever em %d músicas como concordaste, mas não foi possível guardar “Fazer logo”: a app fica em “Perguntar primeiro”.</item>
+        <item quantity="other">A app está a escrever em %d músicas como concordaste, mas não foi possível guardar “Fazer logo”: a app fica em “Perguntar primeiro”.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">Não foi possível guardar a escolha. Tenta de novo.</string>
+    <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
+    <string name="news_label">Novidades da versão %1$d</string>
+    <string name="news_tick">Avisar-me outra vez após a próxima atualização</string>
+    <string name="news_close">Percebido</string>
+    <string name="news_settings_title">Novidades</string>
+    <string name="news_settings_switch">Novidades após uma atualização</string>
+    <string name="news_settings_switch_sub">Uma janela conta as novidades de uma versão quando a abres pela primeira vez</string>
+    <string name="news_settings_open">O que há de novo</string>
+    <string name="news_settings_open_sub">Mostra outra vez as novidades desta versão</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_9_catcher">Definições, com azulejos novos.</string>
+    <string name="news_9_1_title">Definições em mosaicos</string>
+    <string name="news_9_1_text">Cada mosaico mostra com uma imagem e uma linha como essa parte está definida. Um toque abre-o.</string>
+    <string name="news_9_2_title">Uma barra em baixo</string>
+    <string name="news_9_2_text">Músicas, Sugestões, Registo e Definições estão a um toque. “Tratar agora” é o botão ao lado.</string>
+    <string name="news_9_3_title">O registo</string>
+    <string name="news_9_3_text">Dia a dia, mostra o que a app alterou nas tuas músicas, antes e depois.</string>
+    <string name="news_9_4_title">Identifica tu uma música</string>
+    <string name="news_9_4_text">Se a app não reconhecer uma música, procura-a e escolhe o resultado certo. O botão está na música.</string>
+    <string name="news_9_5_title">Exclusões</string>
+    <string name="news_9_5_text">A app já não toca nas pastas e músicas que excluíres. Encontras isto nas definições e no menu de uma música.</string>
+    <string name="news_10_catcher">Letras em tempo dobrado</string>
+    <string name="news_10_1_title">Letras sincronizadas mais depressa</string>
+    <string name="news_10_1_text">Sincronizar a letra de uma música demora agora cerca de 5 minutos em vez de 10. Para isso, a app transfere uma vez um modelo mais pequeno (26 MB, por Wi-Fi).</string>
+    <string name="news_10_2_title">Todas as músicas ao mesmo volume</string>
+    <string name="news_10_2_text">A app mede o volume durante o carregamento e escreve-o na música. Os leitores que conhecem ReplayGain tocam então todas as músicas ao mesmo volume. No início está desligado, em “Os teus critérios”.</string>
+    <string name="news_10_3_title">Artista do álbum e número do disco</string>
+    <string name="news_10_3_text">Mais dois pontos para os teus critérios: mantêm juntos os álbuns com convidados e põem os álbuns duplos por ordem. No início também estão desligados.</string>
+    <string name="news_10_4_title">Capas maiores</string>
+    <string name="news_10_4_text">“Qualidade da capa” significa agora 500, 800 ou 1000 píxeis. As capas abaixo da tua escolha são procuradas de novo. A app só reduz as capas grandes se tu quiseres.</string>
+    <string name="news_10_5_title">Músicas novas, contadas</string>
+    <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires.</string>
+    <string name="news_11_catcher">Esta vai até ao onze</string>
+    <string name="news_11_1_title">Nove línguas novas</string>
+    <string name="news_11_1_text">A aplicação fala agora também francês, italiano, espanhol, polaco, romeno, neerlandês, português, turco e ucraniano.</string>
+    <string name="news_11_2_title">A língua que quiseres</string>
+    <string name="news_11_2_text">A aplicação fala a língua do teu telemóvel. Podes escolher outra só para ela nas definições do Android, nos idiomas das aplicações.</string>
+    <string name="news_11_3_title">A–Z com letras cirílicas</string>
+    <string name="news_11_3_text">Os artistas e as músicas com nomes em cirílico têm agora letras próprias, depois do Z.</string>
+    <string name="news_11_4_title">Algo soa mal?</string>
+    <string name="news_11_4_text">Uma IA escreveu e traduziu os textos. Diz o que está errado: nas definições, em “Acerca de”, com “Comunicar um erro de tradução”.</string>
+    <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
+    <string name="news_8_1_title">O que a app está a fazer</string>
+    <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>
+    <string name="news_8_2_title">Recusado por ti</string>
+    <string name="news_8_2_text">O que recusaste espera na música, em “Recusado por ti”. “Sugerir mesmo assim” recupera-o; “Recomeçar”, no menu da música, começa do zero.</string>
+    <string name="news_8_3_title">O que a app alterou</string>
+    <string name="news_8_3_text">A música mostra o que a app alterou, antes e depois. Cada alteração pode ser anulada.</string>
+    <string name="news_8_4_title">Dois interruptores para as capas</string>
+    <string name="news_8_4_text">Nas definições, “Preencher as capas em falta” e “Melhorar as capas existentes” são agora dois interruptores.</string>
+    <string name="news_8_5_title">O que muda com “Fazer logo”</string>
+    <string name="news_8_5_text">As definições dizem agora o que “Fazer logo” altera realmente, antes de o ativares.</string>
+    <string name="news_7_catcher">A app volta a escrever e, se quiseres, pergunta primeiro.</string>
+    <string name="news_7_1_title">Perguntar primeiro</string>
+    <string name="news_7_1_text">A app prepara tudo e só escreve quando concordares. Escolhes isto nas definições, em Trabalho.</string>
+    <string name="news_7_2_title">Sugestões</string>
+    <string name="news_7_2_text">Vês cada alteração como “antes → depois” e assinalas o que quiseres.</string>
+    <string name="news_7_3_title">Basta abrir uma vez</string>
+    <string name="news_7_3_text">As versões mais recentes do GrapheneOS só deixam a app escrever depois de ser aberta. Uma notificação lembra-te disso após novas transferências.</string>
+</resources>

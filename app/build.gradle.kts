@@ -91,6 +91,10 @@ android {
         buildConfig = true
     }
 
+    // The languages of `res/values-*` as the list Android offers under "App languages"
+    // (SPEC-languages 2); `res/resources.properties` names the one without a qualifier.
+    androidResources { generateLocaleConfig = true }
+
     lint {
         abortOnError = true
         warningsAsErrors = true
