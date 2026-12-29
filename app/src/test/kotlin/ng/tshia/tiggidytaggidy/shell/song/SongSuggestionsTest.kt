@@ -30,6 +30,8 @@ class SongSuggestionsTest : SongSuggestionsCases() {
             sourceCleaning = "Tidied up by the app",
             sourceMusicBrainz = "MusicBrainz",
             sourceCoverArchive = "Cover Art Archive",
+            sourceOwnCover = "Your own cover, made smaller",
+            sourceAlbumCover = "Another song of the album",
             sourceLrclib = "LRCLIB",
             sourceSameAlbum = "MusicBrainz · same album “Neonreste”",
             read42 = "Read 42 lines",
@@ -41,7 +43,7 @@ class SongSuggestionsTest : SongSuggestionsCases() {
             nothingTicked = "Nothing is ticked, so nothing goes into your file.",
             ticked = { n, of ->
                 "$n of $of " +
-                    (if (of == 1) "is" else "are") +
+                    (if (n == 1) "is" else "are") +
                     " ticked. Only what is ticked goes into your file."
             },
             barWaiting = { n ->

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import ng.tshia.tiggidytaggidy.core.SuggestionKind as CoreSuggestionKind
 import ng.tshia.tiggidytaggidy.core.suggestionKind as coreSuggestionKind
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestion
@@ -51,6 +52,8 @@ enum class LineSource {
     LRCLIB,
     MUSICBRAINZ,
     COVER_ARCHIVE,
+    OWN_COVER,
+    ALBUM_COVER,
     MEASURED,
     HEARD,
     ALIGNED,
@@ -372,7 +375,9 @@ private fun sourceOf(source: String?): LineSource? =
     when (source) {
         "lrclib" -> LineSource.LRCLIB
         "musicbrainz" -> LineSource.MUSICBRAINZ
-        "cover_archive" -> LineSource.COVER_ARCHIVE
+        CoverOrigin.ARCHIVE.source -> LineSource.COVER_ARCHIVE
+        CoverOrigin.OWN.source -> LineSource.OWN_COVER
+        CoverOrigin.ALBUM.source -> LineSource.ALBUM_COVER
         "measured" -> LineSource.MEASURED
         "heard" -> LineSource.HEARD
         "aligned" -> LineSource.ALIGNED

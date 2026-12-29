@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.core.readCoverToReplace
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoverResult
 import ng.tshia.tiggidytaggidy.cover.Coverer
@@ -238,6 +239,7 @@ class TagsAndCover(
             album,
             standIn = cover?.standIn,
             later = later ?: discsLater,
+            coverOrigin = cover?.origin ?: CoverOrigin.ARCHIVE,
         )
     }
 

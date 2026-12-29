@@ -1083,6 +1083,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · same album “%1$s”</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Your own cover, made smaller</string>
+    <string name="song_sugg_source_album_cover">Another song of the album</string>
     <string name="song_sugg_source_measured">Measured on your phone</string>
     <string name="song_sugg_source_heard">Heard on your phone</string>
     <string name="song_sugg_source_aligned">Timed on your phone</string>

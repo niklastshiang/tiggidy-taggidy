@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TrackGain
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
@@ -57,10 +58,10 @@ sealed interface ExtrasFound {
     /**
      * Write [basic], [cover], the tempo [bpm], the loudness [trackGain], the [genres] and the
      * [moods] (each may be null); [replaced] names the release of a wrong cover, [standIn] the
-     * release of a cover that is not the song's album's; [album] are the album's other songs
-     * (SPEC-cover rule 4). [later] says why a part of the extras is still due because a service did
-     * not answer (null: none): what is here is written now, the rest is asked for in a later run
-     * (SPEC-pipeline, "A service that does not answer").
+     * release of a cover that is not the song's album's, [coverOrigin] where the cover was taken
+     * from; [album] are the album's other songs (SPEC-cover rule 4). [later] says why a part of the
+     * extras is still due because a service did not answer (null: none): what is here is written
+     * now, the rest is asked for in a later run (SPEC-pipeline, "A service that does not answer").
      */
     class Write(
         val basic: BasicTags?,
@@ -73,6 +74,7 @@ sealed interface ExtrasFound {
         val moods: List<String>? = null,
         val later: String? = null,
         val trackGain: TrackGain? = null,
+        val coverOrigin: CoverOrigin = CoverOrigin.ARCHIVE,
     ) : ExtrasFound {
         /** This write with the tempo [bpm]. */
         fun withBpm(bpm: UInt?) = with(bpm = bpm)
@@ -93,7 +95,20 @@ sealed interface ExtrasFound {
             moods: List<String>? = this.moods,
             later: String? = this.later,
             trackGain: TrackGain? = this.trackGain,
-        ) = Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later, trackGain)
+        ) =
+            Write(
+                basic,
+                cover,
+                replaced,
+                album,
+                bpm,
+                standIn,
+                genres,
+                moods,
+                later,
+                trackGain,
+                coverOrigin,
+            )
     }
 
     /**
