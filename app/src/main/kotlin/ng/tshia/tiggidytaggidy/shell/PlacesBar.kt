@@ -4,8 +4,12 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -59,9 +63,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.util.lerp
-import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
@@ -75,21 +78,15 @@ enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: I
     SETTINGS(R.string.title_settings, R.drawable.ic_settings),
 }
 
-/**
- * What the bars of all screens share: where the pill is, the index of a [Place] or between two
- * while it moves, how far the icon of the place chosen last has moved, and how much of the button
- * beside the bar is there.
- */
+/** What the bars of all screens share, so that a movement goes on from one screen to the next. */
 class BarGlide {
-    /** The one movement of the chosen place's icon, 0 to 1; 1 at rest (SPEC-lively-look 6). */
-    internal val nod = Animatable(1f)
+    /** The one movement of each place's icon, 0 to 1; 1 at rest (SPEC-lively-look 6). */
+    internal val nods = Place.entries.map { Animatable(1f) }
 
-    /** Null until a first bar was shown, which has nowhere to come from. */
-    internal var position: Animatable<Float, AnimationVector1D>? = null
-        private set
+    private var pill: PillGlide? = null
 
-    internal fun at(place: Place): Animatable<Float, AnimationVector1D> =
-        position ?: Animatable(place.ordinal.toFloat()).also { position = it }
+    /** The first bar shows the pill at [place]: it has nowhere to come from. */
+    internal fun pill(place: Place): PillGlide = pill ?: PillGlide(place).also { pill = it }
 
     private var work: Animatable<Float, AnimationVector1D>? = null
 
@@ -97,6 +94,56 @@ class BarGlide {
     internal fun work(there: Boolean): Animatable<Float, AnimationVector1D> =
         work ?: Animatable(if (there) 1f else 0f).also { work = it }
 }
+
+/**
+ * Where the pill is on its way to the place [shown]. Each part of the movement has a share for
+ * every place, together 1, and goes straight from the shares it has to the place chosen: the places
+ * passed on the way get none, and a tap in the middle of a movement turns it round without a jump
+ * (SPEC-lively-look 5).
+ */
+internal class PillGlide(var shown: Place) {
+    /** How far each place is open, with its name and its colour. */
+    val places = Animatable(sharesOf(shown), SharesToVector)
+    private val start = Animatable(sharesOf(shown), SharesToVector)
+    private val end = Animatable(sharesOf(shown), SharesToVector)
+
+    /** The pill's start, of what [startOf] says for the pill resting at a place. */
+    fun start(startOf: (Int) -> Float): Float = start.value.mix(startOf)
+
+    /** The pill's end, of what [endOf] says for the pill resting at a place. */
+    fun end(endOf: (Int) -> Float): Float = end.value.mix(endOf)
+
+    /** The pill goes to [place]; the edge that shows the way is ahead, the other one follows. */
+    suspend fun glideTo(place: Place) = coroutineScope {
+        val target = sharesOf(place)
+        val forward = place.ordinal > start.value.mix { it.toFloat() }
+        launch { places.animateTo(target, sharesSpec(OPENING)) }
+        launch { start.animateTo(target, sharesSpec(if (forward) BEHIND else AHEAD)) }
+        launch { end.animateTo(target, sharesSpec(if (forward) AHEAD else BEHIND)) }
+    }
+
+    suspend fun jumpTo(place: Place) {
+        for (part in listOf(places, start, end)) part.snapTo(sharesOf(place))
+    }
+}
+
+private fun sharesOf(place: Place): List<Float> = Place.entries.map { if (it == place) 1f else 0f }
+
+private fun List<Float>.mix(of: (Int) -> Float): Float =
+    foldIndexed(0f) { index, sum, share -> sum + share * of(index) }
+
+/** The four places' shares move as one. */
+private val SharesToVector =
+    TwoWayConverter<List<Float>, AnimationVector4D>(
+        { (songs, suggestions, log, settings) ->
+            AnimationVector4D(songs, suggestions, log, settings)
+        },
+        { listOf(it.v1, it.v2, it.v3, it.v4) },
+    )
+
+/** A spring that never passes its target. */
+private fun sharesSpec(stiffness: Float) =
+    spring(Spring.DampingRatioNoBouncy, stiffness, Place.entries.map { SETTLED })
 
 /** The pill's place, shared by the bars of all screens. */
 val LocalBarGlide = staticCompositionLocalOf { BarGlide() }
@@ -166,11 +213,13 @@ fun BoxScope.PlacesBar(
     val works = onWork != null
     val button = remember(glide) { glide.work(works) }
     val motion = motionAllowed(LocalContext.current)
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(works, onTop, motion) {
         val target = if (works) 1f else 0f
         if (!onTop) return@LaunchedEffect
-        if (motion) button.animateTo(target, spec) else button.snapTo(target)
+        // With the pill, and like it without passing the target: the bar's end does not swing.
+        if (motion)
+            button.animateTo(target, spring(stiffness = OPENING, visibilityThreshold = SETTLED))
+        else button.snapTo(target)
     }
     val there = {
         if (motion) button.value.coerceIn(0f, 1f) else if (works) 1f else 0f
@@ -269,23 +318,27 @@ private fun Places(
     there: () -> Float,
 ) {
     val glide = LocalBarGlide.current
-    val position = remember(glide) { glide.at(selected) }
+    val pill = remember(glide) { glide.pill(selected) }
     val motion = motionAllowed(LocalContext.current)
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(selected, onTop, motion) {
-        val target = selected.ordinal.toFloat()
         if (!onTop) return@LaunchedEffect
-        val chosen = position.value != target
-        // A movement that was cut off by the next screen does not leave the icon askew.
-        glide.nod.snapTo(if (chosen && motion) 0f else 1f)
-        if (motion) {
-            launch { glide.nod.animateTo(1f, tween(NOD_MS, easing = LinearEasing)) }
-            position.animateTo(target, spec)
-        } else {
-            position.snapTo(target)
+        val chosen = pill.shown != selected
+        pill.shown = selected
+        if (!motion) {
+            pill.jumpTo(selected)
+            for (nod in glide.nods) nod.snapTo(1f)
+            return@LaunchedEffect
+        }
+        launch { pill.glideTo(selected) }
+        // An icon still moving comes to rest, also the one just left: none jumps.
+        glide.nods.forEachIndexed { index, nod ->
+            launch {
+                if (chosen && index == selected.ordinal && nod.value == 1f) nod.snapTo(0f)
+                if (nod.value < 1f) nod.animateTo(1f, tween(NOD_MS, easing = LinearEasing))
+            }
         }
     }
-    val pill = MaterialTheme.colorScheme.primary
+    val pillColor = MaterialTheme.colorScheme.primary
     val measurer = rememberTextMeasurer()
     val names = Place.entries.map { stringResource(it.label) }
     val badges = Place.entries.map { badgeText(counts.of(it)) }
@@ -297,16 +350,16 @@ private fun Places(
     }
     Layout(
         content = {
-            Box(Modifier.testTag(BAR_PILL_TAG).background(pill, RoundedCornerShape(ITEM / 2)))
+            Box(Modifier.testTag(BAR_PILL_TAG).background(pillColor, RoundedCornerShape(ITEM / 2)))
             for (place in Place.entries) {
                 PlaceItem(
                     place,
                     names[place.ordinal],
                     place == selected,
-                    { (1f - abs(position.value - place.ordinal)).coerceIn(0f, 1f) },
+                    { pill.places.value[place.ordinal].coerceIn(0f, 1f) },
                     counts.of(place),
                     badges[place.ordinal],
-                    { if (place == selected) glide.nod.value else 1f },
+                    { glide.nods[place.ordinal].value },
                 ) {
                     onPlace(place)
                 }
@@ -326,25 +379,27 @@ private fun Places(
             val beside = if (badge == 0) 0 else badge + (BADGE_ENDS * 2 + BADGE_GAP).roundToPx()
             width + NAME_EXTRA.roundToPx() + beside
         }
+        // A name that does not fit, with its number, is left out, never cut (6).
+        val opened = extras.mapIndexed { index, extra ->
+            if (extra <= if (index == selected.ordinal) rest else widest) extra else 0
+        }
         val placed = items.mapIndexed { index, item ->
-            val near = (1f - abs(position.value - index)).coerceIn(0f, 1f)
-            // A name that does not fit, with its number, is left out, never cut (6).
-            val room = if (index == selected.ordinal) rest else widest
-            val extra = if (extras[index] <= room) (extras[index] * near).roundToInt() else 0
-            item.measure(Constraints.fixed(side + extra, side))
+            val near = pill.places.value[index].coerceIn(0f, 1f)
+            item.measure(Constraints.fixed(side + (opened[index] * near).roundToInt(), side))
         }
         val free = constraints.maxWidth - placed.sumOf { it.width }
         var x = 0
         val lefts = placed.mapIndexed { index, item ->
             (x + free * index / (placed.size - 1)).also { x += item.width }
         }
-        val at = position.value.coerceIn(0f, placed.lastIndex.toFloat())
-        val from = at.toInt().coerceAtMost(placed.lastIndex - 1)
-        val on = at - from
-        val width = lerp(placed[from].width, placed[from + 1].width, on)
-        val glider = parts.first().measure(Constraints.fixed(width, side))
+        // The pill as it lies when it rests at a place, around the middle that place has now.
+        val middle = { index: Int -> lefts[index] + placed[index].width / 2f }
+        val half = { index: Int -> (side + opened[index]) / 2f }
+        val start = pill.start { middle(it) - half(it) }.coerceAtLeast(0f).roundToInt()
+        val end = pill.end { middle(it) + half(it) }.roundToInt().coerceAtMost(constraints.maxWidth)
+        val glider = parts.first().measure(Constraints.fixed(maxOf(end - start, side), side))
         layout(constraints.maxWidth, side) {
-            glider.placeRelative(lerp(lefts[from], lefts[from + 1], on), 0)
+            glider.placeRelative(minOf(start, constraints.maxWidth - glider.width), 0)
             placed.forEachIndexed { index, item -> item.placeRelative(lefts[index], 0) }
         }
     }
@@ -390,7 +445,10 @@ private fun PlaceItem(
             if (on) {
                 Text(
                     name,
-                    Modifier.layoutId(Part.NAME).graphicsLayer { alpha = near() },
+                    // From nothing, when it is composed, to whole at rest.
+                    Modifier.layoutId(Part.NAME).graphicsLayer {
+                        alpha = ((near() - NAME_FROM) / (1f - NAME_FROM)).coerceIn(0f, 1f)
+                    },
                     color = colors.onPrimary,
                     style = NameStyle,
                     maxLines = 1,
@@ -539,7 +597,22 @@ private const val BADGE_MOST = 99
 
 /** How large a badge gets for a moment when its number changes. */
 private const val POP = 1.3f
-private const val NOD_MS = 560
+private const val NOD_MS = 450
+
+/** How far a place is open when its name begins to show: the pill is under it by then. */
+private const val NAME_FROM = 0.65f
+
+/** The springs' stiffness: of the pill's edge that shows the way. */
+private const val AHEAD = 1200f
+
+/** Of the places, their names, the bar's width and the button beside it. */
+private const val OPENING = 700f
+
+/** Of the pill's other edge, which comes after. */
+private const val BEHIND = 420f
+
+/** What is left of a movement when it counts as done; less than half a pixel of the bar. */
+private const val SETTLED = 0.0005f
 
 /** How far a tap turns the arrows of the button "Work on songs now", in degrees. */
 private const val TAP_TURN = 72f

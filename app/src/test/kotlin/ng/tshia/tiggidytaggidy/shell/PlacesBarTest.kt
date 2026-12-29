@@ -211,6 +211,60 @@ class PlacesBarTest {
         assertTrue("it is seen on its way: $seen", between.size > 3)
     }
 
+    private fun frames(count: Int, look: () -> Unit) =
+        repeat(count) {
+            compose.mainClock.advanceTimeByFrame()
+            look()
+        }
+
+    @Test
+    fun onAJumpThePlacesPassedStayClosedAndNothingPassesItsTarget() {
+        show()
+        compose.mainClock.autoAdvance = false
+        for (to in listOf(Place.SETTINGS, Place.SONGS)) {
+            val starts = mutableListOf(pill().left)
+            val ends = mutableListOf(pill().right)
+            val passed = mutableListOf<Dp>()
+            place = to
+            frames(100) {
+                starts += pill().left
+                ends += pill().right
+                passed += listOf(widthOf("Suggestions"), widthOf("Log"))
+            }
+            assertTrue("$to: $passed", passed.all { abs(it.value - 48f) < 1f })
+            for (edge in listOf(starts, ends)) {
+                val low = minOf(edge.first(), edge.last()) - 1.dp
+                val high = maxOf(edge.first(), edge.last()) + 1.dp
+                assertTrue("$to: $edge", edge.all { it in low..high })
+            }
+            // The edge that shows the way is ahead: the pill is longer on the way than at rest.
+            val widths = starts.zip(ends) { start, end -> end - start }
+            val rest = maxOf(widths.first(), widths.last())
+            assertTrue("$to: $widths", widths.max() > rest + 8.dp)
+        }
+    }
+
+    @Test
+    fun aTapInTheMiddleOfAMovementTurnsItWithoutAJump() {
+        show()
+        compose.mainClock.autoAdvance = false
+        var last = pill()
+        for (to in listOf(Place.SETTINGS, Place.SONGS, Place.LOG, Place.SUGGESTIONS)) {
+            place = to
+            frames(6) {
+                val now = pill()
+                val start = abs((now.left - last.left).value)
+                val end = abs((now.right - last.right).value)
+                assertTrue("$to: from $last to $now", maxOf(start, end) < 60f)
+                last = now
+            }
+        }
+        frames(100) {}
+        val chosen = compose.onNodeWithContentDescription("Suggestions").getBoundsInRoot()
+        assertEquals(chosen.left.value, pill().left.value, 1f)
+        assertEquals(chosen.width.value, pill().width.value, 1f)
+    }
+
     /** The bars of two screens, as the shell has them: only the songs' one has the button. */
     private fun showScreens() {
         compose.setContent {
@@ -298,6 +352,7 @@ class PlacesBarTest {
         assertEquals(0f, swing(0f), 0.01f)
         assertEquals(0f, swing(1f), 0.01f)
         assertTrue(swing(0.15f) < -5f)
+        assertEquals(1f, popped(0f), 0.01f)
         assertEquals(1f, popped(1f), 0.01f)
         assertTrue(popped(0.6f) > 1f)
         show()
