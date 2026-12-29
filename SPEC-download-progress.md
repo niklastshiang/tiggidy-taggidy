@@ -9,7 +9,7 @@ network rule and its texts (SPEC-models; SPEC-app-shell, "First start" and "Sett
 
 ## What changes
 
-1. **The setup's model step** shows a bar under its progress text ("Downloading: 120 MB of 441 MB")
+1. **The setup's model step** shows a bar under its progress text ("Downloading: 120 MB of 382 MB")
    while bytes are on the disk and not every file is ready. It stands for all files together: the
    same two numbers as the text.
 2. **The settings' model rows** each show a bar under their line while the model is partly there

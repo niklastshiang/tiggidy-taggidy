@@ -74,7 +74,7 @@ pub struct Settings {
     /// Threads inside one operator; 0 lets the runtime choose.
     pub threads: usize,
     /// No memory arena and no memory pattern: slower allocation, but memory goes back to the
-    /// system after a run (the setting the spike used for Demucs).
+    /// system after a run (the separation's setting).
     pub lean_memory: bool,
 }
 
@@ -152,6 +152,12 @@ impl Session {
         }
         let inner = builder.commit_from_file(path).map_err(|e| load(&e))?;
         Ok(Self { inner })
+    }
+
+    /// The model's name for its first input; `None` for a model without one.
+    #[must_use]
+    pub fn input_name(&self) -> Option<String> {
+        self.inner.inputs().first().map(|i| i.name().to_owned())
     }
 
     /// Runs the model on `inputs`, matched to the model's inputs by name, and returns every output

@@ -30,7 +30,7 @@ import org.robolectric.shadows.ShadowLog
 
 private val STATUS = "Name:\ttiggidy\nVmHWM:\t2097152 kB\nVmRSS:\t1048576 kB\n"
 private val BENCH =
-    ModelBench(openMs = 120uL, runMs = 3400uL, outputShapes = listOf("1x2x4x343980"))
+    ModelBench(openMs = 120uL, runMs = 3400uL, outputShapes = listOf("1x4x1536x336"))
 
 @RunWith(RobolectricTestRunner::class)
 class ModelBenchTest {
@@ -72,7 +72,7 @@ class ModelBenchTest {
     @Test
     fun casesAreParsedByName() {
         assertEquals(BenchCase.MMS, parseBenchCase("mms"))
-        assertEquals(BenchCase.DEMUCS, parseBenchCase("demucs"))
+        assertEquals(BenchCase.HTD, parseBenchCase("htd"))
         assertNull(parseBenchCase("Mms"))
         assertNull(parseBenchCase(null))
     }
@@ -80,14 +80,14 @@ class ModelBenchTest {
     @Test
     fun theModelFilesAreInTheModelsFolder() {
         assertEquals("/x/models/mms.onnx", benchModelFile(File("/x"), BenchCase.MMS).path)
-        assertEquals("/x/models/htdemucs.onnx", benchModelFile(File("/x"), BenchCase.DEMUCS).path)
+        assertEquals("/x/models/htd_16k.onnx", benchModelFile(File("/x"), BenchCase.HTD).path)
     }
 
     @Test
     fun aResultLineHasEveryField() {
         assertEquals(
-            "case=demucs lean=true mode=job open=120 run=3400 shapes=1x2x4x343980 peak=2048 rss=1024",
-            formatBenchLine("demucs", true, BenchMode.JOB, BENCH, null, STATUS),
+            "case=htd lean=true mode=job open=120 run=3400 shapes=1x4x1536x336 peak=2048 rss=1024",
+            formatBenchLine("htd", true, BenchMode.JOB, BENCH, null, STATUS),
         )
     }
 
@@ -117,13 +117,13 @@ class ModelBenchTest {
 
     @Test
     fun aRunPassesPathCaseAndLeanToTheBench() {
-        putModel(BenchCase.DEMUCS)
-        val line = runBenchLine(app.filesDir, "demucs", true, BenchMode.FOREGROUND)
+        putModel(BenchCase.HTD)
+        val line = runBenchLine(app.filesDir, "htd", true, BenchMode.FOREGROUND)
         assertEquals(
-            listOf(Triple(File(app.filesDir, "models/htdemucs.onnx").path, BenchCase.DEMUCS, true)),
+            listOf(Triple(File(app.filesDir, "models/htd_16k.onnx").path, BenchCase.HTD, true)),
             calls,
         )
-        assertTrue(line, line.startsWith("case=demucs lean=true mode=foreground open=120 run=3400"))
+        assertTrue(line, line.startsWith("case=htd lean=true mode=foreground open=120 run=3400"))
     }
 
     @Test
@@ -136,7 +136,7 @@ class ModelBenchTest {
     @Test
     fun anUnknownOrMissingCaseIsAnErrorLine() {
         assertEquals(
-            "case=other lean=false mode=job error=unknown case (use mms, demucs or maest-song)",
+            "case=other lean=false mode=job error=unknown case (use mms, htd or maest-song)",
             runBenchLine(app.filesDir, "other", false, BenchMode.JOB),
         )
         assertTrue(runBenchLine(app.filesDir, null, false, BenchMode.JOB).startsWith("case=none "))
@@ -229,15 +229,15 @@ class ModelBenchTest {
             app,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
         )
-        putModel(BenchCase.DEMUCS)
-        val request = ModelBenchWorker.request("demucs", true)
+        putModel(BenchCase.HTD)
+        val request = ModelBenchWorker.request("htd", true)
         val manager = WorkManager.getInstance(app)
         manager.enqueue(request).result.get()
         assertEquals(WorkInfo.State.SUCCEEDED, manager.getWorkInfoById(request.id).get()?.state)
         val log = lines()
         assertEquals(2, log.size)
         assertTrue(log[0], log[0].startsWith("mode=job job-start ignoringBatteryOptimizations="))
-        assertTrue(log[1], log[1].startsWith("case=demucs lean=true mode=job open=120"))
+        assertTrue(log[1], log[1].startsWith("case=htd lean=true mode=job open=120"))
     }
 
     private fun launch(vararg extras: Pair<String, Any>) =
@@ -389,12 +389,12 @@ class ModelBenchTest {
             app,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
         )
-        launch("case" to "demucs", "mode" to "fgs").use { scenario ->
+        launch("case" to "htd", "mode" to "fgs").use { scenario ->
             assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
         }
         assertEquals("mode=fgs start=ok", lines()[1])
         assertEquals(
-            "demucs",
+            "htd",
             shadowOf(app).nextStartedService.getStringExtra("case"),
         )
     }

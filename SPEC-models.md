@@ -9,7 +9,7 @@ sessions). Depends on no other module; `lyrics` uses it.
 ## Objective
 
 `models` gets the two networks of V1 onto the phone and runs them: MMS for forced alignment
-(16 kHz mono in, per-frame character scores out) and htdemucs for vocal separation (used on every
+(16 kHz mono in, per-frame character scores out) and HTD_16k for vocal separation (since release 10, before that htdemucs; used on every
 song, CAPABILITY-MAP assumption 2 as amended). The models are not in the APK: after the user's
 consent the app downloads them once (CAPABILITY-MAP assumption 5), checks each file against a
 pinned SHA-256 and keeps them in the app's own storage. The licences were accepted by the owner on
@@ -21,9 +21,14 @@ pinned SHA-256 and keeps them in the app's own storage. The licences were accept
 |---|---|---|---|---|
 | MMS forced aligner (from `torchaudio.pipelines.MMS_FA`, int8) | `mms.onnx` | 356,188,094 B | `63937a0b…aa2421` | CC BY-NC 4.0 |
 | MMS vocabulary (28 labels) | `mms_vocab.json` | 179 B | from the manifest | CC BY-NC 4.0 |
-| htdemucs inner network (int8; STFT/iSTFT outside) | `htdemucs.onnx` | 85,126,406 B | `bcb958a7…30216e` | code MIT; weights not clear (see below) |
+| HTD_16k (fp16; STFT/iSTFT outside), since release 10 | `htd_16k.onnx` | 26,146,702 B | `1a91f51a…335f49` | declared MIT, published without a licence text (see below) |
 
-The licence of the htdemucs weights, read on 2026-12-03: the code is MIT
+HTD_16k (<https://huggingface.co/KTibow/HTD_16k>) replaced htdemucs in release 10 (`SPEC-lyrics-speed.md`, *The model file*: its origin,
+licence and the risk the owner accepted). It comes from the release `lyrics-2` of <https://github.com/niklastshiang/models>; `Manifest`
+gives a file a URL of its own where its source differs. An app that had htdemucs deletes that file and fetches the new one by itself
+(rules 11 to 16 there).
+
+Up to release 9, the licence of the htdemucs weights, read on 2026-12-03: the code is MIT
 (<https://github.com/facebookresearch/demucs>, `LICENSE`); the author's own repository says "The
 license of the weights is not clear: MusDB contains some data that were only usable for research
 purpose" (<https://github.com/adefossez/demucs>, README, "License"). The conversion's page calls
@@ -31,9 +36,9 @@ the file MIT without a source and puts its repository as a whole under CC BY-NC 
 the README say "not clear, possibly non-commercial". The owner accepted non-commercial weights
 on 2026-11-28.
 
-All from Hugging Face `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9`
+MMS and its vocabulary come from Hugging Face `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9`
 (read 2026-11-29), URLs `https://huggingface.co/Mes51/potlyrics-align/resolve/<commit>/<file>`,
-public, no token. Total about 441 MB. Since release 5 the files of SPEC-genre-mood are a second group with its own
+public, no token. Total about 382 MB. Since release 5 the files of SPEC-genre-mood are a second group with its own
 source, consent and "Delete" (models-6, `ModelGroup`); this spec describes the lyrics' group.
 
 ### What it provides
@@ -55,8 +60,7 @@ source, consent and "Delete" (models-6, `ModelGroup`); this spec describes the l
   permanent) is unchanged.
 - **Rust `models` (`core/src/models/`):** `Session::open(path)` for each model through `ort` with
   `load-dynamic` on the `libonnxruntime.so` from the official AAR; settings from the spike (CPU,
-  4 threads; the lean-memory switches for Demucs); `run_mms(&[f32]) -> Logits` and
-  `run_demucs_window(&[f32]) -> [f32; …]` with the shapes the files define; errors as one
+  4 threads, or as many as the lyrics' thread has CPUs); one wrapper per network (`Mms`, `Htd`) with the shapes the files define; errors as one
   `ModelError`. No model logic beyond running the network: the alignment search and the STFT are
   `lyrics`'.
 - **No telemetry.** `onnxruntime-android` 1.31.1 carries Microsoft's telemetry client: its
@@ -95,7 +99,7 @@ phone with Android 16 that the owner targets is 64-bit — other ABIs would add 
   the plan; if it cannot run on the host, the run functions are covered on the phone and listed in
   CONSTRAINTS.md with the reason).
 - **On the phone:** the spike, then a real download of the three files with consent, the hash
-  check, and one MMS and one Demucs run through the debug screen.
+  check, and one MMS and one HTD_16k run through the debug screen.
 
 ## Boundaries
 
@@ -112,7 +116,7 @@ phone with Android 16 that the owner targets is 64-bit — other ABIs would add 
 2. Without consent nothing is downloaded; with consent the three files arrive on Wi-Fi, resume
    after an interruption, and are ready only after their SHA-256 matched; a corrupted file is
    deleted and reported.
-3. MMS and Demucs sessions open from the stored files and run one input each on the phone with the
+3. MMS and HTD_16k sessions open from the stored files and run one input each on the phone with the
    expected output shapes.
 4. `delete()` frees the space; the state survives a restart.
 5. `scripts/check.sh task` green; coverage ≥ 85 % (95 % when this was built; ADR 0010, 0011) for

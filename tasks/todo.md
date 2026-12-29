@@ -3,6 +3,41 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 10: faster timing of lyrics (plan: `tasks/plan-release-10.md`, "Speed"; `SPEC-lyrics-speed.md`)
+
+- [x] **lyrics-18**: HTD_16k separates, htdemucs is gone (rules 1 to 3). Its tests were seen red one by one by changing the finished
+      code (scale, padding, zero filling, size check, cancel, chunk count, input name), not by writing them before it.
+- [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
+      frame count of short pieces against the real MMS (lyrics-20).
+- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
+      `core/examples/evaluate_speed.rs` (its head says how to run it); tried in the cloud with stand-in models and sound only.
+- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
+- [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
+      note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
+- [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
+- [x] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
+- [ ] Checkpoint `lyrics`, cores: review; a first look on the phone if the owner agrees.
+- [x] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10). Downloaded from the app's URL on 2026-12-29:
+      26,146,702 B, SHA-256 `1a91f51a11743ad07ff2bc1ac1326b1d9a55e624e131f796776b224faf335f49`, as pinned.
+- [x] **models-48**: The old file goes (rule 13).
+- [x] **models-49**: The missing file is asked for without a tap (rules 11, 12). That a stopped download goes on is held by
+      `aStoppedJobStopsAtOnceKeepsThePartAndResumesLater`, which was there.
+- [x] **models-50**: A library run after the download (rule 15).
+- [x] **models-51**: The record of what a download has to fetch (rule 16). The tests of models-47 to 51 and pipeline-53 were written
+      in the cloud, where the Android part does not build, so none was seen red; CI ran them green first.
+- [x] **pipeline-53**: Songs across the change (rules 14, 15, 18). Tests only: they hold behaviour that was there.
+- [ ] Checkpoint `models`, the upgrade over the old files, end to end.
+- [x] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
+- [x] **app-shell-177**: The step and the notice name what is missing (rule 16). Its tests and those of 176 and 178 were not seen red
+      (the cloud does not build the Android part).
+- [x] **app-shell-178**: The names and the licence lines (rule 20).
+- [x] **app-shell-179**: The papers and the news (rule 20). The README's changes, the news sentence (at the end of the last point) and
+      the notes are drafts for the owner; the time per song waits for the phone.
+- [ ] Checkpoint `app-shell`, `scripts/check.sh task` green, coverage kept.
+- [ ] **lyrics-24**: Phone and owner: the real app timed, release 9 first; screen off and locked longer; app opened and left (criterion 4).
+- [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).
+- [ ] **app-shell-181**: Owner: time per song, licence line, notice title, news sentence.
+
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 
 - [x] 500, 800 and 1000 px instead of 500, 600 and 800, and songs done for a smaller step are work again (`SPEC-cover-steps.md`,
@@ -3013,6 +3048,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       optimisation saved to disk, XNNPACK or other execution providers again inside the app, a
       smaller or differently quantised separator, overlapping the two passes, reusing work between
       them. Results and options go to the owner.
+      **2026-12-28, for release 10:** the owner chose all three steps of the proposal, tested first
+      (a smaller separator, the service's cores, pieces without vocals left out). The tests are
+      written: `spikes/speed/RESULTS.md`. Open: running them (accuracy on the Linux PC, times on the Pixel).
 
 ### Feature ideas for later (owner, 2026-12-02)
 
