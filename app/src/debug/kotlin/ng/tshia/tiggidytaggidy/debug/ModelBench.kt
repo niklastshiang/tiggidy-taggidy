@@ -21,7 +21,7 @@ private const val NANOS_PER_MS = 1_000_000L
 /** The two networks the bench can run; the model files are `filesDir/models/<file>`. */
 enum class BenchCase(val label: String, val file: String, val kind: ModelKind) {
     MMS("mms", "mms.onnx", ModelKind.MMS),
-    DEMUCS("demucs", "htdemucs.onnx", ModelKind.DEMUCS),
+    HTD("htd", "htd_16k.onnx", ModelKind.HTD),
 }
 
 /**
@@ -164,7 +164,7 @@ fun runBenchLine(
     val case = parseBenchCase(caseName)
     val name = caseName ?: "none"
     fun failed(why: String) = formatBenchLine(name, lean, mode, null, why, null)
-    if (case == null) return failed("unknown case (use mms, demucs or maest-song)")
+    if (case == null) return failed("unknown case (use mms, htd or maest-song)")
     val file = benchModelFile(filesDir, case)
     if (!file.isFile) return failed("model file missing: ${file.path}")
     return try {

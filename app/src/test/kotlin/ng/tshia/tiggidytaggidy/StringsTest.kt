@@ -71,6 +71,14 @@ class StringsTest {
         }
     }
 
+    @Test
+    fun noStringNamesDemucs() {
+        for (dir in listOf("values", "values-de")) {
+            val texts = File("src/main/res/$dir/strings.xml").readText()
+            assertTrue("$dir names Demucs", !texts.contains("demucs", ignoreCase = true))
+        }
+    }
+
     /** The text of every string and plural item of [dir] whose key is in [keys]. */
     private fun textsOf(dir: String, keys: Set<String>): Map<String, List<String>> {
         val file = File("src/main/res/$dir/strings.xml")

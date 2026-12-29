@@ -95,7 +95,7 @@ class LicencesScreenTest {
         compose.onNodeWithText("GPL-3.0-or-later", substring = true).assertHasClickAction()
         compose.onNodeWithText("CC BY-NC 4.0, non-commercial").assertHasNoClickAction()
         compose
-            .onNodeWithText("Code MIT, weights not clear, possibly non-commercial")
+            .onNodeWithText("HTD_16k by KTibow: declared MIT, but published", substring = true)
             .assertHasNoClickAction()
         compose.onNodeWithText("Tiggidy Taggidy").performClick()
         assertEquals(listOf(APP_LICENCE), opened)

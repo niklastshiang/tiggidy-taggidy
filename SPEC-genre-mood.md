@@ -396,9 +396,10 @@ strangers' repositories on Hugging Face and a stranger's GitHub release, which n
   `871d594c757456f78484b006da89116d0ed52075` (`onnx/model_quantized.onnx`, renamed). EffNet and MAEST have the hashes
   the spike measured; the moods are the originals, which the spike found its copies to be byte for byte. Every file
   was downloaded back from the release and checked by its hash; a `Range` request is answered with 206, so the download
-  can resume. A file in a release is never changed or removed; a new version of a file goes into a new release.
+  can resume. A file in a release is never changed or removed; a new version of a file goes into a new release. The one
+  exception is a justified request of a rights holder (`SPEC-lyrics-speed.md`, decision 2, owner, 2026-12-28).
 - **The lyrics' models** are there too, as a copy (owner, 2026-12-09: "damit die gesichert sind"): release `lyrics-1`
   holds `mms.onnx`, `mms_vocab.json` and `htdemucs.onnx`, the same bytes as SPEC-models pins. The licence of htdemucs'
   weights is not clear (SPEC-models); the owner chose to pass it on all the same, with a note that says so, claims no
-  licence and asks for non-commercial use only (owner, 2026-12-09: "Ja, mit Hinweis"). The app still loads the lyrics'
-  models from `Mes51/potlyrics-align`; moving it is not part of this release.
+  licence and asks for non-commercial use only (owner, 2026-12-09: "Ja, mit Hinweis"). Since release 10 the release `lyrics-2`
+  holds `htd_16k.onnx`, which replaces htdemucs, and the app loads it from there; MMS still comes from `Mes51/potlyrics-align`.

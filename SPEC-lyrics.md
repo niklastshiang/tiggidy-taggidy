@@ -96,11 +96,13 @@ request rules are tested with a fake.
   timestamp. If more than half of the lines have nothing left, the song is not aligned
   (`NoText`).
 - **Two passes on every song (decision 1):** the song is decoded once at 44.1 kHz stereo
-  (`audio`'s `Separation`). Pass B: the mix, mixed to mono and resampled to 16 kHz. Pass A: htdemucs
-  separates the vocals (7.8 s windows, 25 % overlap, the STFT and its inverse as in Demucs' own code,
-  the vocals source kept), mixed to mono and resampled to 16 kHz. Each pass: 10 s pieces without
+  (`audio`'s `Separation`). Pass B: the mix, mixed to mono and resampled to 16 kHz. Pass A: HTD_16k
+  separates the vocals (chunks of 7.8 s without overlap, the STFT and its inverse around the network;
+  since release 10, before that htdemucs; the exact steps are in `SPEC-lyrics-speed.md`, rules 1 to 3), mixed to mono
+  and resampled to 16 kHz. Each pass: 10 s pieces without
   overlap, each piece normalised to zero mean and unit variance, MMS, log-softmax, a `*` column of
-  log-probability 0.
+  log-probability 0. Since release 10 pass A leaves out a piece whose vocals are more than 40 dB below the song's loudest
+  piece: its frames are all blank (`SPEC-lyrics-speed.md`, rules 4 to 6).
 - **Alignment:** CTC forced alignment (the Viterbi search of torchaudio's `forced_align`, written in
   Rust) over the tokens `*, line 1, *, line 2, …, *`, so instrumental stretches go to `*`. A line's
   start is the first frame of its first character, minus `audio`'s `leading_offset_ms` (AAC). Memory:
@@ -132,14 +134,16 @@ request rules are tested with a fake.
   0.64 in both passes, the silent test song 0.01 on every line (`tasks/todo.md`, lyrics-7). The
   floor is known to catch silence; an instrumental with music is not measured. Not per line: real
   songs have many single lines below 0.05.
-- **Cancelling and progress:** `CancelToken` is checked between Demucs windows and MMS pieces;
-  `Progress.step` is called after each (41 + 2 × 24 steps for a 4-minute song). The ONNX sessions are
-  opened per song with `models`' settings (4 threads; lean memory for Demucs) and dropped after it.
+- **Cancelling and progress:** `CancelToken` is checked between HTD_16k's chunks and MMS pieces;
+  `Progress.step` is called after each (31 + 2 × 24 steps for a 4-minute song), and `Progress.note` carries a line for the
+  app's log. The ONNX sessions are opened per song with `models`' settings and dropped after it.
+- **The faster cores** (since release 10): a thread of its own does a song's work with the two networks, on the faster of the CPUs
+  the app may use, and opens a session again when Android moves the app (`SPEC-lyrics-speed.md`, rules 7 to 9).
 
 ## Tech Stack
 
 Rust 1.100.1 with `audio` and `models`. `serde_json` (MIT OR Apache-2.0) to read LRCLIB's answer
-and `rustfft` (MIT OR Apache-2.0) for Demucs' STFT, both already in the build through UniFFI and
+and `rustfft` (MIT OR Apache-2.0) for the separator's STFT, both already in the build through UniFFI and
 `rubato` and taken up directly (decision 2). Kotlin `HttpURLConnection` for the request (Android's
 trust store, GrapheneOS's Network permission applies). Versions into ADR 0003.
 
@@ -158,7 +162,8 @@ core/src/lyrics/lrclib.rs     choose_lrclib (pure)
 core/src/lyrics/clean.rs      credits and adverts (pure, SPEC-lyrics-cleanup)
 core/src/lyrics/text.rs       line cleaning and MMS normalisation (pure)
 core/src/lyrics/ctc.rs        forced alignment (pure)
-core/src/lyrics/separate.rs   STFT, windows, overlap-add around htdemucs
+core/src/lyrics/separate.rs   STFT and chunks around HTD_16k
+core/src/lyrics/cores.rs      the thread of a song's networks and its CPUs
 core/src/lyrics/ffi.rs        UniFFI exports
 app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 ```
@@ -171,9 +176,9 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 - **Forced alignment:** hand-sized cases (one line, a `*` stretch, a repeated line) and a fixture
   of torchaudio's `forced_align` on random emissions, made by a script in
   `spikes/alignment-quality/` and committed as a small JSON file; the Rust path equals it.
-- **Separation:** the inverse STFT of the STFT gives the input back (within 1e-4); overlap-add of
-  windows rebuilds a signal exactly; a tiny ONNX graph built in the test (as in `models`) stands in
-  for htdemucs on the host.
+- **Separation:** the inverse STFT of the STFT gives the input back (within 1e-4);
+  the chunks put together again rebuild a signal; a tiny ONNX graph built in the test (as in `models`) stands in
+  for HTD_16k on the host.
 - **Kotlin:** `LrclibClient` with a fake connection: query encoding, the User-Agent, 500 ms spacing,
   429 with `Retry-After`, 404, 5xx, a network failure; the requests with one artist name (SPEC-lyrics-artist-fallback).
 - **On the target data:** a host program (`core/examples/`, not in CI) runs `align_lyrics` with the

@@ -40,7 +40,7 @@ videos" here, library-5 on the phone, and to choose "Allow all" there: the dialo
 limited access, which is not tested with this app; owner, 2026-12-03); 3. `MANAGE_MEDIA` (on GrapheneOS its own dialog comes
 first); 4. `POST_NOTIFICATIONS`; 5. on GrapheneOS only: the Network permission, and the hint that
 Storage Scopes does not work with this app; 6. the battery setting "Unrestricted" (SPEC-pipeline
-decision 1); 7. the consent to the model download, with its size (441 MB) and "only on a network without a data
+decision 1); 7. the consent to the model download, with its size (382 MB; only what is missing after an update, `SPEC-lyrics-speed.md` 16) and "only on a network without a data
 limit (usually Wi-Fi)" (SPEC-models; owner, 2026-12-03: the job asks for an unmetered network,
 which leaves out a metered Wi-Fi and would take unmetered mobile data, so the texts say that and
 no longer "Wi-Fi only"; the button reads "Download", the waiting state "Waiting for a network
@@ -58,7 +58,7 @@ their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 - The model download is followed while it runs (found on the phone, 2026-12-02: the step said
   "Waiting for Wi-Fi" during and after a download of 33 s, until the app was left and opened
   again): from the consent until the models are ready, the step reads the state again every
-  second and says "Waiting for a network without a data limit" only while no byte has arrived, "Downloading: 120 MB of 441 MB"
+  second and says "Waiting for a network without a data limit" only while no byte has arrived, "Downloading: 120 MB of 382 MB"
   while they arrive, a failure with its reason, and "Downloaded" with "Continue" at the end. The
   list's notice and the settings' model rows follow the download the same way.
 - After the last step the app reads every in-scope song once (see "The index") with visible
@@ -169,8 +169,8 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   The quality tints and the notice's amber stay as they are in all of them.
 - **Models:** a row per model (the aligner, the vocal separation) with its state and size and
   "Download" (with the consent, which names the models' licences: "MMS: CC BY-NC 4.0,
-  non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial."; owner,
-  2026-12-03, as ADR 0004 asks; the setup's last step says the same); one button below them, "Delete models", asks first ("Delete the lyrics models? 441 MB are
+  non-commercial. HTD_16k by KTibow: declared MIT, but published without a licence text. The licences of the models it learned from are
+  unclear, possibly non-commercial."; owner, 2026-12-03, as ADR 0004 asks, and 2026-12-28; the setup's last step says the same); one button below them, "Delete models", asks first ("Delete the lyrics models? 382 MB are
   freed. Lyrics cannot be synchronised on the phone until they are downloaded again.", Delete or
   Cancel; "Delete" in the error colour, as the button that opens the dialog: owner, 2026-12-03) and then deletes all of them and takes the consent back, so the rows read "Not
   downloaded" with "Download" and nothing is followed or fetched until the user asks again
