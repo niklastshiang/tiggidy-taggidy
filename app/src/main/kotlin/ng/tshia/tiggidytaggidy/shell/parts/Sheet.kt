@@ -67,21 +67,34 @@ fun TiggidySheet(
             }
     }
 
+    // Only looks at the finger, takes nothing from the sheet or what is in it. It sits on the
+    // handle
+    // and the content and not on the sheet itself: the sheet's own modifier reaches over the screen
+    // above it too and would keep the tap there from closing it.
+    val watch =
+        Modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    touched = event.changes.any { it.pressed }
+                }
+            }
+        }
     ModalBottomSheet(
         onDismissRequest = finish,
-        // Only looks at the finger, takes nothing from the sheet or what is in it.
-        modifier =
-            Modifier.pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        touched = event.changes.any { it.pressed }
-                    }
-                }
-            },
         sheetState = state,
+        dragHandle = { SheetHandle(watch) },
     ) {
-        content(close)
+        Column(watch) { content(close) }
+    }
+}
+
+/** The handle, over the whole width, so that a pull beside the mark is seen as well. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetHandle(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        BottomSheetDefaults.DragHandle()
     }
 }
 
@@ -95,9 +108,7 @@ fun TiggidySheetSurface(content: @Composable ColumnScope.() -> Unit) {
         color = BottomSheetDefaults.ContainerColor,
     ) {
         Column {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                BottomSheetDefaults.DragHandle()
-            }
+            SheetHandle()
             content()
         }
     }
