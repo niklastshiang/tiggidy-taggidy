@@ -66,10 +66,11 @@ tick on again brings no old news.
 ### Entries
 
 - The texts are Android string resources in `values/strings.xml` and `values-de/strings.xml`, named
-  `news_<release>_catcher`, `news_<release>_<n>_title`, `news_<release>_<n>_text` (n = 1 to 5), and the table
+  `news_<major>_<minor>_catcher`, `news_<major>_<minor>_<n>_title`, `news_<major>_<minor>_<n>_text` (n = 1 to 5; releases up
+  to 10 keep `news_<major>_*`), and the table
   `shell/news/NewsEntries.kt` lists, per release, the catcher, and each point's icon, title and text. StringsTest already
   holds both languages to the same names. (As built; owner not asked.)
-- A window shows "New in version N", the catcher as a heading, then the points. With several releases (3) the newest comes
+- A window shows "New in version <major>.<minor>" (release 10 reads "10.0", ADR 0014), the catcher as a heading, then the points. With several releases (3) the newest comes
   first, each with its own label and catcher, below each other in one scroll; the tick and the button stay below the
   scroll, so they are always reachable. (As built; owner not asked.)
 - "What is new" in the settings shows the newest entry only, not the skipped ones. (As built; owner not asked.)
@@ -84,14 +85,23 @@ tick on again brings no old news.
 ### The check for a missing entry (8)
 
 `NewsEntriesTest` (a unit test, so it runs in `scripts/check.sh task` and `full`, in the pre-commit hook and in CI) fails
-when the release number of the build (`BuildConfig.VERSION_NAME`) is 7 or more and `NEWS_ENTRIES` has no entry for it. It
+when the release number of the build (`BuildConfig.VERSION_NAME`) is 7.0 or more and `NEWS_ENTRIES` has no entry for it. It
 also fails for an entry with no point or more than five, and for entries not in strictly rising order of release.
 `docs/release-checklist.md` asks for the entry under "Publishing". Nothing in `check.sh`, the hooks or the workflow
 changed for it.
 
-The check fails only when `tiggidy.version` in `gradle.properties` is raised to 7: every run before that (CI, the hook)
-builds version 6, for which no entry is required, so a missing entry shows on the release commit, not earlier. Seen red
-with `-Ptiggidy.version=7` and the entry taken out (2026-12-18).
+The check fails only when `tiggidy.version` in `gradle.properties` is raised to the release's number (at release 7: every run
+before that, in CI and the hook, built version 6, for which no entry is required), so a missing entry shows on the release
+commit, not earlier. Seen red with `-Ptiggidy.version=7` and the entry taken out (2026-12-18).
+
+### Major and minor release numbers (2026-12-29, ADR 0014)
+
+- An entry's release is a `ReleaseNumber` (`shell/news/ReleaseNumber.kt`), ordered by the major and then the minor number.
+- Its version code is the number plus one up to release 10.0 and `major * 1000 + minor` after it, so a phone that has
+  stored 11 (release 10) sees no old news again and sees the entry of 10.1 (10001) or 11.0 (11000) once. Tests:
+  `ReleaseNumberTest`, `NewsDecisionTest`.
+- The label is "New in version 10.1" / "Neu in Version 10.1"; releases 7 to 10 read "7.0" to "10.0" (*Claude's choice*).
+- Every release has its entry, a minor one too, as the check asks (8); unchanged.
 
 ### Release 7's entry
 

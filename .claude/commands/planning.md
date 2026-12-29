@@ -14,6 +14,6 @@ Read the approved spec (`SPEC-<module id>.md` or `SPEC-<change>.md`) and the rel
 5. Add checkpoints between phases
 6. Present the plan for human review
 
-Save plan and tasks to the plan of the release, `tasks/plan-release-<n>.md`; what belongs to no release goes to `tasks/todo.md`. A task is named by its module and the next free number within it (`<module>-3`), a checkpoint by its module.
+Save plan and tasks to the plan of the release, `tasks/plan-release-<major>.<minor>.md`; what belongs to no release goes to `tasks/todo.md`. A task is named by its module and the next free number within it (`<module>-3`), a checkpoint by its module.
 
 Add to a plan that exists; never overwrite open tasks.

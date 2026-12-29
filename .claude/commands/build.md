@@ -13,7 +13,7 @@ Invoke the incremental-implementation skill alongside test-driven-development.
 
 ## Default: one task
 
-Pick the next pending task from the plan of the current release (`tasks/plan-release-<n>.md`, the highest number; tasks that are not in a plan stand in `tasks/todo.md`). Then:
+Pick the next pending task from the plan of the current release (`tasks/plan-release-<major>.<minor>.md`, the highest number; up to release 10 `plan-release-<n>.md`; tasks that are not in a plan stand in `tasks/todo.md`). Then:
 
 1. Read the task's acceptance criteria
 2. Load relevant context (existing code, patterns, types)

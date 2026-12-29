@@ -3,6 +3,15 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release numbers with a major and a minor part (ADR 0014)
+
+- [ ] Before the first tag with a dot: read on the web how Obtainium orders `v10` < `v10.1` < `v11.0`, and which release
+      GitHub shows as the latest.
+- [ ] Owner: the yes to the title `Release <major>.<minor>: <catcher>`, without the "v" he had confirmed on 2026-12-15;
+      and to Claude's choices in ADR 0014 (the version code, Cargo's `.0`).
+- [ ] Before the next release: the README's version badge (`scripts/badges.py`), which still reads "10".
+- [ ] Phone: the tile and the page "About" looked at with "10.0" (the layout is held by `VersionPictureTest`, not yet seen).
+
 ## Release 10: faster timing of lyrics (plan: `tasks/plan-release-10.md`, "Speed"; `SPEC-lyrics-speed.md`)
 
 - [x] **lyrics-18**: HTD_16k separates, htdemucs is gone (rules 1 to 3). Its tests were seen red one by one by changing the finished
