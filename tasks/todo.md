@@ -17,12 +17,15 @@ from the kickoff follows below.
 - [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
 - [x] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
 - [ ] Checkpoint `lyrics`, cores: review; a first look on the phone if the owner agrees.
-- [ ] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10).
-- [ ] **models-48**: The old file goes (rule 13).
-- [ ] **models-49**: The missing file is asked for without a tap (rules 11, 12).
-- [ ] **models-50**: A library run after the download (rule 15).
-- [ ] **models-51**: The record of what a download has to fetch (rule 16).
-- [ ] **pipeline-53**: Songs across the change (rules 14, 15, 18).
+- [x] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10). Downloaded from the app's URL on 2026-12-29:
+      26,146,702 B, SHA-256 `1a91f51a11743ad07ff2bc1ac1326b1d9a55e624e131f796776b224faf335f49`, as pinned.
+- [x] **models-48**: The old file goes (rule 13).
+- [x] **models-49**: The missing file is asked for without a tap (rules 11, 12). That a stopped download goes on is held by
+      `aStoppedJobStopsAtOnceKeepsThePartAndResumesLater`, which was there.
+- [x] **models-50**: A library run after the download (rule 15).
+- [x] **models-51**: The record of what a download has to fetch (rule 16). The tests of models-47 to 51 and pipeline-53 were written
+      in the cloud, where the Android part does not build, so none was seen red; CI ran them green first.
+- [x] **pipeline-53**: Songs across the change (rules 14, 15, 18). Tests only: they hold behaviour that was there.
 - [ ] Checkpoint `models`, the upgrade over the old files, end to end.
 - [ ] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
 - [ ] **app-shell-177**: The step and the notice name what is missing (rule 16).

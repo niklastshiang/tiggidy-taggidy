@@ -39,7 +39,7 @@ class SetupFactsTest {
         assertTrue(facts.batteryExempt)
         assertFalse(facts.modelsReady)
         assertFalse(facts.modelsConsented)
-        assertEquals(441_314_679L, facts.modelBytes)
+        assertEquals(382_334_975L, facts.modelBytes)
         modelStore(context).consent()
         assertTrue(readSetupFacts(context, { state }, { false }).modelsConsented)
     }

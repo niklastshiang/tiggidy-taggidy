@@ -16,7 +16,7 @@ class SettingsStateTest {
     private val manifest = Manifest.PINNED
     private val files = manifest.files.associate { it.name to it }
     private val aligner = files.getValue("mms.onnx").size + files.getValue("mms_vocab.json").size
-    private val separation = files.getValue("htdemucs.onnx").size
+    private val separation = files.getValue("htd_16k.onnx").size
 
     private fun input(
         states: Map<String, FileState> = emptyMap(),
@@ -70,6 +70,15 @@ class SettingsStateTest {
     }
 
     @Test
+    fun htd16kIsInTheSeparationRow() {
+        val state =
+            buildSettingsState(input(states = mapOf("htd_16k.onnx" to FileState.Partial(7))))
+        val row = state.models.single { it.group == ModelGroup.SEPARATION }
+        assertEquals(26_146_702L, row.bytes)
+        assertEquals(ModelCondition.Partial(7, 26_146_702L), row.condition)
+    }
+
+    @Test
     fun noFilesAreMissingUntilTheUserAgrees() {
         assertEquals(
             listOf(ModelCondition.Missing, ModelCondition.Missing),
@@ -92,7 +101,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Ready,
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Missing,
+                            "htd_16k.onnx" to FileState.Missing,
                         ),
                 ),
             )
@@ -115,7 +124,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Partial(1_000),
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Partial(5),
+                            "htd_16k.onnx" to FileState.Partial(5),
                         ),
                     consented = true,
                 ),
@@ -139,7 +148,7 @@ class SettingsStateTest {
                         mapOf(
                             "mms.onnx" to FileState.Failed("hash mismatch"),
                             "mms_vocab.json" to FileState.Ready,
-                            "htdemucs.onnx" to FileState.Ready,
+                            "htd_16k.onnx" to FileState.Ready,
                         ),
                 ),
             )
@@ -299,7 +308,7 @@ class SettingsStateTest {
         )
         assertEquals(
             true,
-            buildSettingsState(input(states = mapOf("htdemucs.onnx" to FileState.Partial(5))))
+            buildSettingsState(input(states = mapOf("htd_16k.onnx" to FileState.Partial(5))))
                 .modelsOnDisk,
         )
         assertEquals(true, buildSettingsState(input(states = allReady)).modelsOnDisk)

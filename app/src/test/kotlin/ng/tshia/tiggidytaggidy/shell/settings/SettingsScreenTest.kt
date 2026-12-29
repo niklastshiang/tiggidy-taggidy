@@ -99,7 +99,7 @@ class SettingsScreenTest {
         models: List<ModelRow> =
             listOf(
                 ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
-                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Missing),
+                ModelRow(ModelGroup.SEPARATION, 26_146_702L, ModelCondition.Missing),
             ),
     ) =
         SettingsState(
@@ -586,7 +586,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Timing (MMS)").assertExists()
         compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
-        compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
+        compose.onNodeWithText("${size(26_146_702L)} · Not downloaded").assertExists()
         compose.onNodeWithText("Delete models").performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithText("Download").performClick()
@@ -663,7 +663,7 @@ class SettingsScreenTest {
         val ready =
             listOf(
                 ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
-                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Ready),
+                ModelRow(ModelGroup.SEPARATION, 26_146_702L, ModelCondition.Ready),
             )
         show(state(models = ready))
         compose.onAllNodesWithText("Delete").assertCountEquals(0)

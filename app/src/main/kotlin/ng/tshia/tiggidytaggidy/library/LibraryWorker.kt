@@ -14,6 +14,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
@@ -77,6 +78,8 @@ class LibraryWorker(
     private val wallClock: () -> Long = System::currentTimeMillis,
     /** The count of the retries asked for a service that did not answer (SPEC-status F1). */
     private val chain: RetryChain = RetryChain.of(context),
+    /** Removes an old model and asks for a missing one; it does not throw (SPEC-lyrics-speed). */
+    private val keepModels: () -> Unit = {},
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -93,6 +96,8 @@ class LibraryWorker(
             if (LibraryScheduler.CHARGING_TAG !in tags) resetChain()
             try {
                 undoUnfinishedWrites()
+                // Before the run, which may end for a missing permission.
+                keepModels()
                 outcome = newRun().run(manual, continuation)
                 ending = Ending.RAN
             } catch (e: CancellationException) {
@@ -497,6 +502,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             },
             failedAndDue = { failedNow() },
             meteredAllowed = { settingsStore(context).manualMetered },
+            keepModels = { lyricsModelUpkeep(context).run() },
         ) { manual ->
             afterRun.run(manual)
         }

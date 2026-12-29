@@ -203,7 +203,7 @@ class ModelsDebugTest {
         putReady("mms.onnx")
         val lines = controller().perform(ModelsAction.DELETE)
         assertEquals(
-            listOf("action=delete mms.onnx=missing mms_vocab.json=missing htdemucs.onnx=missing"),
+            listOf("action=delete mms.onnx=missing mms_vocab.json=missing htd_16k.onnx=missing"),
             lines,
         )
         assertEquals(WorkInfo.State.CANCELLED, job().single().state)
@@ -216,7 +216,7 @@ class ModelsDebugTest {
         assertEquals(
             listOf(
                 "action=state consent=false job=none mms.onnx=ready mms_vocab.json=missing " +
-                    "htdemucs.onnx=missing",
+                    "htd_16k.onnx=missing",
             ),
             controller().perform(ModelsAction.STATE),
         )
@@ -229,12 +229,12 @@ class ModelsDebugTest {
     @Test
     fun runOpensTheReadyFilesAndLogsOneLineEach() {
         putReady("mms.onnx")
-        putReady("htdemucs.onnx")
+        putReady("htd_16k.onnx")
         val lines = controller().perform(ModelsAction.RUN)
         assertEquals(
             listOf(
                 File(dir, "mms.onnx").path to ModelKind.MMS,
-                File(dir, "htdemucs.onnx").path to ModelKind.HTD,
+                File(dir, "htd_16k.onnx").path to ModelKind.HTD,
             ),
             runs,
         )
@@ -250,7 +250,7 @@ class ModelsDebugTest {
 
     @Test
     fun runSaysWhichFileIsNotReadyAndWhatFailed() {
-        putReady("htdemucs.onnx")
+        putReady("htd_16k.onnx")
         val failing = ModelRunner { _, _ -> throw ModelException.Load("bad file") }
         val lines = ModelsDebugController(store, manager, failing).perform(ModelsAction.RUN)
         assertEquals(
@@ -324,7 +324,7 @@ class ModelsDebugTest {
     fun withoutAnActionNothingIsLoggedAndTheStateIsShown() {
         launch(null).use { scenario ->
             waitFor(scenario) { scenario.text(R.id.models_state).contains("mms.onnx: Missing") }
-            assertTrue(scenario.text(R.id.models_state).contains("htdemucs.onnx: Missing"))
+            assertTrue(scenario.text(R.id.models_state).contains("htd_16k.onnx: Missing"))
             assertEquals("Job: none", scenario.text(R.id.models_job))
             assertTrue(logged().isEmpty())
         }

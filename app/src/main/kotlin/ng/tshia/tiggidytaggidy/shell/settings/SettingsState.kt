@@ -18,7 +18,7 @@ enum class ModelGroup {
     /** `mms.onnx` and its vocabulary. */
     ALIGNER,
 
-    /** `htdemucs.onnx`. */
+    /** `htd_16k.onnx`. */
     SEPARATION,
 
     /** EffNet and the mood head: they hear the mood. */
@@ -165,7 +165,7 @@ data class SettingsInput(
 
 private fun groupOf(file: String) =
     when {
-        file == "htdemucs.onnx" -> ModelGroup.SEPARATION
+        file == "htd_16k.onnx" -> ModelGroup.SEPARATION
         file.startsWith("discogs-maest") -> ModelGroup.GENRE
         file.startsWith("discogs-effnet") || file.startsWith("mtg_jamendo") -> ModelGroup.MOOD
         else -> ModelGroup.ALIGNER

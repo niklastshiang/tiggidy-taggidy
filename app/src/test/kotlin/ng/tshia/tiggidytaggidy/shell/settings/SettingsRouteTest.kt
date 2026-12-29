@@ -200,7 +200,7 @@ class SettingsRouteTest {
             mapOf(
                 "mms.onnx" to FileState.Ready,
                 "mms_vocab.json" to FileState.Ready,
-                "htdemucs.onnx" to FileState.Ready,
+                "htd_16k.onnx" to FileState.Ready,
             )
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("${size(total)} · Ready").assertExists()

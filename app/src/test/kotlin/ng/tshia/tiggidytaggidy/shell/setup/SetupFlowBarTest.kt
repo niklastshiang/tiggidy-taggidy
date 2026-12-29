@@ -56,7 +56,7 @@ class SetupFlowBarTest {
             false,
             false,
             false,
-            441_314_679L,
+            382_334_975L,
             genreMoodBytes = 112_922_657L,
             modeChosen = mode != null,
             bar = shownBar.items + (if (shownBar.improve) setOf(BarItem.COVER) else emptySet()),
