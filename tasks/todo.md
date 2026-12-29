@@ -7,8 +7,10 @@ from the kickoff follows below.
 
 - [ ] Before the first tag with a dot: read on the web how Obtainium orders `v10` < `v10.1` < `v11.0`, and which release
       GitHub shows as the latest.
-- [ ] Owner: the yes to the title `Release <major>.<minor>: <catcher>`, without the "v" he had confirmed on 2026-12-15;
-      and to Claude's choices in ADR 0014 (the version code, Cargo's `.0`).
+- [x] Owner: the yes to the title `Release <major>.<minor>: <catcher>`, without the "v" he had confirmed on 2026-12-15;
+      and to Claude's choices in ADR 0014 (the version code, Cargo's `.0`). Given on 2026-12-29.
+- [ ] After Taaada's change is merged (minor releases are not announced; owner, 2026-12-29): move
+      `.github/workflows/announce.yml` to the commit of Taaada that has it.
 - [ ] Before the next release: the README's version badge (`scripts/badges.py`), which still reads "10".
 - [ ] Phone: the tile and the page "About" looked at with "10.0" (the layout is held by `VersionPictureTest`, not yet seen).
 

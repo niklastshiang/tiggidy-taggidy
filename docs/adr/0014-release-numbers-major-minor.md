@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-12-29
 - Decided by: owner (the scheme, principle *Release numbering*); the points marked *Claude's choice* below
-  were not put to him one by one
+  were Claude's proposals, which he confirmed on 2026-12-29
 - Amends: ADR 0005 (release tags follow the plain integer version), ADR 0006 (`versionCode` is the release
   number plus one), ADR 0013 (the tag `v<n>`, the title `Release v<n>: <catcher>`, the notes file
   `tasks/release-<n>-notes.md`)
@@ -37,11 +37,13 @@ Owner, 2026-12-29:
 - The same examples are tested wherever the code is computed: Gradle, `scripts/release.py`, the news
   window and `VersionTest`.
 
-## For the owner to confirm
+## Confirmed by the owner (2026-12-29)
 
 - The title follows the principle of 2026-12-29 and is `Release 10.1: <catcher>`, without the "v" that he
   had confirmed for titles on 2026-12-15.
 - The two points marked *Claude's choice* above.
+- Minor releases are not announced in the Telegram channel, only major ones; Taaada's workflow decides
+  that by the tag.
 
 ## Consequences
 
