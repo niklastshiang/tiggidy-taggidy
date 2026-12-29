@@ -10,7 +10,7 @@ from the kickoff follows below.
 - [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
       frame count of short pieces against the real MMS (lyrics-20).
 - [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
-      `core/examples/evaluate_speed.rs` (its head says how to run it); tried in the cloud with stand-in models and sound only.
+      `core/examples/evaluate_speed.rs` (`spikes/speed/core.sh` runs it); tried in the cloud with stand-in models and sound only.
 - [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
 - [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
       note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
