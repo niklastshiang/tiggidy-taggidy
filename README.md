@@ -179,8 +179,11 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 11 has not been tried on a phone yet**, only by its tests and on an emulator. An AI translated the nine new languages, and
-  no native speaker has read them; "Report a mistake in the texts" in the settings, under "About", is for what reads wrong.
+- **Release 11 was tried on one phone and on an emulator**, on 2026-12-29. On a Pixel 6 with German Android, as a second app with a
+  debug build and without access to the songs: the eleven languages in Android's "App languages", the setup, the settings and "About"
+  in Polish and Ukrainian, and the nine words for Android's battery choice against the phone's own. On an emulator with made-up songs:
+  the list, a song and A–Z with Ukrainian names. Not tried: suggestions and most notifications in the new languages, and the list with
+  real songs on a phone. An AI translated the nine new languages, and no native speaker has read them; "Report a mistake in the texts" in the settings, under "About", is for what reads wrong.
 - **Release 10 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-29, as a second app with a debug build and
   changes to one test song only: the update over release 9 kept all 734 songs and the settings and removed the old model; the
   test song's lyrics (3:37) were timed in 3 min 58 s instead of 10 min 9 s, with 1.2 GB of memory at the most instead of 2.6; a
