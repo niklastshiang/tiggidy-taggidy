@@ -584,7 +584,7 @@ class SettingsScreenTest {
         show(state())
         compose.onNodeWithText("Lyrics models").assertExists()
         compose.onNodeWithText("Timing (MMS)").assertExists()
-        compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
+        compose.onNodeWithText("Vocal separation (HTD_16k)").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
         compose.onNodeWithText("${size(26_146_702L)} · Not downloaded").assertExists()
         compose.onNodeWithText("Delete models").performClick()
@@ -700,8 +700,9 @@ class SettingsScreenTest {
         // The consent names the licences, as its own text under the first one (app-shell-20).
         compose
             .onNodeWithText(
-                "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, " +
-                    "possibly non-commercial.",
+                "MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published " +
+                    "without a licence text. The licences of the models it learned from are " +
+                    "unclear, possibly non-commercial.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()

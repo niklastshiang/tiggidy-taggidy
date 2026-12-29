@@ -4,8 +4,9 @@ Status: **approved by the owner on 2026-12-28** ("ja", an answer to Claude's sum
 recommendations on the model's licence, its source and the consent, *Decisions*, and the figures and the dependency under
 *Success Criteria*). Revised the same day after an independent review; a second answer of that day ("alles ja") changed the
 model's source and confirmed four rules of the revision; a third ("ja") approved publishing `lyrics-2` and confirmed the core
-rule and the stored record of a download's files (*Decisions*). What no answer named is listed under *Claude's choices*. Not
-built. Release 10. The owner chose what to build on 2026-12-28 (`htd-skip40`
+rule and the stored record of a download's files (*Decisions*). What no answer named is listed under *Claude's choices*. **Built
+on 2026-12-29** in the cloud; the measurements on the owner's computer and on the Pixel 6 (*Success Criteria* 1 to 5) are open.
+Release 10. The owner chose what to build on 2026-12-28 (`htd-skip40`
 and the service's faster cores, after the tests of `spikes/speed/RESULTS.md`); the rules below were drafted by Claude. Points that are
 Claude's own are listed under *Claude's choices*, what is not yet decided under *Open points*.
 

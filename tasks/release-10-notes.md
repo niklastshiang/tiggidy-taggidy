@@ -16,6 +16,9 @@ All three tags are off until you switch them on.
 
 ### Changed
 
+- **Lyrics are timed with less work:** a smaller model, HTD_16k, separates the vocals, stretches nobody sings in are skipped, and the
+  models run on the phone's faster cores. After the update the app removes the old model and downloads the new one by itself: 26 MB,
+  on a network without a data limit, if you had agreed to the lyrics' models. Until it has arrived, no song is timed on the phone.
 - **Larger covers:** the three steps of "Cover quality" are 500, 800 and 1000 pixels now (they were 500, 600 and 800). If you never
   chose a step, 800 pixels count for you now instead of 600. So songs that had everything can miss a cover again, and with "Improve
   existing covers" on, the app replaces them where it finds a larger one.
@@ -26,7 +29,7 @@ All three tags are off until you switch them on.
 
 ### Tried
 
-- To be written after the test on the phone.
+- To be written after the test on the phone, with the time per song.
 
 ### Known
 
@@ -34,6 +37,6 @@ All three tags are off until you switch them on.
 - Opus files get no loudness.
 - What release 9's notes name as known still holds.
 
-Updating keeps your settings, your songs' state and the models. The APK is signed with the same key as
+Updating keeps your settings, your songs' state and the models, except the vocal separator, which is replaced. The APK is signed with the same key as
 releases 1 to 9 (certificate SHA-256
 `af2d151e42c67ecec6552d180ed76ff1bd22053fc03fd2343fb2ffc92dccdfd4`).

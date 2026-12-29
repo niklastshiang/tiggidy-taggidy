@@ -57,8 +57,9 @@ class SetupModelsLayoutTest {
     @Test
     fun theEnglishLicencesShowWholeAboveTheStateLine() {
         assertLicencesFit(
-            "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly " +
-                "non-commercial.",
+            "MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published " +
+                "without a licence text. The licences of the models it learned from are unclear, " +
+                "possibly non-commercial.",
             "Not downloaded",
         )
     }
@@ -67,8 +68,9 @@ class SetupModelsLayoutTest {
     @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
     fun theGermanLicencesShowWholeAboveTheStateLine() {
         assertLicencesFit(
-            "MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, " +
-                "möglicherweise nicht kommerziell.",
+            "MMS: CC BY-NC 4.0, nicht kommerziell. HTD_16k von KTibow: als MIT angegeben, aber " +
+                "ohne Lizenztext. Die Lizenzen der Modelle, von denen es gelernt hat, sind " +
+                "ungeklärt, möglicherweise nicht kommerziell.",
             "Nicht heruntergeladen",
         )
     }

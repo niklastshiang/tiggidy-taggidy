@@ -55,7 +55,7 @@ Its phone steps are in the spec.
 - [x] The catcher chosen by the owner (2026-12-28, "Turn it up? No need").
 - [ ] The first paragraph confirmed by the owner.
 - [ ] The phone steps above, with the owner's yes of 2026-12-28 (a test app beside his, one test song changed); the results in the notes and the README.
-- [ ] Speed: planned below (`SPEC-lyrics-speed.md`); in this release by the spec, not built.
+- [ ] Speed: built as planned below (`SPEC-lyrics-speed.md`, 2026-12-29); its measurements on the owner's computer and the phone are open.
 
 ## The round on the phone, in its order
 

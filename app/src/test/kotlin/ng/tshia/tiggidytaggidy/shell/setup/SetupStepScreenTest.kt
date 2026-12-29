@@ -394,5 +394,6 @@ class SetupStepScreenTest {
 }
 
 private const val LICENCES =
-    "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly " +
+    "MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published without a " +
+        "licence text. The licences of the models it learned from are unclear, possibly " +
         "non-commercial."

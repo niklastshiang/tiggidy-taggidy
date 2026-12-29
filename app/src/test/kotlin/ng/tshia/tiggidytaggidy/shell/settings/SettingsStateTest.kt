@@ -79,6 +79,45 @@ class SettingsStateTest {
     }
 
     @Test
+    fun theSeparationRowCountsItsFileAlone() {
+        // After an update: the aligner is there, the new separator is on its way.
+        val models =
+            buildSettingsState(
+                    input(
+                        states = allReady + ("htd_16k.onnx" to FileState.Partial(5_000_000)),
+                        consented = true,
+                    ),
+                )
+                .models
+        assertEquals(
+            listOf(ModelCondition.Ready, ModelCondition.Partial(5_000_000, 26_146_702L)),
+            models.map { it.condition },
+        )
+    }
+
+    @Test
+    fun syncedLyricsOffTheRowReadsNotDownloadedAndOffersDownload() {
+        val off = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        fun row(state: FileState): ModelCondition =
+            buildSettingsState(
+                    input(allReady + ("htd_16k.onnx" to state), consented = true, settings = off),
+                )
+                .models
+                .single { it.group == ModelGroup.SEPARATION }
+                .condition
+        // Missing is "Not downloaded" with the button Download, not "Waiting".
+        assertEquals(ModelCondition.Missing, row(FileState.Missing))
+        // What is there, half there or failed reads as before.
+        assertEquals(ModelCondition.Ready, row(FileState.Ready))
+        assertEquals(ModelCondition.Partial(5, separation), row(FileState.Partial(5)))
+        assertEquals(ModelCondition.Failed("HTTP 503"), row(FileState.Failed("HTTP 503")))
+        // Only the lyrics' models: genre and mood wait as before.
+        val genreMood =
+            buildSettingsState(input(settings = off).copy(genreMoodConsented = true)).genreMood
+        assertEquals(setOf(ModelCondition.Waiting), genreMood.rows.map { it.condition }.toSet())
+    }
+
+    @Test
     fun noFilesAreMissingUntilTheUserAgrees() {
         assertEquals(
             listOf(ModelCondition.Missing, ModelCondition.Missing),

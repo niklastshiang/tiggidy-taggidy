@@ -102,7 +102,7 @@ private fun Models() {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         NameAndLine("MMS", stringResource(R.string.licences_model_mms))
-        NameAndLine("htdemucs", stringResource(R.string.licences_model_htdemucs))
+        NameAndLine("HTD_16k", stringResource(R.string.licences_model_htd_16k))
     }
 }
 

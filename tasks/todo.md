@@ -27,10 +27,12 @@ from the kickoff follows below.
       in the cloud, where the Android part does not build, so none was seen red; CI ran them green first.
 - [x] **pipeline-53**: Songs across the change (rules 14, 15, 18). Tests only: they hold behaviour that was there.
 - [ ] Checkpoint `models`, the upgrade over the old files, end to end.
-- [ ] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
-- [ ] **app-shell-177**: The step and the notice name what is missing (rule 16).
-- [ ] **app-shell-178**: The names and the licence lines (rule 20).
-- [ ] **app-shell-179**: The papers and the news (rule 20).
+- [x] **app-shell-176**: The settings row while synced lyrics are off (rule 12).
+- [x] **app-shell-177**: The step and the notice name what is missing (rule 16). Its tests and those of 176 and 178 were not seen red
+      (the cloud does not build the Android part).
+- [x] **app-shell-178**: The names and the licence lines (rule 20).
+- [x] **app-shell-179**: The papers and the news (rule 20). The README's changes, the news sentence (at the end of the last point) and
+      the notes are drafts for the owner; the time per song waits for the phone.
 - [ ] Checkpoint `app-shell`, `scripts/check.sh task` green, coverage kept.
 - [ ] **lyrics-24**: Phone and owner: the real app timed, release 9 first; screen off and locked longer; app opened and left (criterion 4).
 - [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).

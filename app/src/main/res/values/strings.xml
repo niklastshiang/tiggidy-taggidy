@@ -276,9 +276,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Get the lyrics models</string>
     <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_part_text">To time lyrics on the phone itself, the app still needs part of its models: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
     <string name="setup_models_action">Download</string>
     <string name="setup_models_state_off">Not downloaded</string>
     <string name="setup_models_state_waiting">Waiting for a network without a data limit</string>
+    <string name="setup_models_state_waiting_part">Waiting for a network without a data limit: %1$s to download</string>
     <string name="setup_models_state_downloading">Downloading: %1$s of %2$s</string>
     <string name="setup_models_state_on">Downloaded</string>
     <string name="setup_genre_mood_title">Get the genre and mood models</string>
@@ -341,6 +343,7 @@
         <item quantity="other">%1$d songs wait for their lyrics to be timed.</item>
     </plurals>
     <string name="notice_models_title">Lyrics models not downloaded</string>
+    <string name="notice_model_title">New lyrics model not downloaded</string>
     <string name="notice_models_text">%1$s, only on a network without a data limit (usually Wi-Fi).</string>
     <string name="list_genre_mood_title">Genre and mood</string>
     <string name="list_genre_mood_text">To hear genre and mood on the phone, the app downloads three models once: %1$s, only without a data limit.</string>
@@ -808,7 +811,7 @@
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
     <string name="settings_models_title">Lyrics models</string>
     <string name="settings_model_aligner">Timing (MMS)</string>
-    <string name="settings_model_separation">Vocal separation (Demucs)</string>
+    <string name="settings_model_separation">Vocal separation (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Ready</string>
     <string name="settings_model_missing">Not downloaded</string>
@@ -830,7 +833,7 @@
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>
     <string name="notice_storage_short">Storage is short: songs cannot be changed</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published without a licence text. The licences of the models it learned from are unclear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
     <string name="settings_delete_text">%1$s are freed. Lyrics cannot be timed on the phone until they are downloaded again.</string>
     <string name="settings_delete_confirm">Delete</string>
@@ -996,7 +999,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Not part of the app; downloaded when you agree.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, non-commercial</string>
-    <string name="licences_model_htdemucs">Code MIT, weights not clear, possibly non-commercial</string>
+    <string name="licences_model_htd_16k">HTD_16k by KTibow: declared MIT, but published without a licence text. The licences of the models it learned from are unclear, possibly non-commercial.</string>
     <string name="licences_gm_hint">Not part of the app; downloaded when you agree, unchanged, from github.com/niklastshiang/models and checked against their SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, non-commercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, non-commercial · Music Technology Group, Universitat Pompeu Fabra · the MTG-Jamendo mood and theme head on EffNet</string>
@@ -1367,7 +1370,7 @@
     <string name="news_10_4_title">Large covers stay large</string>
     <string name="news_10_4_text">The app no longer makes covers smaller by itself. If you want that, the page “Cover” has a switch for it, and you choose the size.</string>
     <string name="news_10_5_title">New songs, counted</string>
-    <string name="news_10_5_text">A number on Songs says how many new songs you have not seen yet. It is gone once you have looked.</string>
+    <string name="news_10_5_text">A number on Songs says how many new songs you have not seen yet. It is gone once you have looked. And one more thing: lyrics are now timed with a smaller model, which the app downloads once (26 MB).</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>
