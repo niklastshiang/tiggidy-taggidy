@@ -138,6 +138,6 @@ gets release 8's entry below it. Words from `docs/wording.md` and from the scree
 
 ### Release 10's entry (2026-12-28)
 
-The catcher ("Turn it up? No need.") is the owner's choice of 2026-12-28; the points are Claude's wording for his eyes. Five
-points, in the order of the notes: the loudness, the album artist and the disc, the larger steps, the limit that is off, the number on
-Songs. Tests: `NewsEntriesTest.release10*`, `NewsLayoutTest.release10*` (German, font scale 1 and 2); pictures `*-ten-*.png`.
+The catcher ("Lyrics in double time") is the owner's choice of 2026-12-29: he wanted the speed at the centre once it was measured, in
+the place of "Turn it up? No need." of the day before. The points are Claude's wording for his eyes. Five points, in the order of the
+notes: the faster timing with its new model, the loudness, the album artist and the disc, the covers, the number on Songs. Tests: `NewsEntriesTest.release10*`, `NewsLayoutTest.release10*` (German, font scale 1 and 2); pictures `*-ten-*.png`.

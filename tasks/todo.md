@@ -11,7 +11,16 @@ from the kickoff follows below.
       frame count of short pieces against the real MMS (lyrics-20).
 - [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
       `core/examples/evaluate_speed.rs` (`spikes/speed/core.sh` runs it); tried in the cloud with stand-in models and sound only.
-- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
+      Run on 2026-12-29 on another computer of the owner's (Core i5-8365U, WSL), the 12 songs copied from the phone, the stored figures
+      from his Linux computer. Criterion 1 met: 89.0 % within 1 s, 4.0 % over 3 s; hard electronic 88.2 % and 6.9 %; lowest
+      agreement 0.62, confidence 0.20. Criterion 3 met. Criterion 2 missed as it runs there: **15 of 132** wrong texts pass (limit 9).
+      That CPU has no VNNI, where ONNX Runtime saturates `mms.onnx`'s 8-bit products; with `session.x64quantprecision` = 1 (a
+      local change, not committed) it is **8**, 89.2 % within 1 s. The phone's CPU should calculate exactly; not measured there.
+      Starts: 60 of 687 lines are over 20 ms from the stored `htd-skip40` (54 in the precise mode, cause open), but in the 8 songs
+      concerned the core and the spike's own program (at 3510d808) agree on every line on that computer; the other 4 songs equal the
+      stored starts. Still running: the wrong texts of the spike's program there, `demucs` among its ways.
+- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides. The owner had release 10 merged on 2026-12-29 knowing both figures,
+      before the last comparison was done.
 - [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
       note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
 - [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
