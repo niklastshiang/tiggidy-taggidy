@@ -14,10 +14,10 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -132,7 +132,10 @@ class NewsWindowTest {
     @Test
     fun aTapAboveItIsTheSameClose() {
         show()
-        compose.onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(centerX, 20f)) }
+        // The sheet's own window: the screen behind it has a root of its own.
+        compose.onNode(isRoot() and hasAnyDescendant(handle)).performTouchInput {
+            click(Offset(centerX, 20f))
+        }
         compose.waitForIdle()
         assertEquals(listOf(true), closed)
     }
