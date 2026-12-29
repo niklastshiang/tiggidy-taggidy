@@ -10,7 +10,7 @@ use std::cell::Cell;
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use super::ctc::{self, CtcError, Emissions, LineAlignment};
+use super::ctc::{self, CtcError, Emissions, LineAlignment, NETWORK_LABELS};
 use super::separate::{self, Network, SeparateError};
 use super::text::Line;
 use crate::audio::{Pcm, output_frames, resample, to_mono};
@@ -36,6 +36,14 @@ pub const AGREEMENT_FLOOR: f32 = 0.4;
 pub const MAX_SONG_MS: u64 = 20 * 60 * 1000;
 /// Added to the variance of a piece before the square root (the spike's `1e-7`).
 const VARIANCE_EPSILON: f32 = 1e-7;
+/// A piece of the vocals more than this many decibels below the song's loudest one holds no singing:
+/// MMS does not run on it (SPEC-lyrics-speed 4).
+const SILENCE_DB: f32 = 40.0;
+/// The score of the blank label on a left-out piece; every other label has 0.
+const BLANK_SCORE: f32 = 30.0;
+/// Samples MMS sees in one output frame and between two of them.
+const FRAME_SAMPLES: usize = 400;
+const FRAME_HOP: usize = 320;
 
 /// Why a song could not be aligned; Kotlin sees it as `LyricsException`.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
@@ -277,10 +285,46 @@ fn normalise_piece(piece: &[f32]) -> Vec<f32> {
     piece.iter().map(|x| (x - mean) / scale).collect()
 }
 
+/// The root mean square of a piece's samples, before it is normalised.
+fn level(piece: &[f32]) -> f32 {
+    (piece.iter().map(|x| x * x).sum::<f32>() / count_f32(piece.len())).sqrt()
+}
+
+/// Whether a piece of the vocals with this `level` holds no singing: it is more than `SILENCE_DB`
+/// below the `loudest` piece of the song. With silent vocals (`loudest` 0) no piece is.
+#[must_use]
+pub fn left_out(level: f32, loudest: f32) -> bool {
+    level < loudest * 10_f32.powf(-SILENCE_DB / 20.0)
+}
+
+/// How many frames MMS gives for `samples` samples (at least `MIN_PIECE_SAMPLES`).
+#[must_use]
+pub fn frame_count(samples: usize) -> usize {
+    samples.saturating_sub(FRAME_SAMPLES) / FRAME_HOP + 1
+}
+
+/// What stands for MMS's answer on a piece of `samples` samples nobody sings in: blank in every
+/// frame, and as many frames as the network would have given, so later lines keep their times.
+fn blank(samples: usize) -> Logits {
+    let frames = frame_count(samples);
+    let mut data = vec![0.0; frames * NETWORK_LABELS];
+    for score in data.iter_mut().step_by(NETWORK_LABELS) {
+        *score = BLANK_SCORE;
+    }
+    Logits {
+        frames,
+        labels: NETWORK_LABELS,
+        data,
+    }
+}
+
 /// One pass: every piece through the network, the emissions appended, and each piece's frame count.
+/// A piece that is `left_out` against the level `loudest` is not run and counts as blank; with
+/// `loudest` 0 every piece is run.
 fn pass<S: SpeechNetwork>(
     speech: &mut S,
     audio: &[f32],
+    loudest: f32,
     steps: &Steps<'_>,
     cancel: &CancelToken,
 ) -> Result<(Emissions, Vec<usize>), LyricsError> {
@@ -290,7 +334,11 @@ fn pass<S: SpeechNetwork>(
         if cancel.is_cancelled() {
             return Err(LyricsError::Cancelled);
         }
-        let logits = speech.run(&normalise_piece(piece))?;
+        let logits = if left_out(level(piece), loudest) {
+            blank(piece.len())
+        } else {
+            speech.run(&normalise_piece(piece))?
+        };
         let next = Emissions::from_logits(&logits)?;
         frames.push(next.frames());
         emissions.append(&next);
@@ -395,9 +443,10 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
     let vocals_16k = speech_input(vocals)?;
 
     let mut speech = open_speech()?;
-    let (emissions_a, frames_a) = pass(&mut speech, &vocals_16k.samples, &steps, cancel)?;
+    let loudest = pieces(&vocals_16k.samples).map(level).fold(0.0, f32::max);
+    let (emissions_a, frames_a) = pass(&mut speech, &vocals_16k.samples, loudest, &steps, cancel)?;
     drop(vocals_16k);
-    let (emissions_b, frames_b) = pass(&mut speech, &mix_16k.samples, &steps, cancel)?;
+    let (emissions_b, frames_b) = pass(&mut speech, &mix_16k.samples, 0.0, &steps, cancel)?;
     drop(speech);
 
     let texts: Vec<&str> = lines.iter().map(|l| l.normalised.as_str()).collect();

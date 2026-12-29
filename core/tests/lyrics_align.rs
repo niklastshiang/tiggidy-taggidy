@@ -10,7 +10,8 @@ use std::sync::{Arc, Mutex};
 use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
     Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, agreement_below_floor,
-    agreement_share, align_decoded, align_decoded_passes, confidence_below_floor,
+    agreement_share, align_decoded, align_decoded_passes, confidence_below_floor, frame_count,
+    left_out,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::separate::{Network, SeparateError};
@@ -710,4 +711,148 @@ fn a_song_without_speech_is_low_confidence_but_the_passes_are_still_there() {
     )
     .expect("the passes");
     assert!(passes.low_confidence);
+}
+
+// Pieces without vocals (SPEC-lyrics-speed 4 to 6).
+
+#[test]
+fn a_piece_more_than_40_db_below_the_loudest_is_left_out() {
+    assert!(left_out(0.009_99, 1.0));
+    assert!(left_out(0.0, 0.2));
+    assert!(!left_out(0.0101, 1.0));
+    assert!(!left_out(1.0, 1.0));
+}
+
+#[test]
+fn a_piece_exactly_40_db_below_is_run() {
+    assert!(!left_out(0.01, 1.0));
+    assert!(!left_out(0.005, 0.5));
+}
+
+#[test]
+fn silent_vocals_leave_nothing_out() {
+    assert!(!left_out(0.0, 0.0));
+    let speech = Pieces::new(&[""; 4]);
+    let runs = Rc::clone(&speech.runs);
+    let pcm = Pcm {
+        samples: vec![0.0; TWELVE_SECONDS * 2],
+        rate: 44_100,
+        channels: 2,
+    };
+    let _ = align_pieces(pcm, "ant", speech, &recorder(None));
+    assert_eq!(runs.borrow().len(), 4);
+}
+
+/// Answers its n-th call with the n-th text, one letter per frame from frame 6 on.
+struct Pieces {
+    texts: Vec<&'static str>,
+    /// Samples of the audio of every call.
+    runs: Rc<RefCell<Vec<usize>>>,
+}
+
+impl Pieces {
+    fn new(texts: &[&'static str]) -> Self {
+        Self {
+            texts: texts.to_vec(),
+            runs: Rc::default(),
+        }
+    }
+}
+
+impl SpeechNetwork for Pieces {
+    fn run(&mut self, audio: &[f32]) -> Result<Logits, ModelError> {
+        let call = self.runs.borrow().len();
+        self.runs.borrow_mut().push(audio.len());
+        let mut timeline = vec![0; frames_for(audio.len())];
+        put(&mut timeline, 6, self.texts[call]);
+        let mut data = vec![0.0_f32; timeline.len() * 28];
+        for (row, label) in data.as_chunks_mut::<28>().0.iter_mut().zip(&timeline) {
+            row[*label] = 12.0;
+        }
+        Ok(Logits {
+            frames: timeline.len(),
+            labels: 28,
+            data,
+        })
+    }
+}
+
+/// 22 s, three pieces; the middle one is 60 dB quieter than the others.
+fn song_with_a_quiet_middle() -> Pcm {
+    let mut pcm = song(22 * 44_100);
+    for sample in &mut pcm.samples[2 * 10 * 44_100..2 * 20 * 44_100] {
+        *sample *= 0.001;
+    }
+    pcm
+}
+
+fn align_pieces(
+    pcm: Pcm,
+    text: &str,
+    speech: Pieces,
+    progress: &Recorder,
+) -> Result<Passes, LyricsError> {
+    align_decoded_passes(
+        pcm,
+        0,
+        &lines(text),
+        Echo::new(),
+        || Ok(speech),
+        progress,
+        &progress.token,
+    )
+}
+
+#[test]
+fn mms_is_not_run_on_a_left_out_piece() {
+    // Pass A runs the first and the last piece, pass B all three.
+    let speech = Pieces::new(&["ant", "dog", "ant", "", "dog"]);
+    let runs = Rc::clone(&speech.runs);
+    let progress = recorder(None);
+    align_pieces(song_with_a_quiet_middle(), "ant\ndog", speech, &progress).expect("aligns");
+    assert_eq!(*runs.borrow(), [160_000, 32_000, 160_000, 160_000, 32_000],);
+    // The left-out piece counts as a finished step: 3 chunks + 3 + 3 pieces.
+    let steps = progress.steps.lock().expect("lock").clone();
+    assert_eq!(steps, (1..=9).map(|n| (n, 9)).collect::<Vec<_>>());
+}
+
+#[test]
+fn pass_b_runs_every_piece() {
+    // Only the last piece is loud: pass A runs one, pass B three.
+    let mut pcm = song(22 * 44_100);
+    for sample in &mut pcm.samples[..2 * 20 * 44_100] {
+        *sample *= 0.001;
+    }
+    let speech = Pieces::new(&["ant", "", "", "ant"]);
+    let runs = Rc::clone(&speech.runs);
+    align_pieces(pcm, "ant", speech, &recorder(None)).expect("aligns");
+    assert_eq!(*runs.borrow(), [32_000, 160_000, 160_000, 32_000]);
+}
+
+#[test]
+fn a_left_out_piece_keeps_the_later_lines_times() {
+    let speech = Pieces::new(&["ant", "dog", "ant", "", "dog"]);
+    let passes = align_pieces(
+        song_with_a_quiet_middle(),
+        "ant\ndog",
+        speech,
+        &recorder(None),
+    )
+    .expect("aligns");
+    assert_eq!(passes.vocals_ms, [Some(120), Some(20_120)]);
+    assert_eq!(passes.vocals_ms, passes.mix_ms);
+    assert!(passes.aligned.lines.iter().all(|l| l.confidence > 0.99));
+}
+
+#[test]
+fn a_left_out_piece_has_as_many_frames_as_the_network_would_give() {
+    for (samples, frames) in [
+        (400, 1),
+        (719, 1),
+        (720, 2),
+        (32_000, 99),
+        (160_000, PIECE_FRAMES),
+    ] {
+        assert_eq!(frame_count(samples), frames, "{samples} samples");
+    }
 }

@@ -7,7 +7,8 @@ from the kickoff follows below.
 
 - [x] **lyrics-18**: HTD_16k separates, htdemucs is gone (rules 1 to 3). Its tests were seen red one by one by changing the finished
       code (scale, padding, zero filling, size check, cancel, chunk count, input name), not by writing them before it.
-- [ ] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6).
+- [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
+      frame count of short pieces against the real MMS (lyrics-20).
 - [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3).
 - [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
 - [ ] **lyrics-21**: The core rule, with `rustix` (rule 8).
