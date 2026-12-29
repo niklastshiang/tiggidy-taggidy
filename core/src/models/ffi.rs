@@ -5,7 +5,7 @@ use std::fmt;
 use std::path::Path;
 use std::time::Instant;
 
-use super::networks::{Demucs, Mms};
+use super::networks::{Htd, Mms};
 use super::{Input, ModelError, Session, Settings, init_runtime};
 
 /// The runtime library by its name; on Android the dynamic loader finds it in the app's libraries.
@@ -54,8 +54,8 @@ impl From<ModelError> for ModelFfiError {
 pub enum ModelKind {
     /// MMS-300M forced-alignment model: one 10 s piece at 16 kHz.
     Mms,
-    /// `HTDemucs`: one 7.8 s window at 44.1 kHz with its spectrogram.
-    Demucs,
+    /// `HTD_16k`: the spectrogram of one 7.8 s chunk at 44.1 kHz.
+    Htd,
 }
 
 /// What one bench run took.
@@ -69,13 +69,14 @@ pub struct ModelBench {
     pub output_shapes: Vec<String>,
 }
 
-/// The input names and shapes of one run of `kind`, as the spike measured them
-/// (`spikes/alignment-phone/bench/src/main.rs`).
+/// The input names and shapes of one run of `kind`, as the spikes measured them
+/// (`spikes/alignment-phone/bench/src/main.rs`, `spikes/speed/bench/src/htd.rs`). An empty name
+/// stands for the model's first input, whose name only its file says.
 #[must_use]
 pub fn inputs_for(kind: ModelKind) -> Vec<(&'static str, Vec<usize>)> {
     match kind {
         ModelKind::Mms => vec![("audio", vec![1, 16_000 * 10])],
-        ModelKind::Demucs => vec![("mix", vec![1, 2, 343_980]), ("mag", vec![1, 4, 2048, 336])],
+        ModelKind::Htd => vec![("", vec![1, 4, 1536, 336])],
     }
 }
 
@@ -115,10 +116,15 @@ pub fn bench_with(
         .iter()
         .map(|(_, shape)| noise(shape.iter().product()))
         .collect();
+    let first = session.input_name().unwrap_or_default();
     let given: Vec<Input<'_>> = inputs
         .iter()
         .zip(&data)
-        .map(|((name, shape), data)| Input { name, shape, data })
+        .map(|((name, shape), data)| Input {
+            name: if name.is_empty() { &first } else { name },
+            shape,
+            data,
+        })
         .collect();
     let start = Instant::now();
     let outputs = session.run(&given)?;
@@ -174,7 +180,7 @@ fn shape_text(shape: &[usize]) -> String {
 }
 
 /// Loads the runtime from `library`, opens `model` as the network of `kind` and runs it once on
-/// zeros: 10 s of audio for MMS, one window of `demucs_shapes` (mix, mag) for Demucs.
+/// zeros: 10 s of audio for MMS, one chunk of `htd_shape` for HTD_16k.
 ///
 /// # Errors
 ///
@@ -184,7 +190,7 @@ pub fn run_zeros(
     model: &Path,
     kind: ModelKind,
     settings: Settings,
-    demucs_shapes: (Vec<usize>, Vec<usize>),
+    htd_shape: Vec<usize>,
 ) -> Result<ModelBench, ModelError> {
     init_runtime(library)?;
     let start = Instant::now();
@@ -200,24 +206,23 @@ pub fn run_zeros(
                 output_shapes: vec![shape_text(&[1, logits.frames, logits.labels])],
             })
         }
-        ModelKind::Demucs => {
-            let (mix, mag) = demucs_shapes;
-            let (mix_len, mag_len) = (mix.iter().product(), mag.iter().product());
-            let mut demucs = Demucs::open_with_shapes(model, settings, mix, mag)?;
+        ModelKind::Htd => {
+            let len = htd_shape.iter().product();
+            let mut htd = Htd::open_with_shape(model, settings, htd_shape)?;
             let open_ms = millis(start);
             let start = Instant::now();
-            let out = demucs.run_window(&vec![0.0; mix_len], &vec![0.0; mag_len])?;
+            let out = htd.run(&vec![0.0; len])?;
             Ok(ModelBench {
                 open_ms,
                 run_ms: millis(start),
-                output_shapes: vec![shape_text(&out.first.shape), shape_text(&out.second.shape)],
+                output_shapes: vec![shape_text(&out.shape)],
             })
         }
     }
 }
 
 /// Opens the stored model at `path` as the network of `kind`, runs it once on zeros (10 s of audio
-/// for MMS, one window for Demucs) and times both; the output shapes are the proof it works.
+/// for MMS, one chunk for HTD_16k) and times both; the output shapes are the proof it works.
 ///
 /// # Errors
 ///
@@ -233,12 +238,15 @@ pub fn run_model(
         threads: threads as usize,
         lean_memory,
     };
-    let shapes = inputs_for(ModelKind::Demucs);
     Ok(run_zeros(
         Path::new(ANDROID_LIBRARY),
         Path::new(path),
         kind,
         settings,
-        (shapes[0].1.clone(), shapes[1].1.clone()),
+        inputs_for(ModelKind::Htd)
+            .into_iter()
+            .next()
+            .map(|(_, shape)| shape)
+            .unwrap_or_default(),
     )?)
 }

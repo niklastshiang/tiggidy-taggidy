@@ -234,14 +234,14 @@ class ModelsDebugTest {
         assertEquals(
             listOf(
                 File(dir, "mms.onnx").path to ModelKind.MMS,
-                File(dir, "htdemucs.onnx").path to ModelKind.DEMUCS,
+                File(dir, "htdemucs.onnx").path to ModelKind.HTD,
             ),
             runs,
         )
         assertEquals(
             listOf(
                 "action=run model=mms open=120 run=3400 shapes=1x2x3,4",
-                "action=run model=demucs open=120 run=3400 shapes=1x2x3,4",
+                "action=run model=htd open=120 run=3400 shapes=1x2x3,4",
             ),
             lines,
         )
@@ -256,18 +256,18 @@ class ModelsDebugTest {
         assertEquals(
             listOf(
                 "action=run model=mms error=not ready",
-                "action=run model=demucs error=bad file",
+                "action=run model=htd error=bad file",
             ),
             lines,
         )
         val link = ModelRunner { _, _ -> throw UnsatisfiedLinkError("no core") }
         assertEquals(
-            "action=run model=demucs error=no core",
+            "action=run model=htd error=no core",
             ModelsDebugController(store, manager, link).perform(ModelsAction.RUN)[1],
         )
         val plain = ModelRunner { _, _ -> throw IllegalStateException() }
         assertEquals(
-            "action=run model=demucs error=IllegalStateException",
+            "action=run model=htd error=IllegalStateException",
             ModelsDebugController(store, manager, plain).perform(ModelsAction.RUN)[1],
         )
     }

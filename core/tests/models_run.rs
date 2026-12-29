@@ -10,7 +10,7 @@ use onnx::Dim;
 use tiggidy_core::models::ffi::{
     ModelFfiError, ModelKind, bench_model, bench_with, inputs_for, run_zeros,
 };
-use tiggidy_core::models::networks::{Demucs, Mms};
+use tiggidy_core::models::networks::{Htd, Mms};
 use tiggidy_core::models::{Input, ModelError, Session, Settings, init_runtime};
 
 /// Initialises the runtime from `ORT_DYLIB_PATH`; every test calls it, only the first one loads.
@@ -320,14 +320,15 @@ fn library() -> PathBuf {
 
 #[test]
 fn the_inputs_are_the_spikes_shapes() {
-    // spikes/alignment-phone/bench/src/main.rs: DEMUCS_SAMPLES, mag [1, 4, 2048, 336], 16 kHz x 10 s
+    // spikes/alignment-phone/bench/src/main.rs: 16 kHz x 10 s; spikes/speed/bench/src/htd.rs: the
+    // spectrogram, its input's name read from the file
     assert_eq!(
         inputs_for(ModelKind::Mms),
         vec![("audio", vec![1, 160_000])]
     );
     assert_eq!(
-        inputs_for(ModelKind::Demucs),
-        vec![("mix", vec![1, 2, 343_980]), ("mag", vec![1, 4, 2048, 336])]
+        inputs_for(ModelKind::Htd),
+        vec![("", vec![1, 4, 1536, 336])]
     );
 }
 
@@ -351,7 +352,7 @@ fn one_input_runs_and_reports_the_output_shape() {
 fn two_inputs_run_in_lean_memory() {
     let dims = [Dim::Dynamic("a"), Dim::Dynamic("b"), Dim::Dynamic("c")];
     let path = model_file(
-        "demucs",
+        "two-inputs",
         &onnx::binary_named("Add", "mix", "mag", "wave", &dims),
     );
     let settings = Settings {
@@ -427,32 +428,12 @@ fn the_exported_function_reports_a_missing_file() {
 
 // The network wrappers (models-4).
 
-const SMALL_MIX: [usize; 3] = [1, 2, 6];
-const SMALL_MAG: [usize; 4] = [1, 1, 2, 3];
+const SMALL_SPEC: [usize; 4] = [1, 1, 2, 3];
 
-fn demucs_graph(name: &str) -> PathBuf {
-    let dyn3 = [Dim::Dynamic("a"), Dim::Dynamic("b"), Dim::Dynamic("c")];
-    let dyn4 = [
-        Dim::Dynamic("a"),
-        Dim::Dynamic("b"),
-        Dim::Dynamic("c"),
-        Dim::Dynamic("d"),
-    ];
-    model_file(
-        name,
-        &onnx::two_identities("mix", "mag", "wave", "spec", &dyn3, &dyn4),
-    )
-}
-
-fn small_demucs(name: &str) -> Demucs {
-    runtime();
-    Demucs::open_with_shapes(
-        &demucs_graph(name),
-        Settings::default(),
-        SMALL_MIX.to_vec(),
-        SMALL_MAG.to_vec(),
-    )
-    .expect("opens")
+/// A graph that gives its one input back, with names of its own.
+fn htd_graph(name: &str) -> PathBuf {
+    let dims = SMALL_SPEC.map(|d| Dim::Fixed(i64::try_from(d).expect("small")));
+    model_file(name, &onnx::identity_named("some_name", "vocals", &dims))
 }
 
 #[test]
@@ -504,52 +485,53 @@ fn mms_open_of_a_missing_file_is_a_load_error() {
 }
 
 #[test]
-fn demucs_returns_both_outputs_with_their_shapes() {
-    let mut demucs = small_demucs("demucs-ok");
-    let mix: Vec<f32> = (0..12u8).map(f32::from).collect();
-    let mag: Vec<f32> = (0..6u8).map(|i| f32::from(i) + 100.0).collect();
-    let out = demucs.run_window(&mix, &mag).expect("runs");
-    assert_eq!(out.first.name, "wave");
-    assert_eq!(out.first.shape, SMALL_MIX.to_vec());
-    assert_eq!(out.first.data, mix);
-    assert_eq!(out.second.name, "spec");
-    assert_eq!(out.second.shape, SMALL_MAG.to_vec());
-    assert_eq!(out.second.data, mag);
-}
-
-#[test]
-fn demucs_validates_both_lengths() {
-    let mut demucs = small_demucs("demucs-len");
-    let mix = vec![0.0; 12];
-    let mag = vec![0.0; 6];
-    assert!(matches!(
-        demucs.run_window(&mix[..11], &mag),
-        Err(ModelError::Input(_))
-    ));
-    assert!(matches!(
-        demucs.run_window(&mix, &mag[..5]),
-        Err(ModelError::Input(_))
-    ));
-}
-
-#[test]
-fn demucs_with_one_output_is_a_run_error() {
+fn htd_runs_under_the_input_name_of_its_file_and_returns_the_first_output() {
     runtime();
-    let path = model_file(
-        "demucs-one",
-        &onnx::binary_named("Add", "mix", "mag", "wave", &[Dim::Dynamic("n")]),
-    );
-    let mut demucs =
-        Demucs::open_with_shapes(&path, Settings::default(), vec![4], vec![4]).expect("opens");
-    let result = demucs.run_window(&[1.0; 4], &[2.0; 4]);
-    assert!(matches!(result, Err(ModelError::Run(_))), "{result:?}");
+    let mut htd = Htd::open_with_shape(
+        &htd_graph("htd-ok"),
+        Settings::default(),
+        SMALL_SPEC.to_vec(),
+    )
+    .expect("opens");
+    let spec: Vec<f32> = (0..6u8).map(f32::from).collect();
+    let out = htd.run(&spec).expect("runs");
+    assert_eq!(out.name, "vocals");
+    assert_eq!(out.shape, SMALL_SPEC.to_vec());
+    assert_eq!(out.data, spec);
+    for len in [5, 7] {
+        let result = htd.run(&vec![0.0; len]);
+        assert!(matches!(result, Err(ModelError::Input(_))), "{result:?}");
+    }
 }
 
 #[test]
-fn demucs_open_uses_the_real_shapes_and_fails_on_a_missing_file() {
+fn htd_is_a_network_for_the_separation() {
+    use tiggidy_core::lyrics::separate::{Network, SPEC_LEN};
     runtime();
-    let result = Demucs::open(Path::new("/nonexistent/htdemucs.onnx"), Settings::default());
+    let dims = [1, 4, 1536, 336].map(Dim::Fixed);
+    let path = model_file("htd-real-shape", &onnx::identity_named("a", "b", &dims));
+    let mut htd = Htd::open(&path, Settings::default()).expect("opens");
+    let spec = vec![0.5; SPEC_LEN];
+    assert_eq!(Network::run(&mut htd, &spec).expect("runs"), spec);
+}
+
+#[test]
+fn htd_open_of_a_missing_file_is_a_load_error() {
+    runtime();
+    let result = Htd::open(Path::new("/nonexistent/htd_16k.onnx"), Settings::default());
     assert!(matches!(result, Err(ModelError::Load(_))));
+}
+
+#[test]
+fn a_bench_input_without_a_name_goes_to_the_models_first_input() {
+    let bench = bench_with(
+        &library(),
+        &htd_graph("htd-bench"),
+        Settings::default(),
+        &[("", SMALL_SPEC.to_vec())],
+    )
+    .expect("runs");
+    assert_eq!(bench.output_shapes, vec!["1x1x2x3".to_owned()]);
 }
 
 #[test]
@@ -560,27 +542,24 @@ fn run_zeros_runs_mms_on_ten_seconds_of_silence() {
         &path,
         ModelKind::Mms,
         Settings::default(),
-        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+        SMALL_SPEC.to_vec(),
     )
     .expect("runs");
     assert_eq!(bench.output_shapes, vec!["1x160000x1".to_owned()]);
 }
 
 #[test]
-fn run_zeros_runs_demucs_with_the_given_shapes() {
-    let path = demucs_graph("zeros-demucs");
+fn run_zeros_runs_htd_with_the_given_shape() {
+    let path = htd_graph("zeros-htd");
     let bench = run_zeros(
         &library(),
         &path,
-        ModelKind::Demucs,
+        ModelKind::Htd,
         Settings::default(),
-        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+        SMALL_SPEC.to_vec(),
     )
     .expect("runs");
-    assert_eq!(
-        bench.output_shapes,
-        vec!["1x2x6".to_owned(), "1x1x2x3".to_owned()]
-    );
+    assert_eq!(bench.output_shapes, vec!["1x1x2x3".to_owned()]);
 }
 
 #[test]
@@ -590,7 +569,7 @@ fn run_zeros_reports_a_missing_file() {
         Path::new("/nonexistent/m.onnx"),
         ModelKind::Mms,
         Settings::default(),
-        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+        SMALL_SPEC.to_vec(),
     );
     assert!(matches!(result, Err(ModelError::Load(_))));
 }
@@ -599,6 +578,6 @@ fn run_zeros_reports_a_missing_file() {
 fn the_exported_run_reports_a_missing_file() {
     tiggidy_core::models::init_runtime(&library()).expect("the runtime loads");
     let result =
-        tiggidy_core::models::ffi::run_model("/nonexistent/m.onnx", ModelKind::Demucs, true, 2);
+        tiggidy_core::models::ffi::run_model("/nonexistent/m.onnx", ModelKind::Htd, true, 2);
     assert!(matches!(result, Err(ModelFfiError::Load(_))));
 }

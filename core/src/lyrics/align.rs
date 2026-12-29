@@ -1,5 +1,5 @@
 //! The alignment pipeline of `align_lyrics` on audio that is already decoded: two passes of MMS
-//! (on the mix and on the vocals separated by htdemucs), forced alignment of the text over both,
+//! (on the mix and on the vocals separated by HTD_16k), forced alignment of the text over both,
 //! and the song's agreement check (SPEC-lyrics, *Two passes*, *Which lines get a time*, *The text
 //! must fit the song*).
 //!
@@ -191,7 +191,7 @@ pub fn agreement_below_floor(pairs: impl IntoIterator<Item = (Option<u64>, Optio
 /// Where a long run reports to; Kotlin implements it.
 #[uniffi::export(with_foreign)]
 pub trait Progress: Send + Sync {
-    /// `done` of `total` steps (Demucs windows and MMS pieces) are finished.
+    /// `done` of `total` steps (the separation's chunks and MMS pieces) are finished.
     fn step(&self, done: u32, total: u32);
 }
 
@@ -327,7 +327,7 @@ fn agreed(a: u64, b: u64) -> bool {
 /// the stereo song is never held twice. `separator` is dropped before `open_speech` is called, so
 /// the two sessions are never open together.
 ///
-/// Steps reported: the Demucs windows, then the pieces of pass A, then the pieces of pass B.
+/// Steps reported: the separation's chunks, then the pieces of pass A, then the pieces of pass B.
 ///
 /// # Errors
 ///
@@ -377,7 +377,7 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
         SPEECH_RATE,
     ))
     .unwrap_or(usize::MAX);
-    let total = separate::window_count(frames) + 2 * piece_count(speech_samples);
+    let total = separate::chunk_count(frames) + 2 * piece_count(speech_samples);
     let steps = Steps {
         done: Cell::new(0),
         total: u32::try_from(total).unwrap_or(u32::MAX),

@@ -81,11 +81,11 @@ fn vocabulary(json: &str) -> Vec<String> {
         .collect()
 }
 
-/// Windows and pieces of a run: the steps are w windows, p pieces of A and p of B, so
-/// w + 2p = total, and w is about duration x 44100 / stride.
+/// Chunks and pieces of a run: the steps are c chunks, p pieces of A and p of B, so
+/// c + 2p = total, and c is about duration x 44100 / the chunk's length.
 fn split_steps(steps: &[(u32, u32, f64)], duration: f64) -> (u32, u32) {
     let total = steps.last().map_or(0, |s| s.1);
-    let expected = duration * 44_100.0 / 257_985.0;
+    let expected = duration * 44_100.0 / 343_040.0;
     let pieces = (0..=total / 2)
         .min_by(|&p, &q| {
             let off = |p: u32| (f64::from(total - 2 * p) - expected).abs();
@@ -179,13 +179,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         let total_s = clock.started.elapsed().as_secs_f64();
 
         let steps = clock.steps.lock().expect("lock").clone();
-        let (windows, pieces) = split_steps(&steps, song.duration);
+        let (chunks, pieces) = split_steps(&steps, song.duration);
         let at = |n: u32| {
             steps
                 .get(usize::try_from(n).unwrap_or(0).wrapping_sub(1))
                 .map_or(0.0, |s| s.2)
         };
-        let (sep_end, a_end, b_end) = (at(windows), at(windows + pieces), at(windows + 2 * pieces));
+        let (sep_end, a_end, b_end) = (at(chunks), at(chunks + pieces), at(chunks + 2 * pieces));
 
         let mut out = String::new();
         for (key, value) in [
@@ -198,7 +198,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             ("agreement", f64::from(passes.aligned.agreement)),
             ("low_agreement", f64::from(u8::from(passes.low_agreement))),
             ("low_confidence", f64::from(u8::from(passes.low_confidence))),
-            ("windows", f64::from(windows)),
+            ("chunks", f64::from(chunks)),
             ("pieces", f64::from(pieces)),
         ] {
             writeln!(out, "T\t{key}\t{value:.3}")?;

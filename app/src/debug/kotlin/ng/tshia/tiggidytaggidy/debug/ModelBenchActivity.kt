@@ -7,7 +7,7 @@ import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.R
 
 /**
- * Debug only: runs one model case from the intent extras `case` (mms, demucs or maest-song),
+ * Debug only: runs one model case from the intent extras `case` (mms, htd or maest-song),
  * `lean`, `job` and `mode`. `maest-song` hears the first file, by name, of `filesDir/bench` with
  * MAEST from `filesDir/models`, decoding included. Without `job` or `mode` it runs in front, on a
  * background thread, and shows the result line. With `job` (or `mode` = job) it hands the run to

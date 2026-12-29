@@ -12,13 +12,13 @@ use super::clean::{self, CleanText, CleanUp};
 use super::text::clean_lines;
 use crate::audio::{Target, decode};
 use crate::models::ffi::ANDROID_LIBRARY;
-use crate::models::networks::{Demucs, Mms};
+use crate::models::networks::{Htd, Mms};
 use crate::models::{Settings, init_runtime};
 use crate::tags::fd::duplicate;
 use crate::tags::{TimedLine, read_tags_from};
 
 /// The file name of the separation model in the models directory.
-const DEMUCS_FILE: &str = "htdemucs.onnx";
+const HTD_FILE: &str = "htd_16k.onnx";
 /// The file name of the alignment model in the models directory.
 const MMS_FILE: &str = "mms.onnx";
 
@@ -71,15 +71,15 @@ pub fn align_passes_with_library(
         .map_err(|e| LyricsError::Audio(e.to_string()))?;
     let decoded =
         decode(file, hint, Target::Separation).map_err(|e| LyricsError::Audio(e.to_string()))?;
-    let (demucs_path, mms_path) = (models_dir.join(DEMUCS_FILE), models_dir.join(MMS_FILE));
-    for path in [&demucs_path, &mms_path] {
+    let (htd_path, mms_path) = (models_dir.join(HTD_FILE), models_dir.join(MMS_FILE));
+    for path in [&htd_path, &mms_path] {
         if !path.is_file() {
             return Err(LyricsError::Model(format!("{} is missing", path.display())));
         }
     }
     init_runtime(library)?;
-    let demucs = Demucs::open(
-        &demucs_path,
+    let htd = Htd::open(
+        &htd_path,
         Settings {
             lean_memory: true,
             ..Settings::default()
@@ -89,7 +89,7 @@ pub fn align_passes_with_library(
         decoded.pcm,
         decoded.leading_offset_ms,
         &lines,
-        demucs,
+        htd,
         || Ok(Mms::open(&mms_path, Settings::default())?),
         progress,
         cancel,
