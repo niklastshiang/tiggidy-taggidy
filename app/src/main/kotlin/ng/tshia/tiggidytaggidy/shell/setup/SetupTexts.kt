@@ -155,9 +155,10 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
     }
 
 /**
- * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 441 MB" once bytes
- * are on the disk, "Waiting for a network without a data limit" while none have arrived
- * (SPEC-app-shell, *First start*).
+ * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 382 MB" once bytes
+ * are on the disk, "Waiting for a network without a data limit" while none have arrived, with the
+ * size when only a part of the group is to come (SPEC-app-shell, *First start*; SPEC-lyrics-speed
+ * 16).
  */
 @Composable
 fun Fix.DownloadModels.progressText(): String {
@@ -168,6 +169,11 @@ fun Fix.DownloadModels.progressText(): String {
             stringResource(
                 R.string.setup_models_state_downloading,
                 Formatter.formatShortFileSize(context, onDisk),
+                Formatter.formatShortFileSize(context, totalBytes),
+            )
+        part > 0 ->
+            stringResource(
+                R.string.setup_models_state_waiting_part,
                 Formatter.formatShortFileSize(context, totalBytes),
             )
         else -> stringResource(R.string.setup_models_state_waiting)

@@ -465,7 +465,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Travailler pendant la charge</string>
-    <string name="setup_battery_text">Synchroniser les paroles prend environ 10 minutes par morceau. En arrière-plan, Android ne le permet qu’avec le réglage de batterie « Sans restriction ».</string>
+    <string name="setup_battery_text">Synchroniser les paroles prend environ 5 minutes par morceau. En arrière-plan, Android ne le permet qu’avec le réglage de batterie « Sans restriction ».</string>
     <string name="setup_battery_action">Choisir « Sans restriction »</string>
     <string name="setup_battery_state_off">Batterie : Optimisée</string>
     <string name="setup_battery_state_on">Batterie : Sans restriction</string>
@@ -473,9 +473,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Télécharger les modèles de paroles</string>
     <string name="setup_models_text">Pour synchroniser les paroles sur le téléphone même, l’appli télécharge une fois deux modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="setup_models_part_text">Pour synchroniser les paroles sur le téléphone même, il manque encore à l’appli une partie des modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
     <string name="setup_models_action">Télécharger</string>
     <string name="setup_models_state_off">Non téléchargés</string>
     <string name="setup_models_state_waiting">En attente d’un réseau sans limite de données</string>
+    <string name="setup_models_state_waiting_part">En attente d’un réseau sans limite de données : encore %1$s</string>
     <string name="setup_models_state_downloading">Téléchargement : %1$s sur %2$s</string>
     <string name="setup_models_state_on">Téléchargés</string>
     <string name="setup_genre_mood_title">Modèles de genre et d’ambiance</string>
@@ -539,6 +541,7 @@
         <item quantity="other">%1$d morceaux attendent la synchronisation de leurs paroles.</item>
     </plurals>
     <string name="notice_models_title">Modèles de paroles non téléchargés</string>
+    <string name="notice_model_title">Nouveau modèle de paroles non téléchargé</string>
     <string name="notice_models_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
     <string name="list_genre_mood_title">Genre et ambiance</string>
     <string name="list_genre_mood_text">Pour reconnaître le genre et l’ambiance sur le téléphone, l’appli télécharge une fois trois modèles : %1$s, seulement sans limite de données.</string>
@@ -675,7 +678,7 @@
         <item quantity="other">%1$d morceaux attendent la synchronisation.</item>
     </plurals>
     <string name="sync_none">Aucun morceau n’attend encore la synchronisation.</string>
-    <string name="sync_cost">Synchroniser un morceau prend environ 10 minutes, même sans chargeur. Cela consomme de la batterie et chauffe le téléphone.</string>
+    <string name="sync_cost">Synchroniser un morceau prend environ 5 minutes, même sans chargeur. Cela consomme de la batterie et chauffe le téléphone.</string>
     <string name="sync_stop">L’appli s’arrête quand la batterie atteint %1$d %% et que le téléphone n’est pas en charge.</string>
     <string name="sync_no_models">Les modèles de paroles ne sont pas téléchargés. La synchronisation en a besoin : seules la recherche de nouveaux morceaux et celle des paroles, tags et pochettes ont lieu.</string>
     <string name="sync_no_battery">Rien ne sera synchronisé : le réglage de batterie « Sans restriction » manque.</string>
@@ -1028,7 +1031,7 @@
     <string name="settings_work_existing">Traiter aussi les morceaux existants</string>
     <string name="settings_work_existing_sub">Les nouveaux morceaux passent toujours en premier. Une grande discothèque demande beaucoup de nuits de charge.</string>
     <string name="settings_work_check">Vérifier les temps de LRCLIB sur le téléphone</string>
-    <string name="settings_work_check_sub">Environ 10 minutes par morceau, seulement en charge ou avec « Traiter maintenant »</string>
+    <string name="settings_work_check_sub">Environ 5 minutes par morceau, seulement en charge ou avec « Traiter maintenant »</string>
     <string name="settings_interval_title">Chercher aussi les nouveaux morceaux à intervalle régulier</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1041,7 +1044,7 @@
     <string name="settings_work_metered_on">Activé : les recherches de ce passage peuvent utiliser un réseau avec limite de données.</string>
     <string name="settings_models_title">Modèles de paroles</string>
     <string name="settings_model_aligner">Synchronisation (MMS)</string>
-    <string name="settings_model_separation">Séparation de la voix (Demucs)</string>
+    <string name="settings_model_separation">Séparation de la voix (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Prêt</string>
     <string name="settings_model_missing">Non téléchargés</string>
@@ -1063,7 +1066,7 @@
     <string name="settings_consent_title">Télécharger les modèles de paroles ?</string>
     <string name="settings_consent_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi). Le téléchargement commence dès qu’un tel réseau est là.</string>
     <string name="notice_storage_short">Espace insuffisant : impossible de modifier les morceaux</string>
-    <string name="models_licences">MMS : CC BY-NC 4.0, non commercial. htdemucs : code MIT, poids à la licence incertaine, peut-être non commerciale.</string>
+    <string name="models_licences">MMS : CC BY-NC 4.0, non commercial. HTD_16k de KTibow : déclaré MIT, mais publié sans texte de licence. Les licences des modèles dont il a appris sont incertaines, peut-être non commerciales.</string>
     <string name="settings_delete_title">Supprimer les modèles de paroles ?</string>
     <string name="settings_delete_text">%1$s seront libérés. Les paroles ne pourront plus être synchronisées sur le téléphone tant que les modèles ne seront pas retéléchargés.</string>
     <string name="settings_delete_confirm">Supprimer</string>
@@ -1255,7 +1258,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Ne font pas partie de l’appli ; téléchargés avec ton accord.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, non commercial</string>
-    <string name="licences_model_htdemucs">Code MIT, licence des poids incertaine, peut-être non commerciale</string>
+    <string name="licences_model_htd_16k">HTD_16k de KTibow : déclaré MIT, mais publié sans texte de licence. Les licences des modèles dont il a appris sont incertaines, peut-être non commerciales.</string>
     <string name="licences_gm_hint">Ne font pas partie de l’appli ; téléchargés avec ton accord, sans modification, depuis github.com/niklastshiang/models et vérifiés avec leur SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, non commercial · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov : « Music Representation Learning Based on Editorial Metadata from Discogs », ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, non commercial · Music Technology Group, Universitat Pompeu Fabra · la tête MTG-Jamendo pour l’ambiance et le thème sur EffNet</string>
@@ -1341,6 +1344,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · même album « %1$s »</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Ta propre pochette, réduite</string>
+    <string name="song_sugg_source_album_cover">Un autre morceau de l’album</string>
     <string name="song_sugg_source_measured">Mesuré sur ton téléphone</string>
     <string name="song_sugg_source_heard">Reconnu à l’écoute sur ton téléphone</string>
     <string name="song_sugg_source_aligned">Synchronisées sur ton téléphone</string>
@@ -1644,15 +1649,15 @@
     <string name="news_9_4_text">Si l’appli ne reconnaît pas un morceau, tu le cherches et choisis le bon résultat. Le bouton se trouve dans le morceau.</string>
     <string name="news_9_5_title">Exclusions</string>
     <string name="news_9_5_text">L’appli ne touche plus aux dossiers et morceaux que tu exclus. Tu trouves cela dans les réglages et dans le menu d’un morceau.</string>
-    <string name="news_10_catcher">Monter le son ? Pas la peine.</string>
-    <string name="news_10_1_title">Tous les morceaux au même volume</string>
-    <string name="news_10_1_text">L’appli mesure le volume pendant la charge et l’écrit dans le morceau. Les lecteurs compatibles ReplayGain jouent alors tous les morceaux au même volume. Désactivé au départ, sous « Tes critères ».</string>
-    <string name="news_10_2_title">Artiste de l’album et numéro de disque</string>
-    <string name="news_10_2_text">Deux points de plus pour tes critères : ils gardent ensemble les albums avec invités et mettent les doubles albums dans l’ordre. Désactivés au départ, eux aussi.</string>
-    <string name="news_10_3_title">Des pochettes plus grandes</string>
-    <string name="news_10_3_text">« Qualité des pochettes » signifie maintenant 500, 800 ou 1000 pixels. Les pochettes en dessous de ton choix sont recherchées à nouveau.</string>
-    <string name="news_10_4_title">Les grandes pochettes restent grandes</string>
-    <string name="news_10_4_text">L’appli ne réduit plus les pochettes d’elle-même. Si tu le veux, la page « Pochette » a un interrupteur pour cela, et tu choisis la taille.</string>
+    <string name="news_10_catcher">Les paroles à tempo doublé</string>
+    <string name="news_10_1_title">Des paroles synchronisées plus vite</string>
+    <string name="news_10_1_text">Synchroniser les paroles d’un morceau prend maintenant environ 5 minutes au lieu de 10. Pour cela, l’appli télécharge une fois un modèle plus petit (26 Mo, en Wi-Fi).</string>
+    <string name="news_10_2_title">Tous les morceaux au même volume</string>
+    <string name="news_10_2_text">L’appli mesure le volume pendant la charge et l’écrit dans le morceau. Les lecteurs compatibles ReplayGain jouent alors tous les morceaux au même volume. Désactivé au départ, sous « Tes critères ».</string>
+    <string name="news_10_3_title">Artiste de l’album et numéro de disque</string>
+    <string name="news_10_3_text">Deux points de plus pour tes critères : ils gardent ensemble les albums avec invités et mettent les doubles albums dans l’ordre. Désactivés au départ, eux aussi.</string>
+    <string name="news_10_4_title">Des pochettes plus grandes</string>
+    <string name="news_10_4_text">« Qualité des pochettes » signifie maintenant 500, 800 ou 1000 pixels. Les pochettes en dessous de ton choix sont recherchées à nouveau. L’appli ne réduit les grandes pochettes que si tu le veux.</string>
     <string name="news_10_5_title">Les nouveaux morceaux, comptés</string>
     <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>

@@ -497,7 +497,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Працювати під час заряджання</string>
-    <string name="setup_battery_text">Синхронізація тексту триває близько 10 хвилин на пісню. У фоні Android дозволяє це лише з налаштуванням батареї «Без обмежень».</string>
+    <string name="setup_battery_text">Синхронізація тексту триває близько 5 хвилин на пісню. У фоні Android дозволяє це лише з налаштуванням батареї «Без обмежень».</string>
     <string name="setup_battery_action">Установити «Без обмежень»</string>
     <string name="setup_battery_state_off">Батарея: Оптимізовано</string>
     <string name="setup_battery_state_on">Батарея: Без обмежень</string>
@@ -505,9 +505,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Завантажити моделі для текстів</string>
     <string name="setup_models_text">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_part_text">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
     <string name="setup_models_action">Завантажити</string>
     <string name="setup_models_state_off">Не завантажено</string>
     <string name="setup_models_state_waiting">Чекає на мережу без обмеження трафіку</string>
+    <string name="setup_models_state_waiting_part">Чекає на мережу без обмеження трафіку: ще %1$s</string>
     <string name="setup_models_state_downloading">Завантаження: %1$s з %2$s</string>
     <string name="setup_models_state_on">Завантажено</string>
     <string name="setup_genre_mood_title">Моделі жанру й настрою</string>
@@ -572,6 +574,7 @@
         <item quantity="other">%1$d пісень чекають на синхронізацію тексту.</item>
     </plurals>
     <string name="notice_models_title">Моделі для текстів не завантажено</string>
+    <string name="notice_model_title">Нову модель для текстів не завантажено</string>
     <string name="notice_models_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
     <string name="list_genre_mood_title">Жанр і настрій</string>
     <string name="list_genre_mood_text">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, лише без обмеження трафіку.</string>
@@ -721,7 +724,7 @@
         <item quantity="other">%1$d пісень чекають на синхронізацію.</item>
     </plurals>
     <string name="sync_none">Ще жодна пісня не чекає на синхронізацію.</string>
-    <string name="sync_cost">Синхронізація пісні триває близько 10 хвилин, також без зарядки. Це витрачає заряд і нагріває телефон.</string>
+    <string name="sync_cost">Синхронізація пісні триває близько 5 хвилин, також без зарядки. Це витрачає заряд і нагріває телефон.</string>
     <string name="sync_stop">Застосунок зупиниться, коли заряд упаде до %1$d %%, а телефон не заряджатиметься.</string>
     <string name="sync_no_models">Моделі для текстів не завантажено. Без них немає синхронізації, лише пошук нових пісень, текстів, тегів і обкладинок.</string>
     <string name="sync_no_battery">Нічого не буде синхронізовано: бракує налаштування батареї «Без обмежень».</string>
@@ -1091,7 +1094,7 @@
     <string name="settings_work_existing">Обробляти також наявні пісні</string>
     <string name="settings_work_existing_sub">Нові пісні завжди мають перевагу. Велика колекція платівок потребує багатьох ночей на зарядці.</string>
     <string name="settings_work_check">Перевіряти час із LRCLIB на телефоні</string>
-    <string name="settings_work_check_sub">Близько 10 хвилин на пісню, лише під час заряджання або з «Обробити зараз»</string>
+    <string name="settings_work_check_sub">Близько 5 хвилин на пісню, лише під час заряджання або з «Обробити зараз»</string>
     <string name="settings_interval_title">Шукати нові пісні також з інтервалом</string>
     <string name="settings_interval_15">15 хв</string>
     <string name="settings_interval_60">1 год</string>
@@ -1104,7 +1107,7 @@
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
     <string name="settings_models_title">Моделі для текстів</string>
     <string name="settings_model_aligner">Синхронізація (MMS)</string>
-    <string name="settings_model_separation">Відокремлення вокалу (Demucs)</string>
+    <string name="settings_model_separation">Відокремлення вокалу (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Готово</string>
     <string name="settings_model_missing">Не завантажено</string>
@@ -1126,7 +1129,7 @@
     <string name="settings_consent_title">Завантажити моделі для текстів?</string>
     <string name="settings_consent_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Завантаження почнеться, коли буде така мережа.</string>
     <string name="notice_storage_short">Мало місця: пісні неможливо змінювати</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. htdemucs: код MIT, ліцензія ваг незрозуміла, можливо, некомерційна.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="settings_delete_title">Видалити моделі для текстів?</string>
     <string name="settings_delete_text">Звільниться %1$s. Тексти неможливо буде синхронізувати на телефоні, поки моделі не буде завантажено знову.</string>
     <string name="settings_delete_confirm">Видалити</string>
@@ -1321,7 +1324,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Не є частиною застосунку; завантажуються за твоєю згодою.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, некомерційно</string>
-    <string name="licences_model_htdemucs">Код MIT, ліцензія ваг незрозуміла, можливо, некомерційна</string>
+    <string name="licences_model_htd_16k">HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="licences_gm_hint">Не є частиною застосунку; за твоєю згодою завантажуються без змін із github.com/niklastshiang/models і перевіряються за SHA-256.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: «Music Representation Learning Based on Editorial Metadata from Discogs», ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, некомерційно · Music Technology Group, Universitat Pompeu Fabra · вихідний шар MTG-Jamendo для настрою й теми на EffNet</string>
@@ -1409,6 +1412,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · той самий альбом «%1$s»</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Твоя власна обкладинка, зменшена</string>
+    <string name="song_sugg_source_album_cover">Інша пісня з альбому</string>
     <string name="song_sugg_source_measured">Виміряно на твоєму телефоні</string>
     <string name="song_sugg_source_heard">Розпізнано на слух на твоєму телефоні</string>
     <string name="song_sugg_source_aligned">Синхронізовано на твоєму телефоні</string>
@@ -1739,15 +1744,15 @@
     <string name="news_9_4_text">Якщо застосунок не розпізнав пісню, знайди її та обери правильний результат. Кнопка на сторінці пісні.</string>
     <string name="news_9_5_title">Виключене</string>
     <string name="news_9_5_text">Застосунок більше не чіпає папок і пісень, які ти виключаєш. Це є в налаштуваннях і в меню пісні.</string>
-    <string name="news_10_catcher">Зробити гучніше? Не треба.</string>
-    <string name="news_10_1_title">Усі пісні однаково гучні</string>
-    <string name="news_10_1_text">Застосунок вимірює гучність під час заряджання й записує її в пісню. Програвачі, що знають ReplayGain, тоді грають усі пісні однаково гучно. Спочатку вимкнено, у розділі «Твої вимоги».</string>
-    <string name="news_10_2_title">Виконавець альбому й номер диска</string>
-    <string name="news_10_2_text">Ще два пункти для твоїх вимог: альбоми з гостями тримаються разом, а подвійні альбоми мають правильний порядок. Вони теж спочатку вимкнені.</string>
-    <string name="news_10_3_title">Більші обкладинки</string>
-    <string name="news_10_3_text">«Якість обкладинки» тепер означає 500, 800 або 1000 пікселів. Обкладинки, менші за твій вибір, шукаються знову.</string>
-    <string name="news_10_4_title">Великі обкладинки лишаються великими</string>
-    <string name="news_10_4_text">Застосунок більше не зменшує обкладинки сам. Якщо ти цього хочеш, на сторінці «Обкладинка» є перемикач, а розмір обираєш ти.</string>
+    <string name="news_10_catcher">Тексти в подвійному темпі</string>
+    <string name="news_10_1_title">Тексти синхронізуються швидше</string>
+    <string name="news_10_1_text">Синхронізація тексту пісні тепер триває близько 5 хвилин замість 10. Для цього застосунок один раз завантажує меншу модель (26 МБ, через Wi-Fi).</string>
+    <string name="news_10_2_title">Усі пісні однаково гучні</string>
+    <string name="news_10_2_text">Застосунок вимірює гучність під час заряджання й записує її в пісню. Програвачі, що знають ReplayGain, тоді грають усі пісні однаково гучно. Спочатку вимкнено, у розділі «Твої вимоги».</string>
+    <string name="news_10_3_title">Виконавець альбому й номер диска</string>
+    <string name="news_10_3_text">Ще два пункти для твоїх вимог: альбоми з гостями тримаються разом, а подвійні альбоми мають правильний порядок. Вони теж спочатку вимкнені.</string>
+    <string name="news_10_4_title">Більші обкладинки</string>
+    <string name="news_10_4_text">«Якість обкладинки» тепер означає 500, 800 або 1000 пікселів. Обкладинки, менші за твій вибір, шукаються знову. Великі обкладинки застосунок зменшує, лише якщо ти цього хочеш.</string>
     <string name="news_10_5_title">Нові пісні, пораховані</string>
     <string name="news_10_5_text">Число біля «Пісні» показує, скільки нових пісень ще не переглянуто. Воно зникає, щойно ти зазирнеш у список.</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>

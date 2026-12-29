@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.catchUpRunAtStart
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
@@ -24,6 +25,9 @@ class TiggidyApp : Application(), Configuration.Provider {
 
     /** The coroutine of the catch-up run at the start (library-43); a test waits for its end. */
     internal lateinit var catchUpJob: Job
+
+    /** The coroutine that looks after the lyrics' models (models-49); a test waits for its end. */
+    internal lateinit var modelsJob: Job
 
     /** What the start calls to go on with an unfinished "Accept all" run; a test puts its own. */
     internal var resumeRun: (Application) -> Unit = ::resumeAcceptAll
@@ -83,6 +87,10 @@ class TiggidyApp : Application(), Configuration.Provider {
                     Log.w("TiggidyApp", "the catch-up run could not be asked for: $e", e)
                 }
             }
+        // The old model's file goes and a missing one is asked for (models-48, 49). It catches its
+        // own failures: the next start or run of the library job tries again.
+        modelsJob =
+            CoroutineScope(Dispatchers.IO).launch { lyricsModelUpkeep(this@TiggidyApp).run() }
         // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
         // Like every call above, it may not take the start of the process down: the run waits for
         // the next start (WorkManager or the run's files can fail).

@@ -74,10 +74,15 @@ private fun LocalDate.short(locale: Locale): String = format(formatter("dMMM", l
 internal data class NoticeText(val title: String, val text: String)
 
 /**
- * The notice for an unmet [step]; [waiting] songs wait for alignment, [size] is the models' size.
+ * The notice for an unmet [step]; [waiting] songs wait for alignment, [size] is the models' size,
+ * and [oneModel] says that only one lyrics model is to come.
  */
 @Composable
-internal fun SetupStep.noticeText(waiting: Int, size: String): NoticeText =
+internal fun SetupStep.noticeText(
+    waiting: Int,
+    size: String,
+    oneModel: Boolean = false,
+): NoticeText =
     when (this) {
         SetupStep.READ_MEDIA_AUDIO ->
             NoticeText(
@@ -121,7 +126,9 @@ internal fun SetupStep.noticeText(waiting: Int, size: String): NoticeText =
             )
         SetupStep.MODELS ->
             NoticeText(
-                stringResource(R.string.notice_models_title),
+                stringResource(
+                    if (oneModel) R.string.notice_model_title else R.string.notice_models_title,
+                ),
                 stringResource(R.string.notice_models_text, size),
             )
         SetupStep.GENRE_MOOD_MODELS ->

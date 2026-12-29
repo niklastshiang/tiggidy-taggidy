@@ -130,13 +130,13 @@ class SettingsWiringTest {
     fun deleteRemovesTheModelFilesAndTheStateShowsThemMissing() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         val dir = File(app.filesDir, "models").also { it.mkdirs() }
-        File(dir, "htdemucs.onnx").writeText("x")
+        File(dir, "htd_16k.onnx").writeText("x")
         val controller = controller()
         controller.reload()
         val before = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
         assertEquals(ModelCondition.Ready, before.condition)
         controller.deleteModels()
-        assertFalse(File(dir, "htdemucs.onnx").exists())
+        assertFalse(File(dir, "htd_16k.onnx").exists())
         val after = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
         assertEquals(ModelCondition.Missing, after.condition)
     }
@@ -173,7 +173,7 @@ class SettingsWiringTest {
     fun deletingTheGenreMoodModelsLeavesTheLyricsModelsAndTheDecisionStays() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         val dir = File(app.filesDir, "models").also { it.mkdirs() }
-        File(dir, "htdemucs.onnx").writeText("x")
+        File(dir, "htd_16k.onnx").writeText("x")
         File(dir, "discogs-maest-30s-pw-73e-ts-quantized.onnx").writeText("y")
         modelStore(app).consent()
         val controller = controller()
@@ -184,7 +184,7 @@ class SettingsWiringTest {
         controller.deleteGenreMood()
 
         assertFalse(File(dir, "discogs-maest-30s-pw-73e-ts-quantized.onnx").exists())
-        assertTrue(File(dir, "htdemucs.onnx").exists())
+        assertTrue(File(dir, "htd_16k.onnx").exists())
         assertTrue(modelStore(app).hasConsent)
         assertFalse(genreMoodStore(app).hasConsent)
         assertTrue(genreMoodStore(app).decided)

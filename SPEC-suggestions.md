@@ -211,7 +211,8 @@ was taken: never write without consent, never lose the owner's no.
   test holds that nothing a write carries is lost on the way. The name is one item with the cleaning's `names` and the basic
   tags' title and artist. `before` comes from the song's index row **when it is for the same stamp**, else it is empty and
   the item reads as *fills*; fills and mends are both ticked, so this only matters to the later texts. `source` is one of
-  `lrclib`, `musicbrainz`, `cover_archive`, `measured`, `heard`, `aligned`, `cleaning`. What the owner declined for this
+  `lrclib`, `musicbrainz`, `cover_archive`, `own_cover` (the file's own, made smaller) and `album_cover` (another song of the
+  album; both since release 10), `measured`, `heard`, `aligned`, `cleaning`. What the owner declined for this
   file (same value, the file says the same) is not kept again; for a cover the value is the picture's SHA-256. After a plan
   is kept: `Pipeline` answers `DONE` when it carried lyrics, else what the lyrics step said, and tells the extras nothing
   (`written` is for a write); the service's aligned text is done with (`Memory.New`) and the check is over; a heard genre

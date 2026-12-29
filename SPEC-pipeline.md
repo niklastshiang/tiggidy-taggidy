@@ -290,7 +290,7 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
 - **Hearing and the journal** (pipeline-29 and 30, `SPEC-status.md` 2, 12, F2, F3): `AligningNow` has a kind (`AligningKind.ALIGNING` or `HEARING`), so the card can say "Listening for the genre"; the service writes a row into the run journal when its loop is over, with the refused start of the foreground service as its own outcome, and asks for one follow-up run where it ends plugged in with work left (except after Cancel).
 - **Ask again for one item** (pipeline-52, `SPEC-standings.md` 11): `AskAgain.forItem` forgets, for one declined item and one file stamp only, the remembered miss that would hold the suggestion back; a found value, a failure and every other item's memory stay.
 - **Start over** keeps the owner's noes (pipeline-28's table, `SPEC-suggestions.md` 9 and 12).
-- **Time per song:** the measured 12 minutes for a 4-minute song above are the spike's; every text of the app says "about 10 minutes per song" (owner, 2026-12-22, `docs/wording.md`).
+- **Time per song:** the measured 12 minutes for a 4-minute song above are the spike's; every text of the app said "about 10 minutes per song" (owner, 2026-12-22, `docs/wording.md`) and says "about 5 minutes" since release 10 (3 min 58 s for a song of 3:37 on a Pixel 9 Pro XL, 2026-12-29).
 
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 

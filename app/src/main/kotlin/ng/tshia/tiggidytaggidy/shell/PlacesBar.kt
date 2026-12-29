@@ -444,9 +444,15 @@ private fun PlaceItem(
                 )
             } else {
                 val edge = 2.dp.roundToPx()
-                // In large type "99+" is wider than the item: it gets smaller, and stays whole.
+                // In large type "99+" is wider than the item, and any number would hide the icon:
+                // it gets smaller, and stays whole.
                 number?.placeRelativeWithLayer(width - number.width - edge, edge) {
-                    val fit = minOf(1f, (width - 2f * edge) / number.width)
+                    val fit =
+                        minOf(
+                            1f,
+                            (width - 2f * edge) / number.width,
+                            BADGE_AT_CORNER.toPx() / number.height,
+                        )
                     scaleX = fit
                     scaleY = fit
                     transformOrigin = TransformOrigin(1f, 0f)
@@ -509,6 +515,9 @@ private val BadgeStyle =
 private val WORK_GAP = 8.dp
 private val BADGE_ENDS = 6.dp
 private val BADGE_GAP = 6.dp
+
+/** The most a badge at the corner is high: the lower half of the icon stays in sight. */
+private val BADGE_AT_CORNER = 20.dp
 
 private val NameStyle =
     TextStyle(

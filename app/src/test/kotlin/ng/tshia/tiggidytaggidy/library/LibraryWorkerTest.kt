@@ -185,6 +185,7 @@ class LibraryWorkerTest {
                             failedAndDue = { failedDue },
                             meteredAllowed = { meteredAllowed },
                             wallClock = { wall.also { wall += 500 } },
+                            keepModels = { events += "models" },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -203,6 +204,16 @@ class LibraryWorkerTest {
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         permissions = PermissionState(emptyMap(), false)
         assertEquals(ListenableWorker.Result.success(), build().doWork())
+    }
+
+    @Test
+    fun everyRunLooksAfterTheLyricsModels() = runBlocking {
+        build().doWork()
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        failing = true
+        build().doWork()
+        assertEquals(3, events.count { it == "models" })
     }
 
     @Test
@@ -226,7 +237,7 @@ class LibraryWorkerTest {
             SinkResult.DONE
         }
         assertEquals(ListenableWorker.Result.success(), build().doWork())
-        assertEquals(listOf("restore", "song"), events.take(2))
+        assertEquals(listOf("restore", "models", "song"), events.take(3))
     }
 
     @Test
@@ -442,6 +453,17 @@ class LibraryWorkerTest {
     @Test
     fun factoryUsesThePipelineWhileNoVariantSinkIsOn() {
         assertTrue(LibraryWorkerFactory(context).currentSink() is Pipeline)
+    }
+
+    @Test
+    fun theFactorysWorkerRemovesTheOldLyricsModel() = runBlocking {
+        val models = File(context.filesDir, "models").also { it.mkdirs() }
+        File(models, "htdemucs.onnx").writeText("x")
+        TestListenableWorkerBuilder<LibraryWorker>(context)
+            .setWorkerFactory(LibraryWorkerFactory(context))
+            .build()
+            .doWork()
+        assertEquals(0, models.list()!!.size)
     }
 
     @Test

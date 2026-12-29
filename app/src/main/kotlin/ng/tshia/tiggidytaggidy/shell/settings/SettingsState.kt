@@ -18,7 +18,7 @@ enum class ModelGroup {
     /** `mms.onnx` and its vocabulary. */
     ALIGNER,
 
-    /** `htdemucs.onnx`. */
+    /** `htd_16k.onnx`. */
     SEPARATION,
 
     /** EffNet and the mood head: they hear the mood. */
@@ -173,7 +173,7 @@ data class SettingsInput(
 
 private fun groupOf(file: String) =
     when {
-        file == "htdemucs.onnx" -> ModelGroup.SEPARATION
+        file == "htd_16k.onnx" -> ModelGroup.SEPARATION
         file.startsWith("discogs-maest") -> ModelGroup.GENRE
         file.startsWith("discogs-effnet") || file.startsWith("mtg_jamendo") -> ModelGroup.MOOD
         else -> ModelGroup.ALIGNER
@@ -182,12 +182,14 @@ private fun groupOf(file: String) =
 /**
  * The models of one group of files as the screen lists them (a failure beats everything, then "all
  * ready", then bytes already on the disk, then the consent); a model without a file in [manifest]
- * is left out.
+ * is left out. A file waits for its download only while it is [wanted]: what the bar does not ask
+ * for is not fetched by itself (SPEC-lyrics-speed 12).
  */
 private fun modelRows(
     manifest: Manifest,
     fileStates: Map<String, FileState>,
     consented: Boolean,
+    wanted: Boolean = true,
 ): List<ModelRow> =
     ModelGroup.entries.mapNotNull { group ->
         val files = manifest.files.filter { groupOf(it.name) == group }
@@ -208,7 +210,7 @@ private fun modelRows(
                 failed != null -> ModelCondition.Failed(failed.reason)
                 states.all { it == FileState.Ready } -> ModelCondition.Ready
                 onDisk > 0 -> ModelCondition.Partial(onDisk, total)
-                consented -> ModelCondition.Waiting
+                consented && wanted -> ModelCondition.Waiting
                 else -> ModelCondition.Missing
             }
         ModelRow(group, total, condition)
@@ -247,7 +249,13 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         workOnExisting = input.settings.workOnExisting,
         checkLyrics = input.settings.checkLyrics,
         interval = input.interval,
-        models = modelRows(input.manifest, input.files, input.consented),
+        models =
+            modelRows(
+                input.manifest,
+                input.files,
+                input.consented,
+                wanted = BarItem.SYNCED_LYRICS in input.settings.barItems,
+            ),
         modelsConsented = input.consented,
         modelBytes = input.manifest.totalSize,
         modelsOnDisk = anyOnDisk(input.manifest, input.files),

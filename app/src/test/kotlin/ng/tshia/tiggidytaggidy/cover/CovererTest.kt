@@ -232,6 +232,7 @@ class CovererTest {
         val result = work(large, identity = null)
         val written = (result as CoverResult.Write).bytes
         assertEquals(1200u, Pictures.facts(written)?.width)
+        assertEquals(CoverOrigin.OWN, result.origin)
         assertArrayEquals(large, before.get(song))
     }
 
@@ -270,6 +271,7 @@ class CovererTest {
             assertEquals(1200u, Pictures.facts(written.bytes)?.width)
             assertEquals((recalled as? CoverRecalled.Done)?.replaced, written.replaced)
             assertEquals((recalled as? CoverRecalled.StandIn)?.release, written.standIn)
+            assertEquals(CoverOrigin.OWN, written.origin)
         }
         assertEquals(emptyList<String>(), archive.asked)
     }
@@ -325,6 +327,7 @@ class CovererTest {
         covers[uri(3)] = albumCover
         val result = work(null, identity = null, album = listOf(uri(2), uri(3)))
         assertArrayEquals(albumCover, (result as CoverResult.Write).bytes)
+        assertEquals(CoverOrigin.ALBUM, result.origin)
         assertEquals(emptyList<String>(), archive.asked)
     }
 
@@ -349,6 +352,7 @@ class CovererTest {
         val fetched = work(null) as CoverResult.Write
         assertTrue(Pictures.isWritable(fetched.bytes))
         assertEquals(700u, Pictures.facts(fetched.bytes)?.width)
+        assertEquals(CoverOrigin.ARCHIVE, fetched.origin)
     }
 
     @Test

@@ -4,11 +4,14 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
+import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 
 /** Bytes done and in total over all files, as the job reports them. */
 data class Progress(val done: Long, val total: Long)
@@ -50,13 +53,15 @@ class ProgressThrottle(private val step: Long) {
  * The model download as a background job (SPEC-models): everything [ModelStore.download] does, on
  * the network the job was scheduled for. Success when every file is ready; a retry with backoff for
  * an I/O failure or an error status; a failure when a file's hash did not match (the state keeps
- * the reason). A stopped job ends at the next chunk, keeping the part files.
+ * the reason). A stopped job ends at the next chunk, keeping the part files. [allReady] is called
+ * once a job has ended with every file ready; what it throws is logged, the files are there.
  */
 class ModelDownloadWorker(
     context: Context,
     params: WorkerParameters,
     private val store: ModelStore,
     private val source: ModelSource,
+    private val allReady: () -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -75,12 +80,23 @@ class ModelDownloadWorker(
             }
         return when {
             result is DownloadResult.NoConsent -> Result.failure()
-            result is DownloadResult.Finished && result.allReady -> Result.success()
+            result is DownloadResult.Finished && result.allReady -> {
+                tellReady()
+                Result.success()
+            }
             result is DownloadResult.Finished && result.files.values.any { it.isPermanent() } -> {
                 Log.w(TAG, "download failed for good: ${result.files}")
                 Result.failure()
             }
             else -> Result.retry()
+        }
+    }
+
+    private fun tellReady() {
+        try {
+            allReady()
+        } catch (e: Exception) {
+            Log.w(TAG, "the step after the download failed: $e", e)
         }
     }
 
@@ -94,11 +110,17 @@ class ModelDownloadWorker(
 
 /**
  * Builds [ModelDownloadWorker] on the store of the group in its input; other classes are left to
- * WorkManager.
+ * WorkManager. After the lyrics' models one run of the library job is asked for ([lyricsReady]), so
+ * that the songs that waited for them are timed without waiting for the next trigger
+ * (SPEC-lyrics-speed 15).
  */
 class ModelDownloadWorkerFactory(
     private val context: Context,
     private val source: ModelSource = httpModelSource(),
+    private val lyricsReady: () -> Unit = {
+        LibraryScheduler(WorkManager.getInstance(context))
+            .enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = false)
+    },
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -108,6 +130,12 @@ class ModelDownloadWorkerFactory(
         if (workerClassName != ModelDownloadWorker::class.java.name) return null
         val id = workerParameters.inputData.getString(GROUP_KEY) ?: ModelGroup.LYRICS.id
         val group = ModelGroup.byId(id) ?: return null
-        return ModelDownloadWorker(appContext, workerParameters, modelStore(context, group), source)
+        return ModelDownloadWorker(
+            appContext,
+            workerParameters,
+            modelStore(context, group),
+            source,
+            if (group == ModelGroup.LYRICS) lyricsReady else ({}),
+        )
     }
 }

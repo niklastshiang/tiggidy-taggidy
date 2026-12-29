@@ -1,6 +1,6 @@
 //! The alignment pipeline on short generated audio with fake networks (SPEC-lyrics, lyrics-3).
 //!
-//! The fake separator hands the mix back through the time branch. The fake speech network turns a
+//! The fake separator hands the mix's spectrogram back. The fake speech network turns a
 //! scripted label per frame into peaked logits, so every line lands at a known frame.
 
 use std::cell::{Cell, RefCell};
@@ -10,12 +10,11 @@ use std::sync::{Arc, Mutex};
 use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
     Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, agreement_below_floor,
-    agreement_share, align_decoded, align_decoded_passes, confidence_below_floor,
+    agreement_share, align_decoded, align_decoded_passes, confidence_below_floor, frame_count,
+    hear, left_out,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
-use tiggidy_core::lyrics::separate::{
-    Network, NetworkOutput, SEGMENT, SPEC_LEN, SeparateError, WAVE_LEN,
-};
+use tiggidy_core::lyrics::separate::{Network, SeparateError};
 use tiggidy_core::lyrics::text::{Line, clean_lines};
 use tiggidy_core::models::ModelError;
 use tiggidy_core::models::networks::Logits;
@@ -45,16 +44,8 @@ impl Drop for Echo {
 }
 
 impl Network for Echo {
-    fn run(&mut self, mix: &[f32], _mag: &[f32]) -> Result<NetworkOutput, SeparateError> {
-        if let Some(error) = self.fail.clone() {
-            return Err(error);
-        }
-        let mut wave = vec![0.0; WAVE_LEN];
-        wave[6 * SEGMENT..].copy_from_slice(mix);
-        Ok(NetworkOutput {
-            spec: vec![0.0; SPEC_LEN],
-            wave,
-        })
+    fn run(&mut self, spec: &[f32]) -> Result<Vec<f32>, SeparateError> {
+        self.fail.clone().map_or_else(|| Ok(spec.to_vec()), Err)
     }
 }
 
@@ -140,7 +131,7 @@ fn song(frames: usize) -> Pcm {
     }
 }
 
-/// 12 s: three Demucs windows, two pieces (a full one and one of 32,000 samples).
+/// 12 s: two chunks of the separation, two pieces (a full one and one of 32,000 samples).
 const TWELVE_SECONDS: usize = 529_200;
 /// Frames of the whole 12 s song: 499 + 99.
 const TOTAL_FRAMES: usize = PIECE_FRAMES + 99;
@@ -167,6 +158,8 @@ impl Progress for Recorder {
             self.token.cancel();
         }
     }
+
+    fn note(&self, _: String) {}
 }
 
 fn lines(text: &str) -> Vec<Line> {
@@ -331,12 +324,12 @@ fn a_frame_in_the_second_piece_counts_from_its_start_not_from_499_times_20() {
 }
 
 #[test]
-fn progress_counts_windows_then_pieces_of_both_passes() {
+fn progress_counts_chunks_then_pieces() {
     let progress = recorder(None);
     run(0, &progress).expect("aligns");
     let steps = progress.steps.lock().expect("lock").clone();
-    // 3 windows + 2 pieces of pass A + 2 pieces of pass B.
-    let expected: Vec<(u32, u32)> = (1..=7).map(|n| (n, 7)).collect();
+    // 2 chunks + 2 pieces of pass A + 2 pieces of pass B.
+    let expected: Vec<(u32, u32)> = (1..=6).map(|n| (n, 6)).collect();
     assert_eq!(steps, expected);
 }
 
@@ -391,7 +384,7 @@ fn a_silent_piece_reaches_the_network_as_zeros_not_as_nan() {
 }
 
 #[test]
-fn cancel_between_windows_stops_before_the_next_window() {
+fn cancel_between_chunks_stops() {
     let progress = recorder(Some(1));
     let result = run(0, &progress);
     assert_eq!(result, Err(LyricsError::Cancelled));
@@ -399,8 +392,8 @@ fn cancel_between_windows_stops_before_the_next_window() {
 }
 
 #[test]
-fn cancel_after_the_last_window_stops_before_the_first_piece() {
-    let progress = recorder(Some(3));
+fn cancel_after_the_last_chunk_stops_before_the_first_piece() {
+    let progress = recorder(Some(2));
     let result = align_decoded(
         song(TWELVE_SECONDS),
         0,
@@ -411,14 +404,14 @@ fn cancel_after_the_last_window_stops_before_the_first_piece() {
         &progress.token,
     );
     assert_eq!(result, Err(LyricsError::Cancelled));
-    assert_eq!(progress.steps.lock().expect("lock").len(), 3);
+    assert_eq!(progress.steps.lock().expect("lock").len(), 2);
 }
 
 #[test]
 fn cancel_between_pieces_of_pass_b_stops_there() {
-    let progress = recorder(Some(6));
+    let progress = recorder(Some(5));
     assert_eq!(run(0, &progress), Err(LyricsError::Cancelled));
-    assert_eq!(progress.steps.lock().expect("lock").len(), 6);
+    assert_eq!(progress.steps.lock().expect("lock").len(), 5);
 }
 
 #[test]
@@ -441,7 +434,10 @@ fn the_separator_is_gone_before_the_speech_network_is_opened() {
         &lines(TEXT),
         echo,
         || {
-            assert!(dropped.get(), "Demucs must be dropped before MMS opens");
+            assert!(
+                dropped.get(),
+                "the separator must be dropped before MMS opens"
+            );
             Ok(script())
         },
         &progress,
@@ -586,7 +582,7 @@ fn a_short_last_piece_of_at_least_400_samples_is_used_and_a_shorter_one_is_not()
         &progress,
         &progress.token,
     );
-    // The total is 2 windows + 2 + 2 pieces; whether the text fits is not the point.
+    // The total is 2 chunks + 2 + 2 pieces; whether the text fits is not the point.
     let _ = result;
     let steps = progress.steps.lock().expect("lock").clone();
     assert_eq!(steps.last().copied(), Some((6, 6)));
@@ -717,4 +713,162 @@ fn a_song_without_speech_is_low_confidence_but_the_passes_are_still_there() {
     )
     .expect("the passes");
     assert!(passes.low_confidence);
+}
+
+// Pieces without vocals (SPEC-lyrics-speed 4 to 6).
+
+#[test]
+fn a_piece_more_than_40_db_below_the_loudest_is_left_out() {
+    assert!(left_out(0.009_99, 1.0));
+    assert!(left_out(0.0, 0.2));
+    assert!(!left_out(0.0101, 1.0));
+    assert!(!left_out(1.0, 1.0));
+}
+
+#[test]
+fn a_piece_exactly_40_db_below_is_run() {
+    assert!(!left_out(0.01, 1.0));
+    assert!(!left_out(0.005, 0.5));
+}
+
+#[test]
+fn silent_vocals_leave_nothing_out() {
+    assert!(!left_out(0.0, 0.0));
+    let speech = Pieces::new(&[""; 4]);
+    let runs = Rc::clone(&speech.runs);
+    let pcm = Pcm {
+        samples: vec![0.0; TWELVE_SECONDS * 2],
+        rate: 44_100,
+        channels: 2,
+    };
+    let _ = align_pieces(pcm, "ant", speech, &recorder(None));
+    assert_eq!(runs.borrow().len(), 4);
+}
+
+/// Answers its n-th call with the n-th text, one letter per frame from frame 6 on.
+struct Pieces {
+    texts: Vec<&'static str>,
+    /// Samples of the audio of every call.
+    runs: Rc<RefCell<Vec<usize>>>,
+}
+
+impl Pieces {
+    fn new(texts: &[&'static str]) -> Self {
+        Self {
+            texts: texts.to_vec(),
+            runs: Rc::default(),
+        }
+    }
+}
+
+impl SpeechNetwork for Pieces {
+    fn run(&mut self, audio: &[f32]) -> Result<Logits, ModelError> {
+        let call = self.runs.borrow().len();
+        self.runs.borrow_mut().push(audio.len());
+        let mut timeline = vec![0; frames_for(audio.len())];
+        put(&mut timeline, 6, self.texts[call]);
+        let mut data = vec![0.0_f32; timeline.len() * 28];
+        for (row, label) in data.as_chunks_mut::<28>().0.iter_mut().zip(&timeline) {
+            row[*label] = 12.0;
+        }
+        Ok(Logits {
+            frames: timeline.len(),
+            labels: 28,
+            data,
+        })
+    }
+}
+
+/// 22 s, three pieces; the middle one is 60 dB quieter than the others.
+fn song_with_a_quiet_middle() -> Pcm {
+    let mut pcm = song(22 * 44_100);
+    for sample in &mut pcm.samples[2 * 10 * 44_100..2 * 20 * 44_100] {
+        *sample *= 0.001;
+    }
+    pcm
+}
+
+fn align_pieces(
+    pcm: Pcm,
+    text: &str,
+    speech: Pieces,
+    progress: &Recorder,
+) -> Result<Passes, LyricsError> {
+    align_decoded_passes(
+        pcm,
+        0,
+        &lines(text),
+        Echo::new(),
+        || Ok(speech),
+        progress,
+        &progress.token,
+    )
+}
+
+#[test]
+fn mms_is_not_run_on_a_left_out_piece() {
+    // Pass A runs the first and the last piece, pass B all three.
+    let speech = Pieces::new(&["ant", "dog", "ant", "", "dog"]);
+    let runs = Rc::clone(&speech.runs);
+    let progress = recorder(None);
+    align_pieces(song_with_a_quiet_middle(), "ant\ndog", speech, &progress).expect("aligns");
+    assert_eq!(*runs.borrow(), [160_000, 32_000, 160_000, 160_000, 32_000],);
+    // The left-out piece counts as a finished step: 3 chunks + 3 + 3 pieces.
+    let steps = progress.steps.lock().expect("lock").clone();
+    assert_eq!(steps, (1..=9).map(|n| (n, 9)).collect::<Vec<_>>());
+}
+
+#[test]
+fn what_was_heard_says_how_many_pieces_were_left_out() {
+    let progress = recorder(None);
+    let heard = hear(
+        song_with_a_quiet_middle(),
+        Echo::new(),
+        || Ok(Pieces::new(&["", "", "", "", ""])),
+        &progress,
+        &progress.token,
+    )
+    .expect("hears");
+    assert_eq!(heard.left_out(), (1, 3));
+}
+
+#[test]
+fn pass_b_runs_every_piece() {
+    // Only the last piece is loud: pass A runs one, pass B three.
+    let mut pcm = song(22 * 44_100);
+    for sample in &mut pcm.samples[..2 * 20 * 44_100] {
+        *sample *= 0.001;
+    }
+    let speech = Pieces::new(&["ant", "", "", "ant"]);
+    let runs = Rc::clone(&speech.runs);
+    align_pieces(pcm, "ant", speech, &recorder(None)).expect("aligns");
+    assert_eq!(*runs.borrow(), [32_000, 160_000, 160_000, 32_000]);
+}
+
+#[test]
+fn a_left_out_piece_keeps_the_later_lines_times() {
+    let speech = Pieces::new(&["ant", "dog", "ant", "", "dog"]);
+    let passes = align_pieces(
+        song_with_a_quiet_middle(),
+        "ant\ndog",
+        speech,
+        &recorder(None),
+    )
+    .expect("aligns");
+    assert_eq!(passes.vocals_ms, [Some(120), Some(20_120)]);
+    assert_eq!(passes.vocals_ms, passes.mix_ms);
+    assert!(passes.aligned.lines.iter().all(|l| l.confidence > 0.99));
+}
+
+#[test]
+fn a_left_out_piece_has_as_many_frames_as_the_network_would_give() {
+    for (samples, frames) in [
+        (400, 1),
+        (719, 1),
+        (720, 2),
+        (32_000, 99),
+        (160_000, PIECE_FRAMES),
+    ] {
+        assert_eq!(frame_count(samples), frames, "{samples} samples");
+    }
 }

@@ -433,7 +433,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Şarj olurken çalış</string>
-    <string name="setup_battery_text">Sözleri eşzamanlamak şarkı başına yaklaşık 10 dakika sürer. Android arka planda buna yalnızca “Kısıtlanmamış” pil ayarıyla izin verir.</string>
+    <string name="setup_battery_text">Sözleri eşzamanlamak şarkı başına yaklaşık 5 dakika sürer. Android arka planda buna yalnızca “Kısıtlanmamış” pil ayarıyla izin verir.</string>
     <string name="setup_battery_action">“Kısıtlanmamış” olarak ayarla</string>
     <string name="setup_battery_state_off">Pil: Optimize edilmiş</string>
     <string name="setup_battery_state_on">Pil: Kısıtlanmamış</string>
@@ -441,9 +441,11 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Söz modellerini indir</string>
     <string name="setup_models_text">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_part_text">Uygulamanın, sözleri telefonun kendisinde eşzamanlamak için modellerin bir bölümüne daha ihtiyacı var: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
     <string name="setup_models_action">İndir</string>
     <string name="setup_models_state_off">İndirilmedi</string>
     <string name="setup_models_state_waiting">Veri sınırı olmayan ağ bekleniyor</string>
+    <string name="setup_models_state_waiting_part">Veri sınırı olmayan ağ bekleniyor: %1$s kaldı</string>
     <string name="setup_models_state_downloading">İndiriliyor: %1$s/%2$s</string>
     <string name="setup_models_state_on">İndirildi</string>
     <string name="setup_genre_mood_title">Tür ve ruh hâli modelleri</string>
@@ -506,6 +508,7 @@
         <item quantity="other">%1$d şarkı, sözlerinin eşzamanlanmasını bekliyor.</item>
     </plurals>
     <string name="notice_models_title">Söz modelleri indirilmedi</string>
+    <string name="notice_model_title">Yeni söz modeli indirilmedi</string>
     <string name="notice_models_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
     <string name="list_genre_mood_title">Tür ve ruh hâli</string>
     <string name="list_genre_mood_text">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı yokken.</string>
@@ -629,7 +632,7 @@
         <item quantity="other">%1$d şarkı eşzamanlama bekliyor.</item>
     </plurals>
     <string name="sync_none">Henüz eşzamanlama bekleyen şarkı yok.</string>
-    <string name="sync_cost">Bir şarkıyı eşzamanlamak şarj cihazı olmadan da yaklaşık 10 dakika sürer. Bu, pil harcar ve telefonu ısıtır.</string>
+    <string name="sync_cost">Bir şarkıyı eşzamanlamak şarj cihazı olmadan da yaklaşık 5 dakika sürer. Bu, pil harcar ve telefonu ısıtır.</string>
     <string name="sync_stop">Pil %%%1$d düzeyine indiğinde ve telefon şarj olmuyorsa uygulama durur.</string>
     <string name="sync_no_models">Söz modelleri indirilmedi. Onlar olmadan eşzamanlama yapılmaz; yalnızca yeni şarkılar, sözler, etiketler ve kapaklar aranır.</string>
     <string name="sync_no_battery">Hiçbir şey eşzamanlanmayacak: “Kısıtlanmamış” pil ayarı eksik.</string>
@@ -965,7 +968,7 @@
     <string name="settings_work_existing">Mevcut şarkıları da işle</string>
     <string name="settings_work_existing_sub">Yeni şarkılar her zaman önce gelir. Büyük bir plak koleksiyonu birçok gece şarj ister.</string>
     <string name="settings_work_check">LRCLIB zamanlarını telefonda kontrol et</string>
-    <string name="settings_work_check_sub">Şarkı başına yaklaşık 10 dakika, yalnızca şarj olurken ya da “Şimdi işle” ile</string>
+    <string name="settings_work_check_sub">Şarkı başına yaklaşık 5 dakika, yalnızca şarj olurken ya da “Şimdi işle” ile</string>
     <string name="settings_interval_title">Belirli aralıklarla da yeni şarkı ara</string>
     <string name="settings_interval_15">15 dk</string>
     <string name="settings_interval_60">1 sa</string>
@@ -978,7 +981,7 @@
     <string name="settings_work_metered_on">Açık: o çalışmadaki aramalar veri sınırı olan ağı kullanabilir.</string>
     <string name="settings_models_title">Söz modelleri</string>
     <string name="settings_model_aligner">Eşzamanlama (MMS)</string>
-    <string name="settings_model_separation">Vokal ayırma (Demucs)</string>
+    <string name="settings_model_separation">Vokal ayırma (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Hazır</string>
     <string name="settings_model_missing">İndirilmedi</string>
@@ -1000,7 +1003,7 @@
     <string name="settings_consent_title">Söz modelleri indirilsin mi?</string>
     <string name="settings_consent_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). İndirme böyle bir ağ olduğunda başlar.</string>
     <string name="notice_storage_short">Az yer kaldı: şarkılar değiştirilemiyor</string>
-    <string name="models_licences">MMS: CC BY-NC 4.0, ticari olmayan. htdemucs: MIT kod, ağırlıkların lisansı belirsiz, ticari olmayabilir.</string>
+    <string name="models_licences">MMS: CC BY-NC 4.0, ticari olmayan. KTibow’un HTD_16k modeli: MIT olarak belirtilmiş ama lisans metni olmadan yayımlanmış. Öğrendiği modellerin lisansları belirsiz, ticari olmayabilir.</string>
     <string name="settings_delete_title">Söz modelleri silinsin mi?</string>
     <string name="settings_delete_text">Boşalacak yer: %1$s. Modeller yeniden indirilene kadar şarkı sözleri telefonda eşzamanlanamaz.</string>
     <string name="settings_delete_confirm">Sil</string>
@@ -1189,7 +1192,7 @@
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Uygulamanın parçası değildir; onay verirsen indirilir.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, ticari olmayan</string>
-    <string name="licences_model_htdemucs">MIT kod, ağırlıkların lisansı belirsiz, ticari olmayabilir</string>
+    <string name="licences_model_htd_16k">KTibow’un HTD_16k modeli: MIT olarak belirtilmiş ama lisans metni olmadan yayımlanmış. Öğrendiği modellerin lisansları belirsiz, ticari olmayabilir.</string>
     <string name="licences_gm_hint">Uygulamanın parçası değildir; onay verirsen github.com/niklastshiang/models adresinden değiştirilmeden indirilir ve SHA-256 ile doğrulanır.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, ticari olmayan · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on Editorial Metadata from Discogs”, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, ticari olmayan · Music Technology Group, Universitat Pompeu Fabra · EffNet üzerinde MTG-Jamendo ruh hâli ve tema başlığı</string>
@@ -1273,6 +1276,8 @@
     <string name="song_sugg_source_musicbrainz">MusicBrainz</string>
     <string name="song_sugg_source_musicbrainz_album">MusicBrainz · aynı albüm “%1$s”</string>
     <string name="song_sugg_source_cover_archive">Cover Art Archive</string>
+    <string name="song_sugg_source_own_cover">Kendi kapağın, küçültülmüş</string>
+    <string name="song_sugg_source_album_cover">Albümden başka bir şarkı</string>
     <string name="song_sugg_source_measured">Telefonunda ölçüldü</string>
     <string name="song_sugg_source_heard">Telefonunda dinlenerek tanındı</string>
     <string name="song_sugg_source_aligned">Telefonunda eşzamanlandı</string>
@@ -1549,15 +1554,15 @@
     <string name="news_9_4_text">Uygulama bir şarkıyı tanımazsa onu ara ve doğru sonucu seç. Düğme şarkının içinde.</string>
     <string name="news_9_5_title">Hariç tutulanlar</string>
     <string name="news_9_5_text">Uygulama artık hariç tuttuğun klasörlere ve şarkılara dokunmuyor. Bunu ayarlarda ve şarkının menüsünde bulursun.</string>
-    <string name="news_10_catcher">Sesi açmak mı? Gerek yok.</string>
-    <string name="news_10_1_title">Her şarkı aynı yükseklikte</string>
-    <string name="news_10_1_text">Uygulama ses yüksekliğini şarj sırasında ölçer ve şarkıya yazar. ReplayGain bilen oynatıcılar o zaman her şarkıyı aynı yükseklikte çalar. Başlangıçta kapalıdır, “Ölçütlerin” altındadır.</string>
-    <string name="news_10_2_title">Albüm sanatçısı ve disk numarası</string>
-    <string name="news_10_2_text">Ölçütlerin için iki madde daha: konuk sanatçılı albümleri bir arada tutar, çift albümleri sıraya koyar. Bunlar da başlangıçta kapalıdır.</string>
-    <string name="news_10_3_title">Daha büyük kapaklar</string>
-    <string name="news_10_3_text">“Kapak kalitesi” artık 500, 800 veya 1000 piksel demek. Seçiminin altındaki kapaklar yeniden aranır.</string>
-    <string name="news_10_4_title">Büyük kapaklar büyük kalır</string>
-    <string name="news_10_4_text">Uygulama artık kapakları kendiliğinden küçültmüyor. Bunu istersen “Kapak” sayfasında bir anahtar var, boyutu da sen seçersin.</string>
+    <string name="news_10_catcher">Sözler iki kat tempoda</string>
+    <string name="news_10_1_title">Sözler daha hızlı eşzamanlanıyor</string>
+    <string name="news_10_1_text">Bir şarkının sözlerini eşzamanlamak artık 10 yerine yaklaşık 5 dakika sürüyor. Uygulama bunun için daha küçük bir modeli bir defa indirir (26 MB, Wi-Fi ile).</string>
+    <string name="news_10_2_title">Her şarkı aynı yükseklikte</string>
+    <string name="news_10_2_text">Uygulama ses yüksekliğini şarj sırasında ölçer ve şarkıya yazar. ReplayGain bilen oynatıcılar o zaman her şarkıyı aynı yükseklikte çalar. Başlangıçta kapalıdır, “Ölçütlerin” altındadır.</string>
+    <string name="news_10_3_title">Albüm sanatçısı ve disk numarası</string>
+    <string name="news_10_3_text">Ölçütlerin için iki madde daha: konuk sanatçılı albümleri bir arada tutar, çift albümleri sıraya koyar. Bunlar da başlangıçta kapalıdır.</string>
+    <string name="news_10_4_title">Daha büyük kapaklar</string>
+    <string name="news_10_4_text">“Kapak kalitesi” artık 500, 800 veya 1000 piksel demek. Seçiminin altındaki kapaklar yeniden aranır. Uygulama büyük kapakları yalnızca sen istersen küçültür.</string>
     <string name="news_10_5_title">Yeni şarkılar, sayılmış</string>
     <string name="news_10_5_text">“Şarkılar” üzerindeki sayı, henüz görmediğin kaç yeni şarkı olduğunu söyler. Baktıktan sonra kaybolur.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>

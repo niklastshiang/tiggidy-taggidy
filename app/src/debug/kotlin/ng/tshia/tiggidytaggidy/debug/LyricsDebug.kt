@@ -343,6 +343,8 @@ class LyricsDebugController(
             object : AlignProgress {
                 override fun step(done: UInt, total: UInt) =
                     say("action=align step $done/$total at ${seconds(hooks.nowMs() - start)}")
+
+                override fun note(text: String) = say("action=align note ${oneLine(text)}")
             }
         try {
             val hint = song.substringAfterLast('.', "")

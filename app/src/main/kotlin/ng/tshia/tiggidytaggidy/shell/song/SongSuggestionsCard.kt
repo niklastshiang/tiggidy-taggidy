@@ -133,7 +133,7 @@ internal fun SuggestionsCard(
                     else
                         pluralStringResource(
                             R.plurals.song_sugg_ticked,
-                            card.lines.size,
+                            card.tickedCount,
                             card.tickedCount,
                             card.lines.size,
                         ),
@@ -776,6 +776,8 @@ private fun SuggestionLine.sourceText(): String? {
                     stringResource(R.string.song_sugg_source_musicbrainz_album, album)
                 else stringResource(R.string.song_sugg_source_musicbrainz)
             LineSource.COVER_ARCHIVE -> stringResource(R.string.song_sugg_source_cover_archive)
+            LineSource.OWN_COVER -> stringResource(R.string.song_sugg_source_own_cover)
+            LineSource.ALBUM_COVER -> stringResource(R.string.song_sugg_source_album_cover)
             LineSource.MEASURED -> stringResource(R.string.song_sugg_source_measured)
             LineSource.HEARD -> stringResource(R.string.song_sugg_source_heard)
             LineSource.ALIGNED -> stringResource(R.string.song_sugg_source_aligned)
