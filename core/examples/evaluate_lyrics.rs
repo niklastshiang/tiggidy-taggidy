@@ -67,6 +67,10 @@ impl Progress for Clock {
         self.steps.lock().expect("lock").push((done, total, at));
         eprintln!("  step {done}/{total} at {at:.1} s");
     }
+
+    fn note(&self, text: String) {
+        eprintln!("  {text}");
+    }
 }
 
 /// The labels in `mms_vocab.json` (`{"labels": ["-", "a", ...], ...}`).

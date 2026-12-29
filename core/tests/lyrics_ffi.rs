@@ -15,6 +15,8 @@ struct Silent;
 
 impl Progress for Silent {
     fn step(&self, _: u32, _: u32) {}
+
+    fn note(&self, _: String) {}
 }
 
 /// A temp directory with files, removed on drop.

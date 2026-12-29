@@ -5,7 +5,7 @@ use std::fmt;
 use std::path::Path;
 use std::time::Instant;
 
-use super::networks::{Htd, Mms};
+use super::networks::{HTD_SHAPE, Htd, Mms};
 use super::{Input, ModelError, Session, Settings, init_runtime};
 
 /// The runtime library by its name; on Android the dynamic loader finds it in the app's libraries.
@@ -76,7 +76,7 @@ pub struct ModelBench {
 pub fn inputs_for(kind: ModelKind) -> Vec<(&'static str, Vec<usize>)> {
     match kind {
         ModelKind::Mms => vec![("audio", vec![1, 16_000 * 10])],
-        ModelKind::Htd => vec![("", vec![1, 4, 1536, 336])],
+        ModelKind::Htd => vec![("", HTD_SHAPE.to_vec())],
     }
 }
 
@@ -180,7 +180,7 @@ fn shape_text(shape: &[usize]) -> String {
 }
 
 /// Loads the runtime from `library`, opens `model` as the network of `kind` and runs it once on
-/// zeros: 10 s of audio for MMS, one chunk of `htd_shape` for HTD_16k.
+/// zeros: 10 s of audio for MMS, one chunk of `htd_shape` for `HTD_16k`.
 ///
 /// # Errors
 ///
@@ -222,7 +222,7 @@ pub fn run_zeros(
 }
 
 /// Opens the stored model at `path` as the network of `kind`, runs it once on zeros (10 s of audio
-/// for MMS, one chunk for HTD_16k) and times both; the output shapes are the proof it works.
+/// for MMS, one chunk for `HTD_16k`) and times both; the output shapes are the proof it works.
 ///
 /// # Errors
 ///
@@ -243,10 +243,6 @@ pub fn run_model(
         Path::new(path),
         kind,
         settings,
-        inputs_for(ModelKind::Htd)
-            .into_iter()
-            .next()
-            .map(|(_, shape)| shape)
-            .unwrap_or_default(),
+        HTD_SHAPE.to_vec(),
     )?)
 }

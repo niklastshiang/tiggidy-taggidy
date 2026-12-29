@@ -1,5 +1,5 @@
 //! The alignment pipeline of `align_lyrics` on audio that is already decoded: two passes of MMS
-//! (on the mix and on the vocals separated by HTD_16k), forced alignment of the text over both,
+//! (on the mix and on the vocals separated by `HTD_16k`), forced alignment of the text over both,
 //! and the song's agreement check (SPEC-lyrics, *Two passes*, *Which lines get a time*, *The text
 //! must fit the song*).
 //!
@@ -201,6 +201,10 @@ pub fn agreement_below_floor(pairs: impl IntoIterator<Item = (Option<u64>, Optio
 pub trait Progress: Send + Sync {
     /// `done` of `total` steps (the separation's chunks and MMS pieces) are finished.
     fn step(&self, done: u32, total: u32);
+
+    /// Something worth a line in the app's log, such as the CPUs the song runs on; the core has no
+    /// logger of its own.
+    fn note(&self, text: String);
 }
 
 /// Set from any thread to stop a run between two steps.
@@ -318,7 +322,7 @@ fn blank(samples: usize) -> Logits {
     }
 }
 
-/// One pass: every piece through the network, the emissions appended, and each piece's frame count.
+/// One pass: every piece through the network.
 /// A piece that is `left_out` against the level `loudest` is not run and counts as blank; with
 /// `loudest` 0 every piece is run.
 fn pass<S: SpeechNetwork>(
@@ -327,24 +331,30 @@ fn pass<S: SpeechNetwork>(
     loudest: f32,
     steps: &Steps<'_>,
     cancel: &CancelToken,
-) -> Result<(Emissions, Vec<usize>), LyricsError> {
+) -> Result<HeardPass, LyricsError> {
     let mut emissions = Emissions::default();
-    let mut frames = Vec::new();
+    let mut piece_frames = Vec::new();
+    let mut skipped = 0;
     for piece in pieces(audio) {
         if cancel.is_cancelled() {
             return Err(LyricsError::Cancelled);
         }
         let logits = if left_out(level(piece), loudest) {
+            skipped += 1;
             blank(piece.len())
         } else {
             speech.run(&normalise_piece(piece))?
         };
         let next = Emissions::from_logits(&logits)?;
-        frames.push(next.frames());
+        piece_frames.push(next.frames());
         emissions.append(&next);
         steps.finish_one();
     }
-    Ok((emissions, frames))
+    Ok(HeardPass {
+        emissions,
+        piece_frames,
+        left_out: skipped,
+    })
 }
 
 /// Mono, 16 kHz, from audio at any rate.
@@ -413,11 +423,43 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
     decoded: Pcm,
     leading_offset_ms: u32,
     lines: &[Line],
-    mut separator: N,
+    separator: N,
     open_speech: impl FnOnce() -> Result<S, LyricsError>,
     progress: &dyn Progress,
     cancel: &CancelToken,
 ) -> Result<Passes, LyricsError> {
+    hear(decoded, separator, open_speech, progress, cancel)?.align(lines, leading_offset_ms)
+}
+
+/// One pass's scores over the whole song, and the frames of each of its pieces.
+#[derive(Debug, Clone, PartialEq)]
+struct HeardPass {
+    emissions: Emissions,
+    piece_frames: Vec<usize>,
+    /// Pieces the network was not run on.
+    left_out: usize,
+}
+
+/// What the networks heard in a song, whatever its text is: any text can be aligned with it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Heard {
+    vocals: HeardPass,
+    mix: HeardPass,
+}
+
+/// The work of the two networks on the song `decoded`: everything in `align_decoded` that does not
+/// depend on the text.
+///
+/// # Errors
+///
+/// `Audio`, `Model` and `Cancelled` as `align_decoded`.
+pub fn hear<N: Network, S: SpeechNetwork>(
+    decoded: Pcm,
+    mut separator: N,
+    open_speech: impl FnOnce() -> Result<S, LyricsError>,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Heard, LyricsError> {
     let frames = decoded.samples.len() / usize::from(decoded.channels.max(1));
     let speech_samples = usize::try_from(output_frames(
         u64::try_from(frames).unwrap_or(u64::MAX),
@@ -444,47 +486,64 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
 
     let mut speech = open_speech()?;
     let loudest = pieces(&vocals_16k.samples).map(level).fold(0.0, f32::max);
-    let (emissions_a, frames_a) = pass(&mut speech, &vocals_16k.samples, loudest, &steps, cancel)?;
+    let vocals = pass(&mut speech, &vocals_16k.samples, loudest, &steps, cancel)?;
     drop(vocals_16k);
-    let (emissions_b, frames_b) = pass(&mut speech, &mix_16k.samples, 0.0, &steps, cancel)?;
-    drop(speech);
+    let mix = pass(&mut speech, &mix_16k.samples, 0.0, &steps, cancel)?;
+    Ok(Heard { vocals, mix })
+}
 
-    let texts: Vec<&str> = lines.iter().map(|l| l.normalised.as_str()).collect();
-    let aligned_a = ctc::align_lines(&emissions_a, &texts)?;
-    let aligned_b = ctc::align_lines(&emissions_b, &texts)?;
+impl Heard {
+    /// How many pieces of the vocals nobody sings in (not run), and how many there are.
+    #[must_use]
+    pub fn left_out(&self) -> (usize, usize) {
+        (self.vocals.left_out, self.vocals.piece_frames.len())
+    }
 
-    let offset = u64::from(leading_offset_ms);
-    let shifted = |ms: Option<u64>| ms.and_then(|ms| u32::try_from(ms.saturating_sub(offset)).ok());
-    let mut vocals_ms = Vec::with_capacity(lines.len());
-    let mut mix_ms = Vec::with_capacity(lines.len());
-    let mut starts = Vec::with_capacity(lines.len());
-    let result: Vec<AlignedLine> = lines
-        .iter()
-        .zip(aligned_a.iter().zip(&aligned_b))
-        .map(|(line, (a, b))| {
-            let a_ms = start_ms(a.as_ref(), &frames_a);
-            let b_ms = start_ms(b.as_ref(), &frames_b);
-            vocals_ms.push(shifted(a_ms));
-            mix_ms.push(shifted(b_ms));
-            starts.push((a_ms, b_ms));
-            AlignedLine {
-                text: line.text.clone(),
-                start_ms: shifted(a_ms),
-                confidence: a.as_ref().map_or(0.0, |a| a.confidence),
-            }
+    /// Aligns `lines` with the song; `leading_offset_ms` is the encoder priming still in it.
+    ///
+    /// # Errors
+    ///
+    /// `NoText` when the text needs more frames than the song has, `Model` for a text the
+    /// vocabulary does not cover.
+    pub fn align(&self, lines: &[Line], leading_offset_ms: u32) -> Result<Passes, LyricsError> {
+        let texts: Vec<&str> = lines.iter().map(|l| l.normalised.as_str()).collect();
+        let aligned_a = ctc::align_lines(&self.vocals.emissions, &texts)?;
+        let aligned_b = ctc::align_lines(&self.mix.emissions, &texts)?;
+
+        let offset = u64::from(leading_offset_ms);
+        let shifted =
+            |ms: Option<u64>| ms.and_then(|ms| u32::try_from(ms.saturating_sub(offset)).ok());
+        let mut vocals_ms = Vec::with_capacity(lines.len());
+        let mut mix_ms = Vec::with_capacity(lines.len());
+        let mut starts = Vec::with_capacity(lines.len());
+        let result: Vec<AlignedLine> = lines
+            .iter()
+            .zip(aligned_a.iter().zip(&aligned_b))
+            .map(|(line, (a, b))| {
+                let a_ms = start_ms(a.as_ref(), &self.vocals.piece_frames);
+                let b_ms = start_ms(b.as_ref(), &self.mix.piece_frames);
+                vocals_ms.push(shifted(a_ms));
+                mix_ms.push(shifted(b_ms));
+                starts.push((a_ms, b_ms));
+                AlignedLine {
+                    text: line.text.clone(),
+                    start_ms: shifted(a_ms),
+                    confidence: a.as_ref().map_or(0.0, |a| a.confidence),
+                }
+            })
+            .collect();
+        let low_confidence =
+            confidence_below_floor(aligned_a.iter().map(|a| a.as_ref().map(|a| a.confidence)));
+        let low_agreement = agreement_below_floor(starts.iter().copied());
+        Ok(Passes {
+            low_confidence,
+            low_agreement,
+            aligned: Aligned {
+                agreement: agreement_share(starts).unwrap_or(0.0),
+                lines: result,
+            },
+            vocals_ms,
+            mix_ms,
         })
-        .collect();
-    let low_confidence =
-        confidence_below_floor(aligned_a.iter().map(|a| a.as_ref().map(|a| a.confidence)));
-    let low_agreement = agreement_below_floor(starts.iter().copied());
-    Ok(Passes {
-        low_confidence,
-        low_agreement,
-        aligned: Aligned {
-            agreement: agreement_share(starts).unwrap_or(0.0),
-            lines: result,
-        },
-        vocals_ms,
-        mix_ms,
-    })
+    }
 }

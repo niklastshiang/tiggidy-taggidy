@@ -9,11 +9,13 @@ from the kickoff follows below.
       code (scale, padding, zero filling, size check, cancel, chunk count, input name), not by writing them before it.
 - [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
       frame count of short pieces against the real MMS (lyrics-20).
-- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3).
+- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
+      `core/examples/evaluate_speed.rs` (its head says how to run it); tried in the cloud with stand-in models and sound only.
 - [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides.
-- [ ] **lyrics-21**: The core rule, with `rustix` (rule 8).
-- [ ] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
-- [ ] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
+- [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
+      note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
+- [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
+- [x] **lyrics-23**: The check before each piece, reopening, at most 8 (rules 8, 9).
 - [ ] Checkpoint `lyrics`, cores: review; a first look on the phone if the owner agrees.
 - [ ] **models-47**: `htd_16k.onnx` from `lyrics-2`, the published file checked (rule 10).
 - [ ] **models-48**: The old file goes (rule 13).

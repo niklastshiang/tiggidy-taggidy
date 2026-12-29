@@ -1,16 +1,16 @@
 //! The functions Kotlin calls through `UniFFI`: the clean-up, and `align_lyrics`, which opens
-//! the song and the two models and hands them to `align::align_decoded`.
+//! the song and the two models and hands them to `cores::hear_on_faster_cores`.
 
 use std::io::Seek;
 use std::path::Path;
 use std::sync::Arc;
+use std::thread::Builder;
 
-use super::align::{
-    Aligned, CancelToken, LyricsError, MAX_SONG_MS, Passes, Progress, align_decoded_passes,
-};
+use super::align::{Aligned, CancelToken, Heard, LyricsError, MAX_SONG_MS, Passes, Progress};
 use super::clean::{self, CleanText, CleanUp};
+use super::cores::{Kernel, Linux, hear_on_faster_cores};
 use super::text::clean_lines;
-use crate::audio::{Target, decode};
+use crate::audio::{Decoded, Target, decode};
 use crate::models::ffi::ANDROID_LIBRARY;
 use crate::models::networks::{Htd, Mms};
 use crate::models::{Settings, init_runtime};
@@ -61,6 +61,26 @@ pub fn align_passes_with_library(
     cancel: &CancelToken,
 ) -> Result<Passes, LyricsError> {
     let lines = clean_lines(text).map_err(|_| LyricsError::NoText)?;
+    let song = open_song(fd, hint)?;
+    let offset = song.leading_offset_ms;
+    hear_song(
+        library,
+        song,
+        models_dir,
+        &Linux::default(),
+        progress,
+        cancel,
+    )?
+    .align(&lines, offset)
+}
+
+/// Decodes the song behind descriptor `fd`; the caller keeps the descriptor.
+///
+/// # Errors
+///
+/// `Audio` when the descriptor cannot be duplicated or the song not decoded; `TooLong` for a song
+/// longer than 20 minutes.
+pub fn open_song(fd: i32, hint: Option<&str>) -> Result<Decoded, LyricsError> {
     let mut file = duplicate(fd).map_err(|e| LyricsError::Audio(e.to_string()))?;
     // The length comes from the file's properties, before anything is decoded. A file the tags
     // cannot read has no length to go by; the decoder decides about it.
@@ -69,8 +89,24 @@ pub fn align_passes_with_library(
     }
     file.rewind()
         .map_err(|e| LyricsError::Audio(e.to_string()))?;
-    let decoded =
-        decode(file, hint, Target::Separation).map_err(|e| LyricsError::Audio(e.to_string()))?;
+    decode(file, hint, Target::Separation).map_err(|e| LyricsError::Audio(e.to_string()))
+}
+
+/// The work of the two networks on `song`, on a thread of its own that keeps to the faster CPUs
+/// `kernel` tells of (SPEC-lyrics-speed 7 to 9). Any text can be aligned with the result.
+///
+/// # Errors
+///
+/// `Model` for a missing model file, a runtime that does not load or a network that fails;
+/// `Cancelled` when `cancel` is set.
+pub fn hear_song(
+    library: &Path,
+    song: Decoded,
+    models_dir: &Path,
+    kernel: &dyn Kernel,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Heard, LyricsError> {
     let (htd_path, mms_path) = (models_dir.join(HTD_FILE), models_dir.join(MMS_FILE));
     for path in [&htd_path, &mms_path] {
         if !path.is_file() {
@@ -78,19 +114,16 @@ pub fn align_passes_with_library(
         }
     }
     init_runtime(library)?;
-    let htd = Htd::open(
-        &htd_path,
-        Settings {
-            lean_memory: true,
-            ..Settings::default()
-        },
-    )?;
-    align_decoded_passes(
-        decoded.pcm,
-        decoded.leading_offset_ms,
-        &lines,
-        htd,
-        || Ok(Mms::open(&mms_path, Settings::default())?),
+    let settings = |threads, lean_memory| Settings {
+        threads,
+        lean_memory,
+    };
+    hear_on_faster_cores(
+        song.pcm,
+        kernel,
+        Builder::new().name("lyrics".into()),
+        |threads| Htd::open(&htd_path, settings(threads, true)),
+        |threads| Mms::open(&mms_path, settings(threads, false)),
         progress,
         cancel,
     )

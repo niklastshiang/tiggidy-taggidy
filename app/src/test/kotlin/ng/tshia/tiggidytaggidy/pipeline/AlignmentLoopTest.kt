@@ -61,6 +61,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowLog
 
 private val STAMP = FileStamp(10, 20, 30)
 private const val DAY = 20_000L
@@ -222,6 +223,7 @@ class AlignmentLoopTest {
 
     private var genre: GenreHearing? = null
     private var alignWanted = true
+    private var note: String? = null
     private var mode = WriteMode.AUTOMATIC
 
     /** The songs the app may write to now; null: every song (the system's answer, per song). */
@@ -243,6 +245,7 @@ class AlignmentLoopTest {
                 aligned += text
                 onAlign(text)
                 progress.step(1u, 2u)
+                note?.let(progress::note)
                 failure?.let { throw it }
                 result
             },
@@ -319,6 +322,17 @@ class AlignmentLoopTest {
                 "clear",
             ),
             notices.calls,
+        )
+    }
+
+    @Test
+    fun aNoteOfTheCoreReachesTheLog() {
+        waiting(1)
+        note = "cores: 2 threads on CPUs 4,5 (mask 30)"
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(
+            1,
+            ShadowLog.getLogsForTag("TiggidyPipeline").count { it.msg == note },
         )
     }
 

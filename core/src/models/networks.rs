@@ -4,7 +4,6 @@
 
 use std::path::Path;
 
-use super::ffi::{ModelKind, inputs_for};
 use super::{Input, ModelError, Output, Session, Settings};
 
 /// What MMS says about a piece of audio: `frames` rows of `labels` scores, row-major in `data`.
@@ -68,6 +67,10 @@ impl Mms {
     }
 }
 
+/// The shape of `HTD_16k`'s input and output: one chunk, real and imaginary part of two channels, the
+/// lowest 1536 bins, 336 frames.
+pub const HTD_SHAPE: [usize; 4] = [1, 4, 1536, 336];
+
 /// The `HTD_16k` separation network: the spectrogram of one chunk in, that of its vocals out.
 #[derive(Debug)]
 pub struct Htd {
@@ -77,18 +80,13 @@ pub struct Htd {
 }
 
 impl Htd {
-    /// Opens the model at `path` for the shape of the real network (`inputs_for`).
+    /// Opens the model at `path` for the shape of the real network (`HTD_SHAPE`).
     ///
     /// # Errors
     ///
     /// As `open_with_shape`.
     pub fn open(path: &Path, settings: Settings) -> Result<Self, ModelError> {
-        let shape = inputs_for(ModelKind::Htd)
-            .into_iter()
-            .next()
-            .map(|(_, shape)| shape)
-            .unwrap_or_default();
-        Self::open_with_shape(path, settings, shape)
+        Self::open_with_shape(path, settings, HTD_SHAPE.to_vec())
     }
 
     /// Like `open`, with the shape of the input given (a small one for tests).

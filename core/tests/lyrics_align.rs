@@ -11,7 +11,7 @@ use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
     Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, agreement_below_floor,
     agreement_share, align_decoded, align_decoded_passes, confidence_below_floor, frame_count,
-    left_out,
+    hear, left_out,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::separate::{Network, SeparateError};
@@ -158,6 +158,8 @@ impl Progress for Recorder {
             self.token.cancel();
         }
     }
+
+    fn note(&self, _: String) {}
 }
 
 fn lines(text: &str) -> Vec<Line> {
@@ -814,6 +816,20 @@ fn mms_is_not_run_on_a_left_out_piece() {
     // The left-out piece counts as a finished step: 3 chunks + 3 + 3 pieces.
     let steps = progress.steps.lock().expect("lock").clone();
     assert_eq!(steps, (1..=9).map(|n| (n, 9)).collect::<Vec<_>>());
+}
+
+#[test]
+fn what_was_heard_says_how_many_pieces_were_left_out() {
+    let progress = recorder(None);
+    let heard = hear(
+        song_with_a_quiet_middle(),
+        Echo::new(),
+        || Ok(Pieces::new(&["", "", "", "", ""])),
+        &progress,
+        &progress.token,
+    )
+    .expect("hears");
+    assert_eq!(heard.left_out(), (1, 3));
 }
 
 #[test]

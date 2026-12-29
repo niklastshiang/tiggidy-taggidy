@@ -1,5 +1,5 @@
-//! Vocal separation around `htd_16k.onnx` (HTD_16k, <https://huggingface.co/KTibow/HTD_16k>): the
-//! spectrogram of the mix in, that of the vocals out (SPEC-lyrics-speed, *Separation: HTD_16k*).
+//! Vocal separation around `htd_16k.onnx` (`HTD_16k`, <https://huggingface.co/KTibow/HTD_16k>): the
+//! spectrogram of the mix in, that of the vocals out (SPEC-lyrics-speed, *Separation: `HTD_16k`*).
 //! The recipe is the one its page gives, read on 2026-12-28, as measured in
 //! `spikes/speed/bench/src/htd.rs`. The page does not name the padding; reflect is `torch.stft`'s
 //! default.

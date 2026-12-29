@@ -1,4 +1,4 @@
-//! The STFT of HTD_16k, its inverse and the chunks, with fake networks (SPEC-lyrics-speed 1 to 3).
+//! The STFT of `HTD_16k`, its inverse and the chunks, with fake networks (SPEC-lyrics-speed 1 to 3).
 
 use std::cell::{Cell, RefCell};
 
