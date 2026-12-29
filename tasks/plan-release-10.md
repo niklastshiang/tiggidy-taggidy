@@ -52,8 +52,8 @@ Its phone steps are in the spec.
       and not written is work left; a tag the write would refuse is known before the measurement (the BPM too); "Look for suggestions"
       moves the memories of the tempo and the loudness along; an album's songs are found by the album artist the write gives.
 - [x] The number, the news window, the notes as a draft, the README, the checklist, the lessons.
-- [x] The catcher chosen by the owner (2026-12-28, "Turn it up? No need").
-- [ ] The first paragraph confirmed by the owner.
+- [x] The catcher chosen by the owner (2026-12-29, "Lyrics in double time"; the day before it was "Turn it up? No need").
+- [x] The first paragraph shown to the owner (2026-12-29).
 - [ ] The phone steps above, with the owner's yes of 2026-12-28 (a test app beside his, one test song changed); the results in the notes and the README.
 - [ ] Speed: built as planned below (`SPEC-lyrics-speed.md`, 2026-12-29); its measurements on the owner's computer and the phone are open.
 
