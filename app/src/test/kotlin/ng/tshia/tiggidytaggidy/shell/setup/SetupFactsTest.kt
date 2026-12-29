@@ -66,8 +66,12 @@ class SetupFactsTest {
         val second = manifest.files[1]
         java.io.File(dir, first.name + ".part").writeBytes(ByteArray(1234))
         assertEquals(1234L, read().modelBytesOnDisk)
+        // The download was asked for with nothing there: what has arrived keeps counting.
+        ModelStore(dir, prefs, manifest).noteAsked()
         java.io.File(dir, second.name).writeBytes(ByteArray(0))
         assertEquals(1234L + second.size, read().modelBytesOnDisk)
+        assertEquals(manifest.totalSize, read().modelBytes)
+        assertEquals(0, read().modelsPart)
 
         prefs.edit().putString("failure." + first.name, "HTTP 503").commit()
         assertEquals("HTTP 503", read().modelFailure)

@@ -101,7 +101,17 @@ class ModelsPartTest {
         for (node in nodes) {
             val results = mutableListOf<TextLayoutResult>()
             val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
-            assertFalse("cut off: $text", results.single().hasVisualOverflow)
+            val layout = results.single()
+            assertEquals(text.length, layout.layoutInput.text.length)
+            assertFalse("ellipsised: $text", layout.isLineEllipsized(layout.lineCount - 1))
+            // To the pixel: the layout's own size is rounded.
+            val needed = layout.multiParagraph.height
+            assertTrue(
+                "cut off: $text, ${layout.size} of $needed",
+                layout.size.height + 1 >= needed,
+            )
+            val right = node.boundsInRoot.right / app.resources.displayMetrics.density
+            assertTrue("beside the screen: $text", right <= 412f)
         }
     }
 
