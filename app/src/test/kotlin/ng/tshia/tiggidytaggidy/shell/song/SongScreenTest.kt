@@ -450,9 +450,7 @@ class SongScreenTest {
         compose.onNodeWithText("Neu beginnen").assertExists()
         compose.onNodeWithText("Top").assertExists()
         compose
-            .onNodeWithText(
-                "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).",
-            )
+            .onNodeWithText("Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.")
             .assertExists()
         compose.onNodeWithContentDescription("Details anzeigen").performClick()
         compose.onNodeWithText("Abtastrate").assertExists()

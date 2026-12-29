@@ -1008,7 +1008,7 @@ class ListScreenTest {
         compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
-        compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
+        compose.onNodeWithContentDescription("Erfüllt die Messlatte").assertExists()
         compose.onNodeWithText("Songtext: wartet auf Taktung").assertExists()
         compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Unbekannter Interpret").assertExists()
