@@ -23,6 +23,8 @@ data class DuplicateFile(
     /** How many items of the bar it has, of how many ([bar]). */
     val items: Int,
     val bar: Int,
+    /** Its quality is not measured yet, so [light] is only what the file says of itself. */
+    val awaitsMeasuring: Boolean = false,
 ) {
     val uri: Uri
         get() = song.uri
@@ -91,14 +93,25 @@ internal fun DuplicateFile.toCompare(sound: Sound) =
     )
 
 /** The file of [song], judged by its [view] on the bar. */
-internal fun duplicateFile(song: IndexedSong, folder: String, verdict: Verdict, view: BarView) =
+internal fun duplicateFile(
+    song: IndexedSong,
+    folder: String,
+    verdict: Verdict,
+    view: BarView,
+    awaitsMeasuring: Boolean = false,
+) =
     DuplicateFile(
         song,
         folder,
         verdict.light,
         damaged = isDamaged(verdict.light, verdict.reasons),
-        items = view.marks.count { it.state == MarkState.MET },
+        // An open measurement is no lack of the file: it must not lose to one that was measured.
+        items =
+            view.marks.count {
+                it.state == MarkState.MET || it.state == MarkState.NOT_MEASURED
+            },
         bar = view.marks.size,
+        awaitsMeasuring = awaitsMeasuring,
     )
 
 /** The core's [groups] with the files of [files]. */

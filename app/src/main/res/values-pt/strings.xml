@@ -594,6 +594,7 @@
     <string name="row_meets">Cumpre os critérios</string>
     <string name="row_missing">Falta: %1$s</string>
     <string name="row_low_quality">A qualidade do som é baixa</string>
+    <string name="row_not_measured">Qualidade do som ainda por medir</string>
     <string name="row_low_quality_tail">qualidade do som baixa</string>
     <string name="row_damaged">O ficheiro está danificado</string>
     <string name="row_damaged_tail">ficheiro danificado</string>
@@ -698,6 +699,7 @@
     <string name="marks_declined">Recusado por ti. A app não lhe toca; a música cumpre os critérios na mesma.</string>
     <string name="marks_low_quality">A qualidade do som é baixa. A app não pode mudar isso; só um ficheiro melhor ajuda.</string>
     <string name="marks_damaged">O ficheiro está danificado. A app não o consegue reparar; só outra cópia ajuda.</string>
+    <string name="marks_not_measured">A qualidade do som ainda não foi medida. Isso acontece enquanto o telemóvel carrega.</string>
     <string name="song_mark_met">Cumprido</string>
     <string name="song_mark_declined">Recusado por ti</string>
     <string name="song_mark_low_quality">A qualidade do som é baixa</string>
@@ -709,6 +711,7 @@
     <string name="song_bar_meets">cumpre os critérios</string>
     <string name="song_bar_low_quality">a qualidade do som é baixa</string>
     <string name="song_bar_damaged">o ficheiro está danificado</string>
+    <string name="song_bar_not_measured">qualidade do som ainda por medir</string>
     <plurals name="song_bar_declined">
         <item quantity="one">recusado por ti: %1$s</item>
         <item quantity="many">recusados por ti: %1$s</item>
@@ -857,6 +860,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Baixa</string>
     <string name="song_quality_damaged">Danificado</string>
+    <string name="song_quality_not_measured">Ainda por medir</string>
     <string name="song_quality_show">Mostrar detalhes</string>
     <string name="song_quality_hide">Ocultar detalhes</string>
     <plurals name="song_unit_bit">
@@ -965,6 +969,7 @@
     <string name="song_check_none">Danos e qualidade falsa: nada encontrado.</string>
     <string name="song_check_none_unmeasured">Danos e qualidade falsa: nada encontrado; não foi possível medir o espetro.</string>
     <string name="song_check_not_yet">Danos e qualidade falsa: ainda por verificar (acontece durante o carregamento).</string>
+    <string name="song_check_at_the_charger">Acontece assim que o telemóvel estiver a carregar.</string>
     <string name="song_check_cannot">Danos e qualidade falsa: não é possível verificar neste formato.</string>
 
     <!-- Settings -->

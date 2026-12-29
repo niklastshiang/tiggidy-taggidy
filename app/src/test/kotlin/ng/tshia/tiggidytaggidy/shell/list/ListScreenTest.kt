@@ -134,7 +134,8 @@ class ListScreenTest {
         compose.onNodeWithText("Lyrics: waiting for timing").assertExists()
         compose.onNodeWithText("Missing: mood, BPM").assertExists()
         compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
-        compose.onNodeWithText("Meets the bar").assertExists()
+        compose.onNodeWithContentDescription("Meets the bar").assertExists()
+        compose.onAllNodesWithText("Meets the bar").assertCountEquals(0)
         compose.onNodeWithText("Unknown artist").assertExists()
         compose.onNodeWithText("Existing songs").assertExists()
         compose

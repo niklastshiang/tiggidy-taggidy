@@ -31,6 +31,9 @@ enum class Standing {
 
     /** The file misses the item and nothing answers for it. */
     MISSING,
+
+    /** The quality, until the file is measured at the charger (SPEC-song-status 5). */
+    NOT_MEASURED,
 }
 
 /** One item of the bar and how it [standing]. */
@@ -65,8 +68,9 @@ data class SongStanding(
  * The numbers the list and the notices read: every song counted once, in the first of these that
  * fits: [meeting] (the file meets the whole bar, nothing waits), [settledByNo] (done, but only with
  * at least one no), [waiting] (at least one fill or mend waits for an answer, "n wait for your
- * answer"), [missing] (something is missing and nothing waits or was declined for it). The four add
- * up to [songs]; the songs that count as done are [meeting] and [settledByNo].
+ * answer"), [missing] (something is missing and nothing waits or was declined for it, or the
+ * quality is not measured yet). The four add up to [songs]; the songs that count as done are
+ * [meeting] and [settledByNo].
  */
 data class BarNumbers(
     val songs: Int,
@@ -160,6 +164,7 @@ internal fun standingOf(
                 when {
                     item != null && item in waits -> Standing.WAITING
                     mark.state == MarkState.MET -> Standing.MET
+                    mark.state == MarkState.NOT_MEASURED -> Standing.NOT_MEASURED
                     item != null &&
                         noes.any { it.item == item && it.fileSaid == song.said(item) } ->
                         Standing.DECLINED

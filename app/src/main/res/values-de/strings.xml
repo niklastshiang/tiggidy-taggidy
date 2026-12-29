@@ -551,6 +551,7 @@
     <string name="row_meets">Erfüllt die Messlatte</string>
     <string name="row_missing">Fehlt: %1$s</string>
     <string name="row_low_quality">Klangqualität ist niedrig</string>
+    <string name="row_not_measured">Klangqualität noch nicht gemessen</string>
     <string name="row_low_quality_tail">Klangqualität niedrig</string>
     <string name="row_damaged">Datei ist beschädigt</string>
     <string name="row_damaged_tail">Datei beschädigt</string>
@@ -647,6 +648,7 @@
     <string name="marks_unfillable">Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.</string>
     <string name="marks_low_quality">Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.</string>
     <string name="marks_damaged">Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft.</string>
+    <string name="marks_not_measured">Die Klangqualität ist noch nicht gemessen. Das passiert, während das Handy lädt.</string>
     <string name="song_mark_declined">Von dir abgelehnt</string>
     <string name="song_mark_low_quality">Klangqualität ist niedrig</string>
     <string name="song_mark_damaged">Die Datei ist beschädigt</string>
@@ -659,6 +661,7 @@
     <string name="song_bar_meets">erfüllt die Messlatte</string>
     <string name="song_bar_low_quality">Klangqualität ist niedrig</string>
     <string name="song_bar_damaged">Datei ist beschädigt</string>
+    <string name="song_bar_not_measured">Klangqualität noch nicht gemessen</string>
     <plurals name="song_bar_declined">
         <item quantity="one">%1$s von dir abgelehnt</item>
         <item quantity="other">%1$s von dir abgelehnt</item>
@@ -786,6 +789,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niedrig</string>
     <string name="song_quality_damaged">Beschädigt</string>
+    <string name="song_quality_not_measured">Noch nicht gemessen</string>
     <string name="song_quality_show">Details anzeigen</string>
     <string name="song_quality_hide">Details ausblenden</string>
     <plurals name="song_unit_bit">
@@ -891,6 +895,7 @@
     <string name="song_check_none">Beschädigung und Fake-Qualität: nichts gefunden.</string>
     <string name="song_check_none_unmeasured">Beschädigung und Fake-Qualität: nichts gefunden; das Spektrum ließ sich nicht messen.</string>
     <string name="song_check_not_yet">Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).</string>
+    <string name="song_check_at_the_charger">Passiert, sobald das Handy am Ladegerät hängt.</string>
     <string name="song_check_cannot">Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.</string>
 
     <!-- Settings -->

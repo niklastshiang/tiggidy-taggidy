@@ -594,6 +594,7 @@
     <string name="row_meets">Îndeplinește criteriile</string>
     <string name="row_missing">Lipsește: %1$s</string>
     <string name="row_low_quality">Calitatea sunetului este slabă</string>
+    <string name="row_not_measured">Calitatea sunetului încă nemăsurată</string>
     <string name="row_low_quality_tail">calitate slabă a sunetului</string>
     <string name="row_damaged">Fișierul este deteriorat</string>
     <string name="row_damaged_tail">fișier deteriorat</string>
@@ -698,6 +699,7 @@
     <string name="marks_declined">Refuzat de tine. Aplicația nu se atinge de el; piesa îndeplinește oricum criteriile.</string>
     <string name="marks_low_quality">Calitatea sunetului este slabă. Aplicația nu poate schimba asta; ajută doar un fișier mai bun.</string>
     <string name="marks_damaged">Fișierul este deteriorat. Aplicația nu îl poate repara; ajută doar altă copie.</string>
+    <string name="marks_not_measured">Calitatea sunetului nu a fost încă măsurată. Se întâmplă în timp ce telefonul se încarcă.</string>
     <string name="song_mark_met">Îndeplinit</string>
     <string name="song_mark_declined">Refuzat de tine</string>
     <string name="song_mark_low_quality">Calitatea sunetului este slabă</string>
@@ -709,6 +711,7 @@
     <string name="song_bar_meets">îndeplinește criteriile</string>
     <string name="song_bar_low_quality">calitatea sunetului este slabă</string>
     <string name="song_bar_damaged">fișierul este deteriorat</string>
+    <string name="song_bar_not_measured">calitatea sunetului încă nemăsurată</string>
     <plurals name="song_bar_declined">
         <item quantity="one">refuzat de tine: %1$s</item>
         <item quantity="few">refuzate de tine: %1$s</item>
@@ -857,6 +860,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Slabă</string>
     <string name="song_quality_damaged">Deteriorat</string>
+    <string name="song_quality_not_measured">Încă nemăsurată</string>
     <string name="song_quality_show">Arată detaliile</string>
     <string name="song_quality_hide">Ascunde detaliile</string>
     <plurals name="song_unit_bit">
@@ -965,6 +969,7 @@
     <string name="song_check_none">Deteriorări și calitate falsă: nu s-a găsit nimic.</string>
     <string name="song_check_none_unmeasured">Deteriorări și calitate falsă: nu s-a găsit nimic; spectrul nu a putut fi măsurat.</string>
     <string name="song_check_not_yet">Deteriorări și calitate falsă: încă neverificate (se întâmplă în timpul încărcării).</string>
+    <string name="song_check_at_the_charger">Se întâmplă imediat ce telefonul se încarcă.</string>
     <string name="song_check_cannot">Deteriorări și calitate falsă: nu se pot verifica pentru acest format.</string>
 
     <!-- Settings -->

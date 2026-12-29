@@ -118,7 +118,7 @@ class SongScreenTest {
         compose.onNodeWithText("Top").assertExists()
         compose.onNodeWithText(" · FLAC 16 bit / 44.1 kHz").assertExists()
         compose
-            .onNodeWithText("Damage and fake quality: not checked yet (happens at the charger).")
+            .onNodeWithText("Damage and fake quality: cannot be checked for this format.")
             .assertExists()
         compose.onAllNodesWithText("Start over").assertCountEquals(0)
     }

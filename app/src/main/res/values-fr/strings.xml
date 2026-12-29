@@ -594,6 +594,7 @@
     <string name="row_meets">Critères remplis</string>
     <string name="row_missing">Il manque : %1$s</string>
     <string name="row_low_quality">La qualité sonore est faible</string>
+    <string name="row_not_measured">Qualité sonore pas encore mesurée</string>
     <string name="row_low_quality_tail">qualité sonore faible</string>
     <string name="row_damaged">Le fichier est endommagé</string>
     <string name="row_damaged_tail">fichier endommagé</string>
@@ -698,6 +699,7 @@
     <string name="marks_declined">Refusé par toi. L’appli n’y touche pas ; le morceau remplit quand même les critères.</string>
     <string name="marks_low_quality">La qualité sonore est faible. L’appli n’y peut rien ; seul un meilleur fichier aide.</string>
     <string name="marks_damaged">Le fichier est endommagé. L’appli ne peut pas le réparer ; seule une autre copie aide.</string>
+    <string name="marks_not_measured">La qualité sonore n’est pas encore mesurée. Cela se fait pendant la charge du téléphone.</string>
     <string name="song_mark_met">Rempli</string>
     <string name="song_mark_declined">Refusé par toi</string>
     <string name="song_mark_low_quality">La qualité sonore est faible</string>
@@ -709,6 +711,7 @@
     <string name="song_bar_meets">critères remplis</string>
     <string name="song_bar_low_quality">la qualité sonore est faible</string>
     <string name="song_bar_damaged">le fichier est endommagé</string>
+    <string name="song_bar_not_measured">qualité sonore pas encore mesurée</string>
     <plurals name="song_bar_declined">
         <item quantity="one">refusé par toi : %1$s</item>
         <item quantity="many">refusés par toi : %1$s</item>
@@ -857,6 +860,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Faible</string>
     <string name="song_quality_damaged">Endommagé</string>
+    <string name="song_quality_not_measured">Pas encore mesurée</string>
     <string name="song_quality_show">Afficher les détails</string>
     <string name="song_quality_hide">Masquer les détails</string>
     <plurals name="song_unit_bit">
@@ -965,6 +969,7 @@
     <string name="song_check_none">Dommages et fausse qualité : rien trouvé.</string>
     <string name="song_check_none_unmeasured">Dommages et fausse qualité : rien trouvé ; le spectre n’a pas pu être mesuré.</string>
     <string name="song_check_not_yet">Dommages et fausse qualité : pas encore vérifié (se fait pendant la charge).</string>
+    <string name="song_check_at_the_charger">Se fait dès que le téléphone est en charge.</string>
     <string name="song_check_cannot">Dommages et fausse qualité : vérification impossible pour ce format.</string>
 
     <!-- Settings -->
