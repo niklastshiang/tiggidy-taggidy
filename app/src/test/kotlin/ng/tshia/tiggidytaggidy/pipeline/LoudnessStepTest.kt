@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TrackGain
+import ng.tshia.tiggidytaggidy.cover.CoverOrigin
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.NewNames
@@ -161,6 +162,7 @@ class LoudnessStepTest {
                 listOf("Hardstyle"),
                 listOf("Dark"),
                 "Cover Art Archive: HTTP 503",
+                coverOrigin = CoverOrigin.ALBUM,
             )
         }
         val found = find() as ExtrasFound.Write
@@ -171,6 +173,7 @@ class LoudnessStepTest {
         assertEquals(album, found.album)
         assertEquals(98u, found.bpm)
         assertEquals("Other LP", found.standIn)
+        assertEquals(CoverOrigin.ALBUM, found.coverOrigin)
         assertEquals(listOf("Hardstyle"), found.genres)
         assertEquals(listOf("Dark"), found.moods)
         assertEquals("Cover Art Archive: HTTP 503", found.later)

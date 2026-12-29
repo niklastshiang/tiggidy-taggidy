@@ -200,6 +200,8 @@ class PlacesBarTest {
             }
         // One line of 11 sp is about 13 dp high: Compose trims the line height of a single line.
         assertTrue("$said: a badge is there, ${rows.size} rows", rows.size >= 22)
+        // In large type too the lower half of the icon stays in sight (phone, 2026-12-29).
+        assertTrue("$said: 20 dp at the most, ${rows.size} rows", rows.size <= 42)
         val left = rows.minOf { it.first }
         val right = rows.maxOf { it.second }
         for ((index, row) in rows.withIndex()) {

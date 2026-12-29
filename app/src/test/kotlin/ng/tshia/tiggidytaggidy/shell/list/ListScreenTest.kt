@@ -778,7 +778,7 @@ class ListScreenTest {
         compose.onNodeWithText("3 songs are waiting for timing.").assertExists()
         compose
             .onNodeWithText(
-                "Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.",
+                "Timing a song takes about 5 minutes, also without the charger. That uses battery and warms the phone.",
             )
             .assertExists()
         compose
