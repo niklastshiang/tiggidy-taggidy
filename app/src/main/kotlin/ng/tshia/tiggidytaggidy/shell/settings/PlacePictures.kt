@@ -2,9 +2,13 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
@@ -87,19 +92,38 @@ internal fun PlacePicture(
             Canvas(silent) { fit(146f, 60f) { wave(details?.atWork == true, ink) } }
         SettingsPlace.SETUP ->
             Canvas(silent) { fit(132f, 84f) { ticks(state.requirements.map { it.met }, ink) } }
-        SettingsPlace.ABOUT ->
-            Box(silent, Alignment.Center) {
-                Canvas(Modifier.matchParentSize()) {
-                    fit(84f, 84f) { cookie(Offset(42f, 42f), 42f, ink.main) }
-                }
-                Text(
-                    BuildConfig.VERSION_NAME,
-                    color = ink.onMain,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
-                )
-            }
+        SettingsPlace.ABOUT -> VersionPicture(BuildConfig.VERSION_NAME, silent)
+    }
+}
+
+/** The picture of "About": the [version], drawn large in a cookie. */
+@Composable
+internal fun VersionPicture(version: String, modifier: Modifier = Modifier) {
+    val ink = Ink(MaterialTheme.colorScheme, LocalTiggidyColors.current.good)
+    Box(modifier, Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            fit(84f, 84f) { cookie(Offset(42f, 42f), 42f, ink.main) }
+        }
+        // A square as high as the picture, so the cookie's own square: the number stays inside it,
+        // however many digits it has and however large the font is set.
+        Box(
+            Modifier.matchParentSize().wrapContentSize().aspectRatio(1f, true),
+            Alignment.Center,
+        ) {
+            BasicText(
+                version,
+                Modifier.fillMaxWidth(0.8f),
+                style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                        color = ink.onMain,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    ),
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 28.sp),
+            )
+        }
     }
 }
 

@@ -32,7 +32,7 @@ class NewsEntriesTest {
 
     @Test
     fun theReleaseOfThisBuildHasAnEntry() {
-        val release = ReleaseNumber(BuildConfig.VERSION_NAME.toInt(), 0)
+        val release = ReleaseNumber.parse(BuildConfig.VERSION_NAME)
         assertEquals(emptyList<String>(), problems(release, NEWS_ENTRIES))
     }
 

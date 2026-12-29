@@ -182,7 +182,7 @@ class HttpModelSourceTest {
 
     @Test
     fun theFactoryNamesTheAppAndItsRelease() {
-        assertTrue(userAgent().matches(Regex("TiggidyTaggidy/\\d+")))
+        assertTrue(userAgent().matches(Regex("TiggidyTaggidy/\\d+\\.\\d+")))
         assertEquals(
             userAgent(),
             httpModelSource()

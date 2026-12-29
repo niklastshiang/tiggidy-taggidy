@@ -27,7 +27,7 @@ sealed interface LookupResult {
 }
 
 /** The User-Agent LRCLIB asks for; [version] is the core's release number (the `versionName`). */
-fun lrclibUserAgent(version: UInt = version()) =
+fun lrclibUserAgent(version: String = version()) =
     "Tiggidy-Taggidy/$version (https://github.com/niklastshiang/tiggidy-taggidy)"
 
 /**
