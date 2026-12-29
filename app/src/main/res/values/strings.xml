@@ -268,7 +268,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Let it work while charging</string>
-    <string name="setup_battery_text">Timing lyrics takes about 10 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.</string>
+    <string name="setup_battery_text">Timing lyrics takes about 5 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.</string>
     <string name="setup_battery_action">Set to Unrestricted</string>
     <string name="setup_battery_state_off">Battery: Optimised</string>
     <string name="setup_battery_state_on">Battery: Unrestricted</string>
@@ -466,7 +466,7 @@
         <item quantity="other">%1$d songs are waiting for timing.</item>
     </plurals>
     <string name="sync_none">No song is waiting for timing yet.</string>
-    <string name="sync_cost">Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.</string>
+    <string name="sync_cost">Timing a song takes about 5 minutes, also without the charger. That uses battery and warms the phone.</string>
     <string name="sync_stop">The app stops when the battery reaches %1$d %% and the phone is not charging.</string>
     <string name="sync_no_models">The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.</string>
     <string name="sync_no_battery">Nothing will be timed: the battery setting “Unrestricted” is missing.</string>
@@ -798,7 +798,7 @@
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first. A large record collection takes many nights of charging.</string>
     <string name="settings_work_check">Check LRCLIB’s times on the phone</string>
-    <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Work on songs now”</string>
+    <string name="settings_work_check_sub">About 5 minutes per song, only while charging or with “Work on songs now”</string>
     <string name="settings_interval_title">Also look for new songs every</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>

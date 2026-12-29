@@ -42,8 +42,8 @@
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
-place every line. That took about 10 minutes per song before release 10, which uses a smaller model
-and the phone's faster cores; how long it takes now is not measured on a phone yet.
+place every line. That takes about 5 minutes per song since release 10, which uses a smaller model
+and the phone's faster cores (one song of 3:37 on a Pixel 9 Pro XL: 4 minutes, with release 9 it was 10).
 
 It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
@@ -176,7 +176,12 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 10 has not been tried on a phone yet**, only by its tests and on an emulator.
+- **Release 10 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-29, as a second app with a debug build and
+  changes to one test song only: the update over release 9 kept all 734 songs and the settings and removed the old model; the
+  test song's lyrics (3:37) were timed in 3 min 58 s instead of 10 min 9 s, with 1.2 GB of memory at the most instead of 2.6; a
+  cover of 2000 pixels was made smaller and undone byte for byte. None of the 1,586 audio files changed in size or time.
+  One run each, with the screen on. Not tried on a phone: measuring and writing the loudness, writing the album artist and the
+  disc number, the download of the new model by itself, the time on a Pixel 6.
 - **Release 9 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-28, as a second app beside release 7 and
   with changes to one test song only: the update over a build of release 8, the bar at the bottom, the tiles in the light
   theme, the log, leaving out and bringing back, assigning a song and undoing it, after which the file was byte for byte
@@ -302,8 +307,8 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | System | Android 16 or newer on a 64-bit ARM phone |
 | The app | 44 MB |
 | Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
-| Memory | about 2.8 GB while a song is timed on the phone (measured before release 10's smaller model) |
-| Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone (measured before release 10, which should need less) |
+| Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
+| Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |
 
 **With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): tap the button at
 the top of this page on your phone, or add the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
@@ -336,7 +341,7 @@ times run up to 5 s late against the recording. For such songs the settings have
 default, that checks LRCLIB's times against the audio on the phone and replaces them only when
 they are clearly off.
 
-**What it costs on a Pixel 6**, measured with real songs before release 10 (its smaller model is not timed in the app yet): 7 to 14 minutes per song of three to
+**What it costs on a Pixel 6**, measured with real songs before release 10 (not measured there since; on a Pixel 9 Pro XL release 10 needs less than half of release 9's time): 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
 only while the phone charges (or when you tap "Work on songs now"), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.

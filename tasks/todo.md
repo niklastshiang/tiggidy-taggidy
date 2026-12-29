@@ -37,8 +37,14 @@ from the kickoff follows below.
       the notes are drafts for the owner; the time per song waits for the phone.
 - [ ] Checkpoint `app-shell`, `scripts/check.sh task` green, coverage kept.
 - [ ] **lyrics-24**: Phone and owner: the real app timed, release 9 first; screen off and locked longer; app opened and left (criterion 4).
+      Pixel 9 Pro XL, 2026-12-29, debug build, service in the background, screen on, charging, battery 35 degrees at the start, one
+      song of 3:37: release 9 10 min 9 s and 2.6 GB (`VmHWM`), release 10 3 min 58 s and 1.2 GB, 3 threads on CPUs 4 to 6, no
+      reopening. 19 of 21 lines start within 0.02 s of release 9's, one is 0.16 s and one 1.78 s apart. The Pixel 6 is open.
 - [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).
-- [ ] **app-shell-181**: Owner: time per song, licence line, notice title, news sentence.
+      Pixel 9 Pro XL, 2026-12-29: database 23 to 25 whole, 734 songs and the settings kept, the old file gone, the others there, the
+      notice names 26 MB. Open: the download by itself, which that network's firewall kept from starting (the owner looks at it with
+      the draft release's APK), and the Pixel 6.
+- [ ] **app-shell-181**: Owner: time per song ("about 5 minutes", owner, 2026-12-29), licence line, notice title, news sentence.
 
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting
 

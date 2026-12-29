@@ -460,8 +460,8 @@ Third answer of the same day, "ja", to two questions:
 
 ## Open points
 
-- **The time per song** in the app's texts and the README: decided after the real app has been timed (*Success Criteria* 4).
-  Claude's recommendation: the measured figure, rounded up.
+- **The time per song** in the app's texts and the README: "about 5 minutes" (owner, 2026-12-29, by card), after one song of 3:37 took
+  3 min 58 s on a Pixel 9 Pro XL. *Success Criteria* 4 (three songs on the Pixel 6, screen off) is still open.
 - **The reworded EN licence line** ("published without a licence text"): to be settled with the release texts.
 - **The notice's title** on an upgrade (16): the wording, to be settled with the release texts.
 - **The news:** which point of release 10's entry gets the sentence on the new download, and its wording (20), settled with

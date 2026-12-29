@@ -264,7 +264,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Arbeiten, während das Handy lädt</string>
-    <string name="setup_battery_text">Das Takten der Songtexte dauert etwa 10 Minuten pro Song. Android erlaubt das im Hintergrund nur mit der Akkueinstellung „Uneingeschränkt“.</string>
+    <string name="setup_battery_text">Das Takten der Songtexte dauert etwa 5 Minuten pro Song. Android erlaubt das im Hintergrund nur mit der Akkueinstellung „Uneingeschränkt“.</string>
     <string name="setup_battery_action">Auf „Uneingeschränkt“ stellen</string>
     <string name="setup_battery_state_off">Akku: Optimiert</string>
     <string name="setup_battery_state_on">Akku: Uneingeschränkt</string>
@@ -462,7 +462,7 @@
         <item quantity="other">%1$d Songs warten auf die Taktung.</item>
     </plurals>
     <string name="sync_none">Noch wartet kein Song auf die Taktung.</string>
-    <string name="sync_cost">Das Takten eines Songs dauert etwa 10 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
+    <string name="sync_cost">Das Takten eines Songs dauert etwa 5 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
     <string name="sync_stop">Bei %1$d %% Akku hört die App auf, wenn das Handy nicht lädt.</string>
     <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Taktung, nur die Suche nach neuen Songs und nach Songtexten, Tags und Covern läuft.</string>
     <string name="sync_no_battery">Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
@@ -787,7 +787,7 @@
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
     <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst. Eine große Plattensammlung braucht viele Nächte am Ladegerät.</string>
     <string name="settings_work_check">Zeiten von LRCLIB am Handy prüfen</string>
-    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“</string>
+    <string name="settings_work_check_sub">Etwa 5 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“</string>
     <string name="settings_interval_title">Außerdem nach neuen Songs suchen alle</string>
     <string name="settings_interval_15">15 Min.</string>
     <string name="settings_interval_60">1 Std.</string>

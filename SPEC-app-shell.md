@@ -86,8 +86,8 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
 - **Work on songs now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
-  dialog that says what happens and what it costs (how many songs wait, and only when some do, about 10 minutes of
-  work per song (the owner's figure since release 8, `sync_cost`; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
+  dialog that says what happens and what it costs (how many songs wait, and only when some do, about 5 minutes of
+  work per song (`sync_cost`; about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
   work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
   `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
   loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when
@@ -149,7 +149,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
   rule was a fixed 1000 px (as of 2026-12-02).
 - **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
-  the line "about 10 minutes per song, while charging or with Work on songs now" (SPEC-pipeline, "Checking LRCLIB's
+  the line "about 5 minutes per song, while charging or with Work on songs now" (SPEC-pipeline, "Checking LRCLIB's
   synced lyrics on the phone").
 - **Work: the choice "Just do it" / "Ask first"** (release 7, app-shell-76): a real radio group at the top of the section "Work" showing the present mode; switching back to "Just do it" with suggestions waiting asks first (SPEC-suggestions, app-shell-76).
 - **Grouping of new songs:** week (default), day, month.

@@ -16,7 +16,7 @@ All three tags are off until you switch them on.
 
 ### Changed
 
-- **Lyrics are timed with less work:** a smaller model, HTD_16k, separates the vocals, stretches nobody sings in are skipped, and the
+- **Lyrics are timed in less than half the time** (measured with one song): a smaller model, HTD_16k, separates the vocals, stretches nobody sings in are skipped, and the
   models run on the phone's faster cores. After the update the app removes the old model and downloads the new one by itself: 26 MB,
   on a network without a data limit, if you had agreed to the lyrics' models. Until it has arrived, no song is timed on the phone.
 - **Larger covers:** the three steps of "Cover quality" are 500, 800 and 1000 pixels now (they were 500, 600 and 800). If you never
@@ -29,7 +29,13 @@ All three tags are off until you switch them on.
 
 ### Tried
 
-- To be written after the test on the phone, with the time per song.
+- On a Pixel 9 Pro XL with Android 17, as a second app, with changes to one test song only. The update over release 9 kept all 734
+  songs and the settings; none of the 1,586 audio files changed in size or time.
+- Timing the lyrics of that song (3:37) took 3 min 58 s; release 9 needed 10 min 9 s. At the most the app used 1.2 GB of memory
+  instead of 2.6. One run each, with the screen on.
+- A cover of 2000 pixels was made smaller and undone byte for byte.
+- Not tried on a phone: measuring and writing the loudness, writing the album artist and the disc number, the new model's download
+  by itself, and how long timing takes on a Pixel 6.
 
 ### Known
 

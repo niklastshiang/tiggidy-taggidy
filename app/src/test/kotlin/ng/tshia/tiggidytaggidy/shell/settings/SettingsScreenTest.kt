@@ -531,7 +531,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Check LRCLIB’s times on the phone").assertIsOff()
         compose
             .onNodeWithText(
-                "About 10 minutes per song, only while charging or with “Work on songs now”",
+                "About 5 minutes per song, only while charging or with “Work on songs now”",
             )
             .assertExists()
         compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
@@ -839,7 +839,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Zeiten von LRCLIB am Handy prüfen").assertExists()
         compose
             .onNodeWithText(
-                "Etwa 10 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“",
+                "Etwa 5 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“",
             )
             .assertExists()
         compose.onNodeWithText("Außerdem nach neuen Songs suchen alle").assertExists()
