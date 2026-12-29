@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,13 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,45 +37,60 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 
 /**
- * The news window while [controller] has one: drawn in front of whatever screen is there (a
- * dialog), closed by the button, Back or a tap beside it, all the same way (SPEC-whats-new 7).
+ * The news window while [controller] has one: drawn in front of whatever screen is there (a sheet
+ * from the bottom edge), closed by a swipe down, the button, Back or a tap above it, all the same
+ * way (SPEC-whats-new 7 and 9).
  */
 @Composable
 fun NewsRoute(controller: NewsController) {
     val window by controller.shown.collectAsState()
-    window?.let { NewsDialog(it, onClose = controller::close) }
+    window?.let { NewsSheet(it, onClose = controller::close) }
 }
 
 /**
- * The window as a dialog. The tick is kept here until the window is closed; [onClose] gets it as it
- * stands. An `AlertDialog` and not the drawing's bottom sheet (SPEC-whats-new, "As built").
+ * The window as a sheet: half of it at first, all of it after a swipe up. The tick is kept here
+ * until the window is closed; [onClose] gets it as it stands.
  */
 @Composable
-fun NewsDialog(window: NewsWindow, onClose: (tick: Boolean) -> Unit) {
+fun NewsSheet(window: NewsWindow, onClose: (tick: Boolean) -> Unit) {
     var tick by rememberSaveable { mutableStateOf(window.tick) }
-    AlertDialog(
-        onDismissRequest = { onClose(tick) },
-        confirmButton = {
-            Button(
-                onClick = { onClose(tick) },
-                Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Text(
-                    stringResource(R.string.news_close),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
-        },
-        text = { NewsBody(window.entries, tick, onTick = { tick = it }) },
-    )
+    TiggidySheet(onClosed = { onClose(tick) }) { close ->
+        NewsContent(window.entries, tick, onTick = { tick = it }, onClose = close)
+    }
+}
+
+/** What stands in the sheet: the entries and the tick, and under them the button. */
+@Composable
+private fun ColumnScope.NewsContent(
+    entries: List<NewsEntry>,
+    tick: Boolean,
+    onTick: (Boolean) -> Unit,
+    onClose: () -> Unit,
+) {
+    Box(Modifier.weight(1f, fill = false).padding(horizontal = 24.dp)) {
+        NewsBody(entries, tick, onTick)
+    }
+    Button(
+        onClick = onClose,
+        Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 24.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(
+            stringResource(R.string.news_close),
+            fontSize = 17.sp,
+            fontWeight = FontWeight(650),
+        )
+    }
 }
 
 /**
  * What the window holds: the entries, newest first, in one scroll, and under the scroll the tick,
- * so that it is always in reach. Drawn alone by the picture tests.
+ * so that it is in reach however long the news are.
  */
 @Composable
 fun NewsBody(entries: List<NewsEntry>, tick: Boolean, onTick: (Boolean) -> Unit) {
@@ -158,10 +171,7 @@ private fun NewsEntryView(entry: NewsEntry) {
     }
 }
 
-/**
- * The dialog's own surface, for the picture tests that draw [NewsBody] and the button without a
- * window.
- */
+/** The window at its full height without a window of its own, for the picture and layout tests. */
 @Composable
 fun NewsPanel(
     entries: List<NewsEntry>,
@@ -169,23 +179,5 @@ fun NewsPanel(
     onTick: (Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
-    Surface(
-        shape = AlertDialogDefaults.shape,
-        color = AlertDialogDefaults.containerColor,
-        tonalElevation = AlertDialogDefaults.TonalElevation,
-    ) {
-        Column(Modifier.padding(24.dp)) {
-            Box(Modifier.weight(1f, fill = false)) { NewsBody(entries, tick, onTick) }
-            Button(
-                onClick = onClose,
-                Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Text(
-                    stringResource(R.string.news_close),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
-        }
-    }
+    TiggidySheetSurface { NewsContent(entries, tick, onTick, onClose) }
 }
