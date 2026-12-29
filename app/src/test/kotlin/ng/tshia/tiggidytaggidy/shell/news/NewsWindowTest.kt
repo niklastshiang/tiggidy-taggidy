@@ -2,16 +2,29 @@ package ng.tshia.tiggidytaggidy.shell.news
 
 import android.app.Dialog
 import androidx.activity.ComponentDialog
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
@@ -30,8 +43,9 @@ import org.robolectric.shadows.ShadowDialog
 
 /**
  * The window (SPEC-whats-new 2, 4, 7): what it shows, its heading and the tick's role for
- * accessibility, and that the button, Back and a tap beside it are one close that sets the tick as
- * it stands.
+ * accessibility, and that a swipe down, the button, Back and a tap above it are one close that sets
+ * the tick as it stands. And the sheet (9): half of it at first, all of it after a swipe up, gone
+ * after one swipe down from either height.
  */
 @RunWith(RobolectricTestRunner::class)
 class NewsWindowTest {
@@ -43,9 +57,87 @@ class NewsWindowTest {
     private fun show(tick: Boolean = true, entries: List<NewsEntry> = listOf(entry)) {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                NewsDialog(NewsWindow(entries, tick), onClose = { closed += it })
+                NewsSheet(NewsWindow(entries, tick), onClose = { closed += it })
             }
         }
+    }
+
+    /** The sheet's handle, the node that carries its actions for a screen reader. */
+    private val handle = SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+
+    /** To its full height, where the tick and the button are on the screen. */
+    private fun expand() {
+        compose
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+            .performSemanticsAction(SemanticsActions.Expand)
+        compose.waitForIdle()
+        compose.onNodeWithText("Got it").assertIsDisplayed()
+    }
+
+    private fun pullHandleDown(by: Dp, millis: Long) {
+        compose.onNode(handle).performTouchInput {
+            swipe(center, center + Offset(0f, by.toPx()), millis)
+        }
+        compose.waitForIdle()
+    }
+
+    private fun back() {
+        val dialog: Dialog? = ShadowDialog.getLatestDialog()
+        assertNotNull(dialog)
+        compose.runOnUiThread {
+            (dialog as ComponentDialog).onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun itOpensHalfWayAndASwipeUpShowsAllOfIt() {
+        show()
+        compose.onNodeWithText("New in version 7").assertIsDisplayed()
+        compose.onNodeWithText("Got it").assertIsNotDisplayed()
+        compose.onNodeWithText("New in version 7").performTouchInput {
+            swipe(center, center - Offset(0f, 200.dp.toPx()), 200)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Got it").assertIsDisplayed()
+        compose.onNodeWithText("Tell me again after the next update").assertIsDisplayed()
+        assertEquals(emptyList<Boolean>(), closed)
+    }
+
+    @Test
+    fun aSwipeDownFromHalfWayTakesItAway() {
+        show()
+        pullHandleDown(200.dp, millis = 200)
+        assertEquals(listOf(true), closed)
+    }
+
+    @Test
+    fun oneSwipeDownFromTheFullHeightTakesItAwayWithTheTickAsItStands() {
+        show()
+        expand()
+        compose.onNodeWithText("Tell me again after the next update").performClick()
+        pullHandleDown(150.dp, millis = 300)
+        assertEquals(listOf(false), closed)
+    }
+
+    @Test
+    fun aSlipOfTheFingerAtTheFullHeightLeavesItOpen() {
+        show()
+        expand()
+        pullHandleDown(30.dp, millis = 1_000)
+        assertEquals(emptyList<Boolean>(), closed)
+        compose.onNodeWithText("Got it").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTapAboveItIsTheSameClose() {
+        show()
+        // The sheet's own window: the screen behind it has a root of its own.
+        compose.onNode(isRoot() and hasAnyDescendant(handle)).performTouchInput {
+            click(Offset(centerX, 20f))
+        }
+        compose.waitForIdle()
+        assertEquals(listOf(true), closed)
     }
 
     @Test
@@ -83,31 +175,38 @@ class NewsWindowTest {
     @Test
     fun theButtonClosesWithTheTickSetByDefault() {
         show()
+        expand()
         compose.onNodeWithText("Got it").assertHasClickAction().performClick()
+        compose.waitForIdle()
         assertEquals(listOf(true), closed)
     }
 
     @Test
     fun aTickTakenOutIsWhatTheCloseSays() {
         show()
+        expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
         compose.onNodeWithText("Tell me again after the next update").assertIsOff()
         compose.onNodeWithText("Got it").performClick()
+        compose.waitForIdle()
         assertEquals(listOf(false), closed)
     }
 
     @Test
-    fun backIsTheSameCloseWithTheTickAsItStands() {
+    fun oneBackAtTheFullHeightIsTheSameCloseWithTheTickAsItStands() {
         show()
+        expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
         compose.waitForIdle()
-        val dialog: Dialog? = ShadowDialog.getLatestDialog()
-        assertNotNull(dialog)
-        compose.runOnUiThread {
-            (dialog as ComponentDialog).onBackPressedDispatcher.onBackPressed()
-        }
-        compose.waitForIdle()
+        back()
         assertEquals(listOf(false), closed)
+    }
+
+    @Test
+    fun backHalfWayIsTheSameClose() {
+        show()
+        back()
+        assertEquals(listOf(true), closed)
     }
 
     @Test
@@ -133,6 +232,7 @@ class NewsWindowTest {
             )
         compose.setContent { TiggidyTheme(darkTheme = false) { NewsRoute(news) } }
         compose.onNodeWithText("New in version 7").assertExists()
+        expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
         compose.onNodeWithText("Got it").performClick()
         compose.waitForIdle()

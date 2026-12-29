@@ -38,8 +38,8 @@ fun newsStore(context: Context) =
  * The state holder of the news window, without Compose. It decides once, when it is built (the
  * start of the app), whether the window shows ([decideNews]); a setup that ends later in the run
  * does not ask again. [wanted] and [setWanted] are the tick, which is the setting "News after an
- * update". Closing, however it comes (the button, Back, a tap beside), is [close]: the tick is set
- * as it stands and the version is set. Nothing here runs in the background.
+ * update". Closing, however it comes (a swipe down, the button, Back, a tap above), is [close]: the
+ * tick is set as it stands and the version is set. Nothing here runs in the background.
  */
 class NewsController(
     private val store: NewsStore,

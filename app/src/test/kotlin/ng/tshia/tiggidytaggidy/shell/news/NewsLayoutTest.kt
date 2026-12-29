@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy.shell.news
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,7 +13,6 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,15 +49,8 @@ class NewsLayoutTest {
         RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) {
-                        NewsPanel(
-                            entries,
-                            tick = true,
-                            onTick = {},
-                            onClose = {},
-                        )
-                    }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    NewsPanel(entries, tick = true, onTick = {}, onClose = {})
                 }
             }
         }

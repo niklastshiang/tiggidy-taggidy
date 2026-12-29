@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,7 +19,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import java.io.File
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertTrue
@@ -32,9 +30,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Draws the news window's panel (the dialog's own surface, on a scrim) in native graphics, light
- * and dark, at font scale 1.0 and 2.0, with one entry, with two (the skipped release below the
- * newest) and with the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
+ * Draws the news window's panel (the sheet at its full height, on a scrim) in native graphics,
+ * light and dark, at font scale 1.0 and 2.0, with one entry, with two (the skipped release below
+ * the newest) and with the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
  * `docs/drawings/release7/whats-new.html`). The asserts are only that something was drawn.
  */
 abstract class NewsPictures(private val lang: String) {
@@ -73,11 +71,9 @@ abstract class NewsPictures(private val lang: String) {
                         ) {
                             Box(
                                 Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
-                                contentAlignment = Alignment.Center,
+                                contentAlignment = Alignment.BottomCenter,
                             ) {
-                                Box(Modifier.padding(horizontal = 20.dp, vertical = 40.dp)) {
-                                    NewsPanel(now.entries, now.tick, onTick = {}, onClose = {})
-                                }
+                                NewsPanel(now.entries, now.tick, onTick = {}, onClose = {})
                             }
                         }
                     }

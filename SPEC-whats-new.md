@@ -14,9 +14,13 @@ Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with C
    is still remembered, so switching it on again does not bring old news.
 5. **Settings,** at the end (since release 9 on the page "About", since release 12 without a heading of its own): the switch "News after an update", and "What is new", which opens the window at any time.
 6. **Release 6 remembers no version:** a completed setup without one is an update, an incomplete setup is a fresh install.
-7. Closing by button, Back or a tap beside it are the same: the tick counts as it stands. When the process dies while the
+7. Closing by a swipe down (since release 12), button, Back or a tap above it are the same: the tick counts as it stands. When the process dies while the
    window is open, it comes once more.
 8. From release 7 on the checklist of a release asks for the entry, and a check fails when the current version has none.
+
+9. **Since release 12 a sheet from the bottom edge,** as wide as the phone (owner, 2026-12-29: the card was too narrow; "wenn man
+   nach oben wischt alles anzeigt und wenn man sie nach unten wegwischt, ist sie weg"). A swipe up shows all of it, a swipe
+   down takes it away. "The sheet", below.
 
 ## Claude's choices, for the owner
 
@@ -56,7 +60,7 @@ made once, when the app starts (the view model's first build), from the version 
 | The job, the alignment service, a notification, the shell's tap on it | none of them reads or writes the number or the tick | never from them |
 | The switch "News after an update" | changes the tick only, at once; no window, no number | no |
 | The button "What is new" | opens the window with the newest entry; closing it sets the tick as it stands and never lowers the number | yes, on purpose |
-| The tick in the window | kept in the window until it is closed (by the button, Back or a tap beside it: one path) | |
+| The tick in the window | kept in the window until it is closed (by a swipe down, the button, Back or a tap above it: one path) | |
 | The process dies with the window open | nothing was set (the number and the tick are set at the close) | once more at the next start |
 | The activity is recreated (turn of the screen) | the view model keeps the window, the tick in it and its scroll | the same one |
 
@@ -73,7 +77,7 @@ tick on again brings no old news.
   first, each with its own label and catcher, below each other in one scroll; the tick and the button stay below the
   scroll, so they are always reachable. (As built; owner not asked.)
 - "What is new" in the settings shows the newest entry only, not the skipped ones. (As built; owner not asked.)
-- The window is an `AlertDialog`-style dialog and not the drawing's bottom sheet: `ModalBottomSheet` is experimental in
+- Until release 11 (replaced by "The sheet", below): the window is an `AlertDialog`-style dialog and not the drawing's bottom sheet: `ModalBottomSheet` is experimental in
   the version in use, and `MarksDialog` and the models' consent made the same choice. Content and order are the
   drawing's (`docs/drawings/release7/whats-new.html`). (As built; owner not asked.)
 - The tick of the window is set at the close, not at each tap; the switch in the settings is set at each tap.
@@ -81,6 +85,20 @@ tick on again brings no old news.
 - The settings' section is called "News" ("Neuigkeiten"), holds the switch and the button "What is new", and is the last one,
   below "About" (since release 9 on that tile's page). (As built; owner not asked.) Since release 12 the two rows come first on
   the page "About", without a heading (the draft the owner approved on 2026-12-28).
+
+### The sheet (9, app-shell-185, 2026-12-29)
+
+- It opens half way up the screen, with the version, the catcher and the first points; the tick and the button come into view
+  with the swipe up, which also begins on the text. At the full height the news scroll between the handle and the tick.
+- One swipe down takes it away from the full height as well. material3 stops half way there, on Back too; the owner asked for "weg",
+  so the app lets it go on. A pull under 56 dp that is let go slowly returns to where it was.
+- `ModalBottomSheet` is still `@ExperimentalMaterial3Api` in material3 1.5.0 (its API file read 2026-12-29). The owner's wish needs a
+  sheet, so the one place that opts in is `shell/parts/Sheet.kt`; the other dialogs that name it as a reason stay dialogs, he did
+  not ask for them.
+- Tests: `NewsWindowTest` (both swipes, a slip of the finger, Back and a tap above it at their heights, the tick), `NewsLayoutTest` and
+  `NewsPictures` (the full height).
+- **Phone steps:** "What is new" on the page "About": swipe up on the text, scroll to the end, swipe down in one go; the same with
+  Back, and with the system's animations off.
 
 ### The check for a missing entry (8)
 

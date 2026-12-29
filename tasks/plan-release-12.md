@@ -21,6 +21,11 @@ Confirmed by the owner on 2026-12-28 ("passt"), the way to the trash included.
 - [x] **duplicates-3**: the trash, the way back, and what is remembered of both.
 - [x] **app-shell-164**: the card, the two pages, the question, the log.
 
+## The news as a sheet (`SPEC-whats-new.md`, 9)
+
+- [x] **app-shell-185**: the news after an update come up from the bottom edge, half way at first; a swipe up shows all, one swipe
+      down takes them away (owner, 2026-12-29).
+
 ## Release 11 taken over (`SPEC-languages.md`)
 
 - [x] **app-shell-174**: release 11's branch (#19) merged; the 200 new texts and search words in the nine languages, the words for
