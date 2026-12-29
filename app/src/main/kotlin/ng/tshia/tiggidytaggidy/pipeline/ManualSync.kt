@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.content.Context
+import android.net.Uri
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.JournalKind
@@ -40,6 +41,7 @@ fun alignmentStep(
         { manual -> start(context, manual) },
         { settingsStore(context).lyricsWanted },
         { manual -> journalRefusal(context, manual) },
+        { songsToHear(context, genre, canWrite) },
     )
 }
 
@@ -98,10 +100,20 @@ private fun genreWaiting(
         } else {
             emptySet()
         }
+    return songsToHear(context, genre, canWrite, except = aligning)
+}
+
+/** The songs that wait to be heard for their genre, without those in [except]. */
+private fun songsToHear(
+    context: Context,
+    genre: GenreHearing,
+    canWrite: (Song) -> Boolean,
+    except: Set<Uri> = emptySet(),
+): Int {
     // A song that waits for the app's write grant is no work for the service (SPEC-write-grants 3).
     val asleep = SongQueue(QueueDatabase.shared(context)).waitingUris()
     return genre.pending(existingSongsStore(context).workOnExisting).count {
-        it.song.uri !in aligning && it.song.uri !in asleep && canWrite(it.song)
+        it.song.uri !in except && it.song.uri !in asleep && canWrite(it.song)
     }
 }
 

@@ -20,7 +20,7 @@ done
 mkdir -p work/core
 status=0
 cargo run --release --locked --manifest-path ../../core/Cargo.toml --example evaluate_speed -- \
-  work/eval.tsv models work/accuracy work/wrong-texts work/core "$@" 2>&1 | tee work/core.log || status=1
+  work/eval.tsv models work/accuracy work/wrong-texts work/core "$@" 2>&1 | tee -a work/core.log || status=1
 {
   python3 table.py work/eval.tsv work/core/accuracy
   python3 wrong_table.py work/eval.tsv work/core/wrong-texts

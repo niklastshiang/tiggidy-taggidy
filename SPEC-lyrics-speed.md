@@ -211,7 +211,8 @@ SHA-256. The implementation checks that download once more when the app's manife
     start it for alignment, songs that wait for their timing and checks of LRCLIB's times stay as they are in the memory.
     So do songs already aligned whose lines wait for a write grant: `AlignmentLoop` reads `memory.aligned` only while
     `alignWanted`, so their write waits for the new file too. LRCLIB's synced lyrics are written as before; genre and mood
-    are heard as before. **Timing stays off until the phone has reached a network without a data limit and the file has
+    are heard as before, also for a song that waits for its timing as well (`AfterRun` asks for all songs to hear while a file is
+    missing; review of 2026-12-29). **Timing stays off until the phone has reached a network without a data limit and the file has
     arrived**, and the notice says so (16).
 15. **A download that fails or is stopped** is as today: the part file stays and is resumed with `Range`; a passing failure is
     retried with backoff; a wrong file is deleted and reported. Songs keep waiting.

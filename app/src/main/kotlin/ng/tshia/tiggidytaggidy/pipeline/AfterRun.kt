@@ -10,6 +10,10 @@ import android.util.Log
  * and the service it starts is told so) and the lyrics' model files. Songs to hear for their genre
  * (SPEC-genre-mood 8, 9) need the phone plugged in whatever the run, and need neither the lyrics
  * nor their models. A refused start is logged; the next run tries again.
+ *
+ * The battery's state counts a song that waits for both with the alignment alone. While the lyrics'
+ * models are missing it cannot be aligned, so all songs [toHear] are asked for then, that one among
+ * them: its genre does not wait for a file it does not need (SPEC-lyrics-speed 14).
  */
 class AfterRun(
     private val battery: BatteryCheck,
@@ -19,6 +23,8 @@ class AfterRun(
     private val lyricsWanted: () -> Boolean = { true },
     /** Told when the system refused the start, with the run's kind (SPEC-status F3). */
     private val refused: (manual: Boolean) -> Unit = {},
+    /** The songs to hear for their genre, those that wait for their alignment too among them. */
+    private val toHear: () -> Int = { 0 },
 ) {
     /** Runs the step; true when the service was started. */
     fun run(manual: Boolean = false): Boolean {
@@ -29,7 +35,7 @@ class AfterRun(
         val canAlign = toAlign > 0 && (manual || plugged)
         val canHear = state.genre > 0 && plugged
         if (!canAlign && !canHear) return false
-        if (!canHear && !modelsReady()) {
+        if (!canHear && !modelsReady() && !(plugged && toHear() > 0)) {
             Log.i(TAG, "songs wait for alignment, but the model files are not ready")
             return false
         }
