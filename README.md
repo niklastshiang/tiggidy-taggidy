@@ -518,7 +518,6 @@ as the Gradle property `tiggidy.acoustid.client`.
   <img src="docs/badges/origin-built-with.svg" alt="built with Claude Code" />
   <img src="docs/badges/origin-code.svg" alt="code: 100% AI" />
   <img src="docs/badges/origin-decisions.svg" alt="decisions: 100% human" />
-  <img src="docs/badges/origin-ai-cost.svg" alt="AI cost at API prices" />
   <img src="docs/badges/origin-tokens.svg" alt="tokens used" />
 </p>
 

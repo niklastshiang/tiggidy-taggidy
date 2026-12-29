@@ -41,14 +41,20 @@ class Figures(unittest.TestCase):
 
 
 class Badges(unittest.TestCase):
-    FACTS = {"version": "1", "rust": "96", "kotlin": "98", "ai_cost": "≈ 300 USD", "ai_tokens": "850 M"}
+    FACTS = {"version": "1", "rust": "96", "kotlin": "98", "ai_tokens": "850 M"}
 
     def test_the_rows_carry_the_measured_figures(self):
         rows = badges.rows(self.FACTS)
         self.assertIn(("coverage", "coverage", "Rust 96% · Kotlin 98%"), rows["facts"])
         self.assertIn(("version", "release", "1"), rows["facts"])
-        self.assertIn(("ai-cost", "AI cost", "≈ 300 USD"), rows["origin"])
         self.assertIn(("tokens", "tokens", "850 M"), rows["origin"])
+
+    def test_the_cost_is_no_badge(self):
+        # owner, 2026-12-29: the cost stays in the README's text, not in a badge
+        self.assertEqual(
+            ["built-with", "code", "decisions", "tokens"],
+            [file for file, _, _ in badges.rows(self.FACTS)["origin"]],
+        )
 
     def test_no_two_badges_share_a_file_name(self):
         names = [f"{row}-{file}" for row, items in badges.rows(self.FACTS).items() for file, _, _ in items]

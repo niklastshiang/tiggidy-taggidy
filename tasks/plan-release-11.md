@@ -16,7 +16,7 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 
 ## Open
 
-- [ ] The first paragraph of `tasks/release-11-notes.md` settled with the owner; then its comment no longer says DRAFT.
+- [x] The first paragraph of `tasks/release-11-notes.md` settled with the owner (2026-12-29, approved as proposed); its comment no longer says DRAFT.
 
 - [ ] The phone steps at the end of `SPEC-languages.md`.
 - [x] The news of release 10 (2026-12-28) and the texts of its faster timing and covers (2026-12-29) in the nine languages.
