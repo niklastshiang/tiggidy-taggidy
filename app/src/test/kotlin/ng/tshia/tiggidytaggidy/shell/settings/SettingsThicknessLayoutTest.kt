@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -90,10 +89,10 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
      */
     private fun ink(node: SemanticsNodeInteraction): Float {
         val pixels = node.captureToImage().toPixelMap()
-        val ground = pixels[0, 0].luminance()
+        val ground = pixels[0, 0].green
         val contrasts =
             (0 until pixels.height).flatMap { y ->
-                (0 until pixels.width).map { x -> abs(pixels[x, y].luminance() - ground) }
+                (0 until pixels.width).map { x -> abs(pixels[x, y].green - ground) }
             }
         return contrasts.sum() / contrasts.max()
     }
