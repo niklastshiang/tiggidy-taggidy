@@ -320,7 +320,9 @@ fun ListScreen(
                         ),
                 ) {
                     item(key = "head") {
-                        Column(Modifier.animateItem(null, placement, null)) {
+                        // Never without a height: a lazy list skips such a first item, takes itself
+                        // for scrolled and keeps the pull at its top to itself (SPEC-pull-to-start).
+                        Column(Modifier.animateItem(null, placement, null).heightIn(min = 1.dp)) {
                             // What the app is doing and what it needs is said above the songs only.
                             if (!suggestions) {
                                 StatusSlot(

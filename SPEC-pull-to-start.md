@@ -20,6 +20,9 @@ his choice of the same day, out of three. What is marked *Claude's choice* is fo
    status card alone.
 6. **The button stays** as it is, dialog and Easter egg included. It is also the way for those who cannot pull (a screen reader).
 
+7. **With nothing above the songs** (no card, no notice) the pull works as well: the head of the list is at least 1 dp high, because a lazy list
+   whose first item has no height takes itself for scrolled and swallows the pull (found by the tests, 2026-12-30).
+
 ## Who can start it (CLAUDE.md, "Triggers")
 
 Only a finger that pulls past the threshold and lets go. A list that scrolls by itself (a notice comes, the order changes), a fling and the app's own
