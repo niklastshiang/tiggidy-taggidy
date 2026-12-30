@@ -199,6 +199,7 @@ class ListStateBuilder(
             bpmWanted = BarItem.BPM in input.settings.barItems,
             loudnessWanted = BarItem.LOUDNESS in input.settings.barItems,
             manualMetered = input.settings.manualMetered,
+            modelsMetered = input.settings.modelsMetered,
             emptyReason = emptyReason(input),
             emptyBlockedBy =
                 if (input.songs.isEmpty()) blockingRequirements(input) else emptyList(),

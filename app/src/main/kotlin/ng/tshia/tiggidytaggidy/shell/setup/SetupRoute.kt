@@ -100,6 +100,7 @@ fun SetupRoute(
                 onSelectCoverImprove = flow::selectCoverImprove,
                 onConfirmBar = { scope.launch { flow.confirmBar() } },
                 barNotSaved = barNotSaved,
+                onSelectModelsMetered = { scope.launch { flow.setModelsMetered(it) } },
             )
         SetupState.Scanning -> ScanScreen(progress ?: ScanProgress(0, 0), modifier)
         SetupState.Done -> LaunchedEffect(Unit) { onDone() }

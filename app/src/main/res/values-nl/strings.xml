@@ -441,15 +441,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Songtekstmodellen downloaden</string>
     <string name="setup_models_text">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_text_metered">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_models_part_text">Om songteksten op de telefoon zelf te synchroniseren, mist de app nog een deel van de modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_part_text_metered">Om songteksten op de telefoon zelf te synchroniseren, mist de app nog een deel van de modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_models_action">Downloaden</string>
     <string name="setup_models_state_off">Niet gedownload</string>
     <string name="setup_models_state_waiting">Wacht op een netwerk zonder datalimiet</string>
+    <string name="setup_models_state_waiting_metered">Wacht op een netwerk</string>
     <string name="setup_models_state_waiting_part">Wacht op een netwerk zonder datalimiet: nog %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Wacht op een netwerk: nog %1$s</string>
     <string name="setup_models_state_downloading">Downloaden: %1$s van %2$s</string>
     <string name="setup_models_state_on">Gedownload</string>
     <string name="setup_genre_mood_title">Modellen voor genre en sfeer</string>
     <string name="setup_genre_mood_text">Om genre en sfeer op de telefoon zelf op het gehoor te herkennen, downloadt de app één keer drie modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_genre_mood_text_metered">Om genre en sfeer op de telefoon zelf op het gehoor te herkennen, downloadt de app één keer drie modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_genre_mood_licence">Van de Music Technology Group, Barcelona; vrij voor niet-commercieel gebruik (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -510,8 +515,10 @@
     <string name="notice_models_title">Songtekstmodellen niet gedownload</string>
     <string name="notice_model_title">Nieuw songtekstmodel niet gedownload</string>
     <string name="notice_models_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="notice_models_text_metered">%1$s, ook met mobiele data.</string>
     <string name="list_genre_mood_title">Genre en sfeer</string>
     <string name="list_genre_mood_text">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, alleen zonder datalimiet.</string>
+    <string name="list_genre_mood_text_metered">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, ook met mobiele data.</string>
     <string name="list_not_now">Niet nu</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d nummer kon niet worden ontgrendeld om te schrijven</item>
@@ -975,6 +982,9 @@
     <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
     <string name="settings_models_title">Songtekstmodellen</string>
+    <string name="settings_models_metered">Modellen ook met mobiele data downloaden</string>
+    <string name="settings_models_metered_off">Uit: de download wacht op een netwerk zonder datalimiet.</string>
+    <string name="settings_models_metered_on">Aan: de download mag ook mobiele data gebruiken.</string>
     <string name="settings_model_aligner">Synchronisatie (MMS)</string>
     <string name="settings_model_separation">Zang scheiden (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -990,6 +1000,7 @@
     <string name="model_problem_wrong_next">De app heeft het weggegooid. Tik op Downloaden om het nog eens te proberen. Mislukt het weer, dan helpt alleen een update van de app.</string>
     <string name="model_problem_interrupted">de download is onderbroken</string>
     <string name="model_problem_interrupted_next">Wat al binnen is, blijft bewaard. De app gaat vanzelf verder zodra er een netwerk zonder datalimiet is.</string>
+    <string name="model_problem_interrupted_next_metered">Wat al binnen is, blijft bewaard. De app gaat vanzelf verder zodra er een netwerk is.</string>
     <string name="model_problem_space">niet genoeg ruimte</string>
     <string name="model_problem_space_next">Maak ruimte vrij op de telefoon. Daarna gaat de app vanzelf verder.</string>
     <string name="model_problem_other">de download is niet gelukt</string>
@@ -997,6 +1008,7 @@
     <string name="settings_model_delete">Modellen verwijderen</string>
     <string name="settings_consent_title">Songtekstmodellen downloaden?</string>
     <string name="settings_consent_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi). De download begint zodra zo’n netwerk er is.</string>
+    <string name="settings_consent_text_metered">%1$s, ook met mobiele data. De download begint zodra er een netwerk is.</string>
     <string name="notice_storage_short">Weinig ruimte: er kunnen geen nummers worden gewijzigd</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, niet-commercieel. HTD_16k van KTibow: opgegeven als MIT, maar gepubliceerd zonder licentietekst. De licenties van de modellen waarvan het heeft geleerd, zijn onduidelijk, mogelijk niet-commercieel.</string>
     <string name="settings_delete_title">Songtekstmodellen verwijderen?</string>
@@ -1014,6 +1026,7 @@
     <string name="settings_gm_consent_licence">Licentie</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · niet-commercieel</string>
     <string name="settings_gm_consent_wifi">Alleen op een netwerk zonder datalimiet (meestal wifi). Je kunt de modellen altijd weer verwijderen.</string>
+    <string name="settings_gm_consent_metered">Ook met mobiele data. Je kunt de modellen altijd weer verwijderen.</string>
     <string name="settings_gm_delete_title">Modellen voor genre en sfeer verwijderen?</string>
     <string name="settings_gm_delete_text">Er komt %1$s vrij. Genre en sfeer worden niet op de telefoon herkend tot de modellen opnieuw zijn gedownload.</string>
     <string name="settings_undo_title">Ongedaan maken</string>

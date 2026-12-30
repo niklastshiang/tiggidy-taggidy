@@ -473,15 +473,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Descarcă modelele de versuri</string>
     <string name="setup_models_text">Ca să sincronizeze versurile chiar pe telefon, aplicația descarcă o dată două modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_models_text_metered">Ca să sincronizeze versurile chiar pe telefon, aplicația descarcă o dată două modele: %1$s, și prin date mobile.</string>
     <string name="setup_models_part_text">Ca să sincronizeze versurile chiar pe telefon, aplicației îi mai lipsește o parte din modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Ca să sincronizeze versurile chiar pe telefon, aplicației îi mai lipsește o parte din modele: %1$s, și prin date mobile.</string>
     <string name="setup_models_action">Descarcă</string>
     <string name="setup_models_state_off">Nedescărcate</string>
     <string name="setup_models_state_waiting">Se așteaptă o rețea fără limită de date</string>
+    <string name="setup_models_state_waiting_metered">Se așteaptă o rețea</string>
     <string name="setup_models_state_waiting_part">Se așteaptă o rețea fără limită de date: încă %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Se așteaptă o rețea: încă %1$s</string>
     <string name="setup_models_state_downloading">Se descarcă: %1$s din %2$s</string>
     <string name="setup_models_state_on">Descărcate</string>
     <string name="setup_genre_mood_title">Modele de gen și atmosferă</string>
     <string name="setup_genre_mood_text">Ca să recunoască după ureche genul și atmosfera chiar pe telefon, aplicația descarcă o dată trei modele: %1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Ca să recunoască după ureche genul și atmosfera chiar pe telefon, aplicația descarcă o dată trei modele: %1$s, și prin date mobile.</string>
     <string name="setup_genre_mood_licence">De la Music Technology Group, Barcelona; libere pentru uz necomercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -543,8 +548,10 @@
     <string name="notice_models_title">Modelele de versuri nu sunt descărcate</string>
     <string name="notice_model_title">Noul model de versuri nu este descărcat</string>
     <string name="notice_models_text">%1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, și prin date mobile.</string>
     <string name="list_genre_mood_title">Gen și atmosferă</string>
     <string name="list_genre_mood_text">Ca să recunoască genul și atmosfera pe telefon, aplicația descarcă o dată trei modele: %1$s, doar fără limită de date.</string>
+    <string name="list_genre_mood_text_metered">Ca să recunoască genul și atmosfera pe telefon, aplicația descarcă o dată trei modele: %1$s, și prin date mobile.</string>
     <string name="list_not_now">Nu acum</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d piesă nu a putut fi deblocată pentru scriere</item>
@@ -1038,6 +1045,9 @@
     <string name="settings_work_metered_off">Dezactivat: căutările așteaptă o rețea fără limită de date.</string>
     <string name="settings_work_metered_on">Activat: căutările din acea rulare pot folosi o rețea cu limită de date.</string>
     <string name="settings_models_title">Modele de versuri</string>
+    <string name="settings_models_metered">Descarcă modelele și prin date mobile</string>
+    <string name="settings_models_metered_off">Dezactivat: descărcarea așteaptă o rețea fără limită de date.</string>
+    <string name="settings_models_metered_on">Activat: descărcarea poate folosi și datele mobile.</string>
     <string name="settings_model_aligner">Sincronizare (MMS)</string>
     <string name="settings_model_separation">Separarea vocii (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1053,6 +1063,7 @@
     <string name="model_problem_wrong_next">Aplicația l-a aruncat. Atinge Descarcă pentru a încerca din nou. Dacă eșuează iar, ajută doar o actualizare a aplicației.</string>
     <string name="model_problem_interrupted">descărcarea s-a întrerupt</string>
     <string name="model_problem_interrupted_next">Ce a ajuns se păstrează. Aplicația continuă singură de îndată ce există o rețea fără limită de date.</string>
+    <string name="model_problem_interrupted_next_metered">Ce a ajuns se păstrează. Aplicația continuă singură de îndată ce există o rețea.</string>
     <string name="model_problem_space">nu este destul spațiu</string>
     <string name="model_problem_space_next">Eliberează spațiu pe telefon. Apoi aplicația continuă singură.</string>
     <string name="model_problem_other">descărcarea nu a reușit</string>
@@ -1060,6 +1071,7 @@
     <string name="settings_model_delete">Șterge modelele</string>
     <string name="settings_consent_title">Descarci modelele de versuri?</string>
     <string name="settings_consent_text">%1$s, doar pe o rețea fără limită de date (de obicei Wi-Fi). Descărcarea începe când există o astfel de rețea.</string>
+    <string name="settings_consent_text_metered">%1$s, și prin date mobile. Descărcarea începe când există o rețea.</string>
     <string name="notice_storage_short">Spațiu puțin: piesele nu pot fi schimbate</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, necomercial. HTD_16k de KTibow: declarat MIT, dar publicat fără textul licenței. Licențele modelelor din care a învățat sunt neclare, posibil necomerciale.</string>
     <string name="settings_delete_title">Ștergi modelele de versuri?</string>
@@ -1077,6 +1089,7 @@
     <string name="settings_gm_consent_licence">Licență</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · necomercial</string>
     <string name="settings_gm_consent_wifi">Doar pe o rețea fără limită de date (de obicei Wi-Fi). Poți șterge modelele oricând.</string>
+    <string name="settings_gm_consent_metered">Și prin date mobile. Poți șterge modelele oricând.</string>
     <string name="settings_gm_delete_title">Ștergi modelele de gen și atmosferă?</string>
     <string name="settings_gm_delete_text">Se eliberează %1$s. Genul și atmosfera nu mai sunt recunoscute pe telefon până când modelele sunt descărcate din nou.</string>
     <string name="settings_undo_title">Desfă</string>

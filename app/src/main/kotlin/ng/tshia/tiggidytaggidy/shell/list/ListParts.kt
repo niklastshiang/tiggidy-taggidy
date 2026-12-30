@@ -119,7 +119,8 @@ internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Uni
             ?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }
             .orEmpty()
     val oneModel = (fix as? Fix.DownloadModels)?.part == 1
-    val text = status.step.noticeText(waiting, size, oneModel)
+    val metered = (fix as? Fix.DownloadModels)?.wifiOnly == false
+    val text = status.step.noticeText(waiting, size, oneModel, metered)
     val waitingForWifi = fix is Fix.DownloadModels && fix.consented
     Row(
         Modifier.padding(horizontal = 12.dp, vertical = 3.dp)

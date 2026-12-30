@@ -505,15 +505,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Завантажити моделі для текстів</string>
     <string name="setup_models_text">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_text_metered">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, також через мобільний трафік.</string>
     <string name="setup_models_part_text">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, також через мобільний трафік.</string>
     <string name="setup_models_action">Завантажити</string>
     <string name="setup_models_state_off">Не завантажено</string>
     <string name="setup_models_state_waiting">Чекає на мережу без обмеження трафіку</string>
+    <string name="setup_models_state_waiting_metered">Чекає на мережу</string>
     <string name="setup_models_state_waiting_part">Чекає на мережу без обмеження трафіку: ще %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Чекає на мережу: ще %1$s</string>
     <string name="setup_models_state_downloading">Завантаження: %1$s з %2$s</string>
     <string name="setup_models_state_on">Завантажено</string>
     <string name="setup_genre_mood_title">Моделі жанру й настрою</string>
     <string name="setup_genre_mood_text">Щоб розпізнавати жанр і настрій на слух на самому телефоні, застосунок один раз завантажує три моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Щоб розпізнавати жанр і настрій на слух на самому телефоні, застосунок один раз завантажує три моделі: %1$s, також через мобільний трафік.</string>
     <string name="setup_genre_mood_licence">Від Music Technology Group, Барселона; вільні для некомерційного використання (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -576,8 +581,10 @@
     <string name="notice_models_title">Моделі для текстів не завантажено</string>
     <string name="notice_model_title">Нову модель для текстів не завантажено</string>
     <string name="notice_models_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, також через мобільний трафік.</string>
     <string name="list_genre_mood_title">Жанр і настрій</string>
     <string name="list_genre_mood_text">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, лише без обмеження трафіку.</string>
+    <string name="list_genre_mood_text_metered">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, також через мобільний трафік.</string>
     <string name="list_not_now">Не зараз</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">Не вдалося відкрити для запису %1$d пісню</item>
@@ -1101,6 +1108,9 @@
     <string name="settings_work_metered_off">Вимкнено: пошук чекає на мережу без обмеження трафіку.</string>
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
     <string name="settings_models_title">Моделі для текстів</string>
+    <string name="settings_models_metered">Завантажувати моделі також через мобільний трафік</string>
+    <string name="settings_models_metered_off">Вимкнено: завантаження чекає на мережу без обмеження трафіку.</string>
+    <string name="settings_models_metered_on">Увімкнено: завантаження може використовувати й мобільний трафік.</string>
     <string name="settings_model_aligner">Синхронізація (MMS)</string>
     <string name="settings_model_separation">Відокремлення вокалу (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1116,6 +1126,7 @@
     <string name="model_problem_wrong_next">Застосунок його викинув. Торкнись «Завантажити», щоб спробувати ще раз. Якщо знову не вийде, допоможе лише оновлення застосунку.</string>
     <string name="model_problem_interrupted">завантаження перервано</string>
     <string name="model_problem_interrupted_next">Те, що вже надійшло, збережено. Застосунок сам продовжить, щойно буде мережа без обмеження трафіку.</string>
+    <string name="model_problem_interrupted_next_metered">Те, що вже надійшло, збережено. Застосунок сам продовжить, щойно буде мережа.</string>
     <string name="model_problem_space">замало місця</string>
     <string name="model_problem_space_next">Звільни місце на телефоні. Потім застосунок сам продовжить.</string>
     <string name="model_problem_other">завантаження не вдалося</string>
@@ -1123,6 +1134,7 @@
     <string name="settings_model_delete">Видалити моделі</string>
     <string name="settings_consent_title">Завантажити моделі для текстів?</string>
     <string name="settings_consent_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Завантаження почнеться, коли буде така мережа.</string>
+    <string name="settings_consent_text_metered">%1$s, також через мобільний трафік. Завантаження почнеться, коли буде мережа.</string>
     <string name="notice_storage_short">Мало місця: пісні неможливо змінювати</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="settings_delete_title">Видалити моделі для текстів?</string>
@@ -1140,6 +1152,7 @@
     <string name="settings_gm_consent_licence">Ліцензія</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · некомерційна</string>
     <string name="settings_gm_consent_wifi">Лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Моделі можна будь-коли видалити.</string>
+    <string name="settings_gm_consent_metered">Також через мобільний трафік. Моделі можна будь-коли видалити.</string>
     <string name="settings_gm_delete_title">Видалити моделі жанру й настрою?</string>
     <string name="settings_gm_delete_text">Звільниться %1$s. Жанр і настрій не розпізнаватимуться на телефоні, поки моделі не буде завантажено знову.</string>
     <string name="settings_undo_title">Відкотити</string>

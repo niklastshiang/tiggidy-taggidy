@@ -45,7 +45,7 @@ source, consent and "Delete" (models-6, `ModelGroup`); this spec describes the l
 
 - **Kotlin `ModelStore`:** the state of each file (missing, downloading with bytes done, ready,
   failed with reason), `consent()` recorded once, `download()` as a WorkManager job on an unmetered
-  network (the same rule as the library job), resumable with HTTP `Range`, checked with SHA-256
+  network (the same rule as the library job; since release 13 on any network while the owner's switch is on, `SPEC-models-mobile.md`), resumable with HTTP `Range`, checked with SHA-256
   before it counts as ready (a wrong hash deletes the file and reports it), stored in
   `filesDir/models/`. `delete()` frees the space and takes the consent back (owner, 2026-12-03: after "Delete models"
   nothing waits for Wi-Fi). No download without consent.
@@ -103,7 +103,8 @@ phone with Android 16 that the owner targets is 64-bit — other ABIs would add 
 
 ## Boundaries
 
-- **Always:** consent before any download; SHA-256 before use; unmetered network; app-private
+- **Always:** consent before any download; SHA-256 before use; unmetered network unless the owner's
+  switch allows any (`SPEC-models-mobile.md`, owner, 2026-12-30); app-private
   storage; pinned commit and hashes.
 - **Ask first:** a different model or source; another network or download location; shipping
   another ABI; a new dependency.

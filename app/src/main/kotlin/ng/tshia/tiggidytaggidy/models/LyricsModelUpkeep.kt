@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy.models
 
 import android.content.Context
 import android.util.Log
-import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -54,6 +53,6 @@ class LyricsModelUpkeep(
 fun lyricsModelUpkeep(context: Context): LyricsModelUpkeep {
     val store = modelStore(context)
     return LyricsModelUpkeep(store, { settingsStore(context).lyricsWanted }) {
-        ModelDownloadScheduler(WorkManager.getInstance(context), store).enqueue()
+        modelDownloads(context).enqueue()
     }
 }

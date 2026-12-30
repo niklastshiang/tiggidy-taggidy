@@ -8,7 +8,7 @@ key and its password) follow his addition of the same day and he has not seen th
 
 1. **What is in it:**
    - every setting: the bar with the cover's switches, the cover's step and limit, colours, grouping, existing songs, the check of
-     LRCLIB's times, mobile data, the interval, the news, and "Just do it" or "Ask first";
+     LRCLIB's times, mobile data (for the work, and since release 13 for the models), the interval, the news, and "Just do it" or "Ask first";
    - the folders left out, by path;
    - per song that has any of them: that it is left out by itself, what it was recognised as (also what the owner assigned: the
      memory does not tell the two apart, so all go), that the cover is the owner's, the tempo the owner chose, the owner's noes,

@@ -437,15 +437,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Songtext-Modelle herunterladen</string>
     <string name="setup_models_text">Um Songtexte auf dem Handy selbst zu takten, lädt die App einmal zwei Modelle herunter: %1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="setup_models_text_metered">Um Songtexte auf dem Handy selbst zu takten, lädt die App einmal zwei Modelle herunter: %1$s, auch über mobile Daten.</string>
     <string name="setup_models_part_text">Um Songtexte auf dem Handy selbst zu takten, fehlt der App noch ein Teil der Modelle: %1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="setup_models_part_text_metered">Um Songtexte auf dem Handy selbst zu takten, fehlt der App noch ein Teil der Modelle: %1$s, auch über mobile Daten.</string>
     <string name="setup_models_action">Herunterladen</string>
     <string name="setup_models_state_off">Nicht heruntergeladen</string>
     <string name="setup_models_state_waiting">Wartet auf ein Netz ohne Datenlimit</string>
+    <string name="setup_models_state_waiting_metered">Wartet auf ein Netz</string>
     <string name="setup_models_state_waiting_part">Wartet auf ein Netz ohne Datenlimit: noch %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Wartet auf ein Netz: noch %1$s</string>
     <string name="setup_models_state_downloading">Wird heruntergeladen: %1$s von %2$s</string>
     <string name="setup_models_state_on">Heruntergeladen</string>
     <string name="setup_genre_mood_title">Modelle für Genre und Stimmung</string>
     <string name="setup_genre_mood_text">Um Genre und Stimmung auf dem Handy selbst zu hören, lädt die App einmal drei Modelle herunter: %1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="setup_genre_mood_text_metered">Um Genre und Stimmung auf dem Handy selbst zu hören, lädt die App einmal drei Modelle herunter: %1$s, auch über mobile Daten.</string>
     <string name="setup_genre_mood_licence">Von der Music Technology Group, Barcelona; frei für nicht-kommerzielle Nutzung (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -506,8 +511,10 @@
     <string name="notice_models_title">Songtext-Modelle nicht heruntergeladen</string>
     <string name="notice_model_title">Neues Songtext-Modell nicht heruntergeladen</string>
     <string name="notice_models_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="notice_models_text_metered">%1$s, auch über mobile Daten.</string>
     <string name="list_genre_mood_title">Genre und Stimmung</string>
     <string name="list_genre_mood_text">Um Genre und Stimmung auf dem Handy zu hören, lädt die App einmal drei Modelle herunter: %1$s, nur ohne Datenlimit.</string>
+    <string name="list_genre_mood_text_metered">Um Genre und Stimmung auf dem Handy zu hören, lädt die App einmal drei Modelle herunter: %1$s, auch über mobile Daten.</string>
     <string name="list_not_now">Nicht jetzt</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d Song konnte nicht zum Schreiben freigegeben werden</item>
@@ -964,6 +971,9 @@
     <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
     <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
     <string name="settings_models_title">Songtext-Modelle</string>
+    <string name="settings_models_metered">Modelle auch mobil herunterladen</string>
+    <string name="settings_models_metered_off">Aus: Der Download wartet auf ein Netz ohne Datenlimit.</string>
+    <string name="settings_models_metered_on">An: Der Download darf auch mobile Daten nutzen.</string>
     <string name="settings_model_aligner">Taktung (MMS)</string>
     <string name="settings_model_separation">Stimmentrennung (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -979,6 +989,7 @@
     <string name="model_problem_wrong_next">Die App hat sie verworfen. Tippe auf „Herunterladen“, um es noch einmal zu versuchen. Klappt es wieder nicht, hilft nur ein Update der App.</string>
     <string name="model_problem_interrupted">der Download wurde unterbrochen</string>
     <string name="model_problem_interrupted_next">Was angekommen ist, bleibt erhalten. Die App macht von selbst weiter, sobald ein Netz ohne Datenlimit da ist.</string>
+    <string name="model_problem_interrupted_next_metered">Was angekommen ist, bleibt erhalten. Die App macht von selbst weiter, sobald ein Netz da ist.</string>
     <string name="model_problem_space">nicht genug Speicher</string>
     <string name="model_problem_space_next">Gib Speicher auf dem Handy frei. Danach macht die App von selbst weiter.</string>
     <string name="model_problem_other">der Download hat nicht geklappt</string>
@@ -986,6 +997,7 @@
     <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle herunterladen?</string>
     <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Der Download beginnt, sobald ein solches Netz da ist.</string>
+    <string name="settings_consent_text_metered">%1$s, auch über mobile Daten. Der Download beginnt, sobald ein Netz da ist.</string>
     <string name="notice_storage_short">Speicher knapp: Songs können nicht geändert werden</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, nicht kommerziell. HTD_16k von KTibow: als MIT angegeben, aber ohne Lizenztext. Die Lizenzen der Modelle, von denen es gelernt hat, sind ungeklärt, möglicherweise nicht kommerziell.</string>
     <string name="settings_delete_title">Songtext-Modelle löschen?</string>
@@ -1003,6 +1015,7 @@
     <string name="settings_gm_consent_licence">Lizenz</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · nicht kommerziell</string>
     <string name="settings_gm_consent_wifi">Nur in einem Netz ohne Datenlimit (meist WLAN). Du kannst die Modelle jederzeit löschen.</string>
+    <string name="settings_gm_consent_metered">Auch über mobile Daten. Du kannst die Modelle jederzeit löschen.</string>
     <string name="settings_gm_delete_title">Modelle für Genre und Stimmung löschen?</string>
     <string name="settings_gm_delete_text">%1$s werden frei. Genre und Stimmung werden erst wieder auf dem Handy gehört, wenn die Modelle neu heruntergeladen sind.</string>
     <string name="settings_undo_title">Rückgängig</string>
