@@ -5,6 +5,7 @@ import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -102,6 +103,46 @@ class ManualMeteredTest {
         assertTrue(meets(constraints, Net.METERED))
         // Without any network nothing could be looked up; the run still waits for one.
         assertFalse(meets(constraints, Net.NONE))
+    }
+
+    /** What waits to start on [net]: a run behind another one is not among it. */
+    private fun startable(net: Net) =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().filter {
+            it.state == WorkInfo.State.ENQUEUED && meets(it.constraints, net)
+        }
+
+    @Test
+    fun withTheSwitchOnTheRunDoesNotWaitBehindAFollowUpThatWaitsForWiFi() {
+        val scheduler = LibraryScheduler(manager)
+        // A folder left out, a song assigned, a restore: each queues such a follow-up.
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        ManualSync(scheduler, alignment()) { true }.start()
+        assertTrue(LibraryScheduler.MANUAL_TAG in startable(Net.METERED).single().tags)
+        // A second tap changes nothing about it.
+        ManualSync(scheduler, alignment()) { true }.start()
+        assertTrue(LibraryScheduler.MANUAL_TAG in startable(Net.METERED).single().tags)
+    }
+
+    @Test
+    fun withTheSwitchOnTheRunDoesNotWaitBehindAManualRunFromBeforeTheSwitch() {
+        val scheduler = LibraryScheduler(manager)
+        ManualSync(scheduler, alignment()) { false }.start()
+        assertEquals(emptyList<WorkInfo>(), startable(Net.METERED))
+        ManualSync(scheduler, alignment()) { true }.start()
+        assertEquals(1, startable(Net.METERED).size)
+    }
+
+    @Test
+    fun withTheSwitchOffTheRunQueuesBehindTheFollowUpAsBefore() {
+        val scheduler = LibraryScheduler(manager)
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        ManualSync(scheduler, alignment()) { false }.start()
+        val runs = manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
+        assertEquals(
+            listOf(WorkInfo.State.BLOCKED, WorkInfo.State.ENQUEUED),
+            runs.map { it.state }.sortedBy { it.name },
+        )
+        assertEquals(emptyList<WorkInfo>(), startable(Net.METERED))
     }
 
     @Test

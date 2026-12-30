@@ -109,7 +109,11 @@ fun interface ThumbnailLoader {
     suspend fun load(name: String): ImageBitmap?
 }
 
-/** A missing requirement (or the models) as an amber card with the button that fixes it. */
+/**
+ * A missing requirement (or the models) as an amber card with the button that fixes it. With large
+ * letters the button is under the words: beside it they had no room for a long one, and it was
+ * broken in two (seen on the phone, 2026-12-30).
+ */
 @Composable
 internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Unit) {
     val colors = LocalTiggidyColors.current
@@ -121,51 +125,71 @@ internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Uni
     val oneModel = (fix as? Fix.DownloadModels)?.part == 1
     val text = status.step.noticeText(waiting, size, oneModel)
     val waitingForWifi = fix is Fix.DownloadModels && fix.consented
-    Row(
+    val card =
         Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
             .fillMaxWidth()
             .background(colors.noticeContainer, RoundedCornerShape(20.dp))
-            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
+    val sentence =
+        if (fix is Fix.DownloadModels && waitingForWifi) fix.progressText() else text.text
+    // A failed download offers the button again: the next step may say "tap Download".
+    val offered = !waitingForWifi || fix.failure != null
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(card, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            NoticeWords(text.title, sentence)
+            if (offered) NoticeButton(status, onFix, Modifier.align(Alignment.End))
+        }
+    } else {
+        Row(
+            card,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            NoticeWords(text.title, sentence, Modifier.weight(1f))
+            if (offered) NoticeButton(status, onFix)
+        }
+    }
+}
+
+@Composable
+private fun NoticeWords(title: String, sentence: String, modifier: Modifier = Modifier) {
+    val color = LocalTiggidyColors.current.onNoticeContainer
+    Column(modifier) {
+        Text(
+            title,
+            color = color,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight(650),
+        )
+        Text(sentence, color = color, fontSize = 13.sp, lineHeight = 18.sp)
+    }
+}
+
+@Composable
+private fun NoticeButton(
+    status: StepStatus,
+    onFix: (StepStatus) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTiggidyColors.current
+    Button(
+        onClick = { onFix(status) },
+        modifier.heightIn(min = 44.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = colors.onNoticeContainer,
+                contentColor = colors.noticeContainer,
+            ),
+        contentPadding = PaddingValues(horizontal = 18.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text.title,
-                color = colors.onNoticeContainer,
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(650),
-            )
-            Text(
-                if (fix is Fix.DownloadModels && waitingForWifi) fix.progressText() else text.text,
-                color = colors.onNoticeContainer,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            )
-        }
-        // A failed download offers the button again: the next step may say "tap Download".
-        if (!waitingForWifi || fix.failure != null) {
-            Button(
-                onClick = { onFix(status) },
-                Modifier.height(44.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.onNoticeContainer,
-                        contentColor = colors.noticeContainer,
-                    ),
-                contentPadding = PaddingValues(horizontal = 18.dp),
-            ) {
-                Text(
-                    stringResource(
-                        if (status.step == SetupStep.MODELS) R.string.list_download
-                        else R.string.list_fix,
-                    ),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
-        }
+        Text(
+            stringResource(
+                if (status.step == SetupStep.MODELS) R.string.list_download else R.string.list_fix,
+            ),
+            fontSize = 14.sp,
+            fontWeight = FontWeight(650),
+        )
     }
 }
 
