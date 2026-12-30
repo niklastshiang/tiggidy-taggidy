@@ -373,6 +373,8 @@ the owner's computer.
    before the spike, against `demucs`). No song below 0.4 agreement or 0.05 confidence.
 2. **Wrong texts:** of the 132 pairs at most 9 pass both floors (`demucs`'s figure; the spike had 6). The one-next-song limit
    of the spike is not a criterion: it is known to fail.
+   Counted as met by the owner on 2026-12-30 with 15 on a computer without VNNI, where `demucs` itself lets 24 through: the figure
+   compares ways on the same computer only (`tasks/todo.md`, lyrics-20).
 3. **The check of LRCLIB's times** (SPEC-pipeline; its 1.5 s rule was read on Demucs' alignment) gives the same verdict for
    each of the 12 songs as today: only Run This Town is replaced. From the spike's files the per-song median differences point
    that way (2.88 s for it, at most 0.84 s for the others); this was not run through `check_lyrics`.
