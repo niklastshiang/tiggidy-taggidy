@@ -133,8 +133,8 @@ internal fun <T> ChoiceButtons(
     onChange: (T) -> Unit,
     perRow: Int = options.size,
     enabled: Boolean = true,
-    sizeLine: (@Composable (T) -> String)? = null,
     ownFont: ((T) -> FontFamily)? = null,
+    sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(title)
