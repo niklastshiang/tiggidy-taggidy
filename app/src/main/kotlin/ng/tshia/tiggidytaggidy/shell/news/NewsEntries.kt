@@ -220,6 +220,19 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
+        // The catcher is the owner's choice from three proposals (2026-12-30).
+        NewsEntry(
+            release = ReleaseNumber(12, 1),
+            catcher = R.string.news_12_1_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_settings,
+                        R.string.news_12_1_1_title,
+                        R.string.news_12_1_1_text,
+                    ),
+                ),
+        ),
     )
 
 /**

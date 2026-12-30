@@ -1679,6 +1679,9 @@
     <string name="news_12_0_3_text">Aplicația le recunoaște după sunet și le arată la „Sugestii”. Tu hotărăști ce fișier rămâne. Celălalt ajunge în coșul de gunoi din Android.</string>
     <string name="news_12_0_4_title">Găsește o setare</string>
     <string name="news_12_0_4_text">Atinge lupa din setări și scrie ce cauți. Poți schimba setarea chiar acolo.</string>
+    <string name="news_12_1_catcher">Și subțire, și gros</string>
+    <string name="news_12_1_1_title">Text cât de gros vrei</string>
+    <string name="news_12_1_1_text">Textul are acum trei grosimi: Subțire, Mediu sau Gros. O alegi în setări, la „Aspect”.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

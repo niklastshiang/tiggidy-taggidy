@@ -1679,6 +1679,9 @@
     <string name="news_12_0_3_text">L’appli les reconnaît au son et les montre sous « Suggestions ». Tu décides quel fichier reste. L’autre va dans la corbeille d’Android.</string>
     <string name="news_12_0_4_title">Trouver un réglage</string>
     <string name="news_12_0_4_text">Appuie sur la loupe dans les réglages et écris ce que tu cherches. Tu peux le changer sur place.</string>
+    <string name="news_12_1_catcher">Du plus fin au plus épais</string>
+    <string name="news_12_1_1_title">Un texte aussi épais que tu veux</string>
+    <string name="news_12_1_1_text">Le texte existe maintenant en trois épaisseurs : Fine, Moyenne ou Épaisse. Tu la choisis dans les réglages, sous « Apparence ».</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

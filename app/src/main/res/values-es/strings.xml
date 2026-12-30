@@ -1679,6 +1679,9 @@
     <string name="news_12_0_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
     <string name="news_12_0_4_title">Encontrar un ajuste</string>
     <string name="news_12_0_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
+    <string name="news_12_1_catcher">Del fino al grueso</string>
+    <string name="news_12_1_1_title">Texto tan grueso como quieras</string>
+    <string name="news_12_1_1_text">Ahora el texto tiene tres grosores: Fino, Medio o Grueso. Lo eliges en los ajustes, en «Aspecto».</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

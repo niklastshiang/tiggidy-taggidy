@@ -1584,6 +1584,9 @@
     <string name="news_12_0_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
     <string name="news_12_0_4_title">Een instelling vinden</string>
     <string name="news_12_0_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
+    <string name="news_12_1_catcher">Door dik en dun</string>
+    <string name="news_12_1_1_title">Tekst zo dik als je wilt</string>
+    <string name="news_12_1_1_text">De tekst is er nu in drie diktes: Dun, Normaal of Dik. Je kiest ze in de instellingen, onder ‘Uiterlijk’.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

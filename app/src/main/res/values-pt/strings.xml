@@ -1679,6 +1679,9 @@
     <string name="news_12_0_3_text">A app reconhece-as pelo som e mostra-as em “Sugestões”. Tu decides que ficheiro fica. O outro vai para o lixo do Android.</string>
     <string name="news_12_0_4_title">Encontrar uma definição</string>
     <string name="news_12_0_4_text">Toca na lupa nas definições e escreve o que procuras. Podes mudá-lo logo ali.</string>
+    <string name="news_12_1_catcher">Do fino ao grosso</string>
+    <string name="news_12_1_1_title">Texto tão grosso quanto quiseres</string>
+    <string name="news_12_1_1_text">O texto tem agora três espessuras: Fino, Médio ou Grosso. Escolhes nas definições, em “Aspeto”.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>
