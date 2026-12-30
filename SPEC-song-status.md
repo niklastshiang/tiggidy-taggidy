@@ -1,6 +1,6 @@
 # Delta spec: a song's standing at a glance
 
-Status: two ideas of the owner of 2026-12-29 for the release after 12: a song that is done is shown by a sign instead of the words "Meets the bar", and a song whose
+Status: two ideas of the owner of 2026-12-29 for release 13.0: a song that is done is shown by a sign instead of the words "Meets the bar", and a song whose
 quality is not measured yet has no colour, or grey, until it is. He saw the drawing the same day and chose "Ja, so bauen". Details marked *Claude's choice* are for his eyes
 on the phone. Changes `app-shell` only; nothing new is stored, no dependency is added. Drawings: `docs/drawings/release13/song-status-list.png` and `song-status-quality.png`.
 

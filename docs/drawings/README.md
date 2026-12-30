@@ -135,7 +135,7 @@ Drawn by Claude on 2026-12-28 (`SPEC-backup.md`), **approved by the owner the sa
 boards (the tile, its page, the first start, the preview, after the restore, the files that do not fit, the key, the password),
 `backup.png` is its render. Folders and numbers are invented.
 
-## Release 13: a song's standing at a glance (`release13/`)
+## Release 13.0: a song's standing at a glance (`release13/`)
 
 Drawn by Claude on 2026-12-29 (`SPEC-song-status.md`), **approved by the owner the same day** ("Ja, so bauen"). `song-status-list.png` shows the list before and
 after, `song-status-quality.png` the marks and the quality card before and after the measurement. Songs and artists are invented.
