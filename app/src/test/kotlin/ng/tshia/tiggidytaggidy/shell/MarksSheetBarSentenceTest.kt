@@ -14,20 +14,18 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The legend dialog is where the owner meets the word "bar" first: its first line says what it is
+ * The legend is where the owner meets the word "bar" first: its first line says what it is
  * (docs/wording.md, concept 9; finding A3 of docs/user-view-release-8.md).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
-class MarksDialogBarSentenceTest {
+class MarksSheetBarSentenceTest {
     @get:Rule val compose = createComposeRule()
 
     private fun show() {
         compose.setContent {
-            TiggidyTheme(darkTheme = false) {
-                MarksDialog("Nachtschicht", marks("mxgmxgmxgmx"), {})
-            }
+            TiggidyTheme(darkTheme = false) { MarksPanel("Nachtschicht", marks("mxgmxgmxgmx"), {}) }
         }
         compose.waitForIdle()
     }

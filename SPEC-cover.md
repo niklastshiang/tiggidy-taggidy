@@ -165,7 +165,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    data" (SPEC-undo 7, 12). A shrunk cover (6) counts as a change of the cover: the large
    original is kept here too.
 10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; the job
-    runs only on a network without a data limit, as for the lyrics; the swipe and the write of a
+    asks for covers only on a network without a data limit, or on mobile data when the owner allows it, as for the lyrics (`SPEC-work-offline.md` 2, 6); the swipe and the write of a
     chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download and per picture from a file (a larger one is not taken, without a word), one
     download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure is "no answer now": nothing is remembered, the archive is not
     asked again in this run, and the song's other finds are written (SPEC-pipeline, "A service that does not

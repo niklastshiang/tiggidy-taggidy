@@ -193,22 +193,31 @@ object BackupCodec {
             .put("folders", JSONArray(content.folders))
             .put("songs", JSONArray(content.songs.map(::songJson)))
             .put("acoustid", content.connected)
-            .apply { content.key?.let { put("acoustid_key", it) } }
+            .apply {
+                content.key?.let { put("acoustid_key", it) }
+                if (content.foldersIn.isNotEmpty()) {
+                    put("folders_in", JSONArray(content.foldersIn))
+                }
+            }
             .toString()
 
     private fun contentOf(text: String): BackupContent {
         val json = JSONObject(text)
         val settings = json.getJSONObject("settings")
-        val folders = json.getJSONArray("folders")
         val songs = json.getJSONArray("songs")
         return BackupContent(
             settings.keys().asSequence().associateWith { settings.getString(it) },
-            (0 until folders.length()).map { folders.getString(it) }.filter(::isFolder),
+            foldersOf(json.getJSONArray("folders")),
             (0 until songs.length()).map { songOf(songs.getJSONObject(it)) },
             json.getBoolean("acoustid"),
             json.text("acoustid_key")?.takeIf { it.isNotBlank() },
+            // Not in a backup of release 12.
+            if (json.has("folders_in")) foldersOf(json.getJSONArray("folders_in")) else emptyList(),
         )
     }
+
+    private fun foldersOf(paths: JSONArray): List<String> =
+        (0 until paths.length()).map { paths.getString(it) }.filter(::isFolder)
 
     /** Only what can be left out: a folder the app looks into, without a way out of it. */
     private fun isFolder(path: String): Boolean =

@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.shell.parts.title
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** What a setting is drawn from and reports to, on its page and in the search. */
 internal class SettingScope(
@@ -92,6 +93,22 @@ internal class Setting(
 }
 
 /**
+ * The one switch for the downloads of both groups; the genre and mood page draws it too. It stands
+ * above [settingsList], which holds it: a file's values are made in their order.
+ */
+internal val modelsMeteredSetting =
+    Setting(
+        SettingsPlace.LYRICS,
+        R.string.settings_models_metered,
+        Control.Toggle({ it.modelsMetered }, { it.modelsMetered }) {
+            if (it.modelsMetered) R.string.settings_models_metered_on
+            else R.string.settings_models_metered_off
+        },
+        R.string.find_metered,
+        listOf(R.string.settings_models_metered_on, R.string.settings_models_metered_off),
+    )
+
+/**
  * Every setting, once (SPEC-settings-search 11), in the order of the pages. The pages and the
  * search both draw from here; a new setting is added here and its page shows it.
  */
@@ -103,17 +120,21 @@ internal val settingsList: List<Setting> =
         listOf(
             Setting(
                 SettingsPlace.LEAVE_OUT,
-                R.string.tile_leave_out,
+                R.string.leave_out_folders_title,
                 pageLine(SettingsPlace.LEAVE_OUT),
                 R.string.find_leave_out,
-                listOf(R.string.leave_out_folders_title, R.string.leave_out_songs_title),
+                listOf(R.string.folders_work_title, R.string.folders_exceptions),
             ),
             Setting(
                 SettingsPlace.GENRE_MOOD,
                 R.string.settings_genre_mood_title,
                 pageLine(SettingsPlace.GENRE_MOOD),
                 R.string.find_models,
-                listOf(R.string.settings_model_delete, R.string.list_download),
+                listOf(
+                    R.string.settings_model_delete,
+                    R.string.list_download,
+                    R.string.settings_models_metered,
+                ),
             ),
             Setting(
                 SettingsPlace.ACOUSTID,
@@ -294,6 +315,7 @@ private val lyricsSettings: List<Setting>
                 R.string.find_models,
                 listOf(R.string.settings_model_delete, R.string.list_download),
             ),
+            modelsMeteredSetting,
         )
 
 private val workSettings: List<Setting>
@@ -326,11 +348,28 @@ private val workSettings: List<Setting>
                 SettingsPlace.WORK,
                 R.string.settings_work_metered,
                 Control.Toggle({ it.manualMetered }, { it.manualMetered }) {
-                    if (it.manualMetered) R.string.settings_work_metered_on
-                    else R.string.settings_work_metered_off
+                    when {
+                        it.manualMetered -> R.string.settings_work_metered_on
+                        // The other switch is for every run, the owner's too.
+                        it.lookupsMetered -> R.string.settings_work_metered_anyway
+                        else -> R.string.settings_work_metered_off
+                    }
                 },
                 R.string.find_metered,
                 listOf(R.string.settings_work_metered_on, R.string.settings_work_metered_off),
+            ),
+            Setting(
+                SettingsPlace.WORK,
+                R.string.settings_lookups_metered,
+                Control.Toggle({ it.lookupsMetered }, { it.lookupsMetered }) {
+                    if (it.lookupsMetered) R.string.settings_lookups_metered_on
+                    else R.string.settings_lookups_metered_off
+                },
+                R.string.find_metered,
+                listOf(
+                    R.string.settings_lookups_metered_on,
+                    R.string.settings_lookups_metered_off,
+                ),
             ),
         )
 
@@ -349,6 +388,20 @@ private val lookSettings: List<Setting>
                     )
                 },
                 R.string.find_colours,
+            ),
+            Setting(
+                SettingsPlace.LOOK,
+                R.string.settings_thickness_title,
+                Control.Panel(TextThickness.entries.map { it.label }) { scope ->
+                    ChoiceButtons(
+                        R.string.settings_thickness_title,
+                        TextThickness.entries,
+                        scope.state.textThickness,
+                        { it.label },
+                        scope.actions.textThickness,
+                    )
+                },
+                R.string.find_thickness,
             ),
             Setting(
                 SettingsPlace.LOOK,

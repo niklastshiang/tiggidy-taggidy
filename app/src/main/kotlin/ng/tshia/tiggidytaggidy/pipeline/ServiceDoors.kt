@@ -9,10 +9,12 @@ data class ClosedDoor(val service: Service, val reason: String, val remainingMs:
  * view read the same ones. Held in memory only; a new run resets the doors (`ServiceBreaker.reset`)
  * and clears the songs ([LyricsLater.clear]), so a killed process loses nothing that matters.
  */
-class ServiceDoors(
-    val breaker: ServiceBreaker = ServiceBreaker(),
-    val lyricsLater: LyricsLater = LyricsLater(),
-) {
+class ServiceDoors(breaker: ServiceBreaker? = null, val lyricsLater: LyricsLater = LyricsLater()) {
+    /** The network rule of the job's requests, told by each run whose it is. */
+    val network = RequestNetwork()
+
+    val breaker: ServiceBreaker = breaker ?: ServiceBreaker(network::mayAsk)
+
     /** The services that would not be asked now, in the order of [Service], with the time left. */
     fun closed(): List<ClosedDoor> =
         Service.entries.mapNotNull { service ->

@@ -192,6 +192,9 @@ CI, for the scaffold:
 - **2026-12-29, for release 12** (crates.io, Rust, Gradle and Maven Central, read once more that evening). Nothing is updated, for the same reasons
   as in release 11. Release 12 adds no library, only the font file of Nunito. **Not checked:** ONNX Runtime on Maven Central, which gave no
   answer, what lies on Google's hosts and the GitHub Actions. No open Dependabot alert. Checked again if it is released on a later day.
+- **2026-12-30, for release 13** (crates.io, Rust, Gradle, Maven Central and the Gradle plugin portal, read that afternoon). Nothing is updated; Rust 1.101.0, `rubato` 5.2.0,
+  Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons, and what was tried on the phone was built with the pinned versions. Kotlin 2.5.20 and Robolectric 4.19 are betas.
+  Release 13 adds no library. **Not checked:** what lies on Google's hosts (AGP, Compose, the AndroidX libraries, the SDK and NDK), ktfmt and the GitHub Actions. No open Dependabot alert.
 
 ## Consequences
 

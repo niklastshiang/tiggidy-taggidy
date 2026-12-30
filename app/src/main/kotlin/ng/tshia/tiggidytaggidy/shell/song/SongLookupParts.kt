@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.LookedUp
+import ng.tshia.tiggidytaggidy.shell.status.serviceName
 
 /** The test tags of the menu button, its entry and the note under the bar. */
 const val SONG_MORE = "song-more"
@@ -268,13 +270,22 @@ internal fun LookedUp.text(): String =
                         suggested > 0
                     },
                     stringResource(R.string.song_look_written).takeIf { written },
-                    unanswered?.let { stringResource(R.string.song_look_unanswered, it) },
+                    unanswered?.let {
+                        stringResource(
+                            R.string.song_look_unanswered,
+                            serviceName(LocalResources.current, it),
+                        )
+                    },
                 )
                 .joinToString(" ")
         LookedUp.NothingToSuggest -> stringResource(R.string.song_look_nothing)
         is LookedUp.CouldNotAsk ->
             if (noNetwork) stringResource(R.string.song_look_no_network)
-            else stringResource(R.string.song_look_no_answer, service)
+            else
+                stringResource(
+                    R.string.song_look_no_answer,
+                    serviceName(LocalResources.current, service),
+                )
         LookedUp.Busy -> stringResource(R.string.song_look_busy)
         LookedUp.LeftAlone -> stringResource(R.string.song_look_left_alone)
         LookedUp.NotAllowed -> stringResource(R.string.song_look_not_allowed)

@@ -8,12 +8,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
+import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -75,7 +78,10 @@ class ListFoldTest {
             .assert(hasClickLabel("Show the songs"))
             .assertHeightIsAtLeast(64.dp)
             .performClick()
-        compose.onNodeWithText("12 songs · all meet the bar").assertExists()
+        compose.onNodeWithText("12 songs").assertExists()
+        // The mark says it to the eye, the words to a screen reader (SPEC-song-status 2).
+        compose.onNodeWithContentDescription("12 songs · all meet the bar").assertExists()
+        compose.onNodeWithTag(DONE_MARK, useUnmergedTree = true).assertExists()
         assertEquals(listOf(week), toggled)
     }
 
@@ -84,7 +90,7 @@ class ListFoldTest {
         show(new(complete(folded = false, total = 1)))
         compose.onNodeWithText("Song 0").assertIsDisplayed()
         compose
-            .onNodeWithText("1 song · meets the bar")
+            .onNodeWithContentDescription("1 song · meets the bar")
             .assert(hasStateDescription("Open"))
             .assert(hasClickLabel("Hide the songs"))
             .performClick()
@@ -109,7 +115,7 @@ class ListFoldTest {
                     existing = ExistingPart(false, ExistingSummary(12, 12, null), listOf(group)),
                 ),
         )
-        compose.onNodeWithText("12 songs · all meet the bar").performClick()
+        compose.onNodeWithContentDescription("12 songs · all meet the bar").performClick()
         assertEquals(listOf(week), toggled)
     }
 
@@ -121,9 +127,9 @@ class ListFoldTest {
         assertEquals("the line is whole", 1, results.single().lineCount)
     }
 
-    @Test fun theEnglishHeaderIsWhole() = theHeaderIsWhole("128 songs · all meet the bar")
+    @Test fun theEnglishHeaderIsWhole() = theHeaderIsWhole("128 songs")
 
     @Test
     @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
-    fun theGermanHeaderIsWhole() = theHeaderIsWhole("128 Songs · alle erfüllen die Messlatte")
+    fun theGermanHeaderIsWhole() = theHeaderIsWhole("128 Songs")
 }

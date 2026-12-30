@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -118,7 +119,7 @@ class SongScreenTest {
         compose.onNodeWithText("Top").assertExists()
         compose.onNodeWithText(" · FLAC 16 bit / 44.1 kHz").assertExists()
         compose
-            .onNodeWithText("Damage and fake quality: not checked yet (happens at the charger).")
+            .onNodeWithText("Damage and fake quality: cannot be checked for this format.")
             .assertExists()
         compose.onAllNodesWithText("Start over").assertCountEquals(0)
     }
@@ -177,7 +178,8 @@ class SongScreenTest {
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
         compose.onNode(strip).performClick()
         compose.onNodeWithText("Legend").assertExists()
-        compose.onNodeWithText("Close").performClick()
+        // The button may lie below the edge while the sheet is half open.
+        compose.onNodeWithText("Close").performSemanticsAction(SemanticsActions.OnClick)
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
     }
 
@@ -450,9 +452,7 @@ class SongScreenTest {
         compose.onNodeWithText("Neu beginnen").assertExists()
         compose.onNodeWithText("Top").assertExists()
         compose
-            .onNodeWithText(
-                "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).",
-            )
+            .onNodeWithText("Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.")
             .assertExists()
         compose.onNodeWithContentDescription("Details anzeigen").performClick()
         compose.onNodeWithText("Abtastrate").assertExists()

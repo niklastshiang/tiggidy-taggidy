@@ -80,6 +80,8 @@ data class QualityView(
     val deepCheck: DeepCheck,
     /** The core cannot check the file's format (SPEC-quality-check 7). */
     val cannotBeChecked: Boolean = false,
+    /** Not measured yet, so the [light] is no verdict: the card is grey (SPEC-song-status 7). */
+    val awaitsMeasuring: Boolean = false,
 )
 
 /** Why `identify` was unsure of a song (the core's reasons, SPEC-identify rules 2 and 4). */

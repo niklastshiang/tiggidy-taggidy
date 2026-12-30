@@ -21,6 +21,7 @@ class SongLookupViewGermanTest : SongLookupCases() {
             unanswered = { "$it hat nicht geantwortet, vielleicht fehlt also noch etwas." },
             nothing = "Keine Zugabe: nichts Neues vorzuschlagen.",
             noNetwork = "Es gibt kein Netz, also wurde nichts gesucht.",
+            genreService = "MusicBrainz-Genres",
             noAnswer = { "$it hat nicht geantwortet. Versuche es später noch einmal." },
             busy =
                 "Die App arbeitet gerade an anderen Songs. Versuche es gleich noch einmal. Geändert wurde nichts.",

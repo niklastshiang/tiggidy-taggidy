@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: bd9f2a16 (2026-12-30, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 76f5b554 (2026-12-30, before release 13.0, by the subjects and the messages of the fixes; before that f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,23 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## A condition that stops everything needs more than one witness
+
+2026-12-30: with release 13 a run took one host that could not be found for "no internet" and asked nobody any more. The songs behind waited, the next run began with the same
+song, and so on for ever, with every other service up. The test held exactly that ("tried once a run"), because the fake network was away for all. The review before the release
+found it, not a test and not two rounds on the phone. A flag that stops a whole run says in its spec what proves it, and has a test in which only one of the things it
+speaks for is away.
+
+## A test of a look measures what is drawn
+
+2026-12-30: the owner saw on his phone that the text was very thin. The font was a file with an axis for the weight, and
+`Font(file, weight)` without the axis named draws the file's default, 200, whatever weight is asked for. No test saw it: they asked which
+weight a style has, not how wide it is drawn. The first tag of 12.0 stood on that commit, and the release was built twice (ecc4e7df). A new font, colour or
+shape gets a test that compares two drawn results that must differ, and the picture is laid beside the drawing.
+
+Open from the same day: `SongDeclinedYearTest.aDeclinedYearOfASongThatHasOneHasACardAndAWayBack` failed once in CI and passed in every run after it;
+its cause has not been looked for.
 
 ## A squash merge takes the floor guard's reasons along
 

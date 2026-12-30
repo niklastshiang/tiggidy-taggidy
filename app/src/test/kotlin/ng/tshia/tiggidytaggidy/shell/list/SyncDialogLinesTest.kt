@@ -15,6 +15,23 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class SyncDialogLinesTest {
+    @Test
+    fun aPullAsksOnlyWhereItCostsBatteryOrSomethingWorks() {
+        fun asks(
+            state: ListState,
+            working: Boolean = false,
+            low: Boolean = false,
+            charging: Boolean = false,
+        ) = pullAsksFirst(state, working, low, charging)
+        assertFalse(asks(idle(0)))
+        assertFalse(asks(idle(0), charging = true))
+        assertTrue(asks(idle(3)))
+        assertFalse(asks(idle(3), charging = true))
+        assertTrue(asks(idle(0), low = true))
+        assertTrue(asks(idle(0), working = true, charging = true))
+        assertTrue(asks(mainState(), charging = true))
+    }
+
     private fun ids(lines: List<SyncLine>) = lines.map {
         when (it) {
             is SyncLine.Str -> it.text

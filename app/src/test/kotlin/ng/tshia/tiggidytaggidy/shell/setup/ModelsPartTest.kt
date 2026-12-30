@@ -15,7 +15,9 @@ import java.io.File
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.shell.list.Notice
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,6 +58,7 @@ class ModelsPartTest {
     fun cleanUp() {
         models.deleteRecursively()
         prefs.edit().clear().commit()
+        settingsStore(app).modelsMetered = false
     }
 
     private fun put(name: String, bytes: Int = 1) = File(models, name).writeBytes(ByteArray(bytes))
@@ -63,11 +66,9 @@ class ModelsPartTest {
     private fun size(bytes: Long) = Formatter.formatShortFileSize(app, bytes)
 
     /** What the app reads now, on the notice and on the step below it. */
-    private fun read() {
-        status =
-            stepStatuses(readSetupFacts(app, { PermissionState(emptyMap(), false) })).single {
-                it.step == SetupStep.MODELS
-            }
+    private fun read(reach: RequestReach = RequestReach.UNMETERED) {
+        val facts = readSetupFacts(app, { PermissionState(emptyMap(), false) }, reach = { reach })
+        status = stepStatuses(facts).single { it.step == SetupStep.MODELS }
         compose.waitForIdle()
     }
 
@@ -149,6 +150,28 @@ class ModelsPartTest {
         compose.onAllNodesWithText(underWay).assertCountEquals(2)
         assertWhole(underWay)
         assertNowhere("382")
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
+    fun aDownloadThatMayNotGoOnSaysWhatItWaitsForAndHowMuchIsLeft() {
+        updated()
+        show()
+        modelStore(app).consent()
+        put("htd_16k.onnx.part", 9_000_000)
+        val left = size(26_146_702L - 9_000_000L)
+        for (reach in listOf(RequestReach.METERED, RequestReach.NONE)) {
+            read(reach)
+            assertWhole("Wartet auf ein Netz ohne Datenlimit: noch $left")
+            assertNowhere("Wird heruntergeladen")
+        }
+        // With the switch on any network will do, and only the lack of one stops it.
+        settingsStore(app).modelsMetered = true
+        read(RequestReach.METERED)
+        assertWhole("Wird heruntergeladen: ${size(9_000_000L)} von ${size(26_146_702L)}")
+        read(RequestReach.NONE)
+        assertWhole("Wartet auf ein Netz: noch $left")
+        assertNowhere("Wird heruntergeladen")
     }
 
     @Test

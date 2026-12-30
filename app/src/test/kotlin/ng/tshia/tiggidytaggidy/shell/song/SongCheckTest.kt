@@ -6,12 +6,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import java.util.Locale
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.shell.parts.MEASURING_MARK
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -36,6 +38,10 @@ class SongCheckTest {
         songState(teardrop())
             .quality
             .copy(deepCheck = deep, reasons = reasons, cannotBeChecked = cannot)
+
+    /** The card of a green file nobody listened to yet, as the builder makes it. */
+    private val open: QualityView
+        get() = view(DeepCheck.NotChecked).copy(awaitsMeasuring = true)
 
     private val red = DeepCheck.Checked(16_100u, 0u, false)
     private val redReason = Reason.LowCutoff(16_100u, 128u)
@@ -252,6 +258,20 @@ class SongCheckTest {
             view(DeepCheck.NotChecked),
             "Damage and fake quality: not checked yet (happens at the charger).",
         )
+    }
+
+    @Test
+    fun aFileThatIsNotMeasuredYetHasNoLightsWordAndTheHourglass() {
+        // SPEC-song-status 7: the word of the metadata's light would be a verdict.
+        assertEquals(listOf(CheckFinding.AtTheCharger), open.checkFindings())
+        says(
+            open,
+            "Not measured yet",
+            "FLAC 16 bit / 44.1 kHz",
+            "Happens as soon as the phone is charging.",
+        )
+        compose.onAllNodesWithText("Top").assertCountEquals(0)
+        compose.onNodeWithTag(MEASURING_MARK, useUnmergedTree = true).assertExists()
     }
 
     @Test

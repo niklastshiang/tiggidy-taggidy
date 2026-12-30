@@ -95,7 +95,7 @@ tick on again brings no old news.
   so the app lets it go on. A pull under 56 dp that is let go slowly returns to where it was.
 - `ModalBottomSheet` is still `@ExperimentalMaterial3Api` in material3 1.5.0 (its API file read 2026-12-29). The owner's wish needs a
   sheet, so the one place that opts in is `shell/parts/Sheet.kt`; the other dialogs that name it as a reason stay dialogs, he did
-  not ask for them.
+  not ask for them. In release 13 "What the marks mean" follows, at his wish (2026-12-30, SPEC-app-shell).
 - Tests: `NewsWindowTest` (both swipes, a slip of the finger, Back and a tap above it at their heights, the tick), `NewsLayoutTest` and
   `NewsPictures` (the full height).
 - **Phone steps:** "What is new" on the page "About": swipe up on the text, scroll to the end, swipe down in one go; the same with
@@ -187,3 +187,18 @@ from three proposals. The other languages speak of new clothes and packed bags, 
 backup, the songs that are there twice, the search in the settings. The second quotes "Backup" and the third "Suggestions"; `WordingTest` holds both
 in every language. The Easter egg is not named. Tests: `NewsEntriesTest.release12*`, `NewsLayoutTest.release12*` (German, font scale 1 and 2);
 pictures `*-twelve-*.png`.
+
+### Release 12.1's entry (2026-12-30)
+
+The catcher ("Through thick and thin", German "Durch dick und dünn") is the owner's choice of 2026-12-30 from three proposals. Dutch has the
+same saying; the other languages speak of thin and thick. One point, the text thickness; its text is the paragraph the owner saw, with "in
+the settings" added. It quotes "Look" and the names of the three steps; `WordingTest` holds all four in every language. Tests:
+`NewsEntriesTest.release12Point1*`, `NewsLayoutTest.release12Point1*` (German, font scale 1 and 2).
+
+### Release 13's entry (2026-12-30)
+
+The catcher ("Wi-Fi? Why wait?", German "WLAN? Wozu warten?") is the owner's choice of 2026-12-30 from three proposals; the German words were on the card
+as a proposal. Five points, Claude's wording for the owner's eyes: work without internet, the pull, the look into the studio, the tick with the grey
+quality, the folders. The third quotes the status card's title; `WordingTest` holds it in every language. The models on mobile data and the tap on a
+notification are in the notes only. Tests: `NewsEntriesTest.release13*`, `NewsLayoutTest.release13*` (German, font scale 1 and 2); pictures
+`*-thirteen-*.png`.

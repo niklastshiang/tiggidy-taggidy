@@ -78,6 +78,10 @@ data class SetupFacts(
     val bar: Set<BarItem> = BarChoice.DEFAULT.items,
     /** The owner has answered the bar step (`bar_chosen`, stored in the setup's own store). */
     val barChosen: Boolean = false,
+    /** The switch "Download models on mobile data too", for both groups. */
+    val modelsMetered: Boolean = false,
+    /** The downloads may use the network there is now (SPEC-models-mobile 6). */
+    val modelsMayRun: Boolean = true,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -102,8 +106,9 @@ sealed interface Fix {
 
     /**
      * Ask for the consent to download [totalBytes] bytes of models, on an unmetered network only
-     * ([wifiOnly]); [consented] when the user already agreed and the download is yet to finish;
-     * then [onDisk] bytes say whether any have arrived, and [failure] why the last attempt failed.
+     * ([wifiOnly]) or, with the owner's switch on, on any; [consented] when the user already agreed
+     * and the download is yet to finish; then [onDisk] bytes say whether any have arrived, and
+     * [failure] why the last attempt failed.
      */
     data class DownloadModels(
         val totalBytes: Long,
@@ -115,6 +120,8 @@ sealed interface Fix {
         val group: ModelGroup = ModelGroup.LYRICS,
         /** How many files are to be fetched when they are only a part of the group; 0: all. */
         val part: Int = 0,
+        /** The download may use the network there is now; false also without one. */
+        val mayRun: Boolean = true,
     ) : Fix {
         /** Bytes have arrived and more are to come: what the download bar shows. */
         val underWay: Boolean
@@ -171,20 +178,22 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                 step == SetupStep.MODELS ->
                     Fix.DownloadModels(
                         facts.modelBytes,
-                        wifiOnly = true,
+                        wifiOnly = !facts.modelsMetered,
                         facts.modelsConsented,
                         facts.modelBytesOnDisk,
                         facts.modelFailure,
                         part = facts.modelsPart,
+                        mayRun = facts.modelsMayRun,
                     )
                 step == SetupStep.GENRE_MOOD_MODELS ->
                     Fix.DownloadModels(
                         facts.genreMoodBytes,
-                        wifiOnly = true,
+                        wifiOnly = !facts.modelsMetered,
                         facts.genreMoodConsented,
                         facts.genreMoodOnDisk,
                         facts.genreMoodFailure,
                         ModelGroup.GENRE_MOOD,
+                        mayRun = facts.modelsMayRun,
                     )
                 requirement == null -> Fix.AppSettings
                 requirement.grant == GrantPath.MANAGE_MEDIA_SETTINGS -> Fix.ManageMediaSettings

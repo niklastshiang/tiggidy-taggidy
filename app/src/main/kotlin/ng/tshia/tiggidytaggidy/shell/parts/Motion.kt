@@ -21,9 +21,6 @@ val StripFill = SemanticsPropertyKey<Float>("StripFill")
 /** Whether a row or card is shown in its "just became done" surface. For tests only. */
 val Highlighted = SemanticsPropertyKey<Boolean>("Highlighted")
 
-/** The tag of the cookie mark on a card whose song meets the bar. */
-const val DONE_MARK = "done-mark"
-
 /**
  * How far a row or card is pressed, 0 to 1, moving with the fast spatial spring (SPEC-expressive-
  * look, 13); always 0 when the system removes animations.

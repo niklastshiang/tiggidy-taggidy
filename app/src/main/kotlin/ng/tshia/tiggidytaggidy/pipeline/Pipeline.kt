@@ -92,6 +92,8 @@ class Pipeline(
     private val ownText: (Uri) -> Boolean = { false },
     /** The songs whose lyrics wait for a service that did not answer, for the job's follow-up. */
     internal val lyricsLater: LyricsLater = LyricsLater(),
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
@@ -185,18 +187,28 @@ class Pipeline(
         // The song ends skipped and nothing is remembered, so the job's follow-up for the charger
         // is told by this (no network at all is the queue's matter: the song is not ready).
         lyrics.later
-            ?.takeUnless { it.endsWith(ServiceBreaker.NO_CONNECTION) }
+            ?.takeUnless {
+                it.endsWith(ServiceBreaker.NO_CONNECTION) || ServiceBreaker.isNetworkWait(it)
+            }
             ?.let { lyricsLater.add(song.uri) }
+        // A request that waits for a network keeps the song waiting for it, whatever else was found
+        // and written (SPEC-work-offline 3).
+        val waits =
+            ServiceBreaker.isNetworkWait(lyrics.later) ||
+                ServiceBreaker.isNetworkWait(found.dueLater)
         if (lyrics.lines == null && write == null && names == null) {
             // No network at all is no failure of a service: the song is not ready, as before, and
             // the run ends as it did (LibraryRun).
             return when {
+                waits -> SinkResult.WAITS_FOR_NETWORK
                 later == null -> lyrics.result
                 later.endsWith(ServiceBreaker.NO_CONNECTION) -> SinkResult.NOT_READY
                 else -> SinkResult.SKIPPED
             }
         }
-        return write(song, stamp, lyrics, write, names)
+        val written = write(song, stamp, lyrics, write, names)
+        val ended = written == SinkResult.DONE || written == SinkResult.SKIPPED
+        return if (waits && ended) SinkResult.WAITS_FOR_NETWORK else written
     }
 
     /** What the extras find for [song]; nothing when none of their items is to be filled. */
@@ -230,17 +242,10 @@ class Pipeline(
         stamp: FileStamp,
         remembered: Memory,
     ): LyricsPart {
-        var facts =
-            SongFacts(
-                done = lyricsDone(tags.lyrics, null),
-                ownPlain = tags.lyrics.plain,
-                canAsk = tags.canAsk(),
-                lookup = null,
-                memory = remembered,
-                today = today(),
-            )
+        var facts = factsOf(tags, remembered)
         var step = decide(facts)
         if (step is Step.Lookup) {
+            atWork.begin(WorkStep.LYRICS)
             facts =
                 when (
                     val answer =
@@ -264,12 +269,19 @@ class Pipeline(
                                 TAG,
                                 "${song.displayName}: lyrics due in a later run, ${answer.reason}",
                             )
+                            atWork.end(WorkStep.LYRICS, StepState.of(found = false, answer.reason))
                             return LyricsPart(SinkResult.SKIPPED, later = answer.reason)
                         }
                         facts.copy(lookup = cleaned(kept, tags))
                     }
                 }
             step = decide(facts)
+            val found =
+                step is Step.Write ||
+                    step is Step.WriteInstrumental ||
+                    step is Step.Align ||
+                    step is Step.AlignOther
+            atWork.end(WorkStep.LYRICS, StepState.of(found, later = null))
         }
         return carryOut(song, stamp, remembered, step)
     }
@@ -388,6 +400,7 @@ class Pipeline(
                     ?.of(own.title, own.artist)
             val tags =
                 own.copy(title = names?.title ?: own.title, artist = names?.artist ?: own.artist)
+            if (asksForLyrics(song, it.stamp, tags, remembered)) atWork.plan(WorkStep.LYRICS)
             val pending = extras?.read(song, it.stamp, it.descriptor.fd, names)
             ReadOutcome.Read(tags, it.stamp, remembered, pending, names)
         } catch (e: TagsException) {
@@ -397,6 +410,23 @@ class Pipeline(
             ReadOutcome.Stop(SinkResult.SKIPPED)
         }
     }
+
+    /** Whether the lyrics step will ask LRCLIB, as far as the tags say it before anything else. */
+    private fun asksForLyrics(song: Song, stamp: FileStamp, tags: SongTags, memory: Memory) =
+        lyricsWanted() &&
+            !ownText(song.uri) &&
+            !there(song.uri, stamp, SuggestionItem.LYRICS) &&
+            decide(factsOf(tags, memory)) is Step.Lookup
+
+    private fun factsOf(tags: SongTags, remembered: Memory) =
+        SongFacts(
+            done = lyricsDone(tags.lyrics, null),
+            ownPlain = tags.lyrics.plain,
+            canAsk = tags.canAsk(),
+            lookup = null,
+            memory = remembered,
+            today = today(),
+        )
 
     private fun carryOut(
         song: Song,
@@ -466,6 +496,7 @@ class Pipeline(
         names: NewNames?,
     ): SinkResult {
         val lines = lyrics.lines
+        atWork.begin(WorkStep.SAVE)
         val self =
             library.write(
                 listOf(
@@ -505,6 +536,7 @@ class Pipeline(
             // The manual mode: nothing was written, the plan waits as suggestions. What a write
             // would have remembered (the new stamp, the lyrics done) is not true of the file.
             Log.i(TAG, "${song.displayName}: kept as suggestions")
+            atWork.file(Outcome.SUGGESTED)
             return if (lines != null) SinkResult.DONE else lyrics.result
         }
         val outcome = self.outcome
@@ -519,6 +551,7 @@ class Pipeline(
         }
         return when (written) {
             WriteResult.WRITTEN -> {
+                atWork.file(Outcome.WRITTEN)
                 val after = outcome.after[song.uri]
                 if (lines != null) {
                     memory.remember(song.uri, stamp, Memory.New)

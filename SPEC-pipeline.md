@@ -93,6 +93,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   `app-shell` can offer a manual retry. A song whose memory says nothing is due (the day to ask
   again is not here, or the file failed) stays skipped at the start of the next run and is no work
   for it (SPEC-status F10; before 2026-12-23 it was taken, ended at once and counted). A song that failed, or whose write the owner took back, is left alone even when tags, cover or names are due (SPEC-status F15): the pipeline reads it for the damage check only.
+- **No network, or one the lookups may not use** (since release 13, `SPEC-work-offline.md`): it is neither a service that does not answer nor a reason to end the run. The song is worked on without the lookups and waits for them.
 - **A service that does not answer** (found on the phone 2026-12-16 in releases 6 and 7; owner: to be
   fixed; replaces what release 3's review and pipeline-15 had: `TryLater` ended the run with nothing of
   the song written, lyrics included, and the song at the front waited out 135 s of MusicBrainz's 503 per

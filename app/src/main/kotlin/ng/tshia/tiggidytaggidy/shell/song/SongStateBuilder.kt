@@ -3,7 +3,6 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
-import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Via
@@ -22,8 +21,10 @@ import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.deep
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.awaitsMeasuring
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -57,8 +58,11 @@ class SongStateBuilder(
     private val cover: (Uri, FileStamp) -> CoverRecalled = { _, _ -> CoverRecalled.New },
     /** What `tempo` remembers of the song as the file is. */
     private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
-    /** What the deep quality check found for the song as the file is (SPEC-quality-check 3). */
-    private val examined: (Uri, FileStamp) -> Examined = { _, _ -> Examined.NotYet },
+    /**
+     * What the deep quality check came to for the song as the file is (SPEC-quality-check 3).
+     * Without one the file's own facts are all there is, as in the list.
+     */
+    private val examined: (Uri, FileStamp) -> Examined = { _, _ -> Examined.Unsupported },
     /** What `genre-mood` remembers of the song as the file is. */
     private val genreMood: (Uri, FileStamp) -> GenreMoodRecalled = { _, _ ->
         GenreMoodRecalled()
@@ -90,8 +94,9 @@ class SongStateBuilder(
         settings: SettingsSnapshot,
     ): SongState {
         val found = examined(row.uri, row.stamp)
-        val deep = (found as? Examined.Done)?.deep ?: DeepCheck.NotChecked
-        val verdict = qualityVerdict(row.file, deep)
+        val verdict = qualityVerdict(row.file, found.deep)
+        // The row keeps the metadata's light; the check can only lower it.
+        val light = maxOf(row.light, verdict.light)
         val tempoRecalled = tempo(row.uri, row.stamp)
         val genreMoodRecalled = genreMood(row.uri, row.stamp)
         val loudnessRecalled = loudness(row.uri, row.stamp)
@@ -101,7 +106,7 @@ class SongStateBuilder(
                     row,
                     settings.barItems,
                     settings.coverQuality,
-                    deep = deep,
+                    examined = found,
                     switches = settings.coverSwitches,
                 )
                 .withNotFillable(
@@ -175,8 +180,7 @@ class SongStateBuilder(
             meetsBar = shown.meets,
             quality =
                 QualityView(
-                    // The row keeps the metadata's light; the check can only lower it.
-                    light = maxOf(row.light, verdict.light),
+                    light = light,
                     line = qualityLine(row),
                     reasons = verdict.reasons,
                     details =
@@ -193,6 +197,7 @@ class SongStateBuilder(
                         ),
                     deepCheck = verdict.deepCheck,
                     cannotBeChecked = found == Examined.Unsupported,
+                    awaitsMeasuring = awaitsMeasuring(found, file.codec, light),
                 ),
             rememberedMisses =
                 RememberedMisses.of(

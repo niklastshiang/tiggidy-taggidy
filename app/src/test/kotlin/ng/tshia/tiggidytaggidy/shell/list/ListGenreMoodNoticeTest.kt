@@ -78,6 +78,13 @@ class ListGenreMoodNoticeTest {
     }
 
     @Test
+    fun withTheSwitchForMobileDataTheNoticeSaysSo() {
+        show(mainState().copy(genreMoodOffer = all, modelsMetered = true))
+        compose.onNodeWithText("${size()}, on mobile data too.", substring = true).assertExists()
+        compose.onNodeWithText("only without a data limit", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun notNowAndDownloadEachCallTheirOwnCallback() {
         show(mainState().copy(genreMoodOffer = all))
         compose.onNodeWithText("Not now").performClick()

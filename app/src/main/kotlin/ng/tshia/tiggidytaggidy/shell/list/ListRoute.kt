@@ -18,6 +18,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.WatchPlugAndNetwork
 import ng.tshia.tiggidytaggidy.shell.status.WatchWhileStarted
+import ng.tshia.tiggidytaggidy.shell.studio.StudioController
+import ng.tshia.tiggidytaggidy.shell.studio.rememberStudioView
 
 /**
  * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
@@ -38,6 +40,9 @@ fun ListRoute(
     modifier: Modifier = Modifier,
     onOpenLog: () -> Unit = {},
     duplicates: DuplicatesOffer = DuplicatesOffer(),
+    /** Reads the view behind the status card; null: there is none. */
+    studio: StudioController? = null,
+    onOpenRunning: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dialog =
@@ -65,6 +70,7 @@ fun ListRoute(
     // Asked of what is drawn, not of the tap: from Suggestions to the log the songs are the list's
     // place again, but nobody sees them (SPEC-new-songs-badge 2).
     WatchWhileStarted(onTop && state?.onlySuggestions == false, controller::watchSongs)
+    val studioView = studio?.let { rememberStudioView(it, onTop, onOpenRunning) }
     state?.let { shown ->
         ListScreen(
             shown,
@@ -92,6 +98,7 @@ fun ListRoute(
             onFix = { status -> controller.fix(status, launcher::launch) },
             onCancel = controller::cancel,
             onStartSync = controller::startSync,
+            onPulled = controller::lookAgain,
             modifier = modifier,
             onAskTakeBackLastRun = controller::askTakeBackLastRun,
             onTop = onTop,
@@ -100,6 +107,7 @@ fun ListRoute(
             pluggedIn = { readPluggedIn(context) },
             statusCard = statusCard,
             duplicates = duplicates,
+            studio = studioView,
         )
     }
 }

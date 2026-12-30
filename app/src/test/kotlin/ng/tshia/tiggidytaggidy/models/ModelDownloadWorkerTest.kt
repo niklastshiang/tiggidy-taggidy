@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -101,11 +102,7 @@ class ModelDownloadWorkerTest {
         dir.deleteRecursively()
         prefs.edit().clear().commit()
         store = ModelStore(dir, prefs, MANIFEST)
-        WorkManagerTestInitHelper.initializeTestWorkManager(
-            context,
-            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
-        )
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
     }
 
     @After
@@ -210,11 +207,11 @@ class ModelDownloadWorkerTest {
         assertEquals(0, followUps().size)
         finishDownloadOf(ModelGroup.LYRICS)
         val run = followUps().single()
-        assertEquals(WorkInfo.State.ENQUEUED, run.state)
+        assertFalse(run.state.isFinished)
         assertTrue(LibraryScheduler.FOLLOW_UP_TAG in run.tags)
         assertFalse(LibraryScheduler.MANUAL_TAG in run.tags)
         assertFalse(LibraryScheduler.CONTINUATION_TAG in run.tags)
-        assertEquals(NetworkType.UNMETERED, run.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, run.constraints.requiredNetworkType)
         assertTrue(served.calls.isEmpty())
     }
 
@@ -260,7 +257,7 @@ class ModelDownloadWorkerTest {
         finishDownloadOf(ModelGroup.LYRICS)
         assertEquals(
             1,
-            followUps().count { it.state == WorkInfo.State.ENQUEUED },
+            followUps().count { !it.state.isFinished },
         )
     }
 

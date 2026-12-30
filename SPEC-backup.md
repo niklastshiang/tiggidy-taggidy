@@ -7,9 +7,9 @@ key and its password) follow his addition of the same day and he has not seen th
 ## The file
 
 1. **What is in it:**
-   - every setting: the bar with the cover's switches, the cover's step and limit, colours, grouping, existing songs, the check of
-     LRCLIB's times, mobile data, the interval, the news, and "Just do it" or "Ask first";
-   - the folders left out, by path;
+   - every setting: the bar with the cover's switches, the cover's step and limit, colours, the thickness of the texts, grouping, existing songs, the check of
+     LRCLIB's times, mobile data (for "Work on songs now", and since release 13 for every lookup and for the models), the interval, the news, and "Just do it" or "Ask first";
+   - the folders left out, and since release 13 those taken in inside them (`SPEC-folders.md` 12 and 13), by path;
    - per song that has any of them: that it is left out by itself, what it was recognised as (also what the owner assigned: the
      memory does not tell the two apart, so all go), that the cover is the owner's, the tempo the owner chose, the owner's noes,
      and which songs he keeps both of (`SPEC-duplicates.md`, 13; decided by Claude on 2026-12-28 when the parts of release 12 came

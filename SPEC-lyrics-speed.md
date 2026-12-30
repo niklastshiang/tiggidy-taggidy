@@ -193,7 +193,7 @@ SHA-256. The implementation checks that download once more when the app's manife
 
 11. After the update the lyrics group is not ready: `htd_16k.onnx` is missing. With the lyrics' consent given (the earlier
     consent covers the new file, decision 3), the app enqueues the download at app start and at every run of the library job:
-    unique work, `KEEP`, unmetered network only, resumable, checked by SHA-256, as today. Today only the consent tap
+    unique work, `KEEP`, unmetered network only (any network with the switch of `SPEC-models-mobile.md`), resumable, checked by SHA-256, as today. Today only the consent tap
     enqueues it, so without this rule the notice would wait for Wi-Fi for ever. `mms.onnx` is not downloaded again.
 12. Not enqueued: without consent ("Delete models" takes it back); when a file of the group has failed for good ("hash
     mismatch", "too large": only the owner's tap tries again, as today); and while synced lyrics are not on the bar
@@ -212,7 +212,7 @@ SHA-256. The implementation checks that download once more when the app's manife
     So do songs already aligned whose lines wait for a write grant: `AlignmentLoop` reads `memory.aligned` only while
     `alignWanted`, so their write waits for the new file too. LRCLIB's synced lyrics are written as before; genre and mood
     are heard as before, also for a song that waits for its timing as well (`AfterRun` asks for all songs to hear while a file is
-    missing; review of 2026-12-29). **Timing stays off until the phone has reached a network without a data limit and the file has
+    missing; review of 2026-12-29). **Timing stays off until the phone has reached a network without a data limit (any network with the switch of `SPEC-models-mobile.md`) and the file has
     arrived**, and the notice says so (16).
 15. **A download that fails or is stopped** is as today: the part file stays and is resumed with `Range`; a passing failure is
     retried with backoff; a wrong file is deleted and reported. Songs keep waiting.

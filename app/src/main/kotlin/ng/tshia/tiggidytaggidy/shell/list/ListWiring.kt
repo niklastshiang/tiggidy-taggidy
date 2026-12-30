@@ -134,7 +134,7 @@ fun listController(
                 memory::recall,
                 takenBack = memory::isTakenBack,
                 folds = processFolds,
-                views = BarViews(QualityMemory(database)::deep, unfillableFrom(database)),
+                views = BarViews(QualityMemory(database)::recall, unfillableFrom(database)),
             ),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,

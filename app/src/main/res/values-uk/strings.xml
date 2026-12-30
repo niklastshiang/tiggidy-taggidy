@@ -138,19 +138,42 @@
         <item quantity="other">%1$d пісень</item>
     </plurals>
     <string name="leave_out_both">%1$s і %2$s</string>
-    <string name="leave_out_what">Того, що тут вимкнено, більше не буде у списку, і застосунок його не чіпатиме. Файли лишаються як є.</string>
+    <string name="leave_out_what">Папка враховується з усім, що в ній є. Виключеного немає у списку, і застосунок його не чіпає.</string>
     <string name="leave_out_failed">Не вдалося зберегти. Усе лишилося, як було.</string>
     <string name="leave_out_folders_title">Папки</string>
     <string name="leave_out_unreadable">Зараз папки не читаються. Тут лише Music, Download і те, що виключено.</string>
     <string name="leave_out_is_out">Виключено: %1$s</string>
     <string name="leave_out_out">Виключено</string>
-    <string name="leave_out_with">Виключено разом із %1$s</string>
     <string name="leave_out_show">Показати вкладені папки</string>
     <string name="leave_out_hide">Сховати вкладені папки</string>
-    <string name="leave_out_songs_title">Окремі пісні</string>
     <string name="leave_out_songs_hint">Окрему пісню можна виключити в її меню.</string>
     <string name="leave_out_bring_back">Повернути</string>
     <string name="leave_out_bring_back_song">Повернути: %1$s</string>
+    <string name="folders_work_title">Де працює застосунок</string>
+    <string name="folders_exceptions">Винятки</string>
+    <string name="folders_all">%1$s, з усіма вкладеними папками</string>
+    <string name="folders_some">%1$s, виключено: %2$s</string>
+    <string name="folders_only">Звідси лише %1$s</string>
+    <string name="folders_only_songs">Звідси лише %1$s, %2$s</string>
+    <string name="folders_in">Додано</string>
+    <string name="folders_is_in">Додано: %1$s</string>
+    <string name="folders_single_song">Окрема пісня · %1$s</string>
+    <string name="folders_leave_out">Виключити</string>
+    <string name="folders_leave_out_name">Виключити: %1$s</string>
+    <string name="folders_add_out">Виключити папку</string>
+    <string name="folders_add_in">Додати папку</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Виключити %1$d папку</item>
+        <item quantity="few">Виключити %1$d папки</item>
+        <item quantity="many">Виключити %1$d папок</item>
+        <item quantity="other">Виключити %1$d папки</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Додати %1$d папку</item>
+        <item quantity="few">Додати %1$d папки</item>
+        <item quantity="many">Додати %1$d папок</item>
+        <item quantity="other">Додати %1$d папки</item>
+    </plurals>
     <string name="tile_backup">Резервна копія</string>
     <string name="tile_backup_none">Ще не збережено</string>
     <string name="tile_backup_last">Остання: %1$s</string>
@@ -366,12 +389,25 @@
         <item quantity="many">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
         <item quantity="other">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d пісня чекає. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="few">%1$d пісні чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="many">%1$d пісень чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="other">%1$d пісень чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+    </plurals>
     <string name="status_network_title">Далі в мережі без обмеження трафіку</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d пісня чекає. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="few">%1$d пісні чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="many">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="other">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+        <item quantity="one">%1$d пісня чекає на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="few">%1$d пісні чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="many">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="other">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Далі, щойно буде інтернет</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d пісня чекає на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="few">%1$d пісні чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="many">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="other">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
     </plurals>
     <string name="status_both_title">Далі на зарядці й у мережі без обмеження трафіку</string>
     <string name="status_done_title">Усе налаштовано</string>
@@ -466,7 +502,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Дозволити запис, частина 1</string>
-    <string name="setup_location_text">Разом із наступним кроком це дає застосунку записувати тексти, теги й обкладинки у твої пісні, не питаючи про кожен файл.</string>
+    <string name="setup_location_text">Разом із частиною 2 це дає застосунку записувати тексти, теги й обкладинки у твої пісні, не питаючи про кожен файл.</string>
     <string name="setup_location_hint_label">Що показує Android</string>
     <string name="setup_location_hint">Вікно питає про «фото й відео». Так Android називає цей дозвіл; застосунок чіпає лише пісні. Обери там повний доступ.</string>
     <string name="setup_location_action">Дозволити</string>
@@ -507,15 +543,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Завантажити моделі для текстів</string>
     <string name="setup_models_text">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_text_metered">Щоб синхронізувати тексти на самому телефоні, застосунок один раз завантажує дві моделі: %1$s, також через мобільний трафік.</string>
     <string name="setup_models_part_text">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Щоб синхронізувати тексти на самому телефоні, застосунку ще бракує частини моделей: %1$s, також через мобільний трафік.</string>
     <string name="setup_models_action">Завантажити</string>
     <string name="setup_models_state_off">Не завантажено</string>
     <string name="setup_models_state_waiting">Чекає на мережу без обмеження трафіку</string>
+    <string name="setup_models_state_waiting_metered">Чекає на мережу</string>
     <string name="setup_models_state_waiting_part">Чекає на мережу без обмеження трафіку: ще %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Чекає на мережу: ще %1$s</string>
     <string name="setup_models_state_downloading">Завантаження: %1$s з %2$s</string>
     <string name="setup_models_state_on">Завантажено</string>
     <string name="setup_genre_mood_title">Моделі жанру й настрою</string>
     <string name="setup_genre_mood_text">Щоб розпізнавати жанр і настрій на слух на самому телефоні, застосунок один раз завантажує три моделі: %1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Щоб розпізнавати жанр і настрій на слух на самому телефоні, застосунок один раз завантажує три моделі: %1$s, також через мобільний трафік.</string>
     <string name="setup_genre_mood_licence">Від Music Technology Group, Барселона; вільні для некомерційного використання (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -578,8 +619,10 @@
     <string name="notice_models_title">Моделі для текстів не завантажено</string>
     <string name="notice_model_title">Нову модель для текстів не завантажено</string>
     <string name="notice_models_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, також через мобільний трафік.</string>
     <string name="list_genre_mood_title">Жанр і настрій</string>
     <string name="list_genre_mood_text">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, лише без обмеження трафіку.</string>
+    <string name="list_genre_mood_text_metered">Щоб розпізнавати жанр і настрій на телефоні, застосунок один раз завантажує три моделі: %1$s, також через мобільний трафік.</string>
     <string name="list_not_now">Не зараз</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">Не вдалося відкрити для запису %1$d пісню</item>
@@ -638,6 +681,7 @@
     <string name="row_meets">Відповідає вимогам</string>
     <string name="row_missing">Бракує: %1$s</string>
     <string name="row_low_quality">Низька якість звуку</string>
+    <string name="row_not_measured">Якість звуку ще не виміряно</string>
     <string name="row_low_quality_tail">низька якість звуку</string>
     <string name="row_damaged">Файл пошкоджено</string>
     <string name="row_damaged_tail">файл пошкоджено</string>
@@ -751,6 +795,7 @@
     <string name="marks_declined">Відхилено тобою. Застосунок цього не чіпає; пісня все одно відповідає вимогам.</string>
     <string name="marks_low_quality">Низька якість звуку. Застосунок не може цього змінити; допоможе лише кращий файл.</string>
     <string name="marks_damaged">Файл пошкоджено. Застосунок не може його полагодити; допоможе лише інша копія.</string>
+    <string name="marks_not_measured">Якість звуку ще не виміряно. Це робиться, поки телефон заряджається.</string>
     <string name="song_mark_met">Виконано</string>
     <string name="song_mark_declined">Відхилено тобою</string>
     <string name="song_mark_low_quality">Низька якість звуку</string>
@@ -762,6 +807,7 @@
     <string name="song_bar_meets">відповідає вимогам</string>
     <string name="song_bar_low_quality">низька якість звуку</string>
     <string name="song_bar_damaged">файл пошкоджено</string>
+    <string name="song_bar_not_measured">якість звуку ще не виміряно</string>
     <plurals name="song_bar_declined">
         <item quantity="one">відхилено тобою: %1$s</item>
         <item quantity="few">відхилено тобою: %1$s</item>
@@ -955,6 +1001,7 @@
     <string name="song_quality_ok">Добре</string>
     <string name="song_quality_low">Низька</string>
     <string name="song_quality_damaged">Пошкоджено</string>
+    <string name="song_quality_not_measured">Ще не виміряно</string>
     <string name="song_quality_show">Показати подробиці</string>
     <string name="song_quality_hide">Сховати подробиці</string>
     <plurals name="song_unit_bit">
@@ -1065,6 +1112,7 @@
     <string name="song_check_none">Пошкодження й фальшива якість: нічого не знайдено.</string>
     <string name="song_check_none_unmeasured">Пошкодження й фальшива якість: нічого не знайдено; спектр не вдалося виміряти.</string>
     <string name="song_check_not_yet">Пошкодження й фальшива якість: ще не перевірено (це робиться під час заряджання).</string>
+    <string name="song_check_at_the_charger">Відбудеться, щойно телефон заряджатиметься.</string>
     <string name="song_check_cannot">Пошкодження й фальшива якість: у цьому форматі неможливо перевірити.</string>
 
     <!-- Settings -->
@@ -1103,6 +1151,10 @@
     <string name="settings_grouping_week">Тиждень</string>
     <string name="settings_grouping_day">День</string>
     <string name="settings_grouping_month">Місяць</string>
+    <string name="settings_thickness_title">Товщина тексту</string>
+    <string name="settings_thickness_light">Тонкий</string>
+    <string name="settings_thickness_medium">Середній</string>
+    <string name="settings_thickness_bold">Товстий</string>
     <string name="settings_colours_title">Кольори</string>
     <string name="settings_colours_original">Оригінал</string>
     <string name="settings_colours_own">Власний колір</string>
@@ -1134,7 +1186,14 @@
     <string name="settings_work_metered">«Обробити зараз» може використовувати мобільний трафік</string>
     <string name="settings_work_metered_off">Вимкнено: пошук чекає на мережу без обмеження трафіку.</string>
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
+    <string name="settings_work_metered_anyway">Вимкнено: цей пошук усе одно може використовувати мобільний трафік, бо автоматичному це дозволено.</string>
+    <string name="settings_lookups_metered">Автоматичний пошук може використовувати мобільний трафік</string>
+    <string name="settings_lookups_metered_off">Вимкнено: коли застосунок починає сам, він шукає лише в мережі без обмеження трафіку.</string>
+    <string name="settings_lookups_metered_on">Увімкнено: тексти, теги й обкладинки шукаються і через мобільний трафік.</string>
     <string name="settings_models_title">Моделі для текстів</string>
+    <string name="settings_models_metered">Завантажувати моделі також через мобільний трафік</string>
+    <string name="settings_models_metered_off">Вимкнено: завантаження чекає на мережу без обмеження трафіку.</string>
+    <string name="settings_models_metered_on">Увімкнено: завантаження може використовувати й мобільний трафік.</string>
     <string name="settings_model_aligner">Синхронізація (MMS)</string>
     <string name="settings_model_separation">Відокремлення вокалу (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1150,6 +1209,7 @@
     <string name="model_problem_wrong_next">Застосунок його викинув. Торкнись «Завантажити», щоб спробувати ще раз. Якщо знову не вийде, допоможе лише оновлення застосунку.</string>
     <string name="model_problem_interrupted">завантаження перервано</string>
     <string name="model_problem_interrupted_next">Те, що вже надійшло, збережено. Застосунок сам продовжить, щойно буде мережа без обмеження трафіку.</string>
+    <string name="model_problem_interrupted_next_metered">Те, що вже надійшло, збережено. Застосунок сам продовжить, щойно буде мережа.</string>
     <string name="model_problem_space">замало місця</string>
     <string name="model_problem_space_next">Звільни місце на телефоні. Потім застосунок сам продовжить.</string>
     <string name="model_problem_other">завантаження не вдалося</string>
@@ -1157,6 +1217,7 @@
     <string name="settings_model_delete">Видалити моделі</string>
     <string name="settings_consent_title">Завантажити моделі для текстів?</string>
     <string name="settings_consent_text">%1$s, лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Завантаження почнеться, коли буде така мережа.</string>
+    <string name="settings_consent_text_metered">%1$s, також через мобільний трафік. Завантаження почнеться, коли буде мережа.</string>
     <string name="notice_storage_short">Мало місця: пісні неможливо змінювати</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, некомерційно. HTD_16k від KTibow: позначено як MIT, але опубліковано без тексту ліцензії. Ліцензії моделей, на яких вона навчалася, незрозумілі, можливо, некомерційні.</string>
     <string name="settings_delete_title">Видалити моделі для текстів?</string>
@@ -1174,6 +1235,7 @@
     <string name="settings_gm_consent_licence">Ліцензія</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · некомерційна</string>
     <string name="settings_gm_consent_wifi">Лише в мережі без обмеження трафіку (зазвичай Wi-Fi). Моделі можна будь-коли видалити.</string>
+    <string name="settings_gm_consent_metered">Також через мобільний трафік. Моделі можна будь-коли видалити.</string>
     <string name="settings_gm_delete_title">Видалити моделі жанру й настрою?</string>
     <string name="settings_gm_delete_text">Звільниться %1$s. Жанр і настрій не розпізнаватимуться на телефоні, поки моделі не буде завантажено знову.</string>
     <string name="settings_undo_title">Відкотити</string>
@@ -1182,6 +1244,41 @@
     <string name="settings_undo_delete">Видалити дані для відкоту</string>
     <string name="settings_undo_delete_title">Видалити дані для відкоту?</string>
     <string name="settings_undo_delete_text">Звільниться %1$s. Те, що застосунок змінив дотепер, уже неможливо буде відкотити, а знайдені для пісень обкладинки буде забуто.</string>
+    <string name="studio_title">У студії</string>
+    <string name="studio_open">Показати, що відбувається</string>
+    <string name="studio_next">Далі в черзі</string>
+    <string name="studio_finished">Щойно готові</string>
+    <string name="studio_changed_last">Останні зміни</string>
+    <string name="studio_unchanged">Нічого не змінено</string>
+    <string name="studio_suggested">Чекають пропозиції</string>
+    <string name="studio_details">Усі подробиці</string>
+    <string name="studio_missing">Ще бракує</string>
+    <string name="studio_wifi">Wi-Fi</string>
+    <string name="studio_lyrics">текст</string>
+    <string name="studio_tags">теги</string>
+    <string name="studio_measuring">Вимірюється: %1$s</string>
+    <string name="studio_mood_now">Настрій на слух</string>
+    <string name="studio_lyrics_now">Шукаємо текст</string>
+    <string name="studio_tags_now">Шукаємо теги</string>
+    <string name="studio_cover_now">Шукаємо обкладинку</string>
+    <string name="studio_genre_now">Шукаємо жанр</string>
+    <string name="studio_save_now">Зберігається результат</string>
+    <string name="studio_measured">Виміряно: %1$s</string>
+    <string name="studio_mood_done">Настрій розпізнано</string>
+    <string name="studio_lyrics_done">Текст знайдено</string>
+    <string name="studio_tags_done">Теги знайдено</string>
+    <string name="studio_cover_done">Обкладинку знайдено</string>
+    <string name="studio_genre_done">Жанр знайдено</string>
+    <string name="studio_step_nothing">%1$s: нічого не знайдено</string>
+    <string name="studio_step_later">%1$s: немає відповіді, ще раз пізніше</string>
+    <string name="studio_step_network">%1$s: чекає на мережу</string>
+    <string name="studio_internet">Інтернет</string>
+    <plurals name="studio_more">
+        <item quantity="one">і ще %1$d пісня</item>
+        <item quantity="few">і ще %1$d пісні</item>
+        <item quantity="many">і ще %1$d пісень</item>
+        <item quantity="other">і ще %1$d пісень</item>
+    </plurals>
     <string name="settings_status_title">Що робить застосунок</string>
     <string name="status_details_phone">Телефон</string>
     <string name="status_details_charger">Зарядка</string>
@@ -1205,6 +1302,7 @@
     <string name="status_details_job_periodic">Регулярна перевірка</string>
     <string name="status_details_job_follow_up">Продовження</string>
     <string name="status_details_job_charging">Запуск на зарядці</string>
+    <string name="status_details_job_lookups">Запуск для пошуку</string>
     <string name="status_details_job_not_queued">Нічого не заплановано</string>
     <string name="status_details_job_enqueued">Чекає на початок</string>
     <string name="status_details_job_running">Триває зараз</string>
@@ -1248,6 +1346,7 @@
     <string name="status_details_row_manual">Запущено тобою</string>
     <string name="status_details_row_follow_up">Заплановано продовження</string>
     <string name="status_details_row_charging">Заплановано запуск на зарядці</string>
+    <string name="status_details_row_lookups">Заплановано запуск для пошуку</string>
     <string name="status_details_why_plugged">Запуску на зарядці не заплановано: телефон уже заряджається, а регулярний запуск і так відбудеться.</string>
     <string name="status_details_why_nothing">Наступний запуск не потрібен: роботи більше немає.</string>
     <string name="status_details_why_manual">Наступного запуску не заплановано: цей запущено тобою.</string>
@@ -1802,6 +1901,20 @@
     <string name="news_12_0_3_text">Застосунок упізнає їх за звучанням і показує в розділі «Пропозиції». Ти вирішуєш, який файл лишиться. Інший потрапить у кошик Android.</string>
     <string name="news_12_0_4_title">Знайти налаштування</string>
     <string name="news_12_0_4_text">Торкнися лупи в налаштуваннях і напиши, що шукаєш. Змінити це можна просто там.</string>
+    <string name="news_12_1_catcher">І тонко, і товсто</string>
+    <string name="news_12_1_1_title">Текст такої товщини, як хочеш</string>
+    <string name="news_12_1_1_text">Текст тепер має три варіанти товщини: Тонкий, Середній або Товстий. Обери в налаштуваннях, у розділі «Вигляд».</string>
+    <string name="news_13_0_catcher">Wi-Fi? Навіщо чекати?</string>
+    <string name="news_13_0_1_title">Працює без інтернету</string>
+    <string name="news_13_0_1_text">Настрій, BPM і гучність більше не чекають на Wi-Fi. Чекає лише пошук текстів, тегів і обкладинок, якщо не дозволити мобільний трафік у налаштуваннях.</string>
+    <string name="news_13_0_2_title">Потягни й почни</string>
+    <string name="news_13_0_2_text">Потягни пісні вниз, і застосунок візьметься до роботи. Якщо це витратить заряд, він спершу запитає.</string>
+    <string name="news_13_0_3_title">Погляд у студію</string>
+    <string name="news_13_0_3_text">Торкнися картки «Пісні в студії», щоб побачити, яка пісня в роботі, що знайдено і що буде далі.</string>
+    <string name="news_13_0_4_title">Готове з першого погляду</string>
+    <string name="news_13_0_4_text">Позначка показує готові пісні. Якість звуку лишається сірою, доки її не виміряно.</string>
+    <string name="news_13_0_5_title">Простіші папки</string>
+    <string name="news_13_0_5_text">Music і Download мають по одному перемикачу, разом з усім усередині. Винятки додаєш нижче.</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
     <string name="news_8_1_title">Що робить застосунок</string>
     <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>
@@ -1875,9 +1988,10 @@
     <string name="find_existing">старі бібліотека усі батарея</string>
     <string name="find_interval">час розклад інтервал частота батарея фон</string>
     <string name="find_metered">Wi-Fi інтернет тариф мобільні дані роумінг 5G</string>
-    <string name="find_leave_out">ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
+    <string name="find_leave_out">виключене додати ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
     <string name="find_acoustid">відбиток розпізнати Shazam обліковий запис ключ</string>
     <string name="find_colours">тема дизайн колір темна світла акцент</string>
+    <string name="find_thickness">шрифт літери жирний написання</string>
     <string name="find_grouping">сортувати список вигляд порядок</string>
     <string name="find_backup">бекап експорт імпорт перенести новий телефон зберегти відновити файл пароль</string>
     <string name="find_undo">місце сховище відновити скасувати історія</string>

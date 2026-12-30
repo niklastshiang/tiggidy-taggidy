@@ -76,6 +76,8 @@ class SetupFlow(
     private val countSongs: () -> Int? = { null },
     private val storedBar: () -> BarChoice = { BarChoice.DEFAULT },
     private val storeBar: (BarChoice) -> Boolean = { true },
+    private val storeModelsMetered: (Boolean) -> Unit = {},
+    private val followModelSwitch: () -> Unit = {},
     private val io: CoroutineDispatcher = Dispatchers.IO,
     asksForBackup: Boolean = false,
     private val giveConsent: (ModelGroup) -> Unit,
@@ -320,6 +322,17 @@ class SetupFlow(
     fun consent(group: ModelGroup) {
         giveConsent(group)
         reread()
+    }
+
+    /**
+     * The switch "Download models on mobile data too" of the model steps was tapped: stored at once
+     * (it is the one of the settings), then a download that waits or runs follows it, off the
+     * calling thread. It gives no consent and starts no download (SPEC-models-mobile).
+     */
+    suspend fun setModelsMetered(on: Boolean) {
+        storeModelsMetered(on)
+        reread()
+        withContext(io) { followModelSwitch() }
     }
 
     private val StepStatus.answeredByBackup: Boolean

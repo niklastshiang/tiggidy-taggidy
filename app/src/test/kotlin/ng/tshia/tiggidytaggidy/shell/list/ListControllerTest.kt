@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.LookupsNow
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.status.StatusController
 import ng.tshia.tiggidytaggidy.shell.status.StatusReader
@@ -88,7 +89,7 @@ class ListControllerTest {
                         statusReads++
                         false
                     },
-                    unmetered = { true },
+                    lookups = { LookupsNow.ALLOWED },
                     workLeft = { statusWorkLeft },
                     jobs = { emptyList() },
                     lastLooked = { null },
@@ -360,6 +361,17 @@ class ListControllerTest {
         assertEquals(2, scans)
         controller.cameToFront()
         assertEquals(3, scans)
+    }
+
+    @Test
+    fun lookingAgainFindsASongThatCameWhileTheListWasInFront() {
+        songs = listOf(TestRows.complete(1))
+        controller.cameToFront()
+        onScan = { songs = songs + TestRows.bare(2) }
+        controller.lookAgain()
+        assertEquals(2, scans)
+        assertEquals(2, controller.state.value!!.newSongs.single().rows.size)
+        assertEquals("a look starts no run", 0, syncs)
     }
 
     @Test

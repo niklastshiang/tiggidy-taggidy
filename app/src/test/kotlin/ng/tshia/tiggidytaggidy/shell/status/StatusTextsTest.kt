@@ -40,8 +40,13 @@ class StatusTextsTest {
             StatusCardState.WaitingForCharger(1, false),
             StatusCardState.WaitingForCharger(7, false),
             StatusCardState.WaitingForCharger(7, true),
+            StatusCardState.WaitingForCharger(1, false, lookupsGoOn = true),
+            StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true),
             StatusCardState.WaitingForNetwork(1),
             StatusCardState.WaitingForNetwork(7),
+            StatusCardState.WaitingForNetwork(7, tapHelps = true),
+            StatusCardState.WaitingForNetwork(1, offline = true),
+            StatusCardState.WaitingForNetwork(7, offline = true),
             StatusCardState.Done(null, null),
             StatusCardState.Done(1_000L, null),
             StatusCardState.Done(1_000L, 1),
@@ -92,16 +97,30 @@ class StatusTextsTest {
             en(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 song waits."),
         )
         assertEquals(
+            "7 songs wait. Timing, BPM and the quality check happen only while the phone charges.",
+            en(StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true)).sentence,
+        )
+        assertEquals(
             "Back on at the charger, with a network without a data limit",
             en(StatusCardState.WaitingForCharger(7, true)).title,
         )
         assertEquals(
             StatusText(
                 "Back on with a network without a data limit",
-                "7 songs wait. The app goes on when Wi-Fi is there.",
+                "7 songs wait for lyrics, tags or covers. " +
+                    "The app looks them up when Wi-Fi is there.",
                 null,
             ),
             en(StatusCardState.WaitingForNetwork(7)),
+        )
+        assertEquals(
+            StatusText(
+                "Back on with the internet",
+                "7 songs wait for lyrics, tags or covers. " +
+                    "The app looks them up when the phone is online.",
+                null,
+            ),
+            en(StatusCardState.WaitingForNetwork(7, offline = true)),
         )
         assertEquals(
             StatusText(
@@ -155,16 +174,30 @@ class StatusTextsTest {
             de(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 Song wartet."),
         )
         assertEquals(
+            "7 Songs warten. Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.",
+            de(StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true)).sentence,
+        )
+        assertEquals(
             "Weiter geht’s am Ladegerät und im Netz ohne Datenlimit",
             de(StatusCardState.WaitingForCharger(7, true)).title,
         )
         assertEquals(
             StatusText(
                 "Weiter geht’s im Netz ohne Datenlimit",
-                "7 Songs warten. Die App macht weiter, sobald WLAN da ist.",
+                "7 Songs warten auf Songtexte, Tags oder Cover. " +
+                    "Die App sucht danach, sobald WLAN da ist.",
                 null,
             ),
             de(StatusCardState.WaitingForNetwork(7)),
+        )
+        assertEquals(
+            StatusText(
+                "Weiter geht’s mit Internet",
+                "7 Songs warten auf Songtexte, Tags oder Cover. " +
+                    "Die App sucht danach, sobald das Handy online ist.",
+                null,
+            ),
+            de(StatusCardState.WaitingForNetwork(7, offline = true)),
         )
         assertEquals(
             StatusText(
@@ -221,6 +254,8 @@ class StatusTextsTest {
                     is StatusCardState.WaitingForCharger,
                     is StatusCardState.StoppedAtLowBattery,
                     is StatusCardState.ServiceSilent -> StatusButton.WORK_NOW
+                    is StatusCardState.WaitingForNetwork ->
+                        StatusButton.WORK_NOW.takeIf { state.tapHelps }
                     is StatusCardState.WaitingForOwner -> StatusButton.LOOK_THROUGH
                     is StatusCardState.SongsCannotBeWritten -> StatusButton.TRY_AGAIN
                     else -> null
@@ -307,6 +342,11 @@ class StatusTextsTest {
                 StatusButton.WORK_NOW,
             ),
             de(StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(15))),
+        )
+        assertEquals(
+            "MusicBrainz-Genres hat nicht geantwortet",
+            de(StatusCardState.ServiceSilent("MusicBrainz genres", 7, AsksAgain.WhenCharging))
+                .title,
         )
         assertEquals(
             "1 Song wartet darauf. Die App fragt beim nächsten Mal wieder, in etwa 1 Minute.",

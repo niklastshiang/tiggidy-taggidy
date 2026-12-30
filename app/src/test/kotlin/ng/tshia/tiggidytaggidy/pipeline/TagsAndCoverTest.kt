@@ -148,6 +148,8 @@ class TagsAndCoverTest {
             override fun small(groupId: String) = FrontResult.NoneThere
         }
 
+    private val atWork = SongAtWork()
+
     private val extras by lazy {
         TagsAndCover(
             identifier =
@@ -193,6 +195,7 @@ class TagsAndCoverTest {
                 "AQAA"
             },
             leftAlone = { _, _ -> leftAlone },
+            atWork = atWork,
         )
     }
 
@@ -862,5 +865,47 @@ class TagsAndCoverTest {
             identities.remember(song.uri, stamp, Recalled.Found(recalled))
             assertEquals(emptyList<Uri>(), extras.due())
         }
+    }
+
+    @Test
+    fun theViewIsToldOfTheTagsAndTheCoverBeforeAndAfterTheLookups() {
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.Found(front)
+        var pending: PendingExtras? = null
+        val planned = atWork.during(song) { pending = extras.read(song, stamp, -1) }
+        assertEquals(
+            mapOf(WorkStep.TAGS to StepState.PLANNED, WorkStep.COVER to StepState.PLANNED),
+            planned,
+        )
+        assertEquals(
+            mapOf(WorkStep.TAGS to StepState.FOUND, WorkStep.COVER to StepState.FOUND),
+            atWork.during(song) { pending?.find() },
+        )
+    }
+
+    @Test
+    fun theViewIsToldWhichServiceDidNotAnswer() {
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.TryLater("Cover Art Archive: HTTP 503")
+        assertEquals(
+            mapOf(WorkStep.TAGS to StepState.FOUND, WorkStep.COVER to StepState.LATER),
+            atWork.during(song) { find() },
+        )
+    }
+
+    @Test
+    fun aSongThatWaitsForANetworkSaysSoForBoth() {
+        searches += SearchResult.TryLater("MusicBrainz: ${ServiceBreaker.WAITS_FOR_NETWORK}")
+        assertEquals(
+            mapOf(WorkStep.TAGS to StepState.NO_NETWORK, WorkStep.COVER to StepState.NO_NETWORK),
+            atWork.during(song) { find() },
+        )
+    }
+
+    @Test
+    fun aCompleteSongHasNoStepOfTagsOrCover() {
+        details = complete()
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        assertEquals(emptyMap<WorkStep, StepState>(), atWork.during(song) { find() })
     }
 }

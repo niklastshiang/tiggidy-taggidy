@@ -23,12 +23,13 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** What the settings screen does to the world; the real ones are in `SettingsWiring.kt`. */
 class SettingsActions(
     /** Stores the interval and schedules the periodic run again. */
     val changeInterval: (CheckInterval) -> Unit,
-    /** Records the consent and schedules the model download (on an unmetered network). */
+    /** Records the consent and schedules the model download. */
     val download: () -> Unit,
     /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,
@@ -50,6 +51,10 @@ class SettingsActions(
     val acceptAllAtWork: () -> Boolean = { false },
     /** Asks for an ordinary run of the job (it writes what waits, in the automatic mode). */
     val requestRun: () -> Unit = {},
+    /** A run for the lookups that waits follows the two switches for mobile data. */
+    val followNetworkRule: () -> Unit = {},
+    /** The downloads that wait or run follow the switch "Download models on mobile data too". */
+    val followModelSwitch: () -> Unit = {},
 )
 
 /**
@@ -83,12 +88,18 @@ class SettingsController(
      */
     val colours: StateFlow<ColourChoice> = chosenColours
 
+    private val chosenThickness = MutableStateFlow(store.textThickness)
+
+    /** How thick the texts are drawn, for the theme, like [colours]. */
+    val textThickness: StateFlow<TextThickness> = chosenThickness
+
     init {
         scope.launch {
             for (request in requests) {
                 built.value = withContext(io) { buildSettingsState(read()) }.withAcoustIdNotes()
                 // A restored backup may have brought others (SPEC-backup 13).
                 chosenColours.value = ColourChoice(store.colours, store.colourBlock)
+                chosenThickness.value = store.textThickness
             }
         }
     }
@@ -382,6 +393,13 @@ class SettingsController(
         reload()
     }
 
+    /** A thickness of the texts was chosen. */
+    fun setTextThickness(thickness: TextThickness) {
+        store.textThickness = thickness
+        chosenThickness.value = thickness
+        reload()
+    }
+
     /** "Also work on existing songs" was turned. */
     fun setWorkOnExisting(on: Boolean) {
         store.workOnExisting = on
@@ -404,6 +422,29 @@ class SettingsController(
     fun setManualMetered(on: Boolean) {
         store.manualMetered = on
         reload()
+        followNetworkRule()
+    }
+
+    /** "Automatic lookups may use mobile data" was turned (SPEC-work-offline 6). */
+    fun setLookupsMetered(on: Boolean) {
+        store.lookupsMetered = on
+        reload()
+        followNetworkRule()
+    }
+
+    /** A run for the lookups that waits follows the switch, also when the page is left at once. */
+    private fun followNetworkRule() {
+        scope.launch { withContext(NonCancellable + io) { actions.followNetworkRule() } }
+    }
+
+    /**
+     * "Download models on mobile data too" was turned (SPEC-models-mobile): it is stored at once,
+     * then a download that waits or runs follows it. It starts none.
+     */
+    fun setModelsMetered(on: Boolean) {
+        store.modelsMetered = on
+        reload()
+        scope.launch { withContext(NonCancellable + io) { actions.followModelSwitch() } }
     }
 
     /** The interval slider was released at [interval]. */

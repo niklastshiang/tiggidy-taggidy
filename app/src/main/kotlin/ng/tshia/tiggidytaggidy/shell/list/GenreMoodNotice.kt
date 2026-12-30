@@ -36,7 +36,12 @@ import ng.tshia.tiggidytaggidy.R
  * card, not an amber requirement: a choice, not a lack.
  */
 @Composable
-internal fun GenreMoodNotice(bytes: Long, onNotNow: () -> Unit, onDownload: () -> Unit) {
+internal fun GenreMoodNotice(
+    bytes: Long,
+    metered: Boolean,
+    onNotNow: () -> Unit,
+    onDownload: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val size = Formatter.formatShortFileSize(LocalContext.current, bytes)
     Column(
@@ -71,7 +76,11 @@ internal fun GenreMoodNotice(bytes: Long, onNotNow: () -> Unit, onDownload: () -
             )
         }
         Text(
-            stringResource(R.string.list_genre_mood_text, size),
+            stringResource(
+                if (metered) R.string.list_genre_mood_text_metered
+                else R.string.list_genre_mood_text,
+                size,
+            ),
             color = colors.onPrimaryContainer,
             fontSize = 14.sp,
             lineHeight = 20.sp,

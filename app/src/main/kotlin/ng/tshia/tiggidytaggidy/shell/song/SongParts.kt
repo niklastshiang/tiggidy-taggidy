@@ -62,6 +62,7 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
 import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.MeasuringMark
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
@@ -480,6 +481,15 @@ internal fun MarkDot(state: MarkState?) {
                 },
             )
         }
+        MarkState.NOT_MEASURED ->
+            Box(dot.border(1.5.dp, colors.outline, CircleShape), Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.ic_hourglass),
+                    contentDescription = stringResource(state.spoken),
+                    Modifier.size(12.dp),
+                    tint = colors.outline,
+                )
+            }
         MarkState.DECLINED ->
             Box(dot.background(colors.outline, CircleShape), Alignment.Center) {
                 Icon(
@@ -502,13 +512,14 @@ internal fun MarkDot(state: MarkState?) {
     }
 }
 
-/** The dot's spoken text for the states that are drawn dashed. */
+/** The dot's spoken text for the states that are drawn dashed or not measured yet. */
 @get:StringRes
 internal val MarkState.spoken: Int
     get() =
         when (this) {
             MarkState.LOW_QUALITY -> R.string.song_mark_low_quality
             MarkState.DAMAGED -> R.string.song_mark_damaged
+            MarkState.NOT_MEASURED -> R.string.row_not_measured
             else -> R.string.song_mark_missing_unfillable
         }
 
@@ -635,17 +646,22 @@ private fun LyricLineView(line: LyricLine, index: Int) {
     }
 }
 
-/** The quality card tinted by the light, with the word and one line, unfolding to the details. */
+/**
+ * The quality card tinted by the light, with the word and one line, unfolding to the details. Until
+ * the file is measured it is grey, with the hourglass and no light's word (SPEC-song-status 7).
+ */
 @Composable
 internal fun QualityCard(quality: QualityView) {
     val colors = MaterialTheme.colorScheme
     val tint = LocalTiggidyColors.current
     val (container, strong) =
-        when (quality.light) {
-            Light.GREEN -> tint.goodContainer to tint.onGoodContainer
-            Light.YELLOW -> tint.okContainer to tint.onOkContainer
-            Light.RED -> tint.lowContainer to tint.onLowContainer
-        }
+        if (quality.awaitsMeasuring) colors.surfaceContainerHigh to colors.onSurfaceVariant
+        else
+            when (quality.light) {
+                Light.GREEN -> tint.goodContainer to tint.onGoodContainer
+                Light.YELLOW -> tint.okContainer to tint.onOkContainer
+                Light.RED -> tint.lowContainer to tint.onLowContainer
+            }
     var open by rememberSaveable { mutableStateOf(false) }
     val toggle =
         stringResource(if (open) R.string.song_quality_hide else R.string.song_quality_show)
@@ -660,6 +676,7 @@ internal fun QualityCard(quality: QualityView) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (quality.awaitsMeasuring) MeasuringMark()
             Column(Modifier.weight(1f)) {
                 Text(
                     BarItem.QUALITY.label(),
@@ -676,12 +693,17 @@ internal fun QualityCard(quality: QualityView) {
                         lineHeight = 24.sp,
                         fontWeight = FontWeight(650),
                     )
-                    Text(
-                        " · " + quality.line.text(),
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        fontWeight = FontWeight(650),
-                    )
+                    if (!quality.awaitsMeasuring) {
+                        Text(
+                            " · " + quality.line.text(),
+                            fontSize = 18.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight(650),
+                        )
+                    }
+                }
+                if (quality.awaitsMeasuring) {
+                    Text(quality.line.text(), fontSize = 14.sp, lineHeight = 20.sp)
                 }
             }
             IconButton(

@@ -1,21 +1,20 @@
 package ng.tshia.tiggidytaggidy.shell.theme
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import java.io.File
 import ng.tshia.tiggidytaggidy.R
@@ -58,10 +57,10 @@ class NunitoTest {
             }
         }
         compose.waitForIdle()
-        assertEquals(Nunito, plain.fontFamily)
-        for (style in styles) assertEquals(Nunito, style.fontFamily)
-        assertEquals(Nunito, familyOf("A row"))
-        assertEquals(Nunito, familyOf("A title"))
+        assertEquals(TextThickness.DEFAULT.family, plain.fontFamily)
+        for (style in styles) assertEquals(TextThickness.DEFAULT.family, style.fontFamily)
+        assertEquals(TextThickness.DEFAULT.family, familyOf("A row"))
+        assertEquals(TextThickness.DEFAULT.family, familyOf("A title"))
     }
 
     /**
@@ -71,26 +70,45 @@ class NunitoTest {
      * because a letter's width is rounded to whole pixels.
      */
     @Test
-    fun everyWeightIsDrawnInItsOwnThickness() {
-        compose.setContent {
-            Column {
-                val sample = "Hamburgefonstiv"
-                val style = TextStyle(fontSize = 600.sp)
-                val file = FontFamily(Font(R.font.nunito))
-                Text(sample, Modifier.testTag("file"), style = style, fontFamily = file)
-                for (weight in NunitoWeights) {
-                    val font = style.copy(fontFamily = Nunito, fontWeight = FontWeight(weight))
-                    Text(sample, Modifier.testTag("$weight"), style = font, softWrap = false)
-                }
+    fun everyWeightIsDrawnInItsOwnThicknessInAllThreeOfThem() {
+        val sample = "Hamburgefonstiv"
+        val file = FontFamily(Font(R.font.nunito))
+        lateinit var measurer: TextMeasurer
+        compose.setContent { measurer = rememberTextMeasurer() }
+        compose.waitForIdle()
+        fun width(family: FontFamily, weight: Int): Float {
+            val style =
+                TextStyle(fontSize = 600.sp, fontFamily = family, fontWeight = FontWeight(weight))
+            return measurer.measure(sample, style).multiParagraph.maxIntrinsicWidth
+        }
+        val thinnest = width(file, 400)
+        for (thickness in TextThickness.entries) {
+            val widths = NunitoWeights.map { it to width(thickness.family, it) }
+            assertTrue("$thickness is the file's thinnest", widths.first().second > thinnest)
+            for ((thinner, thicker) in widths.zipWithNext()) {
+                assertTrue("$thickness: $thinner, $thicker", thicker.second > thinner.second)
             }
         }
-        compose.waitForIdle()
-        val widths =
-            (listOf("file") + NunitoWeights.map { "$it" }).map { tag ->
-                tag to layoutOf(compose.onNodeWithTag(tag)).multiParagraph.maxIntrinsicWidth
+        for (weight in NunitoWeights) {
+            val widths = TextThickness.entries.map { width(it.family, weight) }
+            assertEquals("$weight", widths.distinct().sorted(), widths)
+        }
+    }
+
+    @Test
+    fun theChosenThicknessReachesEveryTextAtOnce() {
+        val thickness = mutableStateOf(TextThickness.DEFAULT)
+        compose.setContent {
+            TiggidyTheme(darkTheme = false, thickness = thickness.value) {
+                Text("A row", fontSize = 16.sp)
+                HeroText("A title")
             }
-        for ((thinner, thicker) in widths.zipWithNext()) {
-            assertTrue("$thicker is no wider than $thinner", thicker.second > thinner.second)
+        }
+        for (chosen in listOf(TextThickness.MEDIUM, TextThickness.BOLD, TextThickness.LIGHT)) {
+            thickness.value = chosen
+            compose.waitForIdle()
+            assertEquals(chosen.family, familyOf("A row"))
+            assertEquals(chosen.family, familyOf("A title"))
         }
     }
 

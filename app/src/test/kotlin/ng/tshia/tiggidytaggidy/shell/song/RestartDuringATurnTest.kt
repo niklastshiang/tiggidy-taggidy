@@ -598,4 +598,25 @@ class RestartDuringATurnTest {
             assertEquals(state.name, stays, pasted.has(uri))
         }
     }
+
+    @Test
+    fun aTapDuringAndAfterATurnThatEndsWaitingForANetworkLeavesTheSongQueued() =
+        forEachTap { which ->
+            // During it: the run's end does not put the song away (SPEC-work-offline 3).
+            run(
+                SongSink {
+                    runBlocking { tap(which) }
+                    clock += 2_000
+                    SinkResult.WAITS_FOR_NETWORK
+                },
+            )
+            assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+            // After it: the song waits, and the tap takes it out.
+            clock = 0
+            declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+            run(SongSink { SinkResult.WAITS_FOR_NETWORK })
+            assertEquals(which.name, QueueState.WAITING_FOR_NETWORK, queue.state(song))
+            runBlocking { tap(which) }
+            assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+        }
 }

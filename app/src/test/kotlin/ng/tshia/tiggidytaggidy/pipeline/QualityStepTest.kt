@@ -65,6 +65,8 @@ class QualityStepTest {
 
     private val due = QualityDue(memory, { index })
 
+    private val atWork = SongAtWork()
+
     private val step =
         QualityStep(
             others,
@@ -76,6 +78,7 @@ class QualityStepTest {
                 checked++
                 answer()
             },
+            atWork = atWork,
         )
 
     @After fun tearDown() = db.close()
@@ -277,5 +280,23 @@ class QualityStepTest {
         assertTrue(prints.knows(song.uri, after))
         listening.read(song, after, 7)
         assertEquals(1, listened)
+    }
+
+    @Test
+    fun theViewIsToldOfTheCheckOnlyWhenThereIsOne() {
+        var meanwhile: Map<WorkStep, StepState>? = null
+        answer = {
+            meanwhile = atWork.current.value?.steps
+            fake
+        }
+        plugged = false
+        val unplugged = atWork.during(song) { step.read(song, before, 7) }
+        assertEquals(emptyMap<WorkStep, StepState>(), unplugged)
+        plugged = true
+        val checkedNow = atWork.during(song) { step.read(song, before, 7) }
+        assertEquals(mapOf(WorkStep.QUALITY to StepState.RUNNING), meanwhile)
+        assertEquals(mapOf(WorkStep.QUALITY to StepState.FOUND), checkedNow)
+        val again = atWork.during(song) { step.read(song, before, 7) }
+        assertEquals(emptyMap<WorkStep, StepState>(), again)
     }
 }

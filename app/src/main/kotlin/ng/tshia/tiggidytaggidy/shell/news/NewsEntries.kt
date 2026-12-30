@@ -220,6 +220,52 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
+        // The catcher is the owner's choice from three proposals (2026-12-30).
+        NewsEntry(
+            release = ReleaseNumber(12, 1),
+            catcher = R.string.news_12_1_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_settings,
+                        R.string.news_12_1_1_title,
+                        R.string.news_12_1_1_text,
+                    ),
+                ),
+        ),
+        // The catcher is the owner's choice from three proposals (2026-12-30).
+        NewsEntry(
+            release = ReleaseNumber(13, 0),
+            catcher = R.string.news_13_0_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_setup_network,
+                        R.string.news_13_0_1_title,
+                        R.string.news_13_0_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_sync,
+                        R.string.news_13_0_2_title,
+                        R.string.news_13_0_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_setup_info,
+                        R.string.news_13_0_3_title,
+                        R.string.news_13_0_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_check,
+                        R.string.news_13_0_4_title,
+                        R.string.news_13_0_4_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_file,
+                        R.string.news_13_0_5_title,
+                        R.string.news_13_0_5_text,
+                    ),
+                ),
+        ),
     )
 
 /**

@@ -13,7 +13,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
  * Marks written as the drawings' strings: `m` met, `x` missing and fillable, `g` missing and not
- * fillable, one letter per item of the bar as it is at first, in its order.
+ * fillable, `o` not measured yet, one letter per item of the bar as it is at first, in its order.
  */
 internal fun marks(letters: String): List<Mark> = letters.mapIndexed { i, c ->
     Mark(
@@ -21,6 +21,7 @@ internal fun marks(letters: String): List<Mark> = letters.mapIndexed { i, c ->
         when (c) {
             'm' -> MarkState.MET
             'x' -> MarkState.MISSING_FILLABLE
+            'o' -> MarkState.NOT_MEASURED
             else -> MarkState.MISSING_NOT_FILLABLE
         },
     )
@@ -42,15 +43,18 @@ internal fun row(
         thumbnail = thumbnail,
         marks = marks,
         meetsBar = marks.all { it.state == MarkState.MET },
-        gaps = marks.filter { it.state != MarkState.MET }.map { it.item },
+        gaps =
+            marks
+                .filter { it.state != MarkState.MET && it.state != MarkState.NOT_MEASURED }
+                .map { it.item },
         lyrics = lyrics,
     )
 }
 
 /**
  * A row for the line below the strip: the items in [missing] are missing, [lowQuality] makes the
- * quality a red light; [declined], [moreGaps], [suggestions] and [manual] are what the builder
- * counts (SPEC-standings 26, 27).
+ * quality a red light, [open] leaves it to be measured; [declined], [moreGaps], [suggestions] and
+ * [manual] are what the builder counts (SPEC-standings 26, 27).
  */
 internal fun noteRow(
     title: String = "Song",
@@ -62,6 +66,7 @@ internal fun noteRow(
     declined: Int = 0,
     moreGaps: Int = 0,
     id: Int = 1,
+    open: Boolean = false,
 ): SongRow {
     val marks =
         BarItem.entries.map {
@@ -69,19 +74,23 @@ internal fun noteRow(
                 it,
                 when {
                     it == BarItem.QUALITY && lowQuality -> MarkState.LOW_QUALITY
+                    it == BarItem.QUALITY && open -> MarkState.NOT_MEASURED
                     it in missing -> MarkState.MISSING_FILLABLE
                     else -> MarkState.MET
                 },
             )
         }
-    val gaps = marks.filter { it.state != MarkState.MET }.map { it.item }
+    val gaps =
+        marks
+            .filter { it.state != MarkState.MET && it.state != MarkState.NOT_MEASURED }
+            .map { it.item }
     return SongRow(
         uri = TestRows.uri(id),
         title = title,
         artist = "Artist",
         thumbnail = null,
         marks = marks,
-        meetsBar = gaps.isEmpty(),
+        meetsBar = gaps.isEmpty() && !open,
         gaps = gaps,
         lyrics = lyrics,
         suggestions = suggestions,

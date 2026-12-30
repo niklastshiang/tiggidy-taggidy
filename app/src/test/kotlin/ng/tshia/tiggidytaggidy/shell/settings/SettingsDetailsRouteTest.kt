@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.RunProgressNow
 import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
+import ng.tshia.tiggidytaggidy.shell.status.LookupsNow
 import ng.tshia.tiggidytaggidy.shell.status.NetworkKind
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsReader
@@ -84,7 +85,7 @@ class SettingsDetailsRouteTest {
                         runLock = { false },
                         progress = { RunProgressNow(null, 0, null) },
                         pluggedIn = { true },
-                        unmetered = { true },
+                        lookups = { LookupsNow.ALLOWED },
                         workLeft = {
                             counts++
                             0

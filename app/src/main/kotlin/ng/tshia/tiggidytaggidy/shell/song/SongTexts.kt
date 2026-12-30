@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.allSettled
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.isDamaged
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
@@ -57,11 +58,16 @@ internal fun QualityLine.text(): String {
 
 /**
  * The word of the quality card's headline: the light's word, except for a red light that says
- * damaged (SPEC-standings 16): then it is "Damaged", as the row, the strip and the legend say.
+ * damaged (SPEC-standings 16): then it is "Damaged", as the row, the strip and the legend say. A
+ * file that is not measured yet has no light's word (SPEC-song-status 7).
  */
 @Composable
 internal fun QualityView.word(): String =
-    if (isDamaged(light, reasons)) stringResource(R.string.song_quality_damaged) else light.word()
+    when {
+        awaitsMeasuring -> stringResource(R.string.song_quality_not_measured)
+        isDamaged(light, reasons) -> stringResource(R.string.song_quality_damaged)
+        else -> light.word()
+    }
 
 /** The word of a light: Good, OK or Low. */
 @Composable
@@ -119,11 +125,12 @@ private fun LyricsLine.cardText(locale: Locale): String =
 /**
  * "6 of 7 · meets the bar · cover declined by you" (what [marks] say, in this order, SPEC-standings
  * 5): the count of the items met; what waits for the owner's answer, and then nothing else; "meets
- * the bar" when every item is met or declined; the declined items by name; low quality; what no
- * version can fill.
+ * the bar" when every item is met or declined; the declined items by name; low quality or one that
+ * is not measured yet; what no version can fill. "Meets the bar" is only [spoken]: on the screen
+ * the mark beside the line says it (SPEC-song-status 3).
  */
 @Composable
-internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
+internal fun barSummary(marks: List<Mark>, waiting: Int = 0, spoken: Boolean = true): String {
     val locale = currentLocale()
     val met = marks.count { it.state == MarkState.MET }
     val count = stringResource(R.string.song_bar_count, met, marks.size)
@@ -137,10 +144,7 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     val declined = names(MarkState.DECLINED)
     val stuck = names(MarkState.MISSING_NOT_FILLABLE)
     val parts = mutableListOf(count)
-    if (
-        marks.isNotEmpty() &&
-            marks.all { it.state == MarkState.MET || it.state == MarkState.DECLINED }
-    ) {
+    if (spoken && marks.allSettled()) {
         parts += stringResource(R.string.song_bar_meets)
     }
     if (declined.isNotEmpty()) {
@@ -156,6 +160,9 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     }
     if (marks.any { it.state == MarkState.DAMAGED }) {
         parts += stringResource(R.string.song_bar_damaged)
+    }
+    if (marks.any { it.state == MarkState.NOT_MEASURED }) {
+        parts += stringResource(R.string.song_bar_not_measured)
     }
     if (stuck.isNotEmpty()) {
         parts +=

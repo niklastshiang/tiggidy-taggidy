@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.onlyMeasuringIsLeft
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -15,8 +16,9 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 /**
  * One row of the list (SPEC-app-shell, *A row*). [title] is the song's title, else its file name;
  * [thumbnail] is the name of a file in the app's cache, if the song has a cover. [marks] are one
- * per chosen bar item in the bar's order; [gaps] names the missing ones; [lyrics] is what
- * `pipeline` is doing with the lyrics, null when nothing.
+ * per chosen bar item in the bar's order; [gaps] names the missing ones, without a quality that is
+ * not measured yet ([awaitsMeasuring]); [lyrics] is what `pipeline` is doing with the lyrics, null
+ * when nothing.
  */
 data class SongRow(
     val uri: Uri,
@@ -47,7 +49,11 @@ data class SongRow(
      * quality counts. 0 where the lead is "Meets the bar" or "Missing: …", which name them all.
      */
     val moreGaps: Int = 0,
-)
+) {
+    /** Only the measurement of the quality is left: the grey mark (SPEC-song-status 5). */
+    val awaitsMeasuring: Boolean
+        get() = !meetsBar && marks.onlyMeasuringIsLeft()
+}
 
 /**
  * A group of rows under one [label], newest first. [total] is the number of songs the group has
@@ -126,6 +132,8 @@ data class ListState(
     val loudnessWanted: Boolean = false,
     /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
+    /** The switch "Download models on mobile data too", for the texts of the offers. */
+    val modelsMetered: Boolean = false,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
     /**

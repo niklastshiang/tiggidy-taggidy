@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy.shell.setup
 
 import android.content.Context
 import android.os.SystemClock
-import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.LibraryRun
 import ng.tshia.tiggidytaggidy.library.MediaIndex
@@ -14,9 +13,10 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.readPermissionState
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
-import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.followModelSwitch
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
+import ng.tshia.tiggidytaggidy.models.modelDownloads
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -80,6 +80,8 @@ fun setupFlow(context: Context): SetupFlow {
             )
         },
         storeBar = { settingsStore(app).storeBar(it.items, it.improve) },
+        storeModelsMetered = { settingsStore(app).modelsMetered = it },
+        followModelSwitch = { followModelSwitch(app) },
         giveConsent = { consentToModels(app, it) },
         asksForBackup = true,
         skipGenreMood = { genreMoodStore(app).decide() },
@@ -88,11 +90,11 @@ fun setupFlow(context: Context): SetupFlow {
 
 /**
  * The user's consent to the download of [group]'s models: keeps it and schedules the download (on
- * an unmetered network). The consent of the other group is not touched and does not cover this one.
+ * an unmetered network, unless the owner's switch allows any). The consent of the other group is
+ * not touched and does not cover this one.
  */
 fun consentToModels(context: Context, group: ModelGroup = ModelGroup.LYRICS) {
     val app = context.applicationContext
-    val models = modelStore(app, group)
-    models.consent()
-    ModelDownloadScheduler(WorkManager.getInstance(app), models, group).enqueue()
+    modelStore(app, group).consent()
+    modelDownloads(app, group).enqueue()
 }

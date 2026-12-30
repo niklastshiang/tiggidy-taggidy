@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
+import ng.tshia.tiggidytaggidy.library.FolderChoices
 import ng.tshia.tiggidytaggidy.library.LeftOut
 import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.library.QueueState
@@ -313,6 +314,58 @@ class RestoreTest {
         assertEquals(WriteMode.AUTOMATIC, new.store.writeMode)
         new.restore.undo()
         assertEquals(emptyList<String>(), LeftOut(new.database).folders())
+    }
+
+    @Test
+    fun whatWasTakenInInsideTheFolderNamedInsteadIsLeftOutWithIt() {
+        old.media.put("book.mp3", "Music/Books/")
+        LeftOut(old.database).leaveOutFolder("Music/Books/")
+        val inside = new.media.put("x.mp3", "Music/Audio/X/")
+        val folders = LeftOut(new.database)
+        folders.leaveOutFolder("Music/Audio/")
+        folders.settleIn(listOf("Music/Audio/X/"))
+        new.index.refresh()
+        val before = folders.choices()
+        move()
+        assertEquals(listOf(inside), new.restore.settle("Music/Books/", "Music/Audio/"))
+        assertEquals(FolderChoices(setOf("Music/Audio/")), folders.choices())
+        new.restore.undo()
+        assertEquals(before, folders.choices())
+    }
+
+    @Test
+    fun aFolderTakenInKeepsItsSongsAndTheUndoTakesItBack() {
+        LeftOut(old.database).leaveOutFolder("Music/")
+        LeftOut(old.database).settleIn(listOf("Music/Albums/"))
+        val album = new.media.put("a.mp3", "Music/Albums/")
+        val other = new.media.put("b.mp3", "Music/")
+        new.index.refresh()
+        assertEquals(
+            listOf("Music/Albums/"),
+            checkNotNull(new.restore.preview(backup())).foldersIn,
+        )
+        val restored = new.restore.restore(HEAD, backup())
+        assertEquals(listOf(other), restored?.gone)
+        assertEquals(listOf(album), new.queue.all().map { it.uri })
+        assertEquals(listOf("Music/Albums/"), LeftOut(new.database).taken())
+        new.restore.undo()
+        assertEquals(FolderChoices(), LeftOut(new.database).choices())
+    }
+
+    @Test
+    fun aBackupTakesInNothingThatIsLeftOutHereAndLeavesOutWhatIsTakenInHere() {
+        LeftOut(old.database).leaveOutFolder("Music/")
+        LeftOut(old.database).settleIn(listOf("Music/Albums/"))
+        LeftOut(new.database).leaveOutFolder("Music/")
+        LeftOut(new.database).settleIn(listOf("Music/Mine/"))
+        val mine = new.media.put("m.mp3", "Music/Mine/")
+        new.index.refresh()
+        val before = LeftOut(new.database).choices()
+        assertEquals(emptyList<String>(), new.restore.preview(backup())?.foldersIn)
+        assertEquals(listOf(mine), new.restore.restore(HEAD, backup())?.gone)
+        assertEquals(FolderChoices(setOf("Music/")), LeftOut(new.database).choices())
+        new.restore.undo()
+        assertEquals(before, LeftOut(new.database).choices())
     }
 
     @Test

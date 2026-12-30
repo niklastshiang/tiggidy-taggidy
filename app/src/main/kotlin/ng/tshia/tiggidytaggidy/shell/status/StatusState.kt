@@ -20,6 +20,21 @@ internal fun Known<Boolean>.isTrue(): Boolean = (this as? Known.Value)?.value ==
 /** True only when the fact is read and is false. */
 internal fun Known<Boolean>.isFalse(): Boolean = (this as? Known.Value)?.value == false
 
+/** Whether the lookups of the automatic runs may use the network there is (SPEC-work-offline 7). */
+enum class LookupsNow {
+    /** They may. */
+    ALLOWED,
+
+    /** They wait for a network without a data limit. */
+    WAIT,
+
+    /** As [WAIT], and those of a run the owner starts may use the network there is. */
+    WAIT_BUT_A_TAP_HELPS,
+
+    /** Any network will do, and there is none. */
+    OFFLINE,
+}
+
 /** What the card is built from (SPEC-status 2, 4); every field is read, none is guessed. */
 data class StatusFacts(
     /** A notice with a requirement that stops every run is shown (state 1). */
@@ -51,8 +66,17 @@ data class StatusFacts(
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
-    /** A network without a data limit is there. */
-    val unmetered: Known<Boolean>,
+    /** The songs among [workLeft] that wait for a lookup (SPEC-work-offline 3). */
+    val networkWaiting: Known<Int> = Known.Value(0),
+    /** The songs among [networkWaiting] that have work for the charger too. */
+    val networkAndCharger: Known<Int> = Known.Value(0),
+    /**
+     * The run for the lookups that waits is the owner's: it needs a network and no charger
+     * (SPEC-work-offline 4). False also when the jobs cannot be read.
+     */
+    val lookupsWithoutCharger: Boolean = false,
+    /** Whether the lookups may use the network there is now. */
+    val lookups: Known<LookupsNow>,
     /** One of the library's jobs is enqueued and waits to start. */
     val jobWaits: Known<Boolean>,
     /** The follow-up of a stretch waits to start (2d). */
@@ -112,11 +136,25 @@ sealed interface StatusCardState {
     /** State 13: Android did not give the write access of [songs]. */
     data class SongsCannotBeWritten(val songs: Int) : StatusCardState
 
-    /** State 5, with [alsoNetwork] 5 and 6 together. */
-    data class WaitingForCharger(val songs: Int, val alsoNetwork: Boolean) : StatusCardState
+    /**
+     * State 5, with [alsoNetwork] 5 and 6 together. [lookupsGoOn]: the lookups that are left need
+     * no charger, so the card does not name them and [songs] are the others (SPEC-work-offline 7).
+     */
+    data class WaitingForCharger(
+        val songs: Int,
+        val alsoNetwork: Boolean,
+        val lookupsGoOn: Boolean = false,
+    ) : StatusCardState
 
-    /** State 6. */
-    data class WaitingForNetwork(val songs: Int) : StatusCardState
+    /**
+     * State 6. [tapHelps]: "Work on songs now" would look up on the network there is; [offline]:
+     * any network will do, there is none.
+     */
+    data class WaitingForNetwork(
+        val songs: Int,
+        val tapHelps: Boolean = false,
+        val offline: Boolean = false,
+    ) : StatusCardState
 
     /** State 10: [lastLooked] is null without a journal row; [nextInMinutes] only when said. */
     data class Done(val lastLooked: Long?, val nextInMinutes: Int?) : StatusCardState
@@ -143,11 +181,9 @@ object StatusResolver {
             return it
         }
         val charger = songs != null && facts.pluggedIn.isFalse()
-        val network = songs != null && facts.jobWaits.isTrue() && facts.unmetered.isFalse()
-        if (songs != null && (charger || network)) {
-            return if (network && !charger) StatusCardState.WaitingForNetwork(songs)
-            else StatusCardState.WaitingForCharger(songs, alsoNetwork = network)
-        }
+        val waiting = networkWait(facts)
+        if (songs != null && charger) return atTheCharger(facts, songs, waiting)
+        if (songs != null && waiting != null) return waiting
         val doors = (facts.doors as? Known.Value)?.value
         silent(facts, doors, now)?.let {
             return it
@@ -173,6 +209,27 @@ object StatusResolver {
         return StatusCardState.CannotTell
     }
 
+    /** State 5, and 6 when the songs left wait for nothing but lookups that need no charger. */
+    private fun atTheCharger(
+        facts: StatusFacts,
+        songs: Int,
+        waiting: StatusCardState.WaitingForNetwork?,
+    ): StatusCardState {
+        // Songs with other work go on at the charger, whatever the network.
+        val both = (facts.networkAndCharger as? Known.Value)?.value ?: 0
+        val others = songs - (waiting?.songs ?: 0) + both
+        return when {
+            waiting == null -> StatusCardState.WaitingForCharger(songs, alsoNetwork = false)
+            !facts.lookupsWithoutCharger -> {
+                val alsoNetwork = !waiting.offline && others <= 0
+                StatusCardState.WaitingForCharger(songs, alsoNetwork)
+            }
+            others <= 0 -> waiting
+            else ->
+                StatusCardState.WaitingForCharger(others, alsoNetwork = false, lookupsGoOn = true)
+        }
+    }
+
     /**
      * State 12: a pass asks Android for write access, or the app has just come to the front, the
      * permission to manage media is held and no pass has ended yet (the pass starts within the
@@ -188,11 +245,18 @@ object StatusResolver {
         }
     }
 
+    /** State 6: songs wait for a lookup that may not use the network there is, and a job waits. */
+    private fun networkWait(facts: StatusFacts): StatusCardState.WaitingForNetwork? {
+        val songs = (facts.networkWaiting as? Known.Value)?.value ?: 0
+        val lookups = (facts.lookups as? Known.Value)?.value ?: return null
+        return if (facts.jobWaits.isTrue()) networkWait(songs, lookups) else null
+    }
+
     /** State 2: the lock is held by a run, or the follow-up of its stretch waits to start. */
     private fun working(facts: StatusFacts): StatusCardState.Working? {
         val progress = facts.progress
         val running = facts.runLock.isTrue() && progress.phase != null
-        val gap = facts.continuationWaits.isTrue() && facts.unmetered.isTrue()
+        val gap = facts.continuationWaits.isTrue()
         if (!running && !gap) return null
         // Before the hand-over, and with nothing to hand over, there is no total (2b).
         val total = progress.total?.takeIf { progress.phase != RunPhase.LOOKING && it > 0 }
@@ -231,3 +295,13 @@ object StatusResolver {
     private const val LOW_BATTERY_END = "BATTERY_LOW"
     private const val LRCLIB = "LRCLIB"
 }
+
+/** The wait of [songs] for a network their lookups may use; null when none of them waits. */
+internal fun networkWait(songs: Int, lookups: LookupsNow): StatusCardState.WaitingForNetwork? =
+    if (songs <= 0 || lookups == LookupsNow.ALLOWED) null
+    else
+        StatusCardState.WaitingForNetwork(
+            songs,
+            tapHelps = lookups == LookupsNow.WAIT_BUT_A_TAP_HELPS,
+            offline = lookups == LookupsNow.OFFLINE,
+        )

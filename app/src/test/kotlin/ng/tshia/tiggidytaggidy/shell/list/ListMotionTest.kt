@@ -116,8 +116,8 @@ class ListMotionTest {
         assertEquals(1, highlighted().size)
         compose.mainClock.advanceTimeBy(3_000)
         assertEquals(0, highlighted().size)
-        // Both songs of this week meet the bar now: both carry the mark, the older group none.
-        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(2)
+        // Both songs of this week meet the bar now, and one of the older group does in its row.
+        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(3)
     }
 
     @Test
@@ -125,7 +125,7 @@ class ListMotionTest {
         compose.mainClock.autoAdvance = false
         show(state())
         frames(3)
-        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(2)
         assertEquals(listOf(1f, 1f, 1f, 1f), fills())
         assertEquals(0, highlighted().size)
     }
@@ -163,7 +163,7 @@ class ListMotionTest {
         frames(2)
         assertEquals(listOf(1f, 1f, 1f, 1f), fills())
         assertEquals(0, highlighted().size)
-        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(2)
+        compose.onAllNodesWithTag(DONE_MARK, useUnmergedTree = true).assertCountEquals(3)
     }
 
     private fun width(text: String) =

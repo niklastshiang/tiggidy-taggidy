@@ -19,6 +19,10 @@ sealed interface Examined {
     data object Unsupported : Examined
 }
 
+/** The check to give `quality_verdict`: none when the file was not or cannot be checked. */
+val Examined.deep: DeepCheck
+    get() = (this as? Examined.Done)?.deep ?: DeepCheck.NotChecked
+
 /**
  * What `quality` remembers per song and file (SPEC-quality-check rules 1, 5 and 6), in the queue's
  * database. An entry holds for the file as it was; the app's own writes and the undo move it along
@@ -50,8 +54,7 @@ class QualityMemory(private val db: QueueDatabase) {
             }
 
     /** The check to give `quality_verdict` for [uri] as the file is now: none when not checked. */
-    fun deep(uri: Uri, stamp: FileStamp): DeepCheck =
-        (recall(uri, stamp) as? Examined.Done)?.deep ?: DeepCheck.NotChecked
+    fun deep(uri: Uri, stamp: FileStamp): DeepCheck = recall(uri, stamp).deep
 
     /** Remembers that the core found [deep] in [uri] as the file is ([stamp]). */
     fun remember(uri: Uri, stamp: FileStamp, deep: DeepCheck.Checked) =

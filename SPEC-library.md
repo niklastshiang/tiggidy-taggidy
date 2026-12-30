@@ -119,6 +119,8 @@ finding 1).
 
 ### Noticing new songs
 
+- **Since release 13 no run waits for a network, only its lookups do** (owner, 2026-12-30; `SPEC-work-offline.md`, which wins over every "unmetered" below). "Work on songs now" so has no network
+  rule either: it stands behind a follow-up, and its switch for mobile data is asked before every request.
 - **When the job runs** (owner, 2026-11-29): a WorkManager job runs on a content-URI trigger on
   `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` (descendants included) and periodically, with the
   constraint "unmetered network" only, which needs the `INTERNET` permission (see Setup). It does

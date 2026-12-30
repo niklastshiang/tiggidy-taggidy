@@ -119,6 +119,8 @@ class GenreMoodStepTest {
             { ready },
         )
 
+    private val atWork = SongAtWork()
+
     private val step =
         GenreMoodStep(
             others,
@@ -138,6 +140,7 @@ class GenreMoodStepTest {
                 calls += "hear"
                 ear()
             },
+            atWork = atWork,
         )
 
     @After fun tearDown() = db.close()
@@ -805,5 +808,44 @@ class GenreMoodStepTest {
         assertEquals(1, calls.count { it.startsWith("look") })
         assertEquals(1, calls.count { it == "hear" })
         assertEquals(FieldState.Written, remembered(after).mood.state)
+    }
+
+    @Test
+    fun theViewIsToldOfTheMoodThatIsHeardAndTheGenreThatIsStillToCome() {
+        var listening: Map<WorkStep, StepState>? = null
+        ear = {
+            listening = atWork.current.value?.steps
+            listOf(Mood.DARK)
+        }
+        var pending: PendingExtras? = null
+        val read = atWork.during(song) { pending = step.read(song, before, 7) }
+        assertEquals(mapOf(WorkStep.MOOD to StepState.RUNNING), listening)
+        assertEquals(
+            mapOf(WorkStep.MOOD to StepState.FOUND, WorkStep.GENRE to StepState.PLANNED),
+            read,
+        )
+        val asked = atWork.during(song) { pending?.find() }
+        assertEquals(mapOf(WorkStep.GENRE to StepState.FOUND), asked)
+    }
+
+    @Test
+    fun theViewSaysWhyThereIsNoGenre() {
+        bar = setOf(BarItem.SUBGENRE)
+        fun genreAfter(answer: GenreLookup): StepState? {
+            memory.forget(song.uri)
+            lookup = answer
+            return atWork.during(song) { find() }[WorkStep.GENRE]
+        }
+        assertEquals(StepState.NOTHING, genreAfter(GenreLookup.Answer(emptyList())))
+        assertEquals(StepState.LATER, genreAfter(GenreLookup.TryLater("MusicBrainz: HTTP 503")))
+        assertEquals(
+            StepState.NO_NETWORK,
+            genreAfter(
+                GenreLookup.TryLater("MusicBrainz: ${ServiceBreaker.WAITS_FOR_NETWORK}"),
+            ),
+        )
+        // Not recognised: nobody is asked, so the planned step goes again.
+        recalled = Recalled.New
+        assertEquals(null, genreAfter(GenreLookup.Answer(emptyList())))
     }
 }

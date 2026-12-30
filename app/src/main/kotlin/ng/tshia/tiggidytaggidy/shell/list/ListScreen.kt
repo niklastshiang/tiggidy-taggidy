@@ -7,6 +7,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +35,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -68,7 +74,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
-import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.MarksSheet
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesCard
@@ -83,6 +89,10 @@ import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
+import ng.tshia.tiggidytaggidy.shell.studio.StudioCard
+import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
+import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
+import ng.tshia.tiggidytaggidy.shell.studio.StudioView
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
@@ -93,7 +103,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
  * (SPEC-settings-tiles 12). Stateless: [state] says what to draw, the callbacks say what the user
  * did; [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
  * composed. As long as a word is typed in [search] the hits stand in place of the list, whose place
- * is kept.
+ * is kept. Pulling the songs down at their top is told to [onPulled] and starts the work, or asks
+ * first where it costs battery (SPEC-pull-to-start).
  */
 @Composable
 fun ListScreen(
@@ -107,6 +118,7 @@ fun ListScreen(
     onCancel: () -> Unit,
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
+    onPulled: () -> Unit = {},
     onAskTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
@@ -131,6 +143,8 @@ fun ListScreen(
     statusCard: StatusCardState? = null,
     /** How many songs are there twice, a cover of one, and the way to them (SPEC-duplicates 12). */
     duplicates: DuplicatesOffer = DuplicatesOffer(),
+    /** The view behind the status card (SPEC-studio-view); null: the card opens nothing. */
+    studio: StudioView? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -172,7 +186,23 @@ fun ListScreen(
         )
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
-    explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
+    explained?.let { MarksSheet(it.title, it.marks) { explained = null } }
+    if (studio?.open == true) {
+        StudioSheet(
+            StudioCard(statusCard, state.progress),
+            studio.state,
+            thumbnails,
+            StudioTaps(
+                onClosed = studio.onClosed,
+                onSong = onOpenSong,
+                onDetails = studio.onDetails,
+                onWorkNow = knocks::first,
+                onLookThrough = onLookThrough,
+                onTryAgain = onTryGrantsAgain,
+                onCancel = onCancel,
+            ),
+        )
+    }
     val suggestions = state.onlySuggestions
     BackHandler(enabled = onTop && suggestions, onBack = onShowSongs)
     Box(modifier.fillMaxSize()) {
@@ -288,7 +318,18 @@ fun ListScreen(
                 )
                 return@Column
             }
-            Box(Modifier.fillMaxSize()) {
+            PullToStart(
+                enabled = !suggestions,
+                onPull = {
+                    onPulled()
+                    val working = statusCard is StatusCardState.Working
+                    if (pullAsksFirst(state, working, lowWithoutCharger(), pluggedIn())) {
+                        knocks.first()
+                    } else {
+                        onStartSync()
+                    }
+                },
+            ) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     state = list,
@@ -301,7 +342,9 @@ fun ListScreen(
                         ),
                 ) {
                     item(key = "head") {
-                        Column(Modifier.animateItem(null, placement, null)) {
+                        // Never without a height: a lazy list skips such a first item, takes itself
+                        // for scrolled and keeps the pull at its top (SPEC-pull-to-start 7).
+                        Column(Modifier.animateItem(null, placement, null).heightIn(min = 1.dp)) {
                             // What the app is doing and what it needs is said above the songs only.
                             if (!suggestions) {
                                 StatusSlot(
@@ -309,11 +352,19 @@ fun ListScreen(
                                     onWorkNow = knocks::first,
                                     onLookThrough = onLookThrough,
                                     onTryAgain = onTryGrantsAgain,
+                                    onOpen = studio?.onOpen,
                                 ) {
-                                    state.progress?.let { card -> ProgressCard(card, onCancel) }
+                                    state.progress?.let { card ->
+                                        ProgressCard(card, onCancel, studio?.onOpen)
+                                    }
                                 }
                                 state.genreMoodOffer?.let {
-                                    GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
+                                    GenreMoodNotice(
+                                        it,
+                                        state.modelsMetered,
+                                        onNotNowGenreMood,
+                                        onDownloadGenreMood,
+                                    )
                                 }
                                 for (notice in state.notices) {
                                     key(notice.step) {
@@ -397,6 +448,45 @@ fun ListScreen(
         }
     }
 }
+
+/**
+ * The songs, which can be pulled down at their top while [enabled]. The sign that it was felt stays
+ * for [PULLED_MS] and says nothing about the work: that is the status card's.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PullToStart(
+    enabled: Boolean,
+    onPull: () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    var pulled by remember { mutableStateOf(false) }
+    val pull = rememberPullToRefreshState()
+    LaunchedEffect(pulled) {
+        if (pulled) {
+            delay(PULLED_MS)
+            pulled = false
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().pullToRefresh(pulled, pull, enabled) {
+            pulled = true
+            onPull()
+        },
+    ) {
+        content()
+        if (enabled) {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = pull,
+                isRefreshing = pulled,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
+    }
+}
+
+/** How long the sign of a pull stays once the owner has let go. */
+internal const val PULLED_MS = 1_000L
 
 /** Where the button "Work on songs now" is; not a state, since only a tap asks for it. */
 private class ButtonPlace {

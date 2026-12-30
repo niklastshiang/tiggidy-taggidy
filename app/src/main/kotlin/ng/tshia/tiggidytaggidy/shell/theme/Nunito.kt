@@ -1,5 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.theme
 
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontLoadingStrategy
@@ -16,21 +18,41 @@ internal val NunitoWeights: List<Int> =
     listOf(400, 500, 550, 600, 650, 680, 700, 720, 750, 760, 780, 800, 820, 850)
 
 /**
- * The app's font (SPEC-rounder-font). The theme gives it to every text; a text style built from
- * scratch, outside the theme's styles, names it itself, or it is measured in another font than it
- * is drawn in.
+ * How thick the app's texts are drawn (SPEC-rounder-font 5): every weight the screens ask for,
+ * [shift] further along the font's axis, so titles stay thicker than the text below them.
  */
-val Nunito: FontFamily = FontFamily(NunitoWeights.map(::nunito))
+enum class TextThickness(internal val shift: Int) {
+    LIGHT(-100),
+    MEDIUM(0),
+    BOLD(100);
+
+    /** The app's font, Nunito, in this thickness. */
+    val family: FontFamily = FontFamily(NunitoWeights.map { nunito(it, it + shift) })
+
+    companion object {
+        /** The thickness before the owner chooses one. */
+        val DEFAULT = MEDIUM
+    }
+}
 
 /**
- * Nunito in [weight]. The place on the file's axis has to be named: without it Compose draws the
- * file's own default, its thinnest weight.
+ * Nunito for the texts that ask for [weight], drawn at [drawn] on the file's axis. The place on the
+ * axis has to be named: without it Compose draws the file's own default, its thinnest weight.
  */
-private fun nunito(weight: Int): Font =
+private fun nunito(weight: Int, drawn: Int): Font =
     Font(
         R.font.nunito,
         FontWeight(weight),
         FontStyle.Normal,
         FontLoadingStrategy.Blocking,
-        FontVariation.Settings(FontVariation.weight(weight)),
+        FontVariation.Settings(FontVariation.weight(drawn)),
     )
+
+/**
+ * The app's font in the chosen thickness. The theme gives it to every text; a text style built from
+ * scratch, outside the theme's styles, takes it from here, or it is measured in another font than
+ * it is drawn in.
+ */
+val LocalNunito: ProvidableCompositionLocal<FontFamily> = staticCompositionLocalOf {
+    TextThickness.DEFAULT.family
+}

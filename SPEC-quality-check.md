@@ -74,7 +74,8 @@ nothing is deleted, replaced or re-encoded.
    limit of 15 s holds either way).
 3. **The light** is the worst of the metadata's light (SPEC-quality) and the check's; every rule that
    lowered it adds its reason. Not checked yet: the song view says "Damage and fake quality: not checked
-   yet (happens at the charger).", and the light is the metadata's. The song view says each finding on
+   yet (happens at the charger).", and the light is the metadata's. (After release 12 the card is grey and has
+   no light's word until then, unless the metadata is red: `SPEC-song-status.md` 4 and 7.) The song view says each finding on
    its own line under the card (app-shell-65; owner, 2026-12-11): the cutoff as in the table of
    decision 2, damage ("Damaged: 3 places could not be read."), "The file cannot be read.", and for a
    checked file with none "Damage and fake quality: none found." (with "; the spectrum could not be

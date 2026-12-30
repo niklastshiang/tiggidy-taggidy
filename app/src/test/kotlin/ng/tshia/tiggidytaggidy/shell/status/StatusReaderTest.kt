@@ -7,6 +7,8 @@ import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -21,7 +23,7 @@ class StatusReaderTest {
         runLock: () -> Boolean = { false },
         progress: () -> RunProgressNow = { RunProgressNow(null, 0, null) },
         plugged: () -> Boolean = { true },
-        unmetered: () -> Boolean? = { true },
+        lookups: () -> LookupsNow = { LookupsNow.ALLOWED },
         workLeft: () -> Int = { 0 },
         jobs: Map<String, () -> List<JobInfo>> = none,
         lastLooked: () -> Long? = { null },
@@ -32,13 +34,14 @@ class StatusReaderTest {
         pass: () -> PassState = { PassState.NoneYet },
         waitingForApp: () -> Int = { 0 },
         mayAsk: () -> Boolean = { false },
+        networkWaiting: () -> Int = { 0 },
     ) =
         StatusReader(
             StatusSources(
                 runLock,
                 progress,
                 plugged,
-                unmetered,
+                lookups,
                 workLeft,
                 { name -> (jobs[name] ?: { emptyList() })() },
                 lastLooked,
@@ -49,6 +52,7 @@ class StatusReaderTest {
                 pass,
                 waitingForApp,
                 mayAsk,
+                networkWaiting,
             ) {
                 now
             },
@@ -73,7 +77,8 @@ class StatusReaderTest {
                 reader(
                     runLock = boom,
                     plugged = boom,
-                    unmetered = boom,
+                    lookups = boom,
+                    networkWaiting = boom,
                     workLeft = boom,
                     lastLooked = boom,
                     jobs = LibraryJobs.all.associateWith { boom },
@@ -82,7 +87,8 @@ class StatusReaderTest {
             )
         assertEquals(Unknown, f.runLock)
         assertEquals(Unknown, f.pluggedIn)
-        assertEquals(Unknown, f.unmetered)
+        assertEquals(Unknown, f.lookups)
+        assertEquals(Unknown, f.networkWaiting)
         assertEquals(Unknown, f.workLeft)
         assertEquals(Unknown, f.lastLooked)
         assertEquals(Unknown, f.jobWaits)
@@ -96,10 +102,25 @@ class StatusReaderTest {
     }
 
     @Test
-    fun theConnectivityServiceThatAnswersNullIsUnknownAndNoNetworkIsANo() {
-        assertEquals(Unknown, facts(reader(unmetered = { null })).unmetered)
-        assertEquals(Value(false), facts(reader(unmetered = { false })).unmetered)
-        assertEquals(Value(true), facts(reader(unmetered = { true })).unmetered)
+    fun whatTheLookupsMayAndTheSongsThatWaitForThemAreHandedOn() {
+        for (now in LookupsNow.entries) {
+            assertEquals(Value(now), facts(reader(lookups = { now })).lookups)
+        }
+        assertEquals(Value(6), facts(reader(networkWaiting = { 6 })).networkWaiting)
+    }
+
+    @Test
+    fun onlyAWaitingRunOfTheOwnerForTheLookupsNeedsNoCharger() {
+        fun without(name: String, read: () -> List<JobInfo>) =
+            facts(reader(jobs = none + (name to read))).lookupsWithoutCharger
+        val lookups = LibraryScheduler.LOOKUPS_WORK
+        val manual = LibraryScheduler.MANUAL_TAG
+        assertTrue(without(lookups) { listOf(job(JobState.ENQUEUED, manual)) })
+        assertFalse(without(lookups) { listOf(job(JobState.ENQUEUED)) })
+        assertFalse(without(lookups) { listOf(job(JobState.OTHER, manual)) })
+        assertFalse(without(lookups) { error("unreadable") })
+        val followUp = LibraryScheduler.FOLLOW_UP_WORK
+        assertFalse(without(followUp) { listOf(job(JobState.ENQUEUED, manual)) })
     }
 
     @Test
@@ -111,7 +132,7 @@ class StatusReaderTest {
     }
 
     @Test
-    fun aJobWaitsOnlyWhileAnyOfTheFourIsEnqueued() {
+    fun aJobWaitsOnlyWhileAnyOfTheFiveIsEnqueued() {
         fun waits(vararg answers: Pair<String, () -> List<JobInfo>>) =
             facts(reader(jobs = answers.toMap())).jobWaits
         assertEquals(Value(false), waits())
@@ -130,6 +151,10 @@ class StatusReaderTest {
         assertEquals(
             Value(true),
             waits(LibraryScheduler.PERIODIC_WORK to { listOf(job(JobState.ENQUEUED)) }),
+        )
+        assertEquals(
+            Value(true),
+            waits(LibraryScheduler.LOOKUPS_WORK to { listOf(job(JobState.ENQUEUED)) }),
         )
         // One job that cannot be read does not hide one that waits, and does not pass for none.
         val boom = { error("the work database is closed") }
@@ -243,7 +268,7 @@ class StatusReaderTest {
     }
 }
 
-/** The four unique names of the library's jobs. */
+/** The five unique names of the library's jobs. */
 private object LibraryJobs {
     val all =
         listOf(
@@ -251,5 +276,6 @@ private object LibraryJobs {
             LibraryScheduler.FOLLOW_UP_WORK,
             LibraryScheduler.CHARGING_WORK,
             LibraryScheduler.PERIODIC_WORK,
+            LibraryScheduler.LOOKUPS_WORK,
         )
 }

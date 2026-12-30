@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /**
  * The two cover switches (SPEC-says-what-it-does 17): [fill] a song that has no cover, [improve] a
@@ -182,6 +183,22 @@ class SettingsStore(
         get() = prefs.getBoolean(MANUAL_METERED_KEY, false)
         set(value) = prefs.edit { putBoolean(MANUAL_METERED_KEY, value) }
 
+    /**
+     * Whether the lookups of every run may use a network with a data limit, those the app starts by
+     * itself too (SPEC-work-offline 6); off until the owner turns it on.
+     */
+    var lookupsMetered: Boolean
+        get() = prefs.getBoolean(LOOKUPS_METERED_KEY, false)
+        set(value) = prefs.edit { putBoolean(LOOKUPS_METERED_KEY, value) }
+
+    /**
+     * Whether the models may be downloaded on a network with a data limit (SPEC-models-mobile,
+     * owner, 2026-12-30); off until the owner turns it on.
+     */
+    var modelsMetered: Boolean
+        get() = prefs.getBoolean(MODELS_METERED_KEY, false)
+        set(value) = prefs.edit { putBoolean(MODELS_METERED_KEY, value) }
+
     /** The grouping of new songs; anything unknown reads as [Grouping.DEFAULT]. */
     var grouping: Grouping
         get() =
@@ -227,6 +244,14 @@ class SettingsStore(
     var colourBlock: Int
         get() = ColourBlocks.valid(prefs.getInt(COLOUR_BLOCK_KEY, ColourBlocks.DEFAULT))
         set(value) = prefs.edit { putInt(COLOUR_BLOCK_KEY, ColourBlocks.valid(value)) }
+
+    /** How thick the texts are; anything unknown reads as [TextThickness.DEFAULT]. */
+    var textThickness: TextThickness
+        get() =
+            TextThickness.entries.firstOrNull {
+                it.name == prefs.getString(TEXT_THICKNESS_KEY, null)
+            } ?: TextThickness.DEFAULT
+        set(value) = prefs.edit { putString(TEXT_THICKNESS_KEY, value.name) }
 
     /**
      * Earlier builds stored one value under `colours`: a [LegacyColour] name. It is turned into the
@@ -363,6 +388,7 @@ class SettingsStore(
         const val LEGACY_COLOURS_KEY = "colours"
         const val COLOUR_SOURCE_KEY = "colour_source"
         const val COLOUR_BLOCK_KEY = "colour_block"
+        const val TEXT_THICKNESS_KEY = "text_thickness"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val COVER_IMPROVE_KEY = "cover_improve"
         const val COVER_SHRINK_KEY = "cover_shrink"
@@ -372,6 +398,8 @@ class SettingsStore(
         const val MODE_HELD_KEY = "mode_held"
         const val NEWS_WANTED_KEY = "news_wanted"
         const val MANUAL_METERED_KEY = "manual_metered"
+        const val LOOKUPS_METERED_KEY = "lookups_metered"
+        const val MODELS_METERED_KEY = "models_metered"
     }
 }
 

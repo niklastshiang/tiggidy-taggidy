@@ -44,7 +44,15 @@ internal fun failedReason(reason: String): String =
         stringResource(ModelProblem.of(reason).reasonRes),
     )
 
-/** The next step for the stored [reason]. */
+/** The next step for the stored [reason]; [metered] when any network will do. */
 @Composable
-internal fun failedNextStep(reason: String): String =
-    stringResource(ModelProblem.of(reason).nextRes)
+internal fun failedNextStep(reason: String, metered: Boolean): String {
+    val problem = ModelProblem.of(reason)
+    return stringResource(
+        if (metered && problem == ModelProblem.INTERRUPTED) {
+            R.string.model_problem_interrupted_next_metered
+        } else {
+            problem.nextRes
+        },
+    )
+}
