@@ -64,5 +64,6 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
 
 - [x] One plan and one line in `CAPABILITY-MAP.md`; app-shell-250 was given twice, the readable wait is app-shell-251 now. The specs
   written for release 14 name the button "Start now".
-- [ ] Every layout test once in "Bold": the texts of the other five changes were never drawn in the bolder one of app-shell-241.
+- [x] Every test once in "Bold" with all six changes (2026-12-30, 0699b5a): red were only the five tests that name the default
+  thickness or a size measured in it; no text was cut off.
 - [ ] On the phone, together: a pasted text that waits (without the lyrics models, plugged in) and what the status card says of it.
