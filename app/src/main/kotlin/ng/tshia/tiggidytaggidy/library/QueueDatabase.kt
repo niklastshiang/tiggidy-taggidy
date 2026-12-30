@@ -276,8 +276,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     /**
      * Every remembered miss of LRCLIB is due today (SPEC-lyrics-wider-search 7): the day of the
      * last one is set back by the wait that follows it (7 days after the first, 30 after the
-     * second; a third, after which nothing is asked, counts as a second). The day is that of UTC:
-     * at most a few hours beside the phone's.
+     * second; a third, after which nothing is asked, counts as a second). One that is due already
+     * stays as it is. The day is that of UTC: at most a few hours beside the phone's.
      */
     private fun askOnceMore(db: SQLiteDatabase) {
         db.execSQL(
@@ -286,7 +286,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 last_day = CAST(strftime('%s', 'now') AS INTEGER) / 86400
                     - CASE WHEN misses < 2 THEN 7 ELSE 30 END,
                 misses = MIN(misses, 2)
-            WHERE outcome = 'no_lyrics'
+            WHERE outcome = 'no_lyrics' AND (
+                misses > 2 OR last_day > CAST(strftime('%s', 'now') AS INTEGER) / 86400
+                    - CASE WHEN misses < 2 THEN 7 ELSE 30 END
+            )
             """
                 .trimIndent(),
         )

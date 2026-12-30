@@ -101,6 +101,9 @@ class WriteRequestersTest {
                 "library/Library.kt",
                 "library/UndoTaker.kt",
                 "shell/owner/GrantPass.kt",
+                // "Save and time": the owner's tap for one song, timed after the page is left
+                // (SPEC-own-lyrics 5); the taker sends nothing when no window is visible.
+                "shell/owner/OwnLyrics.kt",
             ),
             filesWith("GrantTaker\\(|appGrantTaker"),
         )

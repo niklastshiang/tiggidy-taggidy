@@ -696,11 +696,12 @@ class QueueDatabaseUpgradeTest {
                 Song(file, "Music/", "$id.mp3", "audio/mpeg", 1, id)
             }
         SongQueue(db).enqueue("external", songs, 7)
+        val yesterday = LocalDate.now(ZoneOffset.UTC).toEpochDay() - 1
         val before =
             listOf(
-                Memory.NoLyrics(1u, 20_500),
-                Memory.NoLyrics(2u, 20_500),
-                Memory.NoLyrics(3u, 20_500),
+                Memory.NoLyrics(1u, yesterday),
+                Memory.NoLyrics(2u, yesterday),
+                Memory.NoLyrics(3u, yesterday),
                 Memory.Waiting("la"),
                 Memory.Failed,
             )

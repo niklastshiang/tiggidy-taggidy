@@ -590,10 +590,10 @@ class RestartDuringATurnTest {
     @Test
     fun startOverForgetsATextThatDidNotFitAndKeepsOneThatWaitsOrWasKept() {
         for (state in OwnTextState.entries) {
-            db.writableDatabase.execSQL("DELETE FROM songs")
+            queue.enqueue("external_primary", listOf(song), 10)
             pasted.save(uri, "his")
             pasted.settle(uri, "his", state)
-            runBlocking { startOver.startOver(song, shown) }
+            runBlocking { tap(Tap.START_OVER) }
             val stays = state == OwnTextState.WAITING || state == OwnTextState.KEPT
             assertEquals(state.name, stays, pasted.has(uri))
         }
