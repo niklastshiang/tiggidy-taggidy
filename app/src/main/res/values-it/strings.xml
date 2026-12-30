@@ -201,8 +201,8 @@
     <string name="backup_undo_text">L’app ricorda com’era impostato questo telefono prima del recupero.</string>
     <string name="backup_undo">Ripristina</string>
     <string name="backup_of">Backup del %1$s</string>
-    <string name="backup_from">Dalla versione %1$d, %2$s</string>
-    <string name="backup_locked">Dalla versione %1$d, con password</string>
+    <string name="backup_from">Dalla versione %1$s, %2$s</string>
+    <string name="backup_locked">Dalla versione %1$s, con password</string>
     <string name="backup_unlock_title">Password del backup</string>
     <string name="backup_unlock_text">L’hai scelta durante il salvataggio.</string>
     <string name="backup_wrong">La password non è corretta.</string>
@@ -243,7 +243,7 @@
     <string name="backup_songs_none">Nessun brano ha qualcosa da recuperare</string>
     <string name="backup_cancel">Annulla</string>
     <string name="backup_newer_title">Questo backup è più recente della tua app</string>
-    <string name="backup_newer_text">Viene dalla versione %1$d, questa è la versione %2$s. Aggiorna prima l’app. Fino ad allora qui resta tutto com’è.</string>
+    <string name="backup_newer_text">Viene dalla versione %1$s, questa è la versione %2$s. Aggiorna prima l’app. Fino ad allora qui resta tutto com’è.</string>
     <string name="backup_newer_get">Scarica la nuova versione</string>
     <string name="backup_damaged_title">Questo file è danneggiato</string>
     <string name="backup_damaged_text">Ne manca una parte, forse la copia era incompleta. Non è stato modificato nulla.</string>
@@ -1625,7 +1625,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Impossibile salvare la scelta. Riprova.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Novità della versione %1$d</string>
+    <string name="news_label">Novità della versione %1$s</string>
     <string name="news_tick">Avvisami di nuovo dopo il prossimo aggiornamento</string>
     <string name="news_close">Capito</string>
     <string name="news_settings_switch">Novità dopo un aggiornamento</string>
@@ -1664,15 +1664,15 @@
     <string name="news_11_3_text">Gli artisti e i brani con nomi in cirillico ora hanno lettere tutte loro, dopo la Z.</string>
     <string name="news_11_4_title">Qualcosa suona male?</string>
     <string name="news_11_4_text">Un’IA ha scritto e tradotto i testi. Di’ che cosa non va: nelle impostazioni, in “Informazioni”, con “Segnala un errore di traduzione”.</string>
-    <string name="news_12_catcher">Abito nuovo, valigie pronte</string>
-    <string name="news_12_1_title">Nuovo aspetto</string>
-    <string name="news_12_1_text">Caratteri più tondi, riquadri che si muovono e una barra che scivola con calma da un posto all’altro. Se hai disattivato le animazioni di Android, tutto resta fermo.</string>
-    <string name="news_12_2_title">Verso il telefono nuovo</string>
-    <string name="news_12_2_text">“Backup” nelle impostazioni mette in un file le tue impostazioni e ciò che hai deciso sui tuoi brani. Aprilo sul telefono nuovo e riprendi dal punto in cui eri. La musica la copi tu.</string>
-    <string name="news_12_3_title">Brani doppi</string>
-    <string name="news_12_3_text">L’app li riconosce dal suono e li mostra in “Suggerimenti”. Decidi tu quale file resta. L’altro va nel cestino di Android.</string>
-    <string name="news_12_4_title">Trovare un’impostazione</string>
-    <string name="news_12_4_text">Tocca la lente nelle impostazioni e scrivi che cosa cerchi. Puoi cambiarla subito lì.</string>
+    <string name="news_12_0_catcher">Abito nuovo, valigie pronte</string>
+    <string name="news_12_0_1_title">Nuovo aspetto</string>
+    <string name="news_12_0_1_text">Caratteri più tondi, riquadri che si muovono e una barra che scivola con calma da un posto all’altro. Se hai disattivato le animazioni di Android, tutto resta fermo.</string>
+    <string name="news_12_0_2_title">Verso il telefono nuovo</string>
+    <string name="news_12_0_2_text">“Backup” nelle impostazioni mette in un file le tue impostazioni e ciò che hai deciso sui tuoi brani. Aprilo sul telefono nuovo e riprendi dal punto in cui eri. La musica la copi tu.</string>
+    <string name="news_12_0_3_title">Brani doppi</string>
+    <string name="news_12_0_3_text">L’app li riconosce dal suono e li mostra in “Suggerimenti”. Decidi tu quale file resta. L’altro va nel cestino di Android.</string>
+    <string name="news_12_0_4_title">Trovare un’impostazione</string>
+    <string name="news_12_0_4_text">Tocca la lente nelle impostazioni e scrivi che cosa cerchi. Puoi cambiarla subito lì.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

@@ -201,8 +201,8 @@
     <string name="backup_undo_text">La app recuerda cómo estaba configurado este teléfono antes de restaurar.</string>
     <string name="backup_undo">Deshacer</string>
     <string name="backup_of">Copia del %1$s</string>
-    <string name="backup_from">De la versión %1$d, %2$s</string>
-    <string name="backup_locked">De la versión %1$d, con contraseña</string>
+    <string name="backup_from">De la versión %1$s, %2$s</string>
+    <string name="backup_locked">De la versión %1$s, con contraseña</string>
     <string name="backup_unlock_title">Contraseña de la copia</string>
     <string name="backup_unlock_text">La elegiste al guardar.</string>
     <string name="backup_wrong">La contraseña no es correcta.</string>
@@ -243,7 +243,7 @@
     <string name="backup_songs_none">Ninguna canción tiene nada que restaurar</string>
     <string name="backup_cancel">Cancelar</string>
     <string name="backup_newer_title">Esta copia es más reciente que tu app</string>
-    <string name="backup_newer_text">Viene de la versión %1$d y esta es la versión %2$s. Actualiza primero la app. Hasta entonces, aquí todo sigue como está.</string>
+    <string name="backup_newer_text">Viene de la versión %1$s y esta es la versión %2$s. Actualiza primero la app. Hasta entonces, aquí todo sigue como está.</string>
     <string name="backup_newer_get">Obtener la nueva versión</string>
     <string name="backup_damaged_title">Este archivo está dañado</string>
     <string name="backup_damaged_text">Falta una parte, quizá no se copió entero. No se ha cambiado nada.</string>
@@ -1625,7 +1625,7 @@
     </plurals>
     <string name="setup_mode_not_saved">No se pudo guardar la elección. Inténtalo de nuevo.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Novedades de la versión %1$d</string>
+    <string name="news_label">Novedades de la versión %1$s</string>
     <string name="news_tick">Avisarme otra vez tras la próxima actualización</string>
     <string name="news_close">Entendido</string>
     <string name="news_settings_switch">Novedades tras una actualización</string>
@@ -1664,15 +1664,15 @@
     <string name="news_11_3_text">Los artistas y las canciones con nombres en cirílico tienen ahora sus propias letras, después de la Z.</string>
     <string name="news_11_4_title">¿Algo suena mal?</string>
     <string name="news_11_4_text">Una IA ha escrito y traducido los textos. Di qué falla: en los ajustes, en «Acerca de», con «Avisar de un error de traducción».</string>
-    <string name="news_12_catcher">Ropa nueva y maletas hechas</string>
-    <string name="news_12_1_title">Nuevo aspecto</string>
-    <string name="news_12_1_text">Letra más redonda, mosaicos que se mueven y una barra que se desliza con calma de un sitio a otro. Si has desactivado las animaciones de Android, todo se queda quieto.</string>
-    <string name="news_12_2_title">Rumbo al teléfono nuevo</string>
-    <string name="news_12_2_text">«Copia de seguridad», en los ajustes, guarda en un archivo tus ajustes y lo que has decidido sobre tus canciones. Ábrelo en el teléfono nuevo y sigue donde lo dejaste. La música la copias tú.</string>
-    <string name="news_12_3_title">Canciones repetidas</string>
-    <string name="news_12_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
-    <string name="news_12_4_title">Encontrar un ajuste</string>
-    <string name="news_12_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
+    <string name="news_12_0_catcher">Ropa nueva y maletas hechas</string>
+    <string name="news_12_0_1_title">Nuevo aspecto</string>
+    <string name="news_12_0_1_text">Letra más redonda, mosaicos que se mueven y una barra que se desliza con calma de un sitio a otro. Si has desactivado las animaciones de Android, todo se queda quieto.</string>
+    <string name="news_12_0_2_title">Rumbo al teléfono nuevo</string>
+    <string name="news_12_0_2_text">«Copia de seguridad», en los ajustes, guarda en un archivo tus ajustes y lo que has decidido sobre tus canciones. Ábrelo en el teléfono nuevo y sigue donde lo dejaste. La música la copias tú.</string>
+    <string name="news_12_0_3_title">Canciones repetidas</string>
+    <string name="news_12_0_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
+    <string name="news_12_0_4_title">Encontrar un ajuste</string>
+    <string name="news_12_0_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

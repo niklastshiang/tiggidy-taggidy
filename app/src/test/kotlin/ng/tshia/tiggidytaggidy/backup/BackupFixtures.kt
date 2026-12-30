@@ -121,4 +121,4 @@ class Phone(context: Context, setupFinished: Boolean = true) {
 }
 
 /** When and by which release the tests' backups were made. */
-val HEAD = BackupHead(12, 1_798_466_400_000)
+val HEAD = BackupHead("12.0", 1_798_466_400_000)

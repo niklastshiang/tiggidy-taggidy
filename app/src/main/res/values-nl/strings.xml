@@ -188,8 +188,8 @@
     <string name="backup_undo_text">De app heeft onthouden hoe deze telefoon voor het herstellen was ingesteld.</string>
     <string name="backup_undo">Ongedaan maken</string>
     <string name="backup_of">Back-up van %1$s</string>
-    <string name="backup_from">Uit versie %1$d, %2$s</string>
-    <string name="backup_locked">Uit versie %1$d, met wachtwoord</string>
+    <string name="backup_from">Uit versie %1$s, %2$s</string>
+    <string name="backup_locked">Uit versie %1$s, met wachtwoord</string>
     <string name="backup_unlock_title">Wachtwoord van de back-up</string>
     <string name="backup_unlock_text">Je hebt het bij het opslaan gekozen.</string>
     <string name="backup_wrong">Het wachtwoord klopt niet.</string>
@@ -226,7 +226,7 @@
     <string name="backup_songs_none">Voor geen enkel nummer is er iets te herstellen</string>
     <string name="backup_cancel">Annuleren</string>
     <string name="backup_newer_title">Deze back-up is nieuwer dan je app</string>
-    <string name="backup_newer_text">Hij komt uit versie %1$d, dit is versie %2$s. Werk eerst de app bij. Tot die tijd blijft hier alles zoals het is.</string>
+    <string name="backup_newer_text">Hij komt uit versie %1$s, dit is versie %2$s. Werk eerst de app bij. Tot die tijd blijft hier alles zoals het is.</string>
     <string name="backup_newer_get">Nieuwe versie ophalen</string>
     <string name="backup_damaged_title">Dit bestand is beschadigd</string>
     <string name="backup_damaged_text">Er ontbreekt een deel, misschien is het niet helemaal gekopieerd. Er is niets gewijzigd.</string>
@@ -1530,7 +1530,7 @@
     </plurals>
     <string name="setup_mode_not_saved">De keuze kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Nieuw in versie %1$d</string>
+    <string name="news_label">Nieuw in versie %1$s</string>
     <string name="news_tick">Laat het me weer weten na de volgende update</string>
     <string name="news_close">Begrepen</string>
     <string name="news_settings_switch">Nieuws na een update</string>
@@ -1569,15 +1569,15 @@
     <string name="news_11_3_text">Artiesten en nummers met cyrillische namen hebben nu eigen letters, na de Z.</string>
     <string name="news_11_4_title">Klinkt er iets verkeerd?</string>
     <string name="news_11_4_text">Een AI heeft de teksten geschreven en vertaald. Zeg wat er niet klopt: in de instellingen, onder ‘Over’, met ‘Een vertaalfout melden’.</string>
-    <string name="news_12_catcher">Nieuwe kleren, koffers gepakt</string>
-    <string name="news_12_1_title">Nieuw uiterlijk</string>
-    <string name="news_12_1_text">Rondere letters, tegels die bewegen en een balk die rustig van plek naar plek glijdt. Heb je de animaties van Android uitgezet, dan staat alles stil.</string>
-    <string name="news_12_2_title">Op naar je nieuwe telefoon</string>
-    <string name="news_12_2_text">‘Back-up’ in de instellingen zet je instellingen en wat je over je nummers hebt beslist in één bestand. Open het op je nieuwe telefoon en ga verder waar je was gebleven. De muziek kopieer je zelf.</string>
-    <string name="news_12_3_title">Dubbele nummers</string>
-    <string name="news_12_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
-    <string name="news_12_4_title">Een instelling vinden</string>
-    <string name="news_12_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
+    <string name="news_12_0_catcher">Nieuwe kleren, koffers gepakt</string>
+    <string name="news_12_0_1_title">Nieuw uiterlijk</string>
+    <string name="news_12_0_1_text">Rondere letters, tegels die bewegen en een balk die rustig van plek naar plek glijdt. Heb je de animaties van Android uitgezet, dan staat alles stil.</string>
+    <string name="news_12_0_2_title">Op naar je nieuwe telefoon</string>
+    <string name="news_12_0_2_text">‘Back-up’ in de instellingen zet je instellingen en wat je over je nummers hebt beslist in één bestand. Open het op je nieuwe telefoon en ga verder waar je was gebleven. De muziek kopieer je zelf.</string>
+    <string name="news_12_0_3_title">Dubbele nummers</string>
+    <string name="news_12_0_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
+    <string name="news_12_0_4_title">Een instelling vinden</string>
+    <string name="news_12_0_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

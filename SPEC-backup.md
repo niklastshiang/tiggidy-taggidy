@@ -20,7 +20,7 @@ key and its password) follow his addition of the same day and he has not seen th
 3. **A song is described** by folder, file name, size in bytes and length, as the media index has them at saving, with title and artist
    for a song left out by itself. What is remembered for an older state of a file is not written. A song that is not on the phone at
    that moment (a card that is out) is not in the backup.
-4. **The form:** one JSON object: `app` (always `tiggidy-taggidy-backup`), `format` (1), `version` (the release), `created`
+4. **The form:** one JSON object: `app` (always `tiggidy-taggidy-backup`), `format` (1), `version` (the release, a text `<major>.<minor>`, ADR 0014), `created`
    (milliseconds), `sha256` of the text in `content`, and `content`: the contents as JSON text, or, encrypted, that text's cipher in
    Base64 beside `encryption` (`salt`, `iv`, `iterations`). File name: `tiggidy-taggidy-<date>.json`. Saved where the owner says, through Android's file
    picker; the app needs no permission for it and sends nothing anywhere. After writing, the file is read back and compared; one that

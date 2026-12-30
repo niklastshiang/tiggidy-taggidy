@@ -219,8 +219,7 @@ class Restore(
     /** What the last restore left to do; null when there was none, or it was taken back. */
     fun left(): RestoreLeft? {
         val backup = steps.all(StepKind.BACKUP).singleOrNull() ?: return null
-        val head =
-            BackupHead(backup.after?.toIntOrNull() ?: return null, backup.key.toLongOrNull() ?: 0)
+        val head = BackupHead(backup.after ?: return null, backup.key.toLongOrNull() ?: 0)
         return RestoreLeft(
             head,
             openFolders(),

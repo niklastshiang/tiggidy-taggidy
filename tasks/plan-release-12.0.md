@@ -1,4 +1,4 @@
-# Implementation Plan: release 12
+# Implementation Plan: release 12.0
 
 Begun on 2026-12-28 on top of release 10's branch (#13), since the evening with release 11's (#19). Nothing of it goes to `main` before releases 10 and 11. This plan holds the parts as they
 came together on one branch: #14 (songs that are there twice), #15 (a search in the settings, `SPEC-settings-search.md`), #16 (the new look,

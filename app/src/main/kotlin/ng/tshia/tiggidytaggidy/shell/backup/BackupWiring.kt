@@ -74,7 +74,7 @@ fun backupSources(context: Context): BackupSources {
     return BackupSources(
         restore = restoreOn(app),
         files = BackupFiles(app.contentResolver),
-        version = BuildConfig.VERSION_NAME.toInt(),
+        version = BuildConfig.VERSION_NAME,
         now = System::currentTimeMillis,
         saved = { store.saved },
         keepSaved = { store.saved = it },

@@ -13,16 +13,17 @@ data class NewsPoint(
 
 /**
  * What a release tells after an update: its [catcher] and at most [MAX_POINTS] [points]. The texts
- * are string resources in both languages (`news_<release>_*`); nothing is loaded.
+ * are string resources in both languages (`news_<major>_*` up to release 11,
+ * `news_<major>_<minor>_*` after it); nothing is loaded.
  */
 data class NewsEntry(
-    val release: Int,
+    val release: ReleaseNumber,
     @StringRes val catcher: Int,
     val points: List<NewsPoint>,
 ) {
-    /** The version code of the release: one more than its number (`app/build.gradle.kts`). */
+    /** The version code of the release (`app/build.gradle.kts` has the same rule). */
     val versionCode: Int
-        get() = release + 1
+        get() = release.versionCode
 
     companion object {
         /** SPEC-whats-new 2: at most five points (three until release 8). */
@@ -37,7 +38,7 @@ data class NewsEntry(
 const val RELEASE_6_CODE = 7
 
 /** The first release that tells its news; a check fails when a build from it on has no entry. */
-const val FIRST_NEWS_RELEASE = 7
+val FIRST_NEWS_RELEASE = ReleaseNumber(7, 0)
 
 /**
  * Every entry, oldest first. A release without an entry shows nothing; from [FIRST_NEWS_RELEASE] on
@@ -47,7 +48,7 @@ const val FIRST_NEWS_RELEASE = 7
 val NEWS_ENTRIES: List<NewsEntry> =
     listOf(
         NewsEntry(
-            release = 7,
+            release = ReleaseNumber(7, 0),
             catcher = R.string.news_7_catcher,
             points =
                 listOf(
@@ -66,7 +67,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         ),
         // Release 8, approved by the owner on 2026-12-28.
         NewsEntry(
-            release = 8,
+            release = ReleaseNumber(8, 0),
             catcher = R.string.news_8_catcher,
             points =
                 listOf(
@@ -99,7 +100,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         ),
         // Release 9: the catcher was chosen by the owner on 2026-12-28.
         NewsEntry(
-            release = 9,
+            release = ReleaseNumber(9, 0),
             catcher = R.string.news_9_catcher,
             points =
                 listOf(
@@ -132,7 +133,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         ),
         // Release 10: the catcher was chosen by the owner on 2026-12-29.
         NewsEntry(
-            release = 10,
+            release = ReleaseNumber(10, 0),
             catcher = R.string.news_10_catcher,
             points =
                 listOf(
@@ -165,7 +166,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         ),
         // The catcher is the owner's choice (2026-12-29); eleven is the release and the languages.
         NewsEntry(
-            release = 11,
+            release = ReleaseNumber(11, 0),
             catcher = R.string.news_11_catcher,
             points =
                 listOf(
@@ -193,29 +194,29 @@ val NEWS_ENTRIES: List<NewsEntry> =
         ),
         // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
-            release = 12,
-            catcher = R.string.news_12_catcher,
+            release = ReleaseNumber(12, 0),
+            catcher = R.string.news_12_0_catcher,
             points =
                 listOf(
                     NewsPoint(
                         R.drawable.ic_swipe_picture,
-                        R.string.news_12_1_title,
-                        R.string.news_12_1_text,
+                        R.string.news_12_0_1_title,
+                        R.string.news_12_0_1_text,
                     ),
                     NewsPoint(
                         R.drawable.ic_file,
-                        R.string.news_12_2_title,
-                        R.string.news_12_2_text,
+                        R.string.news_12_0_2_title,
+                        R.string.news_12_0_2_text,
                     ),
                     NewsPoint(
                         R.drawable.ic_fact_both,
-                        R.string.news_12_3_title,
-                        R.string.news_12_3_text,
+                        R.string.news_12_0_3_title,
+                        R.string.news_12_0_3_text,
                     ),
                     NewsPoint(
                         R.drawable.ic_search,
-                        R.string.news_12_4_title,
-                        R.string.news_12_4_text,
+                        R.string.news_12_0_4_title,
+                        R.string.news_12_0_4_text,
                     ),
                 ),
         ),

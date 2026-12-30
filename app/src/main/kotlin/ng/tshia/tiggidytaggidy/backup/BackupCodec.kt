@@ -11,6 +11,7 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 import ng.tshia.tiggidytaggidy.core.identityFromJson
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -24,7 +25,7 @@ sealed interface OpenedBackup {
     data object Damaged : OpenedBackup
 
     /** Written by release [version] in a form this one does not know. */
-    data class Newer(val version: Int) : OpenedBackup
+    data class Newer(val version: String) : OpenedBackup
 
     /** Whole, but it needs its password ([BackupCodec.unlock]). */
     class Locked(
@@ -115,8 +116,10 @@ object BackupCodec {
     }
 
     private fun readWhole(json: JSONObject): OpenedBackup {
-        val version = json.getInt("version")
+        val version = json.getString("version")
         if (json.getInt("format") > FORMAT) return OpenedBackup.Newer(version)
+        // `<major>.<minor>` (ADR 0014); anything else is no file of this format.
+        ReleaseNumber.parse(version)
         val head = BackupHead(version, json.getLong("created"))
         val content = json.getString("content")
         if (sha256(content) != json.getString("sha256")) return OpenedBackup.Damaged

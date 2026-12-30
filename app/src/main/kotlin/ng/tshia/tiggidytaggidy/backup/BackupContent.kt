@@ -43,4 +43,4 @@ data class BackupContent(
 }
 
 /** What a backup says of itself: the release that wrote it, and when (milliseconds). */
-data class BackupHead(val version: Int, val created: Long)
+data class BackupHead(val version: String, val created: Long)

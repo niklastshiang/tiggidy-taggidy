@@ -201,8 +201,8 @@
     <string name="backup_undo_text">Aplicația ține minte cum era setat acest telefon înainte de restaurare.</string>
     <string name="backup_undo">Desfă</string>
     <string name="backup_of">Copia din %1$s</string>
-    <string name="backup_from">Din versiunea %1$d, %2$s</string>
-    <string name="backup_locked">Din versiunea %1$d, cu parolă</string>
+    <string name="backup_from">Din versiunea %1$s, %2$s</string>
+    <string name="backup_locked">Din versiunea %1$s, cu parolă</string>
     <string name="backup_unlock_title">Parola copiei</string>
     <string name="backup_unlock_text">Ai ales-o la salvare.</string>
     <string name="backup_wrong">Parola nu este corectă.</string>
@@ -243,7 +243,7 @@
     <string name="backup_songs_none">Nicio piesă nu are ceva de restaurat</string>
     <string name="backup_cancel">Anulează</string>
     <string name="backup_newer_title">Această copie este mai nouă decât aplicația ta</string>
-    <string name="backup_newer_text">Vine din versiunea %1$d, iar aici rulează versiunea %2$s. Actualizează întâi aplicația. Până atunci totul rămâne aici așa cum este.</string>
+    <string name="backup_newer_text">Vine din versiunea %1$s, iar aici rulează versiunea %2$s. Actualizează întâi aplicația. Până atunci totul rămâne aici așa cum este.</string>
     <string name="backup_newer_get">Obține versiunea nouă</string>
     <string name="backup_damaged_title">Acest fișier este deteriorat</string>
     <string name="backup_damaged_text">Lipsește o parte, poate nu a fost copiat în întregime. Nu s-a schimbat nimic.</string>
@@ -1625,7 +1625,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Alegerea nu a putut fi salvată. Încearcă din nou.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Noutăți în versiunea %1$d</string>
+    <string name="news_label">Noutăți în versiunea %1$s</string>
     <string name="news_tick">Anunță-mă din nou după următoarea actualizare</string>
     <string name="news_close">Am înțeles</string>
     <string name="news_settings_switch">Noutăți după o actualizare</string>
@@ -1664,15 +1664,15 @@
     <string name="news_11_3_text">Artiștii și piesele cu nume chirilice au acum propriile litere, după Z.</string>
     <string name="news_11_4_title">Sună ceva greșit?</string>
     <string name="news_11_4_text">O IA a scris și a tradus textele. Spune ce nu e în regulă: în setări, la „Despre aplicație”, cu „Raportează o greșeală de traducere”.</string>
-    <string name="news_12_catcher">Haine noi, bagaje făcute</string>
-    <string name="news_12_1_title">Aspect nou</string>
-    <string name="news_12_1_text">Litere mai rotunde, plăci care se mișcă și o bară care alunecă liniștit dintr-un loc în altul. Dacă ai oprit animațiile din Android, totul stă pe loc.</string>
-    <string name="news_12_2_title">Spre telefonul nou</string>
-    <string name="news_12_2_text">„Copie de rezervă” din setări pune într-un fișier setările tale și ce ai hotărât despre piesele tale. Deschide-l pe telefonul nou și continuă de unde ai rămas. Muzica o copiezi tu.</string>
-    <string name="news_12_3_title">Piese duble</string>
-    <string name="news_12_3_text">Aplicația le recunoaște după sunet și le arată la „Sugestii”. Tu hotărăști ce fișier rămâne. Celălalt ajunge în coșul de gunoi din Android.</string>
-    <string name="news_12_4_title">Găsește o setare</string>
-    <string name="news_12_4_text">Atinge lupa din setări și scrie ce cauți. Poți schimba setarea chiar acolo.</string>
+    <string name="news_12_0_catcher">Haine noi, bagaje făcute</string>
+    <string name="news_12_0_1_title">Aspect nou</string>
+    <string name="news_12_0_1_text">Litere mai rotunde, plăci care se mișcă și o bară care alunecă liniștit dintr-un loc în altul. Dacă ai oprit animațiile din Android, totul stă pe loc.</string>
+    <string name="news_12_0_2_title">Spre telefonul nou</string>
+    <string name="news_12_0_2_text">„Copie de rezervă” din setări pune într-un fișier setările tale și ce ai hotărât despre piesele tale. Deschide-l pe telefonul nou și continuă de unde ai rămas. Muzica o copiezi tu.</string>
+    <string name="news_12_0_3_title">Piese duble</string>
+    <string name="news_12_0_3_text">Aplicația le recunoaște după sunet și le arată la „Sugestii”. Tu hotărăști ce fișier rămâne. Celălalt ajunge în coșul de gunoi din Android.</string>
+    <string name="news_12_0_4_title">Găsește o setare</string>
+    <string name="news_12_0_4_text">Atinge lupa din setări și scrie ce cauți. Poți schimba setarea chiar acolo.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

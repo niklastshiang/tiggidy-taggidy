@@ -1,7 +1,7 @@
-# A tag `v<n>` on main becomes a signed release that waits as a draft (ADR 0013).
+# A tag `v<major>.<minor>` on main becomes a signed release that waits as a draft (ADR 0013).
 #   1. "check" and "build" start with the tag. Neither can reach the signing key.
 #   2. "sign" waits for the owner's approval (the environment `release`), signs the APK and
-#      makes a draft release from the tag's message and tasks/release-<n>-notes.md.
+#      makes a draft release from the tag's message and tasks/release-<major>.<minor>-notes.md.
 #   3. The owner tries the draft's APK on the phone and presses "Publish release". It is a person who
 #      publishes, so announce.yml starts; it would not after a release made with the GITHUB_TOKEN.
 # A pull request that changes these files runs "build" and "trial": a throwaway key, no release.

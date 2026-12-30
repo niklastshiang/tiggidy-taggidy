@@ -93,9 +93,9 @@ class NewsWindowTest {
     @Test
     fun itOpensHalfWayAndASwipeUpShowsAllOfIt() {
         show()
-        compose.onNodeWithText("New in version 7").assertIsDisplayed()
+        compose.onNodeWithText("New in version 7.0").assertIsDisplayed()
         compose.onNodeWithText("Got it").assertIsNotDisplayed()
-        compose.onNodeWithText("New in version 7").performTouchInput {
+        compose.onNodeWithText("New in version 7.0").performTouchInput {
             swipe(center, center - Offset(0f, 200.dp.toPx()), 200)
         }
         compose.waitForIdle()
@@ -141,9 +141,15 @@ class NewsWindowTest {
     }
 
     @Test
+    fun aMinorReleaseIsNamedWithBothNumbers() {
+        show(entries = listOf(entry.copy(release = ReleaseNumber(12, 1))))
+        compose.onNodeWithText("New in version 12.1").assertExists()
+    }
+
+    @Test
     fun theWindowSaysTheVersionTheCatcherAndEveryPoint() {
         show()
-        compose.onNodeWithText("New in version 7").assertExists()
+        compose.onNodeWithText("New in version 7.0").assertExists()
         compose.onNodeWithText("The app writes again, and asks first if you like.").assertExists()
         for (point in entry.points) {
             compose
@@ -231,13 +237,13 @@ class NewsWindowTest {
                 setWanted = { settings.newsWanted = it },
             )
         compose.setContent { TiggidyTheme(darkTheme = false) { NewsRoute(news) } }
-        compose.onNodeWithText("New in version 7").assertExists()
+        compose.onNodeWithText("New in version 7.0").assertExists()
         expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
         compose.onNodeWithText("Got it").performClick()
         compose.waitForIdle()
         assertNull(news.shown.value)
         assertFalse(settings.newsWanted)
-        compose.onAllNodesWithText("New in version 7").assertCountEquals(0)
+        compose.onAllNodesWithText("New in version 7.0").assertCountEquals(0)
     }
 }
