@@ -1082,6 +1082,7 @@
     <string name="settings_work_metered">« Traiter maintenant » peut utiliser les données mobiles</string>
     <string name="settings_work_metered_off">Désactivé : les recherches attendent un réseau sans limite de données.</string>
     <string name="settings_work_metered_on">Activé : les recherches de ce passage peuvent utiliser un réseau avec limite de données.</string>
+    <string name="settings_work_metered_anyway">Désactivé : ces recherches peuvent quand même utiliser les données mobiles, car les automatiques le peuvent.</string>
     <string name="settings_lookups_metered">Les recherches automatiques peuvent utiliser les données mobiles</string>
     <string name="settings_lookups_metered_off">Désactivé : quand l’appli démarre seule, elle ne cherche que sur un réseau sans limite de données.</string>
     <string name="settings_lookups_metered_on">Activé : paroles, tags et pochettes sont aussi recherchés avec les données mobiles.</string>

@@ -1082,6 +1082,7 @@
     <string name="settings_work_metered">«Procesar ahora» puede usar datos móviles</string>
     <string name="settings_work_metered_off">Desactivado: las búsquedas esperan una red sin límite de datos.</string>
     <string name="settings_work_metered_on">Activado: las búsquedas de esa pasada pueden usar una red con límite de datos.</string>
+    <string name="settings_work_metered_anyway">Desactivado: estas búsquedas pueden usar datos móviles igualmente, porque las automáticas pueden.</string>
     <string name="settings_lookups_metered">Las búsquedas automáticas pueden usar datos móviles</string>
     <string name="settings_lookups_metered_off">Desactivado: cuando empieza por sí sola, la app solo busca en una red sin límite de datos.</string>
     <string name="settings_lookups_metered_on">Activado: las letras, etiquetas y portadas se buscan también con datos móviles.</string>

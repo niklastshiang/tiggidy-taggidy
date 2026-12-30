@@ -1082,6 +1082,7 @@
     <string name="settings_work_metered">“Tratar agora” pode usar dados móveis</string>
     <string name="settings_work_metered_off">Desativado: as pesquisas esperam por uma rede sem limite de dados.</string>
     <string name="settings_work_metered_on">Ativado: as pesquisas dessa execução podem usar uma rede com limite de dados.</string>
+    <string name="settings_work_metered_anyway">Desativado: estas pesquisas podem usar dados móveis na mesma, porque as automáticas podem.</string>
     <string name="settings_lookups_metered">As pesquisas automáticas podem usar dados móveis</string>
     <string name="settings_lookups_metered_off">Desativado: quando começa sozinha, a app só pesquisa numa rede sem limite de dados.</string>
     <string name="settings_lookups_metered_on">Ativado: letras, etiquetas e capas também são procuradas com dados móveis.</string>

@@ -1148,6 +1148,7 @@
     <string name="settings_work_metered">«Обробити зараз» може використовувати мобільний трафік</string>
     <string name="settings_work_metered_off">Вимкнено: пошук чекає на мережу без обмеження трафіку.</string>
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
+    <string name="settings_work_metered_anyway">Вимкнено: цей пошук усе одно може використовувати мобільний трафік, бо автоматичному це дозволено.</string>
     <string name="settings_lookups_metered">Автоматичний пошук може використовувати мобільний трафік</string>
     <string name="settings_lookups_metered_off">Вимкнено: коли застосунок починає сам, він шукає лише в мережі без обмеження трафіку.</string>
     <string name="settings_lookups_metered_on">Увімкнено: тексти, теги й обкладинки шукаються і через мобільний трафік.</string>

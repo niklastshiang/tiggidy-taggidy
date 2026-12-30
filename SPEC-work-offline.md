@@ -26,6 +26,7 @@ condition of the automatic work. How it is built, the second switch and the text
    - "“Work on songs now” may use mobile data" (`manual_metered`), as it is: for the runs the owner starts;
    - **"Automatic lookups may use mobile data"** (`lookups_metered`), new, below it: for every run. A run for the lookups that waits follows it at once
      (`WorkManager.updateWork`, never a second one). Turning it starts no run beyond that. Turning it off holds from the next request on.
+     While it is on and the first one is off, the first one's line says that mobile data are allowed anyway (found when release 13's parts came together, 2026-12-30).
 
    Both are in the backup (`mobile_data`, `mobile_data_lookups`). The download of the models has its own (`SPEC-models-mobile.md`).
 7. **The status card** says that songs wait for the network only when songs do (`WAITING_FOR_NETWORK`) and the requests may not use the network there is:

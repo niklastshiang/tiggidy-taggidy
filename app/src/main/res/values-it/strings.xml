@@ -1082,6 +1082,7 @@
     <string name="settings_work_metered">“Elabora ora” può usare i dati mobili</string>
     <string name="settings_work_metered_off">Disattivato: le ricerche aspettano una rete senza limiti di dati.</string>
     <string name="settings_work_metered_on">Attivato: le ricerche di quella passata possono usare una rete con limiti di dati.</string>
+    <string name="settings_work_metered_anyway">Disattivato: queste ricerche possono comunque usare i dati mobili, perché quelle automatiche possono.</string>
     <string name="settings_lookups_metered">Le ricerche automatiche possono usare i dati mobili</string>
     <string name="settings_lookups_metered_off">Disattivato: quando parte da sola, l’app cerca solo su una rete senza limiti di dati.</string>
     <string name="settings_lookups_metered_on">Attivato: testi, tag e copertine si cercano anche con i dati mobili.</string>

@@ -348,8 +348,12 @@ private val workSettings: List<Setting>
                 SettingsPlace.WORK,
                 R.string.settings_work_metered,
                 Control.Toggle({ it.manualMetered }, { it.manualMetered }) {
-                    if (it.manualMetered) R.string.settings_work_metered_on
-                    else R.string.settings_work_metered_off
+                    when {
+                        it.manualMetered -> R.string.settings_work_metered_on
+                        // The other switch is for every run, the owner's too.
+                        it.lookupsMetered -> R.string.settings_work_metered_anyway
+                        else -> R.string.settings_work_metered_off
+                    }
                 },
                 R.string.find_metered,
                 listOf(R.string.settings_work_metered_on, R.string.settings_work_metered_off),

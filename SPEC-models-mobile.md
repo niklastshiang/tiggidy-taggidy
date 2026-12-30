@@ -35,8 +35,8 @@ one switch that holds until it is turned off, not a permission per download.
 
 ## What it does not change
 
-- The library's job and its look-ups: "Work on songs now may use mobile data" is a switch of its own (SPEC-status F6). So with only mobile data, models that have just arrived are not followed by
-  a run by itself: that run still waits for an unmetered network, and "Work on songs now" begins it at once.
+- The library's job and its lookups: they have two switches of their own (`SPEC-work-offline.md` 6). Models that have just arrived are followed by a run also on
+  mobile data, because no run waits for a network any more (`SPEC-work-offline.md` 1); that run's lookups ask those two switches, not this one.
 - Roaming is not told apart: it counts as mobile data.
 
 ## Tests

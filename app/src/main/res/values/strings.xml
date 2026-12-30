@@ -1016,6 +1016,7 @@
     <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
     <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
+    <string name="settings_work_metered_anyway">Off: These lookups may use mobile data anyway, because the automatic ones may.</string>
     <string name="settings_lookups_metered">Automatic lookups may use mobile data</string>
     <string name="settings_lookups_metered_off">Off: Runs the app starts itself look up only on a network without a data limit.</string>
     <string name="settings_lookups_metered_on">On: Lyrics, tags and covers are looked up on mobile data too.</string>

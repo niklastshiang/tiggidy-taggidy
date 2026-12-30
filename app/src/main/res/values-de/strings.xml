@@ -1005,6 +1005,7 @@
     <string name="settings_work_metered">„Jetzt bearbeiten“ darf mobile Daten nutzen</string>
     <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
     <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
+    <string name="settings_work_metered_anyway">Aus: Mobile Daten sind trotzdem erlaubt, weil das automatische Suchen sie nutzen darf.</string>
     <string name="settings_lookups_metered">Automatisches Suchen darf mobile Daten nutzen</string>
     <string name="settings_lookups_metered_off">Aus: Startet die App von selbst, sucht sie nur in einem Netz ohne Datenlimit.</string>
     <string name="settings_lookups_metered_on">An: Songtexte, Tags und Cover werden auch über mobile Daten gesucht.</string>

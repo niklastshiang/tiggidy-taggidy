@@ -1082,6 +1082,7 @@
     <string name="settings_work_metered">„Prelucrează acum” poate folosi datele mobile</string>
     <string name="settings_work_metered_off">Dezactivat: căutările așteaptă o rețea fără limită de date.</string>
     <string name="settings_work_metered_on">Activat: căutările din acea rulare pot folosi o rețea cu limită de date.</string>
+    <string name="settings_work_metered_anyway">Dezactivat: aceste căutări pot folosi oricum datele mobile, pentru că cele automate pot.</string>
     <string name="settings_lookups_metered">Căutările automate pot folosi datele mobile</string>
     <string name="settings_lookups_metered_off">Dezactivat: când pornește singură, aplicația caută doar pe o rețea fără limită de date.</string>
     <string name="settings_lookups_metered_on">Activat: versurile, etichetele și coperțile se caută și prin datele mobile.</string>

@@ -1016,6 +1016,7 @@
     <string name="settings_work_metered">“Şimdi işle” mobil veri kullanabilir</string>
     <string name="settings_work_metered_off">Kapalı: aramalar veri sınırı olmayan ağı bekler.</string>
     <string name="settings_work_metered_on">Açık: o çalışmadaki aramalar veri sınırı olan ağı kullanabilir.</string>
+    <string name="settings_work_metered_anyway">Kapalı: bu aramalar yine de mobil veri kullanabilir, çünkü otomatik aramalar kullanabilir.</string>
     <string name="settings_lookups_metered">Otomatik aramalar mobil veri kullanabilir</string>
     <string name="settings_lookups_metered_off">Kapalı: uygulama kendiliğinden başladığında yalnızca veri sınırı olmayan ağda arar.</string>
     <string name="settings_lookups_metered_on">Açık: sözler, etiketler ve kapaklar mobil veriyle de aranır.</string>

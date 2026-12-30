@@ -33,8 +33,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The work section with its two switches for mobile data in native graphics (real text widths), in
- * English and German, at font scale 1.0 and 2.0, with both off and on: every text lays out whole
- * inside the screen (lesson, 2026-12-03). The pictures go to `app/build/pictures/app-shell-84b/`.
+ * English and German, at font scale 1.0 and 2.0, with both off, both on and only the one for every
+ * run on: every text lays out whole inside the screen (lesson, 2026-12-03). The pictures go to
+ * `app/build/pictures/app-shell-84b/`.
  */
 abstract class SettingsMeteredLayoutBase(private val lang: String) {
     @get:Rule val compose = createComposeRule()
@@ -48,6 +49,7 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
                 "Automatisches Suchen darf mobile Daten nutzen",
                 "Aus: Startet die App von selbst, sucht sie nur in einem Netz ohne Datenlimit.",
                 "An: Songtexte, Tags und Cover werden auch über mobile Daten gesucht.",
+                "Aus: Mobile Daten sind trotzdem erlaubt, weil das automatische Suchen sie nutzen darf.",
             )
         } else {
             listOf(
@@ -57,10 +59,11 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
                 "Automatic lookups may use mobile data",
                 "Off: Runs the app starts itself look up only on a network without a data limit.",
                 "On: Lyrics, tags and covers are looked up on mobile data too.",
+                "Off: These lookups may use mobile data anyway, because the automatic ones may.",
             )
         }
 
-    private fun state(on: Boolean) =
+    private fun state(manual: Boolean, always: Boolean) =
         SettingsState(
             bar = BarItem.entries.map { BarSwitch(it, true) },
             grouping = Grouping.WEEK,
@@ -75,8 +78,8 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
             modelBytes = 0L,
             modelsOnDisk = false,
             requirements = emptyList(),
-            manualMetered = on,
-            lookupsMetered = on,
+            manualMetered = manual,
+            lookupsMetered = always,
         )
 
     private fun assertWhole(text: String) {
@@ -94,14 +97,14 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
         assertTrue("\"$text\" ends right of the screen: $bounds", bounds.right <= 412.dp)
     }
 
-    private fun check(scale: Float, on: Boolean) {
+    private fun check(scale: Float, manual: Boolean, always: Boolean = manual) {
         RuntimeEnvironment.setFontScale(scale)
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
                 TiggidyTheme(darkTheme = false) {
                     SettingsScreen(
-                        state(on),
+                        state(manual, always),
                         onBack = {},
                         onBar = { _, _ -> },
                         onGrouping = {},
@@ -119,14 +122,19 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
             }
         }
         assertWhole(texts[0])
-        assertWhole(texts[if (on) 2 else 1])
-        compose.onNodeWithText(texts[if (on) 1 else 2]).assertDoesNotExistCompat()
+        // The owner's own runs may use mobile data as soon as every run may: their line says so.
+        val own = if (manual) 2 else if (always) 6 else 1
+        assertWhole(texts[own])
+        for (other in setOf(1, 2, 6) - own) {
+            compose.onNodeWithText(texts[other]).assertDoesNotExistCompat()
+        }
         assertWhole(texts[3])
-        assertWhole(texts[if (on) 5 else 4])
-        compose.onNodeWithText(texts[if (on) 4 else 5]).assertDoesNotExistCompat()
+        assertWhole(texts[if (always) 5 else 4])
+        compose.onNodeWithText(texts[if (always) 4 else 5]).assertDoesNotExistCompat()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File("build/pictures/app-shell-84b").apply { mkdirs() }
-        File(dir, "$lang-${if (on) "on" else "off"}-scale${scale.toInt()}.png").outputStream().use {
+        val shown = if (manual) "on" else if (always) "always" else "off"
+        File(dir, "$lang-$shown-scale${scale.toInt()}.png").outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
@@ -137,13 +145,17 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
             runCatching { fetchSemanticsNode() }.isSuccess,
         )
 
-    @Test fun offAtFontScaleOne() = check(1f, on = false)
+    @Test fun offAtFontScaleOne() = check(1f, manual = false)
 
-    @Test fun offAtFontScaleTwo() = check(2f, on = false)
+    @Test fun offAtFontScaleTwo() = check(2f, manual = false)
 
-    @Test fun onAtFontScaleOne() = check(1f, on = true)
+    @Test fun onAtFontScaleOne() = check(1f, manual = true)
 
-    @Test fun onAtFontScaleTwo() = check(2f, on = true)
+    @Test fun onAtFontScaleTwo() = check(2f, manual = true)
+
+    @Test fun onlyForEveryRunAtFontScaleOne() = check(1f, manual = false, always = true)
+
+    @Test fun onlyForEveryRunAtFontScaleTwo() = check(2f, manual = false, always = true)
 }
 
 @RunWith(RobolectricTestRunner::class)

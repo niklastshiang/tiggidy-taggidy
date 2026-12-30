@@ -1016,6 +1016,7 @@
     <string name="settings_work_metered">‘Nu bewerken’ mag mobiele data gebruiken</string>
     <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
+    <string name="settings_work_metered_anyway">Uit: dit zoeken mag toch mobiele data gebruiken, omdat automatisch zoeken dat mag.</string>
     <string name="settings_lookups_metered">Automatisch zoeken mag mobiele data gebruiken</string>
     <string name="settings_lookups_metered_off">Uit: als de app zelf begint, zoekt die alleen op een netwerk zonder datalimiet.</string>
     <string name="settings_lookups_metered_on">Aan: songteksten, tags en hoezen worden ook via mobiele data gezocht.</string>

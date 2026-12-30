@@ -1148,6 +1148,7 @@
     <string name="settings_work_metered">„Przetwórz teraz” może używać danych komórkowych</string>
     <string name="settings_work_metered_off">Wyłączone: wyszukiwanie czeka na sieć bez limitu danych.</string>
     <string name="settings_work_metered_on">Włączone: wyszukiwanie w tym przebiegu może używać sieci z limitem danych.</string>
+    <string name="settings_work_metered_anyway">Wyłączone: to wyszukiwanie i tak może używać danych komórkowych, bo automatyczne może.</string>
     <string name="settings_lookups_metered">Automatyczne wyszukiwanie może używać danych komórkowych</string>
     <string name="settings_lookups_metered_off">Wyłączone: gdy aplikacja rusza sama, szuka tylko w sieci bez limitu danych.</string>
     <string name="settings_lookups_metered_on">Włączone: teksty, tagi i okładki są wyszukiwane także przez dane komórkowe.</string>
