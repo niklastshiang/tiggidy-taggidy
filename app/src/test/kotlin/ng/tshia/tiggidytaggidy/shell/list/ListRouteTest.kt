@@ -251,7 +251,8 @@ class ListRouteTest {
                 .putExtra(BatteryManager.EXTRA_PLUGGED, BatteryManager.BATTERY_PLUGGED_AC)
                 .putExtra(BatteryManager.EXTRA_LEVEL, 80)
                 .putExtra(BatteryManager.EXTRA_SCALE, 100)
-        // sendStickyBroadcast is deprecated, and warnings are errors; Robolectric still supports it.
+        // sendStickyBroadcast is deprecated, and warnings are errors; Robolectric still supports
+        // it.
         Context::class
             .java
             .getMethod("sendStickyBroadcast", Intent::class.java)
