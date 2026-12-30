@@ -8,14 +8,14 @@ import java.time.LocalDate
  * to date with each release.
  */
 internal object AiUsage {
-    const val TOKENS = 4_053_503_052L
+    const val TOKENS = 4_093_766_103L
 
     /** Of [TOKENS], context that was read again from the cache. */
-    const val FROM_CACHE = 3_940_430_769L
+    const val FROM_CACHE = 3_979_665_326L
 
     /** The last recorded day. */
     val UNTIL: LocalDate = LocalDate.of(2026, 12, 30)
 
-    /** The newest release that was finished by then; the first one is 1. */
-    const val LAST_RELEASE = 11
+    /** The release this figure is brought up to date for; its work is counted up to [UNTIL]. */
+    const val LAST_RELEASE = 13
 }

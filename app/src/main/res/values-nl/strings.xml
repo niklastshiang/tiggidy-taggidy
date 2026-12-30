@@ -116,19 +116,38 @@
         <item quantity="other">%1$d nummers</item>
     </plurals>
     <string name="leave_out_both">%1$s en %2$s</string>
-    <string name="leave_out_what">Wat je hier uitzet, staat niet meer in je lijst en de app blijft eraf. De bestanden blijven zoals ze zijn.</string>
+    <string name="leave_out_what">Een map telt met alles wat erin zit. Wat is overgeslagen, staat niet in je lijst en de app blijft eraf.</string>
     <string name="leave_out_failed">Opslaan lukte niet. Alles is nog zoals het was.</string>
     <string name="leave_out_folders_title">Mappen</string>
     <string name="leave_out_unreadable">De mappen kunnen nu niet worden gelezen. Alleen Music, Download en wat is overgeslagen staan hier.</string>
     <string name="leave_out_is_out">Overgeslagen: %1$s</string>
     <string name="leave_out_out">Overgeslagen</string>
-    <string name="leave_out_with">Overgeslagen samen met %1$s</string>
     <string name="leave_out_show">Submappen tonen</string>
     <string name="leave_out_hide">Submappen verbergen</string>
-    <string name="leave_out_songs_title">Losse nummers</string>
     <string name="leave_out_songs_hint">Eén nummer sla je over in het menu van dat nummer.</string>
     <string name="leave_out_bring_back">Terughalen</string>
     <string name="leave_out_bring_back_song">%1$s terughalen</string>
+    <string name="folders_work_title">Hier werkt de app</string>
+    <string name="folders_exceptions">Uitzonderingen</string>
+    <string name="folders_all">%1$s, met alle submappen</string>
+    <string name="folders_some">%1$s, overgeslagen: %2$s</string>
+    <string name="folders_only">Alleen %1$s hieruit</string>
+    <string name="folders_only_songs">Alleen %1$s hieruit, %2$s</string>
+    <string name="folders_in">Opgenomen</string>
+    <string name="folders_is_in">Opgenomen: %1$s</string>
+    <string name="folders_single_song">Los nummer · %1$s</string>
+    <string name="folders_leave_out">Overslaan</string>
+    <string name="folders_leave_out_name">%1$s overslaan</string>
+    <string name="folders_add_out">Map overslaan</string>
+    <string name="folders_add_in">Map opnemen</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">%1$d map overslaan</item>
+        <item quantity="other">%1$d mappen overslaan</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">%1$d map opnemen</item>
+        <item quantity="other">%1$d mappen opnemen</item>
+    </plurals>
     <string name="tile_backup">Back-up</string>
     <string name="tile_backup_none">Nog niet opgeslagen</string>
     <string name="tile_backup_last">Laatste op %1$s</string>
@@ -322,10 +341,19 @@
         <item quantity="one">%1$d nummer wacht. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
         <item quantity="other">%1$d nummers wachten. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d nummer wacht. Synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+        <item quantity="other">%1$d nummers wachten. Synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+    </plurals>
     <string name="status_network_title">Verder op een netwerk zonder datalimiet</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d nummer wacht. De app gaat verder zodra er wifi is.</item>
-        <item quantity="other">%1$d nummers wachten. De app gaat verder zodra er wifi is.</item>
+        <item quantity="one">%1$d nummer wacht op songtekst, tags of hoes. De app zoekt ernaar zodra er wifi is.</item>
+        <item quantity="other">%1$d nummers wachten op songtekst, tags of hoes. De app zoekt ernaar zodra er wifi is.</item>
+    </plurals>
+    <string name="status_offline_title">Verder met internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d nummer wacht op songtekst, tags of hoes. De app zoekt ernaar zodra de telefoon online is.</item>
+        <item quantity="other">%1$d nummers wachten op songtekst, tags of hoes. De app zoekt ernaar zodra de telefoon online is.</item>
     </plurals>
     <string name="status_both_title">Verder aan de oplader en op een netwerk zonder datalimiet</string>
     <string name="status_done_title">Alles is gestemd</string>
@@ -402,7 +430,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Schrijven toestaan, deel 1</string>
-    <string name="setup_location_text">Samen met de volgende stap kan de app songteksten, tags en hoezen in je nummers schrijven zonder bij elk bestand te vragen.</string>
+    <string name="setup_location_text">Samen met deel 2 kan de app songteksten, tags en hoezen in je nummers schrijven zonder bij elk bestand te vragen.</string>
     <string name="setup_location_hint_label">Wat Android toont</string>
     <string name="setup_location_hint">Het venster vraagt naar ‘foto’s en video’s’. Zo noemt Android dit recht; de app komt alleen aan nummers. Kies daar volledige toegang.</string>
     <string name="setup_location_action">Toestaan</string>
@@ -443,15 +471,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Songtekstmodellen downloaden</string>
     <string name="setup_models_text">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_text_metered">Om songteksten op de telefoon zelf te synchroniseren, downloadt de app één keer twee modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_models_part_text">Om songteksten op de telefoon zelf te synchroniseren, mist de app nog een deel van de modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_models_part_text_metered">Om songteksten op de telefoon zelf te synchroniseren, mist de app nog een deel van de modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_models_action">Downloaden</string>
     <string name="setup_models_state_off">Niet gedownload</string>
     <string name="setup_models_state_waiting">Wacht op een netwerk zonder datalimiet</string>
+    <string name="setup_models_state_waiting_metered">Wacht op een netwerk</string>
     <string name="setup_models_state_waiting_part">Wacht op een netwerk zonder datalimiet: nog %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Wacht op een netwerk: nog %1$s</string>
     <string name="setup_models_state_downloading">Downloaden: %1$s van %2$s</string>
     <string name="setup_models_state_on">Gedownload</string>
     <string name="setup_genre_mood_title">Modellen voor genre en sfeer</string>
     <string name="setup_genre_mood_text">Om genre en sfeer op de telefoon zelf op het gehoor te herkennen, downloadt de app één keer drie modellen: %1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="setup_genre_mood_text_metered">Om genre en sfeer op de telefoon zelf op het gehoor te herkennen, downloadt de app één keer drie modellen: %1$s, ook met mobiele data.</string>
     <string name="setup_genre_mood_licence">Van de Music Technology Group, Barcelona; vrij voor niet-commercieel gebruik (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -512,8 +545,10 @@
     <string name="notice_models_title">Songtekstmodellen niet gedownload</string>
     <string name="notice_model_title">Nieuw songtekstmodel niet gedownload</string>
     <string name="notice_models_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi).</string>
+    <string name="notice_models_text_metered">%1$s, ook met mobiele data.</string>
     <string name="list_genre_mood_title">Genre en sfeer</string>
     <string name="list_genre_mood_text">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, alleen zonder datalimiet.</string>
+    <string name="list_genre_mood_text_metered">Om genre en sfeer op de telefoon te herkennen, downloadt de app één keer drie modellen: %1$s, ook met mobiele data.</string>
     <string name="list_not_now">Niet nu</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d nummer kon niet worden ontgrendeld om te schrijven</item>
@@ -560,6 +595,7 @@
     <string name="row_meets">Voldoet aan de eisen</string>
     <string name="row_missing">Ontbreekt: %1$s</string>
     <string name="row_low_quality">Geluidskwaliteit is laag</string>
+    <string name="row_not_measured">Geluidskwaliteit nog niet gemeten</string>
     <string name="row_low_quality_tail">lage geluidskwaliteit</string>
     <string name="row_damaged">Bestand is beschadigd</string>
     <string name="row_damaged_tail">bestand beschadigd</string>
@@ -657,6 +693,7 @@
     <string name="marks_declined">Door jou afgewezen. De app blijft eraf; het nummer voldoet toch aan de eisen.</string>
     <string name="marks_low_quality">De geluidskwaliteit is laag. Dat kan de app niet veranderen; alleen een beter bestand helpt.</string>
     <string name="marks_damaged">Het bestand is beschadigd. De app kan het niet repareren; alleen een andere kopie helpt.</string>
+    <string name="marks_not_measured">De geluidskwaliteit is nog niet gemeten. Dat gebeurt terwijl de telefoon oplaadt.</string>
     <string name="song_mark_met">Voldaan</string>
     <string name="song_mark_declined">Door jou afgewezen</string>
     <string name="song_mark_low_quality">Geluidskwaliteit is laag</string>
@@ -668,6 +705,7 @@
     <string name="song_bar_meets">voldoet aan de eisen</string>
     <string name="song_bar_low_quality">geluidskwaliteit is laag</string>
     <string name="song_bar_damaged">het bestand is beschadigd</string>
+    <string name="song_bar_not_measured">geluidskwaliteit nog niet gemeten</string>
     <plurals name="song_bar_declined">
         <item quantity="one">door jou afgewezen: %1$s</item>
         <item quantity="other">door jou afgewezen: %1$s</item>
@@ -801,6 +839,7 @@
     <string name="song_quality_ok">Oké</string>
     <string name="song_quality_low">Laag</string>
     <string name="song_quality_damaged">Beschadigd</string>
+    <string name="song_quality_not_measured">Nog niet gemeten</string>
     <string name="song_quality_show">Details tonen</string>
     <string name="song_quality_hide">Details verbergen</string>
     <plurals name="song_unit_bit">
@@ -907,6 +946,7 @@
     <string name="song_check_none">Schade en nepkwaliteit: niets gevonden.</string>
     <string name="song_check_none_unmeasured">Schade en nepkwaliteit: niets gevonden; het spectrum kon niet worden gemeten.</string>
     <string name="song_check_not_yet">Schade en nepkwaliteit: nog niet gecontroleerd (gebeurt tijdens het opladen).</string>
+    <string name="song_check_at_the_charger">Gebeurt zodra de telefoon oplaadt.</string>
     <string name="song_check_cannot">Schade en nepkwaliteit: niet te controleren bij dit formaat.</string>
 
     <!-- Settings -->
@@ -980,7 +1020,14 @@
     <string name="settings_work_metered">‘Nu bewerken’ mag mobiele data gebruiken</string>
     <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
+    <string name="settings_work_metered_anyway">Uit: dit zoeken mag toch mobiele data gebruiken, omdat automatisch zoeken dat mag.</string>
+    <string name="settings_lookups_metered">Automatisch zoeken mag mobiele data gebruiken</string>
+    <string name="settings_lookups_metered_off">Uit: als de app zelf begint, zoekt die alleen op een netwerk zonder datalimiet.</string>
+    <string name="settings_lookups_metered_on">Aan: songteksten, tags en hoezen worden ook via mobiele data gezocht.</string>
     <string name="settings_models_title">Songtekstmodellen</string>
+    <string name="settings_models_metered">Modellen ook met mobiele data downloaden</string>
+    <string name="settings_models_metered_off">Uit: de download wacht op een netwerk zonder datalimiet.</string>
+    <string name="settings_models_metered_on">Aan: de download mag ook mobiele data gebruiken.</string>
     <string name="settings_model_aligner">Synchronisatie (MMS)</string>
     <string name="settings_model_separation">Zang scheiden (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -996,6 +1043,7 @@
     <string name="model_problem_wrong_next">De app heeft het weggegooid. Tik op Downloaden om het nog eens te proberen. Mislukt het weer, dan helpt alleen een update van de app.</string>
     <string name="model_problem_interrupted">de download is onderbroken</string>
     <string name="model_problem_interrupted_next">Wat al binnen is, blijft bewaard. De app gaat vanzelf verder zodra er een netwerk zonder datalimiet is.</string>
+    <string name="model_problem_interrupted_next_metered">Wat al binnen is, blijft bewaard. De app gaat vanzelf verder zodra er een netwerk is.</string>
     <string name="model_problem_space">niet genoeg ruimte</string>
     <string name="model_problem_space_next">Maak ruimte vrij op de telefoon. Daarna gaat de app vanzelf verder.</string>
     <string name="model_problem_other">de download is niet gelukt</string>
@@ -1003,6 +1051,7 @@
     <string name="settings_model_delete">Modellen verwijderen</string>
     <string name="settings_consent_title">Songtekstmodellen downloaden?</string>
     <string name="settings_consent_text">%1$s, alleen op een netwerk zonder datalimiet (meestal wifi). De download begint zodra zo’n netwerk er is.</string>
+    <string name="settings_consent_text_metered">%1$s, ook met mobiele data. De download begint zodra er een netwerk is.</string>
     <string name="notice_storage_short">Weinig ruimte: er kunnen geen nummers worden gewijzigd</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, niet-commercieel. HTD_16k van KTibow: opgegeven als MIT, maar gepubliceerd zonder licentietekst. De licenties van de modellen waarvan het heeft geleerd, zijn onduidelijk, mogelijk niet-commercieel.</string>
     <string name="settings_delete_title">Songtekstmodellen verwijderen?</string>
@@ -1020,6 +1069,7 @@
     <string name="settings_gm_consent_licence">Licentie</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · niet-commercieel</string>
     <string name="settings_gm_consent_wifi">Alleen op een netwerk zonder datalimiet (meestal wifi). Je kunt de modellen altijd weer verwijderen.</string>
+    <string name="settings_gm_consent_metered">Ook met mobiele data. Je kunt de modellen altijd weer verwijderen.</string>
     <string name="settings_gm_delete_title">Modellen voor genre en sfeer verwijderen?</string>
     <string name="settings_gm_delete_text">Er komt %1$s vrij. Genre en sfeer worden niet op de telefoon herkend tot de modellen opnieuw zijn gedownload.</string>
     <string name="settings_undo_title">Ongedaan maken</string>
@@ -1028,6 +1078,39 @@
     <string name="settings_undo_delete">Herstelgegevens verwijderen</string>
     <string name="settings_undo_delete_title">Herstelgegevens verwijderen?</string>
     <string name="settings_undo_delete_text">Er komt %1$s vrij. Wat de app tot nu toe heeft gewijzigd, kan niet meer ongedaan worden gemaakt, en hoezen die voor nummers zijn gevonden worden vergeten.</string>
+    <string name="studio_title">In de studio</string>
+    <string name="studio_open">Laten zien wat er gebeurt</string>
+    <string name="studio_next">Straks aan de beurt</string>
+    <string name="studio_finished">Net klaar</string>
+    <string name="studio_changed_last">Laatst gewijzigd</string>
+    <string name="studio_unchanged">Niets gewijzigd</string>
+    <string name="studio_suggested">Er wachten suggesties</string>
+    <string name="studio_details">Alle details</string>
+    <string name="studio_missing">Dit ontbreekt nog</string>
+    <string name="studio_wifi">Wifi</string>
+    <string name="studio_lyrics">songtekst</string>
+    <string name="studio_tags">tags</string>
+    <string name="studio_measuring">Wordt gemeten: %1$s</string>
+    <string name="studio_mood_now">Sfeer wordt beluisterd</string>
+    <string name="studio_lyrics_now">Songtekst wordt gezocht</string>
+    <string name="studio_tags_now">Tags worden gezocht</string>
+    <string name="studio_cover_now">Hoes wordt gezocht</string>
+    <string name="studio_genre_now">Genre wordt gezocht</string>
+    <string name="studio_save_now">Resultaat wordt opgeslagen</string>
+    <string name="studio_measured">Gemeten: %1$s</string>
+    <string name="studio_mood_done">Sfeer herkend</string>
+    <string name="studio_lyrics_done">Songtekst gevonden</string>
+    <string name="studio_tags_done">Tags gevonden</string>
+    <string name="studio_cover_done">Hoes gevonden</string>
+    <string name="studio_genre_done">Genre gevonden</string>
+    <string name="studio_step_nothing">%1$s: niets gevonden</string>
+    <string name="studio_step_later">%1$s: geen antwoord, later nog eens</string>
+    <string name="studio_step_network">%1$s: wacht op een netwerk</string>
+    <string name="studio_internet">Internet</string>
+    <plurals name="studio_more">
+        <item quantity="one">en nog %1$d nummer</item>
+        <item quantity="other">en nog %1$d nummers</item>
+    </plurals>
     <string name="settings_status_title">Wat de app doet</string>
     <string name="status_details_phone">De telefoon</string>
     <string name="status_details_charger">Oplader</string>
@@ -1051,6 +1134,7 @@
     <string name="status_details_job_periodic">Regelmatige controle</string>
     <string name="status_details_job_follow_up">Vervolg</string>
     <string name="status_details_job_charging">Ronde aan de oplader</string>
+    <string name="status_details_job_lookups">Ronde voor het zoeken</string>
     <string name="status_details_job_not_queued">Niets gepland</string>
     <string name="status_details_job_enqueued">Wacht op de start</string>
     <string name="status_details_job_running">Loopt nu</string>
@@ -1092,6 +1176,7 @@
     <string name="status_details_row_manual">Door jou gestart</string>
     <string name="status_details_row_follow_up">Vervolgronde gepland</string>
     <string name="status_details_row_charging">Ronde aan de oplader gepland</string>
+    <string name="status_details_row_lookups">Ronde voor het zoeken gepland</string>
     <string name="status_details_why_plugged">Geen ronde aan de oplader gepland: de telefoon laadt al op en de regelmatige ronde komt toch.</string>
     <string name="status_details_why_nothing">Geen volgende ronde nodig: er is niets meer te doen.</string>
     <string name="status_details_why_manual">Geen volgende ronde gepland: deze heb jij gestart.</string>
@@ -1587,6 +1672,17 @@
     <string name="news_12_1_catcher">Door dik en dun</string>
     <string name="news_12_1_1_title">Tekst zo dik als je wilt</string>
     <string name="news_12_1_1_text">De tekst is er nu in drie diktes: Dun, Normaal of Dik. Je kiest ze in de instellingen, onder ‘Uiterlijk’.</string>
+    <string name="news_13_0_catcher">Wifi? Waarom wachten?</string>
+    <string name="news_13_0_1_title">Werkt zonder internet</string>
+    <string name="news_13_0_1_text">Sfeer, BPM en geluidssterkte wachten niet meer op wifi. Alleen het zoeken naar songteksten, tags en hoezen wacht nog, tenzij je in de instellingen mobiele data toestaat.</string>
+    <string name="news_13_0_2_title">Trek en start</string>
+    <string name="news_13_0_2_text">Trek je nummers omlaag en de app gaat aan de slag. Kost dat batterij, dan vraagt de app het eerst.</string>
+    <string name="news_13_0_3_title">Een kijkje in de studio</string>
+    <string name="news_13_0_3_text">Tik op de kaart ‘Nummers zijn in de studio’ en zie welk nummer aan de beurt is, wat er is gevonden en wat er daarna komt.</string>
+    <string name="news_13_0_4_title">Klaar in één oogopslag</string>
+    <string name="news_13_0_4_text">Een vinkje toont welke nummers klaar zijn. De geluidskwaliteit blijft grijs tot die gemeten is.</string>
+    <string name="news_13_0_5_title">Mappen, heel eenvoudig</string>
+    <string name="news_13_0_5_text">Music en Download hebben elk één schakelaar, met alles wat erin zit. Uitzonderingen voeg je eronder toe.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>
@@ -1658,7 +1754,7 @@
     <string name="find_existing">oude bibliotheek alle batterij</string>
     <string name="find_interval">tijd schema interval frequentie batterij achtergrond</string>
     <string name="find_metered">wifi internet databundel mobiele data roaming 5G</string>
-    <string name="find_leave_out">negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
+    <string name="find_leave_out">overgeslagen overslaan opnemen negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
     <string name="find_acoustid">vingerafdruk herkennen Shazam account sleutel</string>
     <string name="find_colours">thema ontwerp kleur donker licht accent</string>
     <string name="find_thickness">lettertype letters vet schrift</string>

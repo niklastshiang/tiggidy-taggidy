@@ -23,6 +23,8 @@ internal data class StepTexts(
     @DrawableRes val icon: Int,
     /** A sentence of its own under [text], for the steps that need one. */
     @StringRes val note: Int? = null,
+    /** Instead of [text] while the models may be downloaded on mobile data. */
+    @StringRes val textMetered: Int = text,
 )
 
 internal val SetupStep.texts: StepTexts
@@ -127,6 +129,7 @@ internal val SetupStep.texts: StepTexts
                     null,
                     R.drawable.ic_setup_models,
                     R.string.models_licences,
+                    R.string.setup_models_text_metered,
                 )
             SetupStep.GENRE_MOOD_MODELS ->
                 StepTexts(
@@ -139,6 +142,7 @@ internal val SetupStep.texts: StepTexts
                     null,
                     R.drawable.ic_setup_genre_mood,
                     R.string.setup_genre_mood_licence,
+                    R.string.setup_genre_mood_text_metered,
                 )
         }
 
@@ -156,26 +160,32 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
 
 /**
  * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 382 MB" once bytes
- * are on the disk, "Waiting for a network without a data limit" while none have arrived, with the
- * size when only a part of the group is to come (SPEC-app-shell, *First start*; SPEC-lyrics-speed
- * 16).
+ * are on the disk, "Waiting for a network without a data limit" (or just "for a network", when any
+ * will do) while none have arrived, with the size when only a part of the group is to come, and
+ * with what is left when the download began and may not use the network there is now
+ * (SPEC-app-shell, *First start*; SPEC-lyrics-speed 16; SPEC-models-mobile 6).
  */
 @Composable
 fun Fix.DownloadModels.progressText(): String {
     val context = LocalContext.current
     return when {
-        failure != null -> failedReason(failure) + ". " + failedNextStep(failure)
-        onDisk > 0 ->
+        failure != null -> failedReason(failure) + ". " + failedNextStep(failure, !wifiOnly)
+        onDisk > 0 && (mayRun || onDisk >= totalBytes) ->
             stringResource(
                 R.string.setup_models_state_downloading,
                 Formatter.formatShortFileSize(context, onDisk),
                 Formatter.formatShortFileSize(context, totalBytes),
             )
-        part > 0 ->
+        part > 0 || onDisk > 0 ->
             stringResource(
-                R.string.setup_models_state_waiting_part,
-                Formatter.formatShortFileSize(context, totalBytes),
+                if (wifiOnly) R.string.setup_models_state_waiting_part
+                else R.string.setup_models_state_waiting_part_metered,
+                Formatter.formatShortFileSize(context, totalBytes - onDisk),
             )
-        else -> stringResource(R.string.setup_models_state_waiting)
+        else ->
+            stringResource(
+                if (wifiOnly) R.string.setup_models_state_waiting
+                else R.string.setup_models_state_waiting_metered,
+            )
     }
 }

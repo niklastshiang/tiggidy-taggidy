@@ -172,6 +172,7 @@ abstract class StatusDetailsTextsBase {
                                 LibraryScheduler.PERIODIC_WORK,
                                 LibraryScheduler.FOLLOW_UP_WORK,
                                 LibraryScheduler.CHARGING_WORK,
+                                LibraryScheduler.LOOKUPS_WORK,
                             )
                             .map { JobDetail(it, Unknown, Unknown) },
                 ),
@@ -218,6 +219,7 @@ abstract class StatusDetailsTextsBase {
                 LibraryScheduler.PERIODIC_WORK to R.string.status_details_job_periodic,
                 LibraryScheduler.FOLLOW_UP_WORK to R.string.status_details_job_follow_up,
                 LibraryScheduler.CHARGING_WORK to R.string.status_details_job_charging,
+                LibraryScheduler.LOOKUPS_WORK to R.string.status_details_job_lookups,
             )
         for ((work, name) in names) {
             val job = JobDetail(work, Value(JobShown.RUNNING), Value(emptyList()))
@@ -315,6 +317,23 @@ abstract class StatusDetailsTextsBase {
         val block =
             group(groups(details(journal = Value(listOf(row)))), R.string.status_details_journal)
         return block.lines.single()
+    }
+
+    @Test
+    fun aRowOfARunWhoseLookupsWaitSaysThatARunForThemIsPlanned() {
+        val line =
+            rowLine(
+                JournalRow(
+                    JournalKind.JOB,
+                    1,
+                    ended,
+                    false,
+                    "HandedOver",
+                    followUp = JournalFollowUp.NETWORK,
+                ),
+            )
+        val planned = s(R.string.status_details_row_lookups)
+        assertTrue(line.value, planned in line.value)
     }
 
     @Test

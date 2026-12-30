@@ -86,7 +86,8 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
 - **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
-- **Work on songs now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
+- **Work on songs now** (owner, 2026-12-02): a button in the list's top bar (since release 9 beside the bar at the bottom; since release 13 pulling the
+  songs down does the same and asks only where it costs battery, `SPEC-pull-to-start.md`). The button asks first, in a
   dialog that says what happens and what it costs (how many songs wait, and only when some do, about 5 minutes of
   work per song (`sync_cost`; about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
   work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
@@ -109,7 +110,10 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
   this song, and the legend of the marks (met; missing, the app fills it; missing, the app tried and cannot add it for
   this file; declined; low quality; damaged: SPEC-standings F16 and F17). The rest of the row opens the song as before; the song view's
-  strip opens the same sheet.
+  strip opens the same sheet. Since release 13 it is a sheet from the bottom edge like the news after an
+  update (owner, 2026-12-30: the narrow window looked odd): half of it at first, all of it after a swipe up,
+  gone after a swipe down, the button "Close", Back or a tap above it (`TiggidySheet`, SPEC-whats-new, *The
+  sheet*). The button stays below what scrolls.
 - **Filter:** "Only songs that miss something" (off by default).
 
 ### A song
@@ -127,7 +131,7 @@ the green word is "Top" in both languages since 2026-12-05, owner: "Gut" sounded
 were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and, below the card's lines, what the deep check found, one line per finding (SPEC-quality-check
-rules 2, 3 and 7; "Damage and fake quality: not checked yet (happens at the charger)." until it ran; app-shell-65). A
+rules 2, 3 and 7; "Damage and fake quality: not checked yet (happens at the charger)." until it ran; app-shell-65; after release 12 the card is grey until then, `SPEC-song-status.md` 7). A
 missing item of the bar is marked as in the list. ("Retry" is called "Start over" since release 8 and sits in the song view's menu, no longer in the lyrics card; it is offered by `RememberedMisses`, SPEC-standings 22 and 23; the rule that follows is the older one, which the new read widens.) "Retry" shows for a song whose lyrics state is
 "nothing found" or "failed", and, its lyrics in place or not, for one that was not recognised or
 that was taken back (2026-12-08: SPEC-identify and SPEC-undo promise it, and a song with lyrics
@@ -207,8 +211,8 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
 The rules are in the five delta specs; what follows says only where each piece sits in the screens and is checked against the code. Names changed with `docs/wording.md` (owner, 2026-12-22): "Synchronise now" is "Work on songs now", "Take back" is "Undo", "Retry" is "Start over"; the older paragraphs above carry the new names where they name a button.
 
 - **The list's top.** One status card says what the app is doing and what it waits for, in thirteen states, with the counts "x of y songs done" for a run (`SPEC-status.md`; `shell/status/StatusCard.kt`, `StatusSlot`). It is hidden when nothing is left (state 10) and before it has been read; the timing and listening states keep the old progress card with its Cancel inside the slot; the amber notice for songs without write access (`GrantsLeftNotice`) shows only where no card is wired (`ListScreen`). The suggestions card of the manual mode says both numbers where they differ: "12 songs have suggestions: 9 can be accepted at once", and how many only differ (`list_sugg_title_both`, `list_sugg_differs`; the counts are `ListState.suggestionSongs` and `writableSongs`, the same that the question of "Accept all" writes by); the notification keeps its one number (`list_sugg_title`).
-- **The row and the strip.** The strip has six marks: met, missing and fillable, missing and not fillable, **declined** (two short halves; the song still meets the bar) and **low quality** (a gap that stays; the app cannot change it) and **damaged** (the same drawing and the same gap, with the words of a damaged file: "· file damaged"; `MarkState.DAMAGED`, `SPEC-standings.md` F16) (`MarkState`, `SPEC-standings.md` 1 to 5, 16 to 18). "Missing and not fillable" is also an item whose listening ended for this file without an answer (no tempo, nothing heard, cannot be heard): the mark follows what the app remembers (`SPEC-standings.md` 27a). The line under it takes a tail that is never cut: "· 1 declined", "· 2 more missing", "· low quality" (`RowNote`, `SPEC-standings.md` 26, 27).
-- **The legend** ("What the marks mean", `MarksDialog`) begins with one sentence that says what the bar is, and lists the five marks.
+- **The row and the strip.** The strip has seven marks (the seventh, a quality that is **not measured yet**, is a thin grey line: `SPEC-song-status.md` 5): met, missing and fillable, missing and not fillable, **declined** (two short halves; the song still meets the bar) and **low quality** (a gap that stays; the app cannot change it) and **damaged** (the same drawing and the same gap, with the words of a damaged file: "· file damaged"; `MarkState.DAMAGED`, `SPEC-standings.md` F16) (`MarkState`, `SPEC-standings.md` 1 to 5, 16 to 18). "Missing and not fillable" is also an item whose listening ended for this file without an answer (no tempo, nothing heard, cannot be heard): the mark follows what the app remembers (`SPEC-standings.md` 27a). The line under it takes a tail that is never cut: "· 1 declined", "· 2 more missing", "· low quality" (`RowNote`, `SPEC-standings.md` 26, 27).
+- **The legend** ("What the marks mean", `MarksSheet`) begins with one sentence that says what the bar is, and lists the seven marks.
 - **The song view.** A card "Declined by you" lists each declined item with "Suggest it after all", which works at the next run (`SongDeclinedCard`, `TakeBack`, `SPEC-standings.md` 8 to 15). The undo card shows "before → after" for each item the app changed, where the change record exists; a change written by releases 2 to 7 says that what exactly changed was not kept (`SPEC-changes-shown.md` A). The menu ("More") has "Look for suggestions" and "Start over", which asks first, takes the song's claim and keeps the owner's noes (`SongRetry.startOver`, `SPEC-standings.md` D). The dialog of "Undo the last run" lists the run's songs (`SPEC-changes-shown.md` B); a failed model download says why and what to do (C).
 - **The settings.** The cover has two switches, "Fill in missing covers" and "Improve existing covers"; the size buttons are off while the second one is off (`SPEC-says-what-it-does.md` D). The section "Work" has the switch "“Work on songs now” may use mobile data" (off by default, `SPEC-status.md` F6) and, as before, "Also work on existing songs". A section "What the app is doing" shows the details behind the card (`StatusDetailsSection`, `SPEC-status.md` 14). The sub-lines say what "Just do it" really changes (`SPEC-says-what-it-does.md` C).
 - **The setup** has two changes (`SPEC-says-what-it-does.md` A, `SPEC-setup-bar.md`): the mode step carries the switch "Also work on existing songs" and a sentence that says how many songs are on the phone ("This takes many nights" from 100 songs), and a new step, `SetupStep.BAR`, with one row for each item of the bar, sits right after it, before `MANAGE_MEDIA`. The setup so has ten steps (nine without GrapheneOS's Network step). A phone that updates from release 6 or 7 with a finished setup sees neither change.
@@ -216,7 +220,7 @@ The rules are in the five delta specs; what follows says only where each piece s
 
 ### Since release 9 (built on 2026-12-28 and tried on a Pixel 9 Pro XL the same day)
 
-`SPEC-settings-tiles.md` has the rules. The settings are a page of twelve tiles, each with a page of its own
+`SPEC-settings-tiles.md` has the rules. The settings are a page of twelve tiles (thirteen since release 12), each with a page of its own
 (`SettingsPlace`, `SettingsTiles`, `SettingsPage`); a bar at the bottom leads to Songs, Suggestions, Log and Settings
 (`PlacesBar`), so the list's top has no buttons for the settings and for "Work on songs now" any more: that one is
 beside the bar. The filter "With suggestions" is the place Suggestions. The log (`LogScreen`) lists what the app changed, from
@@ -279,6 +283,11 @@ new songs the owner has not seen yet (`SPEC-new-songs-badge.md`).
   without songs whose index scan is going on shows "Reading your songs. The first time this can take a few minutes."
   (`EmptyReason.READING`); only a scan that has ended says that there are none.
 - **Notifications and channels** (since release 7 the list is): `progress` ("Progress", the job's ongoing line, id 1), `notices` ("Notices", the pause notice id 2, the battery-setting notice id 3 (`Battery.kt`: "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted"), the model notice id 5, the low-battery notice id 6), `alignment` ("Alignment", the foreground service, id 4) and, new, `suggestions` ("Suggestions" / "Vorschläge", low importance, id 7): "n songs have suggestions" in the manual mode, at most one in 24 hours, never while the app is open, without a song name; a tap opens the list with the filter "With suggestions" on from wherever the app is (app-shell-77; the rules, who triggers it and how its number is kept true are in SPEC-suggestions, "As built") and `grants` ("Waiting for you" / "Wartet auf dich", low importance, id 8; `GrantNotice.kt`, `PlatformGrantNotifier`): "%1$d songs wait for you to open the app", posted only at the end of a run of the job or the service or when the app is left, never while the app is open, at most once in 24 hours and not again until the number has grown, without a song name; a tap opens the app, which takes the write grants (SPEC-write-grants, "As built in the third slice", point 4). `POST_NOTIFICATIONS` stays the one permission for all of them; without it, or with a channel switched off, the app shows nothing and breaks nothing.
+- **A tap on a notification opens the app** (release 13, app-shell-197; owner, 2026-12-30): every notification of the app has a tap, also the two
+  that show running work (ids 1 and 4) and the model notice (id 5), which had none. The tap brings the app to the front where it was left
+  (`openApp`, the launcher's own intent); it starts, stops and cancels nothing by itself, and the two of running work stay until the work ends. Two
+  taps go further on purpose: `suggestions` (id 7) opens the songs with suggestions, and the battery-setting notice (id 3) opens the system's page
+  where the setting is made. Phone step: tap both notifications of running work, once with the app open on a song, once with it closed.
 - **Texts:** in string resources, English and German (decision 7); the notification texts of
   `library` and `pipeline` move into the same resources.
 

@@ -149,9 +149,9 @@ private fun RunRowView(row: RunRow) {
     }
 }
 
-/** What a row says about what the run changed. */
+/** What a row says about what a write changed. */
 @Composable
-private fun changedWords(body: CardBody): String =
+internal fun changedWords(body: CardBody): String =
     when (body) {
         is CardBody.Items -> {
             val locale = screenLocale

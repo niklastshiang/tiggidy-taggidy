@@ -38,8 +38,8 @@ sealed interface ModelCondition {
     data object Missing : ModelCondition
 
     /**
-     * The user agreed to the download; it waits for an unmetered network (or runs, the store does
-     * not say).
+     * The user agreed to the download; it waits for a network, an unmetered one unless
+     * [ModelRow.metered] (or runs, the store does not say).
      */
     data object Waiting : ModelCondition
 
@@ -51,7 +51,13 @@ sealed interface ModelCondition {
 }
 
 /** A model with its size in bytes and its [condition]. */
-data class ModelRow(val group: ModelGroup, val bytes: Long, val condition: ModelCondition)
+data class ModelRow(
+    val group: ModelGroup,
+    val bytes: Long,
+    val condition: ModelCondition,
+    /** The download may use a network with a data limit, so it waits for any network. */
+    val metered: Boolean = false,
+)
 
 /** Why a pasted AcoustID key was not kept. */
 enum class PasteProblem {
@@ -138,6 +144,10 @@ data class SettingsState(
     /** The switch "Make large covers smaller" and the size chosen for it. */
     val coverShrink: Boolean = false,
     val coverLimit: CoverLimit = CoverLimit.DEFAULT,
+    /** The switch "Automatic lookups may use mobile data". */
+    val lookupsMetered: Boolean = false,
+    /** The switch "Download models on mobile data too"; it holds for both groups. */
+    val modelsMetered: Boolean = false,
 ) {
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
@@ -192,6 +202,7 @@ private fun modelRows(
     manifest: Manifest,
     fileStates: Map<String, FileState>,
     consented: Boolean,
+    metered: Boolean,
     wanted: Boolean = true,
 ): List<ModelRow> =
     ModelGroup.entries.mapNotNull { group ->
@@ -216,7 +227,7 @@ private fun modelRows(
                 consented && wanted -> ModelCondition.Waiting
                 else -> ModelCondition.Missing
             }
-        ModelRow(group, total, condition)
+        ModelRow(group, total, condition, metered)
     }
 
 /** Whether a file of [manifest] (or part of one) is on the disk. */
@@ -258,6 +269,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
                 input.manifest,
                 input.files,
                 input.consented,
+                input.settings.modelsMetered,
                 wanted = BarItem.SYNCED_LYRICS in input.settings.barItems,
             ),
         modelsConsented = input.consented,
@@ -284,6 +296,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
                         input.genreMoodManifest,
                         input.genreMoodFiles,
                         input.genreMoodConsented,
+                        input.settings.modelsMetered,
                     ),
                 consented = input.genreMoodConsented,
                 bytes = input.genreMoodManifest.totalSize,
@@ -296,5 +309,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         manualMetered = input.settings.manualMetered,
         coverShrink = input.settings.coverShrink,
         coverLimit = input.settings.coverLimit,
+        lookupsMetered = input.settings.lookupsMetered,
+        modelsMetered = input.settings.modelsMetered,
     )
 }

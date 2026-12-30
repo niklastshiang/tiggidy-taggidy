@@ -13,6 +13,10 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
  */
 class BackupSettings(
     private val store: SettingsStore,
+    /** A run for the lookups that waits follows the two switches for mobile data. */
+    private val followNetworkRule: () -> Unit = {},
+    /** The model downloads follow their switch (SPEC-models-mobile). */
+    private val followModelSwitch: () -> Unit = {},
     /** Also gives the periodic run its new interval. */
     private val changeInterval: (CheckInterval) -> Unit,
 ) {
@@ -45,7 +49,27 @@ class BackupSettings(
         put("text_thickness", choice(store::textThickness) { store.textThickness = it })
         put("existing_songs", switch(store::workOnExisting) { store.workOnExisting = it })
         put("check_lyrics", switch(store::checkLyrics) { store.checkLyrics = it })
-        put("mobile_data", switch(store::manualMetered) { store.manualMetered = it })
+        put(
+            "mobile_data",
+            switch(store::manualMetered) {
+                store.manualMetered = it
+                followNetworkRule()
+            },
+        )
+        put(
+            "mobile_data_lookups",
+            switch(store::lookupsMetered) {
+                store.lookupsMetered = it
+                followNetworkRule()
+            },
+        )
+        put(
+            "models_mobile_data",
+            switch(store::modelsMetered) {
+                store.modelsMetered = it
+                followModelSwitch()
+            },
+        )
         put("news", switch(store::newsWanted) { store.newsWanted = it })
         put("interval", choice(store::interval, changeInterval))
         put(MODE, choice(::mode) { store.storeWriteMode(it) })

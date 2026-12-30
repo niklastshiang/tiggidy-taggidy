@@ -152,6 +152,7 @@ class PipelineExtrasTest {
     private var artist: String? = "Band"
 
     private var lyricsDone = false
+    private var stepsAtLookup: Map<WorkStep, StepState>? = null
 
     private fun tags() =
         SongTags(
@@ -163,12 +164,15 @@ class PipelineExtrasTest {
             LyricsState(if (lyricsDone) lines else null, null, false),
         )
 
+    private val atWork = SongAtWork()
+
     private fun pipeline() =
         Pipeline(
             gated(files, { mode }, db, suggestions),
             { title, artist, album, _, _ ->
                 asked++
                 calls += "lrclib"
+                stepsAtLookup = atWork.current.value?.steps
                 queries += listOf(title, artist, album)
                 answer
             },
@@ -177,6 +181,7 @@ class PipelineExtrasTest {
             today = { 20_000 },
             lyricsWanted = { lyricsWanted },
             extras = extras,
+            atWork = atWork,
         )
 
     private fun process() = runBlocking { pipeline().process(song) }
@@ -542,5 +547,47 @@ class PipelineExtrasTest {
             assertEquals(SinkResult.SKIPPED, process())
             assertEquals("$result", listOf(Triple(before, after, null)), extras.written)
         }
+    }
+
+    private fun shown() = runBlocking { atWork.showing(pipeline()).process(song) }
+
+    @Test
+    fun theViewIsToldOfTheLyricsAndOfTheWriteAndTheSongIsEndedAsWritten() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        var atTheWrite: Map<WorkStep, StepState>? = null
+        files.meanwhile = { atTheWrite = atWork.current.value?.steps }
+        assertEquals(SinkResult.DONE, shown())
+        assertEquals(mapOf(WorkStep.LYRICS to StepState.RUNNING), stepsAtLookup)
+        assertEquals(
+            mapOf(WorkStep.LYRICS to StepState.FOUND, WorkStep.SAVE to StepState.RUNNING),
+            atTheWrite,
+        )
+        assertEquals(Outcome.WRITTEN, atWork.ended.value.single().outcome)
+        assertNull(atWork.current.value)
+    }
+
+    @Test
+    fun aWriteThatDidNotGoThroughIsNotShownAsAChange() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        files.result = WriteResult.FAILED
+        shown()
+        assertEquals(Outcome.UNCHANGED, atWork.ended.value.single().outcome)
+    }
+
+    @Test
+    fun inTheManualModeTheSongIsEndedWithSuggestions() {
+        mode = WriteMode.MANUAL
+        answer = LookupResult.Answer(Found.Synced(lines))
+        shown()
+        assertEquals(Outcome.SUGGESTED, atWork.ended.value.single().outcome)
+    }
+
+    @Test
+    fun withoutTheLyricsOnTheBarThereIsNoLyricsStep() {
+        lyricsWanted = false
+        extras.found = ExtrasFound.Nothing
+        shown()
+        assertNull(stepsAtLookup)
+        assertEquals(Outcome.UNCHANGED, atWork.ended.value.single().outcome)
     }
 }

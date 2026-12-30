@@ -97,6 +97,8 @@ class LoudnessStepTest {
             { _, _, item -> settled && item == SuggestionItem.LOUDNESS },
         )
 
+    private val atWork = SongAtWork()
+
     private val step =
         LoudnessStep(
             others,
@@ -112,6 +114,7 @@ class LoudnessStepTest {
                 broken?.let { throw it }
                 open
             },
+            atWork = atWork,
         )
 
     @After fun tearDown() = db.close()
@@ -352,5 +355,21 @@ class LoudnessStepTest {
         val _ = process(files)
         assertEquals(0, measured)
         assertTrue(files.batches.isEmpty())
+    }
+
+    @Test
+    fun theViewIsToldThatTheLoudnessIsMeasuredAndWhetherOneWasFound() {
+        var meanwhile: Map<WorkStep, StepState>? = null
+        heard = {
+            meanwhile = atWork.current.value?.steps
+            gain
+        }
+        val found = atWork.during(song) { find() }
+        assertEquals(mapOf(WorkStep.LOUDNESS to StepState.RUNNING), meanwhile)
+        assertEquals(mapOf(WorkStep.LOUDNESS to StepState.FOUND), found)
+        assertEquals(emptyMap<WorkStep, StepState>(), atWork.during(song) { find() })
+        heard = { null }
+        val nothing = atWork.during(song) { step.read(song, after, 7)?.find() }
+        assertEquals(mapOf(WorkStep.LOUDNESS to StepState.NOTHING), nothing)
     }
 }

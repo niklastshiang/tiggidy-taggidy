@@ -2,14 +2,15 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.app.Application
 import android.net.Uri
+import androidx.work.NetworkType
 import androidx.work.WorkManager
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.LrcChange
@@ -74,7 +75,7 @@ class SettingsWiringTest {
 
     @Test
     fun theIntervalIsStoredAndThePeriodicRunScheduledAgain() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         LibraryScheduler(WorkManager.getInstance(app)).start(CheckInterval.DEFAULT)
         controller().setInterval(CheckInterval.HOUR_12)
         assertEquals(CheckInterval.HOUR_12, checkIntervalStore(app).interval)
@@ -88,7 +89,7 @@ class SettingsWiringTest {
 
     @Test
     fun downloadKeepsTheConsentAndSchedulesTheDownload() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val controller = controller()
         controller.download()
         assertTrue(modelStore(app).hasConsent)
@@ -104,7 +105,7 @@ class SettingsWiringTest {
 
     @Test
     fun deleteTakesTheConsentBackCancelsTheDownloadAndDownloadAsksAgain() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val controller = controller()
         controller.download()
         assertTrue(controller.state.value!!.modelsConsented)
@@ -128,7 +129,7 @@ class SettingsWiringTest {
 
     @Test
     fun deleteRemovesTheModelFilesAndTheStateShowsThemMissing() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val dir = File(app.filesDir, "models").also { it.mkdirs() }
         File(dir, "htd_16k.onnx").writeText("x")
         val controller = controller()
@@ -143,7 +144,7 @@ class SettingsWiringTest {
 
     @Test
     fun theGenreMoodSectionIsListedWithItsOwnConsentAndJob() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val controller = controller()
         controller.reload()
         assertEquals(
@@ -171,7 +172,7 @@ class SettingsWiringTest {
 
     @Test
     fun deletingTheGenreMoodModelsLeavesTheLyricsModelsAndTheDecisionStays() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val dir = File(app.filesDir, "models").also { it.mkdirs() }
         File(dir, "htd_16k.onnx").writeText("x")
         File(dir, "discogs-maest-30s-pw-73e-ts-quantized.onnx").writeText("y")
@@ -204,7 +205,7 @@ class SettingsWiringTest {
 
     @Test
     fun theUndoDataIsCountedAndDeletedWithItsParts() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         val store = undoStore(app)
         val uri = Uri.parse("content://media/external/audio/media/7")
         store.recordLrc(uri, null, LrcChange.CREATED, null)
@@ -241,5 +242,36 @@ class SettingsWiringTest {
     @Test
     fun theViewModelHoldsTheController() {
         assertNotNull(SettingsViewModel(app).controller)
+    }
+
+    @Test
+    fun theSwitchesForMobileDataAreStoredAndTheRunForTheLookupsFollowsThem() {
+        val manager = heldWorkManager(app)
+        fun network(): NetworkType =
+            manager
+                .getWorkInfosForUniqueWork(LibraryScheduler.LOOKUPS_WORK)
+                .get()
+                .single()
+                .constraints
+                .requiredNetworkType
+        val controller = controller()
+        controller.setLookupsMetered(true)
+        assertTrue(settingsStore(app).lookupsMetered)
+        assertTrue(controller.state.value!!.lookupsMetered)
+        // Turning it starts no run.
+        assertEquals(
+            0,
+            manager.getWorkInfosForUniqueWork(LibraryScheduler.LOOKUPS_WORK).get().size,
+        )
+        controller.setLookupsMetered(false)
+        LibraryScheduler(manager).enqueueForLookups()
+        assertEquals(NetworkType.UNMETERED, network())
+        controller.setLookupsMetered(true)
+        assertEquals(NetworkType.CONNECTED, network())
+        controller.setLookupsMetered(false)
+        // The other switch is for the owner's runs only, and this is none.
+        controller.setManualMetered(true)
+        assertTrue(settingsStore(app).manualMetered)
+        assertEquals(NetworkType.UNMETERED, network())
     }
 }

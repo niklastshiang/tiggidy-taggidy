@@ -3,8 +3,6 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.provider.MediaStore
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -17,10 +15,15 @@ import ng.tshia.tiggidytaggidy.library.RunProgress
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.batteryPercent
+import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.isPluggedIn
+import ng.tshia.tiggidytaggidy.library.networkAndChargerWork
 import ng.tshia.tiggidytaggidy.library.songsWithWorkLeft
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.isBatteryLow
+import ng.tshia.tiggidytaggidy.pipeline.lookupsMayUseAnyNetwork
+import ng.tshia.tiggidytaggidy.pipeline.readRequestReach
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
 import ng.tshia.tiggidytaggidy.shell.owner.PassState
@@ -46,8 +49,8 @@ class StatusSources(
     val progress: () -> RunProgressNow,
     /** Throws when the battery status is missing. */
     val pluggedIn: () -> Boolean,
-    /** Null: the connectivity service cannot be read; false: no network without a data limit. */
-    val unmetered: () -> Boolean?,
+    /** Whether the lookups may use the network there is. */
+    val lookups: () -> LookupsNow,
     val workLeft: () -> Int,
     /** The pieces of work under a unique name; an empty list: none (absent). */
     val jobs: (String) -> List<JobInfo>,
@@ -65,6 +68,10 @@ class StatusSources(
     val waitingForApp: () -> Int = { 0 },
     /** The app holds the permission to manage media. */
     val mayAsk: () -> Boolean = { false },
+    /** The songs among those with work left that wait for a lookup. */
+    val networkWaiting: () -> Int = { 0 },
+    /** The songs among [networkWaiting] that have work for the charger too. */
+    val networkAndCharger: () -> Int = { 0 },
     val now: () -> Long = System::currentTimeMillis,
 )
 
@@ -117,6 +124,10 @@ class StatusReader(private val sources: StatusSources) {
                 ?.value
                 ?.firstOrNull { it.state == JobState.ENQUEUED }
                 ?.nextScheduleMs
+        val lookupsWithoutCharger =
+            (jobsOf(LibraryScheduler.LOOKUPS_WORK) as? Known.Value)?.value.orEmpty().any {
+                it.state == JobState.ENQUEUED && LibraryScheduler.MANUAL_TAG in it.tags
+            }
         return StatusFacts(
             blocked = blocked,
             runLock = known { sources.runLock() },
@@ -133,20 +144,16 @@ class StatusReader(private val sources: StatusSources) {
             mayAsk = known { sources.mayAsk() },
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
-            unmetered = unmetered(),
+            networkWaiting = known { sources.networkWaiting() },
+            networkAndCharger = known { sources.networkAndCharger() },
+            lookupsWithoutCharger = lookupsWithoutCharger,
+            lookups = known { sources.lookups() },
             jobWaits = jobWaits,
             continuationWaits = continuation,
             lastLooked = known { sources.lastLooked() },
             nextLookAt = next?.takeIf { it > now },
         )
     }
-
-    /** A service that cannot be read is unknown; no network is a plain no. */
-    private fun unmetered(): Known<Boolean> =
-        when (val read = known { sources.unmetered() }) {
-            is Known.Value -> read.value?.let { Known.Value(it) } ?: Known.Unknown
-            Known.Unknown -> Known.Unknown
-        }
 
     private fun <T> known(read: () -> T): Known<T> = knownOf(read)
 
@@ -157,6 +164,7 @@ class StatusReader(private val sources: StatusSources) {
                 LibraryScheduler.FOLLOW_UP_WORK,
                 LibraryScheduler.CHARGING_WORK,
                 LibraryScheduler.PERIODIC_WORK,
+                LibraryScheduler.LOOKUPS_WORK,
             )
     }
 }
@@ -174,16 +182,7 @@ fun realStatusSources(context: Context): StatusSources {
         runLock = LibraryRun::isRunning,
         progress = { RunProgress.shared.state.value },
         pluggedIn = { isPluggedIn(battery()) },
-        unmetered = {
-            val manager = app.getSystemService(ConnectivityManager::class.java)
-            when (manager) {
-                null -> null
-                else ->
-                    manager.activeNetwork
-                        ?.let(manager::getNetworkCapabilities)
-                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
-            }
-        },
+        lookups = { lookupsNow(app) },
         workLeft = { songsWithWorkLeft(app, database) },
         jobs = { name ->
             WorkManager.getInstance(app).getWorkInfosForUniqueWork(name).get().map {
@@ -225,7 +224,24 @@ fun realStatusSources(context: Context): StatusSources {
         pass = GrantPassOutcome::state,
         waitingForApp = { waitingForTheApp(app).count() },
         mayAsk = { MediaStore.canManageMedia(app) },
+        networkWaiting = {
+            SongQueue(database).networkWaitingUris(existingSongsStore(app).workOnExisting).size
+        },
+        networkAndCharger = { networkAndChargerWork(app, database) },
     )
+}
+
+/** Whether the lookups may use the network there is, by the rule of the job's own requests. */
+private fun lookupsNow(context: Context): LookupsNow {
+    val always = lookupsMayUseAnyNetwork(context, manual = false)
+    val reach = readRequestReach(context)
+    return when {
+        reach == RequestReach.UNMETERED -> LookupsNow.ALLOWED
+        always -> if (reach == RequestReach.METERED) LookupsNow.ALLOWED else LookupsNow.OFFLINE
+        reach == RequestReach.METERED && lookupsMayUseAnyNetwork(context, manual = true) ->
+            LookupsNow.WAIT_BUT_A_TAP_HELPS
+        else -> LookupsNow.WAIT
+    }
 }
 
 private const val KEPT_FOR_LOOK = 20

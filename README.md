@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v12.1"><strong>Through thick and thin</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v13.0"><strong>Wi-Fi? Why wait?</strong></a>
 </p>
 
 <p align="center">
@@ -72,12 +72,13 @@ recording, a remix or a remaster is never taken for the same song. The suggestio
 which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
 deleted without your tap.
 
-All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Work on songs now** (the tempo, the loudness and the quality check only on the charger). A card at the top of the list says what the
+All of this happens while the phone charges, or when you tap **Work on songs now** (the mood, the tempo, the loudness and the
+quality check only on the charger). Only the lookups of lyrics, tags and covers wait for a network without a data limit;
+the rest works offline. A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
-settings, the tile "What is running" shows the details behind it, and a switch under "Work" lets "Work on songs now" use
-mobile data (off by default).
+settings, the tile "What is running" shows the details behind it, and two switches under "Work" let the lookups use mobile
+data, for "Work on songs now" or always (both off by default).
 
 The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first".
 "Ask first" prepares everything and writes only when you accept. "Just do it" fills gaps right away and also improves
@@ -112,7 +113,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 
 <p align="center"><sub><b>The list</b>: what each song still lacks, by time or from A to Z &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
 
-<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The pictures show an earlier release.</sub></p>
 
 **How it goes**
 
@@ -127,7 +128,8 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now**, the button beside the bar on Songs and Suggestions,
-   starts a run without the charger, down to 20 % battery.
+   starts a run without the charger, down to 20 % battery. Pulling the songs down at their top does the same, and asks first
+   where that would cost battery. A tap on the card at the top shows which song is in hand.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
    or search on COV; leaving from there changes nothing. The covers the swipe found stay with the song,
@@ -139,8 +141,9 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    song from scratch, after a question; it keeps what you declined.
 7. A song that is "Not recognised" or "Not recognised for sure" has the button "Assign song". The match you choose is written in one
    step that can be undone, and what is still missing, such as lyrics and genre, is looked for with it.
-8. To leave out a folder, open the tile "Leave out" in the settings; for a single song use "Leave out this song" in its
-   menu. Both come back on the same page, as new songs.
+8. To leave out a folder, open the tile "Folders" in the settings. `Music` and `Download` have a switch each and count with
+   everything in them; "Leave out a folder" makes an exception, and with `Music` off, "Take in a folder" works on that one
+   alone. For a single song use "Leave out this song" in its menu. All come back on the same page, as new songs.
 9. For another phone, the tile "Backup" saves one file with your settings, what you leave out and what you said about your
    songs. Copy your music yourself, then open the file on the new phone, at the app's first start or on the same page: it
    shows what is in it before anything changes, and the restore can be undone. Your AcoustID key goes along only if you
@@ -188,6 +191,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 13.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
+  folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
+  mode. It worked on test files only. Not tried: real mobile data, flight mode, TalkBack, the update from release 12, and what a review of
+  the code mended after the try.
 - **Release 12.1 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30: the signed APK installed over release 12.0, and the three
   weights of the text on five screens, in German and in the light look. Not tried: the dark look, large letters, the suggestions and the log.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
@@ -238,7 +245,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 12.1" below).
+  limits of the check were measured on a PC (see "Known in release 13.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -273,8 +280,13 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 12.1</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 13.0</b>: smaller things that are not fixed yet</summary>
 
+- With the largest letters the word for the track number can break in the middle in the song view.
+- On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
+- On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
+- For a file whose format cannot be measured, Opus say, the look into the studio says "nothing found".
+- "What the marks mean" closes when the look is changed between light and dark, or the size of the letters, while it is open.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
@@ -330,7 +342,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
 | The app | 44 MB |
-| Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
+| Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; on a network without a data limit, or on mobile data too if you switch that on |
 | Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |
 
@@ -393,7 +405,7 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
 ```
 
 - **Noticing.** A background job wakes when the media index changes and at the check interval,
-  on a network without a data limit. It finds the songs in `Music/` and `Download/` that are new
+  with or without a network. It finds the songs in `Music/` and `Download/` that are new
   or changed.
 - **Timing on the phone.** The text is aligned with the audio twice with
   [MMS](https://github.com/facebookresearch/fairseq/tree/main/examples/mms): once on the vocals
@@ -467,6 +479,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 13.0:** what needs no internet works without Wi-Fi; pulling the songs down starts the work; a view of what the app is doing;
+  a tick for finished songs, and no verdict on the quality before it is measured; simpler folders; the models on mobile data if you want it
 - [x] **Release 12.1:** the thickness of the text in three steps
 - [x] **Release 12.0:** a backup of the settings and of what you decided about your songs, for a new phone; songs that are there twice found
   by their sound; a search in the settings; a new look

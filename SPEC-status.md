@@ -11,9 +11,15 @@ Changes the shipped modules `app-shell` (list, settings), `library` (a journal o
 service's journal row). What does not change: what is looked up, heard, aligned and checked; the charger, network and battery rules; the scope; every write.
 This spec only shows and records; it starts no work and writes no file. (The exceptions are F4, F6 and the follow-ups F1, F2, F5, each its own task and its own decision of the owner.) The faults it found (below) are separate. The text of the list's rows for a song that waits for the app (D4, "the row texts say nothing about it") is not part of this spec; it is the row's, in `SPEC-app-shell.md`.
 
+**Changed in release 13 (`SPEC-work-offline.md` 7):** only songs whose lookups wait make the card wait for a network, and the gap of 2d needs none. State 6 has
+sentences of its own for that, one for no network at all, and a button when a tap helps. The switch of F6 changes no run's constraint any more, only its lookups. There are five
+library jobs: `library-network` is the run for the lookups.
+
 ## What changes
 
 ### The status card
+
+Since release 13 a tap on the card opens a view of what is happening (`SPEC-studio-view.md`).
 
 1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state **except 10, "Done"**, where it is hidden (owner, 2026-12-18, to open question 1: "Ausblenden, wenn fertig."; rule 4 keeps it hidden only when "done" is known). It has a title, one sentence, at most one button, and in state 2 a bar. The first matching state of the table below wins. The card is the list's own element and **replaces** the built card "N songs could not be unlocked for writing" (`GrantsLeftNotice`, `ListScreen.kt:262-263`, `list_grants_left_*`), which is state 13 in this card's form (SPEC-write-grants 7 said it goes when this card is built); the notices of the permissions stay (they carry the fixes).
 2. **The states** (the first match wins, evaluated in the order **1, 2, 3, 4, 12, 9, 5, 6, 7, 8, 13, 10, 11**; the numbers are names, 12 and 13 are SPEC-write-grants' W1 and W2; `%1$d` and `%2$d` are filled in; English and German strings are given below, in "The texts"):
@@ -227,6 +233,7 @@ Seen on the phone: the row of a run the owner started said "Kein weiterer Lauf g
 
 1. **The dialog of "Work on songs now"** is built by `syncLines(state, lowWithoutCharger, charging)` (a pure function, table in `SyncDialogLinesTest`): the 10-minute cost only when songs wait for timing (`waitingForAlignment > 0`); the line that BPM and the quality check run only while the phone charges only while it is **not** charging ([charging] is read when the dialog opens, `readPluggedIn`); the stop line says "the app" ("Die App hört auf"); at or under the floor without the charger the floor line replaces the stop line (as before).
 2. The services list shows "MusicBrainz genres" as "MusicBrainz-Genres" in German (`status_service_musicbrainz_genres`), also in a journal row's closed doors; other service names are proper names.
+   The card of state 7 and a song's own lookup say it too (2026-12-30: the card on the phone had the English name).
 3. Settings, Setup list: the state under a requirement says "On"/"Off", "Unrestricted"/"Optimised" for the network and the battery, not the name again (`requirementState`); the setup step screen keeps "Network: off".
 4. A row's tail for a low sound quality: "· sound quality low" / "· Klangqualität niedrig". The song screen's suggestion footer is two plain sentences (`song_sugg_foot`). Claude's choice, listed in `docs/wording.md` ("Review fix F14").
 

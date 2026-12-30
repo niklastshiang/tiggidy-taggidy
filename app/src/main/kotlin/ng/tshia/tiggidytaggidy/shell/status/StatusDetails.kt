@@ -30,7 +30,7 @@ enum class JobWait {
 }
 
 /**
- * One of the library's four jobs: its unique name [work], how it [shown], what it [waits] for (a
+ * One of the library's five jobs: its unique name [work], how it [shown], what it [waits] for (a
  * waiting job only), and for the periodic one its [interval] and the next time ([nextAt], only a
  * time ahead).
  */
@@ -103,6 +103,7 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
                 is Known.Value -> read.value?.let { Known.Value(it) } ?: Known.Unknown
                 Known.Unknown -> Known.Unknown
             }
+        val lookups = knownOf { sources.status.lookups() }
         return StatusDetails(
             phone =
                 PhoneDetails(
@@ -112,7 +113,7 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
                     network,
                     knownOf { sources.networkPermission() },
                 ),
-            jobs = JOBS.map { job(it, plugged, network) },
+            jobs = JOBS.map { job(it, plugged, lookups) },
             serviceAtWork = knownOf { sources.serviceAtWork() },
             journal = knownOf { sources.journal(ROWS_SHOWN) },
             workLeft = counted(counting) { sources.status.workLeft() },
@@ -126,12 +127,20 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
     private fun <T> counted(counting: Boolean, count: () -> T): Known<T> =
         if (counting) knownOf(count) else Known.Unknown
 
-    private fun job(work: String, plugged: Known<Boolean>, network: Known<NetworkKind>): JobDetail {
+    private fun job(
+        work: String,
+        plugged: Known<Boolean>,
+        lookups: Known<LookupsNow>,
+    ): JobDetail {
         val infos = knownOf { sources.status.jobs(work) }
         val shown =
             when (infos) {
                 Known.Unknown -> Known.Unknown
                 is Known.Value -> Known.Value(strongest(infos.value))
+            }
+        val manual =
+            (infos as? Known.Value)?.value.orEmpty().any {
+                it.state == JobState.ENQUEUED && LibraryScheduler.MANUAL_TAG in it.tags
             }
         val periodic = work == LibraryScheduler.PERIODIC_WORK
         val next =
@@ -144,7 +153,7 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
             work = work,
             shown = shown,
             waits =
-                if (shown == Known.Value(JobShown.ENQUEUED)) waits(work, plugged, network)
+                if (shown == Known.Value(JobShown.ENQUEUED)) waits(work, plugged, lookups, manual)
                 else shown.noWaits(),
             interval =
                 if (periodic) (knownOf { sources.interval() } as? Known.Value)?.value else null,
@@ -160,17 +169,18 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
         }
 
     /**
-     * What a queued job waits for, from the same facts as the card's state 6: the run for the
-     * charger waits for the plug, the runs that look things up wait for a network without a data
-     * limit; the trigger and the periodic job are not named by their wait.
+     * What a queued job waits for: the run for the charger waits for the plug, the run for the
+     * lookups for a network they may use and, unless the owner started it, for the plug; the others
+     * are not named by a wait (SPEC-work-offline 1, 4).
      */
     private fun waits(
         work: String,
         plugged: Known<Boolean>,
-        network: Known<NetworkKind>,
+        lookups: Known<LookupsNow>,
+        manual: Boolean,
     ): Known<List<JobWait>> {
-        val needsCharger = work == LibraryScheduler.CHARGING_WORK
-        val needsNetwork = needsCharger || work == LibraryScheduler.FOLLOW_UP_WORK
+        val needsNetwork = work == LibraryScheduler.LOOKUPS_WORK
+        val needsCharger = work == LibraryScheduler.CHARGING_WORK || (needsNetwork && !manual)
         val charger =
             when {
                 !needsCharger -> false
@@ -180,7 +190,9 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
         val net =
             when {
                 !needsNetwork -> false
-                network is Known.Value -> network.value != NetworkKind.UNMETERED
+                lookups is Known.Value ->
+                    lookups.value != LookupsNow.ALLOWED &&
+                        !(manual && lookups.value == LookupsNow.WAIT_BUT_A_TAP_HELPS)
                 else -> return Known.Unknown
             }
         return Known.Value(
@@ -206,6 +218,7 @@ class StatusDetailsReader(private val sources: StatusDetailsSources) {
                 LibraryScheduler.PERIODIC_WORK,
                 LibraryScheduler.FOLLOW_UP_WORK,
                 LibraryScheduler.CHARGING_WORK,
+                LibraryScheduler.LOOKUPS_WORK,
             )
     }
 }

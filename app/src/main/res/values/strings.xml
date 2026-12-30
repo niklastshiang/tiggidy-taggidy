@@ -116,19 +116,38 @@
         <item quantity="other">%1$d songs</item>
     </plurals>
     <string name="leave_out_both">%1$s and %2$s</string>
-    <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
+    <string name="leave_out_what">A folder counts with everything in it. What is left out is not in your list, and the app does not touch it.</string>
     <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
     <string name="leave_out_folders_title">Folders</string>
     <string name="leave_out_unreadable">The folders cannot be read just now. Listed are only Music, Download and what is left out.</string>
     <string name="leave_out_is_out">Left out: %1$s</string>
     <string name="leave_out_out">Left out</string>
-    <string name="leave_out_with">Left out with %1$s</string>
     <string name="leave_out_show">Show the folders in it</string>
     <string name="leave_out_hide">Hide the folders in it</string>
-    <string name="leave_out_songs_title">Single songs</string>
     <string name="leave_out_songs_hint">You leave out a single song through its menu.</string>
     <string name="leave_out_bring_back">Bring back</string>
     <string name="leave_out_bring_back_song">Bring %1$s back</string>
+    <string name="folders_work_title">Where the app works</string>
+    <string name="folders_exceptions">Exceptions</string>
+    <string name="folders_all">%1$s, with every folder in it</string>
+    <string name="folders_some">%1$s, left out: %2$s</string>
+    <string name="folders_only">Only %1$s of it</string>
+    <string name="folders_only_songs">Only %1$s of it, %2$s</string>
+    <string name="folders_in">Taken in</string>
+    <string name="folders_is_in">Taken in: %1$s</string>
+    <string name="folders_single_song">Single song · %1$s</string>
+    <string name="folders_leave_out">Leave out</string>
+    <string name="folders_leave_out_name">Leave out %1$s</string>
+    <string name="folders_add_out">Leave out a folder</string>
+    <string name="folders_add_in">Take in a folder</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Leave out %1$d folder</item>
+        <item quantity="other">Leave out %1$d folders</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Take in %1$d folder</item>
+        <item quantity="other">Take in %1$d folders</item>
+    </plurals>
     <string name="tile_backup">Backup</string>
     <string name="tile_backup_none">Not saved yet</string>
     <string name="tile_backup_last">Last saved on %1$s</string>
@@ -322,10 +341,19 @@
         <item quantity="one">%1$d song waits. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
         <item quantity="other">%1$d songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d song waits. Timing, BPM and the quality check happen only while the phone charges.</item>
+        <item quantity="other">%1$d songs wait. Timing, BPM and the quality check happen only while the phone charges.</item>
+    </plurals>
     <string name="status_network_title">Back on with a network without a data limit</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d song waits. The app goes on when Wi-Fi is there.</item>
-        <item quantity="other">%1$d songs wait. The app goes on when Wi-Fi is there.</item>
+        <item quantity="one">%1$d song waits for lyrics, tags or a cover. The app looks them up when Wi-Fi is there.</item>
+        <item quantity="other">%1$d songs wait for lyrics, tags or covers. The app looks them up when Wi-Fi is there.</item>
+    </plurals>
+    <string name="status_offline_title">Back on with the internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d song waits for lyrics, tags or a cover. The app looks them up when the phone is online.</item>
+        <item quantity="other">%1$d songs wait for lyrics, tags or covers. The app looks them up when the phone is online.</item>
     </plurals>
     <string name="status_both_title">Back on at the charger, with a network without a data limit</string>
     <string name="status_done_title">All in tune</string>
@@ -402,7 +430,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Allow writing, part 1</string>
-    <string name="setup_location_text">Together with the next step, this lets the app write lyrics, tags and covers into your songs without a question for every file.</string>
+    <string name="setup_location_text">Together with part 2, this lets the app write lyrics, tags and covers into your songs without a question for every file.</string>
     <string name="setup_location_hint_label">What Android shows</string>
     <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs. Choose “Allow all” there.</string>
     <string name="setup_location_action">Allow</string>
@@ -443,15 +471,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Get the lyrics models</string>
     <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_text_metered">To time lyrics on the phone itself, the app downloads two models once: %1$s, on mobile data too.</string>
     <string name="setup_models_part_text">To time lyrics on the phone itself, the app still needs part of its models: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">To time lyrics on the phone itself, the app still needs part of its models: %1$s, on mobile data too.</string>
     <string name="setup_models_action">Download</string>
     <string name="setup_models_state_off">Not downloaded</string>
     <string name="setup_models_state_waiting">Waiting for a network without a data limit</string>
+    <string name="setup_models_state_waiting_metered">Waiting for a network</string>
     <string name="setup_models_state_waiting_part">Waiting for a network without a data limit: %1$s to download</string>
+    <string name="setup_models_state_waiting_part_metered">Waiting for a network: %1$s to download</string>
     <string name="setup_models_state_downloading">Downloading: %1$s of %2$s</string>
     <string name="setup_models_state_on">Downloaded</string>
     <string name="setup_genre_mood_title">Get the genre and mood models</string>
     <string name="setup_genre_mood_text">To hear genre and mood on the phone itself, the app downloads three models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">To hear genre and mood on the phone itself, the app downloads three models once: %1$s, on mobile data too.</string>
     <string name="setup_genre_mood_licence">By the Music Technology Group, Barcelona; free for non-commercial use (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -512,8 +545,10 @@
     <string name="notice_models_title">Lyrics models not downloaded</string>
     <string name="notice_model_title">New lyrics model not downloaded</string>
     <string name="notice_models_text">%1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, on mobile data too.</string>
     <string name="list_genre_mood_title">Genre and mood</string>
     <string name="list_genre_mood_text">To hear genre and mood on the phone, the app downloads three models once: %1$s, only without a data limit.</string>
+    <string name="list_genre_mood_text_metered">To hear genre and mood on the phone, the app downloads three models once: %1$s, on mobile data too.</string>
     <string name="list_not_now">Not now</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d song could not be unlocked for writing</item>
@@ -560,6 +595,7 @@
     <string name="row_meets">Meets the bar</string>
     <string name="row_missing">Missing: %1$s</string>
     <string name="row_low_quality">Sound quality is low</string>
+    <string name="row_not_measured">Sound quality not measured yet</string>
     <string name="row_low_quality_tail">sound quality low</string>
     <string name="row_damaged">File is damaged</string>
     <string name="row_damaged_tail">file damaged</string>
@@ -657,6 +693,7 @@
     <string name="marks_declined">Declined by you. The app leaves it alone; the song still meets the bar.</string>
     <string name="marks_low_quality">Sound quality is low. The app cannot change that; only a better file can.</string>
     <string name="marks_damaged">The file is damaged. The app cannot repair it; only another copy can.</string>
+    <string name="marks_not_measured">Sound quality is not measured yet. That happens while the phone is charging.</string>
     <string name="song_mark_met">Met</string>
     <string name="song_mark_declined">Declined by you</string>
     <string name="song_mark_low_quality">Sound quality is low</string>
@@ -668,6 +705,7 @@
     <string name="song_bar_meets">meets the bar</string>
     <string name="song_bar_low_quality">sound quality is low</string>
     <string name="song_bar_damaged">the file is damaged</string>
+    <string name="song_bar_not_measured">sound quality not measured yet</string>
     <plurals name="song_bar_declined">
         <item quantity="one">%1$s declined by you</item>
         <item quantity="other">%1$s declined by you</item>
@@ -801,6 +839,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Low</string>
     <string name="song_quality_damaged">Damaged</string>
+    <string name="song_quality_not_measured">Not measured yet</string>
     <string name="song_quality_show">Show details</string>
     <string name="song_quality_hide">Hide details</string>
     <plurals name="song_unit_bit">
@@ -907,6 +946,7 @@
     <string name="song_check_none">Damage and fake quality: none found.</string>
     <string name="song_check_none_unmeasured">Damage and fake quality: none found; the spectrum could not be measured.</string>
     <string name="song_check_not_yet">Damage and fake quality: not checked yet (happens at the charger).</string>
+    <string name="song_check_at_the_charger">Happens as soon as the phone is charging.</string>
     <string name="song_check_cannot">Damage and fake quality: cannot be checked for this format.</string>
 
     <!-- Settings -->
@@ -980,7 +1020,14 @@
     <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
     <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
+    <string name="settings_work_metered_anyway">Off: These lookups may use mobile data anyway, because the automatic ones may.</string>
+    <string name="settings_lookups_metered">Automatic lookups may use mobile data</string>
+    <string name="settings_lookups_metered_off">Off: Runs the app starts itself look up only on a network without a data limit.</string>
+    <string name="settings_lookups_metered_on">On: Lyrics, tags and covers are looked up on mobile data too.</string>
     <string name="settings_models_title">Lyrics models</string>
+    <string name="settings_models_metered">Download models on mobile data too</string>
+    <string name="settings_models_metered_off">Off: The download waits for a network without a data limit.</string>
+    <string name="settings_models_metered_on">On: The download may use a network with a data limit.</string>
     <string name="settings_model_aligner">Timing (MMS)</string>
     <string name="settings_model_separation">Vocal separation (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -996,6 +1043,7 @@
     <string name="model_problem_wrong_next">The app threw it away. Tap Download to try once more. If it fails again, only an update of the app will help.</string>
     <string name="model_problem_interrupted">the download was interrupted</string>
     <string name="model_problem_interrupted_next">What has arrived is kept. The app goes on by itself as soon as a network without a data limit is there.</string>
+    <string name="model_problem_interrupted_next_metered">What has arrived is kept. The app goes on by itself as soon as there is a network.</string>
     <string name="model_problem_space">not enough storage</string>
     <string name="model_problem_space_next">Free some storage on the phone. The app then goes on by itself.</string>
     <string name="model_problem_other">the download did not work</string>
@@ -1003,6 +1051,7 @@
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>
+    <string name="settings_consent_text_metered">%1$s, on mobile data too. The download starts as soon as there is a network.</string>
     <string name="notice_storage_short">Storage is short: songs cannot be changed</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published without a licence text. The licences of the models it learned from are unclear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
@@ -1020,6 +1069,7 @@
     <string name="settings_gm_consent_licence">Licence</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · non-commercial</string>
     <string name="settings_gm_consent_wifi">Only on a network without a data limit (usually Wi-Fi). You can delete the models at any time.</string>
+    <string name="settings_gm_consent_metered">On mobile data too. You can delete the models at any time.</string>
     <string name="settings_gm_delete_title">Delete the genre and mood models?</string>
     <string name="settings_gm_delete_text">%1$s are freed. Genre and mood are not heard on the phone until they are downloaded again.</string>
     <string name="settings_undo_title">Undo</string>
@@ -1028,6 +1078,39 @@
     <string name="settings_undo_delete">Delete undo data</string>
     <string name="settings_undo_delete_title">Delete the undo data?</string>
     <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be undone, and the covers found for songs are forgotten.</string>
+    <string name="studio_title">In the studio</string>
+    <string name="studio_open">Show what is happening</string>
+    <string name="studio_next">Up next</string>
+    <string name="studio_finished">Just finished</string>
+    <string name="studio_changed_last">Last changed</string>
+    <string name="studio_unchanged">Nothing changed</string>
+    <string name="studio_suggested">Suggestions are waiting</string>
+    <string name="studio_details">All the details</string>
+    <string name="studio_missing">Still missing</string>
+    <string name="studio_wifi">Wi-Fi</string>
+    <string name="studio_lyrics">lyrics</string>
+    <string name="studio_tags">tags</string>
+    <string name="studio_measuring">Measuring: %1$s</string>
+    <string name="studio_mood_now">Listening for the mood</string>
+    <string name="studio_lyrics_now">Looking for lyrics</string>
+    <string name="studio_tags_now">Looking for tags</string>
+    <string name="studio_cover_now">Looking for a cover</string>
+    <string name="studio_genre_now">Looking for the genre</string>
+    <string name="studio_save_now">Saving the result</string>
+    <string name="studio_measured">Measured: %1$s</string>
+    <string name="studio_mood_done">Mood heard</string>
+    <string name="studio_lyrics_done">Lyrics found</string>
+    <string name="studio_tags_done">Tags found</string>
+    <string name="studio_cover_done">Cover found</string>
+    <string name="studio_genre_done">Genre found</string>
+    <string name="studio_step_nothing">%1$s: nothing found</string>
+    <string name="studio_step_later">%1$s: no answer, again later</string>
+    <string name="studio_step_network">%1$s: waiting for a network</string>
+    <string name="studio_internet">Internet</string>
+    <plurals name="studio_more">
+        <item quantity="one">and %1$d more song</item>
+        <item quantity="other">and %1$d more songs</item>
+    </plurals>
     <string name="settings_status_title">What the app is doing</string>
     <string name="status_details_phone">The phone</string>
     <string name="status_details_charger">Charger</string>
@@ -1051,6 +1134,7 @@
     <string name="status_details_job_periodic">Regular look</string>
     <string name="status_details_job_follow_up">Carrying on</string>
     <string name="status_details_job_charging">Run for the charger</string>
+    <string name="status_details_job_lookups">Run for the lookups</string>
     <string name="status_details_job_not_queued">Nothing planned</string>
     <string name="status_details_job_enqueued">Waiting to start</string>
     <string name="status_details_job_running">Running</string>
@@ -1092,6 +1176,7 @@
     <string name="status_details_row_manual">Started by you</string>
     <string name="status_details_row_follow_up">Follow-up run planned</string>
     <string name="status_details_row_charging">Run for the charger planned</string>
+    <string name="status_details_row_lookups">Run for the lookups planned</string>
     <string name="status_details_why_plugged">No run for charging planned: the phone is already charging, and the regular run comes anyway.</string>
     <string name="status_details_why_nothing">No follow-up run needed: nothing is left to do.</string>
     <string name="status_details_why_manual">No follow-up run planned: you started this run yourself.</string>
@@ -1587,6 +1672,17 @@
     <string name="news_12_1_catcher">Through thick and thin</string>
     <string name="news_12_1_1_title">Text as thick as you like</string>
     <string name="news_12_1_1_text">The text now comes in three weights: Light, Medium or Bold. You choose under “Look” in the settings.</string>
+    <string name="news_13_0_catcher">Wi-Fi? Why wait?</string>
+    <string name="news_13_0_1_title">Works without internet</string>
+    <string name="news_13_0_1_text">Mood, BPM and loudness no longer wait for Wi-Fi. Only the lookups for lyrics, tags and covers do, unless you allow mobile data in the settings.</string>
+    <string name="news_13_0_2_title">Pull to start</string>
+    <string name="news_13_0_2_text">Pull your songs down, and the app gets to work. If that costs battery, it asks first.</string>
+    <string name="news_13_0_3_title">A look into the studio</string>
+    <string name="news_13_0_3_text">Tap the card “Songs in the studio” to see which song is up, what was found and what comes next.</string>
+    <string name="news_13_0_4_title">Finished at a glance</string>
+    <string name="news_13_0_4_text">A tick marks finished songs. The sound quality stays grey until it has been measured.</string>
+    <string name="news_13_0_5_title">Folders made simple</string>
+    <string name="news_13_0_5_text">Music and Download have one switch each, with everything in them. You add exceptions below.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>
@@ -1658,7 +1754,7 @@
     <string name="find_existing">old library all backlog battery</string>
     <string name="find_interval">time schedule interval frequency battery background</string>
     <string name="find_metered">Wi-Fi internet data plan roaming cellular 5G</string>
-    <string name="find_leave_out">ignore exclude hide folder WhatsApp audiobooks podcasts</string>
+    <string name="find_leave_out">leave out bring back ignore exclude hide folder WhatsApp audiobooks podcasts</string>
     <string name="find_acoustid">fingerprint recognise identify Shazam account key</string>
     <string name="find_colours">theme design color dark light accent</string>
     <string name="find_thickness">font typeface letters thin thick weight</string>

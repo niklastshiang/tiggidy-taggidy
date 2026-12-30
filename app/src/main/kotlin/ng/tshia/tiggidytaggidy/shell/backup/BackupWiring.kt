@@ -17,6 +17,8 @@ import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaStoreSource
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.models.followModelSwitch
+import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutSources
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
@@ -29,7 +31,7 @@ fun restoreOn(context: Context): Restore {
         QueueDatabase.shared(app),
         MediaStoreSource(app),
         store,
-        BackupSettings(store) {
+        BackupSettings(store, { followNetworkRule(app) }, { followModelSwitch(app) }) {
             LibraryScheduler(WorkManager.getInstance(app))
                 .changeInterval(checkIntervalStore(app), it)
         },

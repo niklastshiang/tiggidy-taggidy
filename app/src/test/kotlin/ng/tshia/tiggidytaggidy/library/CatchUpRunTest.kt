@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.library
 
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -286,15 +287,7 @@ class CatchUpRunRealPartsTest {
         )
     }
 
-    private fun scheduler(): LibraryScheduler {
-        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(
-            context,
-            androidx.work.Configuration.Builder()
-                .setExecutor(androidx.work.testing.SynchronousExecutor())
-                .build(),
-        )
-        return LibraryScheduler(androidx.work.WorkManager.getInstance(context))
-    }
+    private fun scheduler() = LibraryScheduler(heldWorkManager(context))
 
     private fun followUps() =
         androidx.work.WorkManager.getInstance(context)

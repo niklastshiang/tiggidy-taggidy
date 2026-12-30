@@ -20,12 +20,15 @@ import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
+import ng.tshia.tiggidytaggidy.pipeline.SongAtWork
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.checking
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
+import ng.tshia.tiggidytaggidy.pipeline.lookupsMayUseAnyNetwork
 import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
@@ -47,10 +50,11 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
  * The background job: one [LibraryRun], a follow-up run when the work budget cut it short (a
  * continuation, tagged [LibraryScheduler.CONTINUATION_TAG]: skipped songs are not queued again, and
  * a manual run's follow-up stays manual), then the trigger is registered again. An automatic run
- * that ends unplugged with [workLeft] queues one run that waits for the charger. [pluggedIn] is
- * read after the run, not taken from the run's own reading, because the phone may have been
- * unplugged meanwhile. A failed run is logged and still ends in success: the next trigger run is
- * appended to this one and would be dropped with it otherwise.
+ * that ends unplugged with [workLeft] queues one run that waits for the charger, and a run with
+ * songs whose lookups wait ([networkWaits]) one that waits for a network. [pluggedIn] is read after
+ * the run, not taken from the run's own reading, because the phone may have been unplugged
+ * meanwhile. A failed run is logged and still ends in success: the next trigger run is appended to
+ * this one and would be dropped with it otherwise.
  */
 class LibraryWorker(
     context: Context,
@@ -74,13 +78,20 @@ class LibraryWorker(
      * factory): a run that ends plugged in then asks again later (library-36, SPEC-library).
      */
     private val failedAndDue: () -> Boolean = { false },
-    /** Whether the owner allowed a manual run to use a network with a data limit (F6). */
-    private val meteredAllowed: () -> Boolean = { false },
+    /**
+     * Whether the owner allowed the lookups of a run to use a network with a data limit: of one
+     * they started (manual), or of every run (SPEC-work-offline 6).
+     */
+    private val meteredAllowed: (manual: Boolean) -> Boolean = { false },
     private val wallClock: () -> Long = System::currentTimeMillis,
     /** The count of the retries asked for a service that did not answer (SPEC-status F1). */
     private val chain: RetryChain = RetryChain.of(context),
     /** Removes an old model and asks for a missing one; it does not throw (SPEC-lyrics-speed). */
     private val keepModels: () -> Unit = {},
+    /** Whether songs wait for a network their lookups may use (SPEC-work-offline 4). */
+    private val networkWaits: () -> Boolean = { false },
+    /** Whether the lookups of this run may use the network there is now (SPEC-work-offline 2). */
+    private val networkAllows: () -> Boolean = { false },
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -169,16 +180,27 @@ class LibraryWorker(
                     } else {
                         ExistingWorkPolicy.KEEP
                     }
-                // A manual run goes on over a network with a data limit only when the owner allowed
-                // it (SPEC-status F6); every other run waits for one without.
-                scheduler.enqueueFollowUp(
-                    policy,
-                    manual,
-                    continuation = true,
-                    anyNetwork = manual && meteredAllowed(),
-                )
+                scheduler.enqueueFollowUp(policy, manual, continuation = true)
                 followUp = JournalFollowUp.FOLLOW_UP
                 whyNot = null
+            }
+            if (
+                outcome != null && outcome !is RunOutcome.PermissionMissing && songsWaitForNetwork()
+            ) {
+                val successor = LibraryScheduler.LOOKUPS_TAG in tags
+                // The owner's run for the lookups had a network it may use and songs wait all the
+                // same: the next one is an automatic one, or it would come back on battery every
+                // 15 minutes.
+                val stillManual = manual && !(successor && networkAllows())
+                scheduler.enqueueForLookups(
+                    stillManual,
+                    successor = successor,
+                    anyNetwork = meteredAllowed(stillManual),
+                )
+                if (followUp == JournalFollowUp.NONE) {
+                    followUp = JournalFollowUp.NETWORK
+                    whyNot = null
+                }
             }
             if (LibraryScheduler.TRIGGER_TAG in tags) {
                 // The trigger work is running now, so it must not be replaced by itself.
@@ -227,6 +249,15 @@ class LibraryWorker(
             failedAndDue()
         } catch (e: Exception) {
             Log.w(TAG, "whether a service did not answer could not be read: $e", e)
+            false
+        }
+
+    /** [networkWaits]; a read that throws says no (the next run asks again), and is logged. */
+    private fun songsWaitForNetwork(): Boolean =
+        try {
+            networkWaits()
+        } catch (e: Exception) {
+            Log.w(TAG, "the songs that wait for a network could not be read: $e", e)
             false
         }
 
@@ -330,12 +361,13 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      * that the status card reads what a run left (SPEC-status 7). A new run resets them
      * ([startOfRun]).
      */
-    internal val doors = ServiceDoors.shared
+    internal val doors = ServiceDoors.shared.also { it.network.connect(context) }
     private val breaker by lazy { doors.breaker }
     internal val lyricsLater = doors.lyricsLater
-    private val extras by lazy { songExtras(context, database, queue, breaker) }
+    private val atWork = SongAtWork.shared
+    private val extras by lazy { songExtras(context, database, queue, breaker, atWork) }
     private val pipeline by lazy {
-        val lrclib = LrclibClient(HttpLrclibHttp())
+        val lrclib = LrclibClient(breaker.checking(HttpLrclibHttp()))
         Pipeline(
             selfLibrary(
                 context,
@@ -353,6 +385,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             cleaning = nameCleaning(context),
             there = itemsThere(context, database),
             lyricsLater = lyricsLater,
+            atWork = atWork,
         )
     }
     private val namesDue by lazy { namesDue(context, database) }
@@ -444,6 +477,24 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             emptySet()
         }
 
+    /**
+     * The songs with work that asks no service (SPEC-work-offline 3): names to clean, a genre or a
+     * mood found and not written yet, and at the charger the mood, the tempo, the loudness and the
+     * check of the file.
+     */
+    private fun workWithoutLookups(): Set<Uri> = buildSet {
+        addAll(namesDue.songs())
+        val plugged = readPluggedIn(context)
+        addAll(
+            genreMoodDue(context, database).songs(withoutCharger = !plugged, withoutLookups = true),
+        )
+        if (plugged) {
+            addAll(tempoDue(context, database).songs())
+            addAll(loudnessDue(context, database).songs())
+            addAll(qualityDue(database).songs())
+        }
+    }
+
     /** One run of the job on the real dependencies; [permissions] is a parameter for tests. */
     internal fun libraryRun(
         permissions: () -> PermissionState = { readPermissionState(context) },
@@ -451,7 +502,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         LibraryRun(
             MediaIndex(mediaSource, queue),
             queue,
-            currentSink(),
+            // The view behind the status card shows the song in hand (SPEC-studio-view 3).
+            atWork.showing(currentSink()),
             mediaSource::exists,
             permissions,
             { readPluggedIn(context) },
@@ -474,6 +526,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             },
             // The pipeline reads a failed or taken-back song for its damage check and nothing else.
             leftAlone = { memory.leftAlone() - damageCheckDue(context, database) },
+            network = doors.network,
+            workWithoutLookups = ::workWithoutLookups,
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
@@ -505,8 +559,12 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 doors.closed().map { it.service.name }
             },
             failedAndDue = { failedNow() },
-            meteredAllowed = { settingsStore(context).manualMetered },
+            meteredAllowed = { manual -> lookupsMayUseAnyNetwork(context, manual) },
             keepModels = { lyricsModelUpkeep(context).run() },
+            networkWaits = {
+                queue.networkWaitingUris(existingSongsStore(context).workOnExisting).isNotEmpty()
+            },
+            networkAllows = doors.network::mayAsk,
         ) { manual ->
             afterRun.run(manual)
         }

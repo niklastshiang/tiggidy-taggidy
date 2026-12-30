@@ -76,7 +76,8 @@ import org.robolectric.RuntimeEnvironment
  * A service that does not answer (SPEC-pipeline, "A service that does not answer"): the whole job
  * path of three songs, a real `Pipeline`, `TagsAndCover`, `TempoStep`, the real memories, the real
  * MusicBrainz client behind its waits on a fake clock, and fake services behind the doors of one
- * run. Nothing sleeps.
+ * run; without a network the run goes on with what needs none (SPEC-work-offline 3). Nothing
+ * sleeps.
  */
 @RunWith(RobolectricTestRunner::class)
 class ServiceDownTest {
@@ -93,7 +94,8 @@ class ServiceDownTest {
     private lateinit var pipeline: Pipeline
 
     private val clock = TestClock()
-    private val breaker = ServiceBreaker()
+    private var online = true
+    private val breaker = ServiceBreaker({ online })
     private val songs =
         (1..3).map { Song(TestRows.uri(it), "Music/", "s$it.mp3", "audio/mpeg", 1, 1) }
     private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(2_000u, "two"))
@@ -110,6 +112,7 @@ class ServiceDownTest {
     private var musicBrainzFailure: IOException? = null
     private var retryAfter: String? = null
     private var archiveUp = true
+    private var archiveFailure = "HTTP 503"
     private var lrclibAnswer: LookupResult = LookupResult.Answer(Found.Synced(lines))
     private var mode = WriteMode.AUTOMATIC
 
@@ -211,7 +214,7 @@ class ServiceDownTest {
                 override fun front(groupId: String, releaseId: String): FrontResult {
                     archiveRequests++
                     return if (archiveUp) FrontResult.Found(front)
-                    else FrontResult.TryLater("HTTP 503")
+                    else FrontResult.TryLater(archiveFailure)
                 }
 
                 override fun small(groupId: String) = FrontResult.NoneThere
@@ -396,6 +399,24 @@ class ServiceDownTest {
     }
 
     @Test
+    fun anArchiveWhoseHostCannotBeFoundCostsTheSongsOnlyTheirCoverToo() {
+        musicBrainzUp = true
+        archiveUp = false
+        archiveFailure = "network: No route to host"
+        // None waits for a network, so none keeps the songs behind it from their turn.
+        assertEquals(List(3) { SinkResult.DONE }, run())
+        for (song in songs) {
+            val write = files.of(song).single()
+            assertEquals(lines, write.lyrics)
+            assertEquals(BasicTags(null, null, "LP", 1990u, 3u), write.basic)
+            assertNull(write.cover)
+            assertEquals(CoverRecalled.New, covers.recall(song.uri, stampOf(song)))
+        }
+        assertEquals(3, archiveRequests)
+        assertTrue(breaker.reasonClosed(Service.COVER_ARCHIVE) != null)
+    }
+
+    @Test
     fun bothServicesDownCostTheCoverNoRequestAtAll() {
         archiveUp = false
         run()
@@ -533,5 +554,55 @@ class ServiceDownTest {
         }
         assertEquals(3, lyricsLookups)
         assertEquals(3, measured)
+    }
+
+    @Test
+    fun withoutANetworkWhatNeedsNoneIsWrittenAndTheLookupsWaitWithNothingRemembered() {
+        online = false
+        musicBrainzUp = true
+        assertEquals(List(3) { SinkResult.WAITS_FOR_NETWORK }, run())
+        assertEquals(0, lyricsLookups + musicBrainzRequests + identifiedByUp + archiveRequests)
+        assertEquals(emptyList<Long>(), clock.sleeps)
+        assertEquals(3, measured)
+        for (song in songs) {
+            val write = files.of(song).single()
+            assertEquals(120u, write.bpm)
+            assertNull(write.lyrics)
+            assertNull(write.basic)
+            assertNull(write.cover)
+            assertEquals(Recalled.New, identities.recall(song.uri, stampOf(song)))
+            assertEquals(CoverRecalled.New, covers.recall(song.uri, stampOf(song)))
+            assertEquals(Memory.New, memory.recall(song.uri, stampOf(song)))
+        }
+        // Another run without one finds nothing to write and still waits.
+        assertEquals(List(3) { SinkResult.WAITS_FOR_NETWORK }, run())
+        for (song in songs) assertEquals(1, files.of(song).size)
+        assertEquals(3, measured)
+    }
+
+    @Test
+    fun theNetworkComesBackAndOnlyWhatWaitedForItIsLookedUpAndWritten() {
+        online = false
+        musicBrainzUp = true
+        run()
+        online = true
+        assertEquals(List(3) { SinkResult.DONE }, run())
+        for (song in songs) {
+            assertEquals(2, files.of(song).size)
+            val second = files.of(song).last()
+            assertEquals(lines, second.lyrics)
+            assertEquals(BasicTags(null, null, "LP", 1990u, 3u), second.basic)
+            assertNotNull(second.cover)
+            assertNull(second.bpm)
+        }
+        assertEquals(3, lyricsLookups)
+        assertEquals(3, measured)
+    }
+
+    @Test
+    fun aServiceThatIsDownWhileTheNetworkIsThereIsNoWaitForANetwork() {
+        lrclibAnswer = LookupResult.TryLater("HTTP 503")
+        musicBrainzUp = true
+        assertEquals(List(3) { SinkResult.SKIPPED }, run())
     }
 }

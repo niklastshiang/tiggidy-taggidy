@@ -11,7 +11,11 @@ internal sealed interface RowLead {
 
     data class Lyrics(val line: LyricsLine) : RowLead
 
+    /** Said by the mark alone; only a tail has words then (SPEC-song-status 1). */
     data object Meets : RowLead
+
+    /** Nothing is missing but the measurement of the quality (SPEC-song-status 5). */
+    data object NotMeasured : RowLead
 
     /** "Missing: cover, mood": the gaps by name, without the quality. */
     data class Missing(val items: List<BarItem>) : RowLead
@@ -43,8 +47,9 @@ internal data class RowLine(val lead: RowLead, val tail: RowTail?)
 /**
  * The line of [row] by the table of SPEC-standings 27, from the row alone (the builder counts what
  * the lead does not name, [SongRow.moreGaps], and what was declined, [SongRow.declined]). The lead
- * is the suggestions' note in the manual mode, else the lyrics' state, else "Meets the bar", else
- * the gaps; the tail is the first of: more missing, low quality, declined.
+ * is the suggestions' note in the manual mode, else the lyrics' state, else "meets the bar" (the
+ * mark says it), else the open measurement, else the gaps; the tail is the first of: more missing,
+ * low quality, declined.
  */
 internal fun rowLine(row: SongRow): RowLine {
     val lead: RowLead =
@@ -52,6 +57,7 @@ internal fun rowLine(row: SongRow): RowLine {
             row.countSuggestions && row.suggestions > 0 -> RowLead.Suggestions(row.suggestions)
             row.lyrics != null -> RowLead.Lyrics(row.lyrics)
             row.meetsBar -> RowLead.Meets
+            row.awaitsMeasuring -> RowLead.NotMeasured
             else -> {
                 val named = row.gaps - BarItem.QUALITY
                 when {

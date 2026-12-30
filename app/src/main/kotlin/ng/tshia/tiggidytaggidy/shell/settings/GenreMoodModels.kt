@@ -36,7 +36,12 @@ import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
  * above are not touched. Nothing is drawn without rows.
  */
 @Composable
-internal fun GenreMoodModels(section: ModelSection, onDownload: () -> Unit, onDelete: () -> Unit) {
+internal fun GenreMoodModels(
+    section: ModelSection,
+    onDownload: () -> Unit,
+    onDelete: () -> Unit,
+    metered: Boolean = false,
+) {
     if (section.rows.isEmpty()) return
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -79,6 +84,7 @@ internal fun GenreMoodModels(section: ModelSection, onDownload: () -> Unit, onDe
     if (asking) {
         ConsentDialog(
             size,
+            metered,
             onConfirm = {
                 asking = false
                 onDownload()
@@ -116,10 +122,15 @@ internal fun GenreMoodModels(section: ModelSection, onDownload: () -> Unit, onDe
 /**
  * The consent before the download, its own for this group: what it is for, the size, where the
  * models come from and their licence, and the network they wait for. An `AlertDialog` rather than
- * the drawing's sheet, because `ModalBottomSheet` is experimental (as in `MarksDialog`).
+ * the drawing's sheet, because `ModalBottomSheet` is experimental.
  */
 @Composable
-private fun ConsentDialog(size: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ConsentDialog(
+    size: String,
+    metered: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -152,7 +163,10 @@ private fun ConsentDialog(size: String, onConfirm: () -> Unit, onDismiss: () -> 
                     )
                 }
                 Text(
-                    stringResource(R.string.settings_gm_consent_wifi),
+                    stringResource(
+                        if (metered) R.string.settings_gm_consent_metered
+                        else R.string.settings_gm_consent_wifi,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,

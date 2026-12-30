@@ -113,6 +113,80 @@ class LeftOutTest {
     }
 
     @Test
+    fun theNearestFolderDecidedAboutWins() {
+        leftOut.leaveOutFolder("Music/")
+        leftOut.settleIn(listOf("Music/a_b%/"))
+        assertEquals(listOf("Music/a_b%/"), leftOut.taken())
+        assertFalse(leftOut.holds(uri(1), "Music/a_b%/"))
+        assertFalse(leftOut.holds(uri(1), "Music/a_b%/c/"))
+        assertTrue(leftOut.holds(uri(1), "Music/axbc/"))
+        assertTrue(leftOut.holds(uri(1), "Music/"))
+        leftOut.leaveOutFolder("Music/a_b%/c/")
+        assertTrue(leftOut.holds(uri(1), "Music/a_b%/c/d/"))
+        leftOut.leaveOutSong(song(2))
+        assertTrue("a song stays left out", leftOut.holds(uri(2), "Music/a_b%/"))
+        for (path in listOf("Music/", "Music/a_b%/", "Music/a_b%/c/", "Download/")) {
+            assertEquals(path, leftOut.holds(uri(1), path), leftOut.choices().leavesOut(path))
+        }
+    }
+
+    @Test
+    fun theSongsOfAFolderTakenInStayWhenTheOneAroundItIsLeftOut() {
+        place(1, "Music/Albums/")
+        place(2, "Music/")
+        index.refresh()
+        leftOut.keepTaken("Music/Albums/")
+        assertEquals(listOf(uri(2)), leftOut.leaveOutFolder("Music/"))
+        assertEquals(listOf(1), known())
+        place(1, "Music/")
+        index.refresh()
+        assertEquals("moved out of it, it is left out", emptyList<Int>(), known())
+    }
+
+    @Test
+    fun aFolderTakenInBringsItsSongsAndLeavesAgainWithThem() {
+        place(1, "Music/Albums/")
+        place(2, "Music/")
+        index.refresh()
+        leftOut.leaveOutFolder("Music/")
+        leftOut.settleIn(listOf("Music/Albums/"))
+        assertEquals(listOf(uri(1)), index.readAgain().map { it.uri })
+        assertEquals(listOf(uri(1)), leftOut.settleOut(listOf("Music/Albums/")))
+        assertEquals(emptyList<String>(), leftOut.taken())
+        assertEquals("what is around it says so", listOf("Music/"), leftOut.folders())
+    }
+
+    @Test
+    fun aTapOnAFolderSettlesEverythingInIt() {
+        leftOut.leaveOutFolder("Music/A/")
+        leftOut.leaveOutFolder("Music/A/One/")
+        leftOut.leaveOutFolder("Music/Ab/")
+        leftOut.settleIn(listOf("Music/A/"))
+        assertEquals(listOf("Music/Ab/"), leftOut.folders())
+        assertEquals("nothing around it is left out", emptyList<String>(), leftOut.taken())
+        leftOut.leaveOutFolder("Music/")
+        leftOut.settleIn(listOf("Music/A/One/", "Music/B/"))
+        leftOut.leaveOutFolder("Music/A/Two/")
+        leftOut.settleOut(listOf("Music/A/"))
+        assertEquals(listOf("Music/B/"), leftOut.taken())
+        // Kept, though it says nothing else than what is around it.
+        assertEquals(listOf("Music/", "Music/A/Two/", "Music/Ab/"), leftOut.folders())
+        assertEquals(setOf("Music/"), leftOut.choices().exceptionsOut)
+        assertEquals(setOf("Music/B/"), leftOut.choices().exceptionsTaken)
+    }
+
+    @Test
+    fun oneOfSeveralFoldersThatCannotBeKeptKeepsNone() {
+        assertThrows(IllegalArgumentException::class.java) {
+            leftOut.settleOut(listOf("Music/A/", "Music/B"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            leftOut.settleIn(listOf("Music/A/", "Music/B"))
+        }
+        assertEquals(FolderChoices(), leftOut.choices())
+    }
+
+    @Test
     fun aFoldersNameIsNoPattern() {
         leftOut.leaveOutFolder("Music/a_b%/")
         assertTrue(leftOut.holds(uri(1), "Music/a_b%/"))

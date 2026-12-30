@@ -66,9 +66,14 @@ class GenreMoodDue(
     /**
      * The songs; those that were there before the app only with [includeBacklog]. A mood still to
      * be heard counts whether or not the phone is plugged in (it is work left for a charging run,
-     * SPEC-genre-mood 3); with [withoutCharger] only the work that needs none is counted.
+     * SPEC-genre-mood 3); with [withoutCharger] only the work that needs none is counted, and with
+     * [withoutLookups] only the work that asks no service (SPEC-work-offline 3).
      */
-    fun songs(includeBacklog: Boolean = true, withoutCharger: Boolean = false): List<Uri> {
+    fun songs(
+        includeBacklog: Boolean = true,
+        withoutCharger: Boolean = false,
+        withoutLookups: Boolean = false,
+    ): List<Uri> {
         val genre = genreWanted()
         val mood = moodWanted()
         if (!genre && !mood) return emptyList()
@@ -77,7 +82,7 @@ class GenreMoodDue(
             .filter { includeBacklog || it.origin != Origin.BACKLOG }
             .filter { row ->
                 val recalled = memory.recall(row.uri, row.stamp)
-                (genre && genreDue(row, recalled.genre)) ||
+                (genre && genreDue(row, recalled.genre, !withoutLookups)) ||
                     (mood && moodDue(row, recalled.mood, listening))
             }
             .filterNot { leftAlone(it.uri, it.stamp) }
@@ -125,11 +130,12 @@ class GenreMoodDue(
         }
 
     /** A genre the bar misses, found and not written, or not asked yet for a recognised song. */
-    private fun genreDue(row: IndexedSong, field: Field): Boolean =
+    private fun genreDue(row: IndexedSong, field: Field, lookups: Boolean): Boolean =
         missesGenre(row.toDetails()) &&
             !there(row.uri, row.stamp, SuggestionItem.GENRE) &&
             (field.state == FieldState.Found ||
-                (field.state == FieldState.NotYet &&
+                (lookups &&
+                    field.state == FieldState.NotYet &&
                     identities(row.uri, row.stamp) is Recalled.Found))
 
     /** An empty mood, found and not written, or still to be heard while that can be done. */
@@ -164,6 +170,8 @@ class GenreMoodStep(
      * continuation does not call it, so a door stays closed through a run's continuations).
      */
     private val breaker: ServiceBreaker? = null,
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongExtras {
     /** A model failed in this run: no more listening until [newRun]. */
     private var listeningStopped = false
@@ -203,6 +211,7 @@ class GenreMoodStep(
         val remembered = recalled.genre.takeIf { genreOpen && it.state == FieldState.Found }?.values
         val lookup = genreOpen && recalled.genre.state == FieldState.NotYet
         if (moods == null && remembered == null && !lookup) return pending
+        if (lookup) atWork.plan(WorkStep.GENRE)
         return PendingExtras {
             val inner = pending?.find() ?: ExtrasFound.Nothing
             // A service that did not answer costs the song its part of the write, not the moods
@@ -255,7 +264,10 @@ class GenreMoodStep(
         if (field.settled) return null
         val models = due.listeningWith()
         if (models == null || listeningStopped) return null
-        return heard(song, stamp, fd, models)
+        atWork.begin(WorkStep.MOOD)
+        val moods = heard(song, stamp, fd, models)
+        atWork.end(WorkStep.MOOD, StepState.of(moods != null, later = null))
+        return moods
     }
 
     private fun heard(song: Song, stamp: FileStamp, fd: Int, models: MoodModels): List<String>? {
@@ -303,14 +315,21 @@ class GenreMoodStep(
      */
     private fun lookedUp(song: Song, stamp: FileStamp): Looked {
         val identity =
-            (identities(song.uri, stamp) as? Recalled.Found)?.identity ?: return Looked.None
+            (identities(song.uri, stamp) as? Recalled.Found)?.identity
+                ?: return Looked.None.also { atWork.drop(WorkStep.GENRE) }
+        atWork.begin(WorkStep.GENRE)
         return when (val answer = lookUp(identity.recordingId, identity.release?.groupId)) {
-            is GenreLookup.TryLater -> Looked.Later(ExtrasFound.TryLater(answer.reason))
+            is GenreLookup.TryLater -> {
+                atWork.end(WorkStep.GENRE, StepState.of(found = false, answer.reason))
+                Looked.Later(ExtrasFound.TryLater(answer.reason))
+            }
             is GenreLookup.Answer -> {
                 if (answer.names.isEmpty()) {
+                    atWork.end(WorkStep.GENRE, StepState.NOTHING)
                     memory.remember(song.uri, stamp, genre = Field.asked())
                     Looked.None
                 } else {
+                    atWork.end(WorkStep.GENRE, StepState.FOUND)
                     memory.remember(
                         song.uri,
                         stamp,

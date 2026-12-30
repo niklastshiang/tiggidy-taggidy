@@ -134,3 +134,20 @@ Drawn by Claude on 2026-12-28 (`SPEC-backup.md`), **approved by the owner the sa
 8, the AcoustID key with its password, follow his addition of that day; he sees them with the pull request. `backup.html` holds eight
 boards (the tile, its page, the first start, the preview, after the restore, the files that do not fit, the key, the password),
 `backup.png` is its render. Folders and numbers are invented.
+
+## Release 13: a look into the studio (`release13/`)
+
+Drawn by Claude on 2026-12-30 (`SPEC-studio-view.md`), **approved by the owner the same day** ("Ja, so bauen"). `studio.html` holds the boards, `studio.png` is its render.
+The built view differs in one point: the measurements come before the lookups, because the job works in that order. Songs and artists are invented.
+
+## Release 13: folders (`release13/`)
+
+Drawn by Claude on 2026-12-30 (`SPEC-folders.md`), **approved by the owner the same day** ("Ja, mit beiden Richtungen"). `folders.html`
+holds five boards (the two switches, the sheet, the exceptions, one folder taken in while `Music` is off, dark), `folders.png` is its
+render. The line "1 Ordner ausgelassen" became "ausgelassen: 1 Ordner" in the app, so that it holds in every language. Folders and
+numbers are invented.
+
+## Release 13.0: a song's standing at a glance (`release13/`)
+
+Drawn by Claude on 2026-12-29 (`SPEC-song-status.md`), **approved by the owner the same day** ("Ja, so bauen"). `song-status-list.png` shows the list before and
+after, `song-status-quality.png` the marks and the quality card before and after the measurement. Songs and artists are invented.

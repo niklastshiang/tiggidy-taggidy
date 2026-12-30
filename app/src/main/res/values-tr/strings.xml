@@ -116,19 +116,38 @@
         <item quantity="other">%1$d şarkı</item>
     </plurals>
     <string name="leave_out_both">%1$s ve %2$s</string>
-    <string name="leave_out_what">Burada kapattıkların artık listende yer almaz ve uygulama onlara dokunmaz. Dosyalar olduğu gibi kalır.</string>
+    <string name="leave_out_what">Bir klasör, içindeki her şeyle birlikte sayılır. Hariç tutulanlar listende yer almaz ve uygulama onlara dokunmaz.</string>
     <string name="leave_out_failed">Kaydedilemedi. Her şey eskisi gibi.</string>
     <string name="leave_out_folders_title">Klasörler</string>
     <string name="leave_out_unreadable">Klasörler şu anda okunamıyor. Burada yalnızca Music, Download ve hariç tutulanlar var.</string>
     <string name="leave_out_is_out">Hariç: %1$s</string>
     <string name="leave_out_out">Hariç</string>
-    <string name="leave_out_with">Şununla birlikte hariç: %1$s</string>
     <string name="leave_out_show">İçindeki klasörleri göster</string>
     <string name="leave_out_hide">İçindeki klasörleri gizle</string>
-    <string name="leave_out_songs_title">Seçilen şarkılar</string>
     <string name="leave_out_songs_hint">Tek bir şarkıyı kendi menüsünden hariç tutarsın.</string>
     <string name="leave_out_bring_back">Geri getir</string>
     <string name="leave_out_bring_back_song">Geri getir: %1$s</string>
+    <string name="folders_work_title">Uygulamanın çalıştığı yerler</string>
+    <string name="folders_exceptions">İstisnalar</string>
+    <string name="folders_all">%1$s, tüm alt klasörlerle</string>
+    <string name="folders_some">%1$s, hariç: %2$s</string>
+    <string name="folders_only">Buradan yalnızca %1$s</string>
+    <string name="folders_only_songs">Buradan yalnızca %1$s, %2$s</string>
+    <string name="folders_in">Dahil</string>
+    <string name="folders_is_in">Dahil: %1$s</string>
+    <string name="folders_single_song">Tek şarkı · %1$s</string>
+    <string name="folders_leave_out">Hariç tut</string>
+    <string name="folders_leave_out_name">Hariç tut: %1$s</string>
+    <string name="folders_add_out">Klasörü hariç tut</string>
+    <string name="folders_add_in">Klasörü dahil et</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">%1$d klasörü hariç tut</item>
+        <item quantity="other">%1$d klasörü hariç tut</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">%1$d klasörü dahil et</item>
+        <item quantity="other">%1$d klasörü dahil et</item>
+    </plurals>
     <string name="tile_backup">Yedek</string>
     <string name="tile_backup_none">Henüz kaydedilmedi</string>
     <string name="tile_backup_last">Son kayıt: %1$s</string>
@@ -322,10 +341,19 @@
         <item quantity="one">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
         <item quantity="other">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d şarkı bekliyor. Eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+        <item quantity="other">%1$d şarkı bekliyor. Eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+    </plurals>
     <string name="status_network_title">Veri sınırı olmayan ağda devam edecek</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
-        <item quantity="other">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
+        <item quantity="one">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama Wi-Fi gelir gelmez bunları arar.</item>
+        <item quantity="other">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama Wi-Fi gelir gelmez bunları arar.</item>
+    </plurals>
+    <string name="status_offline_title">İnternet gelince devam edecek</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama telefon çevrimiçi olur olmaz bunları arar.</item>
+        <item quantity="other">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama telefon çevrimiçi olur olmaz bunları arar.</item>
     </plurals>
     <string name="status_both_title">Şarjda ve veri sınırı olmayan ağda devam edecek</string>
     <string name="status_done_title">Her şey akortlu</string>
@@ -402,7 +430,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Yazmaya izin ver, 1. bölüm</string>
-    <string name="setup_location_text">Sonraki adımla birlikte, uygulamanın her dosya için sormadan şarkılarına söz, etiket ve kapak yazmasını sağlar.</string>
+    <string name="setup_location_text">2. bölümle birlikte, uygulamanın her dosya için sormadan şarkılarına söz, etiket ve kapak yazmasını sağlar.</string>
     <string name="setup_location_hint_label">Android’in gösterdiği</string>
     <string name="setup_location_hint">Pencere “fotoğraflar ve videolar” için sorar. Android bu izne böyle diyor; uygulama yalnızca şarkılara dokunur. Orada tam erişimi seç.</string>
     <string name="setup_location_action">İzin ver</string>
@@ -443,15 +471,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Söz modellerini indir</string>
     <string name="setup_models_text">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_text_metered">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, mobil veriyle de.</string>
     <string name="setup_models_part_text">Uygulamanın, sözleri telefonun kendisinde eşzamanlamak için modellerin bir bölümüne daha ihtiyacı var: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Uygulamanın, sözleri telefonun kendisinde eşzamanlamak için modellerin bir bölümüne daha ihtiyacı var: %1$s, mobil veriyle de.</string>
     <string name="setup_models_action">İndir</string>
     <string name="setup_models_state_off">İndirilmedi</string>
     <string name="setup_models_state_waiting">Veri sınırı olmayan ağ bekleniyor</string>
+    <string name="setup_models_state_waiting_metered">Ağ bekleniyor</string>
     <string name="setup_models_state_waiting_part">Veri sınırı olmayan ağ bekleniyor: %1$s kaldı</string>
+    <string name="setup_models_state_waiting_part_metered">Ağ bekleniyor: %1$s kaldı</string>
     <string name="setup_models_state_downloading">İndiriliyor: %1$s/%2$s</string>
     <string name="setup_models_state_on">İndirildi</string>
     <string name="setup_genre_mood_title">Tür ve ruh hâli modelleri</string>
     <string name="setup_genre_mood_text">Uygulama, türü ve ruh hâlini telefonun kendisinde dinleyerek tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Uygulama, türü ve ruh hâlini telefonun kendisinde dinleyerek tanımak için bir kez üç model indirir: %1$s, mobil veriyle de.</string>
     <string name="setup_genre_mood_licence">Barselona’daki Music Technology Group’tan; ticari olmayan kullanım için serbest (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -512,8 +545,10 @@
     <string name="notice_models_title">Söz modelleri indirilmedi</string>
     <string name="notice_model_title">Yeni söz modeli indirilmedi</string>
     <string name="notice_models_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, mobil veriyle de.</string>
     <string name="list_genre_mood_title">Tür ve ruh hâli</string>
     <string name="list_genre_mood_text">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı yokken.</string>
+    <string name="list_genre_mood_text_metered">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, mobil veriyle de.</string>
     <string name="list_not_now">Şimdi değil</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d şarkının kilidi yazmak için açılamadı</item>
@@ -560,6 +595,7 @@
     <string name="row_meets">Ölçütleri karşılıyor</string>
     <string name="row_missing">Eksik: %1$s</string>
     <string name="row_low_quality">Ses kalitesi düşük</string>
+    <string name="row_not_measured">Ses kalitesi henüz ölçülmedi</string>
     <string name="row_low_quality_tail">ses kalitesi düşük</string>
     <string name="row_damaged">Dosya hasarlı</string>
     <string name="row_damaged_tail">dosya hasarlı</string>
@@ -657,6 +693,7 @@
     <string name="marks_declined">Senin reddettiğin. Uygulama dokunmaz; şarkı yine de ölçütleri karşılar.</string>
     <string name="marks_low_quality">Ses kalitesi düşük. Uygulama bunu değiştiremez; yalnızca daha iyi bir dosya çözüm olur.</string>
     <string name="marks_damaged">Dosya hasarlı. Uygulama onu onaramaz; yalnızca başka bir kopya çözüm olur.</string>
+    <string name="marks_not_measured">Ses kalitesi henüz ölçülmedi. Bu, telefon şarj olurken yapılır.</string>
     <string name="song_mark_met">Karşılandı</string>
     <string name="song_mark_declined">Senin reddettiğin</string>
     <string name="song_mark_low_quality">Ses kalitesi düşük</string>
@@ -668,6 +705,7 @@
     <string name="song_bar_meets">ölçütleri karşılıyor</string>
     <string name="song_bar_low_quality">ses kalitesi düşük</string>
     <string name="song_bar_damaged">dosya hasarlı</string>
+    <string name="song_bar_not_measured">ses kalitesi henüz ölçülmedi</string>
     <plurals name="song_bar_declined">
         <item quantity="one">senin reddettiğin: %1$s</item>
         <item quantity="other">senin reddettiğin: %1$s</item>
@@ -801,6 +839,7 @@
     <string name="song_quality_ok">İyi</string>
     <string name="song_quality_low">Düşük</string>
     <string name="song_quality_damaged">Hasarlı</string>
+    <string name="song_quality_not_measured">Henüz ölçülmedi</string>
     <string name="song_quality_show">Ayrıntıları göster</string>
     <string name="song_quality_hide">Ayrıntıları gizle</string>
     <plurals name="song_unit_bit">
@@ -907,6 +946,7 @@
     <string name="song_check_none">Hasar ve sahte kalite: hiçbir şey bulunamadı.</string>
     <string name="song_check_none_unmeasured">Hasar ve sahte kalite: hiçbir şey bulunamadı; spektrum ölçülemedi.</string>
     <string name="song_check_not_yet">Hasar ve sahte kalite: henüz kontrol edilmedi (şarj sırasında yapılır).</string>
+    <string name="song_check_at_the_charger">Telefon şarj olmaya başlayınca yapılır.</string>
     <string name="song_check_cannot">Hasar ve sahte kalite: bu biçimde kontrol edilemiyor.</string>
 
     <!-- Settings -->
@@ -980,7 +1020,14 @@
     <string name="settings_work_metered">“Şimdi işle” mobil veri kullanabilir</string>
     <string name="settings_work_metered_off">Kapalı: aramalar veri sınırı olmayan ağı bekler.</string>
     <string name="settings_work_metered_on">Açık: o çalışmadaki aramalar veri sınırı olan ağı kullanabilir.</string>
+    <string name="settings_work_metered_anyway">Kapalı: bu aramalar yine de mobil veri kullanabilir, çünkü otomatik aramalar kullanabilir.</string>
+    <string name="settings_lookups_metered">Otomatik aramalar mobil veri kullanabilir</string>
+    <string name="settings_lookups_metered_off">Kapalı: uygulama kendiliğinden başladığında yalnızca veri sınırı olmayan ağda arar.</string>
+    <string name="settings_lookups_metered_on">Açık: sözler, etiketler ve kapaklar mobil veriyle de aranır.</string>
     <string name="settings_models_title">Söz modelleri</string>
+    <string name="settings_models_metered">Modelleri mobil veriyle de indir</string>
+    <string name="settings_models_metered_off">Kapalı: indirme veri sınırı olmayan ağı bekler.</string>
+    <string name="settings_models_metered_on">Açık: indirme mobil veriyi de kullanabilir.</string>
     <string name="settings_model_aligner">Eşzamanlama (MMS)</string>
     <string name="settings_model_separation">Vokal ayırma (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -996,6 +1043,7 @@
     <string name="model_problem_wrong_next">Uygulama onu attı. Bir kez daha denemek için İndir düğmesine dokun. Yine olmazsa yalnızca bir uygulama güncellemesi çözüm olur.</string>
     <string name="model_problem_interrupted">indirme yarıda kesildi</string>
     <string name="model_problem_interrupted_next">Gelen kısım saklanır. Veri sınırı olmayan bir ağ olur olmaz uygulama kendiliğinden devam eder.</string>
+    <string name="model_problem_interrupted_next_metered">Gelen kısım saklanır. Bir ağ olur olmaz uygulama kendiliğinden devam eder.</string>
     <string name="model_problem_space">yeterli yer yok</string>
     <string name="model_problem_space_next">Telefonda yer aç. Ardından uygulama kendiliğinden devam eder.</string>
     <string name="model_problem_other">indirme başarılı olmadı</string>
@@ -1003,6 +1051,7 @@
     <string name="settings_model_delete">Modelleri sil</string>
     <string name="settings_consent_title">Söz modelleri indirilsin mi?</string>
     <string name="settings_consent_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). İndirme böyle bir ağ olduğunda başlar.</string>
+    <string name="settings_consent_text_metered">%1$s, mobil veriyle de. İndirme bir ağ olduğunda başlar.</string>
     <string name="notice_storage_short">Az yer kaldı: şarkılar değiştirilemiyor</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, ticari olmayan. KTibow’un HTD_16k modeli: MIT olarak belirtilmiş ama lisans metni olmadan yayımlanmış. Öğrendiği modellerin lisansları belirsiz, ticari olmayabilir.</string>
     <string name="settings_delete_title">Söz modelleri silinsin mi?</string>
@@ -1020,6 +1069,7 @@
     <string name="settings_gm_consent_licence">Lisans</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · ticari olmayan</string>
     <string name="settings_gm_consent_wifi">Yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). Modelleri istediğin zaman silebilirsin.</string>
+    <string name="settings_gm_consent_metered">Mobil veriyle de. Modelleri istediğin zaman silebilirsin.</string>
     <string name="settings_gm_delete_title">Tür ve ruh hâli modelleri silinsin mi?</string>
     <string name="settings_gm_delete_text">Boşalacak yer: %1$s. Modeller yeniden indirilene kadar tür ve ruh hâli telefonda tanınmaz.</string>
     <string name="settings_undo_title">Geri al</string>
@@ -1028,6 +1078,39 @@
     <string name="settings_undo_delete">Geri alma verilerini sil</string>
     <string name="settings_undo_delete_title">Geri alma verileri silinsin mi?</string>
     <string name="settings_undo_delete_text">Boşalacak yer: %1$s. Uygulamanın şimdiye kadar değiştirdikleri artık geri alınamaz ve şarkılar için bulunan kapaklar unutulur.</string>
+    <string name="studio_title">Stüdyoda</string>
+    <string name="studio_open">Neler olduğunu göster</string>
+    <string name="studio_next">Sırada</string>
+    <string name="studio_finished">Az önce bitti</string>
+    <string name="studio_changed_last">Son değişenler</string>
+    <string name="studio_unchanged">Hiçbir şey değişmedi</string>
+    <string name="studio_suggested">Bekleyen öneriler var</string>
+    <string name="studio_details">Tüm ayrıntılar</string>
+    <string name="studio_missing">Henüz eksik</string>
+    <string name="studio_wifi">Wi-Fi</string>
+    <string name="studio_lyrics">şarkı sözleri</string>
+    <string name="studio_tags">etiketler</string>
+    <string name="studio_measuring">Ölçülüyor: %1$s</string>
+    <string name="studio_mood_now">Ruh hâli dinleniyor</string>
+    <string name="studio_lyrics_now">Şarkı sözleri aranıyor</string>
+    <string name="studio_tags_now">Etiketler aranıyor</string>
+    <string name="studio_cover_now">Kapak aranıyor</string>
+    <string name="studio_genre_now">Tür aranıyor</string>
+    <string name="studio_save_now">Sonuç kaydediliyor</string>
+    <string name="studio_measured">Ölçüldü: %1$s</string>
+    <string name="studio_mood_done">Ruh hâli anlaşıldı</string>
+    <string name="studio_lyrics_done">Şarkı sözleri bulundu</string>
+    <string name="studio_tags_done">Etiketler bulundu</string>
+    <string name="studio_cover_done">Kapak bulundu</string>
+    <string name="studio_genre_done">Tür bulundu</string>
+    <string name="studio_step_nothing">%1$s: hiçbir şey bulunamadı</string>
+    <string name="studio_step_later">%1$s: yanıt yok, daha sonra yeniden denenecek</string>
+    <string name="studio_step_network">%1$s: ağ bekleniyor</string>
+    <string name="studio_internet">İnternet</string>
+    <plurals name="studio_more">
+        <item quantity="one">ve %1$d şarkı daha</item>
+        <item quantity="other">ve %1$d şarkı daha</item>
+    </plurals>
     <string name="settings_status_title">Uygulama ne yapıyor</string>
     <string name="status_details_phone">Telefon</string>
     <string name="status_details_charger">Şarj cihazı</string>
@@ -1051,6 +1134,7 @@
     <string name="status_details_job_periodic">Düzenli kontrol</string>
     <string name="status_details_job_follow_up">Devamı</string>
     <string name="status_details_job_charging">Şarj çalışması</string>
+    <string name="status_details_job_lookups">Arama çalışması</string>
     <string name="status_details_job_not_queued">Planlanan yok</string>
     <string name="status_details_job_enqueued">Başlamayı bekliyor</string>
     <string name="status_details_job_running">Şu anda çalışıyor</string>
@@ -1092,6 +1176,7 @@
     <string name="status_details_row_manual">Sen başlattın</string>
     <string name="status_details_row_follow_up">Devam çalışması planlandı</string>
     <string name="status_details_row_charging">Şarj çalışması planlandı</string>
+    <string name="status_details_row_lookups">Arama çalışması planlandı</string>
     <string name="status_details_why_plugged">Şarj çalışması planlanmadı: telefon zaten şarj oluyor ve düzenli çalışma nasılsa geliyor.</string>
     <string name="status_details_why_nothing">Başka çalışma gerekmiyor: yapılacak bir şey kalmadı.</string>
     <string name="status_details_why_manual">Başka çalışma planlanmadı: bunu sen başlattın.</string>
@@ -1587,6 +1672,17 @@
     <string name="news_12_1_catcher">İnceden kalına</string>
     <string name="news_12_1_1_title">Yazı istediğin kadar kalın</string>
     <string name="news_12_1_1_text">Yazının artık üç kalınlığı var: İnce, Orta veya Kalın. Ayarlarda “Görünüm” altında seçersin.</string>
+    <string name="news_13_0_catcher">Wi-Fi mı? Neden bekleyelim?</string>
+    <string name="news_13_0_1_title">İnternetsiz de çalışır</string>
+    <string name="news_13_0_1_text">Ruh hâli, BPM ve ses yüksekliği artık Wi-Fi beklemez. Yalnızca söz, etiket ve kapak aramaları bekler; ayarlarda mobil veriye izin verirsen onlar da beklemez.</string>
+    <string name="news_13_0_2_title">Çek ve başlat</string>
+    <string name="news_13_0_2_text">Şarkılarını aşağı çek, uygulama işe koyulsun. Bu pil harcayacaksa önce sorar.</string>
+    <string name="news_13_0_3_title">Stüdyoya bir bakış</string>
+    <string name="news_13_0_3_text">“Şarkılar stüdyoda” kartına dokun; hangi şarkının işlendiğini, ne bulunduğunu ve sırada ne olduğunu gör.</string>
+    <string name="news_13_0_4_title">Bitenler bir bakışta</string>
+    <string name="news_13_0_4_text">Bir onay işareti biten şarkıları gösterir. Ses kalitesi ölçülene kadar gri kalır.</string>
+    <string name="news_13_0_5_title">Klasörler artık kolay</string>
+    <string name="news_13_0_5_text">Music ve Download için birer anahtar var, içlerindeki her şeyle birlikte. İstisnaları altına eklersin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>
@@ -1658,7 +1754,7 @@
     <string name="find_existing">eski kitaplık arşiv hepsi pil</string>
     <string name="find_interval">saat zaman aralık sıklık pil arka plan</string>
     <string name="find_metered">Wi-Fi internet kota mobil veri dolaşım 5G</string>
-    <string name="find_leave_out">yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
+    <string name="find_leave_out">hariç tutulanlar dahil yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
     <string name="find_acoustid">parmak izi tanıma Shazam hesap anahtar</string>
     <string name="find_colours">tema tasarım renk koyu açık vurgu</string>
     <string name="find_thickness">yazı tipi harf font metin</string>

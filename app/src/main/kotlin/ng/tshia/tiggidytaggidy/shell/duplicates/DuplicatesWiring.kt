@@ -26,6 +26,8 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.quality.deep
+import ng.tshia.tiggidytaggidy.shell.awaitsMeasuring
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.list.BarViews
@@ -37,15 +39,17 @@ fun duplicateFiles(context: Context, database: QueueDatabase): () -> List<Duplic
     val index = SongIndex(database)
     val queue = SongQueue(database)
     val quality = QualityMemory(database)
-    val views = BarViews(quality::deep)
+    val views = BarViews(quality::recall)
     val settings = settingsStore(context)
     return {
         val folders = queue.all().associate { it.uri to it.relativePath }
         val now = settings.snapshot()
         views.of(index.all(), now.barItems, now.coverQuality, now.coverSwitches).map { (song, view)
             ->
-            val verdict = qualityVerdict(song.file, quality.deep(song.uri, song.stamp))
-            duplicateFile(song, folders[song.uri].orEmpty(), verdict, view)
+            val examined = quality.recall(song.uri, song.stamp)
+            val verdict = qualityVerdict(song.file, examined.deep)
+            val open = awaitsMeasuring(examined, song.file.codec, verdict.light)
+            duplicateFile(song, folders[song.uri].orEmpty(), verdict, view, open)
         }
     }
 }

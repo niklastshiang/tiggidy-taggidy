@@ -127,19 +127,40 @@
         <item quantity="other">%1$d brani</item>
     </plurals>
     <string name="leave_out_both">%1$s e %2$s</string>
-    <string name="leave_out_what">Ciò che qui è disattivato non è più nel tuo elenco e l’app non lo tocca. I file restano come sono.</string>
+    <string name="leave_out_what">Una cartella vale con tutto ciò che contiene. Ciò che è escluso non è nel tuo elenco e l’app non lo tocca.</string>
     <string name="leave_out_failed">Impossibile salvare. È tutto come prima.</string>
     <string name="leave_out_folders_title">Cartelle</string>
     <string name="leave_out_unreadable">Al momento le cartelle non si possono leggere. Qui ci sono solo Music, Download e ciò che è escluso.</string>
     <string name="leave_out_is_out">Escluso: %1$s</string>
     <string name="leave_out_out">Escluso</string>
-    <string name="leave_out_with">Escluso con %1$s</string>
     <string name="leave_out_show">Mostra le sottocartelle</string>
     <string name="leave_out_hide">Nascondi le sottocartelle</string>
-    <string name="leave_out_songs_title">Singoli brani</string>
     <string name="leave_out_songs_hint">Un singolo brano si esclude dal suo menu.</string>
     <string name="leave_out_bring_back">Riammetti</string>
     <string name="leave_out_bring_back_song">Riammetti %1$s</string>
+    <string name="folders_work_title">Dove lavora l’app</string>
+    <string name="folders_exceptions">Eccezioni</string>
+    <string name="folders_all">%1$s, con tutte le sottocartelle</string>
+    <string name="folders_some">%1$s, escluso: %2$s</string>
+    <string name="folders_only">Solo %1$s da qui</string>
+    <string name="folders_only_songs">Solo %1$s da qui, %2$s</string>
+    <string name="folders_in">Incluso</string>
+    <string name="folders_is_in">Incluso: %1$s</string>
+    <string name="folders_single_song">Singolo brano · %1$s</string>
+    <string name="folders_leave_out">Escludi</string>
+    <string name="folders_leave_out_name">Escludi %1$s</string>
+    <string name="folders_add_out">Escludi una cartella</string>
+    <string name="folders_add_in">Includi una cartella</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Escludi %1$d cartella</item>
+        <item quantity="many">Escludi %1$d cartelle</item>
+        <item quantity="other">Escludi %1$d cartelle</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Includi %1$d cartella</item>
+        <item quantity="many">Includi %1$d cartelle</item>
+        <item quantity="other">Includi %1$d cartelle</item>
+    </plurals>
     <string name="tile_backup">Backup</string>
     <string name="tile_backup_none">Non ancora salvato</string>
     <string name="tile_backup_last">Ultimo: %1$s</string>
@@ -344,11 +365,22 @@
         <item quantity="many">%1$d brani aspettano. Ricerche, sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
         <item quantity="other">%1$d brani aspettano. Ricerche, sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d brano aspetta. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+        <item quantity="many">%1$d brani aspettano. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+        <item quantity="other">%1$d brani aspettano. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+    </plurals>
     <string name="status_network_title">Si riprende con una rete senza limiti di dati</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d brano aspetta. L’app continua appena c’è il Wi-Fi.</item>
-        <item quantity="many">%1$d brani aspettano. L’app continua appena c’è il Wi-Fi.</item>
-        <item quantity="other">%1$d brani aspettano. L’app continua appena c’è il Wi-Fi.</item>
+        <item quantity="one">%1$d brano aspetta testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+        <item quantity="many">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+        <item quantity="other">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Si riprende con Internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d brano aspetta testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
+        <item quantity="many">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
+        <item quantity="other">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
     </plurals>
     <string name="status_both_title">Si riprende con il caricabatterie e una rete senza limiti di dati</string>
     <string name="status_done_title">Tutto intonato</string>
@@ -434,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Consenti la scrittura, parte 1</string>
-    <string name="setup_location_text">Insieme al passaggio successivo, permette all’app di scrivere testi, tag e copertine nei tuoi brani senza chiedere per ogni file.</string>
+    <string name="setup_location_text">Insieme alla parte 2, permette all’app di scrivere testi, tag e copertine nei tuoi brani senza chiedere per ogni file.</string>
     <string name="setup_location_hint_label">Cosa mostra Android</string>
     <string name="setup_location_hint">La finestra parla di “foto e video”. È così che Android chiama questa autorizzazione; l’app tocca solo i brani. Scegli l’accesso completo.</string>
     <string name="setup_location_action">Consenti</string>
@@ -475,15 +507,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Scarica i modelli per i testi</string>
     <string name="setup_models_text">Per sincronizzare i testi direttamente sul telefono, l’app scarica una volta due modelli: %1$s, solo con una rete senza limiti di dati (di solito il Wi-Fi).</string>
+    <string name="setup_models_text_metered">Per sincronizzare i testi direttamente sul telefono, l’app scarica una volta due modelli: %1$s, anche con i dati mobili.</string>
     <string name="setup_models_part_text">Per sincronizzare i testi direttamente sul telefono, all’app manca ancora una parte dei modelli: %1$s, solo con una rete senza limiti di dati (di solito il Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Per sincronizzare i testi direttamente sul telefono, all’app manca ancora una parte dei modelli: %1$s, anche con i dati mobili.</string>
     <string name="setup_models_action">Scarica</string>
     <string name="setup_models_state_off">Non scaricati</string>
     <string name="setup_models_state_waiting">In attesa di una rete senza limiti di dati</string>
+    <string name="setup_models_state_waiting_metered">In attesa di una rete</string>
     <string name="setup_models_state_waiting_part">In attesa di una rete senza limiti di dati: ancora %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">In attesa di una rete: ancora %1$s</string>
     <string name="setup_models_state_downloading">Download: %1$s di %2$s</string>
     <string name="setup_models_state_on">Scaricati</string>
     <string name="setup_genre_mood_title">Modelli per genere e atmosfera</string>
     <string name="setup_genre_mood_text">Per riconoscere genere e atmosfera all’ascolto direttamente sul telefono, l’app scarica una volta tre modelli: %1$s, solo con una rete senza limiti di dati (di solito il Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Per riconoscere genere e atmosfera all’ascolto direttamente sul telefono, l’app scarica una volta tre modelli: %1$s, anche con i dati mobili.</string>
     <string name="setup_genre_mood_licence">Del Music Technology Group, Barcellona; liberi per uso non commerciale (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -545,8 +582,10 @@
     <string name="notice_models_title">Modelli per i testi non scaricati</string>
     <string name="notice_model_title">Nuovo modello per i testi non scaricato</string>
     <string name="notice_models_text">%1$s, solo con una rete senza limiti di dati (di solito il Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, anche con i dati mobili.</string>
     <string name="list_genre_mood_title">Genere e atmosfera</string>
     <string name="list_genre_mood_text">Per riconoscere genere e atmosfera sul telefono, l’app scarica una volta tre modelli: %1$s, solo senza limiti di dati.</string>
+    <string name="list_genre_mood_text_metered">Per riconoscere genere e atmosfera sul telefono, l’app scarica una volta tre modelli: %1$s, anche con i dati mobili.</string>
     <string name="list_not_now">Non ora</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">Impossibile sbloccare %1$d brano per la scrittura</item>
@@ -599,6 +638,7 @@
     <string name="row_meets">Soddisfa i criteri</string>
     <string name="row_missing">Manca: %1$s</string>
     <string name="row_low_quality">La qualità audio è bassa</string>
+    <string name="row_not_measured">Qualità audio non ancora misurata</string>
     <string name="row_low_quality_tail">qualità audio bassa</string>
     <string name="row_damaged">Il file è danneggiato</string>
     <string name="row_damaged_tail">file danneggiato</string>
@@ -703,6 +743,7 @@
     <string name="marks_declined">Rifiutato da te. L’app lo lascia stare; il brano soddisfa comunque i criteri.</string>
     <string name="marks_low_quality">La qualità audio è bassa. L’app non può cambiarla; serve un file migliore.</string>
     <string name="marks_damaged">Il file è danneggiato. L’app non può ripararlo; serve un’altra copia.</string>
+    <string name="marks_not_measured">La qualità audio non è ancora stata misurata. Avviene mentre il telefono è in carica.</string>
     <string name="song_mark_met">Soddisfatto</string>
     <string name="song_mark_declined">Rifiutato da te</string>
     <string name="song_mark_low_quality">La qualità audio è bassa</string>
@@ -714,6 +755,7 @@
     <string name="song_bar_meets">soddisfa i criteri</string>
     <string name="song_bar_low_quality">la qualità audio è bassa</string>
     <string name="song_bar_damaged">il file è danneggiato</string>
+    <string name="song_bar_not_measured">qualità audio non ancora misurata</string>
     <plurals name="song_bar_declined">
         <item quantity="one">rifiutato da te: %1$s</item>
         <item quantity="many">rifiutati da te: %1$s</item>
@@ -862,6 +904,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Bassa</string>
     <string name="song_quality_damaged">Danneggiato</string>
+    <string name="song_quality_not_measured">Non ancora misurata</string>
     <string name="song_quality_show">Mostra dettagli</string>
     <string name="song_quality_hide">Nascondi dettagli</string>
     <plurals name="song_unit_bit">
@@ -970,6 +1013,7 @@
     <string name="song_check_none">Danni e qualità fasulla: niente di trovato.</string>
     <string name="song_check_none_unmeasured">Danni e qualità fasulla: niente di trovato; lo spettro non si è potuto misurare.</string>
     <string name="song_check_not_yet">Danni e qualità fasulla: non ancora controllato (avviene durante la carica).</string>
+    <string name="song_check_at_the_charger">Avviene appena il telefono è in carica.</string>
     <string name="song_check_cannot">Danni e qualità fasulla: controllo non possibile per questo formato.</string>
 
     <!-- Settings -->
@@ -1043,7 +1087,14 @@
     <string name="settings_work_metered">“Elabora ora” può usare i dati mobili</string>
     <string name="settings_work_metered_off">Disattivato: le ricerche aspettano una rete senza limiti di dati.</string>
     <string name="settings_work_metered_on">Attivato: le ricerche di quella passata possono usare una rete con limiti di dati.</string>
+    <string name="settings_work_metered_anyway">Disattivato: queste ricerche possono comunque usare i dati mobili, perché quelle automatiche possono.</string>
+    <string name="settings_lookups_metered">Le ricerche automatiche possono usare i dati mobili</string>
+    <string name="settings_lookups_metered_off">Disattivato: quando parte da sola, l’app cerca solo su una rete senza limiti di dati.</string>
+    <string name="settings_lookups_metered_on">Attivato: testi, tag e copertine si cercano anche con i dati mobili.</string>
     <string name="settings_models_title">Modelli per i testi</string>
+    <string name="settings_models_metered">Scarica i modelli anche con i dati mobili</string>
+    <string name="settings_models_metered_off">Disattivato: il download aspetta una rete senza limiti di dati.</string>
+    <string name="settings_models_metered_on">Attivato: il download può usare anche i dati mobili.</string>
     <string name="settings_model_aligner">Sincronizzazione (MMS)</string>
     <string name="settings_model_separation">Separazione della voce (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1059,6 +1110,7 @@
     <string name="model_problem_wrong_next">L’app lo ha scartato. Tocca Scarica per riprovare. Se non riesce di nuovo, può aiutare solo un aggiornamento dell’app.</string>
     <string name="model_problem_interrupted">il download è stato interrotto</string>
     <string name="model_problem_interrupted_next">Ciò che è arrivato viene conservato. L’app continua da sola appena c’è una rete senza limiti di dati.</string>
+    <string name="model_problem_interrupted_next_metered">Ciò che è arrivato viene conservato. L’app continua da sola appena c’è una rete.</string>
     <string name="model_problem_space">spazio insufficiente</string>
     <string name="model_problem_space_next">Libera spazio sul telefono. Poi l’app continua da sola.</string>
     <string name="model_problem_other">il download non è riuscito</string>
@@ -1066,6 +1118,7 @@
     <string name="settings_model_delete">Elimina i modelli</string>
     <string name="settings_consent_title">Scaricare i modelli per i testi?</string>
     <string name="settings_consent_text">%1$s, solo con una rete senza limiti di dati (di solito il Wi-Fi). Il download parte appena c’è una rete così.</string>
+    <string name="settings_consent_text_metered">%1$s, anche con i dati mobili. Il download parte appena c’è una rete.</string>
     <string name="notice_storage_short">Spazio quasi esaurito: impossibile modificare i brani</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non commerciale. HTD_16k di KTibow: dichiarato MIT, ma pubblicato senza testo di licenza. Le licenze dei modelli da cui ha imparato non sono chiare, forse non commerciali.</string>
     <string name="settings_delete_title">Eliminare i modelli per i testi?</string>
@@ -1083,6 +1136,7 @@
     <string name="settings_gm_consent_licence">Licenza</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · non commerciale</string>
     <string name="settings_gm_consent_wifi">Solo con una rete senza limiti di dati (di solito il Wi-Fi). Puoi eliminare i modelli in qualsiasi momento.</string>
+    <string name="settings_gm_consent_metered">Anche con i dati mobili. Puoi eliminare i modelli in qualsiasi momento.</string>
     <string name="settings_gm_delete_title">Eliminare i modelli per genere e atmosfera?</string>
     <string name="settings_gm_delete_text">Si liberano %1$s. Genere e atmosfera non verranno riconosciuti sul telefono finché i modelli non verranno scaricati di nuovo.</string>
     <string name="settings_undo_title">Ripristina</string>
@@ -1091,6 +1145,40 @@
     <string name="settings_undo_delete">Elimina i dati di ripristino</string>
     <string name="settings_undo_delete_title">Eliminare i dati di ripristino?</string>
     <string name="settings_undo_delete_text">Si liberano %1$s. Ciò che l’app ha modificato finora non si potrà più ripristinare e le copertine trovate per i brani verranno dimenticate.</string>
+    <string name="studio_title">In studio</string>
+    <string name="studio_open">Mostra che cosa succede</string>
+    <string name="studio_next">A seguire</string>
+    <string name="studio_finished">Appena finiti</string>
+    <string name="studio_changed_last">Ultime modifiche</string>
+    <string name="studio_unchanged">Nessuna modifica</string>
+    <string name="studio_suggested">Ci sono suggerimenti in attesa</string>
+    <string name="studio_details">Tutti i dettagli</string>
+    <string name="studio_missing">Manca ancora</string>
+    <string name="studio_wifi">Wi-Fi</string>
+    <string name="studio_lyrics">testo</string>
+    <string name="studio_tags">tag</string>
+    <string name="studio_measuring">Misurazione in corso: %1$s</string>
+    <string name="studio_mood_now">Ascolto dell’atmosfera</string>
+    <string name="studio_lyrics_now">Ricerca del testo</string>
+    <string name="studio_tags_now">Ricerca dei tag</string>
+    <string name="studio_cover_now">Ricerca della copertina</string>
+    <string name="studio_genre_now">Ricerca del genere</string>
+    <string name="studio_save_now">Salvataggio del risultato</string>
+    <string name="studio_measured">Misurato: %1$s</string>
+    <string name="studio_mood_done">Atmosfera riconosciuta</string>
+    <string name="studio_lyrics_done">Testo trovato</string>
+    <string name="studio_tags_done">Tag trovati</string>
+    <string name="studio_cover_done">Copertina trovata</string>
+    <string name="studio_genre_done">Genere trovato</string>
+    <string name="studio_step_nothing">%1$s: non è stato trovato nulla</string>
+    <string name="studio_step_later">%1$s: nessuna risposta, si riprova più tardi</string>
+    <string name="studio_step_network">%1$s: in attesa di una rete</string>
+    <string name="studio_internet">Internet</string>
+    <plurals name="studio_more">
+        <item quantity="one">e %1$d altro brano</item>
+        <item quantity="many">e %1$d altri brani</item>
+        <item quantity="other">e %1$d altri brani</item>
+    </plurals>
     <string name="settings_status_title">Cosa sta facendo l’app</string>
     <string name="status_details_phone">Il telefono</string>
     <string name="status_details_charger">Caricabatterie</string>
@@ -1114,6 +1202,7 @@
     <string name="status_details_job_periodic">Controllo regolare</string>
     <string name="status_details_job_follow_up">Proseguimento</string>
     <string name="status_details_job_charging">Passata durante la carica</string>
+    <string name="status_details_job_lookups">Passata per le ricerche</string>
     <string name="status_details_job_not_queued">Niente in programma</string>
     <string name="status_details_job_enqueued">In attesa di partire</string>
     <string name="status_details_job_running">In corso</string>
@@ -1156,6 +1245,7 @@
     <string name="status_details_row_manual">Avviata da te</string>
     <string name="status_details_row_follow_up">Passata successiva in programma</string>
     <string name="status_details_row_charging">Passata durante la carica in programma</string>
+    <string name="status_details_row_lookups">Passata per le ricerche in programma</string>
     <string name="status_details_why_plugged">Nessuna passata in programma per la carica: il telefono è già in carica e la passata regolare avviene comunque.</string>
     <string name="status_details_why_nothing">Non serve un’altra passata: non resta niente da fare.</string>
     <string name="status_details_why_manual">Nessun’altra passata in programma: questa l’hai avviata tu.</string>
@@ -1682,6 +1772,17 @@
     <string name="news_12_1_catcher">Dal sottile allo spesso</string>
     <string name="news_12_1_1_title">Testo spesso quanto vuoi</string>
     <string name="news_12_1_1_text">Ora il testo ha tre spessori: Sottile, Medio o Spesso. Lo scegli nelle impostazioni, in “Aspetto”.</string>
+    <string name="news_13_0_catcher">Wi-Fi? Perché aspettare?</string>
+    <string name="news_13_0_1_title">Funziona senza internet</string>
+    <string name="news_13_0_1_text">Atmosfera, BPM e volume non aspettano più il Wi-Fi. Lo aspettano solo le ricerche di testi, tag e copertine, a meno che tu non consenta i dati mobili nelle impostazioni.</string>
+    <string name="news_13_0_2_title">Trascina e via</string>
+    <string name="news_13_0_2_text">Trascina i brani verso il basso e l’app si mette al lavoro. Se consuma batteria, prima chiede.</string>
+    <string name="news_13_0_3_title">Uno sguardo in studio</string>
+    <string name="news_13_0_3_text">Tocca la scheda “Brani in studio” per vedere quale brano è in lavorazione, che cosa è stato trovato e che cosa viene dopo.</string>
+    <string name="news_13_0_4_title">Finiti, a colpo d’occhio</string>
+    <string name="news_13_0_4_text">Una spunta indica i brani finiti. La qualità audio resta grigia finché non viene misurata.</string>
+    <string name="news_13_0_5_title">Cartelle più semplici</string>
+    <string name="news_13_0_5_text">Music e Download hanno un interruttore ciascuna, con tutto ciò che contengono. Le eccezioni le aggiungi sotto.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>
@@ -1754,7 +1855,7 @@
     <string name="find_existing">vecchi libreria tutti batteria</string>
     <string name="find_interval">ora programma intervallo frequenza batteria background</string>
     <string name="find_metered">Wi-Fi internet traffico dati mobili roaming 5G</string>
-    <string name="find_leave_out">ignorare escludere nascondere cartella WhatsApp audiolibri podcast</string>
+    <string name="find_leave_out">esclusioni includere ignorare escludere nascondere cartella WhatsApp audiolibri podcast</string>
     <string name="find_acoustid">impronta riconoscere identificare Shazam account chiave</string>
     <string name="find_colours">tema design colore scuro chiaro accento</string>
     <string name="find_thickness">carattere scrittura lettere grassetto fine</string>

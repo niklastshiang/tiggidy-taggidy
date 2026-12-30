@@ -149,6 +149,22 @@ private fun Line(text: String) {
     )
 }
 
+/**
+ * Whether pulling the list down opens the dialog instead of starting at once (SPEC-pull-to-start
+ * 3): something works already ([working] is the job, the progress card the service), nothing would
+ * start for lack of charge, or songs that wait for timing would cost battery.
+ */
+internal fun pullAsksFirst(
+    state: ListState,
+    working: Boolean,
+    lowWithoutCharger: Boolean,
+    charging: Boolean,
+): Boolean =
+    working ||
+        state.progress != null ||
+        lowWithoutCharger ||
+        (!charging && state.waitingForAlignment > 0)
+
 /** One line of the dialog: a string (with the number it names, if any) or a plural. */
 internal sealed interface SyncLine {
     data class Str(@StringRes val text: Int, val argument: Int? = null) : SyncLine

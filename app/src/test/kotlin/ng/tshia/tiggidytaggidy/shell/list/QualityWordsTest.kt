@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
+import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -42,6 +43,7 @@ class QualityWordsTest {
 
     private enum class Kind {
         NONE,
+        OPEN,
         LOW,
         DAMAGED,
     }
@@ -61,7 +63,7 @@ class QualityWordsTest {
         listOf(
             Row("metadata red, not checked", redMp3, none, Kind.LOW),
             Row("metadata red, checked", redMp3, damaged(0u), Kind.LOW),
-            Row("green, not checked", greenFlac, none, Kind.NONE),
+            Row("green, not checked", greenFlac, none, Kind.OPEN),
             Row("spectrum ends early", greenFlac, DeepCheck.Checked(16_100u, 0u, false), Kind.LOW),
             Row("one damaged place", greenFlac, damaged(1u), Kind.NONE),
             Row("nine damaged places", greenFlac, damaged(9u), Kind.NONE),
@@ -79,7 +81,11 @@ class QualityWordsTest {
         )
 
     private fun view(row: Row) =
-        BarViews(deep = { _, _ -> row.deep })
+        BarViews(
+                examined = { _, _ ->
+                    (row.deep as? DeepCheck.Checked)?.let { Examined.Done(it) } ?: Examined.NotYet
+                },
+            )
             .of(
                 listOf(TestRows.complete(1, 100).copy(file = row.facts)),
                 listOf(BarItem.QUALITY),
@@ -99,6 +105,7 @@ class QualityWordsTest {
             deepCheck = verdict.deepCheck,
             // A format the check cannot read says so; the headline must not turn low or damaged.
             cannotBeChecked = row.facts.codec == Codec.OPUS,
+            awaitsMeasuring = row.kind == Kind.OPEN,
         )
     }
 
@@ -141,7 +148,7 @@ class QualityWordsTest {
         return said
     }
 
-    private fun say(low: String, damaged: String) {
+    private fun say(low: String, damaged: String, open: String) {
         val said = saidByRow()
         for (row in rows) {
             val view = view(row)
@@ -149,6 +156,7 @@ class QualityWordsTest {
             val expectedState =
                 when (row.kind) {
                     Kind.NONE -> MarkState.MET
+                    Kind.OPEN -> MarkState.NOT_MEASURED
                     Kind.LOW -> MarkState.LOW_QUALITY
                     Kind.DAMAGED -> MarkState.DAMAGED
                 }
@@ -159,9 +167,17 @@ class QualityWordsTest {
                         .copy(marks = view.marks, gaps = view.gaps, meetsBar = view.meets),
                 )
             when (row.kind) {
-                Kind.NONE -> {
+                Kind.NONE,
+                Kind.OPEN -> {
                     assertNull(row.name, here.tail)
-                    assertEquals(row.name, RowLead.Meets, only.lead)
+                    val lead = if (row.kind == Kind.NONE) RowLead.Meets else RowLead.NotMeasured
+                    assertEquals(row.name, lead, only.lead)
+                    if (row.kind == Kind.OPEN) {
+                        for (text in
+                            listOf(here.summary, here.legend, here.spoken, here.headline)) {
+                            assertTrue("${row.name} says $open: $text", open in text.orEmpty())
+                        }
+                    }
                     for (text in listOf(here.summary, here.card.orEmpty(), here.headline)) {
                         assertFalse("${row.name}: $text", low in text || damaged in text)
                     }
@@ -194,12 +210,12 @@ class QualityWordsTest {
 
     @Test
     fun everyWordFollowsTheVerdictInEveryRowOfTheTable() {
-        say("low", "damaged")
+        say("low", "damaged", "measured yet")
     }
 
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun everyGermanWordFollowsTheVerdictInEveryRowOfTheTable() {
-        say("niedrig", "beschädigt")
+        say("niedrig", "beschädigt", "nicht gemessen")
     }
 }

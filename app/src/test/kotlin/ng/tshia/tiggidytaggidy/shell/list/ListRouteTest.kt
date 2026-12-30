@@ -1,7 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.BatteryManager
 import android.provider.Settings
 import android.text.format.Formatter
 import androidx.activity.ComponentActivity
@@ -14,12 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.CoroutineScope
@@ -237,6 +242,28 @@ class ListRouteTest {
         compose.waitForIdle()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancels)
+    }
+
+    @Test
+    fun aPullLooksForNewSongsAndStartsTheRunAtTheCharger() {
+        val charging =
+            Intent(Intent.ACTION_BATTERY_CHANGED)
+                .putExtra(BatteryManager.EXTRA_PLUGGED, BatteryManager.BATTERY_PLUGGED_AC)
+                .putExtra(BatteryManager.EXTRA_LEVEL, 80)
+                .putExtra(BatteryManager.EXTRA_SCALE, 100)
+        // sendStickyBroadcast is deprecated, and warnings are errors; Robolectric still supports
+        // it.
+        Context::class
+            .java
+            .getMethod("sendStickyBroadcast", Intent::class.java)
+            .invoke(app, charging)
+        show()
+        compose.waitForIdle()
+        compose.onNode(hasScrollToIndexAction()).performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        assertEquals(2, scans)
+        assertEquals(1, syncs)
+        compose.onAllNodesWithText("Start").assertCountEquals(0)
     }
 
     @Test

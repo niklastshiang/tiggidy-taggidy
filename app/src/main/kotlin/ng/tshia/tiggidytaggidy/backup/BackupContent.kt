@@ -29,6 +29,7 @@ data class BackupSong(
 /**
  * What a backup holds (SPEC-backup 1): the [settings] by name, the [folders] left out, the [songs]
  * with a decision, whether AcoustID was [connected], and the owner's [key] only when he wanted it.
+ * [foldersIn] are the folders taken in inside a left-out one (SPEC-folders 12).
  */
 data class BackupContent(
     val settings: Map<String, String> = emptyMap(),
@@ -36,6 +37,7 @@ data class BackupContent(
     val songs: List<BackupSong> = emptyList(),
     val connected: Boolean = false,
     val key: String? = null,
+    val foldersIn: List<String> = emptyList(),
 ) {
     // The key is never logged, not even by accident.
     override fun toString() =

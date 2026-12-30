@@ -31,7 +31,8 @@ fun songsLeftNow(context: Context, db: QueueDatabase): JournalCounts {
     val lyrics = settingsStore(context).lyricsWanted
     val memory = PipelineMemory(db)
     return JournalCounts(
-        queued = read("queued") { queue.toHandOver(backlog) },
+        queued =
+            read("queued") { queue.toHandOver(backlog) + queue.networkWaitingUris(backlog).size },
         toAlign =
             read("to align") {
                 if (lyrics) {

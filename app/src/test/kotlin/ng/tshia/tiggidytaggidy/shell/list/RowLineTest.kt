@@ -28,6 +28,20 @@ class RowLineTest {
     private val lyricsItem = BarItem.SYNCED_LYRICS
 
     @Test
+    fun aSongThatOnlyWaitsToBeMeasuredSaysSoAndAGapIsSaidBeforeIt() {
+        // SPEC-song-status 5: no gap, not met; a declined item keeps its tail.
+        assertEquals(line(RowLead.NotMeasured), rowLine(noteRow(open = true)))
+        assertEquals(
+            line(RowLead.NotMeasured, RowTail.Declined(1)),
+            rowLine(noteRow(open = true, declined = 1)),
+        )
+        assertEquals(
+            line(RowLead.Missing(listOf(cover))),
+            rowLine(noteRow(missing = listOf(cover), open = true)),
+        )
+    }
+
+    @Test
     fun row01MetAll() {
         assertEquals(line(RowLead.Meets), rowLine(songRow()))
     }

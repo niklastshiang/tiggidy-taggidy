@@ -67,6 +67,8 @@ class QualityStep(
     private val check: (Int) -> DeepCheck = ::checkAudio,
     private val prints: SoundPrintMemory? = null,
     private val listen: (Int) -> ByteArray? = ::soundPrint,
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongExtras {
 
     override fun wanted(): Boolean = others.wanted() || pluggedIn()
@@ -120,10 +122,12 @@ class QualityStep(
     }
 
     private fun examine(song: Song, stamp: FileStamp, fd: Int) {
+        atWork.begin(WorkStep.QUALITY)
         if (memory.recall(song.uri, stamp) == Examined.NotYet) checkFile(song, stamp, fd)
         // Still due after its check: nobody listened to it.
         val due = memory.recall(song.uri, stamp) is Examined.Done
         if (due && isDue(memory, prints, song.uri, stamp)) listenTo(song, stamp, fd)
+        atWork.end(WorkStep.QUALITY, StepState.FOUND)
     }
 
     private fun listenTo(song: Song, stamp: FileStamp, fd: Int) {

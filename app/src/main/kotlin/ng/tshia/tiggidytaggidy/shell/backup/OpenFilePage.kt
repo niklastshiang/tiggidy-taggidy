@@ -249,7 +249,8 @@ private fun LeftOutRows(
     onChoose: (String, String) -> Unit,
 ) {
     val preview = file.preview
-    val rows = preview.folders.size + minOf(preview.leftOutSongs, 1)
+    val taken = preview.foldersIn
+    val rows = preview.folders.size + taken.size + minOf(preview.leftOutSongs, 1)
     if (rows == 0) return
     Section(R.string.tile_leave_out, Modifier.padding(top = 18.dp, bottom = 8.dp))
     preview.folders.entries.forEachIndexed { index, (folder, here) ->
@@ -271,6 +272,15 @@ private fun LeftOutRows(
                     if (chosen != null) onChoose(folder, chosen)
                 }
             }
+        }
+    }
+    taken.forEachIndexed { index, folder ->
+        FactRow(
+            folder.removeSuffix("/"),
+            stringResource(R.string.folders_in),
+            segmentedShape(preview.folders.size + index, rows),
+        ) {
+            Tick()
         }
     }
     if (preview.leftOutSongs > 0) {

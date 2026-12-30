@@ -32,6 +32,9 @@ internal sealed interface CheckFinding {
     data object NotYet : CheckFinding
 
     data object CannotBeChecked : CheckFinding
+
+    /** The grey card: its headline says that it is not measured, this line when it will be. */
+    data object AtTheCharger : CheckFinding
 }
 
 /**
@@ -46,6 +49,7 @@ private const val TYPICAL_LIKE_KBPS = 128
  * name (cutoff, damage, unreadable) in their order, else the state of the check.
  */
 internal fun QualityView.checkFindings(): List<CheckFinding> {
+    if (awaitsMeasuring) return listOf(CheckFinding.AtTheCharger)
     if (cannotBeChecked) return listOf(CheckFinding.CannotBeChecked)
     val checked = deepCheck as? DeepCheck.Checked ?: return listOf(CheckFinding.NotYet)
     // A red light for damage says it in one sentence of its own (`cannotChange`): the findings that
@@ -101,6 +105,7 @@ internal fun CheckFinding.text(): String =
         CheckFinding.NoneFoundUnmeasured -> stringResource(R.string.song_check_none_unmeasured)
         CheckFinding.NotYet -> stringResource(R.string.song_check_not_yet)
         CheckFinding.CannotBeChecked -> stringResource(R.string.song_check_cannot)
+        CheckFinding.AtTheCharger -> stringResource(R.string.song_check_at_the_charger)
     }
 
 /** [hz] in kilohertz with exactly one decimal, written the way [locale] writes numbers. */

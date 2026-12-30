@@ -42,6 +42,7 @@ abstract class SongLookupCases : SongSuggestionsBase() {
         val nothing: String,
         val noNetwork: String,
         val noAnswer: (String) -> String,
+        val genreService: String,
         val busy: String,
         val leftAlone: String,
         val notAllowed: String,
@@ -170,6 +171,8 @@ abstract class SongLookupCases : SongSuggestionsBase() {
                 LookedUp.NothingToSuggest to look.nothing,
                 LookedUp.CouldNotAsk("LRCLIB", noNetwork = true) to look.noNetwork,
                 LookedUp.CouldNotAsk("LRCLIB", noNetwork = false) to look.noAnswer("LRCLIB"),
+                LookedUp.CouldNotAsk("MusicBrainz genres", noNetwork = false) to
+                    look.noAnswer(look.genreService),
                 LookedUp.Busy to look.busy,
                 LookedUp.LeftAlone to look.leftAlone,
                 LookedUp.NotAllowed to look.notAllowed,

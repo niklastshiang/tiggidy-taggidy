@@ -8,7 +8,6 @@ import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
 import ng.tshia.tiggidytaggidy.library.JournalWhyNot
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
-import ng.tshia.tiggidytaggidy.pipeline.Service
 import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.settings.label
 
@@ -126,6 +125,7 @@ private class DetailTexts(
                 LibraryScheduler.TRIGGER_WORK -> R.string.status_details_job_trigger
                 LibraryScheduler.PERIODIC_WORK -> R.string.status_details_job_periodic
                 LibraryScheduler.FOLLOW_UP_WORK -> R.string.status_details_job_follow_up
+                LibraryScheduler.LOOKUPS_WORK -> R.string.status_details_job_lookups
                 else -> R.string.status_details_job_charging
             }
         val shown = job.shown
@@ -194,13 +194,14 @@ private class DetailTexts(
         when (row.followUp) {
             JournalFollowUp.FOLLOW_UP -> parts += s(R.string.status_details_row_follow_up)
             JournalFollowUp.CHARGING -> parts += s(R.string.status_details_row_charging)
+            JournalFollowUp.NETWORK -> parts += s(R.string.status_details_row_lookups)
             JournalFollowUp.NONE -> Unit
         }
         if (row.closed.isNotEmpty()) {
             parts +=
                 s(
                     R.string.status_details_row_closed,
-                    row.closed.joinToString(", ") { serviceName(it) },
+                    row.closed.joinToString(", ") { serviceName(resources, it) },
                 )
         }
         if (row.manual) parts += s(R.string.status_details_row_manual)
@@ -315,7 +316,7 @@ private class DetailTexts(
                 is Known.Value ->
                     doors.value.map { door ->
                         DetailLine(
-                            serviceName(door.service),
+                            serviceName(resources, door.service),
                             when (door.shown) {
                                 DoorShown.OPEN -> s(R.string.status_details_door_open)
                                 DoorShown.PROBING -> s(R.string.status_details_door_probing)
@@ -330,20 +331,6 @@ private class DetailTexts(
                     }
             },
         )
-
-    /**
-     * A service as the owner reads it: its own name, which is a name and stays as it is, except the
-     * door of MusicBrainz's genre lookups, whose English label is translated. [raw] is a label (the
-     * card) or an enum name (a row of the journal); another text stays as it is.
-     */
-    private fun serviceName(raw: String): String {
-        val service = Service.entries.firstOrNull { it.label == raw || it.name == raw }
-        return when (service) {
-            null -> raw
-            Service.MUSICBRAINZ_GENRE -> s(R.string.status_service_musicbrainz_genres)
-            else -> service.label
-        }
-    }
 
     private companion object {
         const val SEPARATOR = " · "

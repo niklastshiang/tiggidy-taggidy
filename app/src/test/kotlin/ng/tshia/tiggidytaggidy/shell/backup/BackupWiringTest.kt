@@ -2,12 +2,12 @@ package ng.tshia.tiggidytaggidy.shell.backup
 
 import android.app.Application
 import androidx.work.WorkManager
-import androidx.work.testing.WorkManagerTestInitHelper
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.backup.RestoreStep
 import ng.tshia.tiggidytaggidy.backup.RestoreSteps
 import ng.tshia.tiggidytaggidy.backup.StepKind
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.identify.acoustIdKeys
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
@@ -32,7 +32,10 @@ class BackupWiringTest {
 
     private val app: Application = RuntimeEnvironment.getApplication()
 
-    @Before fun workManager() = WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    @Before
+    fun workManager() {
+        heldWorkManager(app)
+    }
 
     private fun runs() =
         WorkManager.getInstance(app)

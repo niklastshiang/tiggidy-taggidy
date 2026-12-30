@@ -57,8 +57,9 @@ fun songExtras(
     database: QueueDatabase,
     queue: SongQueue,
     breaker: ServiceBreaker = ServiceBreaker(),
+    atWork: SongAtWork = SongAtWork(),
 ): GenreMoodStep {
-    val others = tagsAndCover(context, database, queue, breaker)
+    val others = tagsAndCover(context, database, queue, breaker, atWork)
     val tempo =
         TempoStep(
             others,
@@ -66,6 +67,7 @@ fun songExtras(
             tempoDue(context, database),
             TempoMemory(database),
             pluggedIn = { readPluggedIn(context) },
+            atWork = atWork,
         )
     val loudness =
         LoudnessStep(
@@ -74,6 +76,7 @@ fun songExtras(
             loudnessDue(context, database),
             LoudnessMemory(database),
             pluggedIn = { readPluggedIn(context) },
+            atWork = atWork,
         )
     val quality =
         QualityStep(
@@ -83,6 +86,7 @@ fun songExtras(
             QualityMemory(database),
             pluggedIn = { readPluggedIn(context) },
             prints = SoundPrintMemory(database),
+            atWork = atWork,
         )
     val identities = IdentityMemory(database)
     val genres = genreClient(breaker)
@@ -94,6 +98,7 @@ fun songExtras(
         identities::recall,
         breaker.guardingGenres(genres::lookUp),
         breaker = breaker,
+        atWork = atWork,
     )
 }
 
@@ -104,7 +109,7 @@ fun songExtras(
 fun genreClient(breaker: ServiceBreaker): GenreClient =
     GenreClient(
         MusicBrainzSender(
-            HttpServiceHttp(),
+            breaker.checking(HttpServiceHttp()),
             gentle = { breaker.isProbing(Service.MUSICBRAINZ_GENRE) },
         ),
     )
@@ -411,6 +416,7 @@ fun tagsAndCover(
     database: QueueDatabase,
     queue: SongQueue,
     breaker: ServiceBreaker = ServiceBreaker(),
+    atWork: SongAtWork = SongAtWork(),
 ): TagsAndCover {
     val memory = PipelineMemory(database)
     val identities = IdentityMemory(database)
@@ -423,7 +429,7 @@ fun tagsAndCover(
     val maxSide = { settingsStore(context).coverMaxSide }
     val musicBrainz =
         MusicBrainzClient(
-            HttpServiceHttp(),
+            breaker.checking(HttpServiceHttp()),
             gentle = { breaker.isProbing(Service.MUSICBRAINZ) },
         )
     return TagsAndCover(
@@ -436,13 +442,16 @@ fun tagsAndCover(
                 today,
                 lookUp = { breaker.guardingFingerprints(acoustIdLookUp(context)) },
                 suggest = breaker.guardingSuggestions(musicBrainz::suggest),
-                acoustIdDown = { breaker.reasonClosed(Service.ACOUSTID) },
+                acoustIdDown = { breaker.reasonNotAsked(Service.ACOUSTID) },
                 answered = answeredSyncs(differs),
             ),
         identities = identities,
         coverer =
             Coverer(
-                GuardedCoverArchive(CoverArchiveClient(HttpPictureHttp()), breaker),
+                GuardedCoverArchive(
+                    CoverArchiveClient(breaker.checking(HttpPictureHttp())),
+                    breaker,
+                ),
                 covers,
                 BeforeCovers(File(context.filesDir, "covers/before")),
                 readCover = { uri -> coverOf(files, uri) },
@@ -468,6 +477,7 @@ fun tagsAndCover(
         leftAlone = { uri, stamp ->
             memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
         },
+        atWork = atWork,
     )
 }
 

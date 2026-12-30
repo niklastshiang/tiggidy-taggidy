@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -134,7 +135,8 @@ class ListScreenTest {
         compose.onNodeWithText("Lyrics: waiting for timing").assertExists()
         compose.onNodeWithText("Missing: mood, BPM").assertExists()
         compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
-        compose.onNodeWithText("Meets the bar").assertExists()
+        compose.onNodeWithContentDescription("Meets the bar").assertExists()
+        compose.onAllNodesWithText("Meets the bar").assertCountEquals(0)
         compose.onNodeWithText("Unknown artist").assertExists()
         compose.onNodeWithText("Existing songs").assertExists()
         compose
@@ -684,7 +686,8 @@ class ListScreenTest {
             )
             .assertCountEquals(1)
         compose.onNodeWithText("Legend").assertExists()
-        compose.onNodeWithText("Close").performClick()
+        // The button may lie below the edge while the sheet is half open.
+        compose.onNodeWithText("Close").performSemanticsAction(SemanticsActions.OnClick)
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
     }
 
@@ -745,7 +748,8 @@ class ListScreenTest {
                 "Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.",
             )
             .assertCountEquals(1)
-        compose.onNodeWithText("Schließen").performClick()
+        compose.onNodeWithText("Schließen").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onAllNodesWithText("Legende").assertCountEquals(0)
     }
 
     private fun openSync(
@@ -1007,7 +1011,7 @@ class ListScreenTest {
         compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
-        compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
+        compose.onNodeWithContentDescription("Erfüllt die Messlatte").assertExists()
         compose.onNodeWithText("Songtext: wartet auf Taktung").assertExists()
         compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Unbekannter Interpret").assertExists()

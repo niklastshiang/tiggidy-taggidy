@@ -34,7 +34,8 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 
 6. **Which:** by time, a group (week, day or month) of new or existing songs in which every song
    meets the bar is folded to its header, which says so in words: "12 songs · all meet the bar", no
-   check mark (owner, 2026-12-07, on the drawing). A tap unfolds and folds it. A
+   check mark (owner, 2026-12-07, on the drawing; after release 12 the mark says it and the words are for
+   screen readers, `SPEC-song-status.md` 2). A tap unfolds and folds it. A
    group in which a song misses something is open and cannot be folded; the current week, day or
    month is never folded. The one fold over all existing songs stays.
 7. **When:** groups fold at one moment only, when the list comes to the front. A group that

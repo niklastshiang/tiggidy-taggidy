@@ -31,7 +31,7 @@ class StatusControllerTest {
                         reads++
                         false
                     },
-                    unmetered = { true },
+                    lookups = { LookupsNow.ALLOWED },
                     workLeft = { workLeft() },
                     jobs = { emptyList() },
                     lastLooked = { null },
@@ -132,7 +132,7 @@ class StatusControllerTest {
                                 done.countDown()
                                 false
                             },
-                            unmetered = { true },
+                            lookups = { LookupsNow.ALLOWED },
                             workLeft = { 0 },
                             jobs = { emptyList() },
                             lastLooked = { null },

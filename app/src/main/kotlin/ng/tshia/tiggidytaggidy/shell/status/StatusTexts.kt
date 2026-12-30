@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import android.content.res.Resources
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.pipeline.Service
 
 /** The one button a card may have (SPEC-status 1). */
 enum class StatusButton {
@@ -57,7 +58,10 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
             )
         is StatusCardState.ServiceSilent ->
             StatusText(
-                resources.getString(R.string.status_silent_title, state.service),
+                resources.getString(
+                    R.string.status_silent_title,
+                    serviceName(resources, state.service),
+                ),
                 resources.getQuantityString(
                     R.plurals.status_silent_text,
                     state.songs,
@@ -104,7 +108,8 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     else R.string.status_charger_title,
                 ),
                 resources.getQuantityString(
-                    R.plurals.status_charger_text,
+                    if (state.lookupsGoOn) R.plurals.status_charger_only_text
+                    else R.plurals.status_charger_text,
                     state.songs,
                     state.songs,
                 ),
@@ -112,13 +117,17 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
             )
         is StatusCardState.WaitingForNetwork ->
             StatusText(
-                resources.getString(R.string.status_network_title),
+                resources.getString(
+                    if (state.offline) R.string.status_offline_title
+                    else R.string.status_network_title,
+                ),
                 resources.getQuantityString(
-                    R.plurals.status_network_text,
+                    if (state.offline) R.plurals.status_offline_text
+                    else R.plurals.status_network_text,
                     state.songs,
                     state.songs,
                 ),
-                button = null,
+                button = StatusButton.WORK_NOW.takeIf { state.tapHelps },
             )
         is StatusCardState.Done ->
             StatusText(
@@ -133,6 +142,20 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                 button = null,
             )
     }
+
+/**
+ * A service as the owner reads it: its own name, which is a name and stays as it is, except the
+ * door of MusicBrainz's genre lookups, whose English label is translated. [raw] is a label or an
+ * enum name (a row of the journal); another text stays as it is.
+ */
+internal fun serviceName(resources: Resources, raw: String): String {
+    val service = Service.entries.firstOrNull { it.label == raw || it.name == raw }
+    return when (service) {
+        null -> raw
+        Service.MUSICBRAINZ_GENRE -> resources.getString(R.string.status_service_musicbrainz_genres)
+        else -> service.label
+    }
+}
 
 /** "Last looked at 14:05. Next look in about 11 minutes."; without a time, "has not looked yet". */
 private fun doneSentence(

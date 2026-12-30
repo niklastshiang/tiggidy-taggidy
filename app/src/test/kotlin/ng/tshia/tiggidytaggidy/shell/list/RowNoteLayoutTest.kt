@@ -54,8 +54,11 @@ class RowNoteLayoutTest {
     private val nothing = LyricsLine.NothingFound(LocalDate.of(2026, 12, 12))
     private val lyricsItem = BarItem.SYNCED_LYRICS
 
-    /** One case of the table: the row, the text of the lead (a start of it) and of the tail. */
-    private class Case(val number: Int, val row: SongRow, val lead: String, val tail: String?)
+    /**
+     * One case of the table: the row, the text of the lead (a start of it; null where the mark says
+     * it, SPEC-song-status 1) and of the tail.
+     */
+    private class Case(val number: Int, val row: SongRow, val lead: String?, val tail: String?)
 
     private fun cases(de: Boolean): List<Case> {
         fun t(en: String, german: String) = if (de) german else en
@@ -63,13 +66,8 @@ class RowNoteLayoutTest {
         val mood = BarItem.MOOD
         val declined = t("1 declined", "1 abgelehnt")
         return listOf(
-            Case(1, noteRow(id = 1), t("Meets the bar", "Erfüllt die Messlatte"), null),
-            Case(
-                2,
-                noteRow(id = 2, declined = 1),
-                t("Meets the bar", "Erfüllt die Messlatte"),
-                declined,
-            ),
+            Case(1, noteRow(id = 1), null, null),
+            Case(2, noteRow(id = 2, declined = 1), null, declined),
             Case(
                 3,
                 noteRow(id = 3, missing = listOf(lyricsItem), lyrics = LyricsLine.Queued),
@@ -157,6 +155,12 @@ class RowNoteLayoutTest {
                 t("2 suggestions", "2 Vorschläge"),
                 declined,
             ),
+            Case(
+                13,
+                noteRow(id = 13, open = true, declined = 1),
+                t("Sound quality not measured yet", "Klangqualität noch nicht gemessen"),
+                declined,
+            ),
         )
     }
 
@@ -200,6 +204,22 @@ class RowNoteLayoutTest {
         compose.waitForIdle()
         val rootWidth = compose.onNodeWithTag("all").fetchSemanticsNode().boundsInRoot.right
         for (case in cases) {
+            if (case.lead == null) {
+                // Nothing but the tail, whole, without a dot before it.
+                case.tail?.let { tail ->
+                    val (layout, right) = layoutOf(case.number, tail)
+                    assertFalse("row ${case.number} tail is whole", layout.isLineEllipsized(0))
+                    assertTrue("row ${case.number} tail is inside the row", right <= rootWidth)
+                }
+                compose
+                    .onAllNodes(
+                        hasTestTag(ROW_NOTE_DOT) and
+                            hasAnyAncestor(hasTestTag("row${case.number}")),
+                        useUnmergedTree = true,
+                    )
+                    .assertCountEquals(0)
+                continue
+            }
             val (lead, _) = layoutOf(case.number, case.lead)
             val leadNode = compose.onNode(inRow(case.number, case.lead), useUnmergedTree = true)
             val leadBounds = leadNode.fetchSemanticsNode().boundsInRoot

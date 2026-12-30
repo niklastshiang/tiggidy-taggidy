@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -12,11 +13,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.backup.RestorePreview
+import ng.tshia.tiggidytaggidy.library.FolderChoices
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.backup.BackupActions
 import ng.tshia.tiggidytaggidy.shell.backup.BackupPage
@@ -30,15 +35,23 @@ import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesState
 import ng.tshia.tiggidytaggidy.shell.duplicates.WhichStaysPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.paperBoats
+import ng.tshia.tiggidytaggidy.shell.leaveout.FolderPicker
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutActions
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutPage
+import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutState
 import ng.tshia.tiggidytaggidy.shell.list.Notice
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 import ng.tshia.tiggidytaggidy.shell.settings.PageActions
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.everySetting
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepButtons
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.setup.texts
+import ng.tshia.tiggidytaggidy.shell.studio.studioPages
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,9 +62,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The pages release 12 brought (backup, duplicates, "About") and the list's notices in every
- * language, with real glyph widths at font scale 1 and 2: no text is cut and no word broken
- * (SPEC-languages, *Checks*).
+ * The pages release 12 brought (backup, duplicates, "About"), the view behind the status card
+ * (SPEC-studio-view) and the list's notices in every language, with real glyph widths at font scale
+ * 1 and 2: no text is cut and no word broken (SPEC-languages, *Checks*).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -74,9 +87,10 @@ class PagesInEveryLanguageTest {
             mode = WriteMode.AUTOMATIC,
             connected = true,
             withKey = false,
+            foldersIn = listOf("Music/Memos/Songs/"),
         )
 
-    private val pages: List<@Composable () -> Unit> =
+    private val own: List<@Composable () -> Unit> =
         listOf(
             {
                 val left =
@@ -106,6 +120,13 @@ class PagesInEveryLanguageTest {
                 )
             },
             { WhichStaysPage(same, null, noThumbnails, onBack = {}, onKeepAll = {}, onKeep = {}) },
+            { LeaveOutPage(folderPage(on = true), onBack = {}, LeaveOutActions()) },
+            { LeaveOutPage(folderPage(on = false), onBack = {}, LeaveOutActions()) },
+            {
+                TiggidySheetSurface {
+                    FolderPicker(folderPage(on = true).toLeaveOut, takeIn = false) {}
+                }
+            },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
             {
                 // The amber cards over the songs: the two that were broken on the phone.
@@ -115,6 +136,27 @@ class PagesInEveryLanguageTest {
                     }
                 }
             },
+        )
+
+    /** The two buttons under every step of the setup: "Download" was cut beside "Skip". */
+    private val setupButtons: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            val actions =
+                SetupStep.entries.map { it.texts.action } + R.string.setup_action_app_settings
+            for (action in actions.distinct()) {
+                StepButtons(stringResource(action), onAction = {}, onSkip = {})
+            }
+        }
+    }
+
+    private val pages = own + setupButtons + studioPages
+
+    /** The page "Folders" with `Music` [on] or off, and an exception to that. */
+    private fun folderPage(on: Boolean) =
+        leaveOutState(
+            mapOf("Music/" to 1_204, "Music/Audio/" to 212, "Music/Mix/" to 5, "Download/" to 18),
+            if (on) FolderChoices(setOf("Music/Audio/"))
+            else FolderChoices(setOf("Music/"), setOf("Music/Audio/")),
         )
 
     private fun nothingIsCut() {

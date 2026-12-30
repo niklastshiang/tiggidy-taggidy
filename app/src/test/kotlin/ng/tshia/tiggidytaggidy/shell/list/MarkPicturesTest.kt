@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
@@ -29,7 +28,7 @@ import java.io.File
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.MarksPanel
 import ng.tshia.tiggidytaggidy.shell.song.MarkDot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -43,9 +42,10 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The strip's marks and the legend of the marks in native graphics (SPEC-standings 3 and 4): the
- * declined segment is two filled halves with a gap, read from the pixels; the strip with all five
- * states and the legend dialog are drawn, light and dark, at font scale 1.0 and 2.0, English and
- * German, into `app/build/pictures/app-shell-102/` for the eye (drawing:
+ * declined segment is two filled halves with a gap, read from the pixels; the segment of a quality
+ * that is not measured is a thin line (SPEC-song-status 5); the strip with six states and the
+ * legend are drawn, light and dark, at font scale 1.0 and 2.0, English and German, into
+ * `app/build/pictures/app-shell-102/` for the eye (drawing:
  * `docs/drawings/release8/declined-mark.html`).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -54,13 +54,14 @@ import org.robolectric.annotation.GraphicsMode
 class MarkPicturesTest {
     @get:Rule val compose = createComposeRule()
 
-    private val fiveStates =
+    private val sixStates =
         listOf(
             Mark(BarItem.TITLE, MarkState.MET),
             Mark(BarItem.ARTIST, MarkState.MISSING_FILLABLE),
             Mark(BarItem.ALBUM, MarkState.MISSING_NOT_FILLABLE),
             Mark(BarItem.COVER, MarkState.DECLINED),
             Mark(BarItem.QUALITY, MarkState.LOW_QUALITY),
+            Mark(BarItem.BPM, MarkState.NOT_MEASURED),
         )
 
     @Test
@@ -102,6 +103,29 @@ class MarkPicturesTest {
         assertEquals("right half", outline, at(0.75f, 151.5f))
     }
 
+    @Test
+    fun theSegmentOfAnOpenMeasurementIsAThinLineInTheMiddle() {
+        var outline = 0
+        var ground = 0
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    outline = MaterialTheme.colorScheme.outline.toArgb()
+                    ground = MaterialTheme.colorScheme.background.toArgb()
+                    Box(Modifier.width(300.dp).testTag("strip")) {
+                        Strip(listOf(Mark(BarItem.QUALITY, MarkState.NOT_MEASURED)), height = 14.dp)
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val image = compose.onNodeWithTag("strip").captureToImage().asAndroidBitmap()
+        val x = image.width / 2
+        assertEquals("the line", outline, image.getPixel(x, image.height / 2))
+        assertEquals("above it", ground, image.getPixel(x, image.height / 5))
+        assertEquals("below it", ground, image.getPixel(x, image.height * 4 / 5))
+    }
+
     private fun save(name: String, dark: Boolean, scale: Float, language: String, image: Bitmap) {
         val dir = File("build/pictures/app-shell-102").apply { mkdirs() }
         val suffix = (if (dark) "dark" else "light") + (if (scale > 1f) "-scale2" else "")
@@ -129,14 +153,16 @@ class MarkPicturesTest {
                         ) {
                             Column(Modifier.padding(16.dp)) {
                                 Box(Modifier.testTag("strips")) {
-                                    Strip(fiveStates, height = 10.dp, gap = 4.dp)
+                                    Strip(sixStates, height = 10.dp, gap = 4.dp)
                                 }
                                 Box(Modifier.testTag("dots")) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        fiveStates.forEach { MarkDot(it.state) }
+                                        sixStates.forEach { MarkDot(it.state) }
                                     }
                                 }
-                                MarksDialog("Teardrop", fiveStates) {}
+                                Box(Modifier.testTag("legend")) {
+                                    MarksPanel("Teardrop", sixStates) {}
+                                }
                             }
                         }
                     }
@@ -163,12 +189,12 @@ class MarkPicturesTest {
             dark,
             scale,
             language,
-            compose.onNode(isDialog()).captureToImage().asAndroidBitmap(),
+            compose.onNodeWithTag("legend").captureToImage().asAndroidBitmap(),
         )
     }
 
     @Test
-    fun theFiveStatesAndTheLegendInEnglish() {
+    fun theSixStatesAndTheLegendInEnglish() {
         for (dark in listOf(false, true)) {
             for (scale in listOf(1f, 2f)) draw("en", dark, scale)
         }
@@ -176,7 +202,7 @@ class MarkPicturesTest {
 
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
-    fun theFiveStatesAndTheLegendInGerman() {
+    fun theSixStatesAndTheLegendInGerman() {
         for (dark in listOf(false, true)) {
             for (scale in listOf(1f, 2f)) draw("de", dark, scale)
         }

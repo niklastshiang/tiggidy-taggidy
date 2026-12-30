@@ -3,12 +3,10 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
-import androidx.work.Configuration
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
@@ -45,9 +43,7 @@ class StatusReadTest {
 
     @Before
     fun start() {
-        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
     }
 
     @After
@@ -62,6 +58,7 @@ class StatusReadTest {
             LibraryScheduler.FOLLOW_UP_WORK,
             LibraryScheduler.CHARGING_WORK,
             LibraryScheduler.PERIODIC_WORK,
+            LibraryScheduler.LOOKUPS_WORK,
         )
 
     private fun enqueued() = works.flatMap { manager.getWorkInfosForUniqueWork(it).get() }

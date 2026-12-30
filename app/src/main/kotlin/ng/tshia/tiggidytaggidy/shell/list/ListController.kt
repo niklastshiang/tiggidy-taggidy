@@ -491,6 +491,16 @@ class ListController(
      */
     fun cameToFront() {
         front.set(true)
+        lookAgain()
+        scope.launch { readStored() }
+    }
+
+    /**
+     * Reads the phone's songs again and then builds the state: when the list comes to the front,
+     * and when the owner pulls it down (SPEC-pull-to-start 2). One that is asked for while another
+     * reads is done after it.
+     */
+    fun lookAgain() {
         // Before the lock is tried: whoever holds it looks at this once he has let go of it.
         scanAsked.set(true)
         // Held before the first build, so that build knows of the scan and an empty list says so.
@@ -509,7 +519,6 @@ class ListController(
                 held = scanAsked.get() && scanning.tryLock()
             }
         }
-        scope.launch { readStored() }
     }
 
     /** "Download" in the notice about the genre-and-mood models. */

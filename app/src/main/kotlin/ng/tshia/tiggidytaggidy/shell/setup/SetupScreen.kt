@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +80,7 @@ fun SetupStepScreen(
     onSelectCoverImprove: (Boolean) -> Unit = {},
     onConfirmBar: () -> Unit = {},
     barNotSaved: Boolean = false,
+    onSelectModelsMetered: (Boolean) -> Unit = {},
 ) {
     val status = state.current
     if (status.step == SetupStep.BAR) {
@@ -108,19 +111,20 @@ fun SetupStepScreen(
     }
     val texts = status.step.texts
     val fix = status.fix
+    val models = fix as? Fix.DownloadModels
     val size =
-        (fix as? Fix.DownloadModels)
-            ?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }
-            .orEmpty()
+        models?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }.orEmpty()
     // "Two models" is said only while both are to come.
-    val onlyPart = (fix as? Fix.DownloadModels)?.let { it.part > 0 } == true
+    val onlyPart = models != null && models.part > 0
+    val metered = models?.wifiOnly == false
     Column(
         modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             StepIndicator(index = state.index, count = state.statuses.size)
             Spacer(Modifier.height(44.dp))
-            IconShape(texts.icon)
+            // The model steps have a switch under their two texts and need its room.
+            IconShape(texts.icon, size = if (models == null) 148.dp else 112.dp)
             Text(
                 stringResource(texts.title),
                 Modifier.padding(top = 36.dp).semantics { heading() },
@@ -133,7 +137,15 @@ fun SetupStepScreen(
                     ),
             )
             Text(
-                stringResource(if (onlyPart) R.string.setup_models_part_text else texts.text, size),
+                stringResource(
+                    when {
+                        onlyPart && metered -> R.string.setup_models_part_text_metered
+                        onlyPart -> R.string.setup_models_part_text
+                        metered -> texts.textMetered
+                        else -> texts.text
+                    },
+                    size,
+                ),
                 Modifier.padding(top = 14.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 17.sp,
@@ -148,13 +160,25 @@ fun SetupStepScreen(
                     lineHeight = 22.sp,
                 )
             }
+            if (models != null && !status.met) {
+                Spacer(Modifier.height(12.dp))
+                SwitchRow(
+                    stringResource(R.string.settings_models_metered),
+                    stringResource(
+                        if (metered) R.string.settings_models_metered_on
+                        else R.string.settings_models_metered_off,
+                    ),
+                    metered,
+                    onSelectModelsMetered,
+                )
+            }
             val hint = texts.hint
             val hintLabel = texts.hintLabel
             if (hint != null && hintLabel != null && status.step.showsHint(state.grapheneOs)) {
                 HintCard(stringResource(hintLabel), stringResource(hint))
             }
         }
-        val download = (fix as? Fix.DownloadModels)?.takeIf { !status.met && it.underWay }
+        val download = models?.takeIf { !status.met && it.underWay }
         StateLine(
             met = status.met,
             below = if (download == null) 18.dp else 8.dp,
@@ -165,36 +189,69 @@ fun SetupStepScreen(
         download?.let {
             DownloadBar(it.onDisk, it.totalBytes, Modifier.padding(bottom = 18.dp))
         }
+        StepButtons(
+            action =
+                stringResource(
+                    when {
+                        status.met -> R.string.setup_continue
+                        fix is Fix.AppSettings && status.step.askedByDialog ->
+                            R.string.setup_action_app_settings
+                        else -> texts.action
+                    },
+                ),
+            onAction = { if (status.met) onAdvance() else onFix(fix) },
+            onSkip = onAdvance.takeIf { !status.met },
+        )
+    }
+}
+
+/**
+ * The step's button and, when the step can be skipped, "Skip" beside it. With large letters "Skip"
+ * is under the button: beside it the button had no room for a long word and cut it (seen on the
+ * phone at the largest font size, 2026-12-30).
+ */
+@Composable
+internal fun StepButtons(action: String, onAction: () -> Unit, onSkip: (() -> Unit)?) {
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ActionButton(action, onAction, Modifier.fillMaxWidth())
+            onSkip?.let { SkipButton(it) }
+        }
+    } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!status.met) {
-                TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
-                    Text(
-                        stringResource(R.string.setup_skip),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+            onSkip?.let {
+                SkipButton(it)
                 Spacer(Modifier.width(8.dp))
             }
-            Button(
-                onClick = { if (status.met) onAdvance() else onFix(fix) },
-                Modifier.weight(1f).height(64.dp),
-                shape = RoundedCornerShape(32.dp),
-            ) {
-                Text(
-                    stringResource(
-                        when {
-                            status.met -> R.string.setup_continue
-                            fix is Fix.AppSettings && status.step.askedByDialog ->
-                                R.string.setup_action_app_settings
-                            else -> texts.action
-                        },
-                    ),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            ActionButton(action, onAction, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun SkipButton(onSkip: () -> Unit) {
+    TextButton(onClick = onSkip, Modifier.heightIn(min = 56.dp)) {
+        Text(
+            stringResource(R.string.setup_skip),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun ActionButton(action: String, onAction: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onAction,
+        modifier.heightIn(min = 64.dp),
+        shape = RoundedCornerShape(32.dp),
+    ) {
+        Text(
+            action,
+            fontSize = 17.sp,
+            fontWeight = FontWeight(650),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

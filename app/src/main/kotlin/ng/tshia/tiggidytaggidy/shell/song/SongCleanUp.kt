@@ -129,7 +129,7 @@ private fun CleanedUp.text(): String =
 /**
  * Every line that goes and every line that changes, before anything is written (drawing
  * `release4/CleanSheet.dc.html`). A `Dialog` at the bottom of the screen, because material3's
- * `ModalBottomSheet` is experimental (as in `MarksDialog`); a tap above it or back closes it.
+ * `ModalBottomSheet` is experimental; a tap above it or back closes it.
  */
 @Composable
 private fun CleanUpSheet(

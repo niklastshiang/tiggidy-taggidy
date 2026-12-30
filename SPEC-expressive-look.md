@@ -82,7 +82,8 @@ sheets (owner, 2026-12-03; backlog).
     does, and the list is on screen, and the song's row is composed: the newly met segments fill
     one after the other (60 ms apart, spatial spring), the card's surface goes to
     `primaryContainer` and the cookie mark morphs in from a circle; after 4 s the surface goes
-    back, the mark stays as long as the song is in the current group. A song that already met
+    back, the mark stays as long as the song is in the current group (after release 12 in every
+    row, `SPEC-song-status.md` 1). A song that already met
     the bar when the list was opened shows the mark without motion. This is the one exception
     to "the background moves nothing": the owner's event is the song becoming done.
     (Who can cause it: `pipeline` through the run signal, and the song view's Retry. A rebuild

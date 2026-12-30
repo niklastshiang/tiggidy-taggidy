@@ -22,7 +22,7 @@ class StatusResolverTest {
             progress = RunProgressNow(null, 0, null),
             pluggedIn = Value(true),
             workLeft = Value(0),
-            unmetered = Value(true),
+            lookups = Value(LookupsNow.ALLOWED),
             jobWaits = Value(false),
             continuationWaits = Value(false),
             lastLooked = Value(null),
@@ -57,7 +57,12 @@ class StatusResolverTest {
             "charger" to { f -> f.copy(pluggedIn = Value(false), workLeft = Value(3)) },
             "network" to
                 { f ->
-                    f.copy(jobWaits = Value(true), unmetered = Value(false), workLeft = Value(3))
+                    f.copy(
+                        jobWaits = Value(true),
+                        lookups = Value(LookupsNow.WAIT),
+                        networkWaiting = Value(3),
+                        workLeft = Value(3),
+                    )
                 },
             "silent" to { f -> f.copy(doors = Value(Doors(listOf("MusicBrainz"), 0, 3))) },
             "owner" to { f -> f.copy(ownerWaits = 3) },
@@ -188,11 +193,12 @@ class StatusResolverTest {
                 workLeft = Value(33),
             )
         assertEquals(StatusCardState.Working(7, 40), resolve(gap))
-        // No unmetered network: the wait is the network's, state 6, and the bar is gone.
-        val offline = gap.copy(unmetered = Value(false), jobWaits = Value(true))
-        assertEquals(StatusCardState.WaitingForNetwork(33), resolve(offline))
-        // A network that cannot be read: neither is claimed.
-        assertEquals(StatusCardState.CannotTell, resolve(gap.copy(unmetered = Unknown)))
+        // The next run needs no network, so none is waited for (SPEC-work-offline 7).
+        for (lookups in LookupsNow.entries.map { Value(it) } + Unknown) {
+            val offline =
+                gap.copy(lookups = lookups, jobWaits = Value(true), networkWaiting = Value(5))
+            assertEquals("$lookups", StatusCardState.Working(7, 40), resolve(offline))
+        }
     }
 
     @Test
@@ -211,8 +217,13 @@ class StatusResolverTest {
     }
 
     @Test
-    fun theNetworkWaitNeedsAJobThatWaitsAndNoUnmeteredNetworkAndWorkLeft() {
-        val base = quiet.copy(workLeft = Value(2), unmetered = Value(false))
+    fun theNetworkWaitNeedsAJobThatWaitsLookupsThatMayNotAskAndSongsThatWaitForThem() {
+        val base =
+            quiet.copy(
+                workLeft = Value(5),
+                networkWaiting = Value(2),
+                lookups = Value(LookupsNow.WAIT),
+            )
         assertEquals(StatusCardState.CannotTell, resolve(base))
         assertEquals(
             StatusCardState.WaitingForNetwork(2),
@@ -220,7 +231,18 @@ class StatusResolverTest {
         )
         assertEquals(
             StatusCardState.CannotTell,
-            resolve(base.copy(jobWaits = Value(true), unmetered = Unknown)),
+            resolve(base.copy(jobWaits = Value(true), lookups = Unknown)),
+        )
+        // Songs with other work, and none that waits for a lookup: no wait for a network.
+        for (none in listOf(Value(0), Unknown)) {
+            assertEquals(
+                StatusCardState.CannotTell,
+                resolve(base.copy(jobWaits = Value(true), networkWaiting = none)),
+            )
+        }
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(base.copy(jobWaits = Value(true), lookups = Value(LookupsNow.ALLOWED))),
         )
         assertEquals(
             StatusCardState.CannotTell,
@@ -229,7 +251,98 @@ class StatusResolverTest {
         // A job that waits with nothing left to do (the periodic one always does) is no wait.
         assertEquals(
             StatusCardState.Done(null, null),
-            resolve(quiet.copy(jobWaits = Value(true), unmetered = Value(false))),
+            resolve(quiet.copy(jobWaits = Value(true), lookups = Value(LookupsNow.WAIT))),
+        )
+    }
+
+    @Test
+    fun theNetworkWaitSaysWhenATapHelpsAndWhenThePhoneIsOffline() {
+        val base = quiet.copy(workLeft = Value(2), networkWaiting = Value(2))
+        fun with(lookups: LookupsNow) =
+            resolve(base.copy(jobWaits = Value(true), lookups = Value(lookups)))
+        assertEquals(
+            StatusCardState.WaitingForNetwork(2, tapHelps = true),
+            with(LookupsNow.WAIT_BUT_A_TAP_HELPS),
+        )
+        assertEquals(
+            StatusCardState.WaitingForNetwork(2, offline = true),
+            with(LookupsNow.OFFLINE),
+        )
+    }
+
+    @Test
+    fun unpluggedTheNetworkIsNamedOnlyWhenEverySongLeftWaitsForOneWithoutALimit() {
+        val base =
+            quiet.copy(
+                pluggedIn = Value(false),
+                jobWaits = Value(true),
+                workLeft = Value(5),
+                networkWaiting = Value(5),
+                lookups = Value(LookupsNow.WAIT),
+            )
+        assertEquals(StatusCardState.WaitingForCharger(5, true), resolve(base))
+        val onlyCharger = StatusCardState.WaitingForCharger(5, false)
+        assertEquals(onlyCharger, resolve(base.copy(networkWaiting = Value(4))))
+        assertEquals(onlyCharger, resolve(base.copy(lookups = Value(LookupsNow.OFFLINE))))
+        assertEquals(onlyCharger, resolve(base.copy(lookups = Value(LookupsNow.ALLOWED))))
+    }
+
+    @Test
+    fun theLookupsOfTheOwnersRunDoNotWaitForTheCharger() {
+        val base =
+            quiet.copy(
+                pluggedIn = Value(false),
+                jobWaits = Value(true),
+                lookupsWithoutCharger = true,
+                workLeft = Value(5),
+                networkWaiting = Value(5),
+                lookups = Value(LookupsNow.WAIT),
+            )
+        assertEquals(StatusCardState.WaitingForNetwork(5), resolve(base))
+        assertEquals(
+            StatusCardState.WaitingForNetwork(5, offline = true),
+            resolve(base.copy(lookups = Value(LookupsNow.OFFLINE))),
+        )
+        // The three songs with other work wait for the charger, and the card counts only them.
+        assertEquals(
+            StatusCardState.WaitingForCharger(3, alsoNetwork = false, lookupsGoOn = true),
+            resolve(base.copy(networkWaiting = Value(2))),
+        )
+        assertEquals(
+            StatusCardState.WaitingForCharger(5, alsoNetwork = false),
+            resolve(base.copy(networkWaiting = Value(0))),
+        )
+        assertEquals(
+            StatusCardState.WaitingForCharger(5, alsoNetwork = false),
+            resolve(base.copy(lookups = Value(LookupsNow.ALLOWED))),
+        )
+    }
+
+    @Test
+    fun songsThatWaitForANetworkAndTheChargerCountAsWorkForTheCharger() {
+        val base =
+            quiet.copy(
+                pluggedIn = Value(false),
+                jobWaits = Value(true),
+                workLeft = Value(5),
+                networkWaiting = Value(5),
+                networkAndCharger = Value(3),
+                lookups = Value(LookupsNow.WAIT),
+            )
+        assertEquals(StatusCardState.WaitingForCharger(5, alsoNetwork = false), resolve(base))
+        assertEquals(
+            StatusCardState.WaitingForCharger(3, alsoNetwork = false, lookupsGoOn = true),
+            resolve(base.copy(lookupsWithoutCharger = true)),
+        )
+        // Plugged in, the charger is there: only the network is waited for.
+        assertEquals(
+            StatusCardState.WaitingForNetwork(5),
+            resolve(base.copy(pluggedIn = Value(true))),
+        )
+        // Not known: as if there were none.
+        assertEquals(
+            StatusCardState.WaitingForCharger(5, alsoNetwork = true),
+            resolve(base.copy(networkAndCharger = Unknown)),
         )
     }
 
@@ -241,7 +354,8 @@ class StatusResolverTest {
         for (facts in
             listOf(
                 quiet.copy(pluggedIn = Unknown),
-                quiet.copy(unmetered = Unknown),
+                quiet.copy(lookups = Unknown),
+                quiet.copy(networkWaiting = Unknown),
                 quiet.copy(jobWaits = Unknown),
                 quiet.copy(continuationWaits = Unknown),
                 quiet.copy(lastLooked = Unknown),

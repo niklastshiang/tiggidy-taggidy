@@ -1,92 +1,128 @@
 package ng.tshia.tiggidytaggidy.shell.leaveout
 
+import ng.tshia.tiggidytaggidy.library.FolderChoices
 import ng.tshia.tiggidytaggidy.library.LeftOutSong
+import ng.tshia.tiggidytaggidy.library.ROOT_FOLDERS
+import ng.tshia.tiggidytaggidy.library.foldersUpwards
+
+/** A folder's path as the page writes it. */
+internal val String.folderName: String
+    get() = removeSuffix("/")
 
 /**
- * One folder of the page "Leave out" (SPEC-leave-out 9): its [path] with the slash at its end, the
- * [songs] in it and in its folders (null: they could not be counted), without those a folder in it
- * that is left out holds, unless it is left out itself; and whether the owner left it out ([out])
- * or one it lies in ([within], that one's path). [opens]: it has folders with songs to show or
- * hide, and [open] says whether they are shown.
+ * `Music` or `Download` (SPEC-folders 8), by its [path]: whether its switch is [on], how many
+ * [songs] the app works on in it (all of it when it works on none; null: they could not be
+ * counted), and how many folders in it are [exceptions] from the switch.
  */
-data class FolderRow(
-    val path: String,
-    val songs: Int?,
-    val out: Boolean = false,
-    val within: String? = null,
-    val opens: Boolean = false,
-    val open: Boolean = false,
-) {
-    /** The path as the page writes it. */
-    val name: String
-        get() = path.removeSuffix("/")
-}
+data class TopFolder(val path: String, val on: Boolean, val songs: Int?, val exceptions: Int = 0)
 
 /**
- * What the page "Leave out" shows. [unreadable]: the media index could not be asked for its folders
- * just now, so only the two at the top and the left-out ones are listed. [failed]: the last tap
- * could not be kept.
+ * A folder about which the owner decided something else than what holds around it (SPEC-folders 9),
+ * by its [path]: left [out], or taken in; with its [songs], in its folders too.
+ */
+data class FolderException(val path: String, val out: Boolean, val songs: Int?)
+
+/** A folder that can be chosen (SPEC-folders 10), with its [songs], in its folders too. */
+data class FolderChoice(val path: String, val songs: Int)
+
+/**
+ * What the page "Folders" shows. [toLeaveOut] and [toTakeIn] are what its two sheets offer.
+ * [unreadable]: the media index could not be asked for its folders just now, so nothing is counted
+ * or offered. [failed]: the last tap could not be kept.
  */
 data class LeaveOutState(
-    val folders: List<FolderRow> = emptyList(),
+    val top: List<TopFolder> = emptyList(),
+    val exceptions: List<FolderException> = emptyList(),
     val songs: List<LeftOutSong> = emptyList(),
+    val toLeaveOut: List<FolderChoice> = emptyList(),
+    val toTakeIn: List<FolderChoice> = emptyList(),
     val unreadable: Boolean = false,
     val failed: Boolean = false,
 )
 
-/** The folders the app looks into, the first of them first (SPEC-library, scope rules). */
-private val ROOTS = listOf("Music/", "Download/")
-
-/** The folder [path] lies in, or null for a folder at the top. */
-private fun parentOf(path: String): String? =
-    path.removeSuffix("/").substringBeforeLast('/', "").takeIf { it.isNotEmpty() }?.plus("/")
-
-/** [path] and every folder it lies in, the innermost first. */
-private fun upwards(path: String): Sequence<String> = generateSequence(path, ::parentOf)
+/** `Music` before `Download`, and a folder before those in it, and they before its neighbour. */
+private val byPlace: Comparator<String> =
+    compareBy(
+        { path -> ROOT_FOLDERS.indexOfFirst(path::startsWith) },
+        { path -> path.lowercase().replace('/', '\u0000') },
+    )
 
 /**
- * The rows for the songs the media index [counts] per folder and the folders the owner left [out]:
- * the two at the top, the folders directly in them, those below a folder that is [open], and every
- * left-out folder, wherever it lies and whether it still has songs or not. Without [counts] (null:
- * the index could not be asked) no row claims a number.
+ * The page for the songs the media index [counts] directly in each folder and the owner's
+ * [choices]. Without [counts] (null: the index could not be asked) nothing claims a number.
  */
-fun folderRows(counts: Map<String, Int>?, out: Set<String>, open: Set<String>): List<FolderRow> {
+fun leaveOutState(counts: Map<String, Int>?, choices: FolderChoices): LeaveOutState {
     val all = HashMap<String, Int>()
     val worked = HashMap<String, Int>()
     for ((path, count) in counts.orEmpty()) {
-        val isOut = upwards(path).any { it in out }
-        for (folder in upwards(path)) {
+        val out = choices.leavesOut(path)
+        for (folder in foldersUpwards(path)) {
             all.merge(folder, count, Int::plus)
-            if (!isOut) worked.merge(folder, count, Int::plus)
+            if (!out) worked.merge(folder, count, Int::plus)
         }
     }
-    val paths = (ROOTS + all.keys + out.flatMap { upwards(it) }).toSet()
-    val parents = paths.mapNotNull(::parentOf).toSet()
-    fun shown(path: String): Boolean {
-        val parent = parentOf(path) ?: return true
-        return path in out || parent in ROOTS || (parent in open && shown(parent))
+    val out = choices.exceptionsOut - ROOT_FOLDERS.toSet()
+    val taken = choices.exceptionsTaken
+    fun number(from: Map<String, Int>, path: String) = counts?.let { from[path] ?: 0 }
+    val top = ROOT_FOLDERS.map { path ->
+        val on = path !in choices.out
+        val exceptions = (if (on) out else taken).count { it.startsWith(path) }
+        val songs = number(if (on || exceptions > 0) worked else all, path)
+        TopFolder(path, on, songs, exceptions)
     }
-    return paths
-        .filter(::shown)
-        .sortedWith(
-            compareBy(
-                { path -> ROOTS.indexOfFirst(path::startsWith) },
-                // A folder comes before those in it, and they before its next neighbour.
-                { path -> path.lowercase().replace('/', '\u0000') },
-            ),
-        )
-        .map { path ->
-            // What lies directly in the two at the top is always shown.
-            val opens = path in parents && path !in ROOTS
-            val within = upwards(path).drop(1).firstOrNull { it in out }
-            val songs = if (path in out || within != null) all else worked
-            FolderRow(
-                path = path,
-                songs = counts?.let { songs[path] ?: 0 },
-                out = path in out,
-                within = within,
-                opens = opens,
-                open = opens && path in open,
-            )
+    val exceptions =
+        (out + taken).sortedWith(byPlace).map { path ->
+            // What is left out has the number that would come back.
+            FolderException(path, path in out, number(if (path in out) all else worked, path))
+        }
+    val (toTakeIn, toLeaveOut) =
+        (all.keys - ROOT_FOLDERS.toSet())
+            .sortedWith(byPlace)
+            .filter { it !in out }
+            .partition(choices::leavesOut)
+    fun offered(paths: List<String>) = paths.map { FolderChoice(it, all.getValue(it)) }
+    return LeaveOutState(
+        top,
+        exceptions,
+        toLeaveOut = offered(toLeaveOut),
+        toTakeIn = offered(toTakeIn),
+        unreadable = counts == null,
+    )
+}
+
+/**
+ * One row of a sheet: whether it is [picked], whether an arrow shows the folders in it, and whether
+ * it is picked together with [folders in it][withAll], which the list no longer shows.
+ */
+data class PickRow(
+    val folder: FolderChoice,
+    val picked: Boolean,
+    val opens: Boolean,
+    val open: Boolean,
+    val withAll: Boolean,
+)
+
+/**
+ * The rows of a sheet that offers [folders] (SPEC-folders 10): a folder in one that is offered too
+ * is there when that one is [open], and not when it is [picked], which takes everything in it.
+ */
+fun pickRows(folders: List<FolderChoice>, open: Set<String>, picked: Set<String>): List<PickRow> {
+    val offered = folders.map { it.path }.toSet()
+    val around = folders.associate { (path) ->
+        path to foldersUpwards(path).drop(1).filter { it in offered }.toList()
+    }
+    val holding = around.values.flatten().toSet()
+    return folders
+        .filter { (path) -> around.getValue(path).all { it in open && it !in picked } }
+        .map { folder ->
+            val holds = folder.path in holding
+            val isPicked = folder.path in picked
+            val opens = holds && !isPicked
+            PickRow(folder, isPicked, opens, opens && folder.path in open, holds && isPicked)
         }
 }
+
+/** [picked] after a tap on [path]: a folder that is ticked takes the ticks in it away. */
+fun pick(path: String, picked: Set<String>): Set<String> =
+    if (path in picked) picked - path
+    else picked.filterTo(mutableSetOf(path)) { !it.startsWith(path) }

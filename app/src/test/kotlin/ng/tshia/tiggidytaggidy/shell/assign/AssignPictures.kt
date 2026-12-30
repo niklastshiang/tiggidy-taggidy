@@ -19,12 +19,15 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import java.io.File
 import ng.tshia.tiggidytaggidy.core.AssignNames
+import ng.tshia.tiggidytaggidy.library.FolderChoices
 import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.assertNothingCut
-import ng.tshia.tiggidytaggidy.shell.leaveout.FolderRow
+import ng.tshia.tiggidytaggidy.shell.leaveout.FolderPicker
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutActions
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutPage
-import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutState
+import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutState
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Rule
 import org.junit.Test
@@ -34,8 +37,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Draws the pages "Assign song" and "Leave out" in native graphics, light and dark, at font scale
- * 1.0 and 2.0, into `app/build/pictures/app-shell-156/` for the eye (drawing:
+ * Draws the pages "Assign song" and "Folders" in native graphics, light and dark, at font scale 1.0
+ * and 2.0, into `app/build/pictures/app-shell-156/` for the eye (drawing:
  * `docs/drawings/release9/assign-and-leave-out.html`). Asserted: no text is cut.
  */
 abstract class AssignPictures(private val lang: String) {
@@ -99,24 +102,34 @@ abstract class AssignPictures(private val lang: String) {
     @Test
     fun whatIsLeftOutHasNoCutText() =
         drawAll("leave-out") {
-            LeaveOutPage(
-                LeaveOutState(
-                    listOf(
-                        FolderRow("Music/", 1_204),
-                        FolderRow("Music/Audiobooks/", 212, out = true, opens = true, open = true),
-                        FolderRow("Music/Audiobooks/Series/", 40, within = "Music/Audiobooks/"),
-                        FolderRow("Download/", 18),
-                    ),
-                    listOf(LeftOutSong(TestRows.uri(1), "Rain on the roof", "Field recordings")),
-                    unreadable = true,
-                    failed = true,
-                ),
-                {},
-                { _, _ -> },
-                {},
-                {},
-            )
+            LeaveOutPage(folders().copy(unreadable = true, failed = true), {}, LeaveOutActions())
         }
+
+    @Test
+    fun theSheetOfFoldersHasNoCutText() =
+        drawAll("folders-sheet") {
+            TiggidySheetSurface { FolderPicker(folders().toLeaveOut, takeIn = false) {} }
+        }
+
+    private fun folders() =
+        leaveOutState(
+                mapOf(
+                    "Music/" to 1_204,
+                    "Music/Audiobooks/Series/" to 212,
+                    "Music/Playlist for a long summer/" to 40,
+                    "Music/Playlist for a long summer/At the lake/" to 4,
+                    "Download/Albums/" to 18,
+                    "Download/Voice memos/" to 9,
+                ),
+                FolderChoices(
+                    out = setOf("Music/Audiobooks/", "Download/"),
+                    taken = setOf("Download/Albums/"),
+                ),
+            )
+            .copy(
+                songs =
+                    listOf(LeftOutSong(TestRows.uri(1), "Rain on the roof", "Field recordings")),
+            )
 }
 
 @RunWith(RobolectricTestRunner::class)
