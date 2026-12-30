@@ -176,11 +176,15 @@ class ServiceBreakerNetworkTest {
                 count++
                 HttpReply(404, "")
             }
-            runCatching { on.checking(picture).get("https://example.org", emptyMap(), 1) }
-            runCatching {
-                on.checking(service).send(ServiceRequest("https://example.org", emptyMap()))
-            }
-            runCatching { on.checking(lrclib).get("https://example.org", "UA/1") }
+            val answers =
+                listOf(
+                    runCatching { on.checking(picture).get("https://example.org", emptyMap(), 1) },
+                    runCatching {
+                        on.checking(service).send(ServiceRequest("https://example.org", emptyMap()))
+                    },
+                    runCatching { on.checking(lrclib).get("https://example.org", "UA/1") },
+                )
+            assertEquals(sent, answers.count { it.isSuccess })
             assertEquals(sent, count)
         }
     }
