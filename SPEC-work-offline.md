@@ -35,6 +35,10 @@ condition of the automatic work. How it is built, the second switch and the text
    - between two runs of a stretch it shows "Working on songs", also on mobile data (before, it said that it waits for a network).
 8. **After the update** the jobs an older version queued lose their network rule at the start of the process, as the same work (`updateWork`).
 
+9. **A run at work does not hide new songs.** Runs are at work more often now, also offline. When the app comes to the front during one, the run updates the
+   queue and the index between two songs, and new and deleted songs show at once; before, the open app waited for the end of the run (up to nine minutes).
+   Found by the emulator journeys t5 and t6 on 2026-12-30.
+
 What the owner asks for by hand in a song (looking for suggestions, covers, assigning) asks at once on any network, as before.
 
 ## Who can put a song into `WAITING_FOR_NETWORK`, and what takes it out
