@@ -85,7 +85,8 @@ No title, artist or folder name of his songs goes into a report or a picture.
 All 1,586 audio files have their size and time of before. Of step 6 only the counts: of 735 songs 57 miss the album artist, 52 the
 disc number, 722 the loudness; 275 instead of 310 songs reach the bar, now that 800 pixels count. Nothing was measured or written of
 the three tags, because the job waits for a network Android calls connected, and the firewall there replaces certificates. The
-owner looks at one song's loudness and at the model's download with the draft release's APK on another network. Three faults of the
+owner tried both with the draft release's APK on another network the same day: the models were ready, and one song's loudness was
+written. Album artist and disc number are still unwritten on a phone. Three faults of the
 display were mended afterwards (bf325a57). Step 9 is open.
 
 ## Speed (`SPEC-lyrics-speed.md`): HTD_16k and the service's faster cores
