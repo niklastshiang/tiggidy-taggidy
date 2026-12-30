@@ -1,6 +1,6 @@
 <!-- DRAFT of the GitHub release notes of release 13.0 (2026-12-30).
 Title (the catcher chosen by the owner, 2026-12-30): Release 13.0: Wi-Fi? Why wait?
-The first paragraph was shown to the owner on 2026-12-30 and is not approved yet; Taaada announces those two and nothing else. "Tried" is still to be written. -->
+The first paragraph was approved by the owner on 2026-12-30 ("Passt"); Taaada announces those two and nothing else. "Tried" is still to be written. -->
 
 The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyrics need no internet, so only the lookups wait for it. Pull your songs down to start the work, and tap the status card to watch it.
 
