@@ -85,7 +85,7 @@ class OwnersLyricsTest {
     @Test
     fun aTextGoesWithItsSong() {
         save(1, "one")
-        SongQueue(db).remove(song(1).uri)
+        SongQueue(db).remove(song(1))
         assertFalse(texts.has(song(1).uri))
     }
 }
