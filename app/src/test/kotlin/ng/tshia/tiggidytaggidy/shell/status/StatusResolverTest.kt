@@ -288,6 +288,28 @@ class StatusResolverTest {
     }
 
     @Test
+    fun songsThatOnlyWaitForTheModelsArePromisedNoRunAndNoCharger() {
+        val missing = quiet.copy(workLeft = Value(2), waitingForModels = Value(2))
+        for (plugged in listOf(true, false)) {
+            val facts = missing.copy(pluggedIn = Value(plugged), nextLookAt = now + 60_000L)
+            assertEquals(StatusCardState.ModelsMissing(2), resolve(facts))
+            // The others are said first, without those that wait for the models.
+            val expected =
+                if (plugged) StatusCardState.ShortBreak(3, 1)
+                else StatusCardState.WaitingForCharger(3, alsoNetwork = false)
+            assertEquals(expected, resolve(facts.copy(workLeft = Value(5))))
+        }
+        // A run that goes on, or a count that could not be read, says something else.
+        val going = missing.copy(runLock = Value(true))
+        assertNotEquals(StatusCardState.ModelsMissing(2), resolve(going))
+        assertEquals(StatusCardState.CannotTell, resolve(missing.copy(workLeft = Unknown)))
+        // Not read: neither a break is promised nor "done" said.
+        val unread = missing.copy(waitingForModels = Unknown)
+        assertEquals(StatusCardState.CannotTell, resolve(unread))
+        assertEquals(StatusCardState.CannotTell, resolve(unread.copy(workLeft = Value(0))))
+    }
+
+    @Test
     fun theShortBreakNeedsEveryFactThatCouldNameAnotherReason() {
         val open = quiet.copy(workLeft = Value(12))
         assertEquals(StatusCardState.ShortBreak(12, null), resolve(open))
@@ -298,6 +320,7 @@ class StatusResolverTest {
                 open.copy(pluggedIn = Unknown),
                 open.copy(doors = Unknown),
                 open.copy(waitingForApp = Unknown),
+                open.copy(waitingForModels = Unknown),
                 open.copy(networkWaiting = Unknown),
                 open.copy(lookups = Unknown),
                 open.copy(jobWaits = Unknown),

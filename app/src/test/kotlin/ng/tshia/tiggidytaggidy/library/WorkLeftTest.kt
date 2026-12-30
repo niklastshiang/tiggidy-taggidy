@@ -2,6 +2,10 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -22,6 +26,7 @@ class WorkLeftTest {
         db.close()
         context.deleteDatabase(name)
         existingSongsStore(context).workOnExisting = true
+        settingsStore(context).writeMode = WriteMode.AUTOMATIC
     }
 
     private fun song(id: Int) =
@@ -48,6 +53,25 @@ class WorkLeftTest {
         queue.markSkipped(song(4))
         // 1 (set aside) and 5 and 6 (queued) are work left; 2 waits for the app; 3 and 4 are over.
         assertEquals(3, songsWithWorkLeft(context, db))
+    }
+
+    @Test
+    fun aSongThatOnlyWaitsForItsTimesWaitsForTheModelsWhileTheyAreMissing() {
+        settingsStore(context).writeMode = WriteMode.MANUAL
+        val memory = PipelineMemory(db)
+        val stamp = FileStamp(1, 2, 3)
+        val lines = listOf(TimedLine(1_000u, "one"))
+        queue.enqueue("external_primary", (1..4).map(::song), 4)
+        // 1: only its text; 2: its text, and it is queued; 3: lines that are timed; 4: a check.
+        listOf(1, 3, 4).forEach { queue.markDone(song(it)) }
+        memory.remember(song(1).uri, stamp, Memory.Waiting("la"))
+        memory.remember(song(2).uri, stamp, Memory.Waiting("la"))
+        memory.rememberCheck(song(3).uri, stamp, lines)
+        memory.keepAligned(song(3).uri, stamp, lines)
+        memory.rememberCheck(song(4).uri, stamp, lines)
+        assertEquals(4, songsWithWorkLeft(context, db))
+        assertEquals(2, songsWaitingForModels(context, db) { false })
+        assertEquals(0, songsWaitingForModels(context, db) { true })
     }
 
     @Test

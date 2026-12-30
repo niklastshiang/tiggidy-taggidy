@@ -122,6 +122,28 @@ class StatusTextsTest {
         )
     }
 
+    @Test
+    fun missingModelsAreNamedAndNoTimeIsPromised() {
+        assertEquals(
+            StatusText(
+                "Songtext-Modelle nicht heruntergeladen",
+                "1 Song wartet noch. Das Handy fängt von selbst an, sobald es kann. " +
+                    "Es braucht dafür die Songtext-Modelle.",
+                null,
+            ),
+            de(StatusCardState.ModelsMissing(1)),
+        )
+        assertEquals(
+            StatusText(
+                "Lyrics models not downloaded",
+                "12 songs still wait. The phone starts by itself as soon as it can. " +
+                    "It needs the lyrics models for this.",
+                null,
+            ),
+            en(StatusCardState.ModelsMissing(12)),
+        )
+    }
+
     private val states =
         listOf(
             StatusCardState.Paused,
@@ -144,6 +166,8 @@ class StatusTextsTest {
             StatusCardState.Done(1_000L, 11),
             StatusCardState.ShortBreak(1, null),
             StatusCardState.ShortBreak(12, 240),
+            StatusCardState.ModelsMissing(1),
+            StatusCardState.ModelsMissing(12),
             StatusCardState.CannotTell,
             StatusCardState.StoppedAtLowBattery(18, 7),
             StatusCardState.StoppedAtLowBattery(18, 1),

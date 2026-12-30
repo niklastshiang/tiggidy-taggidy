@@ -1,11 +1,16 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
+import java.io.File
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -80,6 +85,35 @@ class OwnersLyricsTest {
         assertFalse(texts.beginAttempt(song(1).uri, "old"))
         assertFalse(texts.isWaiting(song(1).uri, "old"))
         assertEquals(OwnText("new", OwnTextState.WAITING), texts.of(song(1).uri))
+    }
+
+    @Test
+    fun aSuggestionForTheLyricsEndsWithTheSaveWhateverItsStampAndTheOthersStay() {
+        val folder = File(RuntimeEnvironment.getApplication().cacheDir, "own-suggestions")
+        val suggestions = Suggestions(db, folder)
+        fun keep(id: Int, at: FileStamp, item: SuggestionItem) =
+            suggestions.put(
+                Suggestion(
+                    song(id).uri,
+                    at,
+                    item,
+                    SuggestionKind.FILLS,
+                    null,
+                    "x",
+                    "test",
+                    ticked = true,
+                ),
+            )
+        SongQueue(db).enqueue("external_primary", listOf(song(1), song(2)), 10)
+        val older = FileStamp(4, 5, 6)
+        keep(1, stamp, SuggestionItem.LYRICS)
+        keep(1, older, SuggestionItem.LYRICS)
+        keep(1, stamp, SuggestionItem.ALBUM)
+        keep(2, stamp, SuggestionItem.LYRICS)
+        texts.save(song(1).uri, "one")
+        assertEquals(listOf(SuggestionItem.ALBUM), suggestions.all(song(1).uri).map { it.item })
+        assertEquals(listOf(SuggestionItem.LYRICS), suggestions.all(song(2).uri).map { it.item })
+        folder.deleteRecursively()
     }
 
     @Test

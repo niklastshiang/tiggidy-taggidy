@@ -687,6 +687,13 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
         }
 
         /**
+         * The suggestion for [item] of [uri] ends whatever its stamp, in the transaction on [w].
+         */
+        fun endItemIn(w: SQLiteDatabase, uri: Uri, item: SuggestionItem) {
+            w.delete(TABLE, "uri = ? AND item = ?", arrayOf(uri.toString(), item.name))
+        }
+
+        /**
          * Inside the caller's transaction: the suggestions [taken] (read for [stamp]) are consumed
          * by a write that has been made. A row goes only when it is still the very row that was
          * read (same item, same stamp, same value, same kind), so that a newer find for the item

@@ -35,6 +35,7 @@ class StatusReaderTest {
         waitingForApp: () -> Int = { 0 },
         mayAsk: () -> Boolean = { false },
         networkWaiting: () -> Int = { 0 },
+        waitingForModels: () -> Int = { 0 },
     ) =
         StatusReader(
             StatusSources(
@@ -53,6 +54,7 @@ class StatusReaderTest {
                 waitingForApp,
                 mayAsk,
                 networkWaiting,
+                waitingForModels = waitingForModels,
             ) {
                 now
             },
@@ -68,6 +70,13 @@ class StatusReaderTest {
 
     private fun job(state: JobState, vararg tags: String, next: Long? = null) =
         JobInfo(state, tags.toSet(), next)
+
+    @Test
+    fun theSongsThatWaitForTheModelsAreReadAndAFailedReadIsUnknown() {
+        assertEquals(Known.Value(2), facts(reader(waitingForModels = { 2 })).waitingForModels)
+        val broken = reader(waitingForModels = { error("database is locked") })
+        assertEquals(Known.Unknown, facts(broken).waitingForModels)
+    }
 
     @Test
     fun aSourceThatThrowsIsUnknownAndTheOthersAreRead() {

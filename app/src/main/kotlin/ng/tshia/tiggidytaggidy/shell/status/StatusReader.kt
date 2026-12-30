@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.batteryPercent
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.isPluggedIn
 import ng.tshia.tiggidytaggidy.library.networkAndChargerWork
+import ng.tshia.tiggidytaggidy.library.songsWaitingForModels
 import ng.tshia.tiggidytaggidy.library.songsWithWorkLeft
 import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
@@ -72,6 +73,8 @@ class StatusSources(
     val networkWaiting: () -> Int = { 0 },
     /** The songs among [networkWaiting] that have work for the charger too. */
     val networkAndCharger: () -> Int = { 0 },
+    /** The songs among those with work left that only wait for the lyrics' models. */
+    val waitingForModels: () -> Int = { 0 },
     val now: () -> Long = System::currentTimeMillis,
 )
 
@@ -149,6 +152,7 @@ class StatusReader(private val sources: StatusSources) {
             mayAsk = known { sources.mayAsk() },
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
+            waitingForModels = Known.Value(0),
             networkWaiting = known { sources.networkWaiting() },
             networkAndCharger = known { sources.networkAndCharger() },
             lookupsWithoutCharger = lookupsWithoutCharger,
@@ -234,6 +238,7 @@ fun realStatusSources(context: Context): StatusSources {
             SongQueue(database).networkWaitingUris(existingSongsStore(app).workOnExisting).size
         },
         networkAndCharger = { networkAndChargerWork(app, database) },
+        waitingForModels = { songsWaitingForModels(app, database) },
     )
 }
 

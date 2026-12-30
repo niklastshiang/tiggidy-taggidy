@@ -18,7 +18,9 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
  * 3. a song whose repair waits (an open `writing` row of a write that did not end) and that has no
  *    grant now, in every mode: the repair needs the grant even in the manual mode;
  * 4. a stored suggestion that the automatic mode's sweep would write (it ended `Refused` for the
- *    missing grant, or has not been tried): in the automatic mode only, as kind 2.
+ *    missing grant, or has not been tried): in the automatic mode only, as kind 2;
+ * 5. a text the owner pasted that waits for its times and whose song has no grant now, in every
+ *    mode: the owner wants it written (SPEC-own-lyrics 5).
  *
  * The grant is asked of the system each time ([hasGrant], never a request) for every kind, so a
  * song that has its grant by now is not counted (the pass will return it to the queue). A song the
@@ -38,16 +40,19 @@ class SongsWaitingForTheApp(
      * only.
      */
     private val sweepable: () -> Collection<Uri> = { emptyList() },
+    /** The songs whose pasted text waits for its times, whatever grant they have. */
+    private val ownTexts: () -> Collection<Uri> = { emptyList() },
 ) {
     /**
      * The songs whose work only waits for a grant, whatever grant they have now: the memory's
-     * texts, checks and kept results and the stored suggestions the sweep would write. Only in the
-     * automatic mode: the manual mode writes nothing by itself, so nothing waits for a grant there
-     * and nothing is started for it.
+     * texts, checks and kept results and the stored suggestions the sweep would write, and the
+     * texts the owner pasted. Only these last ones in the manual mode: it writes nothing by itself,
+     * so nothing else waits for a grant there and nothing else is started for it.
      */
     private fun runKinds(): Set<Uri> {
-        if (mode() != WriteMode.AUTOMATIC) return emptySet()
-        val kinds = memory.waiting().map { it.song.uri }.toMutableSet()
+        val kinds = mutableSetOf<Uri>()
+        if (mode() != WriteMode.AUTOMATIC) return kinds
+        kinds += memory.waiting().map { it.song.uri }
         kinds += memory.checks().map { it.song.uri }
         kinds += memory.aligned().map { it.song.uri }
         kinds += sweepable()

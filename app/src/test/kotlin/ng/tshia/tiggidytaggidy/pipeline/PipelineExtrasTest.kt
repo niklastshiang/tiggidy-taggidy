@@ -33,7 +33,9 @@ import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -95,6 +97,9 @@ class PipelineExtrasTest {
         val written = mutableListOf<Triple<FileStamp, FileStamp?, ExtrasFound.Write?>>()
         var asked = 0
 
+        /** What happens while the services are asked. */
+        var meanwhile: () -> Unit = {}
+
         override fun wanted() = wanted
 
         override fun read(
@@ -109,6 +114,7 @@ class PipelineExtrasTest {
                 PendingExtras {
                     asked++
                     calls += "extras"
+                    meanwhile()
                     found
                 }
             }
@@ -201,6 +207,24 @@ class PipelineExtrasTest {
         assertEquals(before, from)
         assertEquals(after, to)
         assertArrayEquals(cover, found?.cover)
+    }
+
+    @Test
+    fun aTextPastedWhileTheCoverIsLookedForKeepsLrclibsLyricsOutInBothModes() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        extras.meanwhile = { ownText = true }
+        assertEquals(SinkResult.DONE, process())
+        val write = files.batches.single()
+        assertNull(write.lyrics)
+        assertNull(write.lrc)
+        // What the services found besides the lyrics is written all the same.
+        assertEquals(basic, write.basic)
+        mode = WriteMode.MANUAL
+        ownText = false
+        process()
+        val kept = suggestions.all(song.uri).map { it.item }
+        assertTrue(SuggestionItem.ALBUM in kept)
+        assertFalse(SuggestionItem.LYRICS in kept)
     }
 
     @Test

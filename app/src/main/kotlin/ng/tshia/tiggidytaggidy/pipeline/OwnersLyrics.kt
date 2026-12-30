@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.database.sqlite.transaction
 import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -70,7 +71,7 @@ class OwnersLyrics(private val db: QueueDatabase) {
 
     /**
      * The owner pasted [text] for [uri], or changed the one before: it waits, and what `pipeline`
-     * remembers of the song's lyrics is over.
+     * remembers of the song's lyrics is over, and so is a suggestion for them.
      */
     fun save(uri: Uri, text: String) {
         db.writableDatabase.transaction {
@@ -86,6 +87,8 @@ class OwnersLyrics(private val db: QueueDatabase) {
             row.put("since", since)
             insertWithOnConflict(TABLE, null, row, SQLiteDatabase.CONFLICT_REPLACE)
             memory.forgetLyrics(uri)
+            // Lyrics the app only suggested are not written over his text later (SPEC-own-lyrics
+            // 4).
         }
     }
 
@@ -195,6 +198,20 @@ class OwnersLyrics(private val db: QueueDatabase) {
             arrayOf(uri.toString()),
         )
     }
+
+    /**
+     * "Start over" once a write without times was undone: a text saved so ([OwnTextState.KEPT]) is
+     * his only while the file holds it. [inFile]: the plain lyrics the file has now, null: none.
+     */
+    fun forgetUndone(uri: Uri, inFile: String?) {
+        val own = of(uri)?.takeIf { it.state == OwnTextState.KEPT } ?: return
+        val words = parseLrc(own.text)?.lines?.map { it.text } ?: own.text.lines()
+        if (words.sung() == inFile.orEmpty().lines().sung()) return
+        db.writableDatabase.delete(TABLE, "uri = ? AND text = ?", arrayOf(uri.toString(), own.text))
+    }
+
+    /** The lines that say something, without what a tag's format may change at their ends. */
+    private fun List<String>.sung() = map { it.trim() }.filter { it.isNotEmpty() }
 
     private companion object {
         const val TABLE = "owners_lyrics"

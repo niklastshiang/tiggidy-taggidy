@@ -66,6 +66,8 @@ data class StatusFacts(
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
+    /** The songs among [workLeft] that only wait for lyrics models that are missing (state 15). */
+    val waitingForModels: Known<Int> = Known.Value(0),
     /** The songs among [workLeft] that wait for a lookup (SPEC-work-offline 3). */
     val networkWaiting: Known<Int> = Known.Value(0),
     /** The songs among [networkWaiting] that have work for the charger too. */
@@ -171,6 +173,9 @@ sealed interface StatusCardState {
      */
     data class ShortBreak(val songs: Int, val nextInMinutes: Int?) : StatusCardState
 
+    /** State 15: [songs] wait for their times, and the lyrics' models are not on the phone. */
+    data class ModelsMissing(val songs: Int) : StatusCardState
+
     /** State 11. */
     data object CannotTell : StatusCardState
 }
@@ -188,7 +193,9 @@ object StatusResolver {
         gettingWriteAccess(facts, waitingForApp)?.let {
             return it
         }
-        val songs = (facts.workLeft as? Known.Value)?.value?.takeIf { it > 0 }
+        // What no run and no charger brings on is not promised for one: state 15 says it.
+        val forModels = if (facts.waitingForModels is Known.Value) 0 else 0
+        val songs = (facts.workLeft as? Known.Value)?.value?.minus(forModels)?.takeIf { it > 0 }
         stoppedAtLowBattery(facts, songs)?.let {
             return it
         }
@@ -207,6 +214,14 @@ object StatusResolver {
         }
         shortBreak(facts, songs, doors, now)?.let {
             return it
+        }
+        if (
+            forModels > 0 &&
+                songs == null &&
+                facts.workLeft is Known.Value &&
+                facts.runLock.isFalse()
+        ) {
+            return StatusCardState.ModelsMissing(forModels)
         }
         // "All in tune" also needs the count of the songs that wait for the app (W2).
         if (

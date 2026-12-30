@@ -136,6 +136,16 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                 breakSentence(resources, state),
                 StatusButton.WORK_NOW,
             )
+        is StatusCardState.ModelsMissing ->
+            StatusText(
+                resources.getString(R.string.notice_models_title),
+                resources.getQuantityString(
+                    R.plurals.status_break_songs,
+                    state.songs,
+                    state.songs,
+                ) + " " + resources.getString(R.string.status_break_new_song),
+                button = null,
+            )
         StatusCardState.CannotTell ->
             StatusText(
                 resources.getString(R.string.status_unknown_title),
