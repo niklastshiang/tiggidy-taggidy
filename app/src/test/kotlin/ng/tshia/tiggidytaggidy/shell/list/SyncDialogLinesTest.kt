@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,9 +10,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The state table of the "Work on songs now" dialog's lines (review fix F14): the cost of timing
- * only when songs wait for timing; the line about BPM and quality only while the phone is not
- * charging; the floor line in place of the stop line when it is low.
+ * The state table of the "Start now" dialog's lines (SPEC-start-now 2): each line only while it is
+ * true.
  */
 @RunWith(RobolectricTestRunner::class)
 class SyncDialogLinesTest {
@@ -42,47 +42,72 @@ class SyncDialogLinesTest {
     private fun idle(waiting: Int, bpm: Boolean = false) =
         mainState().copy(progress = null, waitingForAlignment = waiting, bpmWanted = bpm)
 
+    private fun lines(
+        state: ListState,
+        low: Boolean = false,
+        charging: Boolean = false,
+        reach: RequestReach = RequestReach.UNMETERED,
+    ) = ids(syncLines(state, low, charging, reach))
+
     @Test
-    fun theCostOfTimingIsSaidOnlyWhenSongsWaitForTiming() {
-        assertFalse(R.string.sync_cost in ids(syncLines(idle(0), false, false)))
-        assertTrue(R.string.sync_cost in ids(syncLines(idle(3), false, false)))
-        assertTrue(R.string.sync_none in ids(syncLines(idle(0), false, false)))
-        assertTrue(R.plurals.sync_waiting in ids(syncLines(idle(3), false, false)))
+    fun atTheChargerOnWifiWithNoSongWaitingOneLineIsEnough() {
+        assertEquals(listOf(R.string.sync_what), lines(idle(0), charging = true))
+        assertEquals(
+            listOf(R.string.sync_what, R.plurals.sync_waiting),
+            lines(idle(3), charging = true),
+        )
     }
 
     @Test
-    fun theLineAboutBpmAndQualityIsSaidOnlyWhileTheCableIsOut() {
-        assertTrue(R.string.sync_quality in ids(syncLines(idle(3), false, false)))
-        assertTrue(R.string.sync_bpm in ids(syncLines(idle(3, bpm = true), false, false)))
-        for (waiting in listOf(0, 3)) for (bpm in listOf(false, true)) {
-            val ids = ids(syncLines(idle(waiting, bpm), false, charging = true))
-            assertFalse(R.string.sync_quality in ids)
-            assertFalse(R.string.sync_bpm in ids)
+    fun theBatteryLineIsSaidOnlyWhileTheCableIsOutAndNamesWhatIsLeftOut() {
+        val table =
+            mapOf(
+                (false to false) to R.string.sync_quality,
+                (true to false) to R.string.sync_bpm,
+                (false to true) to R.string.sync_loudness,
+                (true to true) to R.string.sync_bpm_loudness,
+            )
+        for ((wanted, line) in table) for (waiting in listOf(0, 3)) {
+            val state = idle(waiting, wanted.first).copy(loudnessWanted = wanted.second)
+            assertEquals(listOf(line), lines(state).filter { it in table.values })
+            assertEquals(
+                emptyList<Int>(),
+                lines(state, charging = true).filter { it in table.values },
+            )
         }
     }
 
     @Test
-    fun theLoudnessIsNamedInTheLineWhenItIsOnTheBar() {
-        val loud = idle(3).copy(loudnessWanted = true)
-        assertTrue(R.string.sync_loudness in ids(syncLines(loud, false, false)))
-        val both = idle(3, bpm = true).copy(loudnessWanted = true)
-        val lines = ids(syncLines(both, false, false))
-        assertTrue(R.string.sync_bpm_loudness in lines)
-        assertFalse(R.string.sync_bpm in lines)
-        assertFalse(R.string.sync_bpm_loudness in ids(syncLines(both, false, charging = true)))
+    fun theNetworkLineIsSaidOnlyWithoutANetworkWithoutALimit() {
+        val network =
+            setOf(R.string.sync_metered_off, R.string.sync_metered_on, R.string.sync_offline)
+        fun line(allowed: Boolean, reach: RequestReach) =
+            lines(idle(3).copy(manualMetered = allowed), reach = reach).filter { it in network }
+        assertEquals(emptyList<Int>(), line(false, RequestReach.UNMETERED))
+        assertEquals(emptyList<Int>(), line(true, RequestReach.UNMETERED))
+        assertEquals(listOf(R.string.sync_metered_off), line(false, RequestReach.METERED))
+        assertEquals(listOf(R.string.sync_metered_on), line(true, RequestReach.METERED))
+        assertEquals(listOf(R.string.sync_metered_off), line(false, RequestReach.NONE))
+        assertEquals(listOf(R.string.sync_offline), line(true, RequestReach.NONE))
     }
 
     @Test
-    fun theStopLineIsReplacedByTheFloorLineWhenTheBatteryIsLowAndNotCharging() {
-        assertTrue(R.string.sync_stop in ids(syncLines(idle(3), false, false)))
-        val low = ids(syncLines(idle(3), true, false))
-        assertTrue(R.string.sync_low_battery in low)
-        assertFalse(R.string.sync_stop in low)
+    fun atTheFloorWithoutTheChargerOnlyTheFloorLineIsSaid() {
+        assertEquals(
+            listOf(R.string.sync_low_battery),
+            lines(idle(3), low = true, reach = RequestReach.NONE),
+        )
+    }
+
+    @Test
+    fun withTheLyricsOffTheBarTheFirstLineDoesNotPromiseThem() {
+        val lines = lines(idle(0).copy(lyricsWanted = false), charging = true)
+        assertEquals(listOf(R.string.sync_no_lyrics), lines)
     }
 
     @Test
     fun whileARunWorksTheDialogHasOnlyTheLineAboutIt() {
-        val lines = ids(syncLines(mainState(), false, false))
+        val lines = lines(mainState(), reach = RequestReach.NONE)
         assertEquals(1, lines.size)
     }
 }

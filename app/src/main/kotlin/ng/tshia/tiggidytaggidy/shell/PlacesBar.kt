@@ -183,9 +183,9 @@ internal fun badgeText(count: Int): String? =
 /**
  * The bar at the bottom of the screens it leads to, drawn over their content (SPEC-settings-tiles 6
  * to 11): [selected] is the place shown, [counts] the numbers on the badges, [onPlace] a tap on
- * another place. [onWork], where given, is the button "Work on songs now" beside it. Only the bar
- * of the screen [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for
- * each tap that is counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
+ * another place. [onWork], where given, is the button "Start now" beside it. Only the bar of the
+ * screen [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for each tap
+ * that is counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
  */
 @Composable
 fun BoxScope.PlacesBar(
@@ -259,9 +259,9 @@ private fun Density.workRoom(there: Float): Int =
     ((BAR_HEIGHT + WORK_GAP).toPx() * there).roundToInt()
 
 /**
- * The button "Work on songs now". It grows out of the bar's end and goes back there, as far as
- * [there] says (SPEC-lively-look 7a); while it goes, on a place without it, [onWork] is null and it
- * is only a picture.
+ * The button "Start now". It grows out of the bar's end and goes back there, as far as [there] says
+ * (SPEC-lively-look 7a); while it goes, on a place without it, [onWork] is null and it is only a
+ * picture.
  */
 @Composable
 private fun WorkButton(
@@ -616,5 +616,5 @@ private const val BEHIND = 420f
 /** What is left of a movement when it counts as done; less than half a pixel of the bar. */
 private const val SETTLED = 0.0005f
 
-/** How far a tap turns the arrows of the button "Work on songs now", in degrees. */
+/** How far a tap turns the arrows of the button "Start now", in degrees. */
 private const val TAP_TURN = 72f

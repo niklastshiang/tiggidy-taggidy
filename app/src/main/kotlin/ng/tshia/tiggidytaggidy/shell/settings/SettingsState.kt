@@ -139,7 +139,7 @@ data class SettingsState(
     val coverFill: Boolean = true,
     /** The switch "Improve existing covers". */
     val coverImprove: Boolean = true,
-    /** The switch "Work on songs now may use mobile data". */
+    /** The switch "Start now may use mobile data". */
     val manualMetered: Boolean = false,
     /** The switch "Make large covers smaller" and the size chosen for it. */
     val coverShrink: Boolean = false,

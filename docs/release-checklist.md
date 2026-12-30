@@ -58,7 +58,7 @@ that matters adds a line under "Tried by hand".
 - [ ] An Opus file: tags, cover and synced lyrics written, the audio packets the same.
 - [ ] A song for which LRCLIB has only plain text: aligned by the service while charging; the
       progress card and the notification show; Cancel stops it.
-- [ ] "Work on songs now" without power; the stop at 20 %.
+- [ ] "Start now" without power; the stop at 20 %.
 - [ ] Settings: an item of the bar switched off changes the list at once; the colours (original,
       Material You, own colour); the cover quality; "Delete models" of each group (lyrics, genre and mood)
       asks, leaves the other group alone, and "Download" brings them back.
@@ -103,7 +103,7 @@ that matters adds a line under "Tried by hand".
 - [ ] The two cover switches (release 8; SPEC-says-what-it-does): the update from a release with the cover off has both off.
 - [ ] The settings' tiles (release 9; SPEC-settings-tiles): each tile's line and picture say how it is set, a change on its page
       shows on the tile, back leads to the tiles where they stood.
-- [ ] The bar at the bottom (release 9): the four places, the number on Suggestions, "Work on songs now" beside it; the last
+- [ ] The bar at the bottom (release 9): the four places, the number on Suggestions, "Start now" beside it; the last
       row of a long list can be scrolled clear of it; back leads to Songs; also at font scale 2.
 - [ ] The log (release 9): a new write stands on top with before and after, a tap opens the song; undone, it is gone.
 - [ ] Assign (release 9; SPEC-assign): a song that is not recognised is searched, a match written with its cover, and the next

@@ -10,7 +10,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 
 | # | Concept | English today | German today | English proposed | German proposed | Reason |
 |---|---|---|---|---|---|---|
-| 1 | Whole run started by the button | Synchronise now (sync_button, sync_title, settings_work_check_sub) | Jetzt synchronisieren (same keys) | Work on songs now | Jetzt bearbeiten | Owner-heard proposal. Matches notification_progress_title "Working on songs" / "Songs werden bearbeitet" and the existing "work on" keys. [unsure: "Work on songs now" / "Work now", pick the first; the shorter one if the button is too narrow] |
+| 1 | Whole run started by the button | Synchronise now (sync_button, sync_title, settings_work_check_sub) | Jetzt synchronisieren (same keys) | Start now (up to release 13: Work on songs now) | Jetzt loslegen (up to release 13: Jetzt bearbeiten) | **Changed for release 14 (owner, 2026-12-30).** Before: Owner-heard proposal. Matches notification_progress_title "Working on songs" / "Songs werden bearbeitet" and the existing "work on" keys. [unsure: "Work on songs now" / "Work now", pick the first; the shorter one if the button is too narrow] |
 | 2 | Timing lyrics on the phone (the model step) | "Aligning/aligned/alignment" in 23 keys; "Timed on your phone", "to time lyrics", "2 timed" in 3 | "synchronisieren/synchronisiert/Synchronisierung" in 32 keys; "getaktet" in song_sugg_source_aligned | time / timing / timed | takten / Taktung / getaktet | Owner-heard proposal for German. EN [mine, unsure: "align" / "time", pick "time": it already appears in 3 keys, has a German twin, and "align" is jargon]. German noun "Taktung" is mine [unsure: "Taktung" / "das Takten", pick "Taktung"]. [unsure whole word: "takten" / "mit Zeiten versehen"; pick "takten", the owner wrote "getaktet" himself] |
 | 3 | Lyrics with times, as a result | synced lyrics (bar_item_synced_lyrics, sync_no_lyrics); "synchronised" (song_sugg_lyrics_synced) | synchronisierte Songtexte; synchronisiert | synced lyrics | synchronisierte Songtexte | Owner-heard: "synchronisieren" only for the result. EN spelling "synced" everywhere (British "synchronised" goes). "Plain lyrics" / "Songtext ohne Zeiten" stay as the opposite. |
 | 4 | Checking LRCLIB's lyrics on the phone | settings_work_check "Check lyrics from LRCLIB" | "Songtexte von LRCLIB … prüfen" | Check LRCLIB's times on the phone | Zeiten von LRCLIB am Handy prüfen | [mine] The setting checks only the times (SPEC-pipeline: median difference above 1.5 s replaces them); the text is not touched. "check" then means only "verify" (also quality check); it leaves "check for new songs". |
@@ -743,17 +743,17 @@ The concepts above stay. On top of them, `SPEC-music-tone.md` says where a text 
 Claude's choice, one word per concept and language (`SPEC-languages.md` 3). Undoing a change and cancelling something that runs are
 two words in each. The person is addressed informally.
 
-| Language | song | cover | lyrics | mood | the bar | run | undo / cancel | Start over | Work on songs now | Just do it / Ask first |
+| Language | song | cover | lyrics | mood | the bar | run | undo / cancel | Start over | Start now (release 14) | Just do it / Ask first |
 |---|---|---|---|---|---|---|---|---|---|---|
-| French | morceau | pochette | paroles | ambiance | critères | passage | défaire / annuler | Recommencer | Traiter maintenant | Agir directement / Demander d’abord |
-| Italian | brano | copertina | testo | atmosfera | criteri | passata | ripristinare / annullare | Ricomincia | Elabora ora | Agisci subito / Chiedi prima |
-| Spanish | canción | portada | letra | ambiente | criterios | pasada | deshacer / cancelar | Empezar de nuevo | Procesar ahora | Actuar sin más / Preguntar antes |
-| Polish | utwór | okładka | tekst | nastrój | wymagania | przebieg | cofnąć / anulować | Zacznij od nowa | Przetwórz teraz | Po prostu działaj / Najpierw pytaj |
-| Romanian | piesă | copertă | versuri | atmosferă | criterii | rulare | a desface / a anula | Ia-o de la capăt | Prelucrează acum | Fă-o direct / Întreabă întâi |
-| Dutch | nummer | hoes | songtekst | sfeer | eisen | ronde | ongedaan maken / annuleren | Opnieuw beginnen | Nu bewerken | Gewoon doen / Eerst vragen |
-| Portuguese | música | capa | letra | ambiente | critérios | execução | anular / cancelar | Recomeçar | Tratar agora | Fazer logo / Perguntar primeiro |
-| Turkish | şarkı | kapak | şarkı sözleri | ruh hâli | ölçütler | çalışma | geri almak / iptal | Baştan başla | Şimdi işle | Hemen yap / Önce sor |
-| Ukrainian | пісня | обкладинка | текст | настрій | вимоги | запуск | відкотити / скасувати | Почати спочатку | Обробити зараз | Просто роби / Спершу питай |
+| French | morceau | pochette | paroles | ambiance | critères | passage | défaire / annuler | Recommencer | Commencer maintenant | Agir directement / Demander d’abord |
+| Italian | brano | copertina | testo | atmosfera | criteri | passata | ripristinare / annullare | Ricomincia | Inizia ora | Agisci subito / Chiedi prima |
+| Spanish | canción | portada | letra | ambiente | criterios | pasada | deshacer / cancelar | Empezar de nuevo | Empezar ahora | Actuar sin más / Preguntar antes |
+| Polish | utwór | okładka | tekst | nastrój | wymagania | przebieg | cofnąć / anulować | Zacznij od nowa | Zacznij teraz | Po prostu działaj / Najpierw pytaj |
+| Romanian | piesă | copertă | versuri | atmosferă | criterii | rulare | a desface / a anula | Ia-o de la capăt | Începe acum | Fă-o direct / Întreabă întâi |
+| Dutch | nummer | hoes | songtekst | sfeer | eisen | ronde | ongedaan maken / annuleren | Opnieuw beginnen | Nu beginnen | Gewoon doen / Eerst vragen |
+| Portuguese | música | capa | letra | ambiente | critérios | execução | anular / cancelar | Recomeçar | Começar agora | Fazer logo / Perguntar primeiro |
+| Turkish | şarkı | kapak | şarkı sözleri | ruh hâli | ölçütler | çalışma | geri almak / iptal | Baştan başla | Şimdi başla | Hemen yap / Önce sor |
+| Ukrainian | пісня | обкладинка | текст | настрій | вимоги | запуск | відкотити / скасувати | Почати спочатку | Почати зараз | Просто роби / Спершу питай |
 
 ## Release 12: backup (2026-12-28), Claude's choice, for the owner to see
 

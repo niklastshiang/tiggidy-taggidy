@@ -27,7 +27,7 @@ data class SettingsSnapshot(
     val coverFill: Boolean = true,
     /** Whether the app improves a cover that is there: replaces it, or makes it smaller. */
     val coverImprove: Boolean = true,
-    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    /** Whether "Start now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
     /** Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6). */
     val coverShrink: Boolean = false,

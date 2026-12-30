@@ -43,7 +43,7 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
     private val texts =
         if (lang == "de") {
             listOf(
-                "„Jetzt bearbeiten“ darf mobile Daten nutzen",
+                "„Jetzt loslegen“ darf mobile Daten nutzen",
                 "Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.",
                 "An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.",
                 "Automatisches Suchen darf mobile Daten nutzen",
@@ -53,7 +53,7 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
             )
         } else {
             listOf(
-                "“Work on songs now” may use mobile data",
+                "“Start now” may use mobile data",
                 "Off: Lookups wait for a network without a data limit.",
                 "On: The lookups of that run may use a network with a data limit.",
                 "Automatic lookups may use mobile data",

@@ -110,7 +110,7 @@ class PlacesBarTest {
                 .performClick()
         }
         assertEquals(Place.entries.toList(), taps)
-        compose.onNodeWithContentDescription("Work on songs now").performClick()
+        compose.onNodeWithContentDescription("Start now").performClick()
         assertEquals(1, works)
     }
 
@@ -302,7 +302,7 @@ class PlacesBarTest {
     fun theButtonBesideTheBarGoesAndComesSoftly() {
         showScreens()
         val beside = barWidth()
-        val button = "Work on songs now"
+        val button = "Start now"
         for ((to, end) in listOf(Place.LOG to beside + 72.dp, Place.SONGS to beside)) {
             val start = barWidth()
             val widths = widthsOnTheWay(to)
@@ -319,13 +319,13 @@ class PlacesBarTest {
     fun theButtonIsOnlyAPictureWhileItGoes() {
         showScreens()
         val beside = barWidth()
-        val at = compose.onNodeWithContentDescription("Work on songs now").getBoundsInRoot()
+        val at = compose.onNodeWithContentDescription("Start now").getBoundsInRoot()
         compose.mainClock.autoAdvance = false
         place = Place.LOG
         var frames = 0
         while (barWidth() < beside + 10.dp && frames++ < 60) compose.mainClock.advanceTimeByFrame()
         assertTrue("on its way: ${barWidth()}", barWidth() in beside + 10.dp..beside + 60.dp)
-        compose.onNodeWithContentDescription("Work on songs now").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Start now").assertDoesNotExist()
         compose.onRoot().performTouchInput {
             click(Offset(at.left.toPx() + 20.dp.toPx(), (at.top + 32.dp).toPx()))
         }

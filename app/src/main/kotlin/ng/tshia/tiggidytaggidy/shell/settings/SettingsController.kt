@@ -418,7 +418,7 @@ class SettingsController(
         reload()
     }
 
-    /** "Work on songs now may use mobile data" was turned (SPEC-status F6). */
+    /** "Start now may use mobile data" was turned (SPEC-status F6). */
     fun setManualMetered(on: Boolean) {
         store.manualMetered = on
         reload()

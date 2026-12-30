@@ -269,7 +269,7 @@ class ListRouteTest {
     @Test
     fun theSyncButtonAsksFirstAndStartTheRun() {
         show()
-        compose.onNodeWithContentDescription("Work on songs now").performClick()
+        compose.onNodeWithContentDescription("Start now").performClick()
         assertEquals(0, syncs)
         compose.onNodeWithText("Start").performClick()
         compose.waitForIdle()
