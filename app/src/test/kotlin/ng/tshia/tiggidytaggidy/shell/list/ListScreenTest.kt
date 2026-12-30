@@ -802,7 +802,7 @@ class ListScreenTest {
     fun withNoSongWaitingTheDialogSaysNothingAboutTiming() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 0))
         compose.onNodeWithText("The app looks for new songs", substring = true).assertExists()
-        compose.onAllNodesWithText("waiting for timing", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("for timing, about", substring = true).assertCountEquals(0)
     }
 
     @Test
