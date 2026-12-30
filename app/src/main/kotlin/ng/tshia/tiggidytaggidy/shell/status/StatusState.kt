@@ -218,12 +218,7 @@ object StatusResolver {
     private fun networkWait(facts: StatusFacts): StatusCardState.WaitingForNetwork? {
         val songs = (facts.networkWaiting as? Known.Value)?.value ?: 0
         val lookups = (facts.lookups as? Known.Value)?.value ?: return null
-        if (songs <= 0 || !facts.jobWaits.isTrue() || lookups == LookupsNow.ALLOWED) return null
-        return StatusCardState.WaitingForNetwork(
-            songs,
-            tapHelps = lookups == LookupsNow.WAIT_BUT_A_TAP_HELPS,
-            offline = lookups == LookupsNow.OFFLINE,
-        )
+        return if (facts.jobWaits.isTrue()) networkWait(songs, lookups) else null
     }
 
     /** State 2: the lock is held by a run, or the follow-up of its stretch waits to start. */
@@ -269,3 +264,13 @@ object StatusResolver {
     private const val LOW_BATTERY_END = "BATTERY_LOW"
     private const val LRCLIB = "LRCLIB"
 }
+
+/** The wait of [songs] for a network their lookups may use; null when none of them waits. */
+internal fun networkWait(songs: Int, lookups: LookupsNow): StatusCardState.WaitingForNetwork? =
+    if (songs <= 0 || lookups == LookupsNow.ALLOWED) null
+    else
+        StatusCardState.WaitingForNetwork(
+            songs,
+            tapHelps = lookups == LookupsNow.WAIT_BUT_A_TAP_HELPS,
+            offline = lookups == LookupsNow.OFFLINE,
+        )

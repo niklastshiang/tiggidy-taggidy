@@ -71,6 +71,8 @@ class LoudnessStep(
     private val pluggedIn: () -> Boolean,
     private val measure: (Int) -> TrackGain? = ::measureLoudness,
     private val isOpen: (Int) -> Boolean = ::trackGainIsOpen,
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongExtras {
 
     private fun now() = due.wanted() && pluggedIn()
@@ -122,7 +124,14 @@ class LoudnessStep(
             false
         }
 
-    private fun hear(song: Song, fd: Int): Measured =
+    private fun hear(song: Song, fd: Int): Measured {
+        atWork.begin(WorkStep.LOUDNESS)
+        val heard = measured(song, fd)
+        atWork.end(WorkStep.LOUDNESS, StepState.of(heard is Measured.Loudness, later = null))
+        return heard
+    }
+
+    private fun measured(song: Song, fd: Int): Measured =
         try {
             measure(fd)?.let { Measured.Loudness(it) } ?: Measured.None
         } catch (e: LoudnessException) {

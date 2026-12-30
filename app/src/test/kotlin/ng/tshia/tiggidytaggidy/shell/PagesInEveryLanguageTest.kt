@@ -39,6 +39,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.everySetting
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.studio.studioPages
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,9 +50,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The pages release 12 brought (backup, duplicates, "About") and the list's notices in every
- * language, with real glyph widths at font scale 1 and 2: no text is cut and no word broken
- * (SPEC-languages, *Checks*).
+ * The pages release 12 brought (backup, duplicates, "About"), the view behind the status card
+ * (SPEC-studio-view) and the list's notices in every language, with real glyph widths at font scale
+ * 1 and 2: no text is cut and no word broken (SPEC-languages, *Checks*).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -76,7 +77,7 @@ class PagesInEveryLanguageTest {
             withKey = false,
         )
 
-    private val pages: List<@Composable () -> Unit> =
+    private val own: List<@Composable () -> Unit> =
         listOf(
             {
                 val left =
@@ -116,6 +117,8 @@ class PagesInEveryLanguageTest {
                 }
             },
         )
+
+    private val pages = own + studioPages
 
     private fun nothingIsCut() {
         var step by mutableIntStateOf(0)
