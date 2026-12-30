@@ -17,18 +17,25 @@ Roboto, Nunito, Rubik and Google Sans on the list and the settings). Release 12.
    (Japanese, Arabic) is drawn in the system's font for that script, as before.
 4. **Widths:** Nunito runs a little wider than Roboto. What is measured (the bar's names, the hero titles, a row's note) is
    measured in Nunito too. No text is cut that was not cut before.
+5. **The thickness is the owner's choice** (owner, 2026-12-30, release 12.1): "Text thickness" / "Schriftstärke" on the page "Look", between
+   the colours and the grouping, in three steps. Medium ("Mittel"), the default, draws the weights the screens ask for, 400 for plain text
+   (owner, the same day, on a picture of 200, 300 and 400: "lieber wie im Entwurf"); light ("Fein") is 100 less, bold ("Kräftig") 100 more,
+   each for every text, so a title stays thicker than the text below it. It changes at once, is kept over a restart and goes into a
+   backup (`text_thickness`). The Easter egg is a picture and stays medium. The names of the steps are *Claude's choice*.
 
 ## How
 
-`shell/theme/Nunito.kt` lists every weight the screens use; Compose draws only listed weights. Each names its place on
-the axis (`wght`), or the file's default, 200, is drawn. The theme's type scale names the
+`shell/theme/Nunito.kt` lists every weight the screens use; Compose draws only listed weights. Each names its place on the axis
+(`wght`), or the file's default, 200, is drawn. `TextThickness` holds one family per step. The theme's type scale names the chosen
 family, so `Text` inherits it. Three styles are built outside the scale and name it themselves: the bar's names, the hero
-title, the search field.
+title, the search field; they read it from `LocalNunito`.
 
 ## Testing Strategy
 
 - The type scale, a plain text, and the hero title carry Nunito; every weight written in the sources is in the family.
-- Every weight is wider than the one before it and than the file's default: so the weight that was asked for is the one that is drawn.
+- Every weight is wider than the one before it and than the file's default, in each of the three steps, and each step is wider than the
+  one before: so the weight that was asked for is the one that is drawn.
+- The chosen step is stored, reaches a text and a title at once, and arrives through a backup.
 - The existing layout tests in native graphics, German and at font scale 2, run in Nunito as they are.
 - On the phone: the list, a song, the settings and the search, light and dark, before the release.
 

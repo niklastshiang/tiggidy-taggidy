@@ -56,7 +56,8 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 
 8. The tile and the head show the app's sign on its cookie. Under it the head says "Tiggidy Taggidy" and the version.
 9. The page, from top to bottom: "What is new" and the switch "News after an update" (no heading of their own any more); **Join in**:
-   report a bug, report a mistake in the texts (`SPEC-languages.md` 7), the source code, the Telegram channel `t.me/tshia_ng`; **Thanks**: MusicBrainz, the Cover Art Archive, LRCLIB,
+   report a bug, report a mistake in the texts (`SPEC-languages.md` 7), the source code, the Telegram channel `t.me/tshia_ng` (in German
+   its line is the owner's: "Folge misch (aber bitte nicht wie ein Stalker)", after the shrimp in "Finding Nemo", 2026-12-30); **Thanks**: MusicBrainz, the Cover Art Archive, LRCLIB,
    AcoustID, each with what it gives; **Built with AI**: the tokens; the licences.
 10. **"Report a bug"** opens GitHub's form in the browser with the version, the phone's model and the Android version written into the text.
     Nothing is sent by the app: the owner sees the text and sends it or not. Nothing about songs is in it.

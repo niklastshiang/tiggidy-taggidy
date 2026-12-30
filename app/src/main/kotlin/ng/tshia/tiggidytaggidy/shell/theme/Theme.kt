@@ -9,9 +9,11 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 
 /** How much of the primary colour the progress card's track takes on a dynamic scheme. */
@@ -30,13 +32,13 @@ internal fun derivedTiggidyColors(base: TiggidyColors, scheme: ColorScheme): Tig
     )
 
 /**
- * Material's type scale in the app's font ([Nunito]) and without its letter spacing. The drawings
+ * Material's type scale in the app's font ([family]) and without its letter spacing. The drawings
  * space letters only where a screen says so (the large titles, the small capitals); Material's
  * scale adds up to 0.5 sp to every style, which makes the small text look stretched next to them.
  */
-internal val TiggidyTypography: Typography =
+private fun typographyIn(family: FontFamily): Typography =
     Typography().run {
-        fun TextStyle.unspaced() = copy(letterSpacing = 0.sp, fontFamily = Nunito)
+        fun TextStyle.unspaced() = copy(letterSpacing = 0.sp, fontFamily = family)
         copy(
             displayLarge = displayLarge.unspaced(),
             displayMedium = displayMedium.unspaced(),
@@ -61,13 +63,14 @@ internal val TiggidyTypography: Typography =
  * scheme, light or dark as the system says ([darkTheme]), the colours [colours] says (the original
  * violet, the drawings' colours, by default; the system's dynamic colours for
  * [ColourSource.MATERIAL_YOU]; or the scheme [schemeFor] derives for the chosen block of the own
- * colour), and [Nunito] in Material's type scale. minSdk 36 is above the dynamic colours' API 31,
- * so they need no check.
+ * colour), and Nunito as thick as [thickness] says in Material's type scale. minSdk 36 is above the
+ * dynamic colours' API 31, so they need no check.
  */
 @Composable
 fun TiggidyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     colours: ColourChoice = ColourChoice.DEFAULT,
+    thickness: TextThickness = TextThickness.DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val own = if (darkTheme) DarkTiggidyColors else LightTiggidyColors
@@ -89,11 +92,16 @@ fun TiggidyTheme(
             extra = derivedTiggidyColors(own, scheme)
         }
     }
+    val typography = remember(thickness) { typographyIn(thickness.family) }
     MaterialExpressiveTheme(
         colorScheme = scheme,
         motionScheme = MotionScheme.expressive(),
-        typography = TiggidyTypography,
+        typography = typography,
     ) {
-        CompositionLocalProvider(LocalTiggidyColors provides extra, content = content)
+        CompositionLocalProvider(
+            LocalTiggidyColors provides extra,
+            LocalNunito provides thickness.family,
+            content = content,
+        )
     }
 }

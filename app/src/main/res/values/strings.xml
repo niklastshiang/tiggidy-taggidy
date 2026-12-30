@@ -945,6 +945,10 @@
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Day</string>
     <string name="settings_grouping_month">Month</string>
+    <string name="settings_thickness_title">Text thickness</string>
+    <string name="settings_thickness_light">Light</string>
+    <string name="settings_thickness_medium">Medium</string>
+    <string name="settings_thickness_bold">Bold</string>
     <string name="settings_colours_title">Colours</string>
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_own">Own colour</string>
@@ -1654,6 +1658,7 @@
     <string name="find_leave_out">ignore exclude hide folder WhatsApp audiobooks podcasts</string>
     <string name="find_acoustid">fingerprint recognise identify Shazam account key</string>
     <string name="find_colours">theme design color dark light accent</string>
+    <string name="find_thickness">font typeface letters thin thick weight</string>
     <string name="find_grouping">sort list view order</string>
     <string name="find_backup">export import transfer move new phone save restore file password</string>
     <string name="find_undo">storage space restore history revert</string>

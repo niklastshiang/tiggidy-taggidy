@@ -5,6 +5,7 @@ import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /**
  * The settings the screens' states depend on, read once, so a state is built from one consistent
@@ -31,6 +32,8 @@ data class SettingsSnapshot(
     /** Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6). */
     val coverShrink: Boolean = false,
     val coverLimit: CoverLimit = CoverLimit.DEFAULT,
+    /** How thick the texts are drawn (SPEC-rounder-font 5). */
+    val textThickness: TextThickness = TextThickness.DEFAULT,
 ) {
     /** The longer side a cover may have; null while covers are not made smaller. */
     val coverMaxSide: UInt?
@@ -66,4 +69,5 @@ fun SettingsStore.snapshot() =
         manualMetered,
         coverShrink,
         coverLimit,
+        textThickness,
     )

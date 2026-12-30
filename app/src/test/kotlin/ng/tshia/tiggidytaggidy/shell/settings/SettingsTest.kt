@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.BarChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -120,6 +121,22 @@ class SettingsTest {
         assertFalse(settings.lyricsWanted)
         settings.setOnBar(BarItem.SYNCED_LYRICS, true)
         assertTrue(settings.lyricsWanted)
+    }
+
+    @Test
+    fun theThicknessOfTheTextsRoundTripsAndUnknownReadsAsDefault() {
+        val settings = store()
+        assertEquals(TextThickness.MEDIUM, settings.textThickness)
+        TextThickness.entries.forEach {
+            settings.textThickness = it
+            assertEquals(it, settings.textThickness)
+        }
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString("text_thickness", "HEAVY")
+            .commit()
+        assertEquals(TextThickness.DEFAULT, settings.textThickness)
     }
 
     @Test

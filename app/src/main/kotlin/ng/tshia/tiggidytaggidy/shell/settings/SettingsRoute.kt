@@ -122,6 +122,7 @@ fun SettingsRoute(
             grouping = controller::setGrouping,
             colours = controller::setColours,
             colourBlock = controller::setColourBlock,
+            textThickness = controller::setTextThickness,
             writeMode = controller::setWriteMode,
             confirmModeSwitch = controller::confirmModeSwitch,
             cancelModeSwitch = controller::cancelModeSwitch,

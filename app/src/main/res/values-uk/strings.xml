@@ -1071,6 +1071,10 @@
     <string name="settings_grouping_week">Тиждень</string>
     <string name="settings_grouping_day">День</string>
     <string name="settings_grouping_month">Місяць</string>
+    <string name="settings_thickness_title">Товщина тексту</string>
+    <string name="settings_thickness_light">Тонкий</string>
+    <string name="settings_thickness_medium">Середній</string>
+    <string name="settings_thickness_bold">Товстий</string>
     <string name="settings_colours_title">Кольори</string>
     <string name="settings_colours_original">Оригінал</string>
     <string name="settings_colours_own">Власний колір</string>
@@ -1846,6 +1850,7 @@
     <string name="find_leave_out">ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
     <string name="find_acoustid">відбиток розпізнати Shazam обліковий запис ключ</string>
     <string name="find_colours">тема дизайн колір темна світла акцент</string>
+    <string name="find_thickness">шрифт літери жирний написання</string>
     <string name="find_grouping">сортувати список вигляд порядок</string>
     <string name="find_backup">бекап експорт імпорт перенести новий телефон зберегти відновити файл пароль</string>
     <string name="find_undo">місце сховище відновити скасувати історія</string>

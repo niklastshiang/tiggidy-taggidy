@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
-import ng.tshia.tiggidytaggidy.shell.theme.Nunito
+import ng.tshia.tiggidytaggidy.shell.theme.LocalNunito
 
 /** The sizes a hero title tries, largest first (SPEC-expressive-look, 1). */
 internal val HeroSteps: List<TextUnit> = listOf(45.sp, 40.sp, 34.sp)
@@ -101,13 +101,14 @@ fun HeroText(
     val colors = MaterialTheme.colorScheme
     val spoken = stringResource(R.string.explicit_mark)
     val measurer = rememberTextMeasurer()
+    val family = LocalNunito.current
     BoxWithConstraints(modifier) {
         val style = { size: TextUnit ->
             TextStyle(
                 fontSize = size,
                 lineHeight = size * HERO_LINE,
                 fontWeight = FontWeight(weight),
-                fontFamily = Nunito,
+                fontFamily = family,
                 letterSpacing = (-0.02).em,
             )
         }

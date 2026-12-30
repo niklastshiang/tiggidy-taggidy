@@ -1008,6 +1008,10 @@
     <string name="settings_grouping_week">Semaine</string>
     <string name="settings_grouping_day">Jour</string>
     <string name="settings_grouping_month">Mois</string>
+    <string name="settings_thickness_title">Épaisseur du texte</string>
+    <string name="settings_thickness_light">Fine</string>
+    <string name="settings_thickness_medium">Moyenne</string>
+    <string name="settings_thickness_bold">Épaisse</string>
     <string name="settings_colours_title">Couleurs</string>
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_own">Au choix</string>
@@ -1750,6 +1754,7 @@
     <string name="find_leave_out">ignorer exclure masquer dossier WhatsApp livres audio podcasts</string>
     <string name="find_acoustid">empreinte reconnaître identifier Shazam compte clé</string>
     <string name="find_colours">thème design couleur sombre clair accent</string>
+    <string name="find_thickness">police écriture lettres mince gras</string>
     <string name="find_grouping">trier tri liste affichage ordre</string>
     <string name="find_backup">exporter importer transférer déménager nouveau téléphone sauvegarder restaurer fichier mot de passe</string>
     <string name="find_undo">espace stockage restaurer historique annuler</string>

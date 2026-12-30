@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.settings.signDrawing
-import ng.tshia.tiggidytaggidy.shell.theme.Nunito
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /**
  * The Easter egg (SPEC-lively-look 12 to 18): whether it runs. Only the five taps on "Work on songs
@@ -199,7 +199,7 @@ private val Title =
         fontSize = 50.sp,
         lineHeight = 52.sp,
         fontWeight = FontWeight(850),
-        fontFamily = Nunito,
+        fontFamily = TextThickness.MEDIUM.family,
         textAlign = TextAlign.Center,
     )
 private val Fooled =
@@ -207,13 +207,13 @@ private val Fooled =
         fontSize = 40.sp,
         lineHeight = 46.sp,
         fontWeight = FontWeight.ExtraBold,
-        fontFamily = Nunito,
+        fontFamily = TextThickness.MEDIUM.family,
         textAlign = TextAlign.Center,
     )
 private val Line =
     TextStyle(
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        fontFamily = Nunito,
+        fontFamily = TextThickness.MEDIUM.family,
         textAlign = TextAlign.Center,
     )
