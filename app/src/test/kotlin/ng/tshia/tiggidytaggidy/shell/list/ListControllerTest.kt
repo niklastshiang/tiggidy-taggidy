@@ -363,6 +363,17 @@ class ListControllerTest {
     }
 
     @Test
+    fun lookingAgainFindsASongThatCameWhileTheListWasInFront() {
+        songs = listOf(TestRows.complete(1))
+        controller.cameToFront()
+        onScan = { songs = songs + TestRows.bare(2) }
+        controller.lookAgain()
+        assertEquals(2, scans)
+        assertEquals(2, controller.state.value!!.newSongs.single().rows.size)
+        assertEquals("a look starts no run", 0, syncs)
+    }
+
+    @Test
     fun aSongThatCameWhileAScanRanIsInTheListAfterIt() {
         songs = listOf(TestRows.complete(1))
         onScan = { pass -> if (pass == 2) songs = songs + TestRows.bare(2) }

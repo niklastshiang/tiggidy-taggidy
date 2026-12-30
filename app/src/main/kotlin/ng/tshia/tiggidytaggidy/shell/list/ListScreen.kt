@@ -7,6 +7,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +35,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -93,7 +99,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
  * (SPEC-settings-tiles 12). Stateless: [state] says what to draw, the callbacks say what the user
  * did; [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
  * composed. As long as a word is typed in [search] the hits stand in place of the list, whose place
- * is kept.
+ * is kept. Pulling the songs down at their top is told to [onPulled] and starts the work, or asks
+ * first where it costs battery (SPEC-pull-to-start).
  */
 @Composable
 fun ListScreen(
@@ -107,6 +114,7 @@ fun ListScreen(
     onCancel: () -> Unit,
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
+    onPulled: () -> Unit = {},
     onAskTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
@@ -288,7 +296,18 @@ fun ListScreen(
                 )
                 return@Column
             }
-            Box(Modifier.fillMaxSize()) {
+            PullToStart(
+                enabled = !suggestions,
+                onPull = {
+                    onPulled()
+                    val working = statusCard is StatusCardState.Working
+                    if (pullAsksFirst(state, working, lowWithoutCharger(), pluggedIn())) {
+                        knocks.first()
+                    } else {
+                        onStartSync()
+                    }
+                },
+            ) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     state = list,
@@ -397,6 +416,45 @@ fun ListScreen(
         }
     }
 }
+
+/**
+ * The songs, which can be pulled down at their top while [enabled]. The sign that it was felt stays
+ * for [PULLED_MS] and says nothing about the work: that is the status card's.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PullToStart(
+    enabled: Boolean,
+    onPull: () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    var pulled by remember { mutableStateOf(false) }
+    val pull = rememberPullToRefreshState()
+    LaunchedEffect(pulled) {
+        if (pulled) {
+            delay(PULLED_MS)
+            pulled = false
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().pullToRefresh(pulled, pull, enabled) {
+            pulled = true
+            onPull()
+        },
+    ) {
+        content()
+        if (enabled) {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = pull,
+                isRefreshing = pulled,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
+    }
+}
+
+/** How long the sign of a pull stays once the owner has let go. */
+internal const val PULLED_MS = 1_000L
 
 /** Where the button "Work on songs now" is; not a state, since only a tap asks for it. */
 private class ButtonPlace {

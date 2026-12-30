@@ -68,7 +68,7 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 
 12. **Five taps** on the button "Work on songs now". The first opens its dialog at once, as ever. Further taps on the same spot
     (the dialog lies over it, a tap beside the dialog lands there) are counted; a pause of 0.9 s closes the dialog, a tap elsewhere closes
-    it at once. The fifth closes it and starts the egg. **It never starts a run:** only "Start" in the dialog does.
+    it at once. The fifth closes it and starts the egg. **It never starts a run:** only "Start" in the dialog does (and, apart from the button, a pull: `SPEC-pull-to-start.md`).
 13. **What is seen**, about ten seconds: the screen tears apart, a log of nonsense errors runs, a skull says "YOU HAVE BEEN TAGGED"
     among falling notes while a made-up intruder types, the picture collapses as on an old television, and the app says that it
     was a joke and that the songs are fine.

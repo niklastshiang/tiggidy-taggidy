@@ -92,6 +92,7 @@ fun ListRoute(
             onFix = { status -> controller.fix(status, launcher::launch) },
             onCancel = controller::cancel,
             onStartSync = controller::startSync,
+            onPulled = controller::lookAgain,
             modifier = modifier,
             onAskTakeBackLastRun = controller::askTakeBackLastRun,
             onTop = onTop,
