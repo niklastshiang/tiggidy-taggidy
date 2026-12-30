@@ -13,8 +13,8 @@ that matters adds a line under "Tried by hand".
 - [ ] `docs/lessons.md` read through to the newest commit; a lesson seen twice is a rule.
 - [ ] One fresh-context subagent compared every document with the code; a second one reviewed the
       code changed since the last release. Their findings are fixed or listed as known.
-- [ ] `python3 scripts/ai_usage.py --record <device>` on every device that worked on it, then
-      `--summary`; the README's figures are regenerated.
+- [ ] `python3 scripts/ai_usage.py --record <device>` on every device that worked on it. The README
+      does not show the figures (owner, 2026-12-29).
 - [ ] The release number raised by one (`gradle.properties`, `core/Cargo.toml`, `core/fd/Cargo.toml`); the tests that hold `versionName` and
       `versionCode` pass.
 - [ ] `tasks/release-<n>-notes.md` is final: the comment at its top no longer says DRAFT.

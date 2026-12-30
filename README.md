@@ -190,8 +190,11 @@ Read this before you install it.
   belong to the recording is left out as a whole.
 - **Release 12 has not been tried on a phone yet**, only by its tests and on an emulator. That goes for the backup and for the songs that
   are there twice, too: look at what the app says before you put a file in the trash.
-- **Release 11 has not been tried on a phone yet**, only by its tests and on an emulator. An AI translated the nine new languages, and
-  no native speaker has read them; "Report a mistake in the texts" in the settings, under "About", is for what reads wrong.
+- **Release 11 was tried on one phone and on an emulator**, on 2026-12-29. On a Pixel 6 with German Android, as a second app with a
+  debug build and without access to the songs: the eleven languages in Android's "App languages", the setup, the settings and "About"
+  in Polish and Ukrainian, and the nine words for Android's battery choice against the phone's own. On an emulator with made-up songs:
+  the list, a song and A–Z with Ukrainian names. Not tried: suggestions and most notifications in the new languages, and the list with
+  real songs on a phone. An AI translated the nine new languages, and no native speaker has read them; "Report a mistake in the texts" in the settings, under "About", is for what reads wrong.
 - **Release 10 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-29, as a second app with a debug build and
   changes to one test song only: the update over release 9 kept all 734 songs and the settings and removed the old model; the
   test song's lyrics (3:37) were timed in 3 min 58 s instead of 10 min 9 s, with 1.2 GB of memory at the most instead of 2.6; a
@@ -518,7 +521,6 @@ as the Gradle property `tiggidy.acoustid.client`.
   <img src="docs/badges/origin-built-with.svg" alt="built with Claude Code" />
   <img src="docs/badges/origin-code.svg" alt="code: 100% AI" />
   <img src="docs/badges/origin-decisions.svg" alt="decisions: 100% human" />
-  <img src="docs/badges/origin-tokens.svg" alt="tokens used" />
 </p>
 
 The code of this project comes from an AI: Claude (Anthropic) programmed, tested and documented
@@ -541,26 +543,6 @@ the phone.
   before it was built ([`spikes/`](spikes/)), and every module ends with a check on the owner's
   phone, recorded in [`tasks/todo.md`](tasks/todo.md). Before the release a reviewer with no
   knowledge of the session read the code; what it found is fixed or listed above.
-
-</details>
-
-<details>
-<summary><b>What the AI cost</b>: about 1,529 USD at API prices for releases 1 to 8 (about 163 since release 7)</summary>
-
-Claude Code logs the tokens of every response;
-[`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
-[API prices](https://platform.claude.com/docs/en/about-claude/pricing). Every computer that works
-on the project records its days in [`docs/usage/`](docs/usage/), and the table adds them up. On a
-subscription the real cost differs; this is what the same work would cost on the API.
-
-| Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
-|---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-23 | 129.6 h | 49,552 | 3,627 M | 1,381.58 |
-| windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
-| **Total** | | 153.4 h | 51,062 | 3,973 M | 1,528.84 |
-
-Not in the table: 2026-12-28, the last day of release 8 and all of releases 9 to 12, worked in cloud sessions whose logs the script
-cannot read.
 
 </details>
 
