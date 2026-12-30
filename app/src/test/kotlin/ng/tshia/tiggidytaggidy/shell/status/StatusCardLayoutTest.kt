@@ -54,6 +54,8 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "offline" to StatusCardState.WaitingForNetwork(729, offline = true),
             "break" to StatusCardState.ShortBreak(729, 1_154),
             "break-one" to StatusCardState.ShortBreak(1, null),
+            "models" to StatusCardState.ModelsMissing(729),
+            "models-one" to StatusCardState.ModelsMissing(1),
             "cannot-tell" to StatusCardState.CannotTell,
             "low-battery" to StatusCardState.StoppedAtLowBattery(18, 729),
             "silent" to
@@ -81,6 +83,7 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             is StatusCardState.GettingWriteAccess -> "12"
             is StatusCardState.SongsCannotBeWritten -> "13"
             is StatusCardState.ShortBreak -> "14"
+            is StatusCardState.ModelsMissing -> "15"
             is StatusCardState.Timing,
             is StatusCardState.Listening,
             is StatusCardState.Done -> "none"
@@ -144,7 +147,7 @@ abstract class StatusCardLayoutBase(private val lang: String) {
     @Test
     fun theListHoldsEveryStateThatHasACardAndTheSingularOfTwelveAndThirteen() {
         val kinds = states.map { kind(it.second) }.toSet()
-        assertEquals(setOf("1", "2", "5", "6", "7", "8", "9", "11", "12", "13", "14"), kinds)
+        assertEquals(setOf("1", "2", "5", "6", "7", "8", "9", "11", "12", "13", "14", "15"), kinds)
         assertEquals(1, states.count { it.second == StatusCardState.GettingWriteAccess(1) })
         assertEquals(1, states.count { it.second == StatusCardState.SongsCannotBeWritten(1) })
     }
