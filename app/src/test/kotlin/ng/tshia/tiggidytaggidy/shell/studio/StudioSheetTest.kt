@@ -133,7 +133,7 @@ class StudioSheetTest {
     fun theCardsOwnButtonStillDoesWhatItDid() {
         card = StatusCardState.WaitingForCharger(5, alsoNetwork = false)
         show()
-        compose.onNode(hasText("Work on songs now") and hasClickAction()).performClick()
+        compose.onNode(hasText("Start now") and hasClickAction()).performClick()
         assertFalse("the button does not open the view", open)
         compose.onNodeWithText("Start").assertExists()
     }
@@ -189,7 +189,7 @@ class StudioSheetTest {
         inSheet("Still missing").assertExists()
         inSheet("Wi-Fi").assertExists()
         inSheet("Charger").assertExists()
-        inSheet("Work on songs now").assertHasClickAction().tap()
+        inSheet("Start now").assertHasClickAction().tap()
         // The dialog the card opens as well; the run starts only there.
         assertFalse(open)
         sheets().assertCountEquals(0)

@@ -65,7 +65,7 @@ class SettingsPageTest {
                     "Just do it",
                     "Also work on existing songs",
                     "Also look for new songs every",
-                    "“Work on songs now” may use mobile data",
+                    "“Start now” may use mobile data",
                 ),
             // New in release 9, and a page of its own (LeaveOutPageTest).
             SettingsPlace.LEAVE_OUT to emptyList(),

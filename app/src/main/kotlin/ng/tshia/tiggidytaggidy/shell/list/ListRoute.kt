@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
+import ng.tshia.tiggidytaggidy.pipeline.readRequestReach
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesOffer
@@ -105,6 +106,7 @@ fun ListRoute(
             search = controller.search,
             lowWithoutCharger = { readLowWithoutCharger(context) },
             pluggedIn = { readPluggedIn(context) },
+            requestReach = { readRequestReach(context) },
             statusCard = statusCard,
             duplicates = duplicates,
             studio = studioView,

@@ -59,6 +59,8 @@ Release 13.0 (owner, 2026-12-29 and 2026-12-30; in work): `SPEC-work-offline.md`
 
 Release 14 (owner, 2026-12-30; in work, after release 13): no new module; two delta specs for songs LRCLIB has nothing for. `SPEC-lyrics-wider-search.md` (`lyrics`, `pipeline`): the text of another version of the same song, timed on the phone against a stricter floor. `SPEC-own-lyrics.md` (`lyrics`, `tags`, `pipeline`, `library`, `app-shell`): the owner pastes the lyrics, the phone sets the times.
 
+Release 14 (owner, 2026-12-30; in work): `SPEC-start-now.md` (`app-shell`): "Work on songs now" is called "Start now", and its dialog says only what holds at this moment.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

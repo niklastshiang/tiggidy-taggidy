@@ -6,7 +6,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Service
 
 /** The one button a card may have (SPEC-status 1). */
 enum class StatusButton {
-    /** "Work on songs now": opens the dialog of the run. */
+    /** "Start now": opens the dialog of the run. */
     WORK_NOW,
 
     /** "Look through": the suggestions. */

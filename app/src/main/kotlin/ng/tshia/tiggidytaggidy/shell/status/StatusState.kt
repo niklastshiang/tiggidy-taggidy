@@ -147,8 +147,8 @@ sealed interface StatusCardState {
     ) : StatusCardState
 
     /**
-     * State 6. [tapHelps]: "Work on songs now" would look up on the network there is; [offline]:
-     * any network will do, there is none.
+     * State 6. [tapHelps]: "Start now" would look up on the network there is; [offline]: any
+     * network will do, there is none.
      */
     data class WaitingForNetwork(
         val songs: Int,

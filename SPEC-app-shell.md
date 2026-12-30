@@ -86,10 +86,10 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
 - **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
-- **Work on songs now** (owner, 2026-12-02): a button in the list's top bar (since release 9 beside the bar at the bottom; since release 13 pulling the
+- **Start now** ("Work on songs now" up to release 13; the name and the dialog's short lines are in `SPEC-start-now.md`; owner, 2026-12-02): a button in the list's top bar (since release 9 beside the bar at the bottom; since release 13 pulling the
   songs down does the same and asks only where it costs battery, `SPEC-pull-to-start.md`). The button asks first, in a
   dialog that says what happens and what it costs (how many songs wait, and only when some do, about 5 minutes of
-  work per song (`sync_cost`; about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
+  work per song (about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), and without the charger that it uses battery); after "Start" it runs the job's
   work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
   `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
   loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when

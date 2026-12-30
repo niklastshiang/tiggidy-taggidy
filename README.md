@@ -72,13 +72,13 @@ recording, a remix or a remaster is never taken for the same song. The suggestio
 which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
 deleted without your tap.
 
-All of this happens while the phone charges, or when you tap **Work on songs now** (the mood, the tempo, the loudness and the
+All of this happens while the phone charges, or when you tap **Start now** (the mood, the tempo, the loudness and the
 quality check only on the charger). Only the lookups of lyrics, tags and covers wait for a network without a data limit;
 the rest works offline. A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
 settings, the tile "What is running" shows the details behind it, and two switches under "Work" let the lookups use mobile
-data, for "Work on songs now" or always (both off by default).
+data, for "Start now" or always (both off by default).
 
 The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first".
 "Ask first" prepares everything and writes only when you accept. "Just do it" fills gaps right away and also improves
@@ -127,7 +127,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
-4. Open the app whenever you like: the list shows each song and what it still lacks. **Work on songs now**, the button beside the bar on Songs and Suggestions,
+4. Open the app whenever you like: the list shows each song and what it still lacks. **Start now**, the button beside the bar on Songs and Suggestions,
    starts a run without the charger, down to 20 % battery. Pulling the songs down at their top does the same, and asks first
    where that would cost battery. A tap on the card at the top shows which song is in hand.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
@@ -379,7 +379,7 @@ they are clearly off.
 
 **What it costs on a Pixel 6**, measured with real songs before release 10 (not measured there since; on a Pixel 9 Pro XL release 10 needs less than half of release 9's time): 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
-only while the phone charges (or when you tap "Work on songs now"), one at a time, in a service that shows a notification and can be
+only while the phone charges (or when you tap "Start now"), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.
 
 The measurements and how they were made: [`spikes/alignment-quality/RESULTS.md`](spikes/alignment-quality/RESULTS.md),

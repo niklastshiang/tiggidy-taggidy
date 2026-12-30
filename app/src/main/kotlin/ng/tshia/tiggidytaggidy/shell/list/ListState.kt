@@ -130,7 +130,7 @@ data class ListState(
     val bpmWanted: Boolean = true,
     /** Whether the loudness is on the bar: it too is measured only with the charger. */
     val loudnessWanted: Boolean = false,
-    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    /** Whether "Start now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
     /** The switch "Download models on mobile data too", for the texts of the offers. */
     val modelsMetered: Boolean = false,

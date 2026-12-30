@@ -263,11 +263,11 @@ class StatusTextsTest {
             assertEquals(state.toString(), expected, en(state).button)
         }
         assertEquals(
-            "Work on songs now",
+            "Start now",
             english.getString(ng.tshia.tiggidytaggidy.R.string.status_work_now),
         )
         assertEquals(
-            "Jetzt bearbeiten",
+            "Jetzt loslegen",
             german.getString(ng.tshia.tiggidytaggidy.R.string.status_work_now),
         )
     }
@@ -303,7 +303,7 @@ class StatusTextsTest {
             en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
         )
         assertEquals(
-            "2 songs wait for it. The app asks again at its next look, when a new song comes or you tap Work on songs now.",
+            "2 songs wait for it. The app asks again at its next look, when a new song comes or you tap “Start now”.",
             en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
         )
         assertEquals(
@@ -357,7 +357,7 @@ class StatusTextsTest {
             de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
         )
         assertEquals(
-            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst.",
+            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn ein neuer Song kommt oder du „Jetzt loslegen“ tippst.",
             de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
         )
         assertEquals(

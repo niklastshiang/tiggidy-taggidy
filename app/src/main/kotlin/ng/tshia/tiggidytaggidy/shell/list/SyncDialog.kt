@@ -37,28 +37,28 @@ import androidx.compose.ui.window.DialogProperties
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.LOW_BATTERY_PERCENT
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 
 /** The tag of the room around the dialog, for tests. */
 internal const val SYNC_GROUND_TAG = "sync-ground"
 
 /**
- * What "Synchronise now" asks before it starts (SPEC-app-shell, *The list*): what happens, what it
- * costs (how many songs wait, about 12 minutes each, also without the charger), that it stops at 20
- * % battery when the phone is not charging, and Start and Cancel. With no song waiting it says so
- * instead of a count; with the lyrics models missing it says that alignment needs them and only the
- * search and the lookups run; that the quality check, and with BPM or the loudness on the bar
- * those, run only with the charger (SPEC-quality-check, SPEC-tempo 7); [lowWithoutCharger] (the
- * charge is at the floor or under it and the phone is not charging) says that nothing starts
- * instead of where it stops. While an alignment already runs (the progress card is shown) there is
- * nothing to start: it says so and only closes. A tap beside it closes it, too; [onBeside] is told
- * where on the screen it was.
+ * What "Start now" asks before it starts (SPEC-start-now): what happens, how many songs wait for
+ * timing and how long one takes, and only what holds at this moment: the battery line while the
+ * phone is not charging ([charging]), the network line while there is no network without a data
+ * limit ([reach]), the setup steps that are missing; and Start and Cancel. With [lowWithoutCharger]
+ * (the charge is at the floor or under it and the phone is not charging) it says the one thing a
+ * run would do. While an alignment already runs (the progress card is shown) there is nothing to
+ * start: it says so and only closes. A tap beside it closes it, too; [onBeside] is told where on
+ * the screen it was.
  */
 @Composable
 internal fun SyncDialog(
     state: ListState,
     lowWithoutCharger: Boolean,
     charging: Boolean = false,
+    reach: RequestReach = RequestReach.UNMETERED,
     onStart: () -> Unit,
     onDismiss: () -> Unit,
     onBeside: (Offset) -> Unit = { onDismiss() },
@@ -101,7 +101,7 @@ internal fun SyncDialog(
                         Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                         Arrangement.spacedBy(10.dp),
                     ) {
-                        for (line in syncLines(state, lowWithoutCharger, charging)) {
+                        for (line in syncLines(state, lowWithoutCharger, charging, reach)) {
                             SyncLineText(line)
                         }
                     }
@@ -174,16 +174,16 @@ internal sealed interface SyncLine {
 
 /**
  * The lines of the dialog, by what is true now (the table `SyncDialogLinesTest` runs): while a run
- * works, only what it does; else what the run does, how many songs wait for timing, and the cost of
- * timing only when some do; where it stops (or that nothing starts, at or under the floor without
- * the charger); the network rule; the setup steps that are not met and the bar's lyrics; and,
- * **only while the phone is not charging**, that BPM, the loudness and the quality are left out
- * until it is ([charging] is read when the dialog opens).
+ * works, only what it does; at or under the floor without the charger, only that the app looks for
+ * new songs; else what the run does, how many songs wait for timing, what a run without the charger
+ * costs and leaves out, what the lookups do on the network there is, and the setup steps that are
+ * not met. [charging] and [reach] are read when the dialog opens.
  */
 internal fun syncLines(
     state: ListState,
     lowWithoutCharger: Boolean,
     charging: Boolean,
+    reach: RequestReach,
 ): List<SyncLine> =
     if (state.progress != null) {
         listOf(
@@ -192,51 +192,52 @@ internal fun syncLines(
                 else R.string.sync_running,
             ),
         )
+    } else if (lowWithoutCharger) {
+        // Nothing else starts (LibraryRun, the alignment loop), so nothing else is said.
+        listOf(SyncLine.Str(R.string.sync_low_battery, LOW_BATTERY_PERCENT))
     } else {
         buildList {
-            add(SyncLine.Str(R.string.sync_what))
-            val waiting = state.waitingForAlignment
-            add(
-                if (waiting == 0) SyncLine.Str(R.string.sync_none)
-                else SyncLine.Count(R.plurals.sync_waiting, waiting),
-            )
-            // About 5 minutes a song is a cost of the songs that wait for timing: no such song,
-            // no such cost.
-            if (waiting > 0) add(SyncLine.Str(R.string.sync_cost))
-            // At or under the floor and not charging, nothing starts at all (LibraryRun, the
-            // alignment loop): the line about where the run stops would not be true.
-            add(
-                if (lowWithoutCharger) SyncLine.Str(R.string.sync_low_battery, LOW_BATTERY_PERCENT)
-                else SyncLine.Str(R.string.sync_stop, LOW_BATTERY_PERCENT),
-            )
-            // What the run does about a network with a data limit (SPEC-status F6).
             add(
                 SyncLine.Str(
-                    if (state.manualMetered) R.string.sync_metered_on
-                    else R.string.sync_metered_off,
+                    if (state.lyricsWanted) R.string.sync_what else R.string.sync_no_lyrics,
                 ),
             )
-            // The same facts as the notices and `AfterRun`: the unmet steps, the bar.
+            val waiting = state.waitingForAlignment
+            if (waiting > 0) add(SyncLine.Count(R.plurals.sync_waiting, waiting))
+            if (!charging) add(SyncLine.Str(withoutCharger(state), LOW_BATTERY_PERCENT))
+            lookupsLine(state.manualMetered, reach)?.let { add(SyncLine.Str(it)) }
+            // The same facts as the notices and `AfterRun`: the unmet steps.
             if (state.notices.any { it.step == SetupStep.BATTERY }) {
                 add(SyncLine.Str(R.string.sync_no_battery))
             }
             if (state.notices.any { it.step == SetupStep.MODELS }) {
                 add(SyncLine.Str(R.string.sync_no_models))
             }
-            if (!state.lyricsWanted) add(SyncLine.Str(R.string.sync_no_lyrics))
-            // The quality check has no switch in the bar: it runs only while charging, and a
-            // phone that charges now runs it now.
-            if (!charging) {
-                add(
-                    SyncLine.Str(
-                        when {
-                            state.bpmWanted && state.loudnessWanted -> R.string.sync_bpm_loudness
-                            state.bpmWanted -> R.string.sync_bpm
-                            state.loudnessWanted -> R.string.sync_loudness
-                            else -> R.string.sync_quality
-                        },
-                    ),
-                )
-            }
         }
+    }
+
+/**
+ * The battery line, with what is left out without the charger. The quality check has no switch in
+ * the bar, so it is always named.
+ */
+@StringRes
+private fun withoutCharger(state: ListState): Int =
+    when {
+        state.bpmWanted && state.loudnessWanted -> R.string.sync_bpm_loudness
+        state.bpmWanted -> R.string.sync_bpm
+        state.loudnessWanted -> R.string.sync_loudness
+        else -> R.string.sync_quality
+    }
+
+/**
+ * What the run's lookups do on the network there is ([allowed]: the owner lets them use one with a
+ * data limit, SPEC-status F6); null on a network without a limit, where nothing waits.
+ */
+@StringRes
+private fun lookupsLine(allowed: Boolean, reach: RequestReach): Int? =
+    when {
+        reach == RequestReach.UNMETERED -> null
+        !allowed -> R.string.sync_metered_off
+        reach == RequestReach.METERED -> R.string.sync_metered_on
+        else -> R.string.sync_offline
     }

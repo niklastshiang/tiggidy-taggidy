@@ -25,9 +25,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * The switch "Work on songs now may use mobile data" (SPEC-status F6, owner, 2026-12-18): off until
- * the owner turns it on, kept in the preferences, shown in the work section, and turned by the
- * owner's tap only (the app's own work never writes it and turning it starts no run).
+ * The switch "Start now may use mobile data" (SPEC-status F6, owner, 2026-12-18): off until the
+ * owner turns it on, kept in the preferences, shown in the work section, and turned by the owner's
+ * tap only (the app's own work never writes it and turning it starts no run).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h3200dp-xhdpi")
@@ -130,11 +130,11 @@ class ManualMeteredSettingTest {
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("“Work on songs now” may use mobile data").performScrollTo()
+        compose.onNodeWithText("“Start now” may use mobile data").performScrollTo()
         compose
             .onNodeWithText("Off: Lookups wait for a network without a data limit.")
             .assertExists()
-        compose.onNodeWithText("“Work on songs now” may use mobile data").performClick()
+        compose.onNodeWithText("“Start now” may use mobile data").performClick()
         compose.waitForIdle()
         assertTrue(store.manualMetered)
         compose
