@@ -698,6 +698,7 @@
     <string name="sync_offline">Sözleri, etiketleri ve kapakları internet gelince arar.</string>
     <string name="dialog_close">Kapat</string>
     <string name="marks_title">İşaretlerin anlamı</string>
+    <string name="marks_open">İşaretleri açıkla</string>
     <string name="marks_bar_sentence">Ölçütler, bir şarkıda bulunması gereken her şeydir: ayarlarda “Ölçütlerin” altında seçtiğin öğeler. Hepsine sahip olan şarkı ölçütleri karşılar.</string>
     <string name="marks_legend">Açıklama</string>
     <string name="marks_fillable">Eksik, uygulama tamamlayabilir</string>

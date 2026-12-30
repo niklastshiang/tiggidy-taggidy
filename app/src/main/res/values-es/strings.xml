@@ -750,6 +750,7 @@
     <string name="sync_offline">Buscará letras, etiquetas y portadas en cuanto haya internet.</string>
     <string name="dialog_close">Cerrar</string>
     <string name="marks_title">Qué significan las marcas</string>
+    <string name="marks_open">Explicar las marcas</string>
     <string name="marks_bar_sentence">Los criterios son lo que necesita una canción: los elementos que elegiste en «Tus criterios», en los ajustes. Una canción que los tiene todos cumple los criterios.</string>
     <string name="marks_legend">Leyenda</string>
     <string name="marks_fillable">Falta, la app puede añadirlo</string>

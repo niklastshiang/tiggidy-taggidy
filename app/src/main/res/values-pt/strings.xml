@@ -750,6 +750,7 @@
     <string name="sync_offline">Procura letras, etiquetas e capas assim que houver Internet.</string>
     <string name="dialog_close">Fechar</string>
     <string name="marks_title">O que significam as marcas</string>
+    <string name="marks_open">Explicar as marcas</string>
     <string name="marks_bar_sentence">Os critérios são tudo o que uma música precisa: os elementos que escolheste nas definições, em “Os teus critérios”. Uma música que os tem todos cumpre os critérios.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Em falta, a app pode preencher</string>

@@ -750,6 +750,7 @@
     <string name="sync_offline">Elle cherchera paroles, tags et pochettes dès qu’il y aura Internet.</string>
     <string name="dialog_close">Fermer</string>
     <string name="marks_title">Ce que signifient les marques</string>
+    <string name="marks_open">Expliquer les marques</string>
     <string name="marks_bar_sentence">Les critères disent ce qu’il faut à un morceau : les éléments choisis sous « Tes critères » dans les réglages. Un morceau qui les a tous remplit les critères.</string>
     <string name="marks_legend">Légende</string>
     <string name="marks_fillable">Manquant, l’appli peut le compléter</string>

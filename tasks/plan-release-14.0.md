@@ -79,4 +79,6 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
   and is made again; an `.lrc` beside a song whose tag could not be written stays; a manual start is lost while a pasted text is being timed;
   a text that waits cannot be withdrawn, only changed; "does not fit" stands until the owner acts, also when the file was changed elsewhere;
   "Short break" can name too late a time for a moment.
+- [x] **app-shell-272**: what TalkBack says for a tap on the strip has a verb, in eleven languages (heard on the phone in the try of 13.0).
+- [ ] On the phone: TalkBack on the strip.
 - [ ] Before the tag: the versions (ADR 0003; checked on 2026-12-30 for 13.0, again only when the tag falls on a later day), the figure on "About", "Tried" in the notes and the README.

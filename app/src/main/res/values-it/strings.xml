@@ -750,6 +750,7 @@
     <string name="sync_offline">Cercherà testi, tag e copertine appena ci sarà Internet.</string>
     <string name="dialog_close">Chiudi</string>
     <string name="marks_title">Cosa significano i segni</string>
+    <string name="marks_open">Spiega i segni</string>
     <string name="marks_bar_sentence">I criteri sono ciò che serve a un brano: gli elementi scelti sotto “I tuoi criteri” nelle impostazioni. Un brano che li ha tutti soddisfa i criteri.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Manca, l’app può aggiungerlo</string>

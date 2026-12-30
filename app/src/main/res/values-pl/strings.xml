@@ -802,6 +802,7 @@
     <string name="sync_offline">Tekstów, tagów i okładek poszuka, gdy będzie internet.</string>
     <string name="dialog_close">Zamknij</string>
     <string name="marks_title">Co oznaczają znaczniki</string>
+    <string name="marks_open">Wyjaśnij znaczniki</string>
     <string name="marks_bar_sentence">Wymagania to wszystko, co utwór musi mieć: punkty wybrane w ustawieniach pod „Twoje wymagania”. Utwór, który ma je wszystkie, spełnia wymagania.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Brakuje, aplikacja może uzupełnić</string>

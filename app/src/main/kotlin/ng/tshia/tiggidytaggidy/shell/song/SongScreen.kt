@@ -253,7 +253,7 @@ fun SongScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .clickable(
-                        onClickLabel = stringResource(R.string.marks_title),
+                        onClickLabel = stringResource(R.string.marks_open),
                         role = Role.Button,
                     ) {
                         explaining = true

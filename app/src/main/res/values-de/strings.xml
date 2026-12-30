@@ -694,6 +694,7 @@
     <string name="sync_offline">Songtexte, Tags und Cover sucht sie erst, wenn Internet da ist.</string>
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
+    <string name="marks_open">Markierungen erklären</string>
     <string name="marks_bar_sentence">Die Messlatte ist das, was ein Song haben muss: die Punkte, die du in den Einstellungen unter „Deine Messlatte“ gewählt hast. Hat ein Song alle, erfüllt er die Messlatte.</string>
     <string name="marks_legend">Legende</string>
     <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>

@@ -653,7 +653,7 @@ class ListScreenTest {
     @Test
     fun theStripAndItsLineHaveATapTargetOfTheirOwnAtLeast48dpHigh() {
         show(mainState().copy(progress = null))
-        val targets = compose.onAllNodes(hasClickLabel("What the marks mean"))
+        val targets = compose.onAllNodes(hasClickLabel("Explain the marks"))
         // Five songs on screen: 3 new, 2 more in the second group.
         assertTrue(targets.fetchSemanticsNodes().size >= 5)
         targets[0].assertHeightIsAtLeast(48.dp)
@@ -663,7 +663,7 @@ class ListScreenTest {
     @Test
     fun aTapOnTheStripOpensTheSheetOfThatSongAndDoesNotOpenTheSong() {
         show(mainState().copy(progress = null))
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].performClick()
         assertEquals(emptyList<Uri>(), opened)
         compose.onNodeWithText("What the marks mean").assertExists()
         compose.onAllNodesWithText("Teardrop").assertCountEquals(2)
@@ -724,7 +724,7 @@ class ListScreenTest {
                     existing = ExistingPart(false, ExistingSummary(1, 0, null), groups),
                 ),
         )
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].performClick()
         compose.onAllNodesWithText("One More Time").assertCountEquals(2)
         compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(2)
     }
@@ -733,7 +733,7 @@ class ListScreenTest {
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanSheetSpeaksGerman() {
         show(mainState().copy(progress = null))
-        compose.onAllNodes(hasClickLabel("Was die Markierungen bedeuten"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Markierungen erklären"))[0].performClick()
         compose.onNodeWithText("Was die Markierungen bedeuten").assertExists()
         compose.onNodeWithText("Legende").assertExists()
         compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
@@ -1087,7 +1087,7 @@ class ListScreenTest {
         // Both keep the strip's own target and every text.
         compose.onNodeWithText("The Weeknd").assertExists()
         compose.onNodeWithText("Daft Punk").assertExists()
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].assertHeightIsAtLeast(48.dp)
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -1095,7 +1095,7 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithText("Blinding Lights").clickTopLeft()
         assertEquals(listOf(TestRows.uri(2)), opened)
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[1].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[1].performClick()
         compose.onNodeWithText("Legend").assertExists()
     }
 

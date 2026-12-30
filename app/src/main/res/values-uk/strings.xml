@@ -802,6 +802,7 @@
     <string name="sync_offline">Тексти, теги й обкладинки він пошукає, щойно з’явиться інтернет.</string>
     <string name="dialog_close">Закрити</string>
     <string name="marks_title">Що означають позначки</string>
+    <string name="marks_open">Пояснити позначки</string>
     <string name="marks_bar_sentence">Вимоги: це все, що потрібно пісні, тобто пункти, обрані в налаштуваннях у розділі «Твої вимоги». Пісня, у якої вони всі є, відповідає вимогам.</string>
     <string name="marks_legend">Пояснення</string>
     <string name="marks_fillable">Бракує, застосунок може доповнити</string>

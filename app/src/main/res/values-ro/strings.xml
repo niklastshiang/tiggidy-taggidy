@@ -750,6 +750,7 @@
     <string name="sync_offline">Caută versuri, etichete și coperți de îndată ce există internet.</string>
     <string name="dialog_close">Închide</string>
     <string name="marks_title">Ce înseamnă marcajele</string>
+    <string name="marks_open">Explică marcajele</string>
     <string name="marks_bar_sentence">Criteriile sunt tot ce îi trebuie unei piese: elementele alese de tine în setări, la „Criteriile tale”. O piesă care le are pe toate îndeplinește criteriile.</string>
     <string name="marks_legend">Legendă</string>
     <string name="marks_fillable">Lipsește, aplicația poate completa</string>

@@ -698,6 +698,7 @@
     <string name="sync_offline">Songteksten, tags en hoezen zoekt hij zodra er internet is.</string>
     <string name="dialog_close">Sluiten</string>
     <string name="marks_title">Wat de tekens betekenen</string>
+    <string name="marks_open">De tekens uitleggen</string>
     <string name="marks_bar_sentence">De eisen zijn wat een nummer allemaal nodig heeft: de punten die je in de instellingen onder ‘Jouw eisen’ hebt gekozen. Een nummer dat ze allemaal heeft, voldoet aan de eisen.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Ontbreekt, de app kan het aanvullen</string>

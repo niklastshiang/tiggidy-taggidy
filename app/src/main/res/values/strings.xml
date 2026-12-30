@@ -698,6 +698,7 @@
     <string name="sync_offline">It looks up lyrics, tags and covers once there is internet.</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
+    <string name="marks_open">Explain the marks</string>
     <string name="marks_bar_sentence">The bar is what a song needs: the items you chose under “Your bar” in the settings. A song that has them all meets the bar.</string>
     <string name="marks_legend">Legend</string>
     <string name="marks_fillable">Missing, the app can fill it</string>
