@@ -292,6 +292,17 @@ class ListSuggestionsGermanTest {
     }
 
     @Test
+    fun theTextOfTheDuplicatesBeginsWhereThatOfTheSongsBegins() {
+        // Seen by the owner on the phone, 2026-12-30: it stood 12 dp further to the right.
+        val rows = listOf(row(1, "Alpha").copy(suggestions = 5, countSuggestions = true))
+        show(manual(songs = 1).copy(suggested = rows), duplicates = DuplicatesOffer(1))
+        val left = { text: String ->
+            compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        }
+        assertEquals(left("Alpha").value, left("1 Song liegt doppelt").value, 0.5f)
+    }
+
+    @Test
     fun theCardOfTheDuplicatesIsNotAboveTheWholeList() {
         show(manual().copy(onlySuggestions = false), duplicates = DuplicatesOffer(3))
         compose.onNodeWithText("3 Songs liegen doppelt").assertDoesNotExist()

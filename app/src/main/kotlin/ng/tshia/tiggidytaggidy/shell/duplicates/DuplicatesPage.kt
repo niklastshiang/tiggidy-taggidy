@@ -69,7 +69,7 @@ internal fun DuplicatesCard(offer: DuplicatesOffer, thumbnails: ThumbnailLoader)
             .clip(RoundedCornerShape(32.dp))
             .background(colors.primaryContainer)
             .clickable(role = Role.Button, onClick = offer.onOpen)
-            .padding(16.dp),
+            .padding(horizontal = 14.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -254,17 +254,20 @@ private fun Surfaced(
     )
 }
 
-/** Two covers, one behind the other. */
+/**
+ * Two covers, one behind the other: as wide as the one cover of a song's row, so that the texts of
+ * both begin at one line, and both at the middle of the height.
+ */
 @Composable
 private fun CoverPair(names: List<String?>, thumbnails: ThumbnailLoader) {
     val ground = MaterialTheme.colorScheme.surface
-    Box(Modifier.size(62.dp)) {
-        SmallCover(names.getOrNull(1), thumbnails, size = 48.dp)
+    Box(Modifier.size(52.dp), Alignment.CenterStart) {
+        SmallCover(names.getOrNull(1), thumbnails, size = 38.dp)
         SmallCover(
             names.firstOrNull(),
             thumbnails,
-            Modifier.align(Alignment.BottomEnd).border(2.dp, ground, RoundedCornerShape(14.dp)),
-            size = 52.dp,
+            Modifier.align(Alignment.CenterEnd).border(2.dp, ground, RoundedCornerShape(14.dp)),
+            size = 46.dp,
         )
     }
 }
