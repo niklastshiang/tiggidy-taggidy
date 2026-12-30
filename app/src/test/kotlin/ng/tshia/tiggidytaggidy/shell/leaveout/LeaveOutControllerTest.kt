@@ -26,7 +26,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** The taps on what is left out, and the rows of the page (SPEC-leave-out 6, 9 to 11 and 13). */
+/**
+ * The taps on what is left out, and the rows of the page (SPEC-folders, SPEC-leave-out 6 and 13).
+ */
 @RunWith(RobolectricTestRunner::class)
 class LeaveOutControllerTest {
     @get:Rule val sharedDatabase = SharedDatabaseRule()
@@ -76,24 +78,29 @@ class LeaveOutControllerTest {
     private val state: LeaveOutState
         get() = checkNotNull(controller.state.value)
 
-    private fun row(path: String) = state.folders.single { it.path == path }
+    private fun top(path: String) = state.top.single { it.path == path }
+
+    private fun exceptions() = state.exceptions.map { it.path to it.out }
 
     @Test
     fun nothingIsShownBeforeTheFirstRead() {
         assertNull(controller.state.value)
         controller.reload()
-        assertEquals(listOf("Music", "Music/Books", "Download"), state.folders.map { it.name })
-        assertEquals(listOf(5, 3, 0), state.folders.map { it.songs })
+        assertEquals(
+            listOf(TopFolder("Music/", true, 5), TopFolder("Download/", true, 0)),
+            state.top,
+        )
+        assertEquals(emptyList<FolderException>(), state.exceptions)
     }
 
     @Test
     fun aFolderSwitchedOffIsKeptAndItsSongsLeaveTheIndex() {
         SongQueue(db).enqueue("primary", listOf(song(1), song(2, "Music/")), 1)
         controller.reload()
-        controller.setFolder("Music/Books/", false)
+        controller.setFolders(listOf("Music/Books/"), false)
         assertEquals(listOf("Music/Books/"), leftOut.folders())
         assertEquals(listOf("drop 1", "changed"), log)
-        assertTrue(row("Music/Books/").out)
+        assertEquals(listOf("Music/Books/" to true), exceptions())
         assertFalse(state.failed)
     }
 
@@ -103,10 +110,10 @@ class LeaveOutControllerTest {
         back = listOf(song(1))
         val wait = CompletableDeferred<Unit>().also { dropWaits = it }
         controller.reload()
-        controller.setFolder("Music/Books/", false)
-        assertTrue(row("Music/Books/").out)
-        controller.setFolder("Music/Books/", true)
-        assertFalse(row("Music/Books/").out)
+        controller.setFolders(listOf("Music/Books/"), false)
+        assertEquals(listOf("Music/Books/" to true), exceptions())
+        controller.setFolders(listOf("Music/Books/"), true)
+        assertEquals(emptyList<Pair<String, Boolean>>(), exceptions())
         assertEquals(emptyList<String>(), log)
         wait.complete(Unit)
         // The song leaves the index before it comes back, not the other way round.
@@ -114,33 +121,37 @@ class LeaveOutControllerTest {
     }
 
     @Test
-    fun aFolderCountsOnlyTheSongsTheAppWorksOn() {
-        val counts = mapOf("Music/" to 2, "Music/Books/" to 3, "Music/Books/One/" to 4)
-        fun songs(vararg out: String) =
-            folderRows(counts, out.toSet(), open = setOf("Music/Books/")).associate {
-                it.path to it.songs
-            }
-        assertEquals(9, songs()["Music/"])
-        val books = songs("Music/Books/")
-        // What is left out keeps its number: that many would come back.
-        assertEquals(
-            listOf(2, 7, 4),
-            listOf("Music/", "Music/Books/", "Music/Books/One/").map { books[it] },
-        )
-        val one = songs("Music/Books/One/")
-        assertEquals(
-            listOf(5, 3, 4),
-            listOf("Music/", "Music/Books/", "Music/Books/One/").map { one[it] },
-        )
-    }
-
-    @Test
     fun aFolderSwitchedOnBringsItsSongsAndAsksForARun() {
         leftOut.leaveOutFolder("Music/Books/")
         back = listOf(song(1), song(3))
-        controller.setFolder("Music/Books/", true)
+        controller.setFolders(listOf("Music/Books/"), true)
         assertEquals(emptyList<String>(), leftOut.folders())
         assertEquals(listOf("index 1", "index 3", "run", "changed"), log)
+    }
+
+    @Test
+    fun theSwitchAtTheTopKeepsTheExceptions() {
+        leftOut.leaveOutFolder("Music/Books/")
+        controller.reload()
+        controller.setTop("Music/", false)
+        assertEquals(TopFolder("Music/", false, 5), top("Music/"))
+        assertEquals(emptyList<Pair<String, Boolean>>(), exceptions())
+        controller.setTop("Music/", true)
+        assertEquals(TopFolder("Music/", true, 2, exceptions = 1), top("Music/"))
+        assertEquals(listOf("Music/Books/" to true), exceptions())
+    }
+
+    @Test
+    fun oneFolderIsTakenInWhereTheRestIsLeftOut() {
+        SongQueue(db).enqueue("primary", listOf(song(1)), 1)
+        controller.reload()
+        controller.setTop("Music/", false)
+        assertEquals(listOf("Music/Books/"), state.toTakeIn.map { it.path })
+        back = listOf(song(1))
+        controller.setFolders(listOf("Music/Books/"), true)
+        assertEquals(TopFolder("Music/", false, 3, exceptions = 1), top("Music/"))
+        assertEquals(listOf(FolderException("Music/Books/", false, 3)), state.exceptions)
+        assertEquals(listOf("drop 1", "changed", "index 1", "run", "changed"), log)
     }
 
     @Test
@@ -157,10 +168,10 @@ class LeaveOutControllerTest {
     fun whatFollowsFromAChoiceMayFailAndTheChoiceStays() {
         SongQueue(db).enqueue("primary", listOf(song(1)), 1)
         dropFails = true
-        controller.setFolder("Music/Books/", false)
+        controller.setFolders(listOf("Music/Books/"), false)
         assertEquals(listOf("Music/Books/"), leftOut.folders())
         readFails = true
-        controller.setFolder("Music/Books/", true)
+        controller.setFolders(listOf("Music/Books/"), true)
         assertEquals(emptyList<String>(), leftOut.folders())
         assertEquals(1, SongQueue(db).rereads("primary"))
         assertEquals(listOf("changed", "changed"), log)
@@ -171,10 +182,10 @@ class LeaveOutControllerTest {
     fun aChoiceThatCannotBeKeptSaysSoUntilTheNextTap() {
         controller.reload()
         // Not a folder's path: the store refuses it, as a full disk would.
-        controller.setFolder("Music", false)
+        controller.setFolders(listOf("Music"), false)
         assertTrue(state.failed)
         assertEquals(emptyList<String>(), log)
-        controller.toggle("Music/Books/")
+        controller.setFolders(listOf("Music/Books/"), false)
         assertFalse(state.failed)
     }
 
@@ -184,50 +195,9 @@ class LeaveOutControllerTest {
         folders = null
         controller.reload()
         assertTrue(state.unreadable)
-        assertTrue(row("Music/Books/").out)
-        assertNull(row("Music/Books/").songs)
-    }
-
-    @Test
-    fun foldersOpenAndClose() {
-        folders = mapOf("Music/Books/One/" to 1)
-        controller.reload()
-        assertEquals(listOf("Music/", "Music/Books/", "Download/"), state.folders.map { it.path })
-        assertTrue(row("Music/Books/").opens)
-        controller.toggle("Music/Books/")
-        assertTrue(row("Music/Books/").open)
-        assertEquals(1, row("Music/Books/One/").songs)
-        controller.toggle("Music/Books/")
-        assertFalse(row("Music/Books/").open)
-        assertEquals(3, state.folders.size)
-    }
-
-    @Test
-    fun theRowsAreInTheOrderOfTheFoldersAndALeftOutOneIsAlwaysThere() {
-        val rows =
-            folderRows(
-                mapOf("Download/x/" to 1, "Music/b/" to 1, "Music/A/" to 1, "Music/A/z/" to 2),
-                out = setOf("Music/A/z/deep/", "Music/b/", "Music/b/in/"),
-                open = emptySet(),
-            )
-        assertEquals(
-            listOf(
-                "Music/",
-                "Music/A/",
-                "Music/A/z/deep/",
-                "Music/b/",
-                "Music/b/in/",
-                "Download/",
-                "Download/x/",
-            ),
-            rows.map { it.path },
-        )
-        assertEquals(
-            FolderRow("Music/b/in/", 0, out = true, within = "Music/b/"),
-            rows.single { it.path == "Music/b/in/" },
-        )
-        // The one in the left-out folder "b" is not counted.
-        assertEquals(3, rows.first().songs)
+        assertEquals(listOf(FolderException("Music/Books/", true, null)), state.exceptions)
+        assertNull(top("Music/").songs)
+        assertEquals(emptyList<FolderChoice>(), state.toLeaveOut + state.toTakeIn)
     }
 
     @Test

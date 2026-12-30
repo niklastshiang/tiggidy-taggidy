@@ -138,19 +138,42 @@
         <item quantity="other">%1$d пісень</item>
     </plurals>
     <string name="leave_out_both">%1$s і %2$s</string>
-    <string name="leave_out_what">Того, що тут вимкнено, більше не буде у списку, і застосунок його не чіпатиме. Файли лишаються як є.</string>
+    <string name="leave_out_what">Папка враховується з усім, що в ній є. Виключеного немає у списку, і застосунок його не чіпає.</string>
     <string name="leave_out_failed">Не вдалося зберегти. Усе лишилося, як було.</string>
     <string name="leave_out_folders_title">Папки</string>
     <string name="leave_out_unreadable">Зараз папки не читаються. Тут лише Music, Download і те, що виключено.</string>
     <string name="leave_out_is_out">Виключено: %1$s</string>
     <string name="leave_out_out">Виключено</string>
-    <string name="leave_out_with">Виключено разом із %1$s</string>
     <string name="leave_out_show">Показати вкладені папки</string>
     <string name="leave_out_hide">Сховати вкладені папки</string>
-    <string name="leave_out_songs_title">Окремі пісні</string>
     <string name="leave_out_songs_hint">Окрему пісню можна виключити в її меню.</string>
     <string name="leave_out_bring_back">Повернути</string>
     <string name="leave_out_bring_back_song">Повернути: %1$s</string>
+    <string name="folders_work_title">Де працює застосунок</string>
+    <string name="folders_exceptions">Винятки</string>
+    <string name="folders_all">%1$s, з усіма вкладеними папками</string>
+    <string name="folders_some">%1$s, виключено: %2$s</string>
+    <string name="folders_only">Звідси лише %1$s</string>
+    <string name="folders_only_songs">Звідси лише %1$s, %2$s</string>
+    <string name="folders_in">Додано</string>
+    <string name="folders_is_in">Додано: %1$s</string>
+    <string name="folders_single_song">Окрема пісня · %1$s</string>
+    <string name="folders_leave_out">Виключити</string>
+    <string name="folders_leave_out_name">Виключити: %1$s</string>
+    <string name="folders_add_out">Виключити папку</string>
+    <string name="folders_add_in">Додати папку</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Виключити %1$d папку</item>
+        <item quantity="few">Виключити %1$d папки</item>
+        <item quantity="many">Виключити %1$d папок</item>
+        <item quantity="other">Виключити %1$d папки</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Додати %1$d папку</item>
+        <item quantity="few">Додати %1$d папки</item>
+        <item quantity="many">Додати %1$d папок</item>
+        <item quantity="other">Додати %1$d папки</item>
+    </plurals>
     <string name="tile_backup">Резервна копія</string>
     <string name="tile_backup_none">Ще не збережено</string>
     <string name="tile_backup_last">Остання: %1$s</string>
@@ -1907,7 +1930,7 @@
     <string name="find_existing">старі бібліотека усі батарея</string>
     <string name="find_interval">час розклад інтервал частота батарея фон</string>
     <string name="find_metered">Wi-Fi інтернет тариф мобільні дані роумінг 5G</string>
-    <string name="find_leave_out">ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
+    <string name="find_leave_out">виключене додати ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
     <string name="find_acoustid">відбиток розпізнати Shazam обліковий запис ключ</string>
     <string name="find_colours">тема дизайн колір темна світла акцент</string>
     <string name="find_thickness">шрифт літери жирний написання</string>

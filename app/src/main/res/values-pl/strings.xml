@@ -138,19 +138,42 @@
         <item quantity="other">%1$d utworów</item>
     </plurals>
     <string name="leave_out_both">%1$s i %2$s</string>
-    <string name="leave_out_what">Tego, co tu wyłączysz, nie będzie na liście i aplikacja tego nie ruszy. Pliki zostaną bez zmian.</string>
+    <string name="leave_out_what">Folder liczy się ze wszystkim, co zawiera. Tego, co pominięto, nie ma na liście i aplikacja tego nie rusza.</string>
     <string name="leave_out_failed">Nie udało się zapisać. Wszystko jest jak przedtem.</string>
     <string name="leave_out_folders_title">Foldery</string>
     <string name="leave_out_unreadable">Nie można teraz odczytać folderów. Widać tylko Music, Download i to, co pominięto.</string>
     <string name="leave_out_is_out">Pominięto: %1$s</string>
     <string name="leave_out_out">Pominięto</string>
-    <string name="leave_out_with">Pominięto razem z %1$s</string>
     <string name="leave_out_show">Pokaż foldery w środku</string>
     <string name="leave_out_hide">Ukryj foldery w środku</string>
-    <string name="leave_out_songs_title">Pojedyncze utwory</string>
     <string name="leave_out_songs_hint">Pojedynczy utwór pominiesz w jego menu.</string>
     <string name="leave_out_bring_back">Przywróć</string>
     <string name="leave_out_bring_back_song">Przywróć: %1$s</string>
+    <string name="folders_work_title">Gdzie działa aplikacja</string>
+    <string name="folders_exceptions">Wyjątki</string>
+    <string name="folders_all">%1$s, ze wszystkimi podfolderami</string>
+    <string name="folders_some">%1$s, pominięto: %2$s</string>
+    <string name="folders_only">Tylko %1$s stąd</string>
+    <string name="folders_only_songs">Tylko %1$s stąd, %2$s</string>
+    <string name="folders_in">Uwzględniono</string>
+    <string name="folders_is_in">Uwzględniono: %1$s</string>
+    <string name="folders_single_song">Pojedynczy utwór · %1$s</string>
+    <string name="folders_leave_out">Pomiń</string>
+    <string name="folders_leave_out_name">Pomiń: %1$s</string>
+    <string name="folders_add_out">Pomiń folder</string>
+    <string name="folders_add_in">Uwzględnij folder</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Pomiń %1$d folder</item>
+        <item quantity="few">Pomiń %1$d foldery</item>
+        <item quantity="many">Pomiń %1$d folderów</item>
+        <item quantity="other">Pomiń %1$d folderu</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Uwzględnij %1$d folder</item>
+        <item quantity="few">Uwzględnij %1$d foldery</item>
+        <item quantity="many">Uwzględnij %1$d folderów</item>
+        <item quantity="other">Uwzględnij %1$d folderu</item>
+    </plurals>
     <string name="tile_backup">Kopia zapasowa</string>
     <string name="tile_backup_none">Jeszcze niezapisana</string>
     <string name="tile_backup_last">Ostatnia: %1$s</string>
@@ -1907,7 +1930,7 @@
     <string name="find_existing">stare biblioteka wszystkie bateria</string>
     <string name="find_interval">czas harmonogram odstęp częstotliwość bateria tło</string>
     <string name="find_metered">Wi-Fi internet pakiet danych komórkowe roaming 5G</string>
-    <string name="find_leave_out">ignoruj wyklucz ukryj folder WhatsApp audiobooki podcasty</string>
+    <string name="find_leave_out">pominięte uwzględnij ignoruj wyklucz ukryj folder WhatsApp audiobooki podcasty</string>
     <string name="find_acoustid">odcisk rozpoznaj Shazam konto klucz</string>
     <string name="find_colours">motyw kolor ciemny jasny akcent</string>
     <string name="find_thickness">czcionka litery pismo pogrubienie</string>

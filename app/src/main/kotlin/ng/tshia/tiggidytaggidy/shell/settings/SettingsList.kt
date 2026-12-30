@@ -120,10 +120,10 @@ internal val settingsList: List<Setting> =
         listOf(
             Setting(
                 SettingsPlace.LEAVE_OUT,
-                R.string.tile_leave_out,
+                R.string.leave_out_folders_title,
                 pageLine(SettingsPlace.LEAVE_OUT),
                 R.string.find_leave_out,
-                listOf(R.string.leave_out_folders_title, R.string.leave_out_songs_title),
+                listOf(R.string.folders_work_title, R.string.folders_exceptions),
             ),
             Setting(
                 SettingsPlace.GENRE_MOOD,

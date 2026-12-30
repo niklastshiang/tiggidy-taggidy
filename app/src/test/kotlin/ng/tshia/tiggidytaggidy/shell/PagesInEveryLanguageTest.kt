@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.backup.RestorePreview
+import ng.tshia.tiggidytaggidy.library.FolderChoices
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.backup.BackupActions
 import ng.tshia.tiggidytaggidy.shell.backup.BackupPage
@@ -30,8 +31,13 @@ import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesState
 import ng.tshia.tiggidytaggidy.shell.duplicates.WhichStaysPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.paperBoats
+import ng.tshia.tiggidytaggidy.shell.leaveout.FolderPicker
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutActions
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutPage
+import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutState
 import ng.tshia.tiggidytaggidy.shell.list.Notice
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 import ng.tshia.tiggidytaggidy.shell.settings.PageActions
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
@@ -75,6 +81,7 @@ class PagesInEveryLanguageTest {
             mode = WriteMode.AUTOMATIC,
             connected = true,
             withKey = false,
+            foldersIn = listOf("Music/Memos/Songs/"),
         )
 
     private val own: List<@Composable () -> Unit> =
@@ -107,6 +114,13 @@ class PagesInEveryLanguageTest {
                 )
             },
             { WhichStaysPage(same, null, noThumbnails, onBack = {}, onKeepAll = {}, onKeep = {}) },
+            { LeaveOutPage(folderPage(on = true), onBack = {}, LeaveOutActions()) },
+            { LeaveOutPage(folderPage(on = false), onBack = {}, LeaveOutActions()) },
+            {
+                TiggidySheetSurface {
+                    FolderPicker(folderPage(on = true).toLeaveOut, takeIn = false) {}
+                }
+            },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
             {
                 // The amber cards over the songs: the two that were broken on the phone.
@@ -119,6 +133,14 @@ class PagesInEveryLanguageTest {
         )
 
     private val pages = own + studioPages
+
+    /** The page "Folders" with `Music` [on] or off, and an exception to that. */
+    private fun folderPage(on: Boolean) =
+        leaveOutState(
+            mapOf("Music/" to 1_204, "Music/Audio/" to 212, "Music/Mix/" to 5, "Download/" to 18),
+            if (on) FolderChoices(setOf("Music/Audio/"))
+            else FolderChoices(setOf("Music/"), setOf("Music/Audio/")),
+        )
 
     private fun nothingIsCut() {
         var step by mutableIntStateOf(0)

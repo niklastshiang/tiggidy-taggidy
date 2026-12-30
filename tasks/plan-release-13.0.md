@@ -35,3 +35,12 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 - [x] **app-shell-188**: the switch in the settings, their search and the setup, the texts in eleven languages, the backup (rules 1, 2, 6, 8).
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
+
+## A folder counts with everything in it (`SPEC-folders.md`, drawing `docs/drawings/release13/folders.png`)
+
+Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen").
+
+- [x] **library-92**: folders taken in inside a left-out one, the nearest decision wins (rules 1 to 6); the backup (12, 13).
+- [x] **app-shell-189**: the page "Folders" with two switches, the exceptions and the sheets, in eleven languages (rules 7 to 11).
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

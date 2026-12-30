@@ -59,9 +59,7 @@ internal fun Picture(drawing: Drawing, modifier: Modifier = Modifier) {
     Canvas(modifier.clearAndSetSemantics {}, drawing)
 }
 
-/**
- * The picture of "Leave out": beside the folder a dashed one as soon as [some]thing is left out.
- */
+/** The picture of "Folders": beside the folder a dashed one as soon as [some]thing is left out. */
 @Composable
 internal fun leaveOutDrawing(some: Boolean, beat: () -> Beat = { Beat.Rest }): Drawing {
     val ink = Ink(MaterialTheme.colorScheme, LocalTiggidyColors.current.good)

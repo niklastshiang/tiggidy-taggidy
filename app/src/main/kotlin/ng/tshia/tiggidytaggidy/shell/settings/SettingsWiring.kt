@@ -77,7 +77,7 @@ fun settingsController(
                 genreMoodConsented = genreMood.hasConsent,
                 undoSteps = undoSteps.all().size,
                 undoBytes = undo.bytes(),
-                leftOutFolders = leftOut.folders().size,
+                leftOutFolders = leftOut.choices().exceptionsOut.size,
                 leftOutSongs = leftOut.songs().size,
                 backupSaved = backups.saved,
                 openFolders = restore.left()?.openFolders?.size ?: 0,
@@ -122,7 +122,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /** The settings on the real system. */
     val controller: SettingsController = settingsController(application, viewModelScope)
 
-    /** The page "Leave out", on the real media index and queue. */
+    /** The page "Folders", on the real media index and queue. */
     val leaveOut = LeaveOutController(viewModelScope, Dispatchers.IO, leaveOutSources(application))
 
     /** The section "What the app is doing", read on the real system. */

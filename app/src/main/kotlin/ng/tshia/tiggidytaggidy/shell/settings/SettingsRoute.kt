@@ -33,7 +33,7 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
  * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [counts] and
- * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out", [backup] the one
+ * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Folders", [backup] the one
  * of the page "Backup".
  */
 @Composable

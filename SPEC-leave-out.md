@@ -5,6 +5,9 @@ bauen"); this spec is Claude's working out of it. Delta to `SPEC-library.md` (sc
 view's menu) and `SPEC-settings-tiles.md` (a twelfth tile). Intent: `docs/intent/release-9.md`. Origin: C4 of
 `docs/user-view-release-8.md`: audiobooks, voice memos and podcasts stay in the list as gaps for ever.
 
+Changed in release 13 by `SPEC-folders.md`: a folder can be taken in inside a left-out one, and the page has a switch only for `Music` and
+`Download` and lists the exceptions. It replaces rules 8 to 11 here and adds to 1 and 2.
+
 ## Rules (tested)
 
 1. **What can be left out:** a folder, by its path below the storage (`Music/Hörbücher/`), with every folder in it; and a single

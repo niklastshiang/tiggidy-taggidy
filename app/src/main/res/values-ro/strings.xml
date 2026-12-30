@@ -127,19 +127,40 @@
         <item quantity="other">%1$d de piese</item>
     </plurals>
     <string name="leave_out_both">%1$s și %2$s</string>
-    <string name="leave_out_what">Ce dezactivezi aici nu mai apare în listă și aplicația nu se atinge de el. Fișierele rămân cum sunt.</string>
+    <string name="leave_out_what">Un dosar contează cu tot ce conține. Ce este exclus nu apare în listă și aplicația nu se atinge de el.</string>
     <string name="leave_out_failed">Nu s-a putut salva. Totul este ca înainte.</string>
     <string name="leave_out_folders_title">Dosare</string>
     <string name="leave_out_unreadable">Dosarele nu pot fi citite acum. Aici apar doar Music, Download și ce este exclus.</string>
     <string name="leave_out_is_out">Exclus: %1$s</string>
     <string name="leave_out_out">Exclus</string>
-    <string name="leave_out_with">Exclus împreună cu %1$s</string>
     <string name="leave_out_show">Arată dosarele din interior</string>
     <string name="leave_out_hide">Ascunde dosarele din interior</string>
-    <string name="leave_out_songs_title">Piese individuale</string>
     <string name="leave_out_songs_hint">O singură piesă se exclude din meniul ei.</string>
     <string name="leave_out_bring_back">Adu înapoi</string>
     <string name="leave_out_bring_back_song">Adu înapoi: %1$s</string>
+    <string name="folders_work_title">Unde lucrează aplicația</string>
+    <string name="folders_exceptions">Excepții</string>
+    <string name="folders_all">%1$s, cu toate subdosarele</string>
+    <string name="folders_some">%1$s, exclus: %2$s</string>
+    <string name="folders_only">Doar %1$s de aici</string>
+    <string name="folders_only_songs">Doar %1$s de aici, %2$s</string>
+    <string name="folders_in">Inclus</string>
+    <string name="folders_is_in">Inclus: %1$s</string>
+    <string name="folders_single_song">Piesă individuală · %1$s</string>
+    <string name="folders_leave_out">Exclude</string>
+    <string name="folders_leave_out_name">Exclude %1$s</string>
+    <string name="folders_add_out">Exclude un dosar</string>
+    <string name="folders_add_in">Include un dosar</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Exclude %1$d dosar</item>
+        <item quantity="few">Exclude %1$d dosare</item>
+        <item quantity="other">Exclude %1$d de dosare</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Include %1$d dosar</item>
+        <item quantity="few">Include %1$d dosare</item>
+        <item quantity="other">Include %1$d de dosare</item>
+    </plurals>
     <string name="tile_backup">Copie de rezervă</string>
     <string name="tile_backup_none">Încă nesalvată</string>
     <string name="tile_backup_last">Ultima: %1$s</string>
@@ -1809,7 +1830,7 @@
     <string name="find_existing">vechi bibliotecă toate baterie</string>
     <string name="find_interval">oră program interval frecvență baterie fundal</string>
     <string name="find_metered">Wi-Fi internet abonament date mobile roaming 5G</string>
-    <string name="find_leave_out">ignoră exclude ascunde dosar folder WhatsApp audiobookuri podcasturi</string>
+    <string name="find_leave_out">excluse include ignoră exclude ascunde dosar folder WhatsApp audiobookuri podcasturi</string>
     <string name="find_acoustid">amprentă recunoaște identifică Shazam cont cheie</string>
     <string name="find_colours">temă design culoare întunecat luminos accent</string>
     <string name="find_thickness">font litere scris aldin îngroșat</string>

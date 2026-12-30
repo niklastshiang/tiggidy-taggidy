@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.MediaSource
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.library.parentFolder
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWord
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
@@ -32,6 +33,8 @@ data class RestorePreview(
     val mode: WriteMode?,
     val connected: Boolean,
     val withKey: Boolean,
+    /** The folders that would be taken in (SPEC-folders 13). */
+    val foldersIn: List<String> = emptyList(),
 )
 
 /** What the last restore left to do or to take back (SPEC-backup 17). */
@@ -78,6 +81,7 @@ class Restore(
             decisions.read(files),
             connected = key != null,
             key = key?.takeIf { withKey },
+            foldersIn = leftOut.taken(),
         )
     }
 
@@ -98,7 +102,14 @@ class Restore(
             },
             content.connected,
             content.key != null,
+            newlyTaken(content),
         )
+    }
+
+    /** What [content] takes in that is not left out here: a backup takes nothing back in. */
+    private fun newlyTaken(content: BackupContent): List<String> {
+        val here = leftOut.choices()
+        return content.foldersIn.filterNot(here::leavesOut)
     }
 
     private fun String.holdsAnyOf(files: List<PhoneFile>) = files.any { it.folder.startsWith(this) }
@@ -128,6 +139,7 @@ class Restore(
             for ((name, value) in wanted) {
                 steps.add(RestoreStep(StepKind.SETTING, name, before[name], value))
             }
+            gone += restoreTaken(content)
             val there = leftOut.folders().toSet()
             for (folder in content.folders) {
                 if (folder !in there) steps.add(RestoreStep(StepKind.FOLDER, folder))
@@ -146,6 +158,36 @@ class Restore(
         applySettings()
         content.key?.let(::takeKey)
         return Restored(gone.distinct())
+    }
+
+    /**
+     * The folders taken in, before the folders around them are left out, so that their songs stay
+     * in the queue (SPEC-folders 13). Returns the songs that left it with those that are not in the
+     * backup and lie in a folder it leaves out.
+     */
+    private fun restoreTaken(content: BackupContent): List<Uri> {
+        val new = newlyTaken(content)
+        val taken = leftOut.taken()
+        for (folder in new - taken.toSet()) {
+            steps.add(RestoreStep(StepKind.FOLDER_IN, folder, after = folder))
+            leftOut.keepTaken(folder)
+        }
+        return taken
+            .filter { it !in content.foldersIn && content.folders.any(it::startsWith) }
+            .flatMap { folder ->
+                steps.add(RestoreStep(StepKind.FOLDER_IN, folder, before = folder))
+                leftOut.forgetTaken(folder)
+            }
+    }
+
+    /** Takes [step] back; one the owner has since left something out around stays taken in. */
+    private fun takeBackTaken(step: RestoreStep) {
+        val around = parentFolder(step.key)
+        if (step.before != null) {
+            leftOut.keepTaken(step.key)
+        } else if (around == null || !leftOut.choices().leavesOut(around)) {
+            leftOut.forgetTaken(step.key)
+        }
     }
 
     /** Puts the songs of [said] back in the queue, counted, for a run that has one of them now. */
@@ -206,7 +248,7 @@ class Restore(
         identities.newChanceForNotFound()
     }
 
-    /** One the owner took back in on the page "Leave out" is not open any more. */
+    /** One the owner took back in on the page "Folders" is not open any more. */
     private fun openFolders(): List<String> {
         val open = steps.all(StepKind.OPEN_FOLDER).map { it.key }
         return if (open.isEmpty()) open else open.intersect(leftOut.folders().toSet()).toList()
@@ -256,6 +298,9 @@ class Restore(
                 if (now == null) return@transaction emptyList()
                 leftOut.takeInFolder(folder)
                 steps.forget(StepKind.FOLDER, folder)
+                if (now in leftOut.taken()) {
+                    steps.add(RestoreStep(StepKind.FOLDER_IN, now, before = now))
+                }
                 if (now !in leftOut.folders()) steps.add(RestoreStep(StepKind.FOLDER, now))
                 leftOut.leaveOutFolder(now)
             }
@@ -277,6 +322,7 @@ class Restore(
             for (step in done.asReversed()) {
                 when (step.kind) {
                     StepKind.FOLDER -> leftOut.takeInFolder(step.key)
+                    StepKind.FOLDER_IN -> takeBackTaken(step)
                     StepKind.SONG,
                     StepKind.IDENTITY,
                     StepKind.OWN_COVER,

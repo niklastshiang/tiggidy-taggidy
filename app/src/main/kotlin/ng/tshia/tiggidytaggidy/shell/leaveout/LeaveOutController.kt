@@ -51,15 +51,26 @@ class LeaveOutSources(
  * only tidying up that the next refresh or scan does as well when it fails here.
  */
 class LeaveOut(private val sources: LeaveOutSources) {
-    /** Leaves the folder [path] out. */
-    fun folder(path: String) = dropAll(sources.leftOut.leaveOutFolder(path))
+    /**
+     * The switch of the folder [path] at the top goes off; its exceptions stay (SPEC-folders 4).
+     */
+    fun topOut(path: String) = dropAll(sources.leftOut.leaveOutFolder(path))
+
+    /** Leaves the folders [paths] out, with everything in them (SPEC-folders 5). */
+    fun folders(paths: Collection<String>) = dropAll(sources.leftOut.settleOut(paths))
 
     /** Leaves [song] out. */
     fun song(song: LeftOutSong) = dropAll(sources.leftOut.leaveOutSong(song))
 
-    /** Takes the folder [path] back in. */
-    fun folderBack(path: String): suspend () -> Unit {
+    /** The switch of the folder [path] at the top goes on; its exceptions stay. */
+    fun topBack(path: String): suspend () -> Unit {
         sources.leftOut.takeInFolder(path)
+        return ::bringBack
+    }
+
+    /** Takes the folders [paths] in, with everything in them (SPEC-folders 5). */
+    fun foldersBack(paths: Collection<String>): suspend () -> Unit {
+        sources.leftOut.settleIn(paths)
         return ::bringBack
     }
 
@@ -95,7 +106,7 @@ class LeaveOut(private val sources: LeaveOutSources) {
     }
 }
 
-/** The state holder of the page "Leave out" (SPEC-leave-out 9 to 11 and 13). */
+/** The state holder of the page "Folders" (SPEC-folders 7 to 11, SPEC-leave-out 13). */
 class LeaveOutController(
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
@@ -109,7 +120,6 @@ class LeaveOutController(
 
     private val turn = Mutex()
     private var counts: Map<String, Int>? = null
-    private var open: Set<String> = emptySet()
 
     /** The end of what follows from the last tap; what follows from the next one waits for it. */
     private var tidied: Job = Job().apply { complete() }
@@ -120,15 +130,14 @@ class LeaveOutController(
         show()
     }
 
-    /** Shows or hides the folders in [path]. */
-    fun toggle(path: String) = inTurn {
-        open = if (path in open) open - path else open + path
-        show()
+    /** The switch of the folder [path] at the top: [on], the app works on it. */
+    fun setTop(path: String, on: Boolean) = tap {
+        if (on) leaveOut.topBack(path) else leaveOut.topOut(path)
     }
 
-    /** The switch of the folder [path]: [on], the app works on it; off, it is left out. */
-    fun setFolder(path: String, on: Boolean) = tap {
-        if (on) leaveOut.folderBack(path) else leaveOut.folder(path)
+    /** The folders [paths] and everything in them: [on], the app works on them. */
+    fun setFolders(paths: Collection<String>, on: Boolean) = tap {
+        if (on) leaveOut.foldersBack(paths) else leaveOut.folders(paths)
     }
 
     /** "Bring back" of the song at [uri]. */
@@ -170,12 +179,8 @@ class LeaveOutController(
 
     private fun show(failed: Boolean = false) {
         shown.value =
-            LeaveOutState(
-                folderRows(counts, sources.leftOut.folders().toSet(), open),
-                sources.leftOut.songs(),
-                unreadable = counts == null,
-                failed = failed,
-            )
+            leaveOutState(counts, sources.leftOut.choices())
+                .copy(songs = sources.leftOut.songs(), failed = failed)
     }
 }
 

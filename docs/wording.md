@@ -39,6 +39,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 | 27 | Minutes per song | 12 / 10 minutes | 12 / 10 minutes | about 10 minutes | etwa 10 Minuten | see the numbers section |
 | 28 | The log (release 9) | new | new | Log | Log | What the app changed, by day. |
 | 29 | Leave out (release 9) | new | new | leave out / left out; bring back | auslassen / ausgelassen; aufnehmen | Folders and songs the app does not touch; "ignore", "exclude" and "hide" are not used. |
+| 29a | Take in (release 13) | new | new | take in / taken in | aufnehmen / aufgenommen | A folder the app works on inside one that is left out; also the way back of a left-out folder. |
 | 30 | Assign (release 9) | new | new | Assign song; match | Song zuordnen; Treffer | The owner says which song it is. |
 | 31 | Tile (release 9) | new | new | tile | Kachel | One subject of the settings. |
 
