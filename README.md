@@ -72,7 +72,7 @@ recording, a remix or a remaster is never taken for the same song. The suggestio
 which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
 deleted without your tap.
 
-All of this happens while the phone charges, or when you tap **Start now** (the tempo, the loudness and the
+All of this happens while the phone charges, or when you tap **Start now** (the mood, the tempo, the loudness and the
 quality check only on the charger). Only the lookups of lyrics, tags and covers wait for a network without a data limit;
 the rest works offline. A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
@@ -113,7 +113,7 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 
 <p align="center"><sub><b>The list</b>: what each song still lacks, by time or from A to Z &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: a tile for each part, with how it is set</sub></p>
 
-<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+<p align="center"><sub>The list and the settings are from an emulator with made-up songs; the songs in the song view and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The pictures show an earlier release.</sub></p>
 
 **How it goes**
 
@@ -128,7 +128,8 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Start now**, the button beside the bar on Songs and Suggestions,
-   starts a run without the charger, down to 20 % battery.
+   starts a run without the charger, down to 20 % battery. Pulling the songs down at their top does the same, and asks first
+   where that would cost battery. A tap on the card at the top shows which song is in hand.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
    or search on COV; leaving from there changes nothing. The covers the swipe found stay with the song,
@@ -190,6 +191,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 13.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
+  folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
+  mode. It worked on test files only. Not tried: real mobile data, flight mode, TalkBack, the update from release 12, and what a review of
+  the code mended after the try.
 - **Release 12.1 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30: the signed APK installed over release 12.0, and the three
   weights of the text on five screens, in German and in the light look. Not tried: the dark look, large letters, the suggestions and the log.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
@@ -279,6 +284,9 @@ Read this before you install it.
 
 - With the largest letters the word for the track number can break in the middle in the song view.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
+- On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
+- For a file whose format cannot be measured, Opus say, the look into the studio says "nothing found".
+- "What the marks mean" closes when the look is changed between light and dark, or the size of the letters, while it is open.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it

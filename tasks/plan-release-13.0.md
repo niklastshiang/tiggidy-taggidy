@@ -47,7 +47,7 @@ Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen
 Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
 
 - [x] **app-shell-221**: the explanation of the marks is a sheet like the news instead of a narrow window; the texts are unchanged.
-- [ ] Phone: opened from a row and from a song, both swipes, Back, a tap above it, the largest font, dark mode.
+- [x] Phone, 2026-12-30: opened from a row and from a song, both swipes, Back, a tap above it, the largest font, dark mode.
 
 ## The parts together
 
@@ -57,17 +57,26 @@ Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
 - [x] Phone, first round (Pixel 9 Pro XL, Android 17, 2026-12-30, 05b7c2f4 as an app of its own, no charger): the folders, the pull, the studio, the marks, the models'
       switch, songs without an unmetered network, the taps on notifications, dark mode and the largest font. The 2,847 audio files in `Music` and `Download` had
       the same path, size and time afterwards; the owner's own app stayed as it was.
-- [ ] **app-shell-203**: the five faults of that round: the setup's button cut "Herunterladen" at the largest font; a stopped model download still said
+- [x] **app-shell-203**: the five faults of that round: the setup's button cut "Herunterladen" at the largest font; a stopped model download still said
       "Downloading" (`SPEC-models-mobile.md` 6); "Nothing changed" at a song with waiting suggestions (`SPEC-studio-view.md` 5); the studio's two lines about the
       lookups contradicted each other (`SPEC-work-offline.md` 7); the setup's step for part 1 of writing called part 2 "the next step", which it is not. Built with
-      tests; to be seen on the phone.
+      tests and seen on the phone in the second round, except the studio's two lines at the same time (each was seen alone).
 - [ ] Seen there and left: the track number's word breaks at the largest font; the page "Lyrics" moves when a download starts; the icons of the status bar were
       white on light once, after font size and theme were changed together (cause unknown, gone after opening the app again).
-- [ ] Phone, second round: everything at the charger (BPM, mood, loudness, quality, grey to tick), the five mended places, real mobile data and flight mode, TalkBack, the
-      update from release 12. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
+- [x] Phone, second round (the same phone and day, 8cdd8728 and d00c6f9e at the charger): BPM, mood, loudness, quality, grey to tick, the steps in the studio, the mended
+      places, "What the marks mean", "About". Seven songs in `Music` were written meanwhile, very probably by the owner's own app, which was at work: the test
+      app had `Music` left out and its log was empty.
+- [x] **app-shell-204**: the card said "MusicBrainz genres hat nicht geantwortet"; it and a song's own lookup say the service's name in the app's language
+      now (`SPEC-status.md`, F14). Not seen on the phone again.
+- [x] **app-shell-205**: the review of the code before the release (2026-12-30), each with tests: one host that cannot be found no longer holds up the other services and songs; an owner's
+      run for the lookups does not come back on battery every 15 minutes; the network rule is asked before every request of a lookup (`SPEC-work-offline.md` 2, 4); a song that also
+      has work for the charger is counted there (7); a folder named in place of a missing one after a restore is left out with what was taken in inside it. The documents were
+      compared with the code the same day.
+- [ ] Phone, still open: real mobile data and flight mode, TalkBack, the update from release 12. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
       `SPEC-work-offline.md`, `SPEC-studio-view.md`, `SPEC-app-shell.md` for the notifications), with the owner's agreement.
 - [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
 - [x] The owner's yes to the notes' first paragraph ("Passt", 2026-12-30).
-- [ ] Before the tag: the versions (ADR 0003), the lessons, the figure on "About" and the version's badge.
+- [x] The versions (ADR 0003) and the lessons, 2026-12-30.
+- [x] The version's badge (its "3" put in from the badge "GPL-3.0", because the service that draws them cannot be reached from the cloud; the coverage is that of release 12.0); the figure on "About" is counted up to 2026-12-30.
 
 Built in cloud containers without the Android SDK: CI is the check of every commit.

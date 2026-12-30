@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.SongAtWork
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.checking
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
@@ -89,6 +90,8 @@ class LibraryWorker(
     private val keepModels: () -> Unit = {},
     /** Whether songs wait for a network their lookups may use (SPEC-work-offline 4). */
     private val networkWaits: () -> Boolean = { false },
+    /** Whether the lookups of this run may use the network there is now (SPEC-work-offline 2). */
+    private val networkAllows: () -> Boolean = { false },
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -184,10 +187,15 @@ class LibraryWorker(
             if (
                 outcome != null && outcome !is RunOutcome.PermissionMissing && songsWaitForNetwork()
             ) {
+                val successor = LibraryScheduler.LOOKUPS_TAG in tags
+                // The owner's run for the lookups had a network it may use and songs wait all the
+                // same: the next one is an automatic one, or it would come back on battery every
+                // 15 minutes.
+                val stillManual = manual && !(successor && networkAllows())
                 scheduler.enqueueForLookups(
-                    manual,
-                    successor = LibraryScheduler.LOOKUPS_TAG in tags,
-                    anyNetwork = meteredAllowed(manual),
+                    stillManual,
+                    successor = successor,
+                    anyNetwork = meteredAllowed(stillManual),
                 )
                 if (followUp == JournalFollowUp.NONE) {
                     followUp = JournalFollowUp.NETWORK
@@ -359,7 +367,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val atWork = SongAtWork.shared
     private val extras by lazy { songExtras(context, database, queue, breaker, atWork) }
     private val pipeline by lazy {
-        val lrclib = LrclibClient(HttpLrclibHttp())
+        val lrclib = LrclibClient(breaker.checking(HttpLrclibHttp()))
         Pipeline(
             selfLibrary(
                 context,
@@ -556,6 +564,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             networkWaits = {
                 queue.networkWaitingUris(existingSongsStore(context).workOnExisting).isNotEmpty()
             },
+            networkAllows = doors.network::mayAsk,
         ) { manual ->
             afterRun.run(manual)
         }

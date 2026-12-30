@@ -4,11 +4,14 @@ import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.cover.PictureHttp
 import ng.tshia.tiggidytaggidy.identify.AcoustIdResult
 import ng.tshia.tiggidytaggidy.identify.GenreLookup
 import ng.tshia.tiggidytaggidy.identify.SearchResult
+import ng.tshia.tiggidytaggidy.identify.ServiceHttp
 import ng.tshia.tiggidytaggidy.identify.SuggestResult
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
+import ng.tshia.tiggidytaggidy.lyrics.LrclibHttp
 
 /*
  * The job's requests to the outside services, each behind its [ServiceBreaker] door: a failure of
@@ -17,6 +20,29 @@ import ng.tshia.tiggidytaggidy.lyrics.LookupResult
  * service that does not answer"). Only the job's own requests go through them; what the owner
  * asks for in the song view does not.
  */
+
+/*
+ * One lookup can make several requests (redirects, repeats after a wait): the network rule is asked
+ * before each of them, so a lookup under way does not go on over mobile data when the Wi-Fi goes.
+ */
+
+/** [http], asked only while the network rule allows it. */
+fun ServiceBreaker.checking(http: ServiceHttp) = ServiceHttp { request ->
+    checkNetwork()
+    http.send(request)
+}
+
+/** [http], asked only while the network rule allows it. */
+fun ServiceBreaker.checking(http: LrclibHttp) = LrclibHttp { url, userAgent ->
+    checkNetwork()
+    http.get(url, userAgent)
+}
+
+/** [http], asked only while the network rule allows it. */
+fun ServiceBreaker.checking(http: PictureHttp) = PictureHttp { url, headers, maxBytes ->
+    checkNetwork()
+    http.get(url, headers, maxBytes)
+}
 
 /** MusicBrainz's recording search, behind the door. */
 fun ServiceBreaker.guardingSearch(

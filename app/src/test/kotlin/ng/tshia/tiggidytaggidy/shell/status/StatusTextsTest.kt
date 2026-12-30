@@ -344,6 +344,11 @@ class StatusTextsTest {
             de(StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(15))),
         )
         assertEquals(
+            "MusicBrainz-Genres hat nicht geantwortet",
+            de(StatusCardState.ServiceSilent("MusicBrainz genres", 7, AsksAgain.WhenCharging))
+                .title,
+        )
+        assertEquals(
             "1 Song wartet darauf. Die App fragt beim nächsten Mal wieder, in etwa 1 Minute.",
             de(StatusCardState.ServiceSilent("LRCLIB", 1, AsksAgain.InMinutes(1))).sentence,
         )

@@ -8,7 +8,6 @@ import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
 import ng.tshia.tiggidytaggidy.library.JournalWhyNot
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
-import ng.tshia.tiggidytaggidy.pipeline.Service
 import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.settings.label
 
@@ -202,7 +201,7 @@ private class DetailTexts(
             parts +=
                 s(
                     R.string.status_details_row_closed,
-                    row.closed.joinToString(", ") { serviceName(it) },
+                    row.closed.joinToString(", ") { serviceName(resources, it) },
                 )
         }
         if (row.manual) parts += s(R.string.status_details_row_manual)
@@ -317,7 +316,7 @@ private class DetailTexts(
                 is Known.Value ->
                     doors.value.map { door ->
                         DetailLine(
-                            serviceName(door.service),
+                            serviceName(resources, door.service),
                             when (door.shown) {
                                 DoorShown.OPEN -> s(R.string.status_details_door_open)
                                 DoorShown.PROBING -> s(R.string.status_details_door_probing)
@@ -332,20 +331,6 @@ private class DetailTexts(
                     }
             },
         )
-
-    /**
-     * A service as the owner reads it: its own name, which is a name and stays as it is, except the
-     * door of MusicBrainz's genre lookups, whose English label is translated. [raw] is a label (the
-     * card) or an enum name (a row of the journal); another text stays as it is.
-     */
-    private fun serviceName(raw: String): String {
-        val service = Service.entries.firstOrNull { it.label == raw || it.name == raw }
-        return when (service) {
-            null -> raw
-            Service.MUSICBRAINZ_GENRE -> s(R.string.status_service_musicbrainz_genres)
-            else -> service.label
-        }
-    }
 
     private companion object {
         const val SEPARATOR = " · "

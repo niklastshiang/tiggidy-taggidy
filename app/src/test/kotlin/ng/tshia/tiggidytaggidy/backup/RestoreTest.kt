@@ -317,6 +317,23 @@ class RestoreTest {
     }
 
     @Test
+    fun whatWasTakenInInsideTheFolderNamedInsteadIsLeftOutWithIt() {
+        old.media.put("book.mp3", "Music/Books/")
+        LeftOut(old.database).leaveOutFolder("Music/Books/")
+        val inside = new.media.put("x.mp3", "Music/Audio/X/")
+        val folders = LeftOut(new.database)
+        folders.leaveOutFolder("Music/Audio/")
+        folders.settleIn(listOf("Music/Audio/X/"))
+        new.index.refresh()
+        val before = folders.choices()
+        move()
+        assertEquals(listOf(inside), new.restore.settle("Music/Books/", "Music/Audio/"))
+        assertEquals(FolderChoices(setOf("Music/Audio/")), folders.choices())
+        new.restore.undo()
+        assertEquals(before, folders.choices())
+    }
+
+    @Test
     fun aFolderTakenInKeepsItsSongsAndTheUndoTakesItBack() {
         LeftOut(old.database).leaveOutFolder("Music/")
         LeftOut(old.database).settleIn(listOf("Music/Albums/"))
