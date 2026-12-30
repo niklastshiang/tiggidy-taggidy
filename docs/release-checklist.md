@@ -24,6 +24,8 @@ that matters adds a line under "Tried by hand".
 
 ## The tag and the draft (ADR 0013)
 
+- [ ] A squash merge's message carries the `Test-deleted:`, `Tests-removed:` and `Exception-approved:` lines of its commits; without them `main` is red
+      (lesson, 2026-12-30).
 - [ ] The release commit is on `main`. The tag is `v` and the release number, with the title as its message:
       `git tag -a v11.0 -m 'Release 11.0: <catcher>'`, then `git push origin v11.0`.
 - [ ] In the run of `release.yml`, "check" and "build" are green; then the owner approves "sign" (Review deployments).
