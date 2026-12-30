@@ -593,14 +593,14 @@
       }
     },
     "2026-12-29": {
-      "active_minutes": 72,
+      "active_minutes": 97,
       "models": {
         "claude-fable-5-2": {
-          "responses": 85,
-          "input": 204,
-          "output": 59466,
-          "cache_read": 10223088,
-          "cache_write": 172303
+          "responses": 102,
+          "input": 246,
+          "output": 65019,
+          "cache_read": 12992757,
+          "cache_write": 214386
         },
         "claude-sonnet-5-6": {
           "responses": 104,
@@ -608,6 +608,18 @@
           "output": 64994,
           "cache_read": 13134129,
           "cache_write": 487372
+        }
+      }
+    },
+    "2026-12-30": {
+      "active_minutes": 25,
+      "models": {
+        "claude-fable-5-2": {
+          "responses": 31,
+          "input": 76,
+          "output": 11141,
+          "cache_read": 2268753,
+          "cache_write": 74318
         }
       }
     }
