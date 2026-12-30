@@ -385,12 +385,16 @@
     <string name="status_both_title">Continuă la încărcător și pe o rețea fără limită de date</string>
     <string name="status_done_title">Totul e acordat</string>
     <string name="status_done_last">Ultima verificare: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Următoarea verificare: peste vreo %1$d minut.</item>
-        <item quantity="few">Următoarea verificare: peste vreo %1$d minute.</item>
-        <item quantity="other">Următoarea verificare: peste vreo %1$d de minute.</item>
-    </plurals>
+    <string name="status_done_next">Următoarea verificare: %1$s.</string>
     <string name="status_done_never">Aplicația nu a verificat încă nimic.</string>
+    <string name="status_break_title">Scurtă pauză</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d piesă mai așteaptă.</item>
+        <item quantity="few">%1$d piese mai așteaptă.</item>
+        <item quantity="other">%1$d de piese mai așteaptă.</item>
+    </plurals>
+    <string name="status_break_next">Continuăm %1$s.</string>
+    <string name="status_break_new_song">Continuăm când apare o piesă nouă.</string>
     <string name="status_unknown_title">Nu se poate spune ce face aplicația</string>
     <string name="status_unknown_text">Vezi în setări, la „Ce rulează”.</string>
     <string name="status_work_now">Începe acum</string>
@@ -406,10 +410,20 @@
         <item quantity="few">%1$d piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
         <item quantity="other">%1$d de piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">peste vreo %1$d minut</item>
         <item quantity="few">peste vreo %1$d minute</item>
         <item quantity="other">peste vreo %1$d de minute</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">peste vreo %1$d oră</item>
+        <item quantity="few">peste vreo %1$d ore</item>
+        <item quantity="other">peste vreo %1$d de ore</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">peste vreo %1$d zi</item>
+        <item quantity="few">peste vreo %1$d zile</item>
+        <item quantity="other">peste vreo %1$d de zile</item>
     </plurals>
     <string name="status_asks_charging">când telefonul se încarcă</string>
     <string name="status_asks_other">când apare o piesă nouă sau atingi „Începe acum”</string>
@@ -1240,11 +1254,7 @@
     <string name="status_details_job_network">Se așteaptă o rețea fără limită de date</string>
     <string name="status_details_job_both">Așteaptă încărcătorul și o rețea fără limită de date</string>
     <string name="status_details_every">Interval: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">următoarea peste vreo %1$d minut</item>
-        <item quantity="few">următoarea peste vreo %1$d minute</item>
-        <item quantity="other">următoarea peste vreo %1$d de minute</item>
-    </plurals>
+    <string name="status_details_next_in">următoarea %1$s</string>
     <string name="status_details_service">Sincronizare și ascultare</string>
     <string name="status_details_service_busy">Lucrează la o piesă</string>
     <string name="status_details_service_idle">Nu lucrează</string>

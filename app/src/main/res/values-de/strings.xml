@@ -354,11 +354,15 @@
     <string name="status_both_title">Weiter geht’s am Ladegerät und im Netz ohne Datenlimit</string>
     <string name="status_done_title">Alles im Takt</string>
     <string name="status_done_last">Zuletzt nachgesehen um %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Nächster Blick in etwa %1$d Minute.</item>
-        <item quantity="other">Nächster Blick in etwa %1$d Minuten.</item>
-    </plurals>
+    <string name="status_done_next">Nächster Blick %1$s.</string>
     <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
+    <string name="status_break_title">Kurze Pause</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d Song wartet noch.</item>
+        <item quantity="other">%1$d Songs warten noch.</item>
+    </plurals>
+    <string name="status_break_next">Weiter geht’s %1$s.</string>
+    <string name="status_break_new_song">Weiter geht’s, sobald ein neuer Song kommt.</string>
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
     <string name="status_unknown_text">Sieh unter „Was läuft“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt loslegen</string>
@@ -372,9 +376,17 @@
         <item quantity="one">%1$d Song wartet darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
         <item quantity="other">%1$d Songs warten darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">in etwa %1$d Minute</item>
         <item quantity="other">in etwa %1$d Minuten</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">in etwa %1$d Stunde</item>
+        <item quantity="other">in etwa %1$d Stunden</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">in etwa %1$d Tag</item>
+        <item quantity="other">in etwa %1$d Tagen</item>
     </plurals>
     <string name="status_asks_charging">wenn das Handy lädt</string>
     <string name="status_asks_other">wenn ein neuer Song kommt oder du „Jetzt loslegen“ tippst</string>
@@ -1160,10 +1172,7 @@
     <string name="status_details_job_network">Wartet auf ein Netz ohne Datenlimit</string>
     <string name="status_details_job_both">Wartet auf das Ladegerät und ein Netz ohne Datenlimit</string>
     <string name="status_details_every">Alle %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">nächster in etwa %1$d Minute</item>
-        <item quantity="other">nächster in etwa %1$d Minuten</item>
-    </plurals>
+    <string name="status_details_next_in">nächster %1$s</string>
     <string name="status_details_service">Taktung und Hören</string>
     <string name="status_details_service_busy">Arbeitet an einem Song</string>
     <string name="status_details_service_idle">Arbeitet nicht</string>

@@ -138,7 +138,7 @@ private class DetailTexts(
         job.interval?.let { parts += s(R.string.status_details_every, s(it.label)) }
         job.nextAt?.let {
             val minutes = ((it - now + 59_999) / 60_000).toInt().coerceAtLeast(1)
-            parts += resources.getQuantityString(R.plurals.status_details_next_in, minutes, minutes)
+            parts += s(R.string.status_details_next_in, waitText(resources, minutes))
         }
         return DetailLine(s(name), parts.joinToString(SEPARATOR))
     }

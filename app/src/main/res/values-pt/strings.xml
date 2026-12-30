@@ -385,12 +385,16 @@
     <string name="status_both_title">Continua com o carregador e numa rede sem limite de dados</string>
     <string name="status_done_title">Tudo afinado</string>
     <string name="status_done_last">Última verificação: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Próxima verificação daqui a cerca de %1$d minuto.</item>
-        <item quantity="many">Próxima verificação daqui a cerca de %1$d minutos.</item>
-        <item quantity="other">Próxima verificação daqui a cerca de %1$d minutos.</item>
-    </plurals>
+    <string name="status_done_next">Próxima verificação %1$s.</string>
     <string name="status_done_never">A app ainda não verificou nada.</string>
+    <string name="status_break_title">Pausa curta</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d música ainda espera.</item>
+        <item quantity="many">%1$d músicas ainda esperam.</item>
+        <item quantity="other">%1$d músicas ainda esperam.</item>
+    </plurals>
+    <string name="status_break_next">Continuamos %1$s.</string>
+    <string name="status_break_new_song">Continuamos quando chegar uma música nova.</string>
     <string name="status_unknown_title">Não é possível saber o que a app está a fazer</string>
     <string name="status_unknown_text">Vê em “Em curso”, nas definições.</string>
     <string name="status_work_now">Começar agora</string>
@@ -406,10 +410,20 @@
         <item quantity="many">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
         <item quantity="other">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">daqui a cerca de %1$d minuto</item>
         <item quantity="many">daqui a cerca de %1$d minutos</item>
         <item quantity="other">daqui a cerca de %1$d minutos</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">daqui a cerca de %1$d hora</item>
+        <item quantity="many">daqui a cerca de %1$d horas</item>
+        <item quantity="other">daqui a cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">daqui a cerca de %1$d dia</item>
+        <item quantity="many">daqui a cerca de %1$d dias</item>
+        <item quantity="other">daqui a cerca de %1$d dias</item>
     </plurals>
     <string name="status_asks_charging">quando o telemóvel carregar</string>
     <string name="status_asks_other">quando chegar uma música nova ou tocares em “Começar agora”</string>
@@ -1240,11 +1254,7 @@
     <string name="status_details_job_network">À espera de uma rede sem limite de dados</string>
     <string name="status_details_job_both">À espera do carregador e de uma rede sem limite de dados</string>
     <string name="status_details_every">Intervalo: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">próxima daqui a cerca de %1$d minuto</item>
-        <item quantity="many">próxima daqui a cerca de %1$d minutos</item>
-        <item quantity="other">próxima daqui a cerca de %1$d minutos</item>
-    </plurals>
+    <string name="status_details_next_in">próxima %1$s</string>
     <string name="status_details_service">Sincronização e audição</string>
     <string name="status_details_service_busy">A trabalhar numa música</string>
     <string name="status_details_service_idle">Sem trabalho</string>

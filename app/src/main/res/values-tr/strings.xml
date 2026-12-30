@@ -358,11 +358,15 @@
     <string name="status_both_title">Şarjda ve veri sınırı olmayan ağda devam edecek</string>
     <string name="status_done_title">Her şey akortlu</string>
     <string name="status_done_last">Son kontrol: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Sonraki kontrol yaklaşık %1$d dakika sonra.</item>
-        <item quantity="other">Sonraki kontrol yaklaşık %1$d dakika sonra.</item>
-    </plurals>
+    <string name="status_done_next">Sonraki kontrol %1$s.</string>
     <string name="status_done_never">Uygulama henüz hiçbir şeyi kontrol etmedi.</string>
+    <string name="status_break_title">Kısa bir ara</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d şarkı hâlâ bekliyor.</item>
+        <item quantity="other">%1$d şarkı hâlâ bekliyor.</item>
+    </plurals>
+    <string name="status_break_next">Devam: %1$s.</string>
+    <string name="status_break_new_song">Yeni bir şarkı gelince devam.</string>
     <string name="status_unknown_title">Uygulamanın ne yaptığı bilinmiyor</string>
     <string name="status_unknown_text">Ayarlarda “Çalışanlar” bölümüne bak.</string>
     <string name="status_work_now">Şimdi başla</string>
@@ -376,9 +380,17 @@
         <item quantity="one">%1$d şarkı yanıt bekliyor. Uygulama bir sonraki kontrolde yeniden sorar: %2$s.</item>
         <item quantity="other">%1$d şarkı yanıt bekliyor. Uygulama bir sonraki kontrolde yeniden sorar: %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">yaklaşık %1$d dakika sonra</item>
         <item quantity="other">yaklaşık %1$d dakika sonra</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">yaklaşık %1$d saat sonra</item>
+        <item quantity="other">yaklaşık %1$d saat sonra</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">yaklaşık %1$d gün sonra</item>
+        <item quantity="other">yaklaşık %1$d gün sonra</item>
     </plurals>
     <string name="status_asks_charging">telefon şarj olurken</string>
     <string name="status_asks_other">yeni bir şarkı geldiğinde ya da “Şimdi başla” düğmesine dokunduğunda</string>
@@ -1171,10 +1183,7 @@
     <string name="status_details_job_network">Veri sınırı olmayan ağ bekleniyor</string>
     <string name="status_details_job_both">Şarj cihazını ve veri sınırı olmayan ağı bekliyor</string>
     <string name="status_details_every">Aralık: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">sonraki yaklaşık %1$d dakika sonra</item>
-        <item quantity="other">sonraki yaklaşık %1$d dakika sonra</item>
-    </plurals>
+    <string name="status_details_next_in">sonraki %1$s</string>
     <string name="status_details_service">Eşzamanlama ve dinleme</string>
     <string name="status_details_service_busy">Bir şarkı üzerinde çalışıyor</string>
     <string name="status_details_service_idle">Çalışmıyor</string>

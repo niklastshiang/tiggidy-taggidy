@@ -224,7 +224,7 @@ class StatusResolverTest {
                 networkWaiting = Value(2),
                 lookups = Value(LookupsNow.WAIT),
             )
-        assertEquals(StatusCardState.CannotTell, resolve(base))
+        assertEquals(StatusCardState.ShortBreak(5, null), resolve(base))
         assertEquals(
             StatusCardState.WaitingForNetwork(2),
             resolve(base.copy(jobWaits = Value(true))),
@@ -234,14 +234,16 @@ class StatusResolverTest {
             resolve(base.copy(jobWaits = Value(true), lookups = Unknown)),
         )
         // Songs with other work, and none that waits for a lookup: no wait for a network.
-        for (none in listOf(Value(0), Unknown)) {
-            assertEquals(
-                StatusCardState.CannotTell,
-                resolve(base.copy(jobWaits = Value(true), networkWaiting = none)),
-            )
-        }
+        assertEquals(
+            StatusCardState.ShortBreak(5, null),
+            resolve(base.copy(jobWaits = Value(true), networkWaiting = Value(0))),
+        )
         assertEquals(
             StatusCardState.CannotTell,
+            resolve(base.copy(jobWaits = Value(true), networkWaiting = Unknown)),
+        )
+        assertEquals(
+            StatusCardState.ShortBreak(5, null),
             resolve(base.copy(jobWaits = Value(true), lookups = Value(LookupsNow.ALLOWED))),
         )
         assertEquals(
@@ -253,6 +255,56 @@ class StatusResolverTest {
             StatusCardState.Done(null, null),
             resolve(quiet.copy(jobWaits = Value(true), lookups = Value(LookupsNow.WAIT))),
         )
+    }
+
+    /** Seen on the owner's phone on 2026-12-30: ten minutes after MusicBrainz did not answer. */
+    @Test
+    fun pluggedInWithSongsLeftAndNothingRunningIsAShortBreakAndNotCannotTell() {
+        val silent =
+            quiet.copy(
+                workLeft = Value(12),
+                jobWaits = Value(true),
+                doors = Value(Doors(closed = listOf("MusicBrainz"), due = 12)),
+                nextLookAt = now + 1_154 * 60_000L,
+                retryAt = now + 240 * 60_000L,
+            )
+        assertEquals(
+            StatusCardState.ServiceSilent("MusicBrainz", 12, AsksAgain.InMinutes(240)),
+            resolve(silent),
+        )
+        // The door lets the service in again, and no run has come yet.
+        val open = silent.copy(doors = Value(Doors(due = 12)))
+        assertEquals(StatusCardState.ShortBreak(12, 240), resolve(open))
+        assertEquals(
+            StatusCardState.ShortBreak(12, null),
+            resolve(open.copy(nextLookAt = null, retryAt = null)),
+        )
+        // What waits for the owner, and what Android refused, is said first.
+        assertEquals(StatusCardState.WaitingForOwner(3), resolve(open.copy(ownerWaits = 3)))
+        assertEquals(
+            StatusCardState.SongsCannotBeWritten(2),
+            resolve(open.copy(pass = PassState.Ended(2), waitingForApp = Value(2))),
+        )
+    }
+
+    @Test
+    fun theShortBreakNeedsEveryFactThatCouldNameAnotherReason() {
+        val open = quiet.copy(workLeft = Value(12))
+        assertEquals(StatusCardState.ShortBreak(12, null), resolve(open))
+        for (facts in
+            listOf(
+                open.copy(runLock = Unknown),
+                open.copy(runLock = Value(true)),
+                open.copy(pluggedIn = Unknown),
+                open.copy(doors = Unknown),
+                open.copy(waitingForApp = Unknown),
+                open.copy(networkWaiting = Unknown),
+                open.copy(lookups = Unknown),
+                open.copy(jobWaits = Unknown),
+                open.copy(continuationWaits = Unknown),
+            )) {
+            assertEquals(facts.toString(), StatusCardState.CannotTell, resolve(facts))
+        }
     }
 
     @Test
@@ -378,7 +430,10 @@ class StatusResolverTest {
         assertEquals(StatusCardState.StoppedAtLowBattery(18, 3), resolve(low))
         val charger = StatusCardState.WaitingForCharger(3, false)
         // Plugged in since, charged since, ended for another reason, or no song waits.
-        assertEquals(StatusCardState.CannotTell, resolve(low.copy(pluggedIn = Value(true))))
+        assertEquals(
+            StatusCardState.ShortBreak(3, null),
+            resolve(low.copy(pluggedIn = Value(true))),
+        )
         assertEquals(charger, resolve(low.copy(lowWithoutCharger = Value(false))))
         assertEquals(charger, resolve(low.copy(lastServiceEnd = Value("DONE"))))
         assertEquals(charger, resolve(low.copy(lastServiceEnd = Value(null))))
@@ -427,6 +482,25 @@ class StatusResolverTest {
         // Plugged in or unknown, and no time: the owner's tap or a new song.
         assertEquals(AsksAgain.NewSongOrTap, again(silent))
         assertEquals(AsksAgain.NewSongOrTap, again(silent.copy(pluggedIn = Unknown)))
+    }
+
+    @Test
+    fun theRetryAtTheChargerIsWhenTheServiceIsAskedAndNotTheNextLook() {
+        val silent =
+            quiet.copy(
+                doors = Value(Doors(listOf("MusicBrainz"), 0, 3)),
+                nextLookAt = now + 1_154 * 60_000L,
+                retryAt = now + 15 * 60_000L,
+            )
+        assertEquals(
+            AsksAgain.InMinutes(15),
+            (resolve(silent) as StatusCardState.ServiceSilent).again,
+        )
+        // "Done" speaks of the next look, which is the periodic job's.
+        assertEquals(
+            1_154,
+            (resolve(silent.copy(doors = Value(Doors()))) as StatusCardState.Done).nextInMinutes,
+        )
     }
 
     @Test
