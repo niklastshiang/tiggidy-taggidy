@@ -39,7 +39,7 @@ title, the search field; they read it from `LocalNunito`.
 - The type scale, a plain text, and the hero title carry Nunito; every weight written in the sources is in the family.
 - Every weight is wider than the one before it and than the file's default, in each of the three steps, and each step is wider than the
   one before: so the weight that was asked for is the one that is drawn.
-- Each button's name and its "Aa" are in the button's own family, with every step chosen in turn; the three "Aa" grow wider from light to bold;
+- Each button's name and its "Aa" are in the button's own family, with every step chosen in turn; each "Aa" fills more of its picture than the thinner one;
   in German and English at font scale 1 and 2 no name is cut. A screen reader finds the name only.
 - The chosen step is stored, reaches a text and a title at once, and arrives through a backup.
 - The existing layout tests in native graphics, German and at font scale 2, run in Nunito as they are.

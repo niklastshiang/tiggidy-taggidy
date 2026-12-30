@@ -4,8 +4,11 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -18,6 +21,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import java.io.File
+import kotlin.math.abs
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
@@ -36,9 +40,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The buttons of the text thickness (SPEC-rounder-font 6) in native graphics, because the widths of
- * the letters tell their weight: each shows "Aa" and its name in its own thickness, whichever one
- * is chosen, and no name is cut. The pictures go to `app/build/pictures/app-shell-240/`.
+ * The buttons of the text thickness (SPEC-rounder-font 6) in native graphics, because the letters
+ * have to be drawn to tell their weight: each shows "Aa" and its name in its own thickness,
+ * whichever one is chosen, and no name is cut. The pictures go to
+ * `app/build/pictures/app-shell-240/`.
  */
 abstract class SettingsThicknessLayoutBase(private val lang: String) {
     @get:Rule val compose = createComposeRule()
@@ -78,6 +83,21 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
         assertTrue("\"$name\" is outside the screen: $bounds", bounds.right <= 412.dp)
     }
 
+    /**
+     * How much of its picture a text fills, in pixels, whatever its colours. The width of a text
+     * this small does not tell its weight: it is rounded to whole pixels, and "Aa" came out as wide
+     * in medium as in bold.
+     */
+    private fun ink(node: SemanticsNodeInteraction): Float {
+        val pixels = node.captureToImage().toPixelMap()
+        val ground = pixels[0, 0].luminance()
+        val contrasts =
+            (0 until pixels.height).flatMap { y ->
+                (0 until pixels.width).map { x -> abs(pixels[x, y].luminance() - ground) }
+            }
+        return contrasts.sum() / contrasts.max()
+    }
+
     private fun check(scale: Float, dark: Boolean = false) {
         RuntimeEnvironment.setFontScale(scale)
         val chosen = mutableStateOf(TextThickness.MEDIUM)
@@ -95,12 +115,10 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
             TextThickness.entries.forEachIndexed { i, own -> assertNameIn(own, names[i]) }
             val samples = compose.onAllNodesWithTag("thickness-sample", useUnmergedTree = true)
             samples.assertCountEquals(TextThickness.entries.size)
-            val widths =
-                TextThickness.entries.indices.map {
-                    val bounds = samples[it].getBoundsInRoot()
-                    bounds.right - bounds.left
-                }
-            assertEquals("$thickness: $widths", widths.distinct().sorted(), widths)
+            val inks = TextThickness.entries.indices.map { ink(samples[it]) }
+            for ((thinner, thicker) in inks.zipWithNext()) {
+                assertTrue("$thickness: $inks", thicker > thinner * 1.05f)
+            }
             // A picture of the letters: a screen reader reads the name only.
             compose.onAllNodesWithText("Aa").assertCountEquals(0)
             val image = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -121,10 +139,10 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w412dp-h1200dp-xxhdpi")
+@Config(qualifiers = "w412dp-h2000dp-xxhdpi")
 class SettingsThicknessLayoutEnglishTest : SettingsThicknessLayoutBase("en")
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "de-w412dp-h1200dp-xxhdpi")
+@Config(qualifiers = "de-w412dp-h2000dp-xxhdpi")
 class SettingsThicknessLayoutGermanTest : SettingsThicknessLayoutBase("de")
