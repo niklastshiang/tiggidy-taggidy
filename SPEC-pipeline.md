@@ -185,7 +185,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
   the models are ready and the start is allowed; the service takes the songs the memory marks as
   waiting, one at a time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
-  unplugged, or after the cancel button in its notification. It never runs while unplugged, with one exception (owner,
+  unplugged, or after the cancel button in its notification. A text the owner pasted is timed unplugged too, above 20 % battery (`SPEC-own-lyrics.md` 5, release 14). Otherwise it never runs while unplugged, with one exception (owner,
   2026-12-02): a run the user started with "Synchronise now" in the app (SPEC-app-shell) aligns
   unplugged too, until no song waits, Cancel, or the battery falls to 20 % while unplugged; the
   job's own starts keep the rule.
@@ -339,7 +339,7 @@ and Rust (`next_step`, UniFFI). No new dependency.
 
 ## Boundaries
 
-- **Always:** never work unplugged, except for "Synchronise now"; never write a song whose stamp changed since reading; one song
+- **Always:** never work unplugged, except for "Start now" and a text the owner pasted; never write a song whose stamp changed since reading; one song
   at a time; LRCLIB's rules (SPEC-lyrics).
 - **Ask first:** another source; working while unplugged; parallel songs; another retry rule.
 - **Never:** touch a song outside `library`'s scope; write lyrics `lyrics` did not agree on.

@@ -69,5 +69,14 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
 - [ ] On the phone, together: a pasted text that waits (without the lyrics models, plugged in) and what the status card says of it.
 - [x] **app-shell-270**: the release number 14.0, the news in eleven languages, the notes as a draft, the README, the version's badge. The catcher is the
   owner's choice (2026-12-30): "Got the words?" / "Hast du den Text?".
-- [ ] The owner's yes to the notes' first paragraph.
-- [ ] Before the tag: the versions (ADR 0003), the lessons, a review of the code since 13.0, the figure on "About", "Tried" in the notes and the README.
+- [x] The owner's yes to the notes' first paragraph (2026-12-30, "Passt").
+- [x] A review of the code and of the documents since 13.0 (2026-12-30). Six faults were mended with it, **pipeline-61** and **app-shell-271**: a text pasted
+  while the services are asked is no longer followed by LRCLIB's lyrics; a suggestion for the lyrics ends with the save; a pasted text without
+  the grant is counted among the songs that wait for the app; the status card says that the lyrics models are missing (state 15) instead of
+  promising a next run; "Start over" gives a song free whose write without times was undone; the studio lists pasted texts first. The
+  studio's order has no test of its own: Robolectric grants no write access to a song.
+- [ ] Found in the same review and left for later, none of them loses a text or a file: the timing of a song is thrown away when the job writes the same song meanwhile
+  and is made again; an `.lrc` beside a song whose tag could not be written stays; a manual start is lost while a pasted text is being timed;
+  a text that waits cannot be withdrawn, only changed; "does not fit" stands until the owner acts, also when the file was changed elsewhere;
+  "Short break" can name too late a time for a moment.
+- [ ] Before the tag: the versions (ADR 0003; checked on 2026-12-30 for 13.0, again only when the tag falls on a later day), the figure on "About", "Tried" in the notes and the README.

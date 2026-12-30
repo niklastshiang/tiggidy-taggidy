@@ -10,6 +10,8 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.Suggestions
 
 /** What became of a text the owner pasted for a song (SPEC-own-lyrics 4). */
 enum class OwnTextState {
@@ -89,6 +91,7 @@ class OwnersLyrics(private val db: QueueDatabase) {
             memory.forgetLyrics(uri)
             // Lyrics the app only suggested are not written over his text later (SPEC-own-lyrics
             // 4).
+            Suggestions.endItemIn(this, uri, SuggestionItem.LYRICS)
         }
     }
 

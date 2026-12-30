@@ -194,7 +194,7 @@ object StatusResolver {
             return it
         }
         // What no run and no charger brings on is not promised for one: state 15 says it.
-        val forModels = if (facts.waitingForModels is Known.Value) 0 else 0
+        val forModels = (facts.waitingForModels as? Known.Value)?.value ?: 0
         val songs = (facts.workLeft as? Known.Value)?.value?.minus(forModels)?.takeIf { it > 0 }
         stoppedAtLowBattery(facts, songs)?.let {
             return it
@@ -229,6 +229,7 @@ object StatusResolver {
                 doors != null &&
                 songs == null &&
                 facts.workLeft is Known.Value &&
+                facts.waitingForModels is Known.Value &&
                 facts.waitingForApp == Known.Value(0)
         ) {
             return StatusCardState.Done(
@@ -253,6 +254,7 @@ object StatusResolver {
         val read =
             listOf(
                 facts.waitingForApp,
+                facts.waitingForModels,
                 facts.networkWaiting,
                 facts.lookups,
                 facts.jobWaits,

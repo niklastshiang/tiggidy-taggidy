@@ -1826,13 +1826,13 @@
     <string name="news_14_0_1_title">Tes propres paroles</string>
     <string name="news_14_0_1_text">Il manque les paroles d’un morceau ? Ouvre-le, touche « Coller les paroles » et le téléphone ajoute le minutage.</string>
     <string name="news_14_0_2_title">Une recherche plus large</string>
-    <string name="news_14_0_2_text">Si l’app ne trouve pas de paroles, elle essaie celles d’une autre version. Elle ne les garde que si elles collent au chant.</string>
+    <string name="news_14_0_2_text">Si l’appli ne trouve pas de paroles, elle essaie celles d’une autre version. Elle ne les garde que si elles collent au chant.</string>
     <string name="news_14_0_3_title">C’est parti</string>
-    <string name="news_14_0_3_text">« Commencer maintenant » est le nouveau nom du bouton qui met l’app au travail. Il te dit en bref ce qui va se passer.</string>
+    <string name="news_14_0_3_text">« Commencer maintenant » est le nouveau nom du bouton qui met l’appli au travail. Il te dit en bref ce qui va se passer.</string>
     <string name="news_14_0_4_title">Voir avant de choisir</string>
     <string name="news_14_0_4_text">Chaque épaisseur du texte montre maintenant son aspect, et « Épaisse » est plus épaisse.</string>
     <string name="news_14_0_5_title">Fini les devinettes</string>
-    <string name="news_14_0_5_text">Les temps d’attente sont maintenant en heures ou en jours, pas en milliers de minutes. Et pendant une petite pause, l’app dit quand elle reprend.</string>
+    <string name="news_14_0_5_text">Les temps d’attente sont maintenant en heures ou en jours, pas en milliers de minutes. Et pendant une petite pause, l’appli dit quand elle reprend.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

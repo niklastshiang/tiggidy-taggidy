@@ -1,6 +1,6 @@
 <!-- DRAFT of the GitHub release notes of release 14.0 (2026-12-30).
 Title (the catcher chosen by the owner, 2026-12-30): Release 14.0: Got the words?
-The first paragraph was shown to the owner on 2026-12-30 and is not approved yet; Taaada announces those two and nothing else. "Tried" is still to be written. -->
+The first paragraph was approved by the owner on 2026-12-30 ("Passt"); Taaada announces those two and nothing else. "Tried" is still to be written. -->
 
 A song without lyrics is no longer stuck: paste the words yourself, and the phone works out when each line is sung. The app also searches more widely before it gives up.
 
@@ -28,7 +28,7 @@ A song without lyrics is no longer stuck: paste the words yourself, and the phon
 ### Known
 
 - How well the words of another version must fit (60 %) is an estimate, not a measurement; below it nothing is written.
-- A text you pasted is not part of a backup until it is written into the song.
+- A text you pasted is not part of a backup; once it is written, it is in the song's file.
 - No native speaker has read the new texts in the nine languages other than English and German.
 - What the notes of releases 12.0 to 13.0 name as known still holds, except for the card named above.
 

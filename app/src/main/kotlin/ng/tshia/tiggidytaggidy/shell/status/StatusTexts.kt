@@ -143,7 +143,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     R.plurals.status_break_songs,
                     state.songs,
                     state.songs,
-                ) + " " + resources.getString(R.string.status_break_new_song),
+                ) + " " + resources.getString(R.string.own_text_waiting_hint),
                 button = null,
             )
         StatusCardState.CannotTell ->

@@ -45,7 +45,7 @@ plain lyrics, the app times the text itself: two open models on the phone listen
 place every line. That takes about 5 minutes per song since release 10, which uses a smaller model
 and the phone's faster cores (one song of 3:37 on a Pixel 9 Pro XL: 4 minutes, with release 9 it was 10).
 When LRCLIB has nothing for a song, the words of another version of it are tried, and you can paste the lyrics yourself; both are timed
-on the phone.
+on the phone, unless your text brings its times along.
 
 It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
@@ -75,7 +75,7 @@ which file stays. The other goes to Android's trash, and the log brings it back 
 deleted without your tap.
 
 All of this happens while the phone charges, or when you tap **Start now** (the mood, the tempo, the loudness and the
-quality check only on the charger). Only the lookups of lyrics, tags and covers wait for a network without a data limit;
+quality check only on the charger). Lyrics you paste are timed at once, above 20 % battery. Only the lookups of lyrics, tags and covers wait for a network without a data limit;
 the rest works offline. A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
@@ -166,7 +166,7 @@ Read this before you install it.
   replaced as a whole) and the mood; the album artist, the disc number and the loudness only when you switch them on. Two changes go further: a title loses a part such as "(Official
   Video)" or "[HD]" and the artist's name at its front, and an artist loses a trailing " - Topic".
   Any other value is never changed unasked. In "Ask first" these changes are suggestions, too. What you change by hand (the explicit mark, the
-  BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
+  BPM, the lyrics' clean-up, the lyrics you paste, the cover) is written too. Lyrics you paste replace every lyrics text in the file. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless it has the same audio format and length as before and
   holds what was meant to be written.
 - **A song that arrives while the app is closed can wait.** On GrapheneOS builds from 2026121001 on, the system refuses an app's request
@@ -303,7 +303,7 @@ Read this before you install it.
 - The card at the top of the list can say "Cannot tell what the app is doing" for a moment, though nothing is wrong; since release 14
   no longer at the charger while songs wait for the next run.
 - How well the text of another version must fit the singing (60 %) is an estimate and not measured yet; below it nothing is written.
-- A text you pasted is not part of a backup until it is written into the song.
+- A text you pasted is not part of a backup; once it is written, it is in the song's file.
 - "Assign song" can offer the year and the track number of a reissue; both are shown before anything is written.
 - A cover suggestion from release 9 that only makes a cover smaller still waits after the update.
 - With "Make large covers smaller" on, a song whose file holds only a back cover over the size you chose is looked at in every
@@ -385,7 +385,7 @@ they are clearly off.
 
 **What it costs on a Pixel 6**, measured with real songs before release 10 (not measured there since; on a Pixel 9 Pro XL release 10 needs less than half of release 9's time): 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
-only while the phone charges (or when you tap "Start now"), one at a time, in a service that shows a notification and can be
+only while the phone charges (or when you tap "Start now" or paste lyrics yourself), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.
 
 The measurements and how they were made: [`spikes/alignment-quality/RESULTS.md`](spikes/alignment-quality/RESULTS.md),

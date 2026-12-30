@@ -12,7 +12,7 @@ recognition waits. Genius and the unofficial Musixmatch stay out (`SPEC-lyrics.m
    off either title: "Radio Edit", "Extended Mix", "Single Version", "Album Version", "Original Mix", "Remastered 2011" and their
    like, in brackets or behind a dash. Live, acoustic, remix, cover, karaoke, instrumental, sped up, slowed and every word the list does not
    know stay in the title, and then the titles differ. A title or an artist that is empty after this matches nothing.
-3. **What is asked.** First the answers of today's search are read again, which costs no request. Only when they hold no such record is
+3. **What is asked.** First the answers of today's search are read again, which costs no request. Only when they hold no such record, and the title has an addition of rule 2, is
    `/api/search` asked once more, with the bare title and the shortest name of the artist tag. A song makes at most five requests (four before).
    An answer that does not come leaves the song waiting for LRCLIB, as in every other step.
 4. **What is taken.** A record within 2 s of the song's length is the recording itself and is used as today, its times too. Of any other only

@@ -152,7 +152,7 @@ class StatusReader(private val sources: StatusSources) {
             mayAsk = known { sources.mayAsk() },
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
-            waitingForModels = Known.Value(0),
+            waitingForModels = known { sources.waitingForModels() },
             networkWaiting = known { sources.networkWaiting() },
             networkAndCharger = known { sources.networkAndCharger() },
             lookupsWithoutCharger = lookupsWithoutCharger,

@@ -277,7 +277,7 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
   `ESSENTIA_MOOD`, `ESSENTIA_GENRE`, `RELEASESTATUS`, `TOTALTRACKS`, `TOTALDISCS`,
   `ORIGINALYEAR` and `ORGANIZATION`); `core/tests/tags_keep_fields.rs` holds every format to
   it with unknown fields, both spellings of totals, multi-valued fields and a picture.
-  `UNSYNCEDLYRICS` is the user's field; only the clean-up the owner starts changes it
+  `UNSYNCEDLYRICS` is the user's field; only the clean-up the owner starts and a text the owner pastes (`SPEC-own-lyrics.md` 10) change it
   (SPEC-lyrics-cleanup 13).
 - **Ask first:** writing anything else into files (other frames, other formats); a new dependency; changing the LRC format written.
 - **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.

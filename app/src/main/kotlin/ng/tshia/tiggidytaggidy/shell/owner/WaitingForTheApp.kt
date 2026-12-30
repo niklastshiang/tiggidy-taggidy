@@ -50,7 +50,7 @@ class SongsWaitingForTheApp(
      * so nothing else waits for a grant there and nothing else is started for it.
      */
     private fun runKinds(): Set<Uri> {
-        val kinds = mutableSetOf<Uri>()
+        val kinds = ownTexts().toMutableSet()
         if (mode() != WriteMode.AUTOMATIC) return kinds
         kinds += memory.waiting().map { it.song.uri }
         kinds += memory.checks().map { it.song.uri }

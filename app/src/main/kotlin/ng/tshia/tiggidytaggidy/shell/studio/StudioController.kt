@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.pipeline.EndedSong
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.SongAtWork
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.ownTextsToTime
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.log.logStep
@@ -124,9 +125,11 @@ internal fun realStudioSources(app: Context): StudioSources {
         toTime = {
             val canWrite = canWriteNow(app)
             val backlog = existing.workOnExisting
-            (memory.waiting(backlog).asSequence().map { it.song } +
-                    memory.checks(backlog).asSequence().map { it.song })
-                .filter(canWrite)
+            // The service's own order: the texts the owner pasted come first (SPEC-own-lyrics 5).
+            ownTextsToTime(app, database).asSequence().map { it.song } +
+                (memory.waiting(backlog).asSequence().map { it.song } +
+                        memory.checks(backlog).asSequence().map { it.song })
+                    .filter(canWrite)
         },
         changes = { limit -> undo.newestFirst(limit, ::logStep) },
         newestChange = { uri -> undo.newest(uri)?.let(::logStep) },

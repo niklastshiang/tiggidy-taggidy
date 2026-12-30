@@ -175,11 +175,12 @@ class Pipeline(
             } else {
                 LyricsPart(SinkResult.SKIPPED)
             }
-        // He may have pasted his text while LRCLIB was asked: then its answer is not written.
+        val found = early ?: pending.findNow(song)
+        // He may have pasted his text while LRCLIB or the services above were asked: then LRCLIB's
+        // answer is not written. The look at it is the last thing before the write.
         val lyrics =
             if (lookedUp.lines != null && ownText(song.uri)) LyricsPart(SinkResult.DONE)
             else lookedUp
-        val found = early ?: pending.findNow(song)
         val write = found as? ExtrasFound.Write
         // What a service did not answer for stays due and costs the song nothing else: what the
         // others found is written now (SPEC-pipeline, "A service that does not answer").

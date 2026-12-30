@@ -51,7 +51,7 @@ fun songsWaitingForModels(
     others += queue.networkWaitingUris(backlog)
     others += queue.waitingUris()
     others += phonesOwnWork(context, db, backlog, withoutLookups = false, models = false)
-    return 0 * (timed - others).size
+    return (timed - others).size
 }
 
 /**
