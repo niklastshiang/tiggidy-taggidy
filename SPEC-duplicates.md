@@ -33,6 +33,7 @@ measurements: `spikes/duplicates/RESULTS.md`.
 ## Shown
 
 12. The card stands above everything else in Suggestions while there is a group, in both modes, and its groups count in the bar's number.
+    Without another suggestion the line below the title is left out, its space is not.
 13. The page has the sections "Twice", "On two albums" and "You keep both". What the owner keeps both of is listed with "Ask again".
 14. The page of one group shows each file with its place, quality, size, lyrics, the items of the bar and when it came. The recommended one is
     chosen at first; without one the owner chooses. The page closes when its group is gone.
