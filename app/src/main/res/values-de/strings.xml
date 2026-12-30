@@ -1651,6 +1651,9 @@
     <string name="news_12_0_3_text">Die App erkennt sie am Klang und zeigt sie unter „Vorschläge“. Du entscheidest, welche Datei bleibt. Die andere kommt in den Papierkorb von Android.</string>
     <string name="news_12_0_4_title">Einstellungen finden</string>
     <string name="news_12_0_4_text">Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen.</string>
+    <string name="news_12_1_catcher">Durch dick und dünn</string>
+    <string name="news_12_1_1_title">Schrift, so dick du magst</string>
+    <string name="news_12_1_1_text">Die Schrift gibt es jetzt in drei Stärken: Fein, Mittel oder Kräftig. Du wählst sie in den Einstellungen unter „Aussehen“.</string>
     <string name="news_13_0_catcher">WLAN? Wozu warten?</string>
     <string name="news_13_0_1_title">Geht auch ohne Internet</string>
     <string name="news_13_0_1_text">Stimmung, BPM und Lautstärke warten nicht mehr auf WLAN. Nur das Suchen von Songtexten, Tags und Covern wartet noch, außer du erlaubst in den Einstellungen mobile Daten.</string>

@@ -1764,6 +1764,9 @@
     <string name="news_12_0_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
     <string name="news_12_0_4_title">Encontrar un ajuste</string>
     <string name="news_12_0_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
+    <string name="news_12_1_catcher">Del fino al grueso</string>
+    <string name="news_12_1_1_title">Texto tan grueso como quieras</string>
+    <string name="news_12_1_1_text">Ahora el texto tiene tres grosores: Fino, Medio o Grueso. Lo eliges en los ajustes, en «Aspecto».</string>
     <string name="news_13_0_catcher">¿Wifi? ¿Para qué esperar?</string>
     <string name="news_13_0_1_title">Funciona sin internet</string>
     <string name="news_13_0_1_text">El ambiente, los BPM y el volumen ya no esperan al wifi. Solo esperan las búsquedas de letras, etiquetas y portadas, salvo que permitas los datos móviles en los ajustes.</string>

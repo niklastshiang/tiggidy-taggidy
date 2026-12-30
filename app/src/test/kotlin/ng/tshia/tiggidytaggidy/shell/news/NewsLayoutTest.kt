@@ -168,6 +168,18 @@ class NewsLayoutTest {
 
     @Test fun release12WholeAtFontScale2() = assertWholeAt(2.0f, listOf(twelve), twelveLast)
 
+    private val twelveOne = NEWS_ENTRIES.single { it.release == ReleaseNumber(12, 1) }
+
+    private val twelveOneLast =
+        "Die Schrift gibt es jetzt in drei Stärken: Fein, Mittel oder Kräftig. Du wählst sie in den Einstellungen unter „Aussehen“."
+
+    @Test
+    fun release12Point1WholeAtTheNormalFontSize() =
+        assertWholeAt(1.0f, listOf(twelveOne), twelveOneLast)
+
+    @Test
+    fun release12Point1WholeAtFontScale2() = assertWholeAt(2.0f, listOf(twelveOne), twelveOneLast)
+
     private val thirteen = NEWS_ENTRIES.single { it.release == ReleaseNumber(13, 0) }
 
     private val thirteenLast =

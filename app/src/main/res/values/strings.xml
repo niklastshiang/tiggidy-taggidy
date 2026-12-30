@@ -1665,6 +1665,9 @@
     <string name="news_12_0_3_text">The app finds them by their sound and shows them under “Suggestions”. You decide which file stays. The other one goes to Android’s trash.</string>
     <string name="news_12_0_4_title">Find a setting</string>
     <string name="news_12_0_4_text">Tap the magnifying glass in the settings and type what you are looking for. You can switch it right there.</string>
+    <string name="news_12_1_catcher">Through thick and thin</string>
+    <string name="news_12_1_1_title">Text as thick as you like</string>
+    <string name="news_12_1_1_text">The text now comes in three weights: Light, Medium or Bold. You choose under “Look” in the settings.</string>
     <string name="news_13_0_catcher">Wi-Fi? Why wait?</string>
     <string name="news_13_0_1_title">Works without internet</string>
     <string name="news_13_0_1_text">Mood, BPM and loudness no longer wait for Wi-Fi. Only the lookups for lyrics, tags and covers do, unless you allow mobile data in the settings.</string>

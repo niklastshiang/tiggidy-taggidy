@@ -190,6 +190,7 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 12.1 has not been tried on a phone yet:** the three weights of the text have only passed their tests.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
   release 10, the backup (saved, restored, undone, opened at a first start), the search and the new look, and, with three test files, a pair
   found, trashed and brought back unchanged. None of the phone's own music, video and lyrics files changed. Finding pairs in a whole collection and at the charger,
@@ -275,6 +276,7 @@ Read this before you install it.
 <details>
 <summary><b>Known in release 13.0</b>: smaller things that are not fixed yet</summary>
 
+- With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
   announced was settled.
@@ -468,6 +470,7 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 - [x] **Release 13.0:** what needs no internet works without Wi-Fi; pulling the songs down starts the work; a view of what the app is doing;
   a tick for finished songs, and no verdict on the quality before it is measured; simpler folders; the models on mobile data if you want it
+- [x] **Release 12.1:** the thickness of the text in three steps
 - [x] **Release 12.0:** a backup of the settings and of what you decided about your songs, for a new phone; songs that are there twice found
   by their sound; a search in the settings; a new look
 - [x] **Release 11:** the app in eleven languages, with a way to report a mistake in the texts; artists with Cyrillic names under

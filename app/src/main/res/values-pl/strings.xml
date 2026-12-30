@@ -1863,6 +1863,9 @@
     <string name="news_12_0_3_text">Aplikacja rozpoznaje je po brzmieniu i pokazuje w części „Propozycje”. Ty decydujesz, który plik zostaje. Drugi trafia do kosza Androida.</string>
     <string name="news_12_0_4_title">Znajdź ustawienie</string>
     <string name="news_12_0_4_text">Dotknij lupy w ustawieniach i wpisz, czego szukasz. Zmienisz to od razu na miejscu.</string>
+    <string name="news_12_1_catcher">Cienko czy grubo</string>
+    <string name="news_12_1_1_title">Tekst tak gruby, jak lubisz</string>
+    <string name="news_12_1_1_text">Tekst ma teraz trzy grubości: Cienki, Średni lub Gruby. Wybierasz ją w ustawieniach, w części „Wygląd”.</string>
     <string name="news_13_0_catcher">Wi-Fi? Po co czekać?</string>
     <string name="news_13_0_1_title">Działa bez internetu</string>
     <string name="news_13_0_1_text">Nastrój, BPM i głośność nie czekają już na Wi-Fi. Czeka tylko wyszukiwanie tekstów, tagów i okładek, chyba że zezwolisz w ustawieniach na dane komórkowe.</string>

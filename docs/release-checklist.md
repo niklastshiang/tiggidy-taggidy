@@ -125,6 +125,8 @@ that matters adds a line under "Tried by hand".
 - [ ] The settings' search (release 12; SPEC-settings-search): something found is switched there and shows so on its page.
 - [ ] The look (release 12; SPEC-rounder-font, SPEC-lively-look): the bar between all four places, slowly and with quick taps; tiles into their pages; Ukrainian
       and German with large letters; animations switched off.
+- [ ] The text thickness (release 12.1; SPEC-rounder-font, 5): the three steps on the list, a song and the settings, light and dark; "Bold" with
+      large letters: nothing cut off.
 - [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only

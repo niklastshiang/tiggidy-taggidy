@@ -29,7 +29,7 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
 
 ### Known
 
-- What release 12.0's notes name as known still holds.
+- What the notes of releases 12.0 and 12.1 name as known still holds.
 
 Updating keeps your settings, your songs' state and the models. The APK is signed with the same key as
 the releases before (certificate SHA-256
