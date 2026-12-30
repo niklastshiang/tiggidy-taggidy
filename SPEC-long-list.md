@@ -44,6 +44,11 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
    them folds a group under the owner's eyes (tested). A folded group that gets a song that misses
    something opens at the next build.
 8. **What the owner opened** stays open until the app's process ends; it is not stored.
+8a. **A tap shows at once** (owner, 2026-12-30: opening a week takes "ne Spur zu lang"). The rows of a
+    folded group are kept with it, so a tap on its header only shows or hides them; it reads
+    nothing and starts no build of the list. A build that was under way during the tap shows
+    the group as the owner left it. The rows below are at their new place in about half the
+    time they took before (`SPEC-expressive-look.md` 14).
 
 ### A–Z
 

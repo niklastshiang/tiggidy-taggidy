@@ -245,8 +245,9 @@ fun ListScreen(
                 }
                 action()
             }
-            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-            val placement = if (moving != null && motionAllowed(context)) spatial else snap()
+            // The effects spring: quicker than the spatial one, and never beyond the place (14).
+            val quick = MaterialTheme.motionScheme.defaultEffectsSpec<IntOffset>()
+            val placement = if (moving != null && motionAllowed(context)) quick else snap()
             val justDone = rememberJustDone(state, onTop)
             if (suggestions) {
                 // With only duplicates to decide on, "nothing" would be wrong; the space the line
