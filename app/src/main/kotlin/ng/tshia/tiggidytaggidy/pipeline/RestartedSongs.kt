@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
@@ -19,9 +20,15 @@ import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
  * What the owner said a song is (SPEC-assign 8), for the file with [stamp]: the match's [identity]
- * (null: only the name), and whether the cover is his.
+ * (null: only the name), whether the cover is his, and the [tempo] a restore brought back as his
+ * (SPEC-backup 13).
  */
-data class OwnersWord(val stamp: FileStamp, val identity: Identity?, val ownCover: Boolean)
+data class OwnersWord(
+    val stamp: FileStamp,
+    val identity: Identity?,
+    val ownCover: Boolean,
+    val tempo: UInt? = null,
+)
 
 /**
  * The owner's last word per song, for as long as the process lives: a turn that had the song when
@@ -77,6 +84,7 @@ fun forgetForRestart(
     val tempos = TempoMemory(database)
     val loudness = LoudnessMemory(database)
     val qualities = QualityMemory(database)
+    val prints = SoundPrintMemory(database)
     val genreMoods = GenreMoodMemory(database)
     val suggestions = suggestionStore(context, database)
     return { uri ->
@@ -85,12 +93,14 @@ fun forgetForRestart(
         covers.forget(uri)
         tempos.forget(uri)
         loudness.forget(uri)
+        prints.forget(uri)
         qualities.forget(uri)
         genreMoods.forget(uri)
         suggestions.forget(uri)
         words.of(uri)?.let { word ->
             word.identity?.let { identities.remember(uri, word.stamp, Recalled.Found(it)) }
             if (word.ownCover) covers.remember(uri, word.stamp, CoverRecalled.KeptByOwner)
+            word.tempo?.let { tempos.rememberOwners(uri, word.stamp, it) }
         }
     }
 }

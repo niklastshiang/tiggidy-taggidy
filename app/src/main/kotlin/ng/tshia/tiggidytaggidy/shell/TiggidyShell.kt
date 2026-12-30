@@ -41,10 +41,17 @@ import androidx.compose.ui.util.lerp
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import ng.tshia.tiggidytaggidy.shell.egg.Egg
+import ng.tshia.tiggidytaggidy.shell.egg.EggHost
+import ng.tshia.tiggidytaggidy.shell.egg.LocalEgg
 import ng.tshia.tiggidytaggidy.shell.parts.CoverFlight
 import ng.tshia.tiggidytaggidy.shell.parts.CoverFlightOverlay
+import ng.tshia.tiggidytaggidy.shell.parts.Flight
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
+import ng.tshia.tiggidytaggidy.shell.settings.LocalTileFlight
+import ng.tshia.tiggidytaggidy.shell.settings.TileFlight
+import ng.tshia.tiggidytaggidy.shell.settings.TileFlightOverlay
 
 /** What the back handler needs to remember between two gestures; never read in composition. */
 private class BackJobs {
@@ -53,7 +60,8 @@ private class BackJobs {
 }
 
 /**
- * The frame of the destinations ([flight] is the cover's way between the list and a song): the
+ * The frame of the destinations ([flight] is the cover's way between the list and a song, [tiles]
+ * that of a tile of the settings into its page, [egg] the Easter egg over all of them): the
  * system's back gesture (predictive back) pops [navigator]'s stack, and every destination sits
  * inside the safe area, so nothing is drawn under the status bar, the navigation bar, the display
  * cutout or the keyboard.
@@ -85,6 +93,8 @@ fun TiggidyShell(
     settingsPage: @Composable (Destination.SettingsPage, onTop: Boolean) -> Unit = { _, _ -> },
     log: @Composable (onTop: Boolean) -> Unit = {},
     flight: CoverFlight = remember { CoverFlight() },
+    tiles: TileFlight = remember { TileFlight() },
+    egg: Egg = remember { Egg() },
     /** A song's view is left by back (not by the app going to the background, SPEC-cover 13). */
     onLeave: (Destination.Song) -> Unit = {},
     cleanUp: @Composable (onTop: Boolean) -> Unit = {},
@@ -93,6 +103,9 @@ fun TiggidyShell(
     assign: @Composable (Destination.Assign) -> Unit = {},
     /** The page to say which song it is was left by back. */
     onLeaveAssign: () -> Unit = {},
+    /** The songs that are there twice, and the files of one of them (SPEC-duplicates 13, 14). */
+    duplicates: @Composable (onTop: Boolean) -> Unit = {},
+    whichStays: @Composable (Destination.WhichStays, onTop: Boolean) -> Unit = { _, _ -> },
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -107,13 +120,15 @@ fun TiggidyShell(
     val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     LaunchedEffect(flight.departures) { flight.open(spatial, effects) }
+    LaunchedEffect(tiles.departures) { tiles.open(spatial, effects) }
+    val flights = remember(flight, tiles) { listOf(flight, tiles) }
     PredictiveBackHandler(enabled = navigator.canGoBack) { events ->
         if (jobs.committing) {
             events.collect {}
             return@PredictiveBackHandler
         }
         jobs.settling?.cancel()
-        flight.settle()
+        flights.forEach { it.settle() }
         val insets = view.rootWindowInsets
         val fallback = with(density) { FALLBACK_CORNER_DP.dp.toPx() }
         motion.begin(
@@ -130,10 +145,13 @@ fun TiggidyShell(
             throw cancelled
         }
         jobs.committing = true
-        val leaving = navigator.current as? Destination.Song
+        val screen = navigator.current
+        val leaving = screen as? Destination.Song
+        val page = screen as? Destination.SettingsPage
         try {
             // The song's cover goes back into its row with the exit, as one movement.
             leaving?.let { flight.startReturn(it.uri, motionAllowed(context)) }
+            page?.let { tiles.startReturn(it.place, motionAllowed(context)) }
             motion.commit()
             leaving?.let(onLeave)
             if (navigator.current is Destination.Assign) onLeaveAssign()
@@ -142,6 +160,7 @@ fun TiggidyShell(
         } finally {
             jobs.committing = false
             if (leaving != null) flight.clear()
+            if (page != null) tiles.clear()
         }
     }
 
@@ -157,32 +176,38 @@ fun TiggidyShell(
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         CompositionLocalProvider(
             LocalCoverFlight provides flight,
+            LocalTileFlight provides tiles,
+            LocalEgg provides egg,
             LocalBarGlide provides glide,
         ) {
-            Screens(navigator, motion, flight, states, keys) { destination, onTop ->
-                when (destination) {
-                    Destination.Setup -> setup(onTop)
-                    Destination.List -> list(onTop)
-                    is Destination.Song -> song(destination, onTop)
-                    is Destination.Assign -> assign(destination)
-                    Destination.Settings -> settings(onTop)
-                    is Destination.SettingsPage -> settingsPage(destination, onTop)
-                    Destination.Log -> log(onTop)
-                    Destination.CleanUp -> cleanUp(onTop)
-                    Destination.Licences -> licences()
-                    is Destination.Licence -> licence(destination)
+            EggHost(egg) {
+                Screens(navigator, motion, flights, states, keys) { destination, onTop ->
+                    when (destination) {
+                        Destination.Setup -> setup(onTop)
+                        Destination.List -> list(onTop)
+                        is Destination.Song -> song(destination, onTop)
+                        is Destination.Assign -> assign(destination)
+                        Destination.Settings -> settings(onTop)
+                        is Destination.SettingsPage -> settingsPage(destination, onTop)
+                        Destination.Log -> log(onTop)
+                        Destination.CleanUp -> cleanUp(onTop)
+                        Destination.Duplicates -> duplicates(onTop)
+                        is Destination.WhichStays -> whichStays(destination, onTop)
+                        Destination.Licences -> licences()
+                        is Destination.Licence -> licence(destination)
+                    }
                 }
             }
         }
     }
 }
 
-/** The two topmost screens of the stack, and over them the cover on its way. */
+/** The two topmost screens of the stack, and over them the cover or the tile on its way. */
 @Composable
 private fun Screens(
     navigator: Navigator,
     motion: BackMotion,
-    flight: CoverFlight,
+    flights: List<Flight<*, *>>,
     states: SaveableStateHolder,
     keys: List<String>,
     screen: @Composable (Destination, onTop: Boolean) -> Unit,
@@ -192,14 +217,19 @@ private fun Screens(
         for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
             key(keys[index]) {
                 val onTop = index == entries.lastIndex
-                Layer(motion, flight, onTop, underStatusBar = entries[index] is Destination.Song) {
+                Layer(motion, flights, onTop, underStatusBar = entries[index] is Destination.Song) {
                     states.SaveableStateProvider(keys[index]) {
                         screen(entries[index], onTop)
                     }
                 }
             }
         }
-        CoverFlightOverlay(flight) { motion.exit }
+        for (flight in flights) {
+            when (flight) {
+                is CoverFlight -> CoverFlightOverlay(flight) { motion.exit }
+                is TileFlight -> TileFlightOverlay(flight) { motion.exit }
+            }
+        }
     }
 }
 
@@ -214,7 +244,7 @@ private fun Screens(
 @Composable
 private fun Layer(
     motion: BackMotion,
-    flight: CoverFlight,
+    flights: List<Flight<*, *>>,
     onTop: Boolean,
     underStatusBar: Boolean,
     content: @Composable () -> Unit,
@@ -236,15 +266,15 @@ private fun Layer(
             .graphicsLayer {
                 if (onTop) {
                     leavingLayer(motion)
-                    alpha *= flight.screenAlpha
+                    for (flight in flights) alpha *= flight.screenAlpha
                 } else if (motion.running) {
                     previousLayer(motion)
                 }
             }
             .drawWithContent {
-                // The screen below is drawn during a back, and while a song opened from it comes
+                // The screen below is drawn during a back, and while what was opened from it comes
                 // in over it (then at rest and without the scrim).
-                if (onTop || motion.running || flight.opening) {
+                if (onTop || motion.running || flights.any { it.opening }) {
                     drawContent()
                     if (!onTop && motion.running) {
                         drawRect(Color.Black, alpha = SCRIM_ALPHA * (1f - motion.exit))

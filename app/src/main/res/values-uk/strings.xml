@@ -24,6 +24,67 @@
     <string name="suggestions_none">Публіка нічого не замовляє. Коли застосунок знайде щось, що маєш вирішити ти, пісня з’явиться тут.</string>
     <string name="log_sub">Що застосунок змінив у твоїх піснях.</string>
     <string name="log_none">Платівка ще порожня. Щойно застосунок змінить пісню, тут буде видно, коли і що. Відкочене звідси зникає.</string>
+    <string name="log_trashed">Дублікат переміщено в кошик: %1$s</string>
+    <string name="log_trash_gone">У кошику його вже немає.</string>
+    <string name="log_trash_back">Повернути</string>
+    <string name="log_trash_back_song">Повернути: %1$s</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d пісня є двічі</item>
+        <item quantity="few">%1$d пісні є двічі</item>
+        <item quantity="many">%1$d пісень є двічі</item>
+        <item quantity="other">%1$d пісень є двічі</item>
+    </plurals>
+    <string name="duplicates_card_text">Тобі вирішувати, що лишиться.</string>
+    <string name="duplicates_title">Дублікати пісень</string>
+    <string name="duplicates_what">Те саме звучання, та сама тривалість, та сама версія. Сам застосунок нічого не видаляє.</string>
+    <string name="duplicates_none">Жодних двійників у програмі. Нові пісні порівнюються після запуску під час заряджання.</string>
+    <string name="duplicates_twice">Двічі</string>
+    <string name="duplicates_albums">На двох альбомах</string>
+    <string name="duplicates_albums_hint">Якщо одна зникне, в альбомі бракуватиме пісні. Тому застосунок нічого не радить.</string>
+    <string name="duplicates_kept">Залишено обидві</string>
+    <string name="duplicates_kept_line">Про ці застосунок більше не питає.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d пара</item>
+        <item quantity="few">%1$d пари</item>
+        <item quantity="many">%1$d пар</item>
+        <item quantity="other">%1$d пар</item>
+    </plurals>
+    <string name="duplicates_show">Показати пари</string>
+    <string name="duplicates_hide">Сховати пари</string>
+    <string name="duplicates_ask_again">Питати знову</string>
+    <string name="duplicates_ask_again_song">Питати знову про %1$s</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Звучання не порівняно</string>
+    <string name="duplicates_which">Що лишиться?</string>
+    <string name="duplicates_recommended">Рекомендовано</string>
+    <string name="duplicates_quality">Якість</string>
+    <string name="duplicates_size">Розмір</string>
+    <string name="duplicates_album">Альбом</string>
+    <string name="duplicates_lyrics">Текст</string>
+    <string name="duplicates_bar">Вимоги</string>
+    <string name="duplicates_since">Додано</string>
+    <string name="duplicates_hint">Звучання однакове. Торкнись файлу, щоб вибрати інший.</string>
+    <string name="duplicates_hint_by_name">Звучання не вдалося порівняти, збігаються лише назва, виконавець і тривалість. Послухай обидва файли, перш ніж вирішити.</string>
+    <string name="duplicates_keep_both">Залишити обидві</string>
+    <string name="duplicates_keep_all">Залишити всі</string>
+    <string name="duplicates_keep_one">Залишити лише цю</string>
+    <string name="duplicates_changed">Один із файлів змінився або саме обробляється. Нічого не переміщено.</string>
+    <string name="duplicates_failed">Android не перемістив файл. Він там, де й був.</string>
+    <string name="duplicates_trash">Перемістити в кошик</string>
+    <string name="duplicates_trash_one">Перемістити файл %1$s у кошик?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">Перемістити %1$d файл у кошик?</item>
+        <item quantity="few">Перемістити %1$d файли в кошик?</item>
+        <item quantity="many">Перемістити %1$d файлів у кошик?</item>
+        <item quantity="other">Перемістити %1$d файлів у кошик?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s потрапить у кошик Android і згодом буде там видалено. Доти файл можна повернути в журналі.</item>
+        <item quantity="few">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+        <item quantity="many">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+        <item quantity="other">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
+    </plurals>
+    <string name="duplicates_trash_playlists">Списки відтворення більше не знаходять того, що в кошику.</string>
     <string name="log_unreadable">Не вдалося прочитати журнал. Відкрий його ще раз пізніше.</string>
     <plurals name="log_more">
         <item quantity="one">Показано лише %1$d найновішу зміну.</item>
@@ -90,6 +151,132 @@
     <string name="leave_out_songs_hint">Окрему пісню можна виключити в її меню.</string>
     <string name="leave_out_bring_back">Повернути</string>
     <string name="leave_out_bring_back_song">Повернути: %1$s</string>
+    <string name="tile_backup">Резервна копія</string>
+    <string name="tile_backup_none">Ще не збережено</string>
+    <string name="tile_backup_last">Остання: %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d папка ще відкрита</item>
+        <item quantity="few">%1$d папки ще відкриті</item>
+        <item quantity="many">%1$d папок ще відкриті</item>
+        <item quantity="other">%1$d папок ще відкриті</item>
+    </plurals>
+    <string name="backup_save_title">Зберегти</string>
+    <string name="backup_save_text">Один файл з усім, що ти вирішуєш у застосунку. Куди його покласти, обираєш ти. Застосунок нікуди його не надсилає.</string>
+    <string name="backup_key">Зберегти й ключ AcoustID</string>
+    <string name="backup_key_sub">Тоді копії потрібен пароль</string>
+    <string name="backup_password">Пароль</string>
+    <string name="backup_password_again">Пароль ще раз</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Щонайменше %1$d символ.</item>
+        <item quantity="few">Щонайменше %1$d символи.</item>
+        <item quantity="many">Щонайменше %1$d символів.</item>
+        <item quantity="other">Щонайменше %1$d символів.</item>
+    </plurals>
+    <string name="backup_password_differs">Паролі відрізняються.</string>
+    <string name="backup_password_hint">Добре запам’ятай його: без пароля цю копію не відкриє ніхто, навіть ми.</string>
+    <string name="backup_save">Зберегти копію</string>
+    <string name="backup_saved">Копію збережено.</string>
+    <string name="backup_not_saved">Не вдалося зберегти копію. Обери для неї інше місце.</string>
+    <string name="backup_restore">Відновити</string>
+    <string name="backup_restore_text">Спершу показує, що є у файлі. Твої музичні файли не зміняться.</string>
+    <string name="backup_open">Відкрити копію</string>
+    <string name="backup_failed">Не вийшло. Твої музичні файли не змінено.</string>
+    <string name="backup_not_restored">Не вдалося відновити копію. Усе лишилося, як було.</string>
+    <string name="backup_undone">Усе знову так, як було до відновлення.</string>
+    <string name="backup_busy">Хвилинку…</string>
+    <string name="backup_in_title">Що в ній є</string>
+    <string name="backup_in_settings">Твої налаштування</string>
+    <string name="backup_in_settings_sub">Вимоги, обкладинки, робота, вигляд</string>
+    <string name="backup_in_left_out">Що ти виключаєш</string>
+    <string name="backup_in_left_out_sub">Папки й окремі пісні</string>
+    <string name="backup_in_songs">Що стосується твоїх пісень</string>
+    <string name="backup_in_songs_sub">Розпізнані пісні, власні обкладинки й темпи, відхилені пропозиції, залишені дублікати</string>
+    <string name="backup_out_title">Чого в ній немає</string>
+    <string name="backup_out_music">Музика, обкладинки й тексти</string>
+    <string name="backup_out_music_sub">Папки з музикою скопіюй окремо, разом із файлами .lrc</string>
+    <string name="backup_out_undo">Твої дані для «Відкотити»</string>
+    <string name="backup_out_undo_sub">Вони належать до файлів на цьому телефоні</string>
+    <string name="backup_back_all">Усе повернулося</string>
+    <string name="backup_back_almost">Майже все повернулося</string>
+    <string name="backup_back_text">Копію від %1$s відновлено. Твої музичні файли не змінено.</string>
+    <string name="backup_missing_title">Чого ще бракує</string>
+    <string name="backup_connect_sub">На старому телефоні його було під’єднано</string>
+    <string name="backup_connect">Під’єднати</string>
+    <string name="backup_folder_open_sub">Доти діє «Спершу питай»</string>
+    <string name="backup_choose_folder">Обрати папку</string>
+    <string name="backup_choose_folder_for">Обрати папку для %1$s</string>
+    <string name="backup_choose_title">Де тут %1$s?</string>
+    <string name="backup_choose_text">Замість неї буде виключено папку, яку ти обереш.</string>
+    <string name="backup_choose_gone">Цієї папки вже немає</string>
+    <string name="backup_choose_none">Застосунок ще не бачить жодної папки з піснями.</string>
+    <string name="backup_waiting_sub">Додадуться самі, щойно будуть на телефоні</string>
+    <string name="backup_waiting_show">Показати</string>
+    <string name="backup_waiting_hide">Сховати</string>
+    <string name="backup_undo_title">Краще, як було?</string>
+    <string name="backup_undo_text">Застосунок пам’ятає, які налаштування мав цей телефон до відновлення.</string>
+    <string name="backup_undo">Відкотити</string>
+    <string name="backup_of">Копія від %1$s</string>
+    <string name="backup_from">З версії %1$s, %2$s</string>
+    <string name="backup_locked">З версії %1$s, з паролем</string>
+    <string name="backup_unlock_title">Пароль копії</string>
+    <string name="backup_unlock_text">Його задано під час збереження.</string>
+    <string name="backup_wrong">Пароль неправильний.</string>
+    <string name="backup_unlock">Далі</string>
+    <string name="backup_all_settings">Усі налаштування</string>
+    <string name="backup_all_settings_sub">Вони замінять ті, що на цьому телефоні.</string>
+    <string name="backup_all_settings_mode">Вони замінять ті, що на цьому телефоні, зокрема «%1$s».</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">Ця версія не знає %1$d налаштування, тож його пропущено.</item>
+        <item quantity="few">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+        <item quantity="many">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+        <item quantity="other">Ця версія не знає %1$d налаштувань, тож їх пропущено.</item>
+    </plurals>
+    <string name="backup_with_key">Ключ теж у копії</string>
+    <string name="backup_connect_later">Потім під’єднати знову</string>
+    <string name="backup_folder_here">Тут вона теж є</string>
+    <string name="backup_folder_not_here">Тут її немає</string>
+    <string name="backup_folder_chosen">Тут це %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d окрема пісня</item>
+        <item quantity="few">%1$d окремі пісні</item>
+        <item quantity="many">%1$d окремих пісень</item>
+        <item quantity="other">%1$d окремих пісень</item>
+    </plurals>
+    <string name="backup_single_found">Знайдено: %1$d</string>
+    <string name="backup_open_note">Поки якась папка відкрита, застосунок працює в режимі «Спершу питай». Так він не пише в пісні, які ти виключаєш.</string>
+    <string name="backup_songs_title">Пісні</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">Знайдено: %1$d з %2$d</item>
+        <item quantity="few">Знайдено: %1$d з %2$d</item>
+        <item quantity="many">Знайдено: %1$d з %2$d</item>
+        <item quantity="other">Знайдено: %1$d з %2$d</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Навіть якщо тепер вони в інших папках</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d ще немає тут</item>
+        <item quantity="few">%1$d ще немає тут</item>
+        <item quantity="many">%1$d ще немає тут</item>
+        <item quantity="other">%1$d ще немає тут</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">Застосунок пам’ятає їх, доки ти їх не скопіюєш</string>
+    <string name="backup_songs_none">Для жодної пісні немає чого відновлювати</string>
+    <string name="backup_cancel">Скасувати</string>
+    <string name="backup_newer_title">Ця копія новіша за твій застосунок</string>
+    <string name="backup_newer_text">Вона з версії %1$s, а тут версія %2$s. Спершу онови застосунок. Доти тут усе лишиться, як є.</string>
+    <string name="backup_newer_get">Отримати нову версію</string>
+    <string name="backup_damaged_title">Цей файл пошкоджено</string>
+    <string name="backup_damaged_text">Бракує частини, можливо, його скопійовано не повністю. Нічого не змінено.</string>
+    <string name="backup_not_one_title">Це не резервна копія</string>
+    <string name="backup_not_one_text">Цей файл не з Tiggidy Taggidy. Нічого не змінено.</string>
+    <string name="backup_unreadable_title">Цей файл неможливо прочитати</string>
+    <string name="backup_unreadable_text">Можливо, він у хмарі, а мережі немає. Нічого не змінено.</string>
+    <string name="backup_no_songs_title">Застосунок не бачить твоїх пісень</string>
+    <string name="backup_no_songs_text">Щоб знайти їх знову, йому потрібен доступ до музики. Дозволь це в налаштуваннях Android. Нічого не змінено.</string>
+    <string name="backup_open_other">Відкрити інший файл</string>
+    <string name="backup_welcome_title">Ми вже знайомі?</string>
+    <string name="backup_welcome_text">З копією зі старого телефону все продовжиться з того самого місця.</string>
+    <string name="backup_welcome_hint">Android спершу попросить доступ до музики, щоб застосунок знову знайшов твої пісні. Решта налаштування буде потім.</string>
+    <string name="backup_welcome_without">Почати без копії</string>
     <string name="song_leave_out">Виключити цю пісню</string>
     <string name="song_leave_out_hint">Більше не показувати й не чіпати. Файл лишається.</string>
 
@@ -1106,8 +1293,29 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Про застосунок</string>
     <string name="settings_licences_sub">Застосунок, його бібліотеки й моделі</string>
+    <string name="about_join">Долучайся</string>
+    <string name="about_report">Повідомити про помилку</string>
+    <string name="about_report_sub">Відкриває GitHub, версію та модель телефону вже вписано</string>
+    <string name="about_report_text">Версія: %1$s\nТелефон: %2$s\nAndroid: %3$s</string>
     <string name="settings_report_title">Повідомити про помилку перекладу</string>
     <string name="settings_report_sub">Українською переклав ШІ. Щось звучить не так? Напиши на GitHub.</string>
+    <string name="about_source">Код на GitHub</string>
+    <string name="about_source_sub">Усе відкрите, за ліцензією GPL 3.0</string>
+    <string name="about_telegram">Канал у Telegram</string>
+    <string name="about_telegram_sub">@tshia_ng повідомить, коли вийде нова версія</string>
+    <string name="about_thanks">Подяка</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Назви, альбоми, роки й жанри</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Обкладинки</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Тексти з часом</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Розпізнає пісні за звучанням</string>
+    <string name="about_ai">Створено з ШІ</string>
+    <string name="about_tokens">%1$s млрд токенів</string>
+    <string name="about_tokens_what">Стільки витратив Claude на версії від 1 до %1$d. %2$d %% із цього становить контекст, знову й знову прочитаний із кешу.</string>
+    <string name="about_tokens_until">Пораховано до %1$s. Роботи в хмарі тут немає, тож насправді більше.</string>
     <string name="licences_title">Ліцензії</string>
     <string name="licences_app">Цей застосунок</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1514,10 +1722,9 @@
     </plurals>
     <string name="setup_mode_not_saved">Не вдалося зберегти вибір. Спробуй ще раз.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Нове у версії %1$d</string>
+    <string name="news_label">Нове у версії %1$s</string>
     <string name="news_tick">Повідомити знову після наступного оновлення</string>
     <string name="news_close">Зрозуміло</string>
-    <string name="news_settings_title">Новини</string>
     <string name="news_settings_switch">Новини після оновлення</string>
     <string name="news_settings_switch_sub">Під час першого відкриття версії вікно розповідає, що в ній нового</string>
     <string name="news_settings_open">Що нового</string>
@@ -1554,6 +1761,15 @@
     <string name="news_11_3_text">Виконавці та пісні з назвами кирилицею тепер мають власні літери, після Z.</string>
     <string name="news_11_4_title">Щось звучить не так?</string>
     <string name="news_11_4_text">Тексти написав і переклав ШІ. Скажи, що не так: у налаштуваннях, у розділі «Про застосунок», через «Повідомити про помилку перекладу».</string>
+    <string name="news_12_0_catcher">Новий одяг, зібрані валізи</string>
+    <string name="news_12_0_1_title">Новий вигляд</string>
+    <string name="news_12_0_1_text">Кругліший шрифт, рухливі плитки та панель, що спокійно ковзає з місця на місце. Якщо анімації Android вимкнено, усе стоїть на місці.</string>
+    <string name="news_12_0_2_title">На новий телефон</string>
+    <string name="news_12_0_2_text">«Резервна копія» в налаштуваннях збирає в один файл твої налаштування та рішення щодо пісень. Відкрий його на новому телефоні, і все продовжиться з того самого місця. Музику скопіюй окремо.</string>
+    <string name="news_12_0_3_title">Дублікати пісень</string>
+    <string name="news_12_0_3_text">Застосунок упізнає їх за звучанням і показує в розділі «Пропозиції». Ти вирішуєш, який файл лишиться. Інший потрапить у кошик Android.</string>
+    <string name="news_12_0_4_title">Знайти налаштування</string>
+    <string name="news_12_0_4_text">Торкнися лупи в налаштуваннях і напиши, що шукаєш. Змінити це можна просто там.</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
     <string name="news_8_1_title">Що робить застосунок</string>
     <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>
@@ -1572,4 +1788,74 @@
     <string name="news_7_2_text">Кожну зміну видно як «до → після», і ти позначаєш, що хочеш.</string>
     <string name="news_7_3_title">Досить відкрити один раз</string>
     <string name="news_7_3_text">Новіші версії GrapheneOS дають застосунку записувати лише після того, як його відкрито. Після нових завантажень про це нагадає сповіщення.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: збився ритм"</item>
+        <item>"[    0.013] mixer: бас важчий, ніж дозволено"</item>
+        <item>"[    0.021] ПОМИЛКА 0x00000808 у pryspiv.so"</item>
+        <item>"[    0.034] пам’ять: нав’язливу мелодію не зупинити"</item>
+        <item>"[    0.055] обкладинка: ображено 11 пікселів з 11"</item>
+        <item>"[    0.089] УВАГА: невідомий танцюрист у системі"</item>
+        <item>"[    0.144] настрій: веселий → ПАНІКА"</item>
+        <item>"[    0.233] firewall: підспівував"</item>
+        <item>"[    0.377] ядро: 3-й куплет не знайдено"</item>
+        <item>"[    0.610] СИСТЕМУ ЗУПИНЕНО"</item>
+    </string-array>
+    <string name="egg_title">ТЕБЕ ПОЗНАЧЕНО ТЕГОМ</string>
+    <string-array name="egg_hack">
+        <item>&gt; з’єднання з репетиційної … відкрито</item>
+        <item>&gt; пароль «1234ритм» … правильний</item>
+        <item>&gt; улюблені пісні, за які соромно … знайдено 47</item>
+        <item>&gt; усі обкладинки стають котиками …</item>
+    </string-array>
+    <string name="egg_fooled">Це був жарт!</string>
+    <string name="egg_fooled_line">Усе на місці. З твоїми піснями все гаразд.</string>
+    <string name="egg_ended">Просто жарт. З твоїми піснями все гаразд.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Шукати в налаштуваннях</string>
+    <string name="settings_search_hint">Знайти налаштування</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d налаштування</item>
+        <item quantity="few">%1$d налаштування</item>
+        <item quantity="many">%1$d налаштувань</item>
+        <item quantity="other">%1$d налаштувань</item>
+    </plurals>
+    <string name="settings_search_none">«%1$s» немає в жодному налаштуванні</string>
+    <string name="settings_search_none_songs">Пісні шукай лупою в розділі «Пісні».</string>
+    <string name="settings_cover_limit_note">Діє, поки ввімкнено «Зменшувати великі обкладинки».</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">співак співачка гурт музикант артист</string>
+    <string name="find_year">дата випуск реліз</string>
+    <string name="find_track">номер трек позиція порядок</string>
+    <string name="find_disc">CD диск</string>
+    <string name="find_cover">зображення картинка фото artwork</string>
+    <string name="find_cover_size">зображення картинка розмір роздільність пікселі місце сховище</string>
+    <string name="find_genre">стиль музика</string>
+    <string name="find_mood">почуття емоції mood</string>
+    <string name="find_bpm">темп ритм швидкість</string>
+    <string name="find_loudness">гучність ReplayGain голосно тихо</string>
+    <string name="find_lyrics">караоке слова lyrics синхронізація</string>
+    <string name="find_quality">бітрейт MP3 без втрат</string>
+    <string name="find_models">місце сховище завантаження ШІ Wi-Fi</string>
+    <string name="find_mode">автоматично вручну пропозиції дозвіл</string>
+    <string name="find_existing">старі бібліотека усі батарея</string>
+    <string name="find_interval">час розклад інтервал частота батарея фон</string>
+    <string name="find_metered">Wi-Fi інтернет тариф мобільні дані роумінг 5G</string>
+    <string name="find_leave_out">ігнорувати виключити сховати папка WhatsApp аудіокниги подкасти</string>
+    <string name="find_acoustid">відбиток розпізнати Shazam обліковий запис ключ</string>
+    <string name="find_colours">тема дизайн колір темна світла акцент</string>
+    <string name="find_grouping">сортувати список вигляд порядок</string>
+    <string name="find_backup">бекап експорт імпорт перенести новий телефон зберегти відновити файл пароль</string>
+    <string name="find_undo">місце сховище відновити скасувати історія</string>
+    <string name="find_running">стан перебіг фон батарея</string>
+    <string name="find_setup">дозвіл доступ дозволити</string>
+    <string name="find_battery">живлення акумулятор фон дозвіл</string>
+    <string name="find_news">версія оновлення зміни</string>
+    <string name="find_licences">open source код право ліцензія бібліотеки</string>
+    <string name="find_report">проблема збій баг відгук допомога</string>
+    <string name="find_texts">переклад мова правопис одруківка</string>
+    <string name="find_telegram">новини контакт чат</string>
+    <string name="find_sources">джерело база даних дякую</string>
 </resources>

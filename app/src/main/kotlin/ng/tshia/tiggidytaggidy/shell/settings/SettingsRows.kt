@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,7 +76,7 @@ internal fun SettingsCard(
  */
 @Composable
 internal fun SwitchRow(
-    title: String,
+    title: AnnotatedString,
     sub: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
@@ -341,11 +342,17 @@ internal fun ModelRowView(
 
 /** One requirement of the setup: met, or with the button that fixes it. */
 @Composable
-internal fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit, shape: Shape) {
+internal fun RequirementRow(
+    status: StepStatus,
+    onFix: (StepStatus) -> Unit,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val texts = status.step.texts
     Row(
-        Modifier.fillMaxWidth()
+        modifier
+            .fillMaxWidth()
             .testTag("requirement")
             .background(colors.surfaceContainer, shape)
             .heightIn(min = 60.dp)

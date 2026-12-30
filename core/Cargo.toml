@@ -1,8 +1,8 @@
 [package]
 name = "tiggidy-core"
-# Cargo needs three parts; the release number (an integer, principle *Release numbering*) is the
-# first one, the other two stay 0. tests/version.rs checks it against gradle.properties.
-version = "11.0.0"
+# Cargo needs three parts; the release number (`<major>.<minor>`, ADR 0014) is the first two, the
+# third stays 0. tests/version.rs checks it against gradle.properties.
+version = "12.0.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -33,7 +33,7 @@ rusty-chromaprint = "=0.3.0"
 taktus = "=0.1.0"
 ebur128 = "=0.1.11"
 rustix = { version = "=1.1.7", default-features = false, features = ["std", "thread"] }
-tiggidy-fd = { path = "fd", version = "=11.0.0" }
+tiggidy-fd = { path = "fd", version = "=12.0.0" }
 
 [lints.rust]
 unsafe_code = "forbid"

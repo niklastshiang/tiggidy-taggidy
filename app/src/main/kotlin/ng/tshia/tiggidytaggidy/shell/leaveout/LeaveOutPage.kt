@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,13 +43,15 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
-import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
-import ng.tshia.tiggidytaggidy.shell.settings.LeaveOutPicture
-import ng.tshia.tiggidytaggidy.shell.settings.PageHead
-import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
+import ng.tshia.tiggidytaggidy.shell.settings.HeadRoom
+import ng.tshia.tiggidytaggidy.shell.settings.HeadedPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
+import ng.tshia.tiggidytaggidy.shell.settings.leaveOutDrawing
+import ng.tshia.tiggidytaggidy.shell.settings.rememberBeats
+import ng.tshia.tiggidytaggidy.shell.settings.rememberHeadFold
+import ng.tshia.tiggidytaggidy.shell.settings.rememberSeen
 
 /** The page "Leave out" on [controller], read again each time it comes to the front. */
 @Composable
@@ -68,6 +71,7 @@ fun LeaveOutRoute(
             onOpen = controller::toggle,
             onBringBack = controller::bringBack,
             modifier,
+            onTop,
         )
     }
 }
@@ -88,41 +92,50 @@ fun LeaveOutPage(
     onOpen: (String) -> Unit,
     onBringBack: (Uri) -> Unit,
     modifier: Modifier = Modifier,
+    onTop: Boolean = true,
 ) {
-    LazyColumn(
-        modifier.fillMaxSize().testTag(LEAVE_OUT_TAG),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        item {
-            ScreenTop(stringResource(R.string.tile_leave_out), onBack, PageTitleSteps)
-            PageHead(SettingsPlace.LEAVE_OUT) {
-                LeaveOutPicture(
-                    state.songs.isNotEmpty() || state.folders.any { row -> row.out },
-                    it,
+    val seen = rememberSeen(rememberBeats(onTop))
+    val list = rememberLazyListState()
+    // The first item is higher than what the head folds away.
+    val fold = rememberHeadFold {
+        if (list.firstVisibleItemIndex > 0) Int.MAX_VALUE else list.firstVisibleItemScrollOffset
+    }
+    val some = state.songs.isNotEmpty() || state.folders.any { row -> row.out }
+    val drawing = leaveOutDrawing(some, seen.beat)
+    HeadedPage(SettingsPlace.LEAVE_OUT, onBack, drawing, seen, list, fold, modifier) {
+        LazyColumn(
+            Modifier.fillMaxSize().testTag(LEAVE_OUT_TAG),
+            list,
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            item {
+                HeadRoom(fold)
+                Note(stringResource(R.string.leave_out_what))
+                if (state.failed) Note(stringResource(R.string.leave_out_failed), loud = true)
+                Section(
+                    R.string.leave_out_folders_title,
+                    Modifier.padding(top = 18.dp, bottom = 8.dp),
+                )
+                if (state.unreadable)
+                    Note(stringResource(R.string.leave_out_unreadable), loud = true)
+            }
+            itemsIndexed(state.folders, { _, row -> row.path }) { index, row ->
+                Folder(row, segmentedShape(index, state.folders.size), onFolder, onOpen)
+            }
+            item {
+                Section(
+                    R.string.leave_out_songs_title,
+                    Modifier.padding(top = 24.dp, bottom = 8.dp),
                 )
             }
-            Note(stringResource(R.string.leave_out_what))
-            if (state.failed) Note(stringResource(R.string.leave_out_failed), loud = true)
-            Section(
-                R.string.leave_out_folders_title,
-                Modifier.padding(top = 18.dp, bottom = 8.dp),
-            )
-            if (state.unreadable) Note(stringResource(R.string.leave_out_unreadable), loud = true)
+            itemsIndexed(state.songs, { _, song -> song.uri.toString() }) { index, song ->
+                LeftOutRow(song, segmentedShape(index, state.songs.size)) { onBringBack(song.uri) }
+            }
+            item {
+                Note(stringResource(R.string.leave_out_songs_hint), Modifier.padding(top = 8.dp))
+            }
         }
-        itemsIndexed(state.folders, { _, row -> row.path }) { index, row ->
-            Folder(row, segmentedShape(index, state.folders.size), onFolder, onOpen)
-        }
-        item {
-            Section(
-                R.string.leave_out_songs_title,
-                Modifier.padding(top = 24.dp, bottom = 8.dp),
-            )
-        }
-        itemsIndexed(state.songs, { _, song -> song.uri.toString() }) { index, song ->
-            LeftOutRow(song, segmentedShape(index, state.songs.size)) { onBringBack(song.uri) }
-        }
-        item { Note(stringResource(R.string.leave_out_songs_hint), Modifier.padding(top = 8.dp)) }
     }
 }
 
@@ -200,7 +213,7 @@ private fun LeftOutRow(song: LeftOutSong, shape: Shape, onBringBack: () -> Unit)
 
 /** One row of a group on its own surface; [modifier] is what a tap on it does. */
 @Composable
-private fun Surfaced(
+internal fun Surfaced(
     shape: Shape,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
@@ -220,7 +233,7 @@ private fun Surfaced(
 
 /** A line of text on the page; a [loud] one says that something did not work. */
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier, loud: Boolean = false) {
+internal fun Note(text: String, modifier: Modifier = Modifier, loud: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier.then(

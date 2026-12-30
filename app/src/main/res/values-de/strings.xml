@@ -19,6 +19,59 @@
     <string name="suggestions_none">Gerade keine Wünsche aus dem Publikum. Findet die App etwas, das du entscheiden sollst, steht der Song hier.</string>
     <string name="log_sub">Was die App an deinen Songs geändert hat.</string>
     <string name="log_none">Noch eine leere Platte. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
+    <string name="log_trashed">Doppelte Datei in den Papierkorb gelegt: %1$s</string>
+    <string name="log_trash_gone">Liegt nicht mehr im Papierkorb.</string>
+    <string name="log_trash_back">Zurückholen</string>
+    <string name="log_trash_back_song">%1$s zurückholen</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d Song liegt doppelt</item>
+        <item quantity="other">%1$d Songs liegen doppelt</item>
+    </plurals>
+    <string name="duplicates_card_text">Du entscheidest, was bleibt.</string>
+    <string name="duplicates_title">Doppelte Songs</string>
+    <string name="duplicates_what">Gleicher Klang, gleiche Länge, gleiche Fassung. Die App löscht nichts von selbst.</string>
+    <string name="duplicates_none">Keine Doppelgänger im Programm. Neue Songs werden nach einem Lauf am Ladegerät verglichen.</string>
+    <string name="duplicates_twice">Doppelt</string>
+    <string name="duplicates_albums">Auf zwei Alben</string>
+    <string name="duplicates_albums_hint">Hier fehlt beim Löschen ein Song auf einem Album. Deshalb empfiehlt die App nichts.</string>
+    <string name="duplicates_kept">Beide behalten</string>
+    <string name="duplicates_kept_line">Die App fragt hier nicht mehr.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d Paar</item>
+        <item quantity="other">%1$d Paare</item>
+    </plurals>
+    <string name="duplicates_show">Paare zeigen</string>
+    <string name="duplicates_hide">Paare ausblenden</string>
+    <string name="duplicates_ask_again">Wieder fragen</string>
+    <string name="duplicates_ask_again_song">Bei %1$s wieder fragen</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Klang nicht verglichen</string>
+    <string name="duplicates_which">Welche bleibt?</string>
+    <string name="duplicates_recommended">Empfohlen</string>
+    <string name="duplicates_quality">Qualität</string>
+    <string name="duplicates_size">Größe</string>
+    <string name="duplicates_album">Album</string>
+    <string name="duplicates_lyrics">Songtext</string>
+    <string name="duplicates_bar">Messlatte</string>
+    <string name="duplicates_since">Dabei seit</string>
+    <string name="duplicates_hint">Der Klang stimmt überein. Tippe eine Datei an, um die andere Wahl zu treffen.</string>
+    <string name="duplicates_hint_by_name">Der Klang ließ sich nicht vergleichen, nur Titel, Interpret und Länge stimmen überein. Hör beide an, bevor du entscheidest.</string>
+    <string name="duplicates_keep_both">Beide behalten</string>
+    <string name="duplicates_keep_all">Alle behalten</string>
+    <string name="duplicates_keep_one">Nur diese behalten</string>
+    <string name="duplicates_changed">Eine der Dateien hat sich geändert oder wird gerade bearbeitet. Es wurde nichts verschoben.</string>
+    <string name="duplicates_failed">Android hat die Datei nicht verschoben. Sie liegt, wo sie war.</string>
+    <string name="duplicates_trash">In den Papierkorb</string>
+    <string name="duplicates_trash_one">%1$s in den Papierkorb?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">%1$d Datei in den Papierkorb?</item>
+        <item quantity="other">%1$d Dateien in den Papierkorb?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s wandert in den Papierkorb von Android und wird dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
+        <item quantity="other">%1$s wandern in den Papierkorb von Android und werden dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
+    </plurals>
+    <string name="duplicates_trash_playlists">Playlists finden nicht mehr, was im Papierkorb liegt.</string>
     <string name="log_unreadable">Das Log ließ sich nicht lesen. Öffne es später noch einmal.</string>
     <plurals name="log_more">
         <item quantity="one">Gezeigt wird nur die neueste %1$d Änderung.</item>
@@ -73,6 +126,120 @@
     <string name="leave_out_songs_hint">Einen einzelnen Song lässt du über sein Menü aus.</string>
     <string name="leave_out_bring_back">Aufnehmen</string>
     <string name="leave_out_bring_back_song">%1$s wieder aufnehmen</string>
+    <string name="tile_backup">Sicherung</string>
+    <string name="tile_backup_none">Noch nicht gespeichert</string>
+    <string name="tile_backup_last">Zuletzt am %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d Ordner noch offen</item>
+        <item quantity="other">%1$d Ordner noch offen</item>
+    </plurals>
+    <string name="backup_save_title">Sichern</string>
+    <string name="backup_save_text">Eine Datei mit allem, was du in der App entschieden hast. Du suchst aus, wohin sie kommt. Die App schickt sie nirgendwohin.</string>
+    <string name="backup_key">AcoustID-Schlüssel mitsichern</string>
+    <string name="backup_key_sub">Dann braucht die Sicherung ein Passwort</string>
+    <string name="backup_password">Passwort</string>
+    <string name="backup_password_again">Passwort noch einmal</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Mindestens %1$d Zeichen.</item>
+        <item quantity="other">Mindestens %1$d Zeichen.</item>
+    </plurals>
+    <string name="backup_password_differs">Die beiden Passwörter sind verschieden.</string>
+    <string name="backup_password_hint">Merke es dir gut: Ohne das Passwort lässt sich diese Sicherung nicht öffnen, auch nicht von uns.</string>
+    <string name="backup_save">Sicherung speichern</string>
+    <string name="backup_saved">Die Sicherung ist gespeichert.</string>
+    <string name="backup_not_saved">Die Sicherung ließ sich nicht speichern. Such einen anderen Ort dafür aus.</string>
+    <string name="backup_restore">Wiederherstellen</string>
+    <string name="backup_restore_text">Zeigt erst, was in der Datei steckt. Deine Musikdateien ändern sich dabei nicht.</string>
+    <string name="backup_open">Sicherung öffnen</string>
+    <string name="backup_failed">Das hat nicht geklappt. Deine Musikdateien sind unverändert.</string>
+    <string name="backup_not_restored">Die Sicherung ließ sich nicht wiederherstellen. Es ist alles wie vorher.</string>
+    <string name="backup_undone">Alles ist wieder wie vor dem Wiederherstellen.</string>
+    <string name="backup_busy">Einen Moment …</string>
+    <string name="backup_in_title">Das ist drin</string>
+    <string name="backup_in_settings">Deine Einstellungen</string>
+    <string name="backup_in_settings_sub">Messlatte, Cover, Arbeit, Aussehen</string>
+    <string name="backup_in_left_out">Was du auslässt</string>
+    <string name="backup_in_left_out_sub">Ordner und einzelne Songs</string>
+    <string name="backup_in_songs">Was zu deinen Songs gehört</string>
+    <string name="backup_in_songs_sub">Zuordnungen, eigene Cover und Tempi, Abgelehntes, Doppelte, die du behältst</string>
+    <string name="backup_out_title">Das nicht</string>
+    <string name="backup_out_music">Musik, Cover und Songtexte</string>
+    <string name="backup_out_music_sub">Kopiere deine Musikordner selbst, mit den .lrc-Dateien</string>
+    <string name="backup_out_undo">Deine Daten für „Rückgängig“</string>
+    <string name="backup_out_undo_sub">Sie gehören zu den Dateien auf diesem Handy</string>
+    <string name="backup_back_all">Alles wieder da</string>
+    <string name="backup_back_almost">Fast alles wieder da</string>
+    <string name="backup_back_text">Die Sicherung vom %1$s ist wiederhergestellt. Deine Musikdateien sind unverändert.</string>
+    <string name="backup_missing_title">Das fehlt noch</string>
+    <string name="backup_connect_sub">Auf dem alten Handy warst du verbunden</string>
+    <string name="backup_connect">Verbinden</string>
+    <string name="backup_folder_open_sub">Bis dahin gilt „Vorher fragen“</string>
+    <string name="backup_choose_folder">Ordner wählen</string>
+    <string name="backup_choose_folder_for">Ordner für %1$s wählen</string>
+    <string name="backup_choose_title">Wo liegt %1$s hier?</string>
+    <string name="backup_choose_text">Der Ordner, den du wählst, wird stattdessen ausgelassen.</string>
+    <string name="backup_choose_gone">Den Ordner gibt es nicht mehr</string>
+    <string name="backup_choose_none">Die App sieht noch keinen Ordner mit Songs.</string>
+    <string name="backup_waiting_sub">Kommen von selbst dazu, sobald sie auf dem Handy sind</string>
+    <string name="backup_waiting_show">Zeigen</string>
+    <string name="backup_waiting_hide">Ausblenden</string>
+    <string name="backup_undo_title">Doch lieber wie vorher?</string>
+    <string name="backup_undo_text">Die App hat sich gemerkt, wie dieses Handy vor dem Wiederherstellen eingestellt war.</string>
+    <string name="backup_undo">Rückgängig</string>
+    <string name="backup_of">Sicherung vom %1$s</string>
+    <string name="backup_from">Aus Version %1$s, %2$s</string>
+    <string name="backup_locked">Aus Version %1$s, mit Passwort</string>
+    <string name="backup_unlock_title">Passwort der Sicherung</string>
+    <string name="backup_unlock_text">Du hast es beim Speichern festgelegt.</string>
+    <string name="backup_wrong">Das Passwort stimmt nicht.</string>
+    <string name="backup_unlock">Weiter</string>
+    <string name="backup_all_settings">Alle Einstellungen</string>
+    <string name="backup_all_settings_sub">Ersetzen die auf diesem Handy.</string>
+    <string name="backup_all_settings_mode">Ersetzen die auf diesem Handy, auch „%1$s“.</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">%1$d Einstellung kennt diese Version nicht, sie bleibt weg.</item>
+        <item quantity="other">%1$d Einstellungen kennt diese Version nicht, sie bleiben weg.</item>
+    </plurals>
+    <string name="backup_with_key">Der Schlüssel kommt mit</string>
+    <string name="backup_connect_later">Danach neu verbinden</string>
+    <string name="backup_folder_here">Gibt es hier auch</string>
+    <string name="backup_folder_not_here">Gibt es hier nicht</string>
+    <string name="backup_folder_chosen">Hier ist es %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d einzelner Song</item>
+        <item quantity="other">%1$d einzelne Songs</item>
+    </plurals>
+    <string name="backup_single_found">Gefunden: %1$d</string>
+    <string name="backup_open_note">Solange ein Ordner offen ist, steht die App auf „Vorher fragen“. So schreibt sie nicht in Songs, die du auslässt.</string>
+    <string name="backup_songs_title">Songs</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">%1$d von %2$d gefunden</item>
+        <item quantity="other">%1$d von %2$d gefunden</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Auch wenn sie jetzt in anderen Ordnern liegen</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d noch nicht da</item>
+        <item quantity="other">%1$d noch nicht da</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">Die App merkt sie sich, bis du sie kopierst</string>
+    <string name="backup_songs_none">Zu keinem Song ist etwas gespeichert</string>
+    <string name="backup_cancel">Abbrechen</string>
+    <string name="backup_newer_title">Diese Sicherung ist neuer als deine App</string>
+    <string name="backup_newer_text">Sie kommt aus Version %1$s, hier läuft Version %2$s. Aktualisiere erst die App. Bis dahin bleibt hier alles, wie es ist.</string>
+    <string name="backup_newer_get">Neue Version holen</string>
+    <string name="backup_damaged_title">Diese Datei ist beschädigt</string>
+    <string name="backup_damaged_text">Ein Teil fehlt, vielleicht wurde sie nicht ganz kopiert. Es wurde nichts geändert.</string>
+    <string name="backup_not_one_title">Das ist keine Sicherung</string>
+    <string name="backup_not_one_text">Die Datei stammt nicht von Tiggidy Taggidy. Es wurde nichts geändert.</string>
+    <string name="backup_unreadable_title">Diese Datei lässt sich nicht lesen</string>
+    <string name="backup_unreadable_text">Vielleicht liegt sie in einer Cloud und das Netz fehlt. Es wurde nichts geändert.</string>
+    <string name="backup_no_songs_title">Die App sieht deine Songs nicht</string>
+    <string name="backup_no_songs_text">Sie braucht Zugriff auf deine Musik, um sie wiederzufinden. Den erlaubst du in den Android-Einstellungen. Es wurde nichts geändert.</string>
+    <string name="backup_open_other">Andere Datei öffnen</string>
+    <string name="backup_welcome_title">Schon einmal hier gewesen?</string>
+    <string name="backup_welcome_text">Mit einer Sicherung von deinem alten Handy geht es da weiter, wo du aufgehört hast.</string>
+    <string name="backup_welcome_hint">Android fragt dabei zuerst nach dem Zugriff auf deine Musik, damit die App deine Songs wiederfindet. Die übrige Einrichtung kommt danach.</string>
+    <string name="backup_welcome_without">Ohne Sicherung anfangen</string>
     <string name="song_leave_out">Song auslassen</string>
     <string name="song_leave_out_hint">Nicht mehr zeigen und nicht mehr anfassen. Die Datei bleibt.</string>
 
@@ -983,8 +1150,29 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Über die App</string>
     <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Modelle</string>
+    <string name="about_join">Mitreden</string>
+    <string name="about_report">Fehler melden</string>
+    <string name="about_report_sub">Öffnet GitHub, Version und Handymodell sind schon eingetragen</string>
+    <string name="about_report_text">Version: %1$s\nHandy: %2$s\nAndroid: %3$s</string>
     <string name="settings_report_title">Fehler in den Texten melden</string>
     <string name="settings_report_sub">Eine KI hat die Texte geschrieben. Etwas klingt falsch? Sag es auf GitHub.</string>
+    <string name="about_source">Quelltext auf GitHub</string>
+    <string name="about_source_sub">Alles offen, unter GPL 3.0</string>
+    <string name="about_telegram">Telegram-Kanal</string>
+    <string name="about_telegram_sub">@tshia_ng sagt Bescheid, wenn eine neue Version da ist</string>
+    <string name="about_thanks">Danke</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titel, Alben, Jahre und Genres</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Cover</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Songtexte mit Zeiten</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Erkennt Songs am Klang</string>
+    <string name="about_ai">Mit KI gebaut</string>
+    <string name="about_tokens">%1$s Mrd. Token</string>
+    <string name="about_tokens_what">hat Claude für Version 1 bis %1$d verbraucht. %2$d %% davon ist Kontext, der immer wieder aus dem Zwischenspeicher gelesen wurde.</string>
+    <string name="about_tokens_until">Gezählt bis %1$s. Arbeit in der Cloud fehlt darin, es sind also mehr.</string>
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1331,10 +1519,9 @@
     </plurals>
     <string name="setup_mode_not_saved">Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal.</string>
     <!-- Neu nach einem Update (SPEC-whats-new). Der Eintrag für Release 7 ist ein ENTWURF. -->
-    <string name="news_label">Neu in Version %1$d</string>
+    <string name="news_label">Neu in Version %1$s</string>
     <string name="news_tick">Nach dem nächsten Update wieder Bescheid sagen</string>
     <string name="news_close">Verstanden</string>
-    <string name="news_settings_title">Neuigkeiten</string>
     <string name="news_settings_switch">Neuigkeiten nach einem Update</string>
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
@@ -1370,6 +1557,15 @@
     <string name="news_11_3_text">Interpreten und Songs mit kyrillischen Namen haben jetzt eigene Buchstaben, hinter dem Z.</string>
     <string name="news_11_4_title">Etwas klingt falsch?</string>
     <string name="news_11_4_text">Eine KI hat die Texte geschrieben und übersetzt. Sag, was nicht stimmt: in den Einstellungen unter „Über die App“ mit „Fehler in den Texten melden“.</string>
+    <string name="news_12_0_catcher">Frisch umgezogen</string>
+    <string name="news_12_0_1_title">Neues Aussehen</string>
+    <string name="news_12_0_1_text">Rundere Schrift, Kacheln, die sich bewegen, und eine Leiste, die ruhig von Ort zu Ort gleitet. Hast du die Animationen in Android ausgeschaltet, steht alles still.</string>
+    <string name="news_12_0_2_title">Auf ins neue Handy</string>
+    <string name="news_12_0_2_text">„Sicherung“ in den Einstellungen packt deine Einstellungen und deine Entscheidungen zu den Songs in eine Datei. Öffne sie auf dem neuen Handy, und es geht da weiter, wo du aufgehört hast. Die Musik kopierst du selbst.</string>
+    <string name="news_12_0_3_title">Songs, die doppelt liegen</string>
+    <string name="news_12_0_3_text">Die App erkennt sie am Klang und zeigt sie unter „Vorschläge“. Du entscheidest, welche Datei bleibt. Die andere kommt in den Papierkorb von Android.</string>
+    <string name="news_12_0_4_title">Einstellungen finden</string>
+    <string name="news_12_0_4_text">Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>
@@ -1388,4 +1584,72 @@
     <string name="news_7_2_text">Jede Änderung siehst du als „vorher → nachher“ und hakst an, was du willst.</string>
     <string name="news_7_3_title">Einmal öffnen genügt</string>
     <string name="news_7_3_text">GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: Takt verloren"</item>
+        <item>"[    0.013] mixer: Bass schwerer als erlaubt"</item>
+        <item>"[    0.021] FEHLER 0x00000808 in refrain.so"</item>
+        <item>"[    0.034] speicher: Ohrwurm lässt sich nicht beenden"</item>
+        <item>"[    0.055] cover: 11 von 11 Pixeln beleidigt"</item>
+        <item>"[    0.089] WARNUNG: Unbekannter Tänzer im System"</item>
+        <item>"[    0.144] stimmung: fröhlich → PANIK"</item>
+        <item>"[    0.233] firewall: hat mitgesungen"</item>
+        <item>"[    0.377] kern: Strophe 3 nicht gefunden"</item>
+        <item>"[    0.610] SYSTEM ANGEHALTEN"</item>
+    </string-array>
+    <string name="egg_title">DU WURDEST GETAGGT</string>
+    <string-array name="egg_hack">
+        <item>&gt; Verbindung aus dem Proberaum … offen</item>
+        <item>&gt; Passwort „1234takt“ … stimmt</item>
+        <item>&gt; Peinliche Lieblingssongs … 47 gefunden</item>
+        <item>&gt; Alle Cover werden Katzenbilder …</item>
+    </string-array>
+    <string name="egg_fooled">Reingelegt!</string>
+    <string name="egg_fooled_line">Alles noch da. Deinen Songs geht’s gut.</string>
+    <string name="egg_ended">Reingelegt. Deinen Songs geht’s gut.</string>
+
+    <!-- Die Suche in den Einstellungen (SPEC-settings-search) -->
+    <string name="settings_search_button">Einstellungen durchsuchen</string>
+    <string name="settings_search_hint">Einstellung suchen</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d Einstellung</item>
+        <item quantity="other">%1$d Einstellungen</item>
+    </plurals>
+    <string name="settings_search_none">„%1$s“ steht in keiner Einstellung</string>
+    <string name="settings_search_none_songs">Songs suchst du mit der Lupe auf „Songs“.</string>
+    <string name="settings_cover_limit_note">Gilt, solange „Zu große Cover verkleinern“ an ist.</string>
+    <!-- Nie zu sehen: Wörter, die man für eine Einstellung eintippt, obwohl sie in der App anders heißt.
+         Dem Sinn nach übersetzt, nicht Wort für Wort; Leerzeichen trennen die Wörter. -->
+    <string name="find_artist">Künstler Sänger Band Musiker</string>
+    <string name="find_year">Datum Erscheinungsjahr Veröffentlichung</string>
+    <string name="find_track">Tracknummer Reihenfolge</string>
+    <string name="find_disc">Disc</string>
+    <string name="find_cover">Bild Albumcover Artwork</string>
+    <string name="find_cover_size">Bild Artwork Größe Auflösung Pixel Speicherplatz</string>
+    <string name="find_genre">Musikrichtung Stil</string>
+    <string name="find_mood">Gefühl Laune Mood</string>
+    <string name="find_bpm">Tempo Takt Geschwindigkeit</string>
+    <string name="find_loudness">leise laut Volume ReplayGain</string>
+    <string name="find_lyrics">Lyrics Karaoke Text Zeiten</string>
+    <string name="find_quality">Bitrate MP3 verlustfrei</string>
+    <string name="find_models">Speicherplatz Download KI WLAN</string>
+    <string name="find_mode">automatisch manuell Vorschläge erlauben</string>
+    <string name="find_existing">alte Bibliothek alle Akku</string>
+    <string name="find_interval">Zeit Zeitplan Intervall Häufigkeit Akku Hintergrund</string>
+    <string name="find_metered">WLAN Internet Datenvolumen Mobilfunk Roaming 5G</string>
+    <string name="find_leave_out">ignorieren ausschließen ausblenden Ordner WhatsApp Hörbücher Podcasts</string>
+    <string name="find_acoustid">Fingerabdruck erkennen Shazam Konto Schlüssel</string>
+    <string name="find_colours">Design Thema Theme dunkel hell Akzent bunt</string>
+    <string name="find_grouping">sortieren Liste Ansicht Reihenfolge</string>
+    <string name="find_backup">Backup sichern exportieren importieren übertragen umziehen neues Handy wiederherstellen Datei Passwort</string>
+    <string name="find_undo">Speicherplatz wiederherstellen Verlauf</string>
+    <string name="find_running">Status Fortschritt läuft Hintergrund Akku</string>
+    <string name="find_setup">Berechtigung Zugriff erlauben</string>
+    <string name="find_battery">Batterie Strom Hintergrund Berechtigung</string>
+    <string name="find_news">Version Update Änderungen</string>
+    <string name="find_licences">Open Source Quelltext Recht Bibliotheken</string>
+    <string name="find_report">Issue Problem Absturz Bug Feedback Hilfe</string>
+    <string name="find_texts">Übersetzung Sprache Rechtschreibung Tippfehler Formulierung</string>
+    <string name="find_telegram">Neuigkeiten Kontakt Chat</string>
+    <string name="find_sources">Quelle Datenbank Daten Dank</string>
 </resources>

@@ -1,0 +1,163 @@
+package ng.tshia.tiggidytaggidy.shell.duplicates
+
+import android.net.Uri
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import ng.tshia.tiggidytaggidy.core.KeptPair
+import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The card, the two pages and the question (SPEC-duplicates 12 to 14 and 16). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h2400dp-xhdpi")
+class DuplicatesPagesTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val flac = paperBoats(1)
+    private val mp3 = paperBoats(2, red = true)
+    private val single = paperBoats(3, album = "Single")
+    private val taps = mutableListOf<String>()
+
+    private fun show(content: @Composable () -> Unit) = compose.setContent {
+        TiggidyTheme(darkTheme = false) { content() }
+    }
+
+    private fun showPage(state: DuplicatesState) = show {
+        DuplicatesPage(
+            state,
+            ThumbnailLoader { null },
+            onBack = {},
+            onOpen = { taps += "open ${it.lastPathSegment}" },
+            onAskAgain = { taps += "ask ${it.a}" },
+        )
+    }
+
+    private fun showFiles(set: DuplicateSet, note: DuplicatesNote? = null) = show {
+        WhichStaysPage(
+            set,
+            note,
+            ThumbnailLoader { null },
+            onBack = {},
+            onKeepAll = { taps += "all" },
+            onKeep = { uri: Uri -> taps += "only ${uri.lastPathSegment}" },
+        )
+    }
+
+    @Test
+    fun theCardSaysHowManyAndOpensThePage() {
+        val state = DuplicatesState(listOf(DuplicateSet(listOf(flac, mp3))))
+        show {
+            DuplicatesCard(duplicatesOffer(state) { taps += "page" }, ThumbnailLoader { null })
+        }
+        compose.onNodeWithText("1 song is there twice").performClick()
+        assertEquals(listOf("page"), taps)
+        assertEquals(0, duplicatesOffer(null) {}.songs)
+    }
+
+    @Test
+    fun thePageHasASectionForEachKind() {
+        showPage(
+            DuplicatesState(
+                listOf(
+                    DuplicateSet(listOf(flac, mp3)),
+                    DuplicateSet(listOf(paperBoats(4), single), otherAlbums = true),
+                    DuplicateSet(listOf(paperBoats(5), paperBoats(6)), soundCompared = false),
+                ),
+            ),
+        )
+        compose.onNodeWithText("FLAC and MP3").assertExists()
+        compose.onNodeWithText("2 × FLAC").assertExists()
+        compose.onNodeWithText("Sound not compared").assertExists()
+        compose.onNodeWithText("On two albums").assertExists()
+        compose.onNodeWithText("Kept both").assertDoesNotExist()
+        compose.onNodeWithText("Album and Single").performClick()
+        assertEquals(listOf("open 4"), taps)
+    }
+
+    @Test
+    fun anEmptyPageSaysSo() {
+        showPage(DuplicatesState())
+        compose.onNodeWithText("No doubles in the line-up", substring = true).assertExists()
+        compose.onNodeWithText("Twice").assertDoesNotExist()
+    }
+
+    @Test
+    fun theKeptPairsUnfoldEachWithItsWayBack() {
+        val pair = KeptPair("a", "b")
+        showPage(DuplicatesState(kept = listOf(KeptSongs(pair, flac.song, mp3.song))))
+        compose.onNodeWithText("Ask again").assertDoesNotExist()
+        compose.onNodeWithText("1 pair").performClick()
+        compose.onNodeWithContentDescription("Ask about Paper boats again").performClick()
+        assertEquals(listOf("ask a"), taps)
+    }
+
+    @Test
+    fun theRecommendedFileIsChosenAndAnotherCanBe() {
+        showFiles(DuplicateSet(listOf(flac, mp3), recommended = flac.uri))
+        compose.onAllNodesWithText("Recommended", useUnmergedTree = true).assertCountEquals(1)
+        compose.onNode(isSelectable() and hasText("Music/file1.flac")).assertIsSelected()
+        compose.onNodeWithText("Keep only this").performClick()
+        compose.onNode(isSelectable() and hasText("Download/file2.mp3")).performClick()
+        compose.onNodeWithText("Keep only this").performClick()
+        compose.onNodeWithText("Keep both").performClick()
+        assertEquals(listOf("only 1", "only 2", "all"), taps)
+    }
+
+    @Test
+    fun withoutARecommendationTheOwnerChoosesFirst() {
+        showFiles(DuplicateSet(listOf(flac, single, mp3), otherAlbums = true))
+        compose.onNodeWithText("Recommended").assertDoesNotExist()
+        compose.onNodeWithText("Keep only this").assertIsNotEnabled()
+        compose.onNodeWithText("Keep all").assertIsEnabled()
+        compose.onNode(isSelectable() and hasText("Music/file3.flac")).performClick()
+        compose.onNodeWithText("Keep only this").performClick()
+        assertEquals(listOf("only 3"), taps)
+    }
+
+    @Test
+    fun aTapThatDidNothingSaysWhy() {
+        val set = DuplicateSet(listOf(flac, mp3), soundCompared = false)
+        showFiles(set, DuplicatesNote.CHANGED)
+        compose.onNodeWithText("Nothing was moved", substring = true).assertExists()
+        compose.onNodeWithText("could not be compared", substring = true).assertExists()
+    }
+
+    @Test
+    fun theQuestionNamesTheFile() {
+        show {
+            TrashDialog(TrashQuestion(flac, listOf(mp3)), { taps += "yes" }, { taps += "no" })
+        }
+        compose.onNodeWithText("Move the MP3 to the trash?").assertExists()
+        compose.onNodeWithText("Download/file2.mp3 goes", substring = true).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Move to trash").performClick()
+        assertEquals(listOf("no", "yes"), taps)
+    }
+
+    @Test
+    fun theQuestionForSeveralFilesNamesEach() {
+        show { TrashDialog(TrashQuestion(flac, listOf(mp3, single)), {}, {}) }
+        compose.onNodeWithText("Move 2 files to the trash?").assertExists()
+        compose
+            .onNodeWithText("Download/file2.mp3, Music/file3.flac go", substring = true)
+            .assertExists()
+    }
+}

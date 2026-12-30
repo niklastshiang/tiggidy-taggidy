@@ -4,6 +4,7 @@ import android.content.Context
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.QualityException
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -184,5 +185,97 @@ class QualityStepTest {
         val carried = ExtrasFound.Write(null, null, null, emptyList())
         step.written(song, before, after, carried)
         assertEquals(listOf<ExtrasFound.Write?>(carried), others.written)
+    }
+
+    private val prints = SoundPrintMemory(db)
+    private var listened = 0
+    private var heard: () -> ByteArray? = { byteArrayOf(1, 2, 3, 4) }
+    private val listeningDue = QualityDue(memory, { index }, prints)
+    private val listening =
+        QualityStep(
+            others,
+            { othersDue },
+            listeningDue,
+            memory,
+            { plugged },
+            check = { answer() },
+            prints = prints,
+            listen = {
+                listened++
+                heard()
+            },
+        )
+
+    @Test
+    fun aCheckedFileIsListenedToOnceAlsoWhenItWasCheckedLongAgo() {
+        // SPEC-duplicates 9: a library that was checked before the update is due once more.
+        val queued = row(1)
+        memory.remember(song.uri, queued.stamp, fake)
+        assertEquals(emptyList<android.net.Uri>(), due.songs())
+        assertEquals(listOf(queued.uri), listeningDue.songs())
+        plugged = false
+        listening.read(song, queued.stamp, 7)
+        assertEquals(0, listened)
+        plugged = true
+        repeat(2) { listening.read(song, queued.stamp, 7) }
+        assertEquals(1, listened)
+        assertTrue(prints.knows(song.uri, queued.stamp))
+        assertEquals(emptyList<android.net.Uri>(), listeningDue.songs())
+    }
+
+    @Test
+    fun aFileThatCannotBeListenedToIsSettledAndOneThatCouldNotBeReadStaysDue() {
+        val queued = row(1)
+        heard = { throw QualityException.Io("read error") }
+        listening.read(song, queued.stamp, 7)
+        assertEquals(listOf(queued.uri), listeningDue.songs())
+        heard = { throw QualityException.Unsupported("opus") }
+        listening.read(song, queued.stamp, 7)
+        assertEquals(2, listened)
+        assertEquals(emptyList<android.net.Uri>(), listeningDue.songs())
+        // A file that cannot be checked is not listened to, and is not due for it.
+        memory.rememberUnsupported(song.uri, after)
+        listening.read(song, after, 7)
+        assertEquals(2, listened)
+    }
+
+    @Test
+    fun aSongLeftAloneIsListenedToAndSettledWhateverComesOfIt() {
+        val queued = row(1)
+        heard = { throw QualityException.Io("read error") }
+        listening.checkOnly(song, queued.stamp, 7)
+        assertEquals(Examined.Done(fake), memory.recall(song.uri, queued.stamp))
+        assertEquals(emptyList<android.net.Uri>(), listeningDue.songs())
+        listening.checkOnly(song, queued.stamp, 7)
+        assertEquals(1, listened)
+    }
+
+    @Test
+    fun aListeningThatKillsTheProcessIsSettledAfterTheThirdBeginning() {
+        val queued = row(1)
+        heard = { throw OutOfMemoryError("the process died") }
+        repeat(3) {
+            assertThrows(OutOfMemoryError::class.java) {
+                listening.checkOnly(song, queued.stamp, 7)
+            }
+        }
+        assertEquals(listOf(queued.uri), listeningDue.songs())
+        listening.checkOnly(song, queued.stamp, 7)
+        assertEquals(3, listened)
+        assertEquals(emptyList<android.net.Uri>(), listeningDue.songs())
+        // The verdict of the check is not lost with it.
+        assertEquals(Examined.Done(fake), memory.recall(song.uri, queued.stamp))
+    }
+
+    @Test
+    fun theAppsOwnWriteTakesTheFingerprintAlongAndStartsNothingAnew() {
+        listening.read(song, before, 7)
+        listening.written(song, before, null, null)
+        assertTrue(prints.knows(song.uri, before))
+        listening.written(song, before, after, null)
+        memory.follow(song.uri, before, after)
+        assertTrue(prints.knows(song.uri, after))
+        listening.read(song, after, 7)
+        assertEquals(1, listened)
     }
 }

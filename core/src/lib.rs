@@ -2,6 +2,7 @@
 
 pub mod audio;
 pub mod cover;
+pub mod duplicates;
 pub mod genre_mood;
 pub mod identify;
 pub mod loudness;
@@ -14,16 +15,15 @@ pub mod tempo;
 
 uniffi::setup_scaffolding!();
 
-/// The release number of this build: an integer, the same as the app's `versionName`
-/// (principle *Release numbering*). Cargo keeps it as the major part of the package version.
-///
-/// # Panics
-///
-/// Never in practice: Cargo only accepts a package version whose major part is a number.
+/// The release number of this build, `<major>.<minor>`, the same as the app's `versionName`
+/// (ADR 0014). Cargo keeps it as the first two parts of the package version.
 #[uniffi::export]
 #[must_use]
-pub fn version() -> u32 {
-    env!("CARGO_PKG_VERSION_MAJOR")
-        .parse()
-        .expect("Cargo's major version is a number")
+pub fn version() -> String {
+    concat!(
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        ".",
+        env!("CARGO_PKG_VERSION_MINOR")
+    )
+    .to_owned()
 }

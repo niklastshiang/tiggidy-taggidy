@@ -20,6 +20,59 @@
     <string name="suggestions_none">Geen verzoekjes uit het publiek. Vindt de app iets waarover jij moet beslissen, dan staat het nummer hier.</string>
     <string name="log_sub">Wat de app aan je nummers heeft veranderd.</string>
     <string name="log_none">De plaat is nog leeg. Zodra de app een nummer verandert, zie je hier wanneer en wat. Wat je ongedaan maakt, verdwijnt hier.</string>
+    <string name="log_trashed">Dubbel bestand in de prullenbak gelegd: %1$s</string>
+    <string name="log_trash_gone">Ligt niet meer in de prullenbak.</string>
+    <string name="log_trash_back">Terughalen</string>
+    <string name="log_trash_back_song">%1$s terughalen</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d nummer staat er dubbel</item>
+        <item quantity="other">%1$d nummers staan er dubbel</item>
+    </plurals>
+    <string name="duplicates_card_text">Jij beslist wat blijft.</string>
+    <string name="duplicates_title">Dubbele nummers</string>
+    <string name="duplicates_what">Zelfde klank, zelfde lengte, zelfde versie. De app verwijdert niets uit zichzelf.</string>
+    <string name="duplicates_none">Geen dubbelgangers op het programma. Nieuwe nummers worden vergeleken na een ronde tijdens het opladen.</string>
+    <string name="duplicates_twice">Dubbel</string>
+    <string name="duplicates_albums">Op twee albums</string>
+    <string name="duplicates_albums_hint">Als je er een verwijdert, mist een album een nummer. Daarom raadt de app niets aan.</string>
+    <string name="duplicates_kept">Allebei gehouden</string>
+    <string name="duplicates_kept_line">Hier vraagt de app niet meer naar.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d paar</item>
+        <item quantity="other">%1$d paren</item>
+    </plurals>
+    <string name="duplicates_show">Paren tonen</string>
+    <string name="duplicates_hide">Paren verbergen</string>
+    <string name="duplicates_ask_again">Weer vragen</string>
+    <string name="duplicates_ask_again_song">Weer vragen naar %1$s</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Klank niet vergeleken</string>
+    <string name="duplicates_which">Welk blijft?</string>
+    <string name="duplicates_recommended">Aanbevolen</string>
+    <string name="duplicates_quality">Kwaliteit</string>
+    <string name="duplicates_size">Grootte</string>
+    <string name="duplicates_album">Album</string>
+    <string name="duplicates_lyrics">Songtekst</string>
+    <string name="duplicates_bar">Eisen</string>
+    <string name="duplicates_since">Hier sinds</string>
+    <string name="duplicates_hint">De klank is hetzelfde. Tik een bestand aan om het andere te kiezen.</string>
+    <string name="duplicates_hint_by_name">De klank kon niet worden vergeleken, alleen titel, artiest en lengte komen overeen. Luister naar allebei voordat je beslist.</string>
+    <string name="duplicates_keep_both">Allebei houden</string>
+    <string name="duplicates_keep_all">Alles houden</string>
+    <string name="duplicates_keep_one">Alleen dit houden</string>
+    <string name="duplicates_changed">Een van de bestanden is gewijzigd of wordt net bewerkt. Er is niets verplaatst.</string>
+    <string name="duplicates_failed">Android heeft het bestand niet verplaatst. Het staat waar het stond.</string>
+    <string name="duplicates_trash">Naar de prullenbak</string>
+    <string name="duplicates_trash_one">Het %1$s-bestand naar de prullenbak?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">%1$d bestand naar de prullenbak?</item>
+        <item quantity="other">%1$d bestanden naar de prullenbak?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s gaat naar de prullenbak van Android en wordt daar na een tijdje verwijderd. Tot die tijd haal je het terug in het logboek.</item>
+        <item quantity="other">%1$s gaan naar de prullenbak van Android en worden daar na een tijdje verwijderd. Tot die tijd haal je ze terug in het logboek.</item>
+    </plurals>
+    <string name="duplicates_trash_playlists">Afspeellijsten vinden niet meer wat in de prullenbak ligt.</string>
     <string name="log_unreadable">Het logboek kon niet worden gelezen. Open het later nog eens.</string>
     <plurals name="log_more">
         <item quantity="one">Alleen de %1$d nieuwste wijziging wordt getoond.</item>
@@ -76,6 +129,120 @@
     <string name="leave_out_songs_hint">Eén nummer sla je over in het menu van dat nummer.</string>
     <string name="leave_out_bring_back">Terughalen</string>
     <string name="leave_out_bring_back_song">%1$s terughalen</string>
+    <string name="tile_backup">Back-up</string>
+    <string name="tile_backup_none">Nog niet opgeslagen</string>
+    <string name="tile_backup_last">Laatste op %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d map nog open</item>
+        <item quantity="other">%1$d mappen nog open</item>
+    </plurals>
+    <string name="backup_save_title">Bewaren</string>
+    <string name="backup_save_text">Eén bestand met alles wat je in de app hebt beslist. Jij kiest waar het komt. De app stuurt het nergens heen.</string>
+    <string name="backup_key">AcoustID-sleutel ook bewaren</string>
+    <string name="backup_key_sub">De back-up heeft dan een wachtwoord nodig</string>
+    <string name="backup_password">Wachtwoord</string>
+    <string name="backup_password_again">Wachtwoord nog een keer</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Minstens %1$d teken.</item>
+        <item quantity="other">Minstens %1$d tekens.</item>
+    </plurals>
+    <string name="backup_password_differs">De twee wachtwoorden zijn verschillend.</string>
+    <string name="backup_password_hint">Onthoud het goed: zonder het wachtwoord kan niemand deze back-up openen, ook wij niet.</string>
+    <string name="backup_save">Back-up opslaan</string>
+    <string name="backup_saved">De back-up is opgeslagen.</string>
+    <string name="backup_not_saved">De back-up kon niet worden opgeslagen. Kies er een andere plek voor.</string>
+    <string name="backup_restore">Herstellen</string>
+    <string name="backup_restore_text">Toont eerst wat er in het bestand zit. Je muziekbestanden veranderen niet.</string>
+    <string name="backup_open">Back-up openen</string>
+    <string name="backup_failed">Dat lukte niet. Je muziekbestanden zijn ongewijzigd.</string>
+    <string name="backup_not_restored">De back-up kon niet worden hersteld. Alles is nog zoals het was.</string>
+    <string name="backup_undone">Alles is weer zoals voor het herstellen.</string>
+    <string name="backup_busy">Een ogenblik…</string>
+    <string name="backup_in_title">Wat erin zit</string>
+    <string name="backup_in_settings">Je instellingen</string>
+    <string name="backup_in_settings_sub">Eisen, hoezen, werk, uiterlijk</string>
+    <string name="backup_in_left_out">Wat je overslaat</string>
+    <string name="backup_in_left_out_sub">Mappen en losse nummers</string>
+    <string name="backup_in_songs">Wat bij je nummers hoort</string>
+    <string name="backup_in_songs_sub">Herkende nummers, eigen hoezen en tempo’s, afgewezen suggesties, dubbele die je houdt</string>
+    <string name="backup_out_title">Wat er niet in zit</string>
+    <string name="backup_out_music">Muziek, hoezen en songteksten</string>
+    <string name="backup_out_music_sub">Kopieer je muziekmappen zelf, met de .lrc-bestanden</string>
+    <string name="backup_out_undo">Je gegevens voor ‘Ongedaan maken’</string>
+    <string name="backup_out_undo_sub">Die horen bij de bestanden op deze telefoon</string>
+    <string name="backup_back_all">Alles is terug</string>
+    <string name="backup_back_almost">Bijna alles is terug</string>
+    <string name="backup_back_text">De back-up van %1$s is hersteld. Je muziekbestanden zijn ongewijzigd.</string>
+    <string name="backup_missing_title">Wat nog ontbreekt</string>
+    <string name="backup_connect_sub">Op je oude telefoon was je verbonden</string>
+    <string name="backup_connect">Verbinden</string>
+    <string name="backup_folder_open_sub">Tot die tijd geldt ‘Eerst vragen’</string>
+    <string name="backup_choose_folder">Map kiezen</string>
+    <string name="backup_choose_folder_for">Map voor %1$s kiezen</string>
+    <string name="backup_choose_title">Waar staat %1$s hier?</string>
+    <string name="backup_choose_text">De map die je kiest, wordt in plaats daarvan overgeslagen.</string>
+    <string name="backup_choose_gone">Die map is er niet meer</string>
+    <string name="backup_choose_none">De app ziet nog geen map met nummers.</string>
+    <string name="backup_waiting_sub">Ze volgen vanzelf zodra ze op de telefoon staan</string>
+    <string name="backup_waiting_show">Tonen</string>
+    <string name="backup_waiting_hide">Verbergen</string>
+    <string name="backup_undo_title">Toch liever zoals eerst?</string>
+    <string name="backup_undo_text">De app heeft onthouden hoe deze telefoon voor het herstellen was ingesteld.</string>
+    <string name="backup_undo">Ongedaan maken</string>
+    <string name="backup_of">Back-up van %1$s</string>
+    <string name="backup_from">Uit versie %1$s, %2$s</string>
+    <string name="backup_locked">Uit versie %1$s, met wachtwoord</string>
+    <string name="backup_unlock_title">Wachtwoord van de back-up</string>
+    <string name="backup_unlock_text">Je hebt het bij het opslaan gekozen.</string>
+    <string name="backup_wrong">Het wachtwoord klopt niet.</string>
+    <string name="backup_unlock">Verder</string>
+    <string name="backup_all_settings">Alle instellingen</string>
+    <string name="backup_all_settings_sub">Ze vervangen die op deze telefoon.</string>
+    <string name="backup_all_settings_mode">Ze vervangen die op deze telefoon, ook ‘%1$s’.</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">%1$d instelling is onbekend in deze versie en blijft weg.</item>
+        <item quantity="other">%1$d instellingen zijn onbekend in deze versie en blijven weg.</item>
+    </plurals>
+    <string name="backup_with_key">De sleutel gaat mee</string>
+    <string name="backup_connect_later">Daarna opnieuw verbinden</string>
+    <string name="backup_folder_here">Die is hier ook</string>
+    <string name="backup_folder_not_here">Die is hier niet</string>
+    <string name="backup_folder_chosen">Hier is het %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d los nummer</item>
+        <item quantity="other">%1$d losse nummers</item>
+    </plurals>
+    <string name="backup_single_found">Gevonden: %1$d</string>
+    <string name="backup_open_note">Zolang er een map open is, staat de app op ‘Eerst vragen’. Zo schrijft hij niet in nummers die je overslaat.</string>
+    <string name="backup_songs_title">Nummers</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">Gevonden: %1$d van %2$d</item>
+        <item quantity="other">Gevonden: %1$d van %2$d</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Ook als ze nu in andere mappen staan</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d nog niet hier</item>
+        <item quantity="other">%1$d nog niet hier</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">De app onthoudt ze tot je ze kopieert</string>
+    <string name="backup_songs_none">Voor geen enkel nummer is er iets te herstellen</string>
+    <string name="backup_cancel">Annuleren</string>
+    <string name="backup_newer_title">Deze back-up is nieuwer dan je app</string>
+    <string name="backup_newer_text">Hij komt uit versie %1$s, dit is versie %2$s. Werk eerst de app bij. Tot die tijd blijft hier alles zoals het is.</string>
+    <string name="backup_newer_get">Nieuwe versie ophalen</string>
+    <string name="backup_damaged_title">Dit bestand is beschadigd</string>
+    <string name="backup_damaged_text">Er ontbreekt een deel, misschien is het niet helemaal gekopieerd. Er is niets gewijzigd.</string>
+    <string name="backup_not_one_title">Dit is geen back-up</string>
+    <string name="backup_not_one_text">Het bestand komt niet van Tiggidy Taggidy. Er is niets gewijzigd.</string>
+    <string name="backup_unreadable_title">Dit bestand is niet te lezen</string>
+    <string name="backup_unreadable_text">Misschien staat het in een cloud en is er geen netwerk. Er is niets gewijzigd.</string>
+    <string name="backup_no_songs_title">De app ziet je nummers niet</string>
+    <string name="backup_no_songs_text">Hij heeft toegang tot je muziek nodig om ze terug te vinden. Dat sta je toe in de Android-instellingen. Er is niets gewijzigd.</string>
+    <string name="backup_open_other">Ander bestand openen</string>
+    <string name="backup_welcome_title">Kennen we elkaar al?</string>
+    <string name="backup_welcome_text">Met een back-up van je oude telefoon ga je verder waar je was gebleven.</string>
+    <string name="backup_welcome_hint">Android vraagt eerst om toegang tot je muziek, zodat de app je nummers terugvindt. De rest van de installatie volgt daarna.</string>
+    <string name="backup_welcome_without">Zonder back-up beginnen</string>
     <string name="song_leave_out">Dit nummer overslaan</string>
     <string name="song_leave_out_hint">Niet meer tonen en eraf blijven. Het bestand blijft.</string>
 
@@ -994,8 +1161,29 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Over</string>
     <string name="settings_licences_sub">De app, de bibliotheken en de modellen</string>
+    <string name="about_join">Doe mee</string>
+    <string name="about_report">Een fout melden</string>
+    <string name="about_report_sub">Opent GitHub, versie en telefoonmodel zijn al ingevuld</string>
+    <string name="about_report_text">Versie: %1$s\nTelefoon: %2$s\nAndroid: %3$s</string>
     <string name="settings_report_title">Een vertaalfout melden</string>
     <string name="settings_report_sub">Het Nederlands is vertaald door een AI. Klinkt er iets verkeerd? Zeg het op GitHub.</string>
+    <string name="about_source">Broncode op GitHub</string>
+    <string name="about_source_sub">Alles is open, onder de GPL 3.0</string>
+    <string name="about_telegram">Telegram-kanaal</string>
+    <string name="about_telegram_sub">@tshia_ng laat het weten als er een nieuwe versie is</string>
+    <string name="about_thanks">Met dank aan</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titels, albums, jaren en genres</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Hoezen</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Songteksten met tijden</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Herkent nummers aan hun klank</string>
+    <string name="about_ai">Gebouwd met AI</string>
+    <string name="about_tokens">%1$s miljard tokens</string>
+    <string name="about_tokens_what">Zoveel heeft Claude verbruikt voor versie 1 tot en met %1$d. %2$d %% daarvan is context, steeds opnieuw uit de cache gelezen.</string>
+    <string name="about_tokens_until">Geteld tot en met %1$s. Werk in de cloud zit er niet bij, dus het is meer.</string>
     <string name="licences_title">Licenties</string>
     <string name="licences_app">Deze app</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1344,10 +1532,9 @@
     </plurals>
     <string name="setup_mode_not_saved">De keuze kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Nieuw in versie %1$d</string>
+    <string name="news_label">Nieuw in versie %1$s</string>
     <string name="news_tick">Laat het me weer weten na de volgende update</string>
     <string name="news_close">Begrepen</string>
-    <string name="news_settings_title">Nieuws</string>
     <string name="news_settings_switch">Nieuws na een update</string>
     <string name="news_settings_switch_sub">Een venster vertelt wat er nieuw is als je een versie voor het eerst opent</string>
     <string name="news_settings_open">Wat is er nieuw</string>
@@ -1384,6 +1571,15 @@
     <string name="news_11_3_text">Artiesten en nummers met cyrillische namen hebben nu eigen letters, na de Z.</string>
     <string name="news_11_4_title">Klinkt er iets verkeerd?</string>
     <string name="news_11_4_text">Een AI heeft de teksten geschreven en vertaald. Zeg wat er niet klopt: in de instellingen, onder ‘Over’, met ‘Een vertaalfout melden’.</string>
+    <string name="news_12_0_catcher">Nieuwe kleren, koffers gepakt</string>
+    <string name="news_12_0_1_title">Nieuw uiterlijk</string>
+    <string name="news_12_0_1_text">Rondere letters, tegels die bewegen en een balk die rustig van plek naar plek glijdt. Heb je de animaties van Android uitgezet, dan staat alles stil.</string>
+    <string name="news_12_0_2_title">Op naar je nieuwe telefoon</string>
+    <string name="news_12_0_2_text">‘Back-up’ in de instellingen zet je instellingen en wat je over je nummers hebt beslist in één bestand. Open het op je nieuwe telefoon en ga verder waar je was gebleven. De muziek kopieer je zelf.</string>
+    <string name="news_12_0_3_title">Dubbele nummers</string>
+    <string name="news_12_0_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
+    <string name="news_12_0_4_title">Een instelling vinden</string>
+    <string name="news_12_0_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>
@@ -1402,4 +1598,72 @@
     <string name="news_7_2_text">Je ziet elke wijziging als ‘voor → na’ en vinkt aan wat je wilt.</string>
     <string name="news_7_3_title">Eén keer openen is genoeg</string>
     <string name="news_7_3_text">Nieuwere versies van GrapheneOS laten de app pas schrijven nadat hij is geopend. Een melding herinnert je daaraan na nieuwe downloads.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: maat kwijt"</item>
+        <item>"[    0.013] mixer: bas zwaarder dan toegestaan"</item>
+        <item>"[    0.021] FOUT 0x00000808 in refrein.so"</item>
+        <item>"[    0.034] geheugen: oorwurm niet te stoppen"</item>
+        <item>"[    0.055] hoes: 11 van 11 pixels beledigd"</item>
+        <item>"[    0.089] LET OP: onbekende danser in het systeem"</item>
+        <item>"[    0.144] sfeer: vrolijk → PANIEK"</item>
+        <item>"[    0.233] firewall: zong mee"</item>
+        <item>"[    0.377] kern: couplet 3 niet gevonden"</item>
+        <item>"[    0.610] SYSTEEM GESTOPT"</item>
+    </string-array>
+    <string name="egg_title">JE BENT GETAGD</string>
+    <string-array name="egg_hack">
+        <item>&gt; verbinding vanuit het oefenhok … open</item>
+        <item>&gt; wachtwoord ‘1234maat’ … klopt</item>
+        <item>&gt; gênante favorieten … 47 gevonden</item>
+        <item>&gt; alle hoezen worden katten …</item>
+    </string-array>
+    <string name="egg_fooled">Beetgenomen!</string>
+    <string name="egg_fooled_line">Alles is er nog. Met je nummers gaat het goed.</string>
+    <string name="egg_ended">Beetgenomen. Met je nummers gaat het goed.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Zoeken in de instellingen</string>
+    <string name="settings_search_hint">Een instelling zoeken</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d instelling</item>
+        <item quantity="other">%1$d instellingen</item>
+    </plurals>
+    <string name="settings_search_none">‘%1$s’ staat in geen enkele instelling</string>
+    <string name="settings_search_none_songs">Nummers zoek je met het vergrootglas bij ‘Nummers’.</string>
+    <string name="settings_cover_limit_note">Geldt zolang ‘Grote hoezen verkleinen’ aan staat.</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">zanger zangeres band muzikant uitvoerder</string>
+    <string name="find_year">datum uitgave release</string>
+    <string name="find_track">tracknummer positie volgorde</string>
+    <string name="find_disc">cd schijf</string>
+    <string name="find_cover">afbeelding plaatje artwork albumhoes cover</string>
+    <string name="find_cover_size">afbeelding artwork grootte resolutie pixels opslagruimte</string>
+    <string name="find_genre">stijl muziek</string>
+    <string name="find_mood">stemming gevoel emotie mood</string>
+    <string name="find_bpm">tempo ritme snelheid</string>
+    <string name="find_loudness">volume ReplayGain hard zacht luidheid</string>
+    <string name="find_lyrics">karaoke tekst lyrics timing</string>
+    <string name="find_quality">bitrate mp3 verliesvrij lossless</string>
+    <string name="find_models">opslagruimte download AI wifi</string>
+    <string name="find_mode">automatisch handmatig suggesties toestemming</string>
+    <string name="find_existing">oude bibliotheek alle batterij</string>
+    <string name="find_interval">tijd schema interval frequentie batterij achtergrond</string>
+    <string name="find_metered">wifi internet databundel mobiele data roaming 5G</string>
+    <string name="find_leave_out">negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
+    <string name="find_acoustid">vingerafdruk herkennen Shazam account sleutel</string>
+    <string name="find_colours">thema ontwerp kleur donker licht accent</string>
+    <string name="find_grouping">sorteren lijst weergave volgorde</string>
+    <string name="find_backup">exporteren importeren overzetten verhuizen nieuwe telefoon bewaren terugzetten bestand wachtwoord</string>
+    <string name="find_undo">opslagruimte terugzetten geschiedenis</string>
+    <string name="find_running">status voortgang achtergrond batterij</string>
+    <string name="find_setup">machtiging toestemming toegang toestaan</string>
+    <string name="find_battery">accu stroom achtergrond toestemming</string>
+    <string name="find_news">versie update wijzigingen</string>
+    <string name="find_licences">open source broncode juridisch licentie bibliotheken</string>
+    <string name="find_report">probleem bug crash feedback hulp</string>
+    <string name="find_texts">vertaling taal spelling typfout formulering</string>
+    <string name="find_telegram">nieuws contact chat</string>
+    <string name="find_sources">bron database gegevens dank</string>
 </resources>

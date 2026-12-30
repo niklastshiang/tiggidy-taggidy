@@ -114,6 +114,10 @@ data class SettingsState(
     /** How many folders, and songs by themselves, the owner left out (SPEC-leave-out 8). */
     val leftOutFolders: Int = 0,
     val leftOutSongs: Int = 0,
+    /** When the last backup was saved, in milliseconds; null: never (SPEC-backup 16). */
+    val backupSaved: Long? = null,
+    /** How many folders of the restored backup are not found here yet. */
+    val openFolders: Int = 0,
     /** The section "AcoustID"; null in a build without the app's key. */
     val acoustId: AcoustIdView? = null,
     /** The section "Genre and mood models", beside the lyrics' models. */
@@ -154,6 +158,10 @@ data class SettingsInput(
     /** How many folders, and songs by themselves, the owner left out (SPEC-leave-out 8). */
     val leftOutFolders: Int = 0,
     val leftOutSongs: Int = 0,
+    /** When the last backup was saved, in milliseconds; null: never (SPEC-backup 16). */
+    val backupSaved: Long? = null,
+    /** How many folders of the restored backup are not found here yet. */
+    val openFolders: Int = 0,
     /** Where the owner's AcoustID key stands; null in a build without the app's key. */
     val acoustId: KeyStanding? = null,
     /** The state of the genre-and-mood model files. */
@@ -262,6 +270,8 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         undoBytes = input.undoBytes,
         leftOutFolders = input.leftOutFolders,
         leftOutSongs = input.leftOutSongs,
+        backupSaved = input.backupSaved,
+        openFolders = input.openFolders,
         acoustId = input.acoustId?.let { AcoustIdView(it) },
         genreMood =
             ModelSection(

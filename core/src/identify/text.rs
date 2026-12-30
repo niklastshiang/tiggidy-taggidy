@@ -161,7 +161,7 @@ pub fn without_addition(album: &str) -> &str {
 
 /// A title split before its last part: a bracketed one at its end, else what follows its last
 /// dash. `None` without such a part.
-fn last_part(title: &str) -> Option<(&str, &str)> {
+pub(crate) fn last_part(title: &str) -> Option<(&str, &str)> {
     if title.ends_with([')', ']']) {
         let mut depth = 0_u32;
         for (at, c) in title.char_indices().rev() {
@@ -199,7 +199,8 @@ pub fn split_file_name(file_name: &str) -> Option<(String, String)> {
     (!artist.is_empty() && !title.is_empty()).then(|| (artist.to_owned(), title.to_owned()))
 }
 
-fn without_extension(file_name: &str) -> &str {
+/// A file's name without its extension.
+pub(crate) fn without_extension(file_name: &str) -> &str {
     match file_name.rsplit_once('.') {
         Some((stem, extension))
             if (1..=5).contains(&extension.len())

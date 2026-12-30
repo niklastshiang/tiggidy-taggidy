@@ -20,6 +20,59 @@
     <string name="suggestions_none">Seyirciden istek yok. Uygulama senin karar vermen gereken bir şey bulursa şarkı burada görünür.</string>
     <string name="log_sub">Uygulamanın şarkılarında neleri değiştirdiği.</string>
     <string name="log_none">Plak henüz boş. Uygulama bir şarkıyı değiştirir değiştirmez neyin ne zaman değiştiğini burada görürsün. Geri aldıkların buradan kaybolur.</string>
+    <string name="log_trashed">Yinelenen dosya çöp kutusuna taşındı: %1$s</string>
+    <string name="log_trash_gone">Artık çöp kutusunda değil.</string>
+    <string name="log_trash_back">Geri getir</string>
+    <string name="log_trash_back_song">Geri getir: %1$s</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d şarkı iki kez var</item>
+        <item quantity="other">%1$d şarkı iki kez var</item>
+    </plurals>
+    <string name="duplicates_card_text">Neyin kalacağına sen karar verirsin.</string>
+    <string name="duplicates_title">Yinelenen şarkılar</string>
+    <string name="duplicates_what">Aynı ses, aynı süre, aynı sürüm. Uygulama kendiliğinden hiçbir şey silmez.</string>
+    <string name="duplicates_none">Programda dublör yok. Yeni şarkılar, şarj sırasındaki bir çalışmanın ardından karşılaştırılır.</string>
+    <string name="duplicates_twice">İki kez var</string>
+    <string name="duplicates_albums">İki albümde</string>
+    <string name="duplicates_albums_hint">Biri silinirse bir albümde şarkı eksik kalır. Bu yüzden uygulama bir şey önermiyor.</string>
+    <string name="duplicates_kept">İkisi de tutuldu</string>
+    <string name="duplicates_kept_line">Uygulama bunları artık sormuyor.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d çift</item>
+        <item quantity="other">%1$d çift</item>
+    </plurals>
+    <string name="duplicates_show">Çiftleri göster</string>
+    <string name="duplicates_hide">Çiftleri gizle</string>
+    <string name="duplicates_ask_again">Yeniden sor</string>
+    <string name="duplicates_ask_again_song">Yeniden sor: %1$s</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Ses karşılaştırılmadı</string>
+    <string name="duplicates_which">Hangisi kalsın?</string>
+    <string name="duplicates_recommended">Önerilen</string>
+    <string name="duplicates_quality">Kalite</string>
+    <string name="duplicates_size">Boyut</string>
+    <string name="duplicates_album">Albüm</string>
+    <string name="duplicates_lyrics">Şarkı sözleri</string>
+    <string name="duplicates_bar">Ölçütler</string>
+    <string name="duplicates_since">Eklendi</string>
+    <string name="duplicates_hint">Ses aynı. Diğerini seçmek için bir dosyaya dokun.</string>
+    <string name="duplicates_hint_by_name">Ses karşılaştırılamadı, yalnızca başlık, sanatçı ve süre aynı. Karar vermeden önce ikisini de dinle.</string>
+    <string name="duplicates_keep_both">İkisini de tut</string>
+    <string name="duplicates_keep_all">Hepsini tut</string>
+    <string name="duplicates_keep_one">Yalnızca bunu tut</string>
+    <string name="duplicates_changed">Dosyalardan biri değişti ya da şu anda işleniyor. Hiçbir şey taşınmadı.</string>
+    <string name="duplicates_failed">Android dosyayı taşımadı. Dosya olduğu yerde.</string>
+    <string name="duplicates_trash">Çöp kutusuna taşı</string>
+    <string name="duplicates_trash_one">%1$s dosyası çöp kutusuna taşınsın mı?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">%1$d dosya çöp kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d dosya çöp kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s Android’in çöp kutusuna gider ve bir süre sonra oradan silinir. O zamana kadar günlükten geri getirebilirsin.</item>
+        <item quantity="other">%1$s Android’in çöp kutusuna gider ve bir süre sonra oradan silinir. O zamana kadar bunları günlükten geri getirebilirsin.</item>
+    </plurals>
+    <string name="duplicates_trash_playlists">Çalma listeleri çöp kutusundakileri artık bulamaz.</string>
     <string name="log_unreadable">Günlük okunamadı. Daha sonra yeniden aç.</string>
     <plurals name="log_more">
         <item quantity="one">Yalnızca en yeni %1$d değişiklik gösteriliyor.</item>
@@ -76,6 +129,120 @@
     <string name="leave_out_songs_hint">Tek bir şarkıyı kendi menüsünden hariç tutarsın.</string>
     <string name="leave_out_bring_back">Geri getir</string>
     <string name="leave_out_bring_back_song">Geri getir: %1$s</string>
+    <string name="tile_backup">Yedek</string>
+    <string name="tile_backup_none">Henüz kaydedilmedi</string>
+    <string name="tile_backup_last">Son kayıt: %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d klasör hâlâ açık</item>
+        <item quantity="other">%1$d klasör hâlâ açık</item>
+    </plurals>
+    <string name="backup_save_title">Yedekle</string>
+    <string name="backup_save_text">Uygulamada verdiğin tüm kararlar tek bir dosyada. Nereye konacağını sen seçersin. Uygulama onu hiçbir yere göndermez.</string>
+    <string name="backup_key">AcoustID anahtarını da yedekle</string>
+    <string name="backup_key_sub">O zaman yedeğe bir parola gerekir</string>
+    <string name="backup_password">Parola</string>
+    <string name="backup_password_again">Parola bir kez daha</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">En az %1$d karakter.</item>
+        <item quantity="other">En az %1$d karakter.</item>
+    </plurals>
+    <string name="backup_password_differs">İki parola birbirinden farklı.</string>
+    <string name="backup_password_hint">Aklında iyi tut: Parola olmadan bu yedeği kimse açamaz, biz bile.</string>
+    <string name="backup_save">Yedeği kaydet</string>
+    <string name="backup_saved">Yedek kaydedildi.</string>
+    <string name="backup_not_saved">Yedek kaydedilemedi. Onun için başka bir yer seç.</string>
+    <string name="backup_restore">Geri yükle</string>
+    <string name="backup_restore_text">Önce dosyada ne olduğunu gösterir. Müzik dosyaların değişmez.</string>
+    <string name="backup_open">Yedeği aç</string>
+    <string name="backup_failed">Olmadı. Müzik dosyaların değişmedi.</string>
+    <string name="backup_not_restored">Yedek geri yüklenemedi. Her şey eskisi gibi.</string>
+    <string name="backup_undone">Her şey yeniden geri yüklemeden önceki gibi.</string>
+    <string name="backup_busy">Bir dakika…</string>
+    <string name="backup_in_title">İçinde ne var</string>
+    <string name="backup_in_settings">Ayarların</string>
+    <string name="backup_in_settings_sub">Ölçütler, kapaklar, çalışma, görünüm</string>
+    <string name="backup_in_left_out">Hariç tuttukların</string>
+    <string name="backup_in_left_out_sub">Klasörler ve seçilen şarkılar</string>
+    <string name="backup_in_songs">Şarkılarına ait olanlar</string>
+    <string name="backup_in_songs_sub">Tanımlanan şarkılar, kendi seçtiğin kapaklar ve tempolar, reddedilen öneriler, tuttuğun yinelenenler</string>
+    <string name="backup_out_title">İçinde ne yok</string>
+    <string name="backup_out_music">Müzik, kapaklar ve şarkı sözleri</string>
+    <string name="backup_out_music_sub">Müzik klasörlerini .lrc dosyalarıyla birlikte kendin kopyala</string>
+    <string name="backup_out_undo">“Geri al” için verilerin</string>
+    <string name="backup_out_undo_sub">Bu telefondaki dosyalara aitler</string>
+    <string name="backup_back_all">Her şey geri geldi</string>
+    <string name="backup_back_almost">Neredeyse her şey geri geldi</string>
+    <string name="backup_back_text">Yedek geri yüklendi (%1$s). Müzik dosyaların değişmedi.</string>
+    <string name="backup_missing_title">Hâlâ eksik olanlar</string>
+    <string name="backup_connect_sub">Eski telefonda bağlıydı</string>
+    <string name="backup_connect">Bağla</string>
+    <string name="backup_folder_open_sub">O zamana kadar “Önce sor” geçerli</string>
+    <string name="backup_choose_folder">Klasör seç</string>
+    <string name="backup_choose_folder_for">Klasör seç: %1$s</string>
+    <string name="backup_choose_title">%1$s burada nerede?</string>
+    <string name="backup_choose_text">Onun yerine seçtiğin klasör hariç tutulur.</string>
+    <string name="backup_choose_gone">Bu klasör artık yok</string>
+    <string name="backup_choose_none">Uygulama henüz içinde şarkı olan bir klasör görmüyor.</string>
+    <string name="backup_waiting_sub">Telefona gelir gelmez kendiliğinden eklenirler</string>
+    <string name="backup_waiting_show">Göster</string>
+    <string name="backup_waiting_hide">Gizle</string>
+    <string name="backup_undo_title">Eskisi daha mı iyiydi?</string>
+    <string name="backup_undo_text">Uygulama, geri yüklemeden önce bu telefonun nasıl ayarlandığını aklında tuttu.</string>
+    <string name="backup_undo">Geri al</string>
+    <string name="backup_of">Yedek: %1$s</string>
+    <string name="backup_from">Sürüm %1$s, %2$s</string>
+    <string name="backup_locked">Sürüm %1$s, parolalı</string>
+    <string name="backup_unlock_title">Yedeğin parolası</string>
+    <string name="backup_unlock_text">Bunu yedeklerken belirledin.</string>
+    <string name="backup_wrong">Parola doğru değil.</string>
+    <string name="backup_unlock">Devam</string>
+    <string name="backup_all_settings">Tüm ayarlar</string>
+    <string name="backup_all_settings_sub">Bu telefondakilerin yerini alır.</string>
+    <string name="backup_all_settings_mode">Bu telefondakilerin yerini alır, “%1$s” dahil.</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">Bu sürüm %1$d ayarı tanımıyor, o dışarıda kalıyor.</item>
+        <item quantity="other">Bu sürüm %1$d ayarı tanımıyor, onlar dışarıda kalıyor.</item>
+    </plurals>
+    <string name="backup_with_key">Anahtar da geliyor</string>
+    <string name="backup_connect_later">Sonra yeniden bağla</string>
+    <string name="backup_folder_here">Burada da var</string>
+    <string name="backup_folder_not_here">Burada yok</string>
+    <string name="backup_folder_chosen">Buradaki yeri: %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d seçilen şarkı</item>
+        <item quantity="other">%1$d seçilen şarkı</item>
+    </plurals>
+    <string name="backup_single_found">Bulunan: %1$d</string>
+    <string name="backup_open_note">Açık bir klasör olduğu sürece uygulama “Önce sor” ayarında kalır. Böylece hariç tuttuğun şarkılara yazmaz.</string>
+    <string name="backup_songs_title">Şarkılar</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">Bulunan: %1$d / %2$d</item>
+        <item quantity="other">Bulunan: %1$d / %2$d</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Şimdi başka klasörlerde olsalar bile</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d tanesi henüz burada değil</item>
+        <item quantity="other">%1$d tanesi henüz burada değil</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">Uygulama, sen kopyalayana kadar bunları aklında tutar</string>
+    <string name="backup_songs_none">Hiçbir şarkı için geri yüklenecek bir şey yok</string>
+    <string name="backup_cancel">İptal</string>
+    <string name="backup_newer_title">Bu yedek uygulamandan daha yeni</string>
+    <string name="backup_newer_text">Yedeğin sürümü %1$s, buradaki sürüm %2$s. Önce uygulamayı güncelle. O zamana kadar burada her şey olduğu gibi kalır.</string>
+    <string name="backup_newer_get">Yeni sürümü al</string>
+    <string name="backup_damaged_title">Bu dosya hasarlı</string>
+    <string name="backup_damaged_text">Bir bölümü eksik, belki tam kopyalanmadı. Hiçbir şey değiştirilmedi.</string>
+    <string name="backup_not_one_title">Bu bir yedek değil</string>
+    <string name="backup_not_one_text">Dosya Tiggidy Taggidy’den gelmiyor. Hiçbir şey değiştirilmedi.</string>
+    <string name="backup_unreadable_title">Bu dosya okunamıyor</string>
+    <string name="backup_unreadable_text">Belki bir bulutta duruyor ve ağ yok. Hiçbir şey değiştirilmedi.</string>
+    <string name="backup_no_songs_title">Uygulama şarkılarını göremiyor</string>
+    <string name="backup_no_songs_text">Onları yeniden bulmak için müziğine erişmesi gerekiyor. Buna Android ayarlarından izin verirsin. Hiçbir şey değiştirilmedi.</string>
+    <string name="backup_open_other">Başka dosya aç</string>
+    <string name="backup_welcome_title">Daha önce tanışmış mıydık?</string>
+    <string name="backup_welcome_text">Eski telefonundan bir yedekle kaldığın yerden devam edersin.</string>
+    <string name="backup_welcome_hint">Android önce müziğine erişim izni ister, böylece uygulama şarkılarını yeniden bulur. Kurulumun kalanı sonra gelir.</string>
+    <string name="backup_welcome_without">Yedek olmadan başla</string>
     <string name="song_leave_out">Bu şarkıyı hariç tut</string>
     <string name="song_leave_out_hint">Artık gösterme ve dokunma. Dosya kalır.</string>
 
@@ -994,8 +1161,29 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Hakkında</string>
     <string name="settings_licences_sub">Uygulama, kitaplıkları ve modeller</string>
+    <string name="about_join">Sen de katıl</string>
+    <string name="about_report">Hata bildir</string>
+    <string name="about_report_sub">GitHub’ı açar, sürüm ve telefon modeli doldurulmuş olur</string>
+    <string name="about_report_text">Sürüm: %1$s\nTelefon: %2$s\nAndroid: %3$s</string>
     <string name="settings_report_title">Çeviri hatası bildir</string>
     <string name="settings_report_sub">Türkçe metinleri bir yapay zekâ çevirdi. Kulağa yanlış gelen bir şey mi var? GitHub’da yaz.</string>
+    <string name="about_source">GitHub’daki kaynak kodu</string>
+    <string name="about_source_sub">Hepsi açık, GPL 3.0 lisansıyla</string>
+    <string name="about_telegram">Telegram kanalı</string>
+    <string name="about_telegram_sub">@tshia_ng yeni bir sürüm çıkınca haber verir</string>
+    <string name="about_thanks">Teşekkürler</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Başlıklar, albümler, yıllar ve türler</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Kapaklar</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Zamanlı şarkı sözleri</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Şarkıları sesinden tanır</string>
+    <string name="about_ai">Yapay zekâyla yapıldı</string>
+    <string name="about_tokens">%1$s milyar token</string>
+    <string name="about_tokens_what">Claude 1 ile %1$d arasındaki sürümler için bu kadar harcadı. %2$d %% kadarı, önbellekten defalarca okunan bağlam.</string>
+    <string name="about_tokens_until">Sayım tarihi: %1$s. Buluttaki çalışma dahil değil, yani gerçekte daha fazla.</string>
     <string name="licences_title">Lisanslar</string>
     <string name="licences_app">Bu uygulama</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1344,10 +1532,9 @@
     </plurals>
     <string name="setup_mode_not_saved">Seçim kaydedilemedi. Yeniden dene.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Sürüm %1$d yenilikleri</string>
+    <string name="news_label">Sürüm %1$s yenilikleri</string>
     <string name="news_tick">Sonraki güncellemeden sonra yine haber ver</string>
     <string name="news_close">Anladım</string>
-    <string name="news_settings_title">Yenilikler</string>
     <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
     <string name="news_settings_switch_sub">Bir sürümü ilk açtığında bir pencere yenilikleri anlatır</string>
     <string name="news_settings_open">Neler yeni</string>
@@ -1384,6 +1571,15 @@
     <string name="news_11_3_text">Adı Kiril harfleriyle yazılan sanatçıların ve şarkıların artık Z’den sonra kendi harfleri var.</string>
     <string name="news_11_4_title">Kulağa yanlış gelen bir şey mi var?</string>
     <string name="news_11_4_text">Metinleri bir yapay zekâ yazdı ve çevirdi. Neyin yanlış olduğunu ayarlarda, “Hakkında” altındaki “Çeviri hatası bildir” ile söyle.</string>
+    <string name="news_12_0_catcher">Yeni kıyafet, hazır bavul</string>
+    <string name="news_12_0_1_title">Yeni görünüm</string>
+    <string name="news_12_0_1_text">Daha yuvarlak bir yazı tipi, hareket eden karolar ve bir yerden diğerine sakince kayan bir çubuk. Android’in animasyonlarını kapattıysan her şey yerinde durur.</string>
+    <string name="news_12_0_2_title">Yeni telefona doğru</string>
+    <string name="news_12_0_2_text">Ayarlardaki “Yedek”, ayarlarını ve şarkıların için verdiğin kararları tek bir dosyaya koyar. Dosyayı yeni telefonda aç, kaldığın yerden devam et. Müziği kendin kopyalarsın.</string>
+    <string name="news_12_0_3_title">Yinelenen şarkılar</string>
+    <string name="news_12_0_3_text">Uygulama onları sesinden tanır ve “Öneriler” altında gösterir. Hangi dosyanın kalacağına sen karar verirsin. Diğeri Android’in çöp kutusuna gider.</string>
+    <string name="news_12_0_4_title">Bir ayarı bul</string>
+    <string name="news_12_0_4_text">Ayarlarda büyütece dokun ve aradığını yaz. Onu hemen orada değiştirebilirsin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>
@@ -1402,4 +1598,72 @@
     <string name="news_7_2_text">Her değişikliği “önce → sonra” olarak görür, istediklerini işaretlersin.</string>
     <string name="news_7_3_title">Bir kez açmak yeter</string>
     <string name="news_7_3_text">GrapheneOS’in yeni sürümleri, uygulamanın ancak açıldıktan sonra yazmasına izin veriyor. Yeni indirmelerden sonra bir bildirim bunu hatırlatır.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: ritim kayboldu"</item>
+        <item>"[    0.013] mixer: bas izin verilenden ağır"</item>
+        <item>"[    0.021] HATA 0x00000808: nakarat.so"</item>
+        <item>"[    0.034] bellek: dile dolanan şarkı durdurulamıyor"</item>
+        <item>"[    0.055] kapak: 11 pikselin 11’i alındı"</item>
+        <item>"[    0.089] UYARI: sistemde bilinmeyen dansçı"</item>
+        <item>"[    0.144] ruh hali: neşeli → PANİK"</item>
+        <item>"[    0.233] firewall: şarkıya eşlik etti"</item>
+        <item>"[    0.377] cekirdek: 3. kıta bulunamadı"</item>
+        <item>"[    0.610] SİSTEM DURDU"</item>
+    </string-array>
+    <string name="egg_title">ETİKETLENDİN</string>
+    <string-array name="egg_hack">
+        <item>&gt; prova odasından bağlantı … açık</item>
+        <item>&gt; parola “1234ritim” … doğru</item>
+        <item>&gt; utandıran favori şarkılar … 47 bulundu</item>
+        <item>&gt; tüm kapaklar kediye dönüşüyor …</item>
+    </string-array>
+    <string name="egg_fooled">Kandırdım!</string>
+    <string name="egg_fooled_line">Her şey yerli yerinde. Şarkıların iyi.</string>
+    <string name="egg_ended">Şakaydı. Şarkıların iyi.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Ayarlarda ara</string>
+    <string name="settings_search_hint">Bir ayar bul</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d ayar</item>
+        <item quantity="other">%1$d ayar</item>
+    </plurals>
+    <string name="settings_search_none">“%1$s” hiçbir ayarda geçmiyor</string>
+    <string name="settings_search_none_songs">Şarkıları “Şarkılar” bölümündeki büyüteçle ararsın.</string>
+    <string name="settings_cover_limit_note">“Büyük kapakları küçült” açık olduğu sürece geçerlidir.</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">şarkıcı grup müzisyen yorumcu</string>
+    <string name="find_year">tarih çıkış yayın</string>
+    <string name="find_track">parça numarası konum sıra</string>
+    <string name="find_disc">CD disk</string>
+    <string name="find_cover">resim görsel artwork albüm kapağı</string>
+    <string name="find_cover_size">resim artwork boyut çözünürlük piksel depolama alanı</string>
+    <string name="find_genre">tarz stil müzik</string>
+    <string name="find_mood">duygu his mood</string>
+    <string name="find_bpm">tempo ritim hız</string>
+    <string name="find_loudness">ses düzeyi ReplayGain yüksek kısık</string>
+    <string name="find_lyrics">karaoke söz metin lyrics zamanlama</string>
+    <string name="find_quality">bit hızı bitrate MP3 kayıpsız</string>
+    <string name="find_models">depolama alanı indirme yapay zekâ Wi-Fi</string>
+    <string name="find_mode">otomatik elle öneriler izin</string>
+    <string name="find_existing">eski kitaplık arşiv hepsi pil</string>
+    <string name="find_interval">saat zaman aralık sıklık pil arka plan</string>
+    <string name="find_metered">Wi-Fi internet kota mobil veri dolaşım 5G</string>
+    <string name="find_leave_out">yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
+    <string name="find_acoustid">parmak izi tanıma Shazam hesap anahtar</string>
+    <string name="find_colours">tema tasarım renk koyu açık vurgu</string>
+    <string name="find_grouping">sırala liste görünüm sıra</string>
+    <string name="find_backup">yedekleme dışa aktar içe aktar taşı yeni telefon kaydet geri yükle dosya parola şifre</string>
+    <string name="find_undo">depolama alanı geri yükle geçmiş</string>
+    <string name="find_running">durum ilerleme arka plan pil</string>
+    <string name="find_setup">izin erişim yetki</string>
+    <string name="find_battery">güç batarya arka plan izin</string>
+    <string name="find_news">sürüm güncelleme değişiklikler</string>
+    <string name="find_licences">açık kaynak kod hukuk lisans kitaplıklar</string>
+    <string name="find_report">sorun çökme bug geri bildirim yardım</string>
+    <string name="find_texts">çeviri dil yazım yanlışı ifade</string>
+    <string name="find_telegram">haber iletişim sohbet</string>
+    <string name="find_sources">kaynak veritabanı veri teşekkür</string>
 </resources>

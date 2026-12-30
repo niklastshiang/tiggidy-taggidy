@@ -30,7 +30,7 @@ class NewsControllerTest {
     private val libraryPrefs = context.getSharedPreferences("lib-test", Context.MODE_PRIVATE)
     private var finished = true
 
-    private fun entry(release: Int) = NewsEntry(release, 0, emptyList())
+    private fun entry(release: Int) = NewsEntry(ReleaseNumber(release, 0), 0, emptyList())
 
     private val entries = listOf(entry(7), entry(8), entry(9))
 
@@ -62,7 +62,7 @@ class NewsControllerTest {
         )
     }
 
-    private fun NewsController.releases() = shown.value?.entries?.map { it.release }
+    private fun NewsController.releases() = shown.value?.entries?.map { it.release.major }
 
     private fun opened() = NewsStore(newsPrefs).opened
 

@@ -66,6 +66,9 @@ class SettingsController(
     private val actions: SettingsActions,
     private val fixes: FixTracker,
 ) {
+    /** The settings' search; it changes nothing by itself and is written nowhere. */
+    val search = SettingsSearch()
+
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<SettingsState?>(null)
 
@@ -84,6 +87,8 @@ class SettingsController(
         scope.launch {
             for (request in requests) {
                 built.value = withContext(io) { buildSettingsState(read()) }.withAcoustIdNotes()
+                // A restored backup may have brought others (SPEC-backup 13).
+                chosenColours.value = ColourChoice(store.colours, store.colourBlock)
             }
         }
     }
@@ -134,6 +139,8 @@ class SettingsController(
         scope.launch {
             val current = withContext(io) { store.writeMode }
             if (mode == current) {
+                // "Ask first", which only held until now, is the owner's word (SPEC-backup 11).
+                withContext(io) { if (store.modeHeld) store.storeWriteMode(mode) }
                 synchronized(lock) { if (ticket == generation) asking = null }
                 return@launch
             }

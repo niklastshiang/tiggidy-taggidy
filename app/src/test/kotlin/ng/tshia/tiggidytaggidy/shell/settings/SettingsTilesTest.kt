@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -50,6 +51,7 @@ class SettingsTilesTest {
             "Genre, mood",
             "AcoustID",
             "Look",
+            "Backup",
             "Undo",
             "What is running",
             "Setup",
@@ -83,6 +85,7 @@ class SettingsTilesTest {
                 "Models ready",
                 "Not connected",
                 "Original, by week",
+                "Not saved yet",
                 "Takes ${size(216_000_000L)}",
                 "The studio is quiet",
                 "Not allowed: 1",
@@ -112,6 +115,7 @@ class SettingsTilesTest {
                 listOf(SettingsPlace.LEAVE_OUT),
                 listOf(SettingsPlace.GENRE_MOOD, SettingsPlace.ACOUSTID),
                 listOf(SettingsPlace.LOOK),
+                listOf(SettingsPlace.BACKUP),
                 listOf(SettingsPlace.UNDO, SettingsPlace.RUNNING),
                 listOf(SettingsPlace.SETUP, SettingsPlace.ABOUT),
             ),
@@ -244,4 +248,17 @@ class SettingsTilesTest {
             everySetting().copy(leftOutFolders = 0, leftOutSongs = 2) to "2 songs",
             everySetting().copy(leftOutFolders = 2, leftOutSongs = 1) to "2 folders and 1 song",
         )
+
+    @Test
+    fun theBackupsLineNamesAnOpenFolderFirstThenTheDayOfTheLastOne() {
+        val day = 1_798_466_400_000
+        val app = RuntimeEnvironment.getApplication()
+        val written = DateUtils.formatDateTime(app, day, DateUtils.FORMAT_SHOW_DATE)
+        assertLines(
+            SettingsPlace.BACKUP,
+            everySetting().copy(backupSaved = day) to "Last saved on $written",
+            everySetting().copy(backupSaved = day, openFolders = 1) to "1 folder still open",
+            everySetting().copy(openFolders = 2) to "2 folders still open",
+        )
+    }
 }

@@ -1,16 +1,25 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.TrackGain
+import ng.tshia.tiggidytaggidy.duplicates.SoundPrintMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.tempo.Heard
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 /** What a chain without the measuring steps still does for their memories. */
 @RunWith(RobolectricTestRunner::class)
@@ -56,6 +65,27 @@ class FollowingExtrasTest {
         extras.written(song, before, null, null)
         assertEquals(listOf<FileStamp?>(null), told)
         assertEquals(emptyList<Triple<Uri, FileStamp, FileStamp>>(), followed)
+    }
+
+    @Test
+    fun whatTheChargerMeasuredGoesAlongWithTheLookupsWrite() {
+        val context = RuntimeEnvironment.getApplication()
+        val name = "following-extras-${System.nanoTime()}.db"
+        val db = QueueDatabase(context, name)
+        try {
+            val gain = Measured.Loudness(TrackGain(-650, 900_000u))
+            TempoMemory(db).remember(song.uri, before, Heard.Measured(98.0))
+            LoudnessMemory(db).remember(song.uri, before, gain)
+            SoundPrintMemory(db).remember(song.uri, before, byteArrayOf(1, 2, 3, 4))
+            FollowingExtras(others, measuredFollow(db)).written(song, before, after, null)
+            assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(song.uri, after).heard)
+            assertEquals(gain, LoudnessMemory(db).recall(song.uri, after))
+            assertTrue(SoundPrintMemory(db).knows(song.uri, after))
+            assertFalse(SoundPrintMemory(db).knows(song.uri, before))
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
@@ -30,6 +31,7 @@ enum class SettingsPlace(@param:StringRes val title: Int, val wide: Boolean = fa
     GENRE_MOOD(R.string.tile_genre_mood),
     ACOUSTID(R.string.settings_acoustid_title),
     LOOK(R.string.tile_look, wide = true),
+    BACKUP(R.string.tile_backup, wide = true),
     UNDO(R.string.settings_undo_title),
     RUNNING(R.string.tile_running),
     SETUP(R.string.settings_setup_title),
@@ -114,6 +116,7 @@ internal fun SettingsPlace.line(state: SettingsState, details: StatusDetails?): 
                 },
                 stringResource(state.colours.label),
             )
+        SettingsPlace.BACKUP -> backupLine(state.openFolders, state.backupSaved)
         SettingsPlace.UNDO ->
             if (state.hasUndoData) {
                 stringResource(
@@ -145,6 +148,20 @@ private fun leftOutLine(folders: Int, songs: Int): String {
         else -> stringResource(R.string.tile_leave_out_none)
     }
 }
+
+/** That folders of the restored backup are [open], or the day of the last one [saved]. */
+@Composable
+private fun backupLine(open: Int, saved: Long?): String =
+    when {
+        open > 0 -> pluralStringResource(R.plurals.tile_backup_open, open, open)
+        saved != null -> stringResource(R.string.tile_backup_last, dayText(saved))
+        else -> stringResource(R.string.tile_backup_none)
+    }
+
+/** The day of [millis], with the year only when it is another one. */
+@Composable
+internal fun dayText(millis: Long): String =
+    DateUtils.formatDateTime(LocalContext.current, millis, DateUtils.FORMAT_SHOW_DATE)
 
 /** Where the models of [rows] stand together: a failure first, then what is still to come. */
 @StringRes

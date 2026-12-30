@@ -4,22 +4,22 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
-import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.Place
+import ng.tshia.tiggidytaggidy.shell.backup.BackupController
+import ng.tshia.tiggidytaggidy.shell.backup.BackupRoute
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
-import ng.tshia.tiggidytaggidy.shell.parts.openPage
-import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
@@ -33,7 +33,8 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * [onWhatIsNew] the news window. [details] is the state holder of the section "What the app is
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
  * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [counts] and
- * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out".
+ * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Leave out", [backup] the one
+ * of the page "Backup".
  */
 @Composable
 fun SettingsRoute(
@@ -50,9 +51,21 @@ fun SettingsRoute(
     counts: BarCounts = BarCounts(),
     onPlace: (Place) -> Unit = {},
     leaveOut: LeaveOutController? = null,
+    backup: BackupController? = null,
 ) {
     if (place == SettingsPlace.LEAVE_OUT && leaveOut != null) {
         LeaveOutRoute(leaveOut, onBack, onTop, modifier)
+        return
+    }
+    if (place == SettingsPlace.BACKUP && backup != null) {
+        ComesToFrontEffect(onTop) { controller.reload() }
+        val settings by controller.state.collectAsState()
+        // A restored backup changes the settings, which the theme and the tiles follow.
+        val changes = backup.state.collectAsState().value.changes
+        LaunchedEffect(changes) { if (changes > 0) controller.reload() }
+        // A build without the app's key cannot connect.
+        val connect = { onOpen(SettingsPlace.ACOUSTID) }.takeIf { settings?.acoustId != null }
+        BackupRoute(backup, onBack, connect, onTop, modifier)
         return
     }
     val shownDetails = details.takeIf { place == null || place == SettingsPlace.RUNNING }
@@ -98,14 +111,7 @@ fun SettingsRoute(
             { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         }
     val shown = state ?: return
-    if (place == null) {
-        SettingsTiles(shown, onOpen, modifier, doing, counts, onPlace, onTop)
-        return
-    }
-    val language = screenLocale.language
-    SettingsPage(
-        place,
-        shown,
+    val actions =
         PageActions(
             bar = controller::setOnBar,
             coverFill = controller::setCoverFill,
@@ -139,27 +145,39 @@ fun SettingsRoute(
                     remove = controller::removeAcoustId,
                 ),
             licences = onLicences,
-            report = {
-                val _ = openPage(context, reportPage(language, BuildConfig.VERSION_NAME))
-            },
             cleanUp = onCleanUp,
             newsWanted = controller::setNewsWanted,
             whatIsNew = onWhatIsNew,
-        ),
+        )
+    val search = controller.search
+    if (place == null) {
+        SettingsTiles(
+            shown,
+            onOpen,
+            modifier,
+            doing,
+            counts,
+            onPlace,
+            onTop,
+            search,
+            actions,
+            modeSwitch,
+        )
+        return
+    }
+    SettingsPage(
+        place,
+        shown,
+        actions,
         onBack,
         modifier,
         modeSwitch,
         doing,
+        onTop,
+        search.ringed,
+        search::ringShown,
     )
 }
-
-/**
- * GitHub's form for a mistake in the texts (`.github/ISSUE_TEMPLATE/translation.yml`), with what
- * the app knows filled in. Nothing is sent before the owner sends the form there.
- */
-internal fun reportPage(language: String, version: String): String =
-    "https://github.com/niklastshiang/tiggidy-taggidy/issues/new?template=translation.yml" +
-        "&language=$language&version=$version"
 
 /** How often a key waiting for its approval is asked about while the settings are shown. */
 private const val ACOUSTID_EVERY_MILLIS = 3_000L

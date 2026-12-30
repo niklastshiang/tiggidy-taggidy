@@ -232,7 +232,8 @@ class ListLastRunAskTest {
         controller.dismissTakeBackRun()
         hold!!.countDown()
         joinIo()
-        val after = controller.state.value!!.accept
+        // The dismissal reaches the state on its own; the list has been read by now.
+        val after = await { it.takeBack == null }.accept
         assertNull(after.takeBack)
         assertNull(after.takeBackList)
     }

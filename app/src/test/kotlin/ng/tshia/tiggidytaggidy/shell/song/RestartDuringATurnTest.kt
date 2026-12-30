@@ -5,16 +5,27 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.backup.BackupContent
+import ng.tshia.tiggidytaggidy.backup.BackupHead
+import ng.tshia.tiggidytaggidy.backup.BackupSettings
+import ng.tshia.tiggidytaggidy.backup.BackupSong
+import ng.tshia.tiggidytaggidy.backup.Restore
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.duplicates.TrashedFile
+import ng.tshia.tiggidytaggidy.duplicates.TrashedFiles
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.identify.AcoustIdKeys
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
+import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryRun
 import ng.tshia.tiggidytaggidy.library.LrcFile
@@ -49,8 +60,10 @@ import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.shell.duplicates.readBackIn
 import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -320,6 +333,34 @@ class RestartDuringATurnTest {
         }
 
     @Test
+    fun aSongThatWentToTheTrashAndCameBackDuringATurnIsNotEndedByIt() {
+        // SPEC-duplicates 19: the turn took the song before it went, and ends after it is back.
+        var looks = 0
+        val outcome =
+            run(
+                SongSink {
+                    looks++
+                    if (looks == 1) {
+                        rememberTheOldMiss()
+                        queue.remove(song)
+                        val trashed = TrashedFiles(db)
+                        trashed.ask(listOf(TrashedFile(uri, "T", null, "Music/track1.mp3")), 1)
+                        trashed.back(trashed.all().single().id)
+                        runBlocking { readBackIn(db, source, listOf(uri)) {} }
+                        clock += 2_000
+                    }
+                    SinkResult.DONE
+                },
+            )
+        outcome as RunOutcome.HandedOver
+        assertEquals("not an ended song", 0, outcome.done)
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertTrue("it is work left", theSongIsWorkLeft())
+        assertTrue("what the old turn learned is gone", !theOldMissIsRemembered())
+        assertEquals("no news to the owner", emptySet<Uri>(), queue.unseen())
+    }
+
+    @Test
     fun aSongTheRunSkippedOrThatThrewIsLeftQueuedByATapToo() = forEachTap { which ->
         for (answer in
             listOf<suspend () -> SinkResult>(
@@ -407,5 +448,85 @@ class RestartDuringATurnTest {
         )
         assertEquals(null, words.of(uri))
         assertEquals(Recalled.New, identities.recall(uri, shown))
+    }
+
+    /** A backup says what the song is, that its cover is his, and its tempo (SPEC-backup 13). */
+    private fun restoreABackup() {
+        fun prefs(name: String) = context.getSharedPreferences("restart-$name", 0)
+        val store =
+            SettingsStore(
+                prefs("settings"),
+                ExistingSongsStore(prefs("library")),
+                CheckIntervalStore(prefs("library")),
+                setupFinished = { true },
+            )
+        val media =
+            object : MediaSource by source {
+                override fun rowsModifiedAbove(volume: String, generation: Long?) =
+                    source.rowsModifiedAbove(volume, generation).map { it.copy(stamp = shown) }
+
+                override fun readable() = true
+            }
+        val said =
+            BackupSong(
+                song.relativePath,
+                song.displayName,
+                shown.size,
+                song.durationMs,
+                identity = identityToJson(match),
+                ownCover = true,
+                tempo = 90u,
+            )
+        val settings = BackupSettings(store) {}
+        Restore(db, media, store, settings, AcoustIdKeys(prefs("acoustid")), words)
+            .restore(BackupHead("12.0", 1), BackupContent(songs = listOf(said)))
+    }
+
+    private fun assertRestored() {
+        assertEquals(Recalled.Found(match), identities.recall(uri, shown))
+        assertEquals(CoverRecalled.KeptByOwner, CoverMemory(db).recall(uri, shown))
+        assertEquals(90u, TempoMemory(db).recall(uri, shown).owners)
+    }
+
+    @Test
+    fun aBackupRestoredBeforeTheRunTakesTheSongIsWhatTheRunFinds() {
+        restoreABackup()
+        var looks = 0
+        run(
+            SongSink {
+                looks++
+                assertRestored()
+                SinkResult.DONE
+            },
+        )
+        assertEquals(1, looks)
+        assertEquals(QueueState.DONE, queue.state(song))
+        assertRestored()
+    }
+
+    @Test
+    fun aBackupRestoredWhileTheRunHasTheSongIsThereWhenTheRunLetsGo() {
+        run(
+            SongSink {
+                restoreABackup()
+                // The run stores what it learned before the restore, over what was restored.
+                rememberTheOldMiss()
+                CoverMemory(db).remember(uri, shown, CoverRecalled.NoneFound(1u, 20_000))
+                clock += 2_000
+                SinkResult.DONE
+            },
+        )
+        assertRestored()
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertTrue("it is work left", theSongIsWorkLeft())
+    }
+
+    @Test
+    fun aBackupRestoredAfterTheEndQueuesTheSongForTheNextRun() {
+        run(SongSink { SinkResult.DONE })
+        assertEquals(QueueState.DONE, queue.state(song))
+        restoreABackup()
+        assertRestored()
+        assertTrue(theSongIsWorkLeft())
     }
 }

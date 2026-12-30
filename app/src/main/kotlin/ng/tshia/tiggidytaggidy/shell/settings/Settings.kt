@@ -291,15 +291,35 @@ class SettingsStore(
             storeWriteMode(value)
         }
 
-    /** Stores [mode] and says whether the preferences took it (the commit's answer). */
-    fun storeWriteMode(mode: WriteMode): Boolean {
+    /**
+     * Whether "Ask first" only holds until a restored backup's folders are settled, and "Just do
+     * it" comes back then (SPEC-backup 11).
+     */
+    val modeHeld: Boolean
+        get() = prefs.getBoolean(MODE_HELD_KEY, false)
+
+    /** Holds "Just do it" back: "Ask first" until [releaseMode] or the owner's own tap. */
+    fun holdMode(): Boolean = storeWriteMode(WriteMode.MANUAL, held = true)
+
+    /** What [holdMode] held back comes back; nothing when the owner chose a mode since. */
+    fun releaseMode() {
+        if (modeHeld) storeWriteMode(WriteMode.AUTOMATIC)
+    }
+
+    /**
+     * Stores [mode] and says whether the preferences took it (the commit's answer). Whoever stores
+     * a mode ends its being [held].
+     */
+    fun storeWriteMode(mode: WriteMode, held: Boolean = false): Boolean {
         // Committed at once: the mode is the owner's consent, and a switch to "Ask first" must not
         // be lost to a process that dies before the preferences are written.
         val before = prefs.getString(WRITE_MODE_KEY, null)
+        val heldBefore = modeHeld
         var editor: SharedPreferences.Editor? = null
         prefs.edit(commit = true) {
             editor = this
             putString(WRITE_MODE_KEY, mode.name)
+            putHeld(held)
         }
         // The extension hides the commit's answer. Committing the same editor again answers
         // whether the disk now holds what memory holds (it tries the write again if it did not).
@@ -308,8 +328,13 @@ class SettingsStore(
         // and the screens say what is true until the preferences can be written.
         prefs.edit(commit = true) {
             if (before == null) remove(WRITE_MODE_KEY) else putString(WRITE_MODE_KEY, before)
+            putHeld(heldBefore)
         }
         return false
+    }
+
+    private fun SharedPreferences.Editor.putHeld(held: Boolean) {
+        if (held) putBoolean(MODE_HELD_KEY, true) else remove(MODE_HELD_KEY)
     }
 
     /**
@@ -344,6 +369,7 @@ class SettingsStore(
         const val COVER_LIMIT_KEY = "cover_limit"
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
+        const val MODE_HELD_KEY = "mode_held"
         const val NEWS_WANTED_KEY = "news_wanted"
         const val MANUAL_METERED_KEY = "manual_metered"
     }

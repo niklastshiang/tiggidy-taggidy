@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -109,35 +108,19 @@ class SettingsNewsTest {
         )
     }
 
+    /** Since release 12 the two rows come first on "About" and have no heading of their own. */
     @Test
-    fun theSwitchAndTheButtonAreTheLastSectionWithTheirOwnHeading() {
+    fun theButtonAndTheSwitchAreTheFirstRowsOfAbout() {
         show(wanted = true)
-        compose.onNodeWithText("News").performScrollTo()
-        val heading = compose.onNodeWithText("News").fetchSemanticsNode()
-        assertTrue(heading.config.getOrNull(SemanticsProperties.Heading) != null)
         compose.onNodeWithText("News after an update").performScrollTo().assertIsOn()
         compose.onNodeWithText("What is new").performScrollTo()
-        // "Last": the order down the screen is About, News, the switch, the button, and nothing
-        // that has a text lies below the button's own line.
-        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
-        assertTrue(top("About") < top("News"))
-        assertTrue(top("News") < top("News after an update"))
-        assertTrue(top("News after an update") < top("What is new"))
-        val lowest =
-            compose
-                .onAllNodesWithText("", substring = true, useUnmergedTree = true)
-                .fetchSemanticsNodes()
-                .filter { !it.boundsInRoot.isEmpty }
-                .maxOf { it.boundsInRoot.bottom }
-        val button =
-            compose
-                .onNodeWithText("Shows the news of this version again", useUnmergedTree = true)
-                .fetchSemanticsNode()
-                .boundsInRoot
-        assertTrue(
-            "something lies below the news section: $lowest, $button",
-            lowest <= button.bottom,
-        )
+        // Not the bounds: they are empty for what is scrolled off the screen.
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+        val heading = compose.onNodeWithText("About").fetchSemanticsNode()
+        assertTrue(heading.config.getOrNull(SemanticsProperties.Heading) != null)
+        assertTrue(top("About") < top("What is new"))
+        assertTrue(top("What is new") < top("News after an update"))
+        assertTrue(top("News after an update") < top("Join in"))
     }
 
     @Test

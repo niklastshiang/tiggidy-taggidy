@@ -1,6 +1,6 @@
 # Release checklist
 
-For every release (numbered 1, 2, 3 …). It grows with the product: a release that adds a feature
+For every release (numbered `<major>.<minor>`, ADR 0014). It grows with the product: a release that adds a feature
 that matters adds a line under "Tried by hand".
 
 ## Before the tag
@@ -13,21 +13,23 @@ that matters adds a line under "Tried by hand".
 - [ ] `docs/lessons.md` read through to the newest commit; a lesson seen twice is a rule.
 - [ ] One fresh-context subagent compared every document with the code; a second one reviewed the
       code changed since the last release. Their findings are fixed or listed as known.
-- [ ] `python3 scripts/ai_usage.py --record <device>` on every device that worked on it. The README
+- [ ] `python3 scripts/ai_usage.py --record <device>` on every device that worked on it, then
+      `--summary`. The README
       does not show the figures (owner, 2026-12-29).
-- [ ] The release number raised by one (`gradle.properties`, `core/Cargo.toml`, `core/fd/Cargo.toml`); the tests that hold `versionName` and
-      `versionCode` pass.
-- [ ] `tasks/release-<n>-notes.md` is final: the comment at its top no longer says DRAFT.
+- [ ] The owner said with the catcher whether it is a major or a minor release (ADR 0014); the number is raised (major: the
+      next major and `.0`; minor: the minor plus one) in `gradle.properties` as `<major>.<minor>` and in `core/Cargo.toml`
+      and `core/fd/Cargo.toml` as `<major>.<minor>.0`; the tests that hold `versionName` and `versionCode` pass.
+- [ ] `tasks/release-<major>.<minor>-notes.md` is final: the comment at its top no longer says DRAFT.
 - [ ] Once, before the first release by tag: the owner ran `python3 scripts/release_setup.py` where the key is (ADR 0013).
 
 ## The tag and the draft (ADR 0013)
 
 - [ ] The release commit is on `main`. The tag is `v` and the release number, with the title as its message:
-      `git tag -a v9 -m 'Release v9: <catcher>'`, then `git push origin v9`.
+      `git tag -a v11.0 -m 'Release 11.0: <catcher>'`, then `git push origin v11.0`.
 - [ ] In the run of `release.yml`, "check" and "build" are green; then the owner approves "sign" (Review deployments).
       It signs, compares the certificate with ADR 0006 and the number with the tag, and makes a draft release.
 - [ ] The draft's APK is the one tried below. If it fails: delete the draft and the tag
-      (`git push origin :v9`, `git tag -d v9`), mend it on `main`, set the tag again.
+      (`git push origin :v11.0`, `git tag -d v11.0`), mend it on `main`, set the tag again.
 
 ## Tried by hand, on the phone, with the draft's APK
 
@@ -114,6 +116,14 @@ that matters adds a line under "Tried by hand".
       at and is gone after leaving it.
 - [ ] The languages (release 11; SPEC-languages): the app's page in Android's settings offers the eleven languages; Polish and Ukrainian once
       each on the list, a song, the suggestions, the settings and a notification; "Report a mistake in the texts" opens GitHub's form.
+- [ ] The backup (release 12; SPEC-backup): saved, opened again on the same phone and on a fresh install; the preview counts the songs rightly; the
+      undo takes it back; no music file changed.
+- [ ] Songs that are there twice (release 12; SPEC-duplicates): two copies of a test song, after the check at the charger; one goes to the trash
+      and comes back from the log.
+- [ ] The settings' search (release 12; SPEC-settings-search): something found is switched there and shows so on its page.
+- [ ] The look (release 12; SPEC-rounder-font, SPEC-lively-look): the bar between all four places, slowly and with quick taps; tiles into their pages; Ukrainian
+      and German with large letters; animations switched off.
+- [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.
@@ -121,10 +131,10 @@ that matters adds a line under "Tried by hand".
 ## Publishing
 
 - [ ] What is new (release 7 on; SPEC-whats-new 8): the release has its entry in `shell/news/NewsEntries.kt` and its strings in
-      all eleven languages (`news_<release>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
+      all eleven languages (`news_<major>_<minor>_*`; releases up to 11 have `news_<major>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
       when the entry is missing once the number is bumped; the window is seen once on the phone after an update, and not
       after a fresh install.
-- [ ] The draft read once more: titled `Release v<n>: <catcher>`, the APK attached, the notes say what is new and what is known
+- [ ] The draft read once more: titled `Release <major>.<minor>: <catcher>`, the APK attached, the notes say what is new and what is known
       not to work. Then the owner presses "Publish release"; not a workflow, or the announcement does not start.
 - [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.
 - [ ] Obtainium finds the release and installs it (first public release: after the repository is

@@ -10,9 +10,31 @@ plugins {
     alias(libs.plugins.rust.android)
 }
 
-// The release number (gradle.properties). versionName is the release number itself; versionCode
-// is the release number + 1, because Android requires a positive versionCode and Day 1 is 0.
-val releaseNumber = providers.gradleProperty("tiggidy.version").get().toInt()
+// The release number (gradle.properties), `<major>.<minor>` (ADR 0014). versionName is the number
+// itself; versionCode is versionCodeOf, the same rule as in `scripts/release.py` and the app's
+// `ReleaseNumber`.
+val releaseName = providers.gradleProperty("tiggidy.version").get()
+val releaseNumber =
+    requireNotNull(Regex("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)").matchEntire(releaseName)) {
+            "tiggidy.version is not <major>.<minor>: $releaseName"
+        }
+        .groupValues
+        .drop(1)
+        .map(String::toInt)
+
+// Releases up to 11.0 have the major number plus one, as published (Android wants a positive code
+// and Day 1 is 0); every later one has major * 1000 + minor.
+fun versionCodeOf(major: Int, minor: Int): Int {
+    require(minor in 0..999 && (minor == 0 || major >= 12)) { "no release number: $major.$minor" }
+    return if (major <= 11 && minor == 0) major + 1 else major * 1000 + minor
+}
+
+listOf((11 to 0) to 12, (12 to 0) to 12000, (12 to 1) to 12001, (12 to 34) to 12034).forEach {
+    (number, code) ->
+    check(versionCodeOf(number.first, number.second) == code) {
+        "versionCodeOf(${number.first}, ${number.second}) is not $code"
+    }
+}
 
 // A build for the x86_64 emulator (owner, 2026-11-30): `-Ptiggidy.emulator=true` adds x86_64 next
 // to arm64, because the arm64-only APK crashes at start under the emulator's ARM translation
@@ -39,8 +61,8 @@ android {
         applicationId = "ng.tshia.tiggidytaggidy"
         minSdk = 36
         targetSdk = 37
-        versionCode = releaseNumber + 1
-        versionName = releaseNumber.toString()
+        versionCode = versionCodeOf(releaseNumber[0], releaseNumber[1])
+        versionName = releaseName
         // The app's own AcoustID key (SPEC-identify decision 2), from ~/.gradle/gradle.properties
         // outside the repository like the signing key; empty without it (CI, a fresh clone),
         // which hides the settings' AcoustID section. Never printed.

@@ -4,6 +4,9 @@ import android.net.Uri
 import androidx.work.WorkManager
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.backup.RestoreStep
+import ng.tshia.tiggidytaggidy.backup.RestoreSteps
+import ng.tshia.tiggidytaggidy.backup.StepKind
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -11,6 +14,8 @@ import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.settings.Grouping
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -97,6 +102,21 @@ class TiggidyAppTest {
             }
         }
         assertEquals(1, asked)
+    }
+
+    @Test
+    fun theStartFinishesTheSettingsOfARestoreThatADyingProcessLeftBehind() {
+        runBlocking { app.catchUpJob.join() }
+        val steps = RestoreSteps(QueueDatabase.shared(app))
+        steps.add(RestoreStep(StepKind.PENDING, ""))
+        steps.add(RestoreStep(StepKind.SETTING, "grouping", "week", "month"))
+        app.onCreate()
+        runBlocking {
+            app.catchUpJob.join()
+            app.modelsJob.join()
+        }
+        assertEquals(Grouping.MONTH, settingsStore(app).grouping)
+        assertEquals(emptyList<RestoreStep>(), steps.all(StepKind.PENDING))
     }
 
     @Test

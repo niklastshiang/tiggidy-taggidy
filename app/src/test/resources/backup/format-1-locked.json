@@ -1,0 +1,13 @@
+{
+ "app": "tiggidy-taggidy-backup",
+ "format": 1,
+ "version": "12.0",
+ "created": 1798466400000,
+ "encryption": {
+  "salt": "gvE7dWBjrhaHdAuR3uLZ\/w==",
+  "iv": "eCuX5WRmkvfaj9YD",
+  "iterations": 600000
+ },
+ "sha256": "9c69660aa3d4e0208baae9d1a70b3af1fc03ea5b393b8a1b8f7f04b8bb708056",
+ "content": "b8vqISpMf5Pi21ZPtE9fgoG9lb2jQDYnF4iqvwj\/HAMsLWW4\/3CyXKaf9P5bDjDZiHDUVQV0ReelDmO+Ddmi4W2NpH6QOJstvIZk+Dhq7bU1r02OjD24Xdp\/S2w84kWFXOwd6Rs1asUPu7e1ZEkAy0JcJknGJb\/U0eAoi5aVarJ0\/DnFbih9Wtumhm5talORkjkgsnla7gcbXaZqIXYNdibQnh17VVbvbuXkP3oPTYvb1zXkBhDXbEKOEU6G0adleVE8BhY0aSUlOLehG2QnUzwznLwc1zHg0kZkDfKhgy8QQ5iQZmqmbMmW3QDxDT0QJ51TmNWJ0E83M5bZlPG2MJXcXnsCUiufSRsCUfepjCxMkafssvWM9J9U4C87i05en5cFqRAQay8e4d2lBAH6f9DXqUMlvQFd8+bKoSCI0byRSr\/Ravid3fTcMhXC4gQAQ26StaTCX+\/TFQ2OiioYCpozRIpDXBumzILp2ek4Y86Rhaz5q5NApulrhwzYv8peshKFzdVBkWhZx8JEjUfHsF1cZo2asuR5K89pdWBugDYFgsDtifSJl3XK7XOZIZG8j0Hi6aklWbOUr1efMeKyDXwR0SHCvzTHqtYUEGfFUz982cCj4fB\/lLTLP5u3GiLZgLajSnJhlWkO76n3XdebAdRIBN5ped1Q1SYEr4alA723LeGgGfot9rS0K+KwOASthE7leFjakA1AlLOot1g5v5lNXv\/9cPUSZF8GLEzcyBCxd4VxWVzuwqmUY8kWquHcOWc\/qxOr3Y271kgIc+tegsqPey+LkISAEfFrjtnndNvKU601eojHZLkwh3mpmOvY0nvLKVI8FSed27BWh5hCIHjre4Pe6x\/QWqcbwwRG2JCfmIigz6pTiMJGmlvuO0fckx0tIjY3IeQxT5sHjdNEqJdduIJ\/6uGPAZJwLQhWMd5PYCKn3qz21Ow39KCFNQ5k2qltv\/o8X1pjspZc3u7HU0nP0v0F7w+kVyWZ0gbeBVY39lAAgjdJcdwYp8r0iAwLAUtz5o34pdYqpsI5AFXKg6DIEzxeN4a\/8usAJbGVlYQ8DDOCcAv5JhkuBo0own+HMJF0IwvdSwJ\/GEUMv8Xvx3dMj7xAQQ7hot1l7+sESUJWHslLLK1rkNuFwfrGLjD0RZabxOYnQFcwowYTv7LqkA55Wh0Spdck8\/5r0dFmeyCymYHJYdqCD7dFAjgq29i67T5MqyY="
+}

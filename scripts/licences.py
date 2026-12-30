@@ -79,6 +79,17 @@ PORTED = [
     },
 ]
 
+# Fonts in app/src/main/res/font/, unchanged from their source; the version is the file's own.
+FONTS = [
+    {
+        "name": "Nunito",
+        "version": "3.602",
+        "licence": "OFL-1.1",
+        "url": "https://github.com/googlefonts/nunito",
+        "texts": ["nunito.txt"],
+    },
+]
+
 
 class Unknown(Exception):
     """Something this script has no licence or no text for."""
@@ -202,6 +213,11 @@ def ported(own_licence: str) -> list[dict]:
     ]
 
 
+def fonts() -> list[dict]:
+    """The fonts the app carries, with their texts."""
+    return [{**each, "texts": [_stored(text) for text in each["texts"]]} for each in FONTS]
+
+
 def files(libraries: list[dict], own_licence: str) -> dict[str, str]:
     """What the assets folder holds: the index, and each text once under its hash."""
     out: dict[str, str] = {}
@@ -258,7 +274,7 @@ def _collect() -> dict[str, str]:
     libraries = rust(metadata["packages"], linked) + [standard]
     libraries += android(ANDROID_LIST.read_text(encoding="utf-8"))
     own = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    return files(libraries + ported(own), own)
+    return files(libraries + ported(own) + fonts(), own)
 
 
 def main(arguments: list[str]) -> int:

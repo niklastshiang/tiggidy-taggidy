@@ -81,6 +81,7 @@ fun setupFlow(context: Context): SetupFlow {
         },
         storeBar = { settingsStore(app).storeBar(it.items, it.improve) },
         giveConsent = { consentToModels(app, it) },
+        asksForBackup = true,
         skipGenreMood = { genreMoodStore(app).decide() },
     )
 }

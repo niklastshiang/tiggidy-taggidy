@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.differs
+import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
 /** The application: configures WorkManager and starts the library's background jobs. */
@@ -69,6 +70,15 @@ class TiggidyApp : Application(), Configuration.Provider {
         // preferences; its end can be waited for ([catchUpJob]).
         catchUpJob =
             CoroutineScope(Dispatchers.IO).launch {
+                // A process that died while it restored a backup finishes the settings first
+                // (SPEC-backup 13): the run is to follow them.
+                try {
+                    restoreOn(this@TiggidyApp).applySettings()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyApp", "restored settings could not be applied: $e", e)
+                }
                 try {
                     catchUpRunAtStart(this@TiggidyApp, scheduler)
                 } catch (e: CancellationException) {

@@ -6,8 +6,9 @@ import androidx.test.uiautomator.StaleObjectException
 import java.util.regex.Pattern
 
 /**
- * Walks through the first setup: allows what Android asks in a dialog, answers the questions with
- * what is preselected and skips the downloads. Ends when the app reads the songs or lists them.
+ * Walks through the first setup: begins without a backup, allows what Android asks in a dialog,
+ * answers the questions with what is preselected and skips the downloads. Ends when the app reads
+ * the songs or lists them.
  */
 class Setup(private val app: App) {
     private val dialogs =
@@ -24,7 +25,7 @@ class Setup(private val app: App) {
         while (!app.sees(app.shown("scan_title")) && !app.sees(app.shown("list_title"))) {
             check(SystemClock.elapsedRealtime() < end) { "the setup did not end in $LIMIT ms" }
             val button =
-                listOf(allow, app.shown("setup_continue"))
+                listOf(allow, app.shown("backup_welcome_without"), app.shown("setup_continue"))
                     .plus(dialogs.map { app.shown(it) })
                     .plus(app.shown("setup_skip"))
                     .firstOrNull { app.sees(it) }

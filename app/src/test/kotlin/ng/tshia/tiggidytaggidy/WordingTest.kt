@@ -119,6 +119,13 @@ class WordingTest {
             "news_10_5_text" to "place_songs",
             "news_11_4_text" to "settings_about_title",
             "news_11_4_text" to "settings_report_title",
+            "news_12_0_2_text" to "tile_backup",
+            "news_12_0_3_text" to "place_suggestions",
+            "settings_cover_limit_note" to "settings_cover_shrink",
+            "settings_search_none_songs" to "place_songs",
+            "backup_folder_open_sub" to "mode_manual_title",
+            "backup_open_note" to "mode_manual_title",
+            "backup_out_undo" to "settings_undo_title",
         )
 
     private fun texts(dir: String): Map<String, List<String>> {
@@ -156,7 +163,8 @@ class WordingTest {
             val all = texts(dir)
             for (rule in rules.filter { it.language == language }) {
                 for ((key, items) in all) {
-                    if (rule.allows(key)) continue
+                    // Words the owner may type in the settings' search; no screen shows them.
+                    if (rule.allows(key) || key.startsWith("find_")) continue
                     val hit = items.firstOrNull { rule.banned.containsMatchIn(it) } ?: continue
                     found
                         .getOrPut("$language:$key") { mutableListOf() }

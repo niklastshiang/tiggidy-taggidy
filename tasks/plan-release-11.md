@@ -21,4 +21,4 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 - [x] The phone steps at the end of `SPEC-languages.md` (2026-12-29: a Pixel 6 and an emulator; what was not seen is its one open line).
 - [x] The news of release 10 (2026-12-28) and the texts of its faster timing and covers (2026-12-29) in the nine languages.
 - [ ] Texts that release 10 still changes after that are changed in the nine languages as well.
-- [ ] Release 12's new texts (built beside this) in all eleven languages, when the two come together.
+- [x] Release 12's new texts (built beside this) in all eleven languages: done on release 12's branch (app-shell-186).

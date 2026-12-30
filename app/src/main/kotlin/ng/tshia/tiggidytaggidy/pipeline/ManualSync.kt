@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy.pipeline
 
 import android.content.Context
 import android.net.Uri
-import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
@@ -120,11 +119,11 @@ private fun songsToHear(
 /**
  * The owner's "Synchronise now" (SPEC-app-shell, *The list*; SPEC-pipeline, *The service's loop*).
  * The manual run is a state that lives in two places and nowhere else: the one-time run of the job
- * ([LibraryScheduler.enqueueFollowUp] with `manual`, its own network rules stay), whose step after
- * the run may start the alignment service unplugged, and the service's start intent, which tells
- * its loop to go on unplugged until the charge is low. Both end by themselves, the service with its
- * loop, the work request with the work; nothing is stored, so no restart can leave it on. The
- * alignment of the songs that already wait starts at once, without waiting for the job's network.
+ * ([LibraryScheduler.enqueueManual], its own network rules stay), whose step after the run may
+ * start the alignment service unplugged, and the service's start intent, which tells its loop to go
+ * on unplugged until the charge is low. Both end by themselves, the service with its loop, the work
+ * request with the work; nothing is stored, so no restart can leave it on. The alignment of the
+ * songs that already wait starts at once, without waiting for the job's network.
  */
 class ManualSync(
     private val scheduler: LibraryScheduler,
@@ -137,11 +136,7 @@ class ManualSync(
      * before every song, and the job's own step starts it again if it has already ended.
      */
     fun start() {
-        scheduler.enqueueFollowUp(
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
-            manual = true,
-            anyNetwork = meteredAllowed(),
-        )
+        scheduler.enqueueManual(anyNetwork = meteredAllowed())
         alignment.run(manual = true)
     }
 

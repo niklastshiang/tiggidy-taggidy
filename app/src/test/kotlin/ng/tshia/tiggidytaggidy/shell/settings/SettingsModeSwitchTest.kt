@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllPlan
 import ng.tshia.tiggidytaggidy.shell.owner.PlannedSong
 import ng.tshia.tiggidytaggidy.shell.owner.Started
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -201,6 +202,27 @@ class SettingsModeSwitchTest {
         auto.setWriteMode(WriteMode.AUTOMATIC)
         assertNull(auto.modeSwitch.value.note)
         assertEquals(0, asks)
+    }
+
+    @Test
+    fun aTapOnAskFirstWhileItOnlyHoldsForAnOpenFolderIsTheOwnersWord() {
+        // SPEC-backup 11: the restored "Just do it" would come back with the last folder.
+        store.writeMode = WriteMode.AUTOMATIC
+        assertTrue(store.holdMode())
+        val controller = controller()
+        controller.setWriteMode(WriteMode.MANUAL)
+        assertEquals(false, store.modeHeld)
+        store.releaseMode()
+        assertEquals(WriteMode.MANUAL, store.writeMode)
+    }
+
+    @Test
+    fun theThemeFollowsColoursThatARestoredBackupBrought() {
+        val controller = controller()
+        store.colours = ColourSource.OWN
+        assertEquals(ColourSource.ORIGINAL, controller.colours.value.source)
+        controller.reload()
+        assertEquals(ColourSource.OWN, controller.colours.value.source)
     }
 
     @Test

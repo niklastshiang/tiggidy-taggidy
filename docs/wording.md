@@ -754,6 +754,27 @@ two words in each. The person is addressed informally.
 | Turkish | şarkı | kapak | şarkı sözleri | ruh hâli | ölçütler | çalışma | geri almak / iptal | Baştan başla | Şimdi işle | Hemen yap / Önce sor |
 | Ukrainian | пісня | обкладинка | текст | настрій | вимоги | запуск | відкотити / скасувати | Почати спочатку | Обробити зараз | Просто роби / Спершу питай |
 
+## Release 12: backup (2026-12-28), Claude's choice, for the owner to see
+
+- **Backup / Sicherung** (new concept): the file. "Save" / "Sichern, speichern" makes one, "Open" / "Öffnen" reads one, **"Restore" / "Wiederherstellen"** takes it over. Not "export" / "import".
+- "Undo" / "Rückgängig" (concept 5) also takes a restore back.
+- An **open folder / offener Ordner** is one that is left out and has no songs on this phone yet. It is "chosen" / "gewählt" or "there is no such folder any more" / "den gibt es nicht mehr".
+- A song of the backup is "found" / "gefunden" or "not here yet" / "noch nicht da", never "missing" or "lost".
+
+The same words in the other languages. "Restore" is never the word for undoing.
+
+| Language | backup | restore | duplicate songs | trash | password |
+|---|---|---|---|---|---|
+| French | sauvegarde | restaurer | morceaux en double | corbeille | mot de passe |
+| Italian | backup | recuperare | brani doppi | cestino | password |
+| Spanish | copia (de seguridad) | restaurar | canciones repetidas | papelera | contraseña |
+| Polish | kopia (zapasowa) | przywrócić | podwójne utwory | kosz | hasło |
+| Romanian | copie (de rezervă) | a restaura | piese duble | coș de gunoi | parolă |
+| Dutch | back-up | herstellen | dubbele nummers | prullenbak | wachtwoord |
+| Portuguese | cópia (de segurança) | restaurar | músicas repetidas | lixo | palavra-passe |
+| Turkish | yedek | geri yüklemek | yinelenen şarkılar | çöp kutusu | parola |
+| Ukrainian | (резервна) копія | відновити | дублікати пісень | кошик | пароль |
+
 ## The test that will hold the list
 
 [mine] One unit test (JVM, no device) reads both string files and holds a table of banned words per language, each with a list of keys where it is allowed. For German the table has at least: synchronisier* (allowed only in the keys for the result: `bar_item_synced_lyrics`, `sync_no_lyrics`, `song_sugg_lyrics_synced`), zurücknehm*/zurückgenommen (none), Telefon, Künstler, Ladekabel, "Nochmal versuchen" outside `list_grants_try_again`, Laden/Geladen as a download word (the check is on "geladen" without "herunter" outside the keys that mean charging), " ich " and "Soll ich". For English: align* (none, the word is "time"), "Take back"/"taken back" (none), "Retry" (none), "Synchronise" (none), "check for new songs", and "done" outside the keys of finished actions and of the app's own work: `settings_requirement_done`, `song_sugg_done`, `notification_progress_text`, and the status card's strings of states 2 and 10 (the owner's exception, concept 10); "done" never stands for the bar. For German the same allow-list holds for "fertig" and "erledigt". Each rule names the concept of this file, so a failing run says which row of the list is violated; a second test asserts that a key named in an allow-list still exists, so the list cannot rot. A third, smaller check keeps the quoted names in the setup notes and the dialogs equal to the button texts they quote (the `“…”` in `setup_mode_note_*`, `song_sugg_foot`, `list_accept_undo`, `clean_up_take_back` against `last_run_confirm`, `song_undo_action` and the others). The test is the first task of the pass (app-shell-145), written red first against the current files, so it fails on 118 keys or fewer; the new strings of the four specs are written with the list from the start and pass it at once (a new key that breaks it is a fault of that task); the pass over the existing keys (app-shell-146 to 149, the last build step) makes it green. It does not hold the rules a machine cannot read (song against file, voice beyond "ich", tone).

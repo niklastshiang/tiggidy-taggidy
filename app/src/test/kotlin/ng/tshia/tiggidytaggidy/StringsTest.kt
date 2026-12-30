@@ -52,6 +52,7 @@ class StringsTest {
     fun noTextWasLeftInEnglish() {
         val names =
             setOf(
+                "about_caa",
                 "licences_app_sub",
                 "settings_gm_consent_from_value",
                 "song_sugg_source_cover_archive",
@@ -308,7 +309,7 @@ class StringsTest {
         }
     }
 
-    private companion object {
+    internal companion object {
         /** The app's languages by folder, and the plural forms Unicode's CLDR gives each. */
         val PLURAL_FORMS: Map<String, Set<String>> =
             mapOf(

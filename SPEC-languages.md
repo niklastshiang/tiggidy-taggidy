@@ -41,7 +41,9 @@ It is about the words of the app. The lyrics, the tags and the genres are writte
   and German.
 - `AlphabetTest`, `NamesTest`: 4 and 5.
 - In native graphics, in every language, at font scale 1 and 2: the bar at the bottom (`PlacesBarTest`), the tiles and buttons of the
-  settings (`SettingsTilesPictures`), the setup's questions (`SetupStepsLayoutTest`).
+  settings (`SettingsTilesPictures`), the setup's questions (`SetupStepsLayoutTest`), the settings' search
+  (`SettingsSearchLayoutTest`), and backup, duplicates and "About" (`PagesInEveryLanguageTest`).
+- `SettingsListTest`: whatever can be tapped in the settings is found by the search, in every language.
 - `SettingsRouteTest`: 7.
 
 What no test can say is whether a sentence sounds right. No native speaker has read the nine new languages.

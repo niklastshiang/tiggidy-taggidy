@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.core.database.sqlite.transaction
+import ng.tshia.tiggidytaggidy.backup.AwaitedSongs
 
 /** Where a queued song came from. */
 enum class Origin {
@@ -90,17 +91,21 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * ones, the left-out ones excepted, and takes the volume's mark away unless it was marked again
      * since [seen] was read; all in one transaction. Known songs stay as they are. A song that was
      * on the phone at the last refresh is no news to the owner, who took it back in himself; one
-     * that came since is [unseen]. Returns the songs queued.
+     * that came since is [unseen]. A song of a backup that waits for its file is found by its stamp
+     * in [stamps]. Returns the songs queued.
      */
-    fun enqueueUnknown(volume: String, songs: List<Song>, seen: Int): List<Song> =
+    fun enqueueUnknown(
+        volume: String,
+        songs: List<Song>,
+        seen: Int,
+        stamps: Map<Uri, FileStamp> = emptyMap(),
+    ): List<Song> =
         db.writableDatabase.transaction {
             val stored = storedGeneration(volume) ?: 0
             val queued = songs.filter { song ->
-                val known =
-                    rawQuery("SELECT 1 FROM songs WHERE uri = ?", arrayOf(song.uri.toString()))
-                        .use { it.moveToFirst() }
                 val there = song.generationAdded <= stored
-                !known && insert(this, volume, song, Origin.NEW, null, seen = there)
+                !knows(this, song.uri) &&
+                    insert(this, volume, song, Origin.NEW, stamps[song.uri], seen = there)
             }
             val row = ContentValues()
             row.put("reread", 0)
@@ -528,7 +533,16 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 else null
             }
 
-    /** Queues [song], or brings a known one up to date; false when it is left out. */
+    private fun knows(from: SQLiteDatabase, uri: Uri): Boolean =
+        from.rawQuery("SELECT 1 FROM songs WHERE uri = ?", arrayOf(uri.toString())).use {
+            it.moveToFirst()
+        }
+
+    /**
+     * Queues [song], or brings a known one up to date; false when it is left out. A song the queue
+     * does not know may be one a backup waits for: what the backup says of it is there before it is
+     * queued, and may leave it out (SPEC-backup 10).
+     */
     private fun insert(
         writable: SQLiteDatabase,
         volume: String,
@@ -537,6 +551,9 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         current: FileStamp?,
         seen: Boolean,
     ): Boolean {
+        if (current != null && !knows(writable, song.uri)) {
+            AwaitedSongs(db).arrived(writable, song, current)
+        }
         if (LeftOut.holdsIn(writable, song.uri, song.relativePath)) return false
         val row = ContentValues()
         row.put("uri", song.uri.toString())

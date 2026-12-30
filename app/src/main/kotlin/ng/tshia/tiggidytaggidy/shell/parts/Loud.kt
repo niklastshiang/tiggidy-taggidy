@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.theme.Nunito
 
 /** The sizes a hero title tries, largest first (SPEC-expressive-look, 1). */
 internal val HeroSteps: List<TextUnit> = listOf(45.sp, 40.sp, 34.sp)
@@ -84,8 +86,9 @@ fun motionAllowed(context: Context): Boolean =
 
 /**
  * A screen's title as hero type: in `primary`, on at most two lines, in the largest of [steps] that
- * fits the width; when none fits, the smallest with an ellipsis. The title of an [explicit] song
- * has the "E" behind its last word, and a title that does not fit is cut before it.
+ * fits the width without a word broken in two; when none does, the largest that fits; when none
+ * fits, the smallest with an ellipsis. The title of an [explicit] song has the "E" behind its last
+ * word, and a title that does not fit is cut before it.
  */
 @Composable
 fun HeroText(
@@ -104,32 +107,36 @@ fun HeroText(
                 fontSize = size,
                 lineHeight = size * HERO_LINE,
                 fontWeight = FontWeight(weight),
+                fontFamily = Nunito,
                 letterSpacing = (-0.02).em,
             )
         }
         val titled = { title: String ->
             if (explicit) withMark(title, spoken) else AnnotatedString(title)
         }
-        val fits = { title: String, size: TextUnit ->
+        val measured = { title: String, size: TextUnit ->
             val whole = titled(title)
-            val measured =
-                measurer.measure(
-                    whole,
-                    style(size),
-                    maxLines = HERO_LINES,
-                    constraints = Constraints(maxWidth = constraints.maxWidth),
-                    placeholders =
-                        if (explicit) {
-                            val start = whole.length - spoken.length
-                            listOf(AnnotatedString.Range(markPlace(size), start, whole.length))
-                        } else {
-                            emptyList()
-                        },
-                )
-            // Too tall for two lines: the next size down.
-            !measured.didOverflowHeight
+            measurer.measure(
+                whole,
+                style(size),
+                maxLines = HERO_LINES,
+                constraints = Constraints(maxWidth = constraints.maxWidth),
+                placeholders =
+                    if (explicit) {
+                        val start = whole.length - spoken.length
+                        listOf(AnnotatedString.Range(markPlace(size), start, whole.length))
+                    } else {
+                        emptyList()
+                    },
+            )
         }
-        val fitting = steps.firstOrNull { fits(text, it) }
+        // Too tall for two lines: the next size down.
+        val fits = { title: String, size: TextUnit -> !measured(title, size).didOverflowHeight }
+        val fitting =
+            steps.firstOrNull {
+                val layout = measured(text, it)
+                !layout.didOverflowHeight && !layout.breaksAWord()
+            } ?: steps.firstOrNull { fits(text, it) }
         val size = fitting ?: steps.last()
         val cut = fitting == null && explicit
         Text(
@@ -157,6 +164,15 @@ fun HeroText(
                         },
                 ),
         )
+    }
+}
+
+/** Whether a line ends inside a word. */
+private fun TextLayoutResult.breaksAWord(): Boolean {
+    val text = layoutInput.text.text
+    return (0 until lineCount - 1).any {
+        val end = getLineEnd(it)
+        end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter()
     }
 }
 

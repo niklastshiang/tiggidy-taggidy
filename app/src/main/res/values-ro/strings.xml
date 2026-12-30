@@ -22,6 +22,63 @@
     <string name="suggestions_none">Nicio dedicație din public. Când aplicația găsește ceva ce trebuie să hotărăști tu, piesa apare aici.</string>
     <string name="log_sub">Ce a schimbat aplicația la piesele tale.</string>
     <string name="log_none">Discul e încă gol. De îndată ce aplicația schimbă o piesă, vezi aici când și ce. Ce desfaci nu mai apare.</string>
+    <string name="log_trashed">Duplicat mutat în coșul de gunoi: %1$s</string>
+    <string name="log_trash_gone">Nu mai este în coșul de gunoi.</string>
+    <string name="log_trash_back">Adu înapoi</string>
+    <string name="log_trash_back_song">Adu înapoi: %1$s</string>
+    <plurals name="duplicates_card">
+        <item quantity="one">%1$d piesă apare de două ori</item>
+        <item quantity="few">%1$d piese apar de două ori</item>
+        <item quantity="other">%1$d de piese apar de două ori</item>
+    </plurals>
+    <string name="duplicates_card_text">Tu decizi ce rămâne.</string>
+    <string name="duplicates_title">Piese duble</string>
+    <string name="duplicates_what">Același sunet, aceeași durată, aceeași versiune. Aplicația nu șterge nimic singură.</string>
+    <string name="duplicates_none">Nicio dublură în program. Piesele noi sunt comparate după o rulare în timpul încărcării.</string>
+    <string name="duplicates_twice">De două ori</string>
+    <string name="duplicates_albums">Pe două albume</string>
+    <string name="duplicates_albums_hint">Dacă dispare una, unui album îi lipsește o piesă. De aceea aplicația nu recomandă nimic.</string>
+    <string name="duplicates_kept">Păstrate amândouă</string>
+    <string name="duplicates_kept_line">Despre acestea aplicația nu mai întreabă.</string>
+    <plurals name="duplicates_pairs">
+        <item quantity="one">%1$d pereche</item>
+        <item quantity="few">%1$d perechi</item>
+        <item quantity="other">%1$d de perechi</item>
+    </plurals>
+    <string name="duplicates_show">Arată perechile</string>
+    <string name="duplicates_hide">Ascunde perechile</string>
+    <string name="duplicates_ask_again">Întreabă din nou</string>
+    <string name="duplicates_ask_again_song">Întreabă din nou despre %1$s</string>
+    <string name="duplicates_same_format">%1$d × %2$s</string>
+    <string name="duplicates_by_name">Sunet necomparat</string>
+    <string name="duplicates_which">Care rămâne?</string>
+    <string name="duplicates_recommended">Recomandat</string>
+    <string name="duplicates_quality">Calitate</string>
+    <string name="duplicates_size">Dimensiune</string>
+    <string name="duplicates_album">Album</string>
+    <string name="duplicates_lyrics">Versuri</string>
+    <string name="duplicates_bar">Criterii</string>
+    <string name="duplicates_since">Aici din</string>
+    <string name="duplicates_hint">Sunetul este același. Atinge un fișier ca să îl alegi pe celălalt.</string>
+    <string name="duplicates_hint_by_name">Sunetul nu a putut fi comparat, coincid doar titlul, artistul și durata. Ascultă-le pe amândouă înainte să decizi.</string>
+    <string name="duplicates_keep_both">Păstrează amândouă</string>
+    <string name="duplicates_keep_all">Păstrează toate</string>
+    <string name="duplicates_keep_one">Păstrează doar asta</string>
+    <string name="duplicates_changed">Unul dintre fișiere s-a schimbat sau este prelucrat acum. Nu s-a mutat nimic.</string>
+    <string name="duplicates_failed">Android nu a mutat fișierul. Este unde era.</string>
+    <string name="duplicates_trash">Mută în coșul de gunoi</string>
+    <string name="duplicates_trash_one">Muți fișierul %1$s în coșul de gunoi?</string>
+    <plurals name="duplicates_trash_files">
+        <item quantity="one">Muți %1$d fișier în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d fișiere în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de fișiere în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="duplicates_trash_text">
+        <item quantity="one">%1$s ajunge în coșul de gunoi Android și este șters de acolo după un timp. Până atunci îl poți aduce înapoi din jurnal.</item>
+        <item quantity="few">%1$s ajung în coșul de gunoi Android și sunt șterse de acolo după un timp. Până atunci le poți aduce înapoi din jurnal.</item>
+        <item quantity="other">%1$s ajung în coșul de gunoi Android și sunt șterse de acolo după un timp. Până atunci le poți aduce înapoi din jurnal.</item>
+    </plurals>
+    <string name="duplicates_trash_playlists">Playlisturile nu mai găsesc ce este în coșul de gunoi.</string>
     <string name="log_unreadable">Jurnalul nu a putut fi citit. Deschide-l din nou mai târziu.</string>
     <plurals name="log_more">
         <item quantity="one">Este afișată doar cea mai nouă schimbare (%1$d).</item>
@@ -83,6 +140,126 @@
     <string name="leave_out_songs_hint">O singură piesă se exclude din meniul ei.</string>
     <string name="leave_out_bring_back">Adu înapoi</string>
     <string name="leave_out_bring_back_song">Adu înapoi: %1$s</string>
+    <string name="tile_backup">Copie de rezervă</string>
+    <string name="tile_backup_none">Încă nesalvată</string>
+    <string name="tile_backup_last">Ultima: %1$s</string>
+    <plurals name="tile_backup_open">
+        <item quantity="one">%1$d dosar încă deschis</item>
+        <item quantity="few">%1$d dosare încă deschise</item>
+        <item quantity="other">%1$d de dosare încă deschise</item>
+    </plurals>
+    <string name="backup_save_title">Salvează</string>
+    <string name="backup_save_text">Un fișier cu tot ce ai hotărât în aplicație. Tu alegi unde ajunge. Aplicația nu îl trimite nicăieri.</string>
+    <string name="backup_key">Salvează și cheia AcoustID</string>
+    <string name="backup_key_sub">Copia va avea atunci nevoie de o parolă</string>
+    <string name="backup_password">Parolă</string>
+    <string name="backup_password_again">Parola încă o dată</string>
+    <plurals name="backup_password_short">
+        <item quantity="one">Cel puțin %1$d caracter.</item>
+        <item quantity="few">Cel puțin %1$d caractere.</item>
+        <item quantity="other">Cel puțin %1$d de caractere.</item>
+    </plurals>
+    <string name="backup_password_differs">Cele două parole sunt diferite.</string>
+    <string name="backup_password_hint">Ține-o bine minte: fără parolă nimeni nu poate deschide această copie, nici măcar noi.</string>
+    <string name="backup_save">Salvează copia</string>
+    <string name="backup_saved">Copia este salvată.</string>
+    <string name="backup_not_saved">Copia nu a putut fi salvată. Alege alt loc pentru ea.</string>
+    <string name="backup_restore">Restaurează</string>
+    <string name="backup_restore_text">Arată întâi ce este în fișier. Fișierele tale muzicale nu se schimbă.</string>
+    <string name="backup_open">Deschide copia</string>
+    <string name="backup_failed">Nu a mers. Fișierele tale muzicale sunt neschimbate.</string>
+    <string name="backup_not_restored">Copia nu a putut fi restaurată. Totul este ca înainte.</string>
+    <string name="backup_undone">Totul este din nou ca înainte de restaurare.</string>
+    <string name="backup_busy">O clipă…</string>
+    <string name="backup_in_title">Ce conține</string>
+    <string name="backup_in_settings">Setările tale</string>
+    <string name="backup_in_settings_sub">Criterii, coperți, lucru, aspect</string>
+    <string name="backup_in_left_out">Ce excluzi</string>
+    <string name="backup_in_left_out_sub">Dosare și piese individuale</string>
+    <string name="backup_in_songs">Ce ține de piesele tale</string>
+    <string name="backup_in_songs_sub">Piese identificate, coperți și tempouri alese de tine, sugestii refuzate, duplicate păstrate</string>
+    <string name="backup_out_title">Ce nu conține</string>
+    <string name="backup_out_music">Muzică, coperți și versuri</string>
+    <string name="backup_out_music_sub">Copiază tu dosarele cu muzică, împreună cu fișierele .lrc</string>
+    <string name="backup_out_undo">Datele tale pentru „Desfă”</string>
+    <string name="backup_out_undo_sub">Țin de fișierele de pe acest telefon</string>
+    <string name="backup_back_all">Totul s-a întors</string>
+    <string name="backup_back_almost">Aproape totul s-a întors</string>
+    <string name="backup_back_text">Copia din %1$s este restaurată. Fișierele tale muzicale sunt neschimbate.</string>
+    <string name="backup_missing_title">Ce mai lipsește</string>
+    <string name="backup_connect_sub">Pe telefonul vechi era conectat</string>
+    <string name="backup_connect">Conectează</string>
+    <string name="backup_folder_open_sub">Până atunci e valabil „Întreabă întâi”</string>
+    <string name="backup_choose_folder">Alege dosarul</string>
+    <string name="backup_choose_folder_for">Alege dosarul pentru %1$s</string>
+    <string name="backup_choose_title">Unde este %1$s aici?</string>
+    <string name="backup_choose_text">În locul lui va fi exclus dosarul pe care îl alegi.</string>
+    <string name="backup_choose_gone">Dosarul acesta nu mai există</string>
+    <string name="backup_choose_none">Aplicația nu vede încă niciun dosar cu piese.</string>
+    <string name="backup_waiting_sub">Se adaugă singure imediat ce sunt pe telefon</string>
+    <string name="backup_waiting_show">Arată</string>
+    <string name="backup_waiting_hide">Ascunde</string>
+    <string name="backup_undo_title">Mai bine ca înainte?</string>
+    <string name="backup_undo_text">Aplicația ține minte cum era setat acest telefon înainte de restaurare.</string>
+    <string name="backup_undo">Desfă</string>
+    <string name="backup_of">Copia din %1$s</string>
+    <string name="backup_from">Din versiunea %1$s, %2$s</string>
+    <string name="backup_locked">Din versiunea %1$s, cu parolă</string>
+    <string name="backup_unlock_title">Parola copiei</string>
+    <string name="backup_unlock_text">Ai ales-o la salvare.</string>
+    <string name="backup_wrong">Parola nu este corectă.</string>
+    <string name="backup_unlock">Continuă</string>
+    <string name="backup_all_settings">Toate setările</string>
+    <string name="backup_all_settings_sub">Le înlocuiesc pe cele de pe acest telefon.</string>
+    <string name="backup_all_settings_mode">Le înlocuiesc pe cele de pe acest telefon, inclusiv „%1$s”.</string>
+    <plurals name="backup_unknown_settings">
+        <item quantity="one">Această versiune nu cunoaște %1$d setare, care rămâne pe dinafară.</item>
+        <item quantity="few">Această versiune nu cunoaște %1$d setări, care rămân pe dinafară.</item>
+        <item quantity="other">Această versiune nu cunoaște %1$d de setări, care rămân pe dinafară.</item>
+    </plurals>
+    <string name="backup_with_key">Vine și cheia</string>
+    <string name="backup_connect_later">Apoi conectează din nou</string>
+    <string name="backup_folder_here">Există și aici</string>
+    <string name="backup_folder_not_here">Nu există aici</string>
+    <string name="backup_folder_chosen">Aici este %1$s</string>
+    <plurals name="backup_single_songs">
+        <item quantity="one">%1$d piesă individuală</item>
+        <item quantity="few">%1$d piese individuale</item>
+        <item quantity="other">%1$d de piese individuale</item>
+    </plurals>
+    <string name="backup_single_found">Găsite: %1$d</string>
+    <string name="backup_open_note">Cât timp un dosar este deschis, aplicația rămâne pe „Întreabă întâi”. Așa nu scrie în piesele pe care le excluzi.</string>
+    <string name="backup_songs_title">Piese</string>
+    <plurals name="backup_songs_found">
+        <item quantity="one">Găsite: %1$d din %2$d</item>
+        <item quantity="few">Găsite: %1$d din %2$d</item>
+        <item quantity="other">Găsite: %1$d din %2$d</item>
+    </plurals>
+    <string name="backup_songs_found_sub">Chiar dacă sunt acum în alte dosare</string>
+    <plurals name="backup_songs_missing">
+        <item quantity="one">%1$d încă nu e aici</item>
+        <item quantity="few">%1$d încă nu sunt aici</item>
+        <item quantity="other">%1$d încă nu sunt aici</item>
+    </plurals>
+    <string name="backup_songs_missing_sub">Aplicația le ține minte până le copiezi</string>
+    <string name="backup_songs_none">Nicio piesă nu are ceva de restaurat</string>
+    <string name="backup_cancel">Anulează</string>
+    <string name="backup_newer_title">Această copie este mai nouă decât aplicația ta</string>
+    <string name="backup_newer_text">Vine din versiunea %1$s, iar aici rulează versiunea %2$s. Actualizează întâi aplicația. Până atunci totul rămâne aici așa cum este.</string>
+    <string name="backup_newer_get">Obține versiunea nouă</string>
+    <string name="backup_damaged_title">Acest fișier este deteriorat</string>
+    <string name="backup_damaged_text">Lipsește o parte, poate nu a fost copiat în întregime. Nu s-a schimbat nimic.</string>
+    <string name="backup_not_one_title">Aceasta nu este o copie de rezervă</string>
+    <string name="backup_not_one_text">Fișierul nu vine de la Tiggidy Taggidy. Nu s-a schimbat nimic.</string>
+    <string name="backup_unreadable_title">Acest fișier nu poate fi citit</string>
+    <string name="backup_unreadable_text">Poate este într-un cloud și lipsește rețeaua. Nu s-a schimbat nimic.</string>
+    <string name="backup_no_songs_title">Aplicația nu îți vede piesele</string>
+    <string name="backup_no_songs_text">Are nevoie de acces la muzica ta ca să le regăsească. Îl permiți din setările Android. Nu s-a schimbat nimic.</string>
+    <string name="backup_open_other">Deschide alt fișier</string>
+    <string name="backup_welcome_title">Ne cunoaștem deja?</string>
+    <string name="backup_welcome_text">Cu o copie de pe telefonul vechi continui de unde ai rămas.</string>
+    <string name="backup_welcome_hint">Android cere întâi acces la muzica ta, ca aplicația să îți regăsească piesele. Restul configurării urmează după.</string>
+    <string name="backup_welcome_without">Începe fără copie</string>
     <string name="song_leave_out">Exclude această piesă</string>
     <string name="song_leave_out_hint">Nu o mai arăta și nu te mai atinge de ea. Fișierul rămâne.</string>
 
@@ -1050,8 +1227,29 @@
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Despre aplicație</string>
     <string name="settings_licences_sub">Aplicația, bibliotecile ei și modelele</string>
+    <string name="about_join">Participă</string>
+    <string name="about_report">Raportează o eroare</string>
+    <string name="about_report_sub">Deschide GitHub, cu versiunea și modelul telefonului deja completate</string>
+    <string name="about_report_text">Versiune: %1$s\nTelefon: %2$s\nAndroid: %3$s</string>
     <string name="settings_report_title">Raportează o greșeală de traducere</string>
     <string name="settings_report_sub">Textele în română sunt traduse de o IA. Sună ceva greșit? Spune pe GitHub.</string>
+    <string name="about_source">Cod sursă pe GitHub</string>
+    <string name="about_source_sub">Totul este deschis, sub GPL 3.0</string>
+    <string name="about_telegram">Canal de Telegram</string>
+    <string name="about_telegram_sub">@tshia_ng te anunță când apare o versiune nouă</string>
+    <string name="about_thanks">Mulțumiri</string>
+    <string name="about_mb">MusicBrainz</string>
+    <string name="about_mb_sub">Titluri, albume, ani și genuri</string>
+    <string name="about_caa">Cover Art Archive</string>
+    <string name="about_caa_sub">Coperți</string>
+    <string name="about_lrclib">LRCLIB</string>
+    <string name="about_lrclib_sub">Versuri cu timpi</string>
+    <string name="about_acoustid">AcoustID</string>
+    <string name="about_acoustid_sub">Recunoaște piesele după sunet</string>
+    <string name="about_ai">Construită cu IA</string>
+    <string name="about_tokens">%1$s miliarde de tokenuri</string>
+    <string name="about_tokens_what">Atât a consumat Claude pentru versiunile de la 1 la %1$d. %2$d %% este context, citit iar și iar din memoria cache.</string>
+    <string name="about_tokens_until">Numărat până la %1$s. Lucrul în cloud nu este inclus, deci sunt mai multe.</string>
     <string name="licences_title">Licențe</string>
     <string name="licences_app">Această aplicație</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
@@ -1429,10 +1627,9 @@
     </plurals>
     <string name="setup_mode_not_saved">Alegerea nu a putut fi salvată. Încearcă din nou.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Noutăți în versiunea %1$d</string>
+    <string name="news_label">Noutăți în versiunea %1$s</string>
     <string name="news_tick">Anunță-mă din nou după următoarea actualizare</string>
     <string name="news_close">Am înțeles</string>
-    <string name="news_settings_title">Noutăți</string>
     <string name="news_settings_switch">Noutăți după o actualizare</string>
     <string name="news_settings_switch_sub">O fereastră spune ce e nou într-o versiune, la prima ei deschidere</string>
     <string name="news_settings_open">Ce e nou</string>
@@ -1469,6 +1666,15 @@
     <string name="news_11_3_text">Artiștii și piesele cu nume chirilice au acum propriile litere, după Z.</string>
     <string name="news_11_4_title">Sună ceva greșit?</string>
     <string name="news_11_4_text">O IA a scris și a tradus textele. Spune ce nu e în regulă: în setări, la „Despre aplicație”, cu „Raportează o greșeală de traducere”.</string>
+    <string name="news_12_0_catcher">Haine noi, bagaje făcute</string>
+    <string name="news_12_0_1_title">Aspect nou</string>
+    <string name="news_12_0_1_text">Litere mai rotunde, plăci care se mișcă și o bară care alunecă liniștit dintr-un loc în altul. Dacă ai oprit animațiile din Android, totul stă pe loc.</string>
+    <string name="news_12_0_2_title">Spre telefonul nou</string>
+    <string name="news_12_0_2_text">„Copie de rezervă” din setări pune într-un fișier setările tale și ce ai hotărât despre piesele tale. Deschide-l pe telefonul nou și continuă de unde ai rămas. Muzica o copiezi tu.</string>
+    <string name="news_12_0_3_title">Piese duble</string>
+    <string name="news_12_0_3_text">Aplicația le recunoaște după sunet și le arată la „Sugestii”. Tu hotărăști ce fișier rămâne. Celălalt ajunge în coșul de gunoi din Android.</string>
+    <string name="news_12_0_4_title">Găsește o setare</string>
+    <string name="news_12_0_4_text">Atinge lupa din setări și scrie ce cauți. Poți schimba setarea chiar acolo.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>
@@ -1487,4 +1693,73 @@
     <string name="news_7_2_text">Vezi fiecare schimbare ca „înainte → după” și bifezi ce vrei.</string>
     <string name="news_7_3_title">Ajunge să o deschizi o dată</string>
     <string name="news_7_3_text">Versiunile mai noi de GrapheneOS lasă aplicația să scrie doar după ce a fost deschisă. O notificare îți amintește asta după descărcări noi.</string>
+    <!-- The Easter egg: a joke, seen only by who looks for it -->
+    <string-array name="egg_log">
+        <item>"[    0.000] tiggidy: ritm pierdut"</item>
+        <item>"[    0.013] mixer: bas mai greu decât e permis"</item>
+        <item>"[    0.021] EROARE 0x00000808 în refren.so"</item>
+        <item>"[    0.034] memorie: refrenul obsedant nu poate fi oprit"</item>
+        <item>"[    0.055] coperta: 11 din 11 pixeli jigniți"</item>
+        <item>"[    0.089] ATENȚIE: dansator necunoscut în sistem"</item>
+        <item>"[    0.144] atmosfera: veselă → PANICĂ"</item>
+        <item>"[    0.233] firewall: a cântat și el"</item>
+        <item>"[    0.377] nucleu: strofa 3 nu a fost găsită"</item>
+        <item>"[    0.610] SISTEM OPRIT"</item>
+    </string-array>
+    <string name="egg_title">AI PRIMIT O ETICHETĂ</string>
+    <string-array name="egg_hack">
+        <item>&gt; conexiune din sala de repetiții … deschisă</item>
+        <item>&gt; parola „1234ritm” … corectă</item>
+        <item>&gt; piese preferate jenante … 47 găsite</item>
+        <item>&gt; toate coperțile devin pisici …</item>
+    </string-array>
+    <string name="egg_fooled">Te-am păcălit!</string>
+    <string name="egg_fooled_line">Totul e încă aici. Piesele tale sunt bine.</string>
+    <string name="egg_ended">A fost o glumă. Piesele tale sunt bine.</string>
+
+    <!-- The search in the settings (SPEC-settings-search) -->
+    <string name="settings_search_button">Caută în setări</string>
+    <string name="settings_search_hint">Găsește o setare</string>
+    <plurals name="settings_search_count">
+        <item quantity="one">%1$d setare</item>
+        <item quantity="few">%1$d setări</item>
+        <item quantity="other">%1$d de setări</item>
+    </plurals>
+    <string name="settings_search_none">„%1$s” nu apare în nicio setare</string>
+    <string name="settings_search_none_songs">Piesele le cauți cu lupa din „Piese”.</string>
+    <string name="settings_cover_limit_note">Se aplică atât timp cât „Micșorează coperțile mari” este activ.</string>
+    <!-- Never shown: words people may type for a setting though the app calls it otherwise.
+         Translate the meaning, not word by word; spaces separate the words. -->
+    <string name="find_artist">cântăreț cântăreață trupă formație muzician interpret</string>
+    <string name="find_year">dată lansare apariție</string>
+    <string name="find_track">număr pistă poziție ordine</string>
+    <string name="find_disc">CD disc</string>
+    <string name="find_cover">imagine poză artwork copertă</string>
+    <string name="find_cover_size">imagine artwork mărime dimensiune rezoluție pixeli spațiu stocare</string>
+    <string name="find_genre">stil muzică</string>
+    <string name="find_mood">dispoziție emoție sentiment mood</string>
+    <string name="find_bpm">tempo ritm viteză</string>
+    <string name="find_loudness">volum ReplayGain tare încet</string>
+    <string name="find_lyrics">karaoke text lyrics sincronizare</string>
+    <string name="find_quality">bitrate MP3 fără pierderi</string>
+    <string name="find_models">spațiu stocare descărcare IA Wi-Fi</string>
+    <string name="find_mode">automat manual sugestii permisiune</string>
+    <string name="find_existing">vechi bibliotecă toate baterie</string>
+    <string name="find_interval">oră program interval frecvență baterie fundal</string>
+    <string name="find_metered">Wi-Fi internet abonament date mobile roaming 5G</string>
+    <string name="find_leave_out">ignoră exclude ascunde dosar folder WhatsApp audiobookuri podcasturi</string>
+    <string name="find_acoustid">amprentă recunoaște identifică Shazam cont cheie</string>
+    <string name="find_colours">temă design culoare întunecat luminos accent</string>
+    <string name="find_grouping">sortează listă vizualizare ordine</string>
+    <string name="find_backup">backup export import transfer mutare telefon nou salvează restaurează fișier parolă</string>
+    <string name="find_undo">spațiu stocare restaurează istoric</string>
+    <string name="find_running">stare progres fundal baterie</string>
+    <string name="find_setup">permisiune acces permite</string>
+    <string name="find_battery">energie fundal permisiune</string>
+    <string name="find_news">versiune actualizare modificări</string>
+    <string name="find_licences">open source cod legal licență biblioteci</string>
+    <string name="find_report">problemă bug blocare părere ajutor</string>
+    <string name="find_texts">traducere limbă ortografie greșeală exprimare</string>
+    <string name="find_telegram">știri noutăți contact chat</string>
+    <string name="find_sources">sursă bază de date mulțumesc</string>
 </resources>

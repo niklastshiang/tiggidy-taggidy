@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v11"><strong>This one goes to eleven</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v12.0"><strong>Dressed up, backed up</strong></a>
 </p>
 
 <p align="center">
@@ -66,6 +66,11 @@ It also checks each song's audio: it reads the spectrum, and a file that claims 
 bitrate but whose spectrum ends where an MP3's would gets a yellow or red quality light with one line that
 says why ("The spectrum ends at 16.5 kHz, typical of an MP3 at 128 kbps."); it counts the damaged places
 while it decodes and says how many. It only shows this; no file is changed, deleted or re-encoded.
+
+It finds songs that are there twice, by listening to them on the phone: same sound, same length, same version. A live
+recording, a remix or a remaster is never taken for the same song. The suggestions show them side by side, and you say
+which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
+deleted without your tap.
 
 All of this happens while the phone charges, on a network without a data limit, or when you tap
 **Work on songs now** (the tempo, the loudness and the quality check only on the charger). A card at the top of the list says what the
@@ -136,7 +141,11 @@ songs you leave out, audiobooks or voice memos say, are no longer in the list, a
    step that can be undone, and what is still missing, such as lyrics and genre, is looked for with it.
 8. To leave out a folder, open the tile "Leave out" in the settings; for a single song use "Leave out this song" in its
    menu. Both come back on the same page, as new songs.
-9. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
+9. For another phone, the tile "Backup" saves one file with your settings, what you leave out and what you said about your
+   songs. Copy your music yourself, then open the file on the new phone, at the app's first start or on the same page: it
+   shows what is in it before anything changes, and the restore can be undone. Your AcoustID key goes along only if you
+   say so, and then the file is encrypted with a password.
+10. After an update, the first time you open the app, a window tells what is new in that version, at most five points. It does not
    come after a fresh install; a tick in it, or "News after an update" in the settings, turns it off.
 
 ---
@@ -179,6 +188,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
+  release 10, the backup (saved, restored, undone, opened at a first start), the search and the new look, and, with three test files, a pair
+  found, trashed and brought back unchanged. None of the phone's own music, video and lyrics files changed. Finding pairs in a whole collection and at the charger,
+  pairs on two albums and a backup with a password have only passed their tests: look at what the app says before you put a file in the trash.
 - **Release 11 was tried on one phone and on an emulator**, on 2026-12-29. On a Pixel 6 with German Android, as a second app with a
   debug build and without access to the songs: the eleven languages in Android's "App languages", the setup, the settings and "About"
   in Polish and Ukrainian, and the nine words for Android's battery choice against the phone's own. On an emulator with made-up songs:
@@ -223,7 +236,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 11" below).
+  limits of the check were measured on a PC (see "Known in release 12.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -258,7 +271,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 11</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 12.0</b>: smaller things that are not fixed yet</summary>
 
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
@@ -451,6 +464,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 12.0:** a backup of the settings and of what you decided about your songs, for a new phone; songs that are there twice found
+  by their sound; a search in the settings; a new look
 - [x] **Release 11:** the app in eleven languages, with a way to report a mistake in the texts; artists with Cyrillic names under
   letters of their own in A–Z
 - [x] **Release 10:** the loudness measured and written, the album artist and the disc number; larger covers, and large ones
@@ -575,6 +590,8 @@ which makes the fingerprints for AcoustID, publishes no licence text: it is unde
 in its `Cargo.toml`. The estimate of where a spectrum ends (`core/src/quality/cutoff.rs`) is ported from
 [Mornye](https://github.com/mornyeapp/Mornye) and that file stays under LGPL-3.0, as a part of this
 GPL-3.0-or-later app. The idea of settings as tiles comes from Mornye too; no code and no picture of it was taken for them.
+
+**The font** is [Nunito](https://github.com/googlefonts/nunito), unchanged, under the SIL Open Font License 1.1.
 
 **The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors. **The covers** come from
 the [Cover Art Archive](https://coverartarchive.org) and belong to their owners. **The tags** come from

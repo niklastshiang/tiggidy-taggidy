@@ -9,7 +9,7 @@ import org.junit.Test
  * from 7 to 8, over two versions, tick out, downgrade. Version codes are release + 1.
  */
 class NewsDecisionTest {
-    private fun entry(release: Int) = NewsEntry(release, 0, emptyList())
+    private fun entry(release: Int) = NewsEntry(ReleaseNumber(release, 0), 0, emptyList())
 
     private val entries = listOf(entry(7), entry(8), entry(9))
 
@@ -20,7 +20,7 @@ class NewsDecisionTest {
         wanted: Boolean = true,
     ) = decideNews(current, opened, finished, wanted, entries)
 
-    private fun NewsDecision.releases() = show.map { it.release }
+    private fun NewsDecision.releases() = show.map { it.release.major }
 
     @Test
     fun aFreshInstallShowsNothingAndSetsTheVersionAtOnce() {
@@ -99,12 +99,39 @@ class NewsDecisionTest {
     @Test
     fun skippedReleasesWithoutAnEntryAreLeftOut() {
         val sparse = listOf(entry(7), entry(9))
-        assertEquals(listOf(9), decideNews(13, 8, true, true, sparse).show.map { it.release })
+        assertEquals(listOf(9), decideNews(13, 8, true, true, sparse).show.map { it.release.major })
+    }
+
+    @Test
+    fun aPhoneThatOpenedRelease10SeesNothingOfTheOldNewsAgain() {
+        val d = decideNews(current = 11, opened = 11, true, true, NEWS_ENTRIES)
+        assertTrue(d.show.isEmpty())
+        assertEquals(false, d.setNow)
+    }
+
+    @Test
+    fun aMinorAndAMajorReleaseAfterRelease12ComeOnce() {
+        for (next in listOf(ReleaseNumber(12, 1), ReleaseNumber(13, 0))) {
+            val with = listOf(entry(11), NewsEntry(next, 0, emptyList()))
+            val code = next.versionCode
+            val update = decideNews(code, opened = 12, true, true, with)
+            assertEquals(listOf(next.toString()), update.show.map { it.release.toString() })
+            assertTrue(decideNews(code, opened = code, true, true, with).show.isEmpty())
+        }
+        assertEquals(12001, ReleaseNumber(12, 1).versionCode)
+        assertEquals(13000, ReleaseNumber(13, 0).versionCode)
+    }
+
+    @Test
+    fun releasesSkippedAcrossTheDotComeNewestFirst() {
+        val with = listOf(entry(11), NewsEntry(ReleaseNumber(12, 1), 0, emptyList()), entry(13))
+        val shown = decideNews(current = 13000, opened = 12, true, true, with).show
+        assertEquals(listOf("13.0", "12.1"), shown.map { it.release.toString() })
     }
 
     @Test
     fun theNewestEntryIsFoundAndNoEntryIsNull() {
-        assertEquals(9, newestEntry(entries)?.release)
+        assertEquals(9, newestEntry(entries)?.release?.major)
         assertEquals(null, newestEntry(emptyList()))
     }
 }
