@@ -2,7 +2,11 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.net.Uri
 import android.util.Log
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ng.tshia.tiggidytaggidy.pipeline.isBatteryLow
@@ -253,6 +257,7 @@ class LibraryRun(
         while (true) {
             if (!plugged()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
+            lookForTheOpenApp(tally)
             val song = queue.next(1, includeBacklog()).firstOrNull()
             if (song == null) {
                 if (triedAgain || systemWorks || queue.returnSetAside() == 0) {
@@ -345,11 +350,46 @@ class LibraryRun(
     /**
      * Only the queue update, for `app-shell`'s first scan while the app is open
      * (SPEC-library-existing-songs, 3): the same rules and the same lock as [run], so a run that
-     * starts meanwhile waits. Returns the songs it saw, or null when a permission is missing.
+     * starts meanwhile waits. A run that is at work does it between two songs, so that a new song
+     * is listed without waiting for the run's end (SPEC-work-offline 9). Returns the songs it saw,
+     * or null when a permission is missing.
      */
-    suspend fun refresh(): List<Song>? = lock.withLock {
+    suspend fun refresh(): List<Song>? {
         if (!permissions().complete) return null
+        val look = CompletableDeferred<List<Song>>()
+        looks += look
+        return try {
+            coroutineScope {
+                val own = launch {
+                    lock.withLock { if (!look.isCompleted) look.complete(refreshNow()) }
+                }
+                look.await().also { own.cancel() }
+            }
+        } finally {
+            looks -= look
+        }
+    }
+
+    private suspend fun refreshNow(): List<Song> =
         index.refresh().also { tell(it.songs, it.gone) }.songs
+
+    /**
+     * Does the update an open app waits for ([refresh]), between two songs of a run. One that fails
+     * is logged and left to the app, which does it itself after the run.
+     */
+    private suspend fun lookForTheOpenApp(tally: Tally) {
+        val asked = looks.toList()
+        if (asked.isEmpty()) return
+        try {
+            val songs = refreshNow()
+            asked.forEach { it.complete(songs) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyLibrary", "the update for the open app failed: $e", e)
+        }
+        looks.removeAll(asked)
+        report(tally)
     }
 
     /** Tells the row listener; its failure is logged and never stops the run. */
@@ -372,6 +412,9 @@ class LibraryRun(
         private const val NOT_READY_IN_A_ROW = 3
 
         private val lock = Mutex()
+
+        /** The updates an open app waits for while a run has the [lock]. */
+        private val looks = CopyOnWriteArrayList<CompletableDeferred<List<Song>>>()
 
         /** Whether a run of the job, or work in its place, is going on in this process. */
         fun isRunning(): Boolean = lock.isLocked

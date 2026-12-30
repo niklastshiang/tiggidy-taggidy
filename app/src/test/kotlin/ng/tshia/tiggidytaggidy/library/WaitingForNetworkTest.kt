@@ -104,6 +104,9 @@ class WaitingForNetworkTest {
         return runBlocking { run.run(manual, continuation) }
     }
 
+    /** The owner's tap, as every one of them puts a song back to work. */
+    private fun tap(uri: Uri) = assertEquals(1, queue.requeueIn(db.writableDatabase, uri))
+
     private fun states() = songs.map { queue.state(it) }
 
     private val waiting = List(3) { QueueState.WAITING_FOR_NETWORK }
@@ -183,18 +186,18 @@ class WaitingForNetworkTest {
     @Test
     fun theOwnersTapQueuesTheSongBeforeItsTurnDuringItAndAfterIt() {
         run()
-        queue.requeue(uris[0])
+        tap(uris[0])
         assertEquals(QueueState.QUEUED, queue.state(songs[0]))
         // During the turn: the run looks at the song again, and only that look puts it away.
         var looks = 0
         run {
             looks++
-            if (looks == 1) queue.requeue(it.uri)
+            if (looks == 1) tap(it.uri)
             SinkResult.WAITS_FOR_NETWORK
         }
         assertEquals(listOf(uris[0], uris[0]), seen)
         assertEquals(waiting, states())
-        queue.requeue(uris[0])
+        tap(uris[0])
         assertEquals(QueueState.QUEUED, queue.state(songs[0]))
     }
 
