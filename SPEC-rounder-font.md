@@ -19,8 +19,10 @@ Roboto, Nunito, Rubik and Google Sans on the list and the settings). Release 12.
    measured in Nunito too. No text is cut that was not cut before.
 5. **The thickness is the owner's choice** (owner, 2026-12-30, release 12.1): "Text thickness" / "Schriftstärke" on the page "Look", between
    the colours and the grouping, in three steps. Medium ("Mittel"), the default, draws the weights the screens ask for, 400 for plain text
-   (owner, the same day, on a picture of 200, 300 and 400: "lieber wie im Entwurf"); light ("Fein") is 100 less, bold ("Kräftig") 100 more,
-   each for every text, so a title stays thicker than the text below it. It changes at once, is kept over a restart and goes into a
+   (owner, the same day, on a picture of 200, 300 and 400: "lieber wie im Entwurf"); light ("Fein") is 100 less, bold ("Kräftig") more,
+   each for every text, so a title stays thicker than the text below it. Bold is 200 more for plain text, less for what is heavier already, and 100
+   more for the heaviest title (850), whose place on the font's axis ends at 1000 (owner, 2026-12-30, release 14: "Ja" to about 20 % more instead of
+   10; up to release 13.0 it was 100 for every text, and Nunito's own axis hardly grows between 400 and 500). It changes at once, is kept over a restart and goes into a
    backup (`text_thickness`). The Easter egg is a picture and stays medium. The names of the steps are *Claude's choice*.
 6. **Each button shows its thickness before it is chosen** (owner, 2026-12-30, release 14: "sollte eine kurze Darstellung bekommen, wie es
    danach aussieht"; "A" on a card with `docs/drawings/release14/thickness-preview.png`): a large "Aa" at the weight of plain text stands above
