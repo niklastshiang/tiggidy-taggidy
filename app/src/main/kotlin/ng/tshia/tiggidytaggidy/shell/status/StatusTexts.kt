@@ -67,12 +67,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     state.songs,
                     state.songs,
                     when (val again = state.again) {
-                        is AsksAgain.InMinutes ->
-                            resources.getQuantityString(
-                                R.plurals.status_asks_minutes,
-                                again.minutes,
-                                again.minutes,
-                            )
+                        is AsksAgain.InMinutes -> waitText(resources, again.minutes)
                         AsksAgain.WhenCharging -> resources.getString(R.string.status_asks_charging)
                         AsksAgain.NewSongOrTap -> resources.getString(R.string.status_asks_other)
                     },
@@ -157,6 +152,27 @@ internal fun serviceName(resources: Resources, raw: String): String {
     }
 }
 
+/**
+ * A wait of [minutes] in the unit it is easily read in (SPEC-status 8): minutes under an hour, then
+ * whole hours, and whole days once it rounds to 24 hours.
+ */
+internal fun waitText(resources: Resources, minutes: Int): String {
+    val hours = (minutes + HALF_AN_HOUR) / MINUTES_PER_HOUR
+    val (words, n) =
+        when {
+            minutes < MINUTES_PER_HOUR -> R.plurals.status_in_minutes to minutes
+            hours < HOURS_PER_DAY -> R.plurals.status_in_hours to hours
+            else -> R.plurals.status_in_days to (minutes + HALF_A_DAY) / MINUTES_PER_DAY
+        }
+    return resources.getQuantityString(words, n, n)
+}
+
+private const val MINUTES_PER_HOUR = 60
+private const val HALF_AN_HOUR = 30
+private const val HOURS_PER_DAY = 24
+private const val MINUTES_PER_DAY = 1_440
+private const val HALF_A_DAY = 720
+
 /** "Last looked at 14:05. Next look in about 11 minutes."; without a time, "has not looked yet". */
 private fun doneSentence(
     resources: Resources,
@@ -169,7 +185,7 @@ private fun doneSentence(
             listOfNotNull(
                     resources.getString(R.string.status_done_last, time(last)),
                     state.nextInMinutes?.let {
-                        resources.getQuantityString(R.plurals.status_done_next, it, it)
+                        resources.getString(R.string.status_done_next, waitText(resources, it))
                     },
                 )
                 .joinToString(" ")

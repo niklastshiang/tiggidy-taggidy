@@ -412,12 +412,7 @@
     <string name="status_both_title">Ciąg dalszy przy ładowarce i w sieci bez limitu danych</string>
     <string name="status_done_title">Wszystko gra</string>
     <string name="status_done_last">Ostatnie sprawdzenie: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Następne sprawdzenie za około %1$d minutę.</item>
-        <item quantity="few">Następne sprawdzenie za około %1$d minuty.</item>
-        <item quantity="many">Następne sprawdzenie za około %1$d minut.</item>
-        <item quantity="other">Następne sprawdzenie za około %1$d minut.</item>
-    </plurals>
+    <string name="status_done_next">Następne sprawdzenie %1$s.</string>
     <string name="status_done_never">Aplikacja jeszcze niczego nie sprawdzała.</string>
     <string name="status_unknown_title">Nie wiadomo, co robi aplikacja</string>
     <string name="status_unknown_text">Zajrzyj do „Co się dzieje” w ustawieniach.</string>
@@ -436,11 +431,23 @@
         <item quantity="many">%1$d utworów czeka na odpowiedź. Aplikacja zapyta ponownie przy następnym sprawdzeniu, %2$s.</item>
         <item quantity="other">%1$d utworów czeka na odpowiedź. Aplikacja zapyta ponownie przy następnym sprawdzeniu, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">za około %1$d minutę</item>
         <item quantity="few">za około %1$d minuty</item>
         <item quantity="many">za około %1$d minut</item>
         <item quantity="other">za około %1$d minut</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">za około %1$d godzinę</item>
+        <item quantity="few">za około %1$d godziny</item>
+        <item quantity="many">za około %1$d godzin</item>
+        <item quantity="other">za około %1$d godzin</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">za około %1$d dzień</item>
+        <item quantity="few">za około %1$d dni</item>
+        <item quantity="many">za około %1$d dni</item>
+        <item quantity="other">za około %1$d dni</item>
     </plurals>
     <string name="status_asks_charging">gdy telefon będzie się ładował</string>
     <string name="status_asks_other">gdy pojawi się nowy utwór albo dotkniesz „Przetwórz teraz”</string>
@@ -1279,12 +1286,7 @@
     <string name="status_details_job_network">Czeka na sieć bez limitu danych</string>
     <string name="status_details_job_both">Czeka na ładowarkę i sieć bez limitu danych</string>
     <string name="status_details_every">Co ile: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">następny za około %1$d minutę</item>
-        <item quantity="few">następny za około %1$d minuty</item>
-        <item quantity="many">następny za około %1$d minut</item>
-        <item quantity="other">następny za około %1$d minut</item>
-    </plurals>
+    <string name="status_details_next_in">następny %1$s</string>
     <string name="status_details_service">Synchronizacja i słuchanie</string>
     <string name="status_details_service_busy">Pracuje nad utworem</string>
     <string name="status_details_service_idle">Nie pracuje</string>

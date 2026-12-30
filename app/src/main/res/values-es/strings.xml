@@ -385,11 +385,7 @@
     <string name="status_both_title">Seguimos con el cargador y una red sin límite de datos</string>
     <string name="status_done_title">Todo afinado</string>
     <string name="status_done_last">Última comprobación: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Próxima comprobación en unos %1$d minuto.</item>
-        <item quantity="many">Próxima comprobación en unos %1$d minutos.</item>
-        <item quantity="other">Próxima comprobación en unos %1$d minutos.</item>
-    </plurals>
+    <string name="status_done_next">Próxima comprobación %1$s.</string>
     <string name="status_done_never">La app aún no ha comprobado nada.</string>
     <string name="status_unknown_title">No se puede saber qué hace la app</string>
     <string name="status_unknown_text">Mira en «En marcha», en los ajustes.</string>
@@ -406,10 +402,20 @@
         <item quantity="many">%1$d canciones esperan su respuesta. La app volverá a preguntar en la próxima comprobación, %2$s.</item>
         <item quantity="other">%1$d canciones esperan su respuesta. La app volverá a preguntar en la próxima comprobación, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
-        <item quantity="one">en unos %1$d minuto</item>
+    <plurals name="status_in_minutes">
+        <item quantity="one">en aproximadamente %1$d minuto</item>
         <item quantity="many">en unos %1$d minutos</item>
         <item quantity="other">en unos %1$d minutos</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">en aproximadamente %1$d hora</item>
+        <item quantity="many">en unas %1$d horas</item>
+        <item quantity="other">en unas %1$d horas</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">en aproximadamente %1$d día</item>
+        <item quantity="many">en unos %1$d días</item>
+        <item quantity="other">en unos %1$d días</item>
     </plurals>
     <string name="status_asks_charging">cuando el teléfono se cargue</string>
     <string name="status_asks_other">cuando llegue una canción nueva o toques «Procesar ahora»</string>
@@ -1211,11 +1217,7 @@
     <string name="status_details_job_network">Esperando una red sin límite de datos</string>
     <string name="status_details_job_both">Esperando el cargador y una red sin límite de datos</string>
     <string name="status_details_every">Intervalo: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">próxima en unos %1$d minuto</item>
-        <item quantity="many">próxima en unos %1$d minutos</item>
-        <item quantity="other">próxima en unos %1$d minutos</item>
-    </plurals>
+    <string name="status_details_next_in">próxima %1$s</string>
     <string name="status_details_service">Sincronización y escucha</string>
     <string name="status_details_service_busy">Trabajando en una canción</string>
     <string name="status_details_service_idle">Sin trabajar</string>

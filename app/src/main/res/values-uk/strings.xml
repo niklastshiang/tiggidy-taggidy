@@ -412,12 +412,7 @@
     <string name="status_both_title">Далі на зарядці й у мережі без обмеження трафіку</string>
     <string name="status_done_title">Усе налаштовано</string>
     <string name="status_done_last">Остання перевірка: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Наступна перевірка приблизно через %1$d хвилину.</item>
-        <item quantity="few">Наступна перевірка приблизно через %1$d хвилини.</item>
-        <item quantity="many">Наступна перевірка приблизно через %1$d хвилин.</item>
-        <item quantity="other">Наступна перевірка приблизно через %1$d хвилин.</item>
-    </plurals>
+    <string name="status_done_next">Наступна перевірка %1$s.</string>
     <string name="status_done_never">Застосунок ще нічого не перевіряв.</string>
     <string name="status_unknown_title">Невідомо, що робить застосунок</string>
     <string name="status_unknown_text">Подивись у налаштуваннях, розділ «Що відбувається».</string>
@@ -436,11 +431,23 @@
         <item quantity="many">%1$d пісень чекають на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
         <item quantity="other">%1$d пісень чекають на відповідь. Застосунок запитає знову під час наступної перевірки, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">приблизно через %1$d хвилину</item>
         <item quantity="few">приблизно через %1$d хвилини</item>
         <item quantity="many">приблизно через %1$d хвилин</item>
         <item quantity="other">приблизно через %1$d хвилин</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">приблизно через %1$d годину</item>
+        <item quantity="few">приблизно через %1$d години</item>
+        <item quantity="many">приблизно через %1$d годин</item>
+        <item quantity="other">приблизно через %1$d годин</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">приблизно через %1$d день</item>
+        <item quantity="few">приблизно через %1$d дні</item>
+        <item quantity="many">приблизно через %1$d днів</item>
+        <item quantity="other">приблизно через %1$d днів</item>
     </plurals>
     <string name="status_asks_charging">коли телефон заряджатиметься</string>
     <string name="status_asks_other">коли з’явиться нова пісня або ти торкнешся «Обробити зараз»</string>
@@ -1279,12 +1286,7 @@
     <string name="status_details_job_network">Чекає на мережу без обмеження трафіку</string>
     <string name="status_details_job_both">Чекає на зарядку й мережу без обмеження трафіку</string>
     <string name="status_details_every">Інтервал: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">наступний приблизно через %1$d хвилину</item>
-        <item quantity="few">наступний приблизно через %1$d хвилини</item>
-        <item quantity="many">наступний приблизно через %1$d хвилин</item>
-        <item quantity="other">наступний приблизно через %1$d хвилин</item>
-    </plurals>
+    <string name="status_details_next_in">наступний %1$s</string>
     <string name="status_details_service">Синхронізація і слухання</string>
     <string name="status_details_service_busy">Працює над піснею</string>
     <string name="status_details_service_idle">Не працює</string>

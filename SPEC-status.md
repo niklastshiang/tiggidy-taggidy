@@ -71,7 +71,12 @@ Since release 13 a tap on the card opens a view of what is happening (`SPEC-stud
 7. **The numbers are the card's, not a second truth:** "%1$d songs wait" in 5 and 6 are the same count as the dialog's of "Work on songs now" and the battery notice's
    (one function, `WorkLeft`), so the three cannot disagree; the count in 12 and 13 is the notification's (`SongsWaitingForTheApp.count()`); x and y are the notification's and the card's (2a).
 8. **What the card may say about the future:** only what a source says. "In about N minutes" is the periodic job's next time (`library-periodic`, `ENQUEUED`) rounded
-   up to whole minutes; with the job `RUNNING`, absent or the time in the past nothing is said. The card never says when the charger "will" come, and never how long the bar needs.
+   up to whole minutes; with the job `RUNNING`, absent or the time in the past nothing is said.
+   **Since release 14 (owner, 2026-12-30: "1154 minutes" is hard to convert)** a wait is said in the unit it is read in, on the card (states 7 and 10), in the view behind it and
+   in the details (`waitText`): minutes under an hour, then whole hours, and whole days once it rounds to 24 hours ("in about 19 hours", "in about 3 days"), rounded to the nearest.
+   State 7 says when the service **is asked again**, which is not always the next look: the retry that waits at the charger (`library-charging`, 15 minutes, 1 hour,
+   4 hours: SPEC-library, "A retry also while plugged in") counts when the phone is plugged in and its time is ahead and earlier. State 10 speaks of the next look and keeps the periodic job's time.
+   The waits themselves are unchanged: a service's door is closed for 10 minutes, and what the number showed was the check interval the owner set. The card never says when the charger "will" come, and never how long the bar needs.
 
 ### The run journal
 
@@ -123,11 +128,11 @@ Since release 13 a tap on the card opens a view of what is happening (`SPEC-stud
 | 6, title / sentence | Waiting for a network without a data limit / %1$d songs wait. The app goes on when Wi-Fi is there. | Wartet auf ein Netz ohne Datenlimit / %1$d Songs warten. Die App macht weiter, sobald WLAN da ist. |
 | 5 and 6 together, title | Waiting for the charger and a network without a data limit | Wartet auf das Ladegerät und ein Netz ohne Datenlimit |
 | 7, title / sentence | %1$s did not answer / %2$d songs wait for it. The app asks again at its next look, %3$s. | %1$s hat nicht geantwortet / %2$d Songs warten darauf. Die App fragt beim nächsten Mal wieder, %3$s. |
-| 7, %3$s | in about 15 minutes / when the phone charges / when a new song comes or you tap Work on songs now | in etwa 15 Minuten / wenn das Handy lädt / wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst |
+| 7, %3$s | in about 15 minutes (hours, days: rule 8) / when the phone charges / when a new song comes or you tap Work on songs now | in etwa 15 Minuten / wenn das Handy lädt / wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst |
 | 8, title / sentence | Waiting for your answer / %1$d songs have suggestions. | Wartet auf deine Antwort / %1$d Songs haben Vorschläge. |
 | 13, title / sentence (the built strings `list_grants_left_title`, `_text`; the first draft of this row, "cannot be written to yet", was never used and is gone, 2026-12-23) | %1$d songs could not be unlocked for writing / Android did not give the app write access. Open the app again, or try now. | %1$d Songs konnten nicht zum Schreiben freigegeben werden / Android hat der App keinen Schreibzugriff gegeben. Öffne die App noch einmal oder versuche es jetzt. |
 | 13, button (built, `list_grants_try_again`) | Try again | Nochmal versuchen |
-| 10, title / sentence | Everything is done / Last looked at %1$s. Next look in about %2$d minutes. | Alles erledigt / Zuletzt nachgesehen um %1$s. Nächster Blick in etwa %2$d Minuten. |
+| 10, title / sentence | Everything is done / Last looked at %1$s. Next look in about %2$d minutes (hours, days: rule 8). | Alles erledigt / Zuletzt nachgesehen um %1$s. Nächster Blick in etwa %2$d Minuten (Stunden, Tagen). |
 | 10, without a row | The app has not looked yet. | Die App hat noch nicht nachgesehen. |
 | 11, title / sentence | Cannot tell what the app is doing / Look under “What is running” in the settings. | Die App kann nicht sagen, was sie tut / Sieh unter „Was läuft“ in den Einstellungen nach. |
 | Empty list (2f, changed) | Songs are read as soon as %1$s is allowed. | Songs werden gelesen, sobald %1$s erlaubt ist. |

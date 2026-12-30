@@ -85,6 +85,11 @@ data class StatusFacts(
     val lastLooked: Known<Long?>,
     /** The next time of the periodic job, when it is enqueued; null when none is said. */
     val nextLookAt: Long? = null,
+    /**
+     * The next time a run asks a service that did not answer again: the retry that waits at the
+     * charger, when that comes before [nextLookAt] and the phone is plugged in; else that one.
+     */
+    val nextAskAt: Long? = nextLookAt,
 )
 
 /**
@@ -203,7 +208,7 @@ object StatusResolver {
         ) {
             return StatusCardState.Done(
                 (facts.lastLooked as? Known.Value)?.value,
-                minutes(facts, now),
+                minutes(facts.nextLookAt, now),
             )
         }
         return StatusCardState.CannotTell
@@ -282,14 +287,14 @@ object StatusResolver {
             }
         if (waiting == 0) return null
         val again =
-            minutes(facts, now)?.let { AsksAgain.InMinutes(it) }
+            minutes(facts.nextAskAt, now)?.let { AsksAgain.InMinutes(it) }
                 ?: if (facts.pluggedIn.isFalse()) AsksAgain.WhenCharging else AsksAgain.NewSongOrTap
         return StatusCardState.ServiceSilent(doors.closed.firstOrNull() ?: LRCLIB, waiting, again)
     }
 
-    /** The periodic job's next look in whole minutes, rounded up; only a time ahead (rule 8). */
-    private fun minutes(facts: StatusFacts, now: Long): Int? =
-        facts.nextLookAt?.takeIf { it > now }?.let { ((it - now + 59_999) / 60_000).toInt() }
+    /** The time until [at] in whole minutes, rounded up; only a time ahead (rule 8). */
+    private fun minutes(at: Long?, now: Long): Int? =
+        at?.takeIf { it > now }?.let { ((it - now + 59_999) / 60_000).toInt() }
 
     /** The name of `LoopEnd.BATTERY_LOW`, as the journal keeps it. */
     private const val LOW_BATTERY_END = "BATTERY_LOW"

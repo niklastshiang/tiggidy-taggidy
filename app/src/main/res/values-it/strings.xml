@@ -385,11 +385,7 @@
     <string name="status_both_title">Si riprende con il caricabatterie e una rete senza limiti di dati</string>
     <string name="status_done_title">Tutto intonato</string>
     <string name="status_done_last">Ultimo controllo: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Prossimo controllo tra circa %1$d minuto.</item>
-        <item quantity="many">Prossimo controllo tra circa %1$d minuti.</item>
-        <item quantity="other">Prossimo controllo tra circa %1$d minuti.</item>
-    </plurals>
+    <string name="status_done_next">Prossimo controllo %1$s.</string>
     <string name="status_done_never">L’app non ha ancora controllato.</string>
     <string name="status_unknown_title">Impossibile dire cosa sta facendo l’app</string>
     <string name="status_unknown_text">Guarda sotto “In corso” nelle impostazioni.</string>
@@ -406,10 +402,20 @@
         <item quantity="many">%1$d brani aspettano la risposta. L’app chiederà di nuovo al prossimo controllo, %2$s.</item>
         <item quantity="other">%1$d brani aspettano la risposta. L’app chiederà di nuovo al prossimo controllo, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">tra circa %1$d minuto</item>
         <item quantity="many">tra circa %1$d minuti</item>
         <item quantity="other">tra circa %1$d minuti</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">tra circa %1$d ora</item>
+        <item quantity="many">tra circa %1$d ore</item>
+        <item quantity="other">tra circa %1$d ore</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">tra circa %1$d giorno</item>
+        <item quantity="many">tra circa %1$d giorni</item>
+        <item quantity="other">tra circa %1$d giorni</item>
     </plurals>
     <string name="status_asks_charging">quando il telefono è in carica</string>
     <string name="status_asks_other">quando arriva un nuovo brano o tocchi “Elabora ora”</string>
@@ -1211,11 +1217,7 @@
     <string name="status_details_job_network">In attesa di una rete senza limiti di dati</string>
     <string name="status_details_job_both">In attesa del caricabatterie e di una rete senza limiti di dati</string>
     <string name="status_details_every">Intervallo: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">prossimo tra circa %1$d minuto</item>
-        <item quantity="many">prossimo tra circa %1$d minuti</item>
-        <item quantity="other">prossimo tra circa %1$d minuti</item>
-    </plurals>
+    <string name="status_details_next_in">prossimo %1$s</string>
     <string name="status_details_service">Sincronizzazione e ascolto</string>
     <string name="status_details_service_busy">Al lavoro su un brano</string>
     <string name="status_details_service_idle">Non al lavoro</string>

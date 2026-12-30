@@ -358,10 +358,7 @@
     <string name="status_both_title">Verder aan de oplader en op een netwerk zonder datalimiet</string>
     <string name="status_done_title">Alles is gestemd</string>
     <string name="status_done_last">Laatst gecontroleerd: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Volgende controle over ongeveer %1$d minuut.</item>
-        <item quantity="other">Volgende controle over ongeveer %1$d minuten.</item>
-    </plurals>
+    <string name="status_done_next">Volgende controle %1$s.</string>
     <string name="status_done_never">De app heeft nog niets gecontroleerd.</string>
     <string name="status_unknown_title">Wat de app doet, is niet te zeggen</string>
     <string name="status_unknown_text">Kijk bij ‘Wat er loopt’ in de instellingen.</string>
@@ -376,9 +373,17 @@
         <item quantity="one">%1$d nummer wacht op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
         <item quantity="other">%1$d nummers wachten op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">over ongeveer %1$d minuut</item>
         <item quantity="other">over ongeveer %1$d minuten</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">over ongeveer %1$d uur</item>
+        <item quantity="other">over ongeveer %1$d uur</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">over ongeveer %1$d dag</item>
+        <item quantity="other">over ongeveer %1$d dagen</item>
     </plurals>
     <string name="status_asks_charging">als de telefoon oplaadt</string>
     <string name="status_asks_other">als er een nieuw nummer komt of je ‘Nu bewerken’ aantikt</string>
@@ -1143,10 +1148,7 @@
     <string name="status_details_job_network">Wacht op een netwerk zonder datalimiet</string>
     <string name="status_details_job_both">Wacht op de oplader en een netwerk zonder datalimiet</string>
     <string name="status_details_every">Interval: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">volgende over ongeveer %1$d minuut</item>
-        <item quantity="other">volgende over ongeveer %1$d minuten</item>
-    </plurals>
+    <string name="status_details_next_in">volgende %1$s</string>
     <string name="status_details_service">Synchroniseren en luisteren</string>
     <string name="status_details_service_busy">Werkt aan een nummer</string>
     <string name="status_details_service_idle">Werkt niet</string>

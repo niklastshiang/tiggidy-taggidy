@@ -2,7 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.BatteryManager
 import androidx.work.WorkManager
 import java.io.File
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
@@ -99,6 +101,29 @@ class StatusReadTest {
         // The queue's song is work left, and the lock is free.
         assertEquals(Known.Value(1), facts.workLeft)
         assertEquals(Known.Value(false), facts.runLock)
+    }
+
+    /** WorkManager's own answer for the retry, whose time the card says. */
+    @Test
+    fun theRetryThatWaitsAtTheChargerIsReadWithItsTime() {
+        // sendStickyBroadcast is deprecated, and warnings are errors; Robolectric supports it.
+        Context::class
+            .java
+            .getMethod("sendStickyBroadcast", Intent::class.java)
+            .invoke(
+                context,
+                Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, 1),
+            )
+        val scheduler = LibraryScheduler(manager)
+        val before = System.currentTimeMillis()
+        scheduler.enqueueWhenCharging(delayed = true, delayMinutes = 60)
+        val after = System.currentTimeMillis()
+
+        val facts = StatusReader(realStatusSources(context)).read(false, false)
+
+        val hour = 60 * 60_000L
+        assertTrue("${facts.nextAskAt}", facts.nextAskAt!! in before + hour..after + hour)
+        assertEquals(null, facts.nextLookAt)
     }
 
     @Test

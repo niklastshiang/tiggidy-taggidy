@@ -119,11 +119,16 @@ class StatusReader(private val sources: StatusSources) {
                     }
                 }
             }
-        val next =
-            (jobsOf(LibraryScheduler.PERIODIC_WORK) as? Known.Value)
+        val nextOf = { name: String ->
+            (jobsOf(name) as? Known.Value)
                 ?.value
                 ?.firstOrNull { it.state == JobState.ENQUEUED }
                 ?.nextScheduleMs
+                ?.takeIf { it > now }
+        }
+        val next = nextOf(LibraryScheduler.PERIODIC_WORK)
+        // The retry waits for the charger: its time says something only while the phone has one.
+        val retry = if (plugged.isTrue()) nextOf(LibraryScheduler.CHARGING_WORK) else null
         val lookupsWithoutCharger =
             (jobsOf(LibraryScheduler.LOOKUPS_WORK) as? Known.Value)?.value.orEmpty().any {
                 it.state == JobState.ENQUEUED && LibraryScheduler.MANUAL_TAG in it.tags
@@ -151,7 +156,8 @@ class StatusReader(private val sources: StatusSources) {
             jobWaits = jobWaits,
             continuationWaits = continuation,
             lastLooked = known { sources.lastLooked() },
-            nextLookAt = next?.takeIf { it > now },
+            nextLookAt = next,
+            nextAskAt = listOfNotNull(next, retry).minOrNull(),
         )
     }
 

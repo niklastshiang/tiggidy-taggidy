@@ -430,6 +430,25 @@ class StatusResolverTest {
     }
 
     @Test
+    fun theRetryAtTheChargerIsWhenTheServiceIsAskedAndNotTheNextLook() {
+        val silent =
+            quiet.copy(
+                doors = Value(Doors(listOf("MusicBrainz"), 0, 3)),
+                nextLookAt = now + 1_154 * 60_000L,
+                nextAskAt = now + 15 * 60_000L,
+            )
+        assertEquals(
+            AsksAgain.InMinutes(15),
+            (resolve(silent) as StatusCardState.ServiceSilent).again,
+        )
+        // "Done" speaks of the next look, which is the periodic job's.
+        assertEquals(
+            1_154,
+            (resolve(silent.copy(doors = Value(Doors()))) as StatusCardState.Done).nextInMinutes,
+        )
+    }
+
+    @Test
     fun doorsThatCannotBeReadTakeDoneAwayAndGiveEleven() {
         assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(doors = Unknown)))
     }

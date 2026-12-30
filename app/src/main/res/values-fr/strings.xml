@@ -385,11 +385,7 @@
     <string name="status_both_title">Reprise en charge et sur un réseau sans limite de données</string>
     <string name="status_done_title">Tout est accordé</string>
     <string name="status_done_last">Dernière vérification : %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Prochaine vérification dans environ %1$d minute.</item>
-        <item quantity="many">Prochaine vérification dans environ %1$d minutes.</item>
-        <item quantity="other">Prochaine vérification dans environ %1$d minutes.</item>
-    </plurals>
+    <string name="status_done_next">Prochaine vérification %1$s.</string>
     <string name="status_done_never">L’appli n’a pas encore vérifié.</string>
     <string name="status_unknown_title">Impossible de dire ce que fait l’appli</string>
     <string name="status_unknown_text">Regarde sous « En ce moment » dans les réglages.</string>
@@ -406,10 +402,20 @@
         <item quantity="many">%1$d morceaux attendent sa réponse. L’appli redemande à la prochaine vérification, %2$s.</item>
         <item quantity="other">%1$d morceaux attendent sa réponse. L’appli redemande à la prochaine vérification, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">dans environ %1$d minute</item>
         <item quantity="many">dans environ %1$d minutes</item>
         <item quantity="other">dans environ %1$d minutes</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">dans environ %1$d heure</item>
+        <item quantity="many">dans environ %1$d heures</item>
+        <item quantity="other">dans environ %1$d heures</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">dans environ %1$d jour</item>
+        <item quantity="many">dans environ %1$d jours</item>
+        <item quantity="other">dans environ %1$d jours</item>
     </plurals>
     <string name="status_asks_charging">quand le téléphone charge</string>
     <string name="status_asks_other">à l’arrivée d’un morceau ou quand tu touches « Traiter maintenant »</string>
@@ -1211,11 +1217,7 @@
     <string name="status_details_job_network">En attente d’un réseau sans limite de données</string>
     <string name="status_details_job_both">En attente du chargeur et d’un réseau sans limite de données</string>
     <string name="status_details_every">Intervalle : %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">prochain dans environ %1$d minute</item>
-        <item quantity="many">prochain dans environ %1$d minutes</item>
-        <item quantity="other">prochain dans environ %1$d minutes</item>
-    </plurals>
+    <string name="status_details_next_in">prochain %1$s</string>
     <string name="status_details_service">Synchronisation et écoute</string>
     <string name="status_details_service_busy">Travaille sur un morceau</string>
     <string name="status_details_service_idle">Inactif</string>

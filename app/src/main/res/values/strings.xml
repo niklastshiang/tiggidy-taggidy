@@ -358,10 +358,7 @@
     <string name="status_both_title">Back on at the charger, with a network without a data limit</string>
     <string name="status_done_title">All in tune</string>
     <string name="status_done_last">Last looked at %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Next look in about %1$d minute.</item>
-        <item quantity="other">Next look in about %1$d minutes.</item>
-    </plurals>
+    <string name="status_done_next">Next look %1$s.</string>
     <string name="status_done_never">The app has not looked yet.</string>
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
     <string name="status_unknown_text">Look under “What is running” in the settings.</string>
@@ -376,9 +373,17 @@
         <item quantity="one">%1$d song waits for it. The app asks again at its next look, %2$s.</item>
         <item quantity="other">%1$d songs wait for it. The app asks again at its next look, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">in about %1$d minute</item>
         <item quantity="other">in about %1$d minutes</item>
+    </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">in about %1$d hour</item>
+        <item quantity="other">in about %1$d hours</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">in about %1$d day</item>
+        <item quantity="other">in about %1$d days</item>
     </plurals>
     <string name="status_asks_charging">when the phone charges</string>
     <string name="status_asks_other">when a new song comes or you tap Work on songs now</string>
@@ -1143,10 +1148,7 @@
     <string name="status_details_job_network">Waiting for a network without a data limit</string>
     <string name="status_details_job_both">Waiting for the charger and a network without a data limit</string>
     <string name="status_details_every">Every %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">next in about %1$d minute</item>
-        <item quantity="other">next in about %1$d minutes</item>
-    </plurals>
+    <string name="status_details_next_in">next %1$s</string>
     <string name="status_details_service">Timing and listening</string>
     <string name="status_details_service_busy">At work on a song</string>
     <string name="status_details_service_idle">Not at work</string>
