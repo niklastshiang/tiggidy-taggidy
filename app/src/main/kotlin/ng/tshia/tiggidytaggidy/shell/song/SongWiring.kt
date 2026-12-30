@@ -48,6 +48,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
 import ng.tshia.tiggidytaggidy.pipeline.NewName
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
@@ -73,6 +74,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
 import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
+import ng.tshia.tiggidytaggidy.shell.owner.keepOwnText
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
@@ -186,6 +188,7 @@ fun songController(
                         WaitingKind(it.uri, it.stamp, it.item, it.kind)
                     }
                 },
+                ownText = { OwnersLyrics(database).of(it)?.state },
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
@@ -222,6 +225,7 @@ fun songController(
             // "Accept all" (SPEC-suggestions 17); the screens read again when it is over.
             OwnersWrites.inTurn { lookup.lookUp(song) }.also { RunSignal.emit() }
         },
+        keepOwnText = { keepOwnText(app, uri) },
         leaveOut = { song -> OwnersWrites.scope.launch { leaveSongOut(app, song) } },
     )
 }

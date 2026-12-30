@@ -11,6 +11,9 @@ import android.util.Log
  * (SPEC-genre-mood 8, 9) need the phone plugged in whatever the run, and need neither the lyrics
  * nor their models. A refused start is logged; the next run tries again.
  *
+ * The owner's own texts (SPEC-own-lyrics 5) start it whatever the plug, while the charge is not
+ * low.
+ *
  * The battery's state counts a song that waits for both with the alignment alone. While the lyrics'
  * models are missing it cannot be aligned, so all songs [toHear] are asked for then, that one among
  * them: its genre does not wait for a file it does not need (SPEC-lyrics-speed 14).
@@ -25,13 +28,20 @@ class AfterRun(
     private val refused: (manual: Boolean) -> Unit = {},
     /** The songs to hear for their genre, those that wait for their alignment too among them. */
     private val toHear: () -> Int = { 0 },
+    /** The owner's own texts that can get their times now (SPEC-own-lyrics 5). */
+    private val ownTexts: () -> Int = { 0 },
+    /** The charge in percent; read only when an own text waits and the phone is unplugged. */
+    private val batteryPercent: () -> Int = { 100 },
 ) {
     /** Runs the step; true when the service was started. */
     fun run(manual: Boolean = false): Boolean {
         val state = battery.state()
         val toAlign = if (lyricsWanted()) state.align else 0
-        if (!state.exempt || toAlign + state.genre == 0) return false
+        if (!state.exempt) return false
+        val own = ownTexts() > 0
+        if (toAlign + state.genre == 0 && !own) return false
         val plugged = pluggedIn()
+        if (own && (plugged || !isBatteryLow(batteryPercent()))) return started(manual)
         val canAlign = toAlign > 0 && (manual || plugged)
         val canHear = state.genre > 0 && plugged
         if (!canAlign && !canHear) return false
@@ -39,7 +49,11 @@ class AfterRun(
             Log.i(TAG, "songs wait for alignment, but the model files are not ready")
             return false
         }
-        return try {
+        return started(manual)
+    }
+
+    private fun started(manual: Boolean): Boolean =
+        try {
             startService(manual)
             true
         } catch (e: IllegalStateException) {
@@ -51,7 +65,6 @@ class AfterRun(
             }
             false
         }
-    }
 
     private companion object {
         const val TAG = "TiggidyPipeline"

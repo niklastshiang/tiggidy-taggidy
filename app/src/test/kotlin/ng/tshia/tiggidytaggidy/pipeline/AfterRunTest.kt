@@ -74,6 +74,39 @@ class AfterRunTest {
     }
 
     @Test
+    fun anOwnTextStartsTheServiceUnpluggedUntilTheChargeIsLow() {
+        // (own texts, exempt, plugged in, percent, started)
+        val table =
+            listOf(
+                listOf(1, true, false, 21, true),
+                listOf(1, true, false, 20, false),
+                listOf(1, true, true, 5, true),
+                listOf(1, false, true, 100, false),
+                listOf(0, true, true, 100, false),
+            )
+        for ((own, exempt, plugged, percent, started) in table) {
+            val manuals = mutableListOf<Boolean>()
+            val step =
+                AfterRun(
+                    BatteryCheck({ 0 }, { exempt as Boolean }, notice),
+                    { plugged as Boolean },
+                    { false },
+                    { manuals += it },
+                    lyricsWanted = { false },
+                    ownTexts = { own as Int },
+                    batteryPercent = { percent as Int },
+                )
+            val case = "$own $exempt $plugged $percent"
+            assertEquals(case, started, step.run())
+            assertEquals(
+                case,
+                if (started as Boolean) listOf(false) else emptyList<Boolean>(),
+                manuals,
+            )
+        }
+    }
+
+    @Test
     fun anAutomaticRunStaysPluggedInOnlyAndStartsNotManual() {
         val manuals = mutableListOf<Boolean>()
         val unplugged =

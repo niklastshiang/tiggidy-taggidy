@@ -52,6 +52,8 @@ class LibraryCallersTest {
             "shell/cleanup/CleanUpWiring.kt" to Side.OWNERS_TAP,
             "shell/cleanup/LyricsCleanUp.kt" to Side.OWNERS_TAP,
             "shell/owner/AcceptSuggestions.kt" to Side.OWNERS_TAP,
+            // The text the owner pasted; the service times it and hands it to this write.
+            "shell/owner/OwnLyrics.kt" to Side.OWNERS_TAP,
             // The way back for a declined item reads the file's stamp and writes nothing.
             "shell/owner/TakeBack.kt" to Side.READS_ONLY,
             // Start over reads the file's stamp under the claim and writes nothing.
@@ -159,6 +161,7 @@ class LibraryCallersTest {
                 "pipeline/LookupWiring.kt",
                 "shell/cleanup/CleanUpWiring.kt",
                 "shell/index/IndexWiring.kt",
+                "shell/owner/OwnLyrics.kt",
                 "shell/song/SongWiring.kt",
             ),
             filesWith("WriteGuard|writeGuard"),
@@ -196,6 +199,7 @@ class LibraryCallersTest {
                 "shell/cleanup/LyricsCleanUp.kt",
                 "shell/index/SongIndexer.kt",
                 "shell/owner/AcceptSuggestions.kt",
+                "shell/owner/OwnLyrics.kt",
                 "shell/song/SongWiring.kt",
             ),
             filesWith("(library|inner|lib)\\.write\\("),

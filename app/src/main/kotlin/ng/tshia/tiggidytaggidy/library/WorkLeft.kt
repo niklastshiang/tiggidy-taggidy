@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
+import ng.tshia.tiggidytaggidy.pipeline.ownTextsWaiting
 import ng.tshia.tiggidytaggidy.pipeline.qualityDue
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -59,6 +60,7 @@ private fun phonesOwnWork(
         memory.aligned(backlog).filter { canWrite(it.song) }.mapTo(songs) { it.song.uri }
         memory.checks(backlog).filter { canWrite(it.song) }.mapTo(songs) { it.song.uri }
     }
+    ownTextsWaiting(context, db).mapTo(songs) { it.song.uri }
     songs += tempoDue(context, db).songs(backlog)
     songs += loudnessDue(context, db).songs(backlog)
     songs += qualityDue(db).songs(backlog)

@@ -658,6 +658,8 @@
     <string name="row_lyrics_failed">Paroles : échec</string>
     <string name="row_lyrics_queued">Paroles : en file d’attente</string>
     <string name="row_lyrics_taken_back">Paroles : laissées telles quelles après « Défaire »</string>
+    <string name="row_own_text_misfit">Paroles : ton texte ne correspond pas</string>
+    <string name="row_own_text_cannot">Paroles : pas de minutage pour ton texte</string>
     <string name="last_run_button">Défaire le dernier passage</string>
     <string name="last_run_title">Défaire le dernier passage ?</string>
     <plurals name="last_run_text">
@@ -789,6 +791,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Afficher moins de lignes</string>
     <string name="song_lyrics_taken_back">Modification défaite. L’appli laisse ce morceau tranquille.</string>
+    <string name="own_text_offer">Tu as les paroles ? Colle-les, le téléphone ajoute le minutage.</string>
+    <string name="own_text_title">Coller les paroles</string>
+    <string name="own_text_replace">Remplacer les paroles</string>
+    <string name="own_text_replace_hint">Colle ton propre texte pour ce morceau.</string>
+    <string name="own_text_field">Paroles</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d ligne. « [Refrain] » ne compte pas.</item>
+        <item quantity="many">%1$d de lignes. « [Refrain] » ne compte pas.</item>
+        <item quantity="other">%1$d lignes. « [Refrain] » ne compte pas.</item>
+    </plurals>
+    <string name="own_text_with_times">Le texte apporte son minutage. Il est repris tel quel.</string>
+    <string name="own_text_replaces">Il remplace les paroles du fichier. Tu peux défaire cela.</string>
+    <string name="own_text_private">Le texte reste sur ton téléphone.</string>
+    <string name="own_text_clipboard">Coller depuis le presse-papiers</string>
+    <string name="own_text_clipboard_empty">Il n’y a pas de texte dans le presse-papiers.</string>
+    <string name="own_text_too_long">Ce texte est trop long pour un morceau.</string>
+    <string name="own_text_not_kept">Impossible d’enregistrer le texte. Reste-t-il de la place sur le téléphone ?</string>
+    <string name="own_text_save">Enregistrer et synchroniser</string>
+    <string name="own_text_save_timed">Enregistrer</string>
+    <string name="own_text_waiting">Ton texte attend son minutage</string>
+    <string name="own_text_waiting_hint">Le téléphone commence tout seul dès qu’il peut. Il lui faut les modèles de paroles.</string>
+    <string name="own_text_timing">Ton texte est en cours de synchronisation</string>
+    <string name="own_text_misfit">Ton texte ne correspond pas au chant</string>
+    <string name="own_text_misfit_hint">C’est pourquoi il n’a pas de minutage. Il vient peut-être d’une autre version.</string>
+    <string name="own_text_cannot">Le téléphone ne peut pas synchroniser ton texte</string>
+    <string name="own_text_cannot_hint">Tu peux le modifier ou l’enregistrer sans minutage.</string>
+    <string name="own_text_change">Modifier le texte</string>
+    <string name="own_text_keep">Enregistrer sans minutage</string>
+    <string name="own_text_keep_not">Impossible d’enregistrer le texte : %1$s.</string>
     <string name="song_retry">Recommencer</string>
     <string name="song_retry_hint">Oublie ce que l’appli a trouvé et pas trouvé pour ce morceau.</string>
     <string name="song_retry_title">Recommencer avec ce morceau ?</string>

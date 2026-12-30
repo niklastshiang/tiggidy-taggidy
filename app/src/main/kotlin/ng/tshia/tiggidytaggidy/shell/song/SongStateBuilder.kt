@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.loudness.Measured
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
@@ -28,6 +29,7 @@ import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.ownLyricsLine
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -76,6 +78,8 @@ class SongStateBuilder(
     private val waiting: (IndexedSong) -> List<WaitingKind> = { emptyList() },
     /** What `loudness` measured of the song as the file is (SPEC-more-tags 11). */
     private val loudness: (Uri, FileStamp) -> Measured = { _, _ -> Measured.NotYet },
+    /** Where the text the owner pasted for the song stands; null: there is none. */
+    private val ownText: (Uri) -> OwnTextState? = { null },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -129,8 +133,11 @@ class SongStateBuilder(
         val declinedItems = declinedLines(row, view, declined(row.uri), settings.coverSwitches)
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
+        val own = ownText(row.uri)
         val line =
-            if (lyricsOpen) {
+            if (own != null) {
+                ownLyricsLine(own)
+            } else if (lyricsOpen) {
                 lyricsLine(
                     recall(row.uri, row.stamp),
                     queued && (row.origin == Origin.NEW || settings.workOnExisting),

@@ -613,6 +613,8 @@
     <string name="row_lyrics_failed">Lyrics: failed</string>
     <string name="row_lyrics_queued">Lyrics: queued</string>
     <string name="row_lyrics_taken_back">Lyrics: left alone after undo</string>
+    <string name="row_own_text_misfit">Lyrics: your text does not fit</string>
+    <string name="row_own_text_cannot">Lyrics: no times for your text</string>
     <string name="last_run_button">Undo the last run</string>
     <string name="last_run_title">Undo the last run?</string>
     <plurals name="last_run_text">
@@ -735,6 +737,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
     <string name="song_lyrics_taken_back">Undone. The app leaves this song alone.</string>
+    <string name="own_text_offer">Do you have the lyrics? Paste them, and the phone adds the times.</string>
+    <string name="own_text_title">Paste lyrics</string>
+    <string name="own_text_replace">Replace lyrics</string>
+    <string name="own_text_replace_hint">Paste your own text for this song.</string>
+    <string name="own_text_field">Lyrics</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">One line. “[Chorus]” does not count.</item>
+        <item quantity="other">%1$d lines. “[Chorus]” does not count.</item>
+    </plurals>
+    <string name="own_text_with_times">The text brings its times along. They are used as they are.</string>
+    <string name="own_text_replaces">It replaces the lyrics in the file. You can undo that.</string>
+    <string name="own_text_private">The text stays on your phone.</string>
+    <string name="own_text_clipboard">Paste from clipboard</string>
+    <string name="own_text_clipboard_empty">There is no text on the clipboard.</string>
+    <string name="own_text_too_long">This text is too long for a song.</string>
+    <string name="own_text_not_kept">The text could not be saved. Is there still room on the phone?</string>
+    <string name="own_text_save">Save and time</string>
+    <string name="own_text_save_timed">Save</string>
+    <string name="own_text_waiting">Your text is waiting for its times</string>
+    <string name="own_text_waiting_hint">The phone starts by itself as soon as it can. It needs the lyrics models for this.</string>
+    <string name="own_text_timing">Your text is being timed now</string>
+    <string name="own_text_misfit">Your text does not fit the singing</string>
+    <string name="own_text_misfit_hint">That is why it got no times. Maybe it belongs to another version.</string>
+    <string name="own_text_cannot">The phone cannot time your text</string>
+    <string name="own_text_cannot_hint">You can change it or save it without times.</string>
+    <string name="own_text_change">Change text</string>
+    <string name="own_text_keep">Save without times</string>
+    <string name="own_text_keep_not">The text could not be saved: %1$s.</string>
     <string name="song_retry">Start over</string>
     <string name="song_retry_hint">Forgets what the app found and could not find for this song.</string>
     <string name="song_retry_title">Start over with this song?</string>

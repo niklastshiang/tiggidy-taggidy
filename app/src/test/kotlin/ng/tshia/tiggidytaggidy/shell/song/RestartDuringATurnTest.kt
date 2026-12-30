@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.backup.BackupSettings
 import ng.tshia.tiggidytaggidy.backup.BackupSong
 import ng.tshia.tiggidytaggidy.backup.Restore
 import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
@@ -55,6 +56,9 @@ import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.AssignedSong
+import ng.tshia.tiggidytaggidy.pipeline.OwnText
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWord
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
@@ -528,6 +532,71 @@ class RestartDuringATurnTest {
         restoreABackup()
         assertRestored()
         assertTrue(theSongIsWorkLeft())
+    }
+
+    private val pasted = OwnersLyrics(db)
+
+    /** The run's lookup as it stores a miss: not over a text of the owner's (SPEC-own-lyrics 4). */
+    private fun rememberNoLyrics() {
+        if (!pasted.has(uri)) memory.remember(uri, shown, Memory.NoLyrics(1u, 20_000))
+    }
+
+    private fun hisTextWaits() {
+        assertEquals(OwnText("his", OwnTextState.WAITING), pasted.of(uri))
+        assertEquals(listOf("his"), pasted.waiting().map { it.text })
+        assertEquals(Memory.New, memory.recall(uri, shown))
+    }
+
+    @Test
+    fun aTextPastedBeforeTheRunTakesTheSongWaitsThroughTheRun() {
+        queue.enqueue("external_primary", listOf(song), 10)
+        pasted.save(uri, "his")
+        run(
+            SongSink {
+                rememberNoLyrics()
+                SinkResult.DONE
+            },
+        )
+        hisTextWaits()
+        assertEquals(QueueState.DONE, queue.state(song))
+    }
+
+    @Test
+    fun aTextPastedWhileTheRunHasTheSongWaitsAfterIt() {
+        run(
+            SongSink {
+                rememberNoLyrics()
+                pasted.save(uri, "his")
+                rememberNoLyrics()
+                SinkResult.DONE
+            },
+        )
+        hisTextWaits()
+    }
+
+    @Test
+    fun aTextPastedAfterTheEndIsWorkForTheServiceAndOverridesTheMiss() {
+        run(
+            SongSink {
+                rememberNoLyrics()
+                SinkResult.DONE
+            },
+        )
+        assertEquals(Memory.NoLyrics(1u, 20_000), memory.recall(uri, shown))
+        pasted.save(uri, "his")
+        hisTextWaits()
+    }
+
+    @Test
+    fun startOverForgetsATextThatDidNotFitAndKeepsOneThatWaitsOrWasKept() {
+        for (state in OwnTextState.entries) {
+            queue.enqueue("external_primary", listOf(song), 10)
+            pasted.save(uri, "his")
+            pasted.settle(uri, "his", state)
+            runBlocking { tap(Tap.START_OVER) }
+            val stays = state == OwnTextState.WAITING || state == OwnTextState.KEPT
+            assertEquals(state.name, stays, pasted.has(uri))
+        }
     }
 
     @Test

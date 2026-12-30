@@ -27,6 +27,10 @@ object RememberedMisses {
         line is LyricsLine.NothingFound ||
             line is LyricsLine.Failed ||
             line is LyricsLine.TakenBack ||
+            // The phone could not time the owner's text: starting over looks for lyrics itself
+            // again (SPEC-own-lyrics 11).
+            line is LyricsLine.OwnMisfit ||
+            line is LyricsLine.OwnCannot ||
             // With its lyrics in place a song has no such line, and "Start over" is the only way
             // to have it recognised again (SPEC-identify) or worked on after an undo.
             takenBack ||

@@ -166,6 +166,8 @@ class PipelineExtrasTest {
 
     private val atWork = SongAtWork()
 
+    private var ownText = false
+
     private fun pipeline() =
         Pipeline(
             gated(files, { mode }, db, suggestions),
@@ -181,6 +183,7 @@ class PipelineExtrasTest {
             today = { 20_000 },
             lyricsWanted = { lyricsWanted },
             extras = extras,
+            ownText = { ownText },
             atWork = atWork,
         )
 
@@ -580,6 +583,20 @@ class PipelineExtrasTest {
         answer = LookupResult.Answer(Found.Synced(lines))
         shown()
         assertEquals(Outcome.SUGGESTED, atWork.ended.value.single().outcome)
+    }
+
+    @Test
+    fun theTextOfAnotherVersionCountsAsFoundAndATextOfTheOwnersHasNoLyricsStep() {
+        var atTheWrite: Map<WorkStep, StepState>? = null
+        files.meanwhile = { atTheWrite = atWork.current.value?.steps }
+        answer = LookupResult.Answer(Found.OtherVersion("la la"))
+        shown()
+        assertEquals(StepState.FOUND, atTheWrite?.get(WorkStep.LYRICS))
+        ownText = true
+        stepsAtLookup = null
+        shown()
+        assertNull(stepsAtLookup)
+        assertEquals(mapOf(WorkStep.SAVE to StepState.RUNNING), atTheWrite)
     }
 
     @Test

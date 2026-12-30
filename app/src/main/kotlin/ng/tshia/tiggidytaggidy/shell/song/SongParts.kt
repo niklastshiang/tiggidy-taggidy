@@ -533,6 +533,7 @@ internal fun LyricsCard(
     beingAligned: Boolean = false,
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
+    ownText: OwnTextOffer? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val lyrics = state.lyrics
@@ -563,9 +564,16 @@ internal fun LyricsCard(
                 // and
                 // Retry is also there for a song that was not recognised.
                 val wrong =
-                    lyrics.line is LyricsLine.Failed || lyrics.line is LyricsLine.NothingFound
+                    lyrics.line is LyricsLine.Failed ||
+                        lyrics.line is LyricsLine.NothingFound ||
+                        lyrics.line is LyricsLine.OwnMisfit ||
+                        lyrics.line is LyricsLine.OwnCannot
                 Text(
-                    lyrics.text(),
+                    if (beingAligned && lyrics.line is LyricsLine.OwnWaiting) {
+                        stringResource(R.string.own_text_timing)
+                    } else {
+                        lyrics.text()
+                    },
                     color = if (wrong) colors.error else colors.onPrimaryContainer,
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
@@ -582,6 +590,7 @@ internal fun LyricsCard(
             }
             MarkDot(mark)
         }
+        if (ownText != null) OwnTextPart(state, ownText, beingAligned)
         if (lines.isNotEmpty()) {
             val shown = if (open) lines else lines.take(FOLDED_LINES)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

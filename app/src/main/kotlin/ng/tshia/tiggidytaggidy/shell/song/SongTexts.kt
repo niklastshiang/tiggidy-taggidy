@@ -117,6 +117,9 @@ private fun LyricsLine.cardText(locale: Locale): String =
         LyricsLine.Failed -> stringResource(R.string.song_lyrics_failed)
         LyricsLine.Queued -> stringResource(R.string.song_lyrics_queued)
         LyricsLine.TakenBack -> stringResource(R.string.song_lyrics_taken_back)
+        LyricsLine.OwnWaiting -> stringResource(R.string.own_text_waiting)
+        LyricsLine.OwnMisfit -> stringResource(R.string.own_text_misfit)
+        LyricsLine.OwnCannot -> stringResource(R.string.own_text_cannot)
     }
 
 /**

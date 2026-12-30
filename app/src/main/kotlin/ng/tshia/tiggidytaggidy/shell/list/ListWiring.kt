@@ -29,6 +29,7 @@ import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
@@ -126,6 +127,7 @@ fun listController(
                 genreMoodOpen = genreMood::offerOpen,
                 grantsLeft = GrantPassOutcome::songsLeft,
                 unseen = queue::unseen,
+                ownTexts = OwnersLyrics(database)::states,
             ),
         builder =
             ListStateBuilder(

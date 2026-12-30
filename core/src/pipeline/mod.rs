@@ -25,6 +25,13 @@ pub enum Memory {
         /// The plain text to align.
         text: String,
     },
+    /// The song waits for the alignment of another version's text (SPEC-lyrics-wider-search 4).
+    WaitingOther {
+        /// The plain text to align.
+        text: String,
+        /// How many times nothing was found before, so that a text that does not fit counts on.
+        misses: u32,
+    },
     /// The file could not be read; it is left alone until it changes.
     Failed,
 }
@@ -65,6 +72,11 @@ pub enum Step {
         /// The text to align.
         text: String,
     },
+    /// Align this text of another version of the song, which must fit better (`other_version_fits`).
+    AlignOther {
+        /// The text to align.
+        text: String,
+    },
     /// Nothing was found: remember one more miss. `ask_again_in_days` is when to ask again, or
     /// `None` for never.
     NothingFound {
@@ -88,6 +100,7 @@ pub fn next_step(facts: SongFacts) -> Step {
     match facts.memory {
         Memory::Failed => return skip("the file could not be read; waiting for it to change"),
         Memory::Waiting { text } => return Step::Align { text },
+        Memory::WaitingOther { text, .. } => return Step::AlignOther { text },
         Memory::NoLyrics { misses, last_day } => match wait_after(misses) {
             None => return skip("nothing found three times; not asked any more"),
             Some(days) if facts.today < last_day + i64::from(days) => {
@@ -115,10 +128,10 @@ pub fn next_step(facts: SongFacts) -> Step {
     if let Some(text) = facts.own_plain.filter(|t| has_text(t)) {
         return Step::Align { text };
     }
-    if let Some(Found::Plain { text }) = facts.lookup
-        && has_text(&text)
-    {
-        return Step::Align { text };
+    match facts.lookup {
+        Some(Found::Plain { text }) if has_text(&text) => return Step::Align { text },
+        Some(Found::OtherVersion { text }) if has_text(&text) => return Step::AlignOther { text },
+        _ => {}
     }
     Step::NothingFound {
         ask_again_in_days: wait_after(misses + 1),

@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
@@ -21,6 +22,7 @@ import ng.tshia.tiggidytaggidy.shell.Standing
 import ng.tshia.tiggidytaggidy.shell.barStandings
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.ownLyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
@@ -64,6 +66,8 @@ data class ListInput(
     val grantsLeft: Int = 0,
     /** The index scan of the list is going on: an empty index says nothing yet. */
     val reading: Boolean = false,
+    /** Where the texts the owner pasted stand, by their songs (SPEC-own-lyrics 12). */
+    val ownTexts: Map<Uri, OwnTextState> = emptyMap(),
 )
 
 /**
@@ -194,8 +198,10 @@ class ListStateBuilder(
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
                 checked.count { (song, _) ->
-                    lines[song.uri] == LyricsLine.WaitingForAlignment &&
-                        (song.origin == Origin.NEW || input.settings.workOnExisting)
+                    val line = lines[song.uri]
+                    line == LyricsLine.OwnWaiting ||
+                        (line == LyricsLine.WaitingForAlignment &&
+                            (song.origin == Origin.NEW || input.settings.workOnExisting))
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             bpmWanted = BarItem.BPM in input.settings.barItems,
@@ -262,6 +268,10 @@ class ListStateBuilder(
         input: ListInput,
         lyricsSettled: Boolean,
     ): LyricsLine? {
+        // The owner's own text comes before everything the app would do, whatever the bar says.
+        input.ownTexts[song.uri]?.let {
+            return ownLyricsLine(it)
+        }
         val lyricsOpen =
             input.settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         if (!lyricsOpen) return null

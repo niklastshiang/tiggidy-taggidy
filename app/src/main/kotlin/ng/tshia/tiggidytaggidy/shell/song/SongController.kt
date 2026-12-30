@@ -118,6 +118,8 @@ class SongController(
         { _, _, _, _, _ ->
             WayBack.Gone
         },
+    /** "Save without times" for the text the owner pasted (SPEC-own-lyrics 9). */
+    private val keepOwnText: suspend () -> WriteResult? = { null },
     /** "Leave out this song" (SPEC-leave-out 12), beyond the view's life; null: not offered. */
     private val leaveOut: ((LeftOutSong) -> Unit)? = null,
 ) {
@@ -162,6 +164,31 @@ class SongController(
     fun cleanUp(song: SongToClean, widthPx: Int) {
         scope.launch {
             cleaned.value = CleanedUp(withContext(io + NonCancellable) { cleanUp(song) })
+            show(widthPx)
+        }
+    }
+
+    private val textKept = MutableStateFlow<WriteResult?>(null)
+
+    /** What became of the last "Save without times" on this screen; null before the first. */
+    val ownTextKept: StateFlow<WriteResult?> = textKept
+
+    private val keepingText = MutableStateFlow(false)
+
+    /** True while a "Save without times" is on its way: a second tap does nothing. */
+    val keepingOwnText: StateFlow<Boolean> = keepingText
+
+    /** "Save without times" was tapped: writes the owner's text as it is, then builds again. */
+    fun keepWithoutTimes(widthPx: Int) {
+        if (keepingText.value) return
+        keepingText.value = true
+        scope.launch {
+            try {
+                textKept.value =
+                    withContext(io + NonCancellable) { keepOwnText() ?: WriteResult.GONE }
+            } finally {
+                keepingText.value = false
+            }
             show(widthPx)
         }
     }

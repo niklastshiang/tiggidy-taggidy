@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell
 
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 
 /**
  * What a song's lyrics are doing, from `pipeline`'s memory (SPEC-app-shell, *A row*); the screen
@@ -23,9 +24,30 @@ sealed interface LyricsLine {
     /** The song is queued again (after Retry) and waits for the next run. */
     data object Queued : LyricsLine
 
+    /** The owner's own text waits for its times (SPEC-own-lyrics). */
+    data object OwnWaiting : LyricsLine
+
+    /** The owner's own text is not what the song sings. */
+    data object OwnMisfit : LyricsLine
+
+    /** The phone cannot set the times of the owner's own text. */
+    data object OwnCannot : LyricsLine
+
     /** The owner took the app's write back: the app leaves the song alone (SPEC-undo, 9). */
     data object TakenBack : LyricsLine
 }
+
+/**
+ * The line for a song with a text of the owner's own in [state] (SPEC-own-lyrics 12); null for one
+ * he saved without times: the file says what it has.
+ */
+fun ownLyricsLine(state: OwnTextState): LyricsLine? =
+    when (state) {
+        OwnTextState.WAITING -> LyricsLine.OwnWaiting
+        OwnTextState.MISFIT -> LyricsLine.OwnMisfit
+        OwnTextState.CANNOT -> LyricsLine.OwnCannot
+        OwnTextState.KEPT -> null
+    }
 
 /**
  * The day LRCLIB is asked again after [misses] misses, the last on epoch day [lastDay]: after the
@@ -48,7 +70,8 @@ fun askAgainOn(misses: UInt, lastDay: Long): LocalDate? =
  */
 fun lyricsLine(memory: Memory, queued: Boolean, takenBack: Boolean = false): LyricsLine? =
     when (memory) {
-        is Memory.Waiting -> LyricsLine.WaitingForAlignment
+        is Memory.Waiting,
+        is Memory.WaitingOther -> LyricsLine.WaitingForAlignment
         is Memory.NoLyrics -> LyricsLine.NothingFound(askAgainOn(memory.misses, memory.lastDay))
         is Memory.Failed -> if (takenBack) LyricsLine.TakenBack else LyricsLine.Failed
         is Memory.New -> if (queued) LyricsLine.Queued else null

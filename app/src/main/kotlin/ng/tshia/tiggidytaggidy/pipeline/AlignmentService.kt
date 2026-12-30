@@ -45,6 +45,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.owner.noticeRunEnded
+import ng.tshia.tiggidytaggidy.shell.owner.ownTexts
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
@@ -160,6 +161,18 @@ open class AlignmentService : Service() {
     internal open fun serviceWorkLeft(): Boolean =
         serviceWorkLeft(this, PipelineMemory(QueueDatabase.shared(this)))
 
+    /**
+     * Whether a text the owner pasted still waits and could be timed; a seam for tests. When it
+     * cannot be read there is none: the next run of the job looks again.
+     */
+    internal open fun ownTextsLeft(): Boolean =
+        try {
+            ownTextsToTime(this, QueueDatabase.shared(this)).isNotEmpty()
+        } catch (e: Exception) {
+            Log.w(TAG, "the owner's texts could not be read for the retry: $e", e)
+            false
+        }
+
     /** Asks for one run that waits for the charger and the delay; a seam for tests. */
     internal open fun queueRetry(delayMinutes: Long) =
         LibraryScheduler(WorkManager.getInstance(this))
@@ -175,7 +188,9 @@ open class AlignmentService : Service() {
      * work left; a run that cannot be queued is logged and changes nothing.
      */
     private fun askForARun(outcome: String, stop: String?): JournalFollowUp {
-        if (ownerCancelled || (outcome == "ended" && stop == LoopEnd.EMPTY.name)) {
+        // A text the owner saved as the loop was ending was not seen by it (SPEC-own-lyrics 5).
+        val triedAll = outcome == "ended" && stop == LoopEnd.EMPTY.name && !ownTextsLeft()
+        if (ownerCancelled || triedAll) {
             resetChain()
             return JournalFollowUp.NONE
         }
@@ -304,6 +319,7 @@ open class AlignmentService : Service() {
                     modelStore(this).state().values.all { it == FileState.Ready }
             },
             restarts = restarts(this, QueueDatabase.shared(this)),
+            ownTexts = ownTexts(this),
         )
 
     /** True once the system's time limit for the service type was reached. */

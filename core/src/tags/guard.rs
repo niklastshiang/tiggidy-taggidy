@@ -265,10 +265,11 @@ fn counts(frames: &[RawFrame<'_>], mp3: bool, goes: Goes) -> BTreeMap<String, us
     let mut counts = BTreeMap::new();
     for frame in frames {
         let ours = match upgrade_v2(&frame.id).unwrap_or(&frame.id) {
+            "USLT" | "SYLT" if goes == Goes::Lyrics => true,
             "USLT" => is_ours_body(frame.body, false),
             "SYLT" => mp3 && is_ours_body(frame.body, true),
             _ => match goes {
-                Goes::Nothing | Goes::Names { .. } => false,
+                Goes::Nothing | Goes::Names { .. } | Goes::Lyrics => false,
                 Goes::Advisory => is_advisory(frame),
                 Goes::Bpm => is_bpm(frame),
                 Goes::Genre => key(&frame.id) == "TCON",
@@ -293,6 +294,8 @@ pub(super) enum Goes {
     Nothing,
     /// The "explicit" mark's.
     Advisory,
+    /// Every lyrics text's, also one of another program: the owner's own takes their place.
+    Lyrics,
     /// The tempo's, which the write replaces.
     Bpm,
     /// The genre's, which the write replaces: every `TCON`, `GENRE` or `©gen`, and an old `gnre`.

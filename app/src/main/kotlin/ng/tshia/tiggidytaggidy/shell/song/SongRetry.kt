@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -88,6 +89,7 @@ class SongRetry(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val loudness: LoudnessMemory = LoudnessMemory(database),
     private val prints: SoundPrintMemory = SoundPrintMemory(database),
+    private val ownLyrics: OwnersLyrics = OwnersLyrics(database),
     /** What he said the song is goes, too. */
     private val words: OwnersWords = OwnersWords.PROCESS,
 ) {
@@ -148,6 +150,7 @@ class SongRetry(
             database.writableDatabase.transaction {
                 words.drop(song.uri)
                 memory.forget(song.uri)
+                ownLyrics.forgetMisses(song.uri)
                 identities.forget(song.uri)
                 covers.forget(song.uri)
                 tempos.forget(song.uri)

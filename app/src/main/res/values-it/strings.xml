@@ -658,6 +658,8 @@
     <string name="row_lyrics_failed">Testo: non riuscito</string>
     <string name="row_lyrics_queued">Testo: in coda</string>
     <string name="row_lyrics_taken_back">Testo: lasciato stare dopo “Ripristina”</string>
+    <string name="row_own_text_misfit">Testo: il tuo testo non corrisponde</string>
+    <string name="row_own_text_cannot">Testo: niente tempi per il tuo testo</string>
     <string name="last_run_button">Ripristina l’ultima passata</string>
     <string name="last_run_title">Ripristinare l’ultima passata?</string>
     <plurals name="last_run_text">
@@ -789,6 +791,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Mostra meno righe</string>
     <string name="song_lyrics_taken_back">Ripristinato. L’app lascia stare questo brano.</string>
+    <string name="own_text_offer">Hai il testo? Incollalo, il telefono aggiunge i tempi.</string>
+    <string name="own_text_title">Incolla il testo</string>
+    <string name="own_text_replace">Sostituisci il testo</string>
+    <string name="own_text_replace_hint">Incolla il tuo testo per questo brano.</string>
+    <string name="own_text_field">Testo</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d riga. “[Ritornello]” non conta.</item>
+        <item quantity="many">%1$d di righe. “[Ritornello]” non conta.</item>
+        <item quantity="other">%1$d righe. “[Ritornello]” non conta.</item>
+    </plurals>
+    <string name="own_text_with_times">Il testo ha già i suoi tempi. Vengono usati così come sono.</string>
+    <string name="own_text_replaces">Sostituisce il testo nel file. Puoi ripristinare.</string>
+    <string name="own_text_private">Il testo resta sul tuo telefono.</string>
+    <string name="own_text_clipboard">Incolla dagli appunti</string>
+    <string name="own_text_clipboard_empty">Negli appunti non c’è testo.</string>
+    <string name="own_text_too_long">Questo testo è troppo lungo per un brano.</string>
+    <string name="own_text_not_kept">Impossibile salvare il testo. C’è ancora spazio sul telefono?</string>
+    <string name="own_text_save">Salva e sincronizza</string>
+    <string name="own_text_save_timed">Salva</string>
+    <string name="own_text_waiting">Il tuo testo aspetta i suoi tempi</string>
+    <string name="own_text_waiting_hint">Il telefono comincia da solo appena può. Gli servono i modelli per i testi.</string>
+    <string name="own_text_timing">Sincronizzazione del tuo testo in corso</string>
+    <string name="own_text_misfit">Il tuo testo non corrisponde al canto</string>
+    <string name="own_text_misfit_hint">Per questo non ha tempi. Forse è di un’altra versione.</string>
+    <string name="own_text_cannot">Il telefono non può sincronizzare il tuo testo</string>
+    <string name="own_text_cannot_hint">Puoi modificarlo o salvarlo senza tempi.</string>
+    <string name="own_text_change">Modifica il testo</string>
+    <string name="own_text_keep">Salva senza tempi</string>
+    <string name="own_text_keep_not">Impossibile salvare il testo: %1$s.</string>
     <string name="song_retry">Ricomincia</string>
     <string name="song_retry_hint">Dimentica cosa l’app ha trovato e non trovato per questo brano.</string>
     <string name="song_retry_title">Ricominciare con questo brano?</string>

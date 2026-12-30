@@ -6,6 +6,7 @@
 
 use serde_json::Value;
 
+use crate::identify::text::{last_part, normalise};
 use crate::tags::TimedLine;
 use crate::tags::lrc::parse_lrc;
 
@@ -32,6 +33,30 @@ const VARIOUS_ARTISTS: [&str; 10] = [
     "разные исполнители",
 ];
 
+/// The least agreement (`Aligned::agreement`) at which the text of another version is taken to be
+/// what this recording sings (SPEC-lyrics-wider-search 5): stricter than `AGREEMENT_FLOOR`, for the
+/// text was found under another length. The spike's songs with their own text have 0.59 to 1.0.
+const OTHER_VERSION_FLOOR: f32 = 0.6;
+
+/// Words that name how a recording was cut, not another recording (SPEC-lyrics-wider-search 2).
+/// "remix", "live", "acoustic", "karaoke" and the like are left out on purpose: such a version can
+/// be sung in another way.
+const CUTS: [&str; 10] = [
+    "edit",
+    "extended",
+    "radio",
+    "original",
+    "single",
+    "album",
+    "full",
+    "remaster",
+    "remastered",
+    "remasterisé",
+];
+
+/// Words that stand beside one of `CUTS` and say nothing on their own.
+const BESIDE_A_CUT: [&str; 4] = ["mix", "version", "length", "digital"];
+
 /// What LRCLIB has for a song.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum Found {
@@ -47,6 +72,12 @@ pub enum Found {
     },
     /// The song has no lyrics (LRCLIB's `instrumental` flag).
     Instrumental,
+    /// Only another version of the song, of another length, has lyrics: their text, never their
+    /// times (SPEC-lyrics-wider-search 4).
+    OtherVersion {
+        /// The text, a line per line.
+        text: String,
+    },
     /// Nothing usable.
     NotFound,
 }
@@ -210,14 +241,130 @@ pub fn merge_lrclib_extra(have: Found, extra: Found) -> Found {
     }
 }
 
-/// Lower is better: synced, plain, instrumental, nothing.
+/// Lower is better: synced, plain, instrumental, another version's text, nothing.
 const fn preference(found: &Found) -> u8 {
     match found {
         Found::Synced { .. } => 0,
         Found::Plain { .. } => 1,
         Found::Instrumental => 2,
-        Found::NotFound => 3,
+        Found::OtherVersion { .. } => 3,
+        Found::NotFound => 4,
     }
+}
+
+/// The title to ask LRCLIB with when nothing was found under `title`: without the additions that
+/// only say how the recording was cut ("(Radio Edit)", "- 2011 Remaster"), and without a featured
+/// artist; `None` when it has none (SPEC-lyrics-wider-search 2).
+#[uniffi::export]
+#[must_use]
+pub fn lrclib_bare_title(title: &str) -> Option<String> {
+    let bare = without_cut(title);
+    (normalise(bare) != normalise(title)).then(|| bare.to_owned())
+}
+
+/// The lyrics of another version of the song (SPEC-lyrics-wider-search 2 to 4), out of the
+/// `/api/search` bodies a lookup got that came to nothing. A record counts when its title is
+/// `title` but for additions such as "(Radio Edit)" and its artist is one of `artists` (the artist
+/// tag and the names asked). One within 2 s of `duration_ms` is this recording under another
+/// title and is taken as any other; of the rest the one nearest in length gives its text, without
+/// times. Records without a length or without a sung text do not count.
+#[uniffi::export]
+#[must_use]
+pub fn choose_lrclib_other_version(
+    search_bodies: &[String],
+    duration_ms: u64,
+    title: &str,
+    artists: &[String],
+) -> Found {
+    let title = normalise(without_cut(title));
+    let artists: Vec<String> = artists.iter().map(|artist| normalise(artist)).collect();
+    let of_the_song = |record: &Value| {
+        let text = |key: &str| record.get(key).and_then(Value::as_str);
+        text("trackName").is_some_and(|track| normalise(without_cut(track)) == title)
+            && text("artistName").is_some_and(|artist| {
+                let artist = normalise(artist);
+                !artist.is_empty() && artists.contains(&artist)
+            })
+    };
+    let records: Vec<Value> = search_bodies
+        .iter()
+        .filter_map(|body| serde_json::from_str::<Value>(body).ok())
+        .filter_map(|records| records.as_array().cloned())
+        .flatten()
+        .filter(of_the_song)
+        .collect();
+    if title.is_empty() {
+        return Found::NotFound;
+    }
+    let song_ms = f64::from(u32::try_from(duration_ms).unwrap_or(u32::MAX));
+    let nearest = records
+        .iter()
+        .filter_map(|record| {
+            let seconds = record.get("duration").and_then(Value::as_f64)?;
+            let text = match content(record)? {
+                Content::Synced(lines) => without_times(&lines)?,
+                Content::Plain(text) => text,
+                Content::Instrumental => return None,
+            };
+            Some(((seconds * 1000.0 - song_ms).abs(), text))
+        })
+        .min_by(|(a, _), (b, _)| a.total_cmp(b));
+    match best_of_search(&Value::Array(records), duration_ms) {
+        Some(found) if found != Content::Instrumental => found.into_found(),
+        _ => nearest.map_or(Found::NotFound, |(_, text)| Found::OtherVersion { text }),
+    }
+}
+
+/// Whether the text of another version is what this recording sings: `agreement` is what
+/// `align_lyrics` gave for it (SPEC-lyrics-wider-search 5).
+#[uniffi::export]
+#[must_use]
+pub fn other_version_fits(agreement: f32) -> bool {
+    agreement >= OTHER_VERSION_FLOOR
+}
+
+/// The words of synced lines, a line each; `None` when none has any.
+fn without_times(lines: &[TimedLine]) -> Option<String> {
+    let text = lines
+        .iter()
+        .map(|line| line.text.trim())
+        .collect::<Vec<_>>()
+        .join("\n");
+    (!text.trim().is_empty()).then_some(text)
+}
+
+/// A title before the last parts that only say how the recording was cut, or who is featured.
+fn without_cut(title: &str) -> &str {
+    let mut plain = title.trim();
+    while let Some((before, last)) = last_part(plain) {
+        if before.is_empty() || !is_cut(&normalise(last)) {
+            break;
+        }
+        plain = before;
+    }
+    plain
+}
+
+/// Whether a title's last part, as `normalise` gives it, says how the recording was cut: at least
+/// one word of `CUTS` and beside it only `BESIDE_A_CUT` and years. A featuring part is empty there.
+fn is_cut(part: &str) -> bool {
+    let mut words = part.split(' ').filter(|word| !word.is_empty()).peekable();
+    if words.peek().is_none() {
+        return true;
+    }
+    let mut cut = false;
+    for word in words {
+        if CUTS.contains(&word) {
+            cut = true;
+        } else if !BESIDE_A_CUT.contains(&word) && !is_year(word) {
+            return false;
+        }
+    }
+    cut
+}
+
+fn is_year(word: &str) -> bool {
+    word.len() == 4 && word.bytes().all(|b| b.is_ascii_digit())
 }
 
 fn best_of_search(records: &Value, duration_ms: u64) -> Option<Content> {
@@ -413,6 +560,173 @@ mod tests {
         assert_eq!(
             choose_lrclib(None, Some(search.to_owned()), u64::MAX),
             Found::NotFound
+        );
+    }
+
+    fn other(bodies: &[&str], title: &str) -> Found {
+        let bodies: Vec<String> = bodies.iter().map(|body| (*body).to_owned()).collect();
+        let artists = ["Duo, Guest".to_owned(), "Duo".to_owned()];
+        choose_lrclib_other_version(&bodies, 180_000, title, &artists)
+    }
+
+    fn other_text(text: &str) -> Found {
+        Found::OtherVersion {
+            text: text.to_owned(),
+        }
+    }
+
+    fn record(track: &str, artist: &str, seconds: f64, lyrics: &str) -> String {
+        format!(
+            r#"{{"trackName":"{track}","artistName":"{artist}","duration":{seconds},{lyrics}}}"#
+        )
+    }
+
+    #[test]
+    fn a_bare_title_drops_only_what_says_how_the_song_was_cut() {
+        for title in [
+            "Song (Radio Edit)",
+            "Song [Extended Mix]",
+            "Song - Original Mix",
+            "Song (feat. Guest) [Extended]",
+            "Song - 2011 Remaster",
+            "Song (Remastered 2011) - Single Version",
+            "Song (Full Length Version)",
+        ] {
+            assert_eq!(lrclib_bare_title(title), Some("Song".to_owned()), "{title}");
+        }
+        for title in [
+            "Song",
+            "Song (Live)",
+            "Song (Somebody Remix)",
+            "Song (Somebody Extended Remix)",
+            "Song (Acoustic Version)",
+            "Song (Version)",
+            "Song (1999)",
+            "Song - Part Two",
+            "(Radio Edit)",
+        ] {
+            assert_eq!(lrclib_bare_title(title), None, "{title}");
+        }
+        // A featured artist alone is no other name for LRCLIB's search: it is not asked again.
+        assert_eq!(lrclib_bare_title("Song (feat. Guest)"), None);
+    }
+
+    #[test]
+    fn another_version_gives_its_text_and_never_its_times() {
+        let body = format!(
+            "[{}]",
+            record(
+                "Song (Extended Mix)",
+                "Duo",
+                320.0,
+                r#""syncedLyrics":"[00:01.00] one\n[00:02.00] two""#,
+            )
+        );
+        assert_eq!(other(&[&body], "Song (Radio Edit)"), other_text("one\ntwo"));
+        assert_eq!(other(&[&body], "Song"), other_text("one\ntwo"));
+    }
+
+    #[test]
+    fn the_nearest_length_wins_over_all_answers() {
+        let far = format!(
+            "[{}]",
+            record("Song", "Duo", 300.0, r#""plainLyrics":"far""#)
+        );
+        let near = format!(
+            "[{}]",
+            record("Song", "Duo, Guest", 200.0, r#""plainLyrics":"near""#)
+        );
+        assert_eq!(other(&[&far, &near], "Song"), other_text("near"));
+        assert_eq!(other(&[&near, &far], "Song"), other_text("near"));
+        assert_eq!(other(&["not json", "{}", &far], "Song"), other_text("far"));
+    }
+
+    #[test]
+    fn a_record_of_this_length_is_the_recording_itself() {
+        let body = format!(
+            "[{},{}]",
+            record("Song", "Duo", 185.0, r#""plainLyrics":"other""#),
+            record("Song", "Duo", 181.0, r#""syncedLyrics":"[00:01.00] own""#)
+        );
+        assert_eq!(
+            other(&[&body], "Song (Radio Edit)"),
+            synced(&[(1000, "own")])
+        );
+    }
+
+    #[test]
+    fn another_song_another_artist_or_another_take_does_not_count() {
+        let lyrics = r#""plainLyrics":"words""#;
+        for (track, artist) in [
+            ("Other", "Duo"),
+            ("Song", "Somebody"),
+            ("Song", ""),
+            ("Song (Live)", "Duo"),
+            ("Song (Somebody Remix)", "Duo"),
+            ("Song (Karaoke Version)", "Duo"),
+        ] {
+            let body = format!("[{}]", record(track, artist, 300.0, lyrics));
+            assert_eq!(other(&[&body], "Song"), Found::NotFound, "{track} {artist}");
+        }
+        // A live take asks for a live take.
+        let live = format!("[{}]", record("Song (Live)", "Duo", 300.0, lyrics));
+        assert_eq!(other(&[&live], "Song (Live)"), other_text("words"));
+    }
+
+    #[test]
+    fn instrumental_or_empty_records_of_other_lengths_give_nothing() {
+        for lyrics in [
+            r#""instrumental":true"#,
+            r#""plainLyrics":"  ""#,
+            r#""syncedLyrics":"[00:01.00] ""#,
+        ] {
+            let body = format!("[{}]", record("Song", "Duo", 300.0, lyrics));
+            assert_eq!(other(&[&body], "Song"), Found::NotFound, "{lyrics}");
+        }
+        let no_length = r#"[{"trackName":"Song","artistName":"Duo","plainLyrics":"words"}]"#;
+        assert_eq!(other(&[no_length], "Song"), Found::NotFound);
+        assert_eq!(other(&[], "Song"), Found::NotFound);
+        // Names of signs alone say nothing when they are compared.
+        let signs = format!(
+            "[{}]",
+            record("???", "Duo", 300.0, r#""plainLyrics":"words""#)
+        );
+        assert_eq!(other(&[&signs], "!!!"), Found::NotFound);
+        let by_signs = format!(
+            "[{}]",
+            record("Song", "???", 300.0, r#""plainLyrics":"words""#)
+        );
+        assert_eq!(
+            choose_lrclib_other_version(&[by_signs], 180_000, "Song", &["!!!".to_owned()]),
+            Found::NotFound
+        );
+        // The instrumental of this length does not hide the sung version.
+        let both = format!(
+            "[{},{}]",
+            record("Song", "Duo", 180.0, r#""instrumental":true"#),
+            record("Song", "Duo", 300.0, r#""plainLyrics":"words""#)
+        );
+        assert_eq!(other(&[&both], "Song"), other_text("words"));
+    }
+
+    #[test]
+    fn another_version_must_fit_better_than_the_songs_own_text() {
+        assert!(!other_version_fits(0.59));
+        assert!(other_version_fits(0.6));
+        assert!(!other_version_fits(f32::NAN));
+        assert!(!other_version_fits(crate::lyrics::align::AGREEMENT_FLOOR));
+    }
+
+    #[test]
+    fn another_versions_text_is_the_last_before_nothing() {
+        let text = other_text("words");
+        assert_eq!(
+            merge_lrclib_extra(Found::NotFound, text.clone()),
+            text.clone()
+        );
+        assert_eq!(
+            merge_lrclib_extra(text, Found::Instrumental),
+            Found::Instrumental
         );
     }
 }

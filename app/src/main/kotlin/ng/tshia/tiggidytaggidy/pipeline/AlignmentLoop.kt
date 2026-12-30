@@ -15,6 +15,8 @@ import ng.tshia.tiggidytaggidy.core.Progress
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.checkLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.core.otherVersionFits
+import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -137,6 +139,8 @@ class AlignmentLoop(
      * song's turn went on (review fix F3, SPEC-standings 15); null in tests of the loop alone.
      */
     private val restarts: Restarts? = null,
+    /** The texts the owner pasted, timed before everything else (SPEC-own-lyrics 5). */
+    private val ownTexts: OwnTexts? = null,
 ) {
     /**
      * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
@@ -153,6 +157,28 @@ class AlignmentLoop(
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
                 // Read once: the genre is heard only while plugged in, also in a manual loop.
                 val plugged = pluggedIn()
+                // The owner's own texts come first, also unplugged: he brought them just now
+                // (SPEC-own-lyrics 5). They stop at the charge at which a manual loop stops.
+                val own = ownTexts?.waiting().orEmpty().filter { it.key !in tried }
+                if (ownTexts != null && own.isNotEmpty()) {
+                    if (!plugged && isBatteryLow(batteryPercent())) {
+                        notice.batteryLow(own.size)
+                        return LoopEnd.BATTERY_LOW
+                    }
+                    val next = own.first()
+                    tried += next.key
+                    n++
+                    notice.aligning(
+                        titleFor(next.song),
+                        n,
+                        n - 1 + own.size,
+                        next.song.uri.toString(),
+                    )
+                    val end = timeOwn(next, ownTexts)
+                    RunSignal.emit()
+                    if (end != null) return end
+                    continue
+                }
                 if (!plugged) {
                     if (!manual) return LoopEnd.UNPLUGGED
                     if (isBatteryLow(batteryPercent())) {
@@ -440,6 +466,80 @@ class AlignmentLoop(
             true
         }
 
+    /** What a loop remembers of a pasted text it has tried: another text of the song is new. */
+    private val OwnTextSong.key: String
+        get() = "own:${song.uri}:$text"
+
+    /**
+     * Sets the times of the text the owner pasted and writes it (SPEC-own-lyrics 6 to 9), with an
+     * attempt counted before it; null to go on, else why the loop ends. Whatever comes of it, the
+     * text is kept: it waits on, or the owner is asked about it.
+     */
+    private suspend fun timeOwn(own: OwnTextSong, texts: OwnTexts): LoopEnd? {
+        val name = own.song.displayName
+        if (!texts.begin(own)) {
+            Log.i(TAG, "$name: the attempts at the owner's text are used up")
+            return null
+        }
+        val end =
+            try {
+                timeAndWrite(own, texts)
+            } catch (e: CancellationException) {
+                texts.end(own)
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "$name threw over the owner's text, left for the next loop: $e", e)
+                return null
+            }
+        texts.end(own)
+        return end
+    }
+
+    private suspend fun timeAndWrite(own: OwnTextSong, texts: OwnTexts): LoopEnd? {
+        val song = own.song
+        val opened =
+            try {
+                library.openForReading(song)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "cannot open ${song.displayName} for the owner's text: $e")
+                return null
+            }
+        val stamp = opened.stamp
+        val lines = opened.use {
+            // Times he brought along are taken as they are (SPEC-own-lyrics 7).
+            parseLrc(own.text)?.lines
+                ?: try {
+                    aligner
+                        .align(it.descriptor.fd, song.mimeType, own.text, progress(), cancel)
+                        .lines
+                        .map { line -> TimedLine(line.startMs, line.text) }
+                } catch (e: LyricsException) {
+                    return ownNotTimed(own, texts, e)
+                }
+        }
+        val noRoom = withContext(NonCancellable) { texts.write(own, stamp, lines) }
+        return if (noRoom) LoopEnd.NOT_READY else null
+    }
+
+    private fun ownNotTimed(own: OwnTextSong, texts: OwnTexts, e: LyricsException): LoopEnd? {
+        Log.i(TAG, "${own.song.displayName}: the owner's text: ${e.javaClass.simpleName}")
+        when (e) {
+            is LyricsException.LowConfidence,
+            is LyricsException.LowAgreement -> texts.settle(own, OwnTextState.MISFIT)
+            is LyricsException.NoText,
+            is LyricsException.TooLong,
+            is LyricsException.Audio -> texts.settle(own, OwnTextState.CANNOT)
+            is LyricsException.Model -> {
+                notice.modelProblem(e.v1)
+                return LoopEnd.MODEL
+            }
+            is LyricsException.Cancelled -> return LoopEnd.CANCELLED
+        }
+        return null
+    }
+
     /** Aligns and writes one song; null to go on with the next, else why the loop ends. */
     private suspend fun alignOne(waiting: WaitingSong): LoopEnd? {
         val song = waiting.song
@@ -464,7 +564,13 @@ class AlignmentLoop(
                 return failed(waiting, e)
             }
         }
+        // Another version's text must fit better than the song's own (SPEC-lyrics-wider-search 5).
+        if (waiting.other && !otherVersionFits(aligned.agreement)) {
+            Log.i(TAG, "${song.displayName}: another version's text, ${aligned.agreement}: no fit")
+            return nothingFound(waiting)
+        }
         val lines = aligned.lines.map { TimedLine(it.startMs, it.text) }
+        if (isOwners(song)) return null
         // The grant may have gone while the model worked (minutes): the write would be refused,
         // so the lines are kept as they are and nothing is aligned twice.
         if (!library.canWrite(song)) return keep(song, waiting.stamp, lines)
@@ -472,6 +578,16 @@ class AlignmentLoop(
         return withContext(NonCancellable) {
             writeAligned(song, waiting.stamp, lines, aligned.agreement)
         }
+    }
+
+    /**
+     * Whether the owner pasted a text of his own while the model worked on [song]: then nothing of
+     * the app's is written or remembered, and his text is next (SPEC-own-lyrics 4).
+     */
+    private fun isOwners(song: Song): Boolean {
+        val his = ownTexts?.has(song) ?: false
+        if (his) Log.i(TAG, "${song.displayName}: the owner brought his own text meanwhile")
+        return his
     }
 
     /**
@@ -578,6 +694,7 @@ class AlignmentLoop(
         }
         val verdict = decide(check.lines, aligned.lines)
         Log.i(TAG, "${song.displayName}: checked (agreement ${aligned.agreement}), $verdict")
+        if (isOwners(song)) return null
         if (verdict !is CheckVerdict.Replace) return over(check)
         // As after an alignment: a grant that went meanwhile keeps the replacement for the write.
         if (!library.canWrite(song)) return keep(song, check.stamp, verdict.lines)
@@ -647,15 +764,23 @@ class AlignmentLoop(
         }
     }
 
+    /**
+     * The text that waited is not what the song sings: nothing was found. Another version's text
+     * counts on from the misses before it, or it would be found and aligned again every week.
+     */
+    private fun nothingFound(waiting: WaitingSong): LoopEnd? {
+        if (isOwners(waiting.song)) return null
+        val misses = if (waiting.other) waiting.misses + 1u else 1u
+        memory.remember(waiting.song.uri, waiting.stamp, Memory.NoLyrics(misses, today()))
+        return null
+    }
+
     private fun failed(waiting: WaitingSong, e: LyricsException): LoopEnd? {
         Log.i(TAG, "${waiting.song.displayName}: ${e.javaClass.simpleName} ${e.message}")
         return when (e) {
             is LyricsException.NoText,
             is LyricsException.LowConfidence,
-            is LyricsException.LowAgreement -> {
-                memory.remember(waiting.song.uri, waiting.stamp, Memory.NoLyrics(1u, today()))
-                null
-            }
+            is LyricsException.LowAgreement -> nothingFound(waiting)
             is LyricsException.Audio,
             is LyricsException.TooLong -> {
                 memory.remember(waiting.song.uri, waiting.stamp, Memory.Failed)

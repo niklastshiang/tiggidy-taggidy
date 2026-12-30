@@ -777,4 +777,32 @@ class PipelineMemoryTest {
         memory.beginAttempt(uri, changed)
         assertEquals(0, memory.countFurtherFailure(uri, changed, DAY))
     }
+
+    @Test
+    fun aTextOfAnotherVersionWaitsWithItsMissesAndGoesAlongWithAWrite() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 10)
+        val other = Memory.WaitingOther("la la", 2u)
+        val later = FileStamp(9, 9, 9)
+        memory.remember(song(1).uri, stamp, other)
+        assertEquals(other, memory.recall(song(1).uri, stamp))
+        memory.follow(song(1).uri, stamp, later)
+        assertEquals(other, memory.recall(song(1).uri, later))
+        val waiting = memory.waiting().single()
+        assertEquals(listOf("la la", true, 2u), listOf(waiting.text, waiting.other, waiting.misses))
+        assertEquals(1, memory.toAlign())
+    }
+
+    @Test
+    fun forgettingTheLyricsLeavesAFailureAndAWriteTakenBack() {
+        val lyrics =
+            listOf(Memory.NoLyrics(1u, 1), Memory.Waiting("la"), Memory.WaitingOther("la", 1u))
+        for (kind in lyrics) {
+            memory.remember(song(1).uri, stamp, kind)
+            memory.forgetLyrics(song(1).uri)
+            assertEquals(Memory.New, memory.recall(song(1).uri, stamp))
+        }
+        memory.remember(song(1).uri, stamp, Memory.Failed)
+        memory.forgetLyrics(song(1).uri)
+        assertEquals(Memory.Failed, memory.recall(song(1).uri, stamp))
+    }
 }
