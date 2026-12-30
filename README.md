@@ -190,7 +190,8 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 12.1 has not been tried on a phone yet:** the three weights of the text have only passed their tests.
+- **Release 12.1 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30: the signed APK installed over release 12.0, and the three
+  weights of the text on five screens, in German and in the light look. Not tried: the dark look, large letters, the suggestions and the log.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
   release 10, the backup (saved, restored, undone, opened at a first start), the search and the new look, and, with three test files, a pair
   found, trashed and brought back unchanged. None of the phone's own music, video and lyrics files changed. Finding pairs in a whole collection and at the charger,

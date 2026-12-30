@@ -15,7 +15,9 @@ The text now comes in three weights: light, medium or bold. You choose yours und
 
 ### Tried
 
-- Not on a phone yet: the three weights have only passed their tests, among them that every text is drawn in the weight it asks for.
+- On a Pixel 9 Pro XL with Android 17, in German and in the light look: the signed APK installed over release 12.0, and the three weights on the page
+  "Look", the settings, the list, a song and "About". With "Bold" nothing was cut off there.
+- Not on a phone: the dark look, large letters, the suggestions and the log, and the other languages.
 
 ### Known
 
