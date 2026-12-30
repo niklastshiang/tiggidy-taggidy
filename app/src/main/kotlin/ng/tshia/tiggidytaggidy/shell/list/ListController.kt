@@ -239,7 +239,8 @@ class ListController(
         scope.launch {
             for (request in requests) {
                 val next = withContext(io) { build() }
-                built.value = next
+                // The owner may have tapped a header while this was built (SPEC-long-list 8a).
+                built.value = next.refolded(builder.folds.now())
                 look.update { it.copy(seen = it.seen intersect next.arrived) }
                 songsSeen()
             }
