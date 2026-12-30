@@ -196,13 +196,17 @@ class BackupCodecTest {
         assertNull(content.songs[0].tempo)
     }
 
-    /** The two files were written by release 12 once; they are never written again. */
+    /**
+     * The two files were written by release 12 once; they are never written again. Release 12 knew
+     * no folders taken in, so they name none.
+     */
     @Test
     fun aBackupOfTheFirstFormatStaysReadable() {
+        val first = full.copy(foldersIn = emptyList())
         val open = BackupCodec.read(file("format-1.json"))
-        assertEquals(OpenedBackup.Read(HEAD, full), open)
+        assertEquals(OpenedBackup.Read(HEAD, first), open)
         val locked = BackupCodec.read(file("format-1-locked.json")) as OpenedBackup.Locked
-        val content = full.copy(key = "not-a-real-key")
+        val content = first.copy(key = "not-a-real-key")
         assertEquals(OpenedBackup.Read(HEAD, content), BackupCodec.unlock(locked, password))
     }
 

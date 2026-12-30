@@ -127,7 +127,8 @@ abstract class AssignPictures(private val lang: String) {
                 ),
             )
             .copy(
-                songs = listOf(LeftOutSong(TestRows.uri(1), "Rain on the roof", "Field recordings")),
+                songs =
+                    listOf(LeftOutSong(TestRows.uri(1), "Rain on the roof", "Field recordings")),
             )
 }
 
