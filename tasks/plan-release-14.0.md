@@ -84,4 +84,4 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
   "Short break" can name too late a time for a moment.
 - [x] **app-shell-272**: what TalkBack says for a tap on the strip has a verb, in eleven languages (heard on the phone in the try of 13.0).
 - [x] On the phone: the action on the strip is "Markierungen erklären" in the list and the song view (read out, not listened to).
-- [ ] Before the tag: the versions (ADR 0003; checked on 2026-12-30 for 13.0, again only when the tag falls on a later day), the figure on "About". "Tried" is written (2026-12-30).
+- [ ] Before the tag: the versions (ADR 0003; checked on 2026-12-30 for 13.0, again only when the tag falls on a later day). The figure on "About" and "Tried" are written (2026-12-30); the figure counts the recorded computers, not the work in cloud containers.
