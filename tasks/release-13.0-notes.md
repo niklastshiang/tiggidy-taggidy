@@ -31,9 +31,11 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
   with its switch in both positions, songs that wait for a network and go on by themselves, the taps on notifications, "What the marks mean", dark mode and the
   largest letters. The test app changed only its own test files.
 - Six smaller faults were found there and mended. The last one, the name of a service on the status card, has only passed its tests.
-- A review of the code before the release found five more, mended with tests and not tried on a phone. The weightiest: one server that could not be reached made the
+- A review of the code before the release found five more, mended with tests. The weightiest: one server that could not be reached made the
   app take the whole internet for gone and leave the other songs waiting.
-- Not tried on a phone: real mobile data, flight mode, TalkBack, and the update from release 12.
+- On a Pixel 6, as a second app: the update from release 12.1 with settings, folders, log and models kept, flight mode, a Wi-Fi with a data limit, and TalkBack on the
+  status card and a finished song.
+- Not tried on a phone: real mobile data, one service alone out of reach, and TalkBack in the look into the studio.
 
 ### Known
 

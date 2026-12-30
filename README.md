@@ -191,10 +191,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 13.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
+- **Release 13.0 was tried on two phones**, first a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
   folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
-  mode. It worked on test files only. Not tried: real mobile data, flight mode, TalkBack, the update from release 12, and what a review of
-  the code mended after the try.
+  mode. It worked on test files only. On a Pixel 6 the same day:
+  the update from release 12.1, flight mode, a Wi-Fi with a data limit, and TalkBack in part. Not tried: real mobile data, and one service alone out of reach.
 - **Release 12.1 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30: the signed APK installed over release 12.0, and the three
   weights of the text on five screens, in German and in the light look. Not tried: the dark look, large letters, the suggestions and the log.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
