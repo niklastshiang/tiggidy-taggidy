@@ -28,11 +28,12 @@ use super::guard::{self, Goes};
 use super::lrc::format_lrc;
 use super::raw::{
     self, ADVISORY_KEY, BPM_KEY, GAIN_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, PEAK_KEY, RTNG,
+    UNSYNCED_KEY,
 };
 use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 
 /// The language `SYLT` is written in: "undetermined".
-const LANGUAGE: [u8; 3] = *b"und";
+pub(super) const LANGUAGE: [u8; 3] = *b"und";
 
 /// Writes the lines as LRC text into the lyrics field of the file, a line without a start as plain
 /// text behind the line before it (SPEC-untimed-lines 1), and for an MP3 the timed ones also as one
@@ -301,6 +302,9 @@ pub(super) fn edit_fields<F: FileLike>(
             had.remove(ADVISORY_KEY);
             had.remove(&raw::atom_key(&AtomIdent::Fourcc(RTNG)));
         }
+        Goes::Lyrics => {
+            had.remove(UNSYNCED_KEY);
+        }
         Goes::Bpm => {
             had.remove(BPM_KEY);
         }
@@ -488,7 +492,7 @@ fn is_ours(frame: &Frame<'_>, mp3: bool) -> bool {
 }
 
 /// The frame as `lofty` stores a `SYLT`: binary data it does not interpret when reading.
-fn sylt_frame(
+pub(super) fn sylt_frame(
     content: Vec<(u32, String)>,
     encoding: TextEncoding,
     options: WriteOptions,

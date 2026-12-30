@@ -41,6 +41,12 @@ fn align(text: &str) -> Step {
     }
 }
 
+fn other(text: &str) -> Found {
+    Found::OtherVersion {
+        text: text.to_owned(),
+    }
+}
+
 fn nothing(days: Option<u32>) -> Step {
     Step::NothingFound {
         ask_again_in_days: days,
@@ -111,6 +117,15 @@ fn the_lrclib_answer_decides_in_the_order_of_the_spec() {
         (Found::NotFound, own.clone(), align("own words")),
         (Found::NotFound, None, nothing(Some(7))),
         (plain("  \n "), None, nothing(Some(7))),
+        (
+            other("another version's"),
+            None,
+            Step::AlignOther {
+                text: "another version's".to_owned(),
+            },
+        ),
+        (other("another version's"), own.clone(), align("own words")),
+        (other(" \n"), None, nothing(Some(7))),
         (plain("theirs"), Some(" \n".to_owned()), align("theirs")),
     ];
     for (answer, own_plain, expected) in table {
@@ -214,4 +229,21 @@ fn a_miss_count_of_zero_counts_as_nothing_remembered() {
         ..facts()
     };
     assert_eq!(next_step(f), Step::Lookup);
+}
+
+#[test]
+fn another_versions_text_waits_as_such_and_is_not_asked_for_again() {
+    let f = SongFacts {
+        memory: Memory::WaitingOther {
+            text: "words".to_owned(),
+            misses: 2,
+        },
+        ..facts()
+    };
+    assert_eq!(
+        next_step(f),
+        Step::AlignOther {
+            text: "words".to_owned()
+        }
+    );
 }

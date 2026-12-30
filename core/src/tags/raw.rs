@@ -22,6 +22,9 @@ pub(super) const PICTURE: &str = "picture";
 /// The native key of the lyrics field in Vorbis comments, left out of every count.
 pub(super) const LYRICS_KEY: &str = "LYRICS";
 
+/// The other lyrics field of Vorbis comments; the app writes `LYRICS`.
+pub(super) const UNSYNCED_KEY: &str = "UNSYNCEDLYRICS";
+
 /// The MP4 atom of the lyrics field, `©lyr`, left out of every count.
 pub(super) const LYR: [u8; 4] = *b"\xa9lyr";
 
