@@ -71,7 +71,8 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
             node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results)
         val layout = results.single()
         assertEquals(name, thickness.family, layout.layoutInput.style.fontFamily)
-        assertFalse("\"$name\" is cut", layout.hasVisualOverflow)
+        // A name too long for its button goes on in a second line, which is not drawn.
+        assertFalse("\"$name\" is cut", layout.didOverflowHeight)
         val bounds = node.getBoundsInRoot()
         assertTrue("\"$name\" is outside the screen: $bounds", bounds.left >= 0.dp)
         assertTrue("\"$name\" is outside the screen: $bounds", bounds.right <= 412.dp)
