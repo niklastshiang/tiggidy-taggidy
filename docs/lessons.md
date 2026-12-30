@@ -9,6 +9,15 @@ the owner. Write one entry per finding, then move the line above to the newest c
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
 
+## A squash merge takes the floor guard's reasons along
+
+2026-12-30: release 12.0 was green in its pull request and red on `main` (38e44c34). Two commits of the branch gave their reasons for tests that were taken out
+(`Tests-removed:`, the heading "News" that the new page "About" no longer has); the squash wrote a message of its own without them, and the floor guard on `main`
+reads only that. The tests, the build and the journeys were green there. A commit on `main` cannot be mended, and a tag needs a green one, so another commit had
+to follow. Before a squash merge: `git log main..HEAD --format=%B | grep -E '^(Test-deleted|Tests-removed|Exception-approved):'`, its lines go into the
+squash's message, and the message is tried: `git merge --squash <branch>` in a worktree on `main`, then `python3 scripts/floor_guard.py --message <file>`
+there. (With `--base` on the branch it also reads the branch's messages and is always content.)
+
 ## A finished page is laid beside its drawing
 
 2026-12-30: the approved drawing of the duplicates had space between the title and the card and a button "Zurückholen"; the app had neither, and the owner saw the
