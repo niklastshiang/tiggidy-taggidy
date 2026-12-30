@@ -448,15 +448,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Get the lyrics models</string>
     <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_text_metered">To time lyrics on the phone itself, the app downloads two models once: %1$s, on mobile data too.</string>
     <string name="setup_models_part_text">To time lyrics on the phone itself, the app still needs part of its models: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">To time lyrics on the phone itself, the app still needs part of its models: %1$s, on mobile data too.</string>
     <string name="setup_models_action">Download</string>
     <string name="setup_models_state_off">Not downloaded</string>
     <string name="setup_models_state_waiting">Waiting for a network without a data limit</string>
+    <string name="setup_models_state_waiting_metered">Waiting for a network</string>
     <string name="setup_models_state_waiting_part">Waiting for a network without a data limit: %1$s to download</string>
+    <string name="setup_models_state_waiting_part_metered">Waiting for a network: %1$s to download</string>
     <string name="setup_models_state_downloading">Downloading: %1$s of %2$s</string>
     <string name="setup_models_state_on">Downloaded</string>
     <string name="setup_genre_mood_title">Get the genre and mood models</string>
     <string name="setup_genre_mood_text">To hear genre and mood on the phone itself, the app downloads three models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">To hear genre and mood on the phone itself, the app downloads three models once: %1$s, on mobile data too.</string>
     <string name="setup_genre_mood_licence">By the Music Technology Group, Barcelona; free for non-commercial use (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -517,8 +522,10 @@
     <string name="notice_models_title">Lyrics models not downloaded</string>
     <string name="notice_model_title">New lyrics model not downloaded</string>
     <string name="notice_models_text">%1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, on mobile data too.</string>
     <string name="list_genre_mood_title">Genre and mood</string>
     <string name="list_genre_mood_text">To hear genre and mood on the phone, the app downloads three models once: %1$s, only without a data limit.</string>
+    <string name="list_genre_mood_text_metered">To hear genre and mood on the phone, the app downloads three models once: %1$s, on mobile data too.</string>
     <string name="list_not_now">Not now</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d song could not be unlocked for writing</item>
@@ -989,6 +996,9 @@
     <string name="settings_lookups_metered_off">Off: Runs the app starts itself look up only on a network without a data limit.</string>
     <string name="settings_lookups_metered_on">On: Lyrics, tags and covers are looked up on mobile data too.</string>
     <string name="settings_models_title">Lyrics models</string>
+    <string name="settings_models_metered">Download models on mobile data too</string>
+    <string name="settings_models_metered_off">Off: The download waits for a network without a data limit.</string>
+    <string name="settings_models_metered_on">On: The download may use a network with a data limit.</string>
     <string name="settings_model_aligner">Timing (MMS)</string>
     <string name="settings_model_separation">Vocal separation (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1004,6 +1014,7 @@
     <string name="model_problem_wrong_next">The app threw it away. Tap Download to try once more. If it fails again, only an update of the app will help.</string>
     <string name="model_problem_interrupted">the download was interrupted</string>
     <string name="model_problem_interrupted_next">What has arrived is kept. The app goes on by itself as soon as a network without a data limit is there.</string>
+    <string name="model_problem_interrupted_next_metered">What has arrived is kept. The app goes on by itself as soon as there is a network.</string>
     <string name="model_problem_space">not enough storage</string>
     <string name="model_problem_space_next">Free some storage on the phone. The app then goes on by itself.</string>
     <string name="model_problem_other">the download did not work</string>
@@ -1011,6 +1022,7 @@
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>
+    <string name="settings_consent_text_metered">%1$s, on mobile data too. The download starts as soon as there is a network.</string>
     <string name="notice_storage_short">Storage is short: songs cannot be changed</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. HTD_16k by KTibow: declared MIT, but published without a licence text. The licences of the models it learned from are unclear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
@@ -1028,6 +1040,7 @@
     <string name="settings_gm_consent_licence">Licence</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · non-commercial</string>
     <string name="settings_gm_consent_wifi">Only on a network without a data limit (usually Wi-Fi). You can delete the models at any time.</string>
+    <string name="settings_gm_consent_metered">On mobile data too. You can delete the models at any time.</string>
     <string name="settings_gm_delete_title">Delete the genre and mood models?</string>
     <string name="settings_gm_delete_text">%1$s are freed. Genre and mood are not heard on the phone until they are downloaded again.</string>
     <string name="settings_undo_title">Undo</string>

@@ -29,7 +29,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 class SettingsActions(
     /** Stores the interval and schedules the periodic run again. */
     val changeInterval: (CheckInterval) -> Unit,
-    /** Records the consent and schedules the model download (on an unmetered network). */
+    /** Records the consent and schedules the model download. */
     val download: () -> Unit,
     /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,
@@ -53,6 +53,8 @@ class SettingsActions(
     val requestRun: () -> Unit = {},
     /** A run for the lookups that waits follows the two switches for mobile data. */
     val followNetworkRule: () -> Unit = {},
+    /** The downloads that wait or run follow the switch "Download models on mobile data too". */
+    val followModelSwitch: () -> Unit = {},
 )
 
 /**
@@ -433,6 +435,16 @@ class SettingsController(
     /** A run for the lookups that waits follows the switch, also when the page is left at once. */
     private fun followNetworkRule() {
         scope.launch { withContext(NonCancellable + io) { actions.followNetworkRule() } }
+    }
+
+    /**
+     * "Download models on mobile data too" was turned (SPEC-models-mobile): it is stored at once,
+     * then a download that waits or runs follows it. It starts none.
+     */
+    fun setModelsMetered(on: Boolean) {
+        store.modelsMetered = on
+        reload()
+        scope.launch { withContext(NonCancellable + io) { actions.followModelSwitch() } }
     }
 
     /** The interval slider was released at [interval]. */

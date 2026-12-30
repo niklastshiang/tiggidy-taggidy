@@ -481,15 +481,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Descargar los modelos de letras</string>
     <string name="setup_models_text">Para sincronizar las letras en el propio teléfono, la app descarga una vez dos modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="setup_models_text_metered">Para sincronizar las letras en el propio teléfono, la app descarga una vez dos modelos: %1$s, también con datos móviles.</string>
     <string name="setup_models_part_text">Para sincronizar las letras en el propio teléfono, a la app le falta todavía una parte de los modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="setup_models_part_text_metered">Para sincronizar las letras en el propio teléfono, a la app le falta todavía una parte de los modelos: %1$s, también con datos móviles.</string>
     <string name="setup_models_action">Descargar</string>
     <string name="setup_models_state_off">Sin descargar</string>
     <string name="setup_models_state_waiting">Esperando una red sin límite de datos</string>
+    <string name="setup_models_state_waiting_metered">Esperando una red</string>
     <string name="setup_models_state_waiting_part">Esperando una red sin límite de datos: faltan %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">Esperando una red: faltan %1$s</string>
     <string name="setup_models_state_downloading">Descargando: %1$s de %2$s</string>
     <string name="setup_models_state_on">Descargados</string>
     <string name="setup_genre_mood_title">Modelos de género y ambiente</string>
     <string name="setup_genre_mood_text">Para reconocer de oído el género y el ambiente en el propio teléfono, la app descarga una vez tres modelos: %1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="setup_genre_mood_text_metered">Para reconocer de oído el género y el ambiente en el propio teléfono, la app descarga una vez tres modelos: %1$s, también con datos móviles.</string>
     <string name="setup_genre_mood_licence">Del Music Technology Group, Barcelona; libres para uso no comercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -551,8 +556,10 @@
     <string name="notice_models_title">Modelos de letras sin descargar</string>
     <string name="notice_model_title">Nuevo modelo de letras no descargado</string>
     <string name="notice_models_text">%1$s, solo con una red sin límite de datos (normalmente wifi).</string>
+    <string name="notice_models_text_metered">%1$s, también con datos móviles.</string>
     <string name="list_genre_mood_title">Género y ambiente</string>
     <string name="list_genre_mood_text">Para reconocer el género y el ambiente en el teléfono, la app descarga una vez tres modelos: %1$s, solo sin límite de datos.</string>
+    <string name="list_genre_mood_text_metered">Para reconocer el género y el ambiente en el teléfono, la app descarga una vez tres modelos: %1$s, también con datos móviles.</string>
     <string name="list_not_now">Ahora no</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">No se pudo desbloquear %1$d canción para escribir</item>
@@ -1053,6 +1060,9 @@
     <string name="settings_lookups_metered_off">Desactivado: cuando empieza por sí sola, la app solo busca en una red sin límite de datos.</string>
     <string name="settings_lookups_metered_on">Activado: las letras, etiquetas y portadas se buscan también con datos móviles.</string>
     <string name="settings_models_title">Modelos de letras</string>
+    <string name="settings_models_metered">Descargar modelos también con datos móviles</string>
+    <string name="settings_models_metered_off">Desactivado: la descarga espera una red sin límite de datos.</string>
+    <string name="settings_models_metered_on">Activado: la descarga también puede usar datos móviles.</string>
     <string name="settings_model_aligner">Sincronización (MMS)</string>
     <string name="settings_model_separation">Separación de la voz (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1068,6 +1078,7 @@
     <string name="model_problem_wrong_next">La app lo ha descartado. Toca Descargar para intentarlo otra vez. Si vuelve a fallar, solo ayudará una actualización de la app.</string>
     <string name="model_problem_interrupted">la descarga se interrumpió</string>
     <string name="model_problem_interrupted_next">Lo que ha llegado se conserva. La app sigue sola en cuanto haya una red sin límite de datos.</string>
+    <string name="model_problem_interrupted_next_metered">Lo que ha llegado se conserva. La app sigue sola en cuanto haya una red.</string>
     <string name="model_problem_space">no hay espacio suficiente</string>
     <string name="model_problem_space_next">Libera espacio en el teléfono. Después la app sigue sola.</string>
     <string name="model_problem_other">la descarga no funcionó</string>
@@ -1075,6 +1086,7 @@
     <string name="settings_model_delete">Eliminar los modelos</string>
     <string name="settings_consent_title">¿Descargar los modelos de letras?</string>
     <string name="settings_consent_text">%1$s, solo con una red sin límite de datos (normalmente wifi). La descarga empieza en cuanto haya una red así.</string>
+    <string name="settings_consent_text_metered">%1$s, también con datos móviles. La descarga empieza en cuanto haya una red.</string>
     <string name="notice_storage_short">Queda poco espacio: no se pueden cambiar canciones</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, no comercial. HTD_16k de KTibow: declarado MIT, pero publicado sin texto de licencia. Las licencias de los modelos de los que aprendió no están aclaradas, quizá no comerciales.</string>
     <string name="settings_delete_title">¿Eliminar los modelos de letras?</string>
@@ -1092,6 +1104,7 @@
     <string name="settings_gm_consent_licence">Licencia</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · no comercial</string>
     <string name="settings_gm_consent_wifi">Solo con una red sin límite de datos (normalmente wifi). Puedes eliminar los modelos cuando quieras.</string>
+    <string name="settings_gm_consent_metered">También con datos móviles. Puedes eliminar los modelos cuando quieras.</string>
     <string name="settings_gm_delete_title">¿Eliminar los modelos de género y ambiente?</string>
     <string name="settings_gm_delete_text">Se liberan %1$s. El género y el ambiente no se reconocerán en el teléfono hasta que se descarguen de nuevo los modelos.</string>
     <string name="settings_undo_title">Deshacer</string>

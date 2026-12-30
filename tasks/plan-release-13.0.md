@@ -28,3 +28,10 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 - [x] **app-shell-197**: the two notifications of running work and the model notice get a tap, with tests seen red in CI first.
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone step is in the spec.
+
+## The models on mobile data too (`SPEC-models-mobile.md`)
+
+- [x] **models-52**: the network by the owner's switch, a queued download follows it, a running one stops when it may not go on (rules 3 to 5, 7).
+- [x] **app-shell-188**: the switch in the settings, their search and the setup, the texts in eleven languages, the backup (rules 1, 2, 6, 8).
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

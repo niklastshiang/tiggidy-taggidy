@@ -65,6 +65,7 @@ class PageActions(
     val interval: (CheckInterval) -> Unit = {},
     val manualMetered: (Boolean) -> Unit = {},
     val lookupsMetered: (Boolean) -> Unit = {},
+    val modelsMetered: (Boolean) -> Unit = {},
     /** The owner agreed to the download, at once or in the dialog. */
     val download: () -> Unit = {},
     val deleteModels: () -> Unit = {},
@@ -139,8 +140,15 @@ internal fun PlaceContent(
         SettingsPlace.LEAVE_OUT -> Unit
         // So has it, because a file that is open takes its place: BackupRoute.
         SettingsPlace.BACKUP -> Unit
-        SettingsPlace.GENRE_MOOD ->
-            GenreMoodModels(state.genreMood, actions.downloadGenreMood, actions.deleteGenreMood)
+        SettingsPlace.GENRE_MOOD -> {
+            GenreMoodModels(
+                state.genreMood,
+                actions.downloadGenreMood,
+                actions.deleteGenreMood,
+                state.modelsMetered,
+            )
+            ModelsMeteredSwitch(scope)
+        }
         SettingsPlace.ACOUSTID ->
             state.acoustId?.let {
                 AcoustIdSection(it, actions.acoustId, Modifier.padding(top = 14.dp))
@@ -211,7 +219,7 @@ private fun LyricsPage(scope: SettingScope) {
         Modifier.padding(top = 14.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        for (setting in settingsOn(SettingsPlace.LYRICS)) {
+        for (setting in settingsOn(SettingsPlace.LYRICS) - modelsMeteredSetting) {
             PageSwitch(setting, scope, shape = segmentedShape(0, 2))
         }
         LinkRow(
@@ -239,6 +247,7 @@ private fun LyricsPage(scope: SettingScope) {
             }
         }
     }
+    ModelsMeteredSwitch(scope)
     val size = Formatter.formatShortFileSize(LocalContext.current, state.modelBytes)
     if (deleting) {
         DeleteDialog(
@@ -272,12 +281,29 @@ private fun LyricsPage(scope: SettingScope) {
             title = { Text(stringResource(R.string.settings_consent_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.settings_consent_text, size))
+                    Text(
+                        stringResource(
+                            if (state.modelsMetered) R.string.settings_consent_text_metered
+                            else R.string.settings_consent_text,
+                            size,
+                        ),
+                    )
                     Text(stringResource(R.string.models_licences))
                 }
             },
         )
     }
+}
+
+/** One switch for both groups of models, under the models on either page. */
+@Composable
+private fun ModelsMeteredSwitch(scope: SettingScope) {
+    PageSwitch(
+        modelsMeteredSetting,
+        scope,
+        Modifier.padding(top = 12.dp),
+        segmentedShape(0, 1),
+    )
 }
 
 /** The mode, and under it the other settings of the work on one card. */

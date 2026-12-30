@@ -359,7 +359,12 @@ fun ListScreen(
                                     }
                                 }
                                 state.genreMoodOffer?.let {
-                                    GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
+                                    GenreMoodNotice(
+                                        it,
+                                        state.modelsMetered,
+                                        onNotNowGenreMood,
+                                        onDownloadGenreMood,
+                                    )
                                 }
                                 for (notice in state.notices) {
                                     key(notice.step) {

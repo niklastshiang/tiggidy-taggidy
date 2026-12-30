@@ -75,13 +75,14 @@ internal data class NoticeText(val title: String, val text: String)
 
 /**
  * The notice for an unmet [step]; [waiting] songs wait for alignment, [size] is the models' size,
- * and [oneModel] says that only one lyrics model is to come.
+ * [oneModel] says that only one lyrics model is to come, and [metered] that mobile data will do.
  */
 @Composable
 internal fun SetupStep.noticeText(
     waiting: Int,
     size: String,
     oneModel: Boolean = false,
+    metered: Boolean = false,
 ): NoticeText =
     when (this) {
         SetupStep.READ_MEDIA_AUDIO ->
@@ -129,11 +130,19 @@ internal fun SetupStep.noticeText(
                 stringResource(
                     if (oneModel) R.string.notice_model_title else R.string.notice_models_title,
                 ),
-                stringResource(R.string.notice_models_text, size),
+                stringResource(
+                    if (metered) R.string.notice_models_text_metered
+                    else R.string.notice_models_text,
+                    size,
+                ),
             )
         SetupStep.GENRE_MOOD_MODELS ->
             NoticeText(
                 stringResource(R.string.list_genre_mood_title),
-                stringResource(R.string.list_genre_mood_text, size),
+                stringResource(
+                    if (metered) R.string.list_genre_mood_text_metered
+                    else R.string.list_genre_mood_text,
+                    size,
+                ),
             )
     }

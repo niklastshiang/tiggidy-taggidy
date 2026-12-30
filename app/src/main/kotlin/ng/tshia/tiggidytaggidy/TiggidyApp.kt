@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.catchUpRunAtStart
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.models.followModelSwitch
 import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
@@ -92,7 +93,10 @@ class TiggidyApp : Application(), Configuration.Provider {
         // The old model's file goes and a missing one is asked for (models-48, 49). It catches its
         // own failures: the next start or run of the library job tries again.
         modelsJob =
-            CoroutineScope(Dispatchers.IO).launch { lyricsModelUpkeep(this@TiggidyApp).run() }
+            CoroutineScope(Dispatchers.IO).launch {
+                followModelSwitch(this@TiggidyApp)
+                lyricsModelUpkeep(this@TiggidyApp).run()
+            }
         // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
         // Like every call above, it may not take the start of the process down: the run waits for
         // the next start (WorkManager or the run's files can fail).

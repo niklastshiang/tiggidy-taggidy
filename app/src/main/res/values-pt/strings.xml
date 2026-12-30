@@ -481,15 +481,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Transferir os modelos de letras</string>
     <string name="setup_models_text">Para sincronizar letras no próprio telemóvel, a app transfere uma vez dois modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_models_text_metered">Para sincronizar letras no próprio telemóvel, a app transfere uma vez dois modelos: %1$s, também com dados móveis.</string>
     <string name="setup_models_part_text">Para sincronizar letras no próprio telemóvel, ainda falta à app uma parte dos modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Para sincronizar letras no próprio telemóvel, ainda falta à app uma parte dos modelos: %1$s, também com dados móveis.</string>
     <string name="setup_models_action">Transferir</string>
     <string name="setup_models_state_off">Por transferir</string>
     <string name="setup_models_state_waiting">À espera de uma rede sem limite de dados</string>
+    <string name="setup_models_state_waiting_metered">À espera de uma rede</string>
     <string name="setup_models_state_waiting_part">À espera de uma rede sem limite de dados: faltam %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">À espera de uma rede: faltam %1$s</string>
     <string name="setup_models_state_downloading">A transferir: %1$s de %2$s</string>
     <string name="setup_models_state_on">Transferidos</string>
     <string name="setup_genre_mood_title">Modelos de género e ambiente</string>
     <string name="setup_genre_mood_text">Para reconhecer de ouvido o género e o ambiente no próprio telemóvel, a app transfere uma vez três modelos: %1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Para reconhecer de ouvido o género e o ambiente no próprio telemóvel, a app transfere uma vez três modelos: %1$s, também com dados móveis.</string>
     <string name="setup_genre_mood_licence">Do Music Technology Group, Barcelona; livres para uso não comercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -551,8 +556,10 @@
     <string name="notice_models_title">Modelos de letras por transferir</string>
     <string name="notice_model_title">Novo modelo de letras não transferido</string>
     <string name="notice_models_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, também com dados móveis.</string>
     <string name="list_genre_mood_title">Género e ambiente</string>
     <string name="list_genre_mood_text">Para reconhecer o género e o ambiente no telemóvel, a app transfere uma vez três modelos: %1$s, só sem limite de dados.</string>
+    <string name="list_genre_mood_text_metered">Para reconhecer o género e o ambiente no telemóvel, a app transfere uma vez três modelos: %1$s, também com dados móveis.</string>
     <string name="list_not_now">Agora não</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">Não foi possível desbloquear %1$d música para escrita</item>
@@ -1053,6 +1060,9 @@
     <string name="settings_lookups_metered_off">Desativado: quando começa sozinha, a app só pesquisa numa rede sem limite de dados.</string>
     <string name="settings_lookups_metered_on">Ativado: letras, etiquetas e capas também são procuradas com dados móveis.</string>
     <string name="settings_models_title">Modelos de letras</string>
+    <string name="settings_models_metered">Transferir modelos também com dados móveis</string>
+    <string name="settings_models_metered_off">Desativado: a transferência espera por uma rede sem limite de dados.</string>
+    <string name="settings_models_metered_on">Ativado: a transferência também pode usar dados móveis.</string>
     <string name="settings_model_aligner">Sincronização (MMS)</string>
     <string name="settings_model_separation">Separação da voz (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1068,6 +1078,7 @@
     <string name="model_problem_wrong_next">A app deitou-o fora. Toca em Transferir para tentar outra vez. Se voltar a falhar, só uma atualização da app ajuda.</string>
     <string name="model_problem_interrupted">a transferência foi interrompida</string>
     <string name="model_problem_interrupted_next">O que chegou fica guardado. A app continua sozinha assim que houver uma rede sem limite de dados.</string>
+    <string name="model_problem_interrupted_next_metered">O que chegou fica guardado. A app continua sozinha assim que houver uma rede.</string>
     <string name="model_problem_space">não há espaço suficiente</string>
     <string name="model_problem_space_next">Liberta espaço no telemóvel. Depois a app continua sozinha.</string>
     <string name="model_problem_other">a transferência não resultou</string>
@@ -1075,6 +1086,7 @@
     <string name="settings_model_delete">Eliminar os modelos</string>
     <string name="settings_consent_title">Transferir os modelos de letras?</string>
     <string name="settings_consent_text">%1$s, só numa rede sem limite de dados (normalmente Wi-Fi). A transferência começa quando houver uma rede assim.</string>
+    <string name="settings_consent_text_metered">%1$s, também com dados móveis. A transferência começa quando houver uma rede.</string>
     <string name="notice_storage_short">Pouco espaço: não é possível alterar músicas</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, não comercial. HTD_16k de KTibow: declarado MIT, mas publicado sem texto de licença. As licenças dos modelos com que aprendeu são pouco claras, possivelmente não comerciais.</string>
     <string name="settings_delete_title">Eliminar os modelos de letras?</string>
@@ -1092,6 +1104,7 @@
     <string name="settings_gm_consent_licence">Licença</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · não comercial</string>
     <string name="settings_gm_consent_wifi">Só numa rede sem limite de dados (normalmente Wi-Fi). Podes eliminar os modelos quando quiseres.</string>
+    <string name="settings_gm_consent_metered">Também com dados móveis. Podes eliminar os modelos quando quiseres.</string>
     <string name="settings_gm_delete_title">Eliminar os modelos de género e ambiente?</string>
     <string name="settings_gm_delete_text">Ficam livres %1$s. O género e o ambiente não são reconhecidos no telemóvel até os modelos serem transferidos de novo.</string>
     <string name="settings_undo_title">Anular</string>

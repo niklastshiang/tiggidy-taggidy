@@ -78,6 +78,7 @@ fun SetupStepScreen(
     onSelectCoverImprove: (Boolean) -> Unit = {},
     onConfirmBar: () -> Unit = {},
     barNotSaved: Boolean = false,
+    onSelectModelsMetered: (Boolean) -> Unit = {},
 ) {
     val status = state.current
     if (status.step == SetupStep.BAR) {
@@ -108,19 +109,20 @@ fun SetupStepScreen(
     }
     val texts = status.step.texts
     val fix = status.fix
+    val models = fix as? Fix.DownloadModels
     val size =
-        (fix as? Fix.DownloadModels)
-            ?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }
-            .orEmpty()
+        models?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }.orEmpty()
     // "Two models" is said only while both are to come.
-    val onlyPart = (fix as? Fix.DownloadModels)?.let { it.part > 0 } == true
+    val onlyPart = models != null && models.part > 0
+    val metered = models?.wifiOnly == false
     Column(
         modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             StepIndicator(index = state.index, count = state.statuses.size)
             Spacer(Modifier.height(44.dp))
-            IconShape(texts.icon)
+            // The model steps have a switch under their two texts and need its room.
+            IconShape(texts.icon, size = if (models == null) 148.dp else 112.dp)
             Text(
                 stringResource(texts.title),
                 Modifier.padding(top = 36.dp).semantics { heading() },
@@ -133,7 +135,15 @@ fun SetupStepScreen(
                     ),
             )
             Text(
-                stringResource(if (onlyPart) R.string.setup_models_part_text else texts.text, size),
+                stringResource(
+                    when {
+                        onlyPart && metered -> R.string.setup_models_part_text_metered
+                        onlyPart -> R.string.setup_models_part_text
+                        metered -> texts.textMetered
+                        else -> texts.text
+                    },
+                    size,
+                ),
                 Modifier.padding(top = 14.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 17.sp,
@@ -148,13 +158,25 @@ fun SetupStepScreen(
                     lineHeight = 22.sp,
                 )
             }
+            if (models != null && !status.met) {
+                Spacer(Modifier.height(12.dp))
+                SwitchRow(
+                    stringResource(R.string.settings_models_metered),
+                    stringResource(
+                        if (metered) R.string.settings_models_metered_on
+                        else R.string.settings_models_metered_off,
+                    ),
+                    metered,
+                    onSelectModelsMetered,
+                )
+            }
             val hint = texts.hint
             val hintLabel = texts.hintLabel
             if (hint != null && hintLabel != null && status.step.showsHint(state.grapheneOs)) {
                 HintCard(stringResource(hintLabel), stringResource(hint))
             }
         }
-        val download = (fix as? Fix.DownloadModels)?.takeIf { !status.met && it.underWay }
+        val download = models?.takeIf { !status.met && it.underWay }
         StateLine(
             met = status.met,
             below = if (download == null) 18.dp else 8.dp,

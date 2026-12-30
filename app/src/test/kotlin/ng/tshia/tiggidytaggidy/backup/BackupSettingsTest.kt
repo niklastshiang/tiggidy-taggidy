@@ -51,6 +51,7 @@ class BackupSettingsTest {
             checkLyrics = true
             manualMetered = true
             lookupsMetered = true
+            modelsMetered = true
             newsWanted = false
             interval = CheckInterval.WEEK_1
             writeMode = WriteMode.MANUAL
@@ -70,6 +71,15 @@ class BackupSettingsTest {
         move()
         assertFalse(new.store.coverFill)
         assertTrue(new.store.coverImprove)
+    }
+
+    @Test
+    fun theDownloadsFollowARestoredSwitchForMobileData() {
+        val seen = mutableListOf<Boolean>()
+        val settings = BackupSettings(new.store, { seen += new.store.modelsMetered }) {}
+        settings.set("models_mobile_data", "true")
+        settings.set("mobile_data", "true")
+        assertEquals(listOf(true), seen)
     }
 
     private fun entry(name: String) = old.settings.read().entries.first { it.key == name }

@@ -19,9 +19,10 @@ import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.undoStore
 import ng.tshia.tiggidytaggidy.models.Manifest
-import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.followModelSwitch
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
+import ng.tshia.tiggidytaggidy.models.modelDownloads
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.backup.BackupStore
@@ -91,20 +92,16 @@ fun settingsController(
                 download = { consentToModels(app) },
                 deleteModels = {
                     // The job first, so it cannot write a part file after the delete.
-                    ModelDownloadScheduler(WorkManager.getInstance(app), models).cancel()
+                    modelDownloads(app).cancel()
                     models.delete()
                 },
                 downloadGenreMood = { consentToModels(app, ModelGroup.GENRE_MOOD) },
                 deleteGenreMood = {
-                    ModelDownloadScheduler(
-                            WorkManager.getInstance(app),
-                            genreMood,
-                            ModelGroup.GENRE_MOOD,
-                        )
-                        .cancel()
+                    modelDownloads(app, ModelGroup.GENRE_MOOD).cancel()
                     genreMood.delete()
                 },
                 followNetworkRule = { followNetworkRule(app) },
+                followModelSwitch = { followModelSwitch(app) },
                 deleteUndo = undo::clear,
                 linker = linker,
                 device = linkDevice,

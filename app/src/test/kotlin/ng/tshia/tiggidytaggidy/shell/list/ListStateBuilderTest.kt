@@ -502,6 +502,13 @@ class ListStateBuilderTest {
     }
 
     @Test
+    fun theStateCarriesTheSwitchForTheDownloads() {
+        assertFalse(builder.build(input(emptyList())).modelsMetered)
+        val metered = SettingsSnapshot(modelsMetered = true)
+        assertTrue(builder.build(input(emptyList(), metered)).modelsMetered)
+    }
+
+    @Test
     fun theGenreMoodStepIsNoNoticeOfItsOwn() {
         val genreMood =
             StepStatus(

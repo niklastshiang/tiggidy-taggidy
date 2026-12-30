@@ -131,6 +131,7 @@ fun SettingsRoute(
             interval = controller::setInterval,
             manualMetered = controller::setManualMetered,
             lookupsMetered = controller::setLookupsMetered,
+            modelsMetered = controller::setModelsMetered,
             download = controller::download,
             deleteModels = controller::deleteModels,
             downloadGenreMood = controller::downloadGenreMood,

@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.models
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
@@ -12,6 +13,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /** Bytes done and in total over all files, as the job reports them. */
 data class Progress(val done: Long, val total: Long)
@@ -34,6 +36,9 @@ fun parseProgress(data: Data): Progress? =
 /** The input key that names the group to download; a job without it is the lyrics' one. */
 const val GROUP_KEY = "group"
 
+/** The input key of a job that may use a metered network only while the owner's switch is on. */
+const val ASKS_SWITCH_KEY = "asks-switch"
+
 private const val KEY_DONE = "done"
 private const val KEY_TOTAL = "total"
 
@@ -53,24 +58,31 @@ class ProgressThrottle(private val step: Long) {
  * The model download as a background job (SPEC-models): everything [ModelStore.download] does, on
  * the network the job was scheduled for. Success when every file is ready; a retry with backoff for
  * an I/O failure or an error status; a failure when a file's hash did not match (the state keeps
- * the reason). A stopped job ends at the next chunk, keeping the part files. [allReady] is called
- * once a job has ended with every file ready; what it throws is logged, the files are there.
+ * the reason). A stopped job ends at the next chunk, keeping the part files, and so does one that
+ * was queued for any network because of the owner's switch when [mayGoOn] says no (the switch is
+ * off again and the network metered): its next attempt waits for the network it has by then.
+ * [allReady] is called once a job has ended with every file ready; what it throws is logged, the
+ * files are there.
  */
 class ModelDownloadWorker(
     context: Context,
     params: WorkerParameters,
     private val store: ModelStore,
     private val source: ModelSource,
+    private val mayGoOn: () -> Boolean = { true },
     private val allReady: () -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        val asksSwitch = inputData.getBoolean(ASKS_SWITCH_KEY, false)
+        // Before the first request too, so that not even that one uses the metered network.
+        if (asksSwitch && !mayGoOn()) return Result.retry()
         val throttle = ProgressThrottle(PROGRESS_STEP)
         val result =
             try {
                 withContext(Dispatchers.IO) {
                     store.download(source) { done, total ->
-                        if (isStopped) throw DownloadStopped()
+                        if (isStopped || (asksSwitch && !mayGoOn())) throw DownloadStopped()
                         if (throttle.due(done, total)) setProgressAsync(progressData(done, total))
                     }
                 }
@@ -130,12 +142,18 @@ class ModelDownloadWorkerFactory(
         if (workerClassName != ModelDownloadWorker::class.java.name) return null
         val id = workerParameters.inputData.getString(GROUP_KEY) ?: ModelGroup.LYRICS.id
         val group = ModelGroup.byId(id) ?: return null
+        val settings = settingsStore(context)
         return ModelDownloadWorker(
             appContext,
             workerParameters,
             modelStore(context, group),
             source,
+            { settings.modelsMetered || !onMeteredNetwork(context) },
             if (group == ModelGroup.LYRICS) lyricsReady else ({}),
         )
     }
 }
+
+/** Whether the network in use has a data limit; no network, or no answer, counts as one. */
+private fun onMeteredNetwork(context: Context): Boolean =
+    context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered != false

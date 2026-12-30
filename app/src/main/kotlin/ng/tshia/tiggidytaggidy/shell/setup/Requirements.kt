@@ -78,6 +78,8 @@ data class SetupFacts(
     val bar: Set<BarItem> = BarChoice.DEFAULT.items,
     /** The owner has answered the bar step (`bar_chosen`, stored in the setup's own store). */
     val barChosen: Boolean = false,
+    /** The switch "Download models on mobile data too", for both groups. */
+    val modelsMetered: Boolean = false,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -102,8 +104,9 @@ sealed interface Fix {
 
     /**
      * Ask for the consent to download [totalBytes] bytes of models, on an unmetered network only
-     * ([wifiOnly]); [consented] when the user already agreed and the download is yet to finish;
-     * then [onDisk] bytes say whether any have arrived, and [failure] why the last attempt failed.
+     * ([wifiOnly]) or, with the owner's switch on, on any; [consented] when the user already agreed
+     * and the download is yet to finish; then [onDisk] bytes say whether any have arrived, and
+     * [failure] why the last attempt failed.
      */
     data class DownloadModels(
         val totalBytes: Long,
@@ -171,7 +174,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                 step == SetupStep.MODELS ->
                     Fix.DownloadModels(
                         facts.modelBytes,
-                        wifiOnly = true,
+                        wifiOnly = !facts.modelsMetered,
                         facts.modelsConsented,
                         facts.modelBytesOnDisk,
                         facts.modelFailure,
@@ -180,7 +183,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                 step == SetupStep.GENRE_MOOD_MODELS ->
                     Fix.DownloadModels(
                         facts.genreMoodBytes,
-                        wifiOnly = true,
+                        wifiOnly = !facts.modelsMetered,
                         facts.genreMoodConsented,
                         facts.genreMoodOnDisk,
                         facts.genreMoodFailure,

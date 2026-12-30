@@ -448,15 +448,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Söz modellerini indir</string>
     <string name="setup_models_text">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_text_metered">Uygulama, sözleri telefonun kendisinde eşzamanlamak için bir kez iki model indirir: %1$s, mobil veriyle de.</string>
     <string name="setup_models_part_text">Uygulamanın, sözleri telefonun kendisinde eşzamanlamak için modellerin bir bölümüne daha ihtiyacı var: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Uygulamanın, sözleri telefonun kendisinde eşzamanlamak için modellerin bir bölümüne daha ihtiyacı var: %1$s, mobil veriyle de.</string>
     <string name="setup_models_action">İndir</string>
     <string name="setup_models_state_off">İndirilmedi</string>
     <string name="setup_models_state_waiting">Veri sınırı olmayan ağ bekleniyor</string>
+    <string name="setup_models_state_waiting_metered">Ağ bekleniyor</string>
     <string name="setup_models_state_waiting_part">Veri sınırı olmayan ağ bekleniyor: %1$s kaldı</string>
+    <string name="setup_models_state_waiting_part_metered">Ağ bekleniyor: %1$s kaldı</string>
     <string name="setup_models_state_downloading">İndiriliyor: %1$s/%2$s</string>
     <string name="setup_models_state_on">İndirildi</string>
     <string name="setup_genre_mood_title">Tür ve ruh hâli modelleri</string>
     <string name="setup_genre_mood_text">Uygulama, türü ve ruh hâlini telefonun kendisinde dinleyerek tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Uygulama, türü ve ruh hâlini telefonun kendisinde dinleyerek tanımak için bir kez üç model indirir: %1$s, mobil veriyle de.</string>
     <string name="setup_genre_mood_licence">Barselona’daki Music Technology Group’tan; ticari olmayan kullanım için serbest (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -517,8 +522,10 @@
     <string name="notice_models_title">Söz modelleri indirilmedi</string>
     <string name="notice_model_title">Yeni söz modeli indirilmedi</string>
     <string name="notice_models_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, mobil veriyle de.</string>
     <string name="list_genre_mood_title">Tür ve ruh hâli</string>
     <string name="list_genre_mood_text">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, yalnızca veri sınırı yokken.</string>
+    <string name="list_genre_mood_text_metered">Uygulama, türü ve ruh hâlini telefonda tanımak için bir kez üç model indirir: %1$s, mobil veriyle de.</string>
     <string name="list_not_now">Şimdi değil</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d şarkının kilidi yazmak için açılamadı</item>
@@ -989,6 +996,9 @@
     <string name="settings_lookups_metered_off">Kapalı: uygulama kendiliğinden başladığında yalnızca veri sınırı olmayan ağda arar.</string>
     <string name="settings_lookups_metered_on">Açık: sözler, etiketler ve kapaklar mobil veriyle de aranır.</string>
     <string name="settings_models_title">Söz modelleri</string>
+    <string name="settings_models_metered">Modelleri mobil veriyle de indir</string>
+    <string name="settings_models_metered_off">Kapalı: indirme veri sınırı olmayan ağı bekler.</string>
+    <string name="settings_models_metered_on">Açık: indirme mobil veriyi de kullanabilir.</string>
     <string name="settings_model_aligner">Eşzamanlama (MMS)</string>
     <string name="settings_model_separation">Vokal ayırma (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1004,6 +1014,7 @@
     <string name="model_problem_wrong_next">Uygulama onu attı. Bir kez daha denemek için İndir düğmesine dokun. Yine olmazsa yalnızca bir uygulama güncellemesi çözüm olur.</string>
     <string name="model_problem_interrupted">indirme yarıda kesildi</string>
     <string name="model_problem_interrupted_next">Gelen kısım saklanır. Veri sınırı olmayan bir ağ olur olmaz uygulama kendiliğinden devam eder.</string>
+    <string name="model_problem_interrupted_next_metered">Gelen kısım saklanır. Bir ağ olur olmaz uygulama kendiliğinden devam eder.</string>
     <string name="model_problem_space">yeterli yer yok</string>
     <string name="model_problem_space_next">Telefonda yer aç. Ardından uygulama kendiliğinden devam eder.</string>
     <string name="model_problem_other">indirme başarılı olmadı</string>
@@ -1011,6 +1022,7 @@
     <string name="settings_model_delete">Modelleri sil</string>
     <string name="settings_consent_title">Söz modelleri indirilsin mi?</string>
     <string name="settings_consent_text">%1$s, yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). İndirme böyle bir ağ olduğunda başlar.</string>
+    <string name="settings_consent_text_metered">%1$s, mobil veriyle de. İndirme bir ağ olduğunda başlar.</string>
     <string name="notice_storage_short">Az yer kaldı: şarkılar değiştirilemiyor</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, ticari olmayan. KTibow’un HTD_16k modeli: MIT olarak belirtilmiş ama lisans metni olmadan yayımlanmış. Öğrendiği modellerin lisansları belirsiz, ticari olmayabilir.</string>
     <string name="settings_delete_title">Söz modelleri silinsin mi?</string>
@@ -1028,6 +1040,7 @@
     <string name="settings_gm_consent_licence">Lisans</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · ticari olmayan</string>
     <string name="settings_gm_consent_wifi">Yalnızca veri sınırı olmayan ağda (genellikle Wi-Fi). Modelleri istediğin zaman silebilirsin.</string>
+    <string name="settings_gm_consent_metered">Mobil veriyle de. Modelleri istediğin zaman silebilirsin.</string>
     <string name="settings_gm_delete_title">Tür ve ruh hâli modelleri silinsin mi?</string>
     <string name="settings_gm_delete_text">Boşalacak yer: %1$s. Modeller yeniden indirilene kadar tür ve ruh hâli telefonda tanınmaz.</string>
     <string name="settings_undo_title">Geri al</string>

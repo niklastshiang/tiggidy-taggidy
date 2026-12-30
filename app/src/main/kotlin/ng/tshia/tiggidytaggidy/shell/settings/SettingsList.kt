@@ -93,6 +93,22 @@ internal class Setting(
 }
 
 /**
+ * The one switch for the downloads of both groups; the genre and mood page draws it too. It stands
+ * above [settingsList], which holds it: a file's values are made in their order.
+ */
+internal val modelsMeteredSetting =
+    Setting(
+        SettingsPlace.LYRICS,
+        R.string.settings_models_metered,
+        Control.Toggle({ it.modelsMetered }, { it.modelsMetered }) {
+            if (it.modelsMetered) R.string.settings_models_metered_on
+            else R.string.settings_models_metered_off
+        },
+        R.string.find_metered,
+        listOf(R.string.settings_models_metered_on, R.string.settings_models_metered_off),
+    )
+
+/**
  * Every setting, once (SPEC-settings-search 11), in the order of the pages. The pages and the
  * search both draw from here; a new setting is added here and its page shows it.
  */
@@ -114,7 +130,11 @@ internal val settingsList: List<Setting> =
                 R.string.settings_genre_mood_title,
                 pageLine(SettingsPlace.GENRE_MOOD),
                 R.string.find_models,
-                listOf(R.string.settings_model_delete, R.string.list_download),
+                listOf(
+                    R.string.settings_model_delete,
+                    R.string.list_download,
+                    R.string.settings_models_metered,
+                ),
             ),
             Setting(
                 SettingsPlace.ACOUSTID,
@@ -295,6 +315,7 @@ private val lyricsSettings: List<Setting>
                 R.string.find_models,
                 listOf(R.string.settings_model_delete, R.string.list_download),
             ),
+            modelsMeteredSetting,
         )
 
 private val workSettings: List<Setting>

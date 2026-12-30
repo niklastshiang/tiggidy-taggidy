@@ -29,6 +29,7 @@ fun readSetupFacts(
     modeChosen: () -> Boolean = { settingsStore(context).writeModeChosen },
     bar: () -> Set<BarItem> = { settingsStore(context).barItems.toSet() },
     barChosen: () -> Boolean = { setupStore(context).barChosen },
+    modelsMetered: () -> Boolean = { settingsStore(context).modelsMetered },
 ): SetupFacts {
     val files = models.state()
     val genreMoodFiles = genreMood.state()
@@ -52,6 +53,7 @@ fun readSetupFacts(
         modeChosen = modeChosen(),
         bar = bar(),
         barChosen = barChosen(),
+        modelsMetered = modelsMetered(),
     )
 }
 

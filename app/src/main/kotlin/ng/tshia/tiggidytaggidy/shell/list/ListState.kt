@@ -126,6 +126,8 @@ data class ListState(
     val loudnessWanted: Boolean = false,
     /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
+    /** The switch "Download models on mobile data too", for the texts of the offers. */
+    val modelsMetered: Boolean = false,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
     /**

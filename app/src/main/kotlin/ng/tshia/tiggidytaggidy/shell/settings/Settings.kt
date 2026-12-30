@@ -191,6 +191,14 @@ class SettingsStore(
         get() = prefs.getBoolean(LOOKUPS_METERED_KEY, false)
         set(value) = prefs.edit { putBoolean(LOOKUPS_METERED_KEY, value) }
 
+    /**
+     * Whether the models may be downloaded on a network with a data limit (SPEC-models-mobile,
+     * owner, 2026-12-30); off until the owner turns it on.
+     */
+    var modelsMetered: Boolean
+        get() = prefs.getBoolean(MODELS_METERED_KEY, false)
+        set(value) = prefs.edit { putBoolean(MODELS_METERED_KEY, value) }
+
     /** The grouping of new songs; anything unknown reads as [Grouping.DEFAULT]. */
     var grouping: Grouping
         get() =
@@ -391,6 +399,7 @@ class SettingsStore(
         const val NEWS_WANTED_KEY = "news_wanted"
         const val MANUAL_METERED_KEY = "manual_metered"
         const val LOOKUPS_METERED_KEY = "lookups_metered"
+        const val MODELS_METERED_KEY = "models_metered"
     }
 }
 

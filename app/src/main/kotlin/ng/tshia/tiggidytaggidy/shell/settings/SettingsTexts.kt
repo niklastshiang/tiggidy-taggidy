@@ -198,7 +198,7 @@ internal val ModelGroup.nameRes: Int
  */
 @Composable
 internal fun ModelRow.nextStep(): String? =
-    (condition as? ModelCondition.Failed)?.let { failedNextStep(it.reason) }
+    (condition as? ModelCondition.Failed)?.let { failedNextStep(it.reason, metered) }
 
 /** "356 MB · Ready", "85 MB · Not downloaded": the size, then where the model stands. */
 @Composable
@@ -209,7 +209,11 @@ internal fun ModelRow.line(): String {
         when (condition) {
             ModelCondition.Ready -> stringResource(R.string.settings_model_ready)
             ModelCondition.Missing -> stringResource(R.string.settings_model_missing)
-            ModelCondition.Waiting -> stringResource(R.string.setup_models_state_waiting)
+            ModelCondition.Waiting ->
+                stringResource(
+                    if (metered) R.string.setup_models_state_waiting_metered
+                    else R.string.setup_models_state_waiting,
+                )
             is ModelCondition.Partial ->
                 stringResource(
                     R.string.settings_model_partial,

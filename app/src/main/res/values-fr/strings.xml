@@ -481,15 +481,20 @@
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Télécharger les modèles de paroles</string>
     <string name="setup_models_text">Pour synchroniser les paroles sur le téléphone même, l’appli télécharge une fois deux modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="setup_models_text_metered">Pour synchroniser les paroles sur le téléphone même, l’appli télécharge une fois deux modèles : %1$s, aussi avec les données mobiles.</string>
     <string name="setup_models_part_text">Pour synchroniser les paroles sur le téléphone même, il manque encore à l’appli une partie des modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="setup_models_part_text_metered">Pour synchroniser les paroles sur le téléphone même, il manque encore à l’appli une partie des modèles : %1$s, aussi avec les données mobiles.</string>
     <string name="setup_models_action">Télécharger</string>
     <string name="setup_models_state_off">Non téléchargés</string>
     <string name="setup_models_state_waiting">En attente d’un réseau sans limite de données</string>
+    <string name="setup_models_state_waiting_metered">En attente d’un réseau</string>
     <string name="setup_models_state_waiting_part">En attente d’un réseau sans limite de données : encore %1$s</string>
+    <string name="setup_models_state_waiting_part_metered">En attente d’un réseau : encore %1$s</string>
     <string name="setup_models_state_downloading">Téléchargement : %1$s sur %2$s</string>
     <string name="setup_models_state_on">Téléchargés</string>
     <string name="setup_genre_mood_title">Modèles de genre et d’ambiance</string>
     <string name="setup_genre_mood_text">Pour reconnaître le genre et l’ambiance à l’écoute sur le téléphone même, l’appli télécharge une fois trois modèles : %1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="setup_genre_mood_text_metered">Pour reconnaître le genre et l’ambiance à l’écoute sur le téléphone même, l’appli télécharge une fois trois modèles : %1$s, aussi avec les données mobiles.</string>
     <string name="setup_genre_mood_licence">Par le Music Technology Group, Barcelone ; libres pour un usage non commercial (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
@@ -551,8 +556,10 @@
     <string name="notice_models_title">Modèles de paroles non téléchargés</string>
     <string name="notice_model_title">Nouveau modèle de paroles non téléchargé</string>
     <string name="notice_models_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi).</string>
+    <string name="notice_models_text_metered">%1$s, aussi avec les données mobiles.</string>
     <string name="list_genre_mood_title">Genre et ambiance</string>
     <string name="list_genre_mood_text">Pour reconnaître le genre et l’ambiance sur le téléphone, l’appli télécharge une fois trois modèles : %1$s, seulement sans limite de données.</string>
+    <string name="list_genre_mood_text_metered">Pour reconnaître le genre et l’ambiance sur le téléphone, l’appli télécharge une fois trois modèles : %1$s, aussi avec les données mobiles.</string>
     <string name="list_not_now">Pas maintenant</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d morceau n’a pas pu être débloqué pour l’écriture</item>
@@ -1053,6 +1060,9 @@
     <string name="settings_lookups_metered_off">Désactivé : quand l’appli démarre seule, elle ne cherche que sur un réseau sans limite de données.</string>
     <string name="settings_lookups_metered_on">Activé : paroles, tags et pochettes sont aussi recherchés avec les données mobiles.</string>
     <string name="settings_models_title">Modèles de paroles</string>
+    <string name="settings_models_metered">Télécharger les modèles aussi avec les données mobiles</string>
+    <string name="settings_models_metered_off">Désactivé : le téléchargement attend un réseau sans limite de données.</string>
+    <string name="settings_models_metered_on">Activé : le téléchargement peut aussi utiliser les données mobiles.</string>
     <string name="settings_model_aligner">Synchronisation (MMS)</string>
     <string name="settings_model_separation">Séparation de la voix (HTD_16k)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
@@ -1068,6 +1078,7 @@
     <string name="model_problem_wrong_next">L’appli l’a jeté. Touche Télécharger pour réessayer. Si cela échoue encore, seule une mise à jour de l’appli aidera.</string>
     <string name="model_problem_interrupted">le téléchargement a été interrompu</string>
     <string name="model_problem_interrupted_next">Ce qui est arrivé est conservé. L’appli continue toute seule dès qu’il y a un réseau sans limite de données.</string>
+    <string name="model_problem_interrupted_next_metered">Ce qui est arrivé est conservé. L’appli continue toute seule dès qu’il y a un réseau.</string>
     <string name="model_problem_space">pas assez d’espace</string>
     <string name="model_problem_space_next">Libère de l’espace sur le téléphone. L’appli continue ensuite toute seule.</string>
     <string name="model_problem_other">le téléchargement n’a pas fonctionné</string>
@@ -1075,6 +1086,7 @@
     <string name="settings_model_delete">Supprimer les modèles</string>
     <string name="settings_consent_title">Télécharger les modèles de paroles ?</string>
     <string name="settings_consent_text">%1$s, seulement sur un réseau sans limite de données (en général le Wi-Fi). Le téléchargement commence dès qu’un tel réseau est là.</string>
+    <string name="settings_consent_text_metered">%1$s, aussi avec les données mobiles. Le téléchargement commence dès qu’il y a un réseau.</string>
     <string name="notice_storage_short">Espace insuffisant : impossible de modifier les morceaux</string>
     <string name="models_licences">MMS : CC BY-NC 4.0, non commercial. HTD_16k de KTibow : déclaré MIT, mais publié sans texte de licence. Les licences des modèles dont il a appris sont incertaines, peut-être non commerciales.</string>
     <string name="settings_delete_title">Supprimer les modèles de paroles ?</string>
@@ -1092,6 +1104,7 @@
     <string name="settings_gm_consent_licence">Licence</string>
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · non commercial</string>
     <string name="settings_gm_consent_wifi">Seulement sur un réseau sans limite de données (en général le Wi-Fi). Tu peux supprimer les modèles à tout moment.</string>
+    <string name="settings_gm_consent_metered">Aussi avec les données mobiles. Tu peux supprimer les modèles à tout moment.</string>
     <string name="settings_gm_delete_title">Supprimer les modèles de genre et d’ambiance ?</string>
     <string name="settings_gm_delete_text">%1$s seront libérés. Le genre et l’ambiance ne seront plus reconnus sur le téléphone tant que les modèles ne seront pas retéléchargés.</string>
     <string name="settings_undo_title">Défaire</string>

@@ -36,6 +36,8 @@ data class SettingsSnapshot(
     val textThickness: TextThickness = TextThickness.DEFAULT,
     /** Whether the lookups of every run may use a network with a data limit. */
     val lookupsMetered: Boolean = false,
+    /** Whether the models may be downloaded on a network with a data limit. */
+    val modelsMetered: Boolean = false,
 ) {
     /** The longer side a cover may have; null while covers are not made smaller. */
     val coverMaxSide: UInt?
@@ -72,5 +74,6 @@ fun SettingsStore.snapshot() =
         coverShrink,
         coverLimit,
         textThickness,
-        lookupsMetered = lookupsMetered,
+        lookupsMetered,
+        modelsMetered,
     )
