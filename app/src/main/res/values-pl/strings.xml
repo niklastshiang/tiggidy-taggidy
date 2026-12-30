@@ -26,6 +26,8 @@
     <string name="log_none">Płyta jest jeszcze pusta. Gdy tylko aplikacja zmieni jakiś utwór, zobaczysz tu, kiedy i co. To, co cofniesz, zniknie z listy.</string>
     <string name="log_trashed">Duplikat przeniesiony do kosza: %1$s</string>
     <string name="log_trash_gone">Nie ma go już w koszu.</string>
+    <string name="log_trash_back">Przywróć</string>
+    <string name="log_trash_back_song">Przywróć: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d utwór jest podwójny</item>
         <item quantity="few">%1$d utwory są podwójne</item>

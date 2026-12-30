@@ -21,6 +21,8 @@
     <string name="log_none">Noch eine leere Platte. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
     <string name="log_trashed">Doppelte Datei in den Papierkorb gelegt: %1$s</string>
     <string name="log_trash_gone">Liegt nicht mehr im Papierkorb.</string>
+    <string name="log_trash_back">Zurückholen</string>
+    <string name="log_trash_back_song">%1$s zurückholen</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d Song liegt doppelt</item>
         <item quantity="other">%1$d Songs liegen doppelt</item>

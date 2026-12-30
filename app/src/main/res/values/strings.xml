@@ -22,6 +22,8 @@
     <string name="log_none">Still a blank record. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
     <string name="log_trashed">Duplicate file moved to the trash: %1$s</string>
     <string name="log_trash_gone">No longer in the trash.</string>
+    <string name="log_trash_back">Bring back</string>
+    <string name="log_trash_back_song">Bring %1$s back</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d song is there twice</item>
         <item quantity="other">%1$d songs are there twice</item>

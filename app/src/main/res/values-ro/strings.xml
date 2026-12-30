@@ -24,6 +24,8 @@
     <string name="log_none">Discul e încă gol. De îndată ce aplicația schimbă o piesă, vezi aici când și ce. Ce desfaci nu mai apare.</string>
     <string name="log_trashed">Duplicat mutat în coșul de gunoi: %1$s</string>
     <string name="log_trash_gone">Nu mai este în coșul de gunoi.</string>
+    <string name="log_trash_back">Adu înapoi</string>
+    <string name="log_trash_back_song">Adu înapoi: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d piesă apare de două ori</item>
         <item quantity="few">%1$d piese apar de două ori</item>

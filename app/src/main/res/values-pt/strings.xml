@@ -24,6 +24,8 @@
     <string name="log_none">O disco ainda está em branco. Assim que a app alterar uma música, vês aqui quando e o quê. O que anulares desaparece daqui.</string>
     <string name="log_trashed">Duplicado movido para o lixo: %1$s</string>
     <string name="log_trash_gone">Já não está no lixo.</string>
+    <string name="log_trash_back">Recuperar</string>
+    <string name="log_trash_back_song">Recuperar %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d música está repetida</item>
         <item quantity="many">%1$d músicas estão repetidas</item>

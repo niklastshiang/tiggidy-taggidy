@@ -7,7 +7,10 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -277,6 +280,26 @@ class ListSuggestionsGermanTest {
         show(manual(songs = 0, writable = 0), 2f, offer)
         compose.onNodeWithText("3 Songs liegen doppelt").performClick()
         assertEquals(listOf("duplicates"), taps)
+    }
+
+    @Test
+    fun theCardOfTheDuplicatesAloneDoesNotStickToTheTitle() {
+        // Seen by the owner on the phone, 2026-12-30: without the line there was no space left.
+        show(manual(songs = 0, writable = 0), duplicates = DuplicatesOffer(1))
+        val title = compose.onAllNodesWithText("Vorschläge").onFirst().getUnclippedBoundsInRoot()
+        val card = compose.onNodeWithText("1 Song liegt doppelt").getUnclippedBoundsInRoot()
+        assertTrue("$title, $card", card.top - title.bottom >= 16.dp)
+    }
+
+    @Test
+    fun theTextOfTheDuplicatesBeginsWhereThatOfTheSongsBegins() {
+        // Seen by the owner on the phone, 2026-12-30: it stood 12 dp further to the right.
+        val rows = listOf(row(1, "Alpha").copy(suggestions = 5, countSuggestions = true))
+        show(manual(songs = 1).copy(suggested = rows), duplicates = DuplicatesOffer(1))
+        val left = { text: String ->
+            compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        }
+        assertEquals(left("Alpha").value, left("1 Song liegt doppelt").value, 0.5f)
     }
 
     @Test
