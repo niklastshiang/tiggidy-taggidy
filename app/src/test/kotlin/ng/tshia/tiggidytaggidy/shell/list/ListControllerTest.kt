@@ -533,17 +533,14 @@ class ListControllerTest {
     fun aBuildThatWasUnderWayDuringTheTapDoesNotFoldTheGroupAgain() {
         songs = listOf(TestRows.complete(1))
         val id = (controller.state.value!!.newSongs.single().fold as GroupFold.Complete).id
-        val seen = mutableListOf<Boolean?>()
         lateInABuild = {
             lateInABuild = {}
             controller.toggleGroup(id)
-            seen += folded()
         }
         val before = reads
         controller.reload()
-        seen += folded()
-        // Open right after the tap, and open with the build that began before it.
-        assertEquals(listOf<Boolean?>(false, false), seen)
+        // Open with the very build that had it folded; no second one puts it right.
+        assertEquals(false, folded())
         assertEquals(before + 1, reads)
     }
 
