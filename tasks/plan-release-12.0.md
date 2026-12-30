@@ -57,9 +57,17 @@ opened at a first start after the test app's data were cleared. All 1,587 audio 
 - [x] **duplicates-6**: the button in the log said "Aufnehmen", the word for left-out songs; it says "Zurückholen" now, as in the drawing.
 - Seen and left as it is: a file brought back is a pair again only after the next run, since its fingerprint is dropped; the first song of a run took 2 min 25 s
   until its suggestions were kept, the two after it 8 s each (cause not looked into).
-- [ ] A backup with a password on the phone (no key was connected in the test app); the update from release 11 itself.
+- [ ] A backup with a password on the phone (no key was connected in the test app).
+- [x] The update from release 11 itself: the first build of 12.0 over the owner's own app, all songs and settings still there (owner, 2026-12-30: "ja, noch da").
 - Seen and left as it is: a tap on Settings within 0.2 s of a tap on Log can miss, because the icon moves by 72 dp; the first opening of the settings after a start
   shows an empty screen for about 0.35 s (debug build; to be measured with the release build); the order A–Z is not in a backup; Android's box "250 audio files are being
   changed" comes up while the app takes write access, as since release 7, and nothing is written.
+
+## After the tag's first build (2026-12-30)
+
+- [x] **app-shell-192**: every text was drawn in Nunito's thinnest weight; each weight names its place on the font's axis now
+      (`SPEC-rounder-font.md` 1). Open on a phone: the list, a song, the settings, the search and the bar, light and dark, and with large
+      letters: texts are wider than in every test before (plain ones about 3 %, bold ones 6 to 11 %).
+      The tile "Covers on COV (browser)" at the end of the cover's swipe broke onto two lines in the real weight; it has 8 dp less room at each side.
 
 Built in a cloud container without the Android SDK: CI is the check. What is still open on a phone is in the specs.

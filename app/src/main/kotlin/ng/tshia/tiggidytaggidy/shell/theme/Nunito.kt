@@ -2,6 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.theme
 
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontLoadingStrategy
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import ng.tshia.tiggidytaggidy.R
 
@@ -17,5 +20,17 @@ internal val NunitoWeights: List<Int> =
  * scratch, outside the theme's styles, names it itself, or it is measured in another font than it
  * is drawn in.
  */
-val Nunito: FontFamily =
-    FontFamily(NunitoWeights.map { Font(R.font.nunito, weight = FontWeight(it)) })
+val Nunito: FontFamily = FontFamily(NunitoWeights.map(::nunito))
+
+/**
+ * Nunito in [weight]. The place on the file's axis has to be named: without it Compose draws the
+ * file's own default, its thinnest weight.
+ */
+private fun nunito(weight: Int): Font =
+    Font(
+        R.font.nunito,
+        FontWeight(weight),
+        FontStyle.Normal,
+        FontLoadingStrategy.Blocking,
+        FontVariation.Settings(FontVariation.weight(weight)),
+    )

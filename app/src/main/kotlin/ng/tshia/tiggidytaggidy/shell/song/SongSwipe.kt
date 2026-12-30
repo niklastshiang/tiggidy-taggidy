@@ -282,7 +282,7 @@ private fun CoverTile(
         Modifier.fillMaxWidth().heightIn(min = 132.dp),
         shape = RoundedCornerShape(36.dp),
         colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
