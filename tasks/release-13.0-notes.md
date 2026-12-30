@@ -1,4 +1,4 @@
-<!-- DRAFT of the GitHub release notes of release 13.0 (2026-12-30).
+<!-- The GitHub release notes of release 13.0 (2026-12-30).
 Title (the catcher chosen by the owner, 2026-12-30): Release 13.0: Wi-Fi? Why wait?
 The first paragraph was approved by the owner on 2026-12-30 ("Passt"); Taaada announces those two and nothing else. "Tried" says what two rounds on the phone saw. -->
 

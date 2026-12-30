@@ -77,6 +77,6 @@ Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
 - [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
 - [x] The owner's yes to the notes' first paragraph ("Passt", 2026-12-30).
 - [x] The versions (ADR 0003) and the lessons, 2026-12-30.
-- [ ] Before the tag: the version's badge; the figure on "About" is counted up to 2026-12-30.
+- [x] The version's badge (its "3" put in from the badge "GPL-3.0", because the service that draws them cannot be reached from the cloud; the coverage is that of release 12.0); the figure on "About" is counted up to 2026-12-30.
 
 Built in cloud containers without the Android SDK: CI is the check of every commit.
