@@ -158,15 +158,16 @@ class ListStateBuilder(
                     val shown = members.filter(::listedBy)
                     if (shown.isEmpty()) return@mapNotNull null
                     val label = labels.getValue(id)
+                    val listed = shown.map { (song, _) -> rows.getValue(song.uri) }
                     SongGroup(
                         label,
-                        if (id in folded) emptyList()
-                        else shown.map { (song, _) -> rows.getValue(song.uri) },
+                        if (id in folded) emptyList() else listed,
                         members.size,
                         large = !existing && label.isCurrent(today),
                         fold =
                             if (id in complete) GroupFold.Complete(id, id in folded)
                             else GroupFold.Fixed,
+                        hidden = if (id in folded) listed else emptyList(),
                     )
                 }
 

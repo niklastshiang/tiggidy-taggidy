@@ -6,5 +6,5 @@ Begun on 2026-12-30. Nothing of it goes to `main` before release 13, and only wi
 
 Asked for by the owner on 2026-12-30 ("Das Aufklappen einer Woche dauert mir ne Spur zu lang").
 
-- [ ] **app-shell-250**: a tap on a week's header shows or hides its songs without building the list anew, and the rows move in about half the time.
+- [x] **app-shell-250**: a tap on a week's header shows or hides its songs without building the list anew, and the rows move in about half the time.
 - [ ] On the phone: opening and folding a week, a day and a month, new and existing songs; the filter and the card of the existing songs, whose rows move the same way.

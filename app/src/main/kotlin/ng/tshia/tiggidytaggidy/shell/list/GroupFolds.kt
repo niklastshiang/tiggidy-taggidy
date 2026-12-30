@@ -44,6 +44,9 @@ class GroupFolds {
         return folded
     }
 
+    /** The folded groups as they are now, the owner's last tap included. */
+    @Synchronized fun now(): Set<GroupId> = folded
+
     /** The owner tapped the header of the complete group [id]. */
     @Synchronized
     fun toggle(id: GroupId) {

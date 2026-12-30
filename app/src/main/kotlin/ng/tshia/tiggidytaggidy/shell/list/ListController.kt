@@ -239,7 +239,8 @@ class ListController(
         scope.launch {
             for (request in requests) {
                 val next = withContext(io) { build() }
-                built.value = next
+                // The owner may have tapped a header while this was built (SPEC-long-list 8a).
+                built.value = next.refolded(builder.folds.now())
                 look.update { it.copy(seen = it.seen intersect next.arrived) }
                 songsSeen()
             }
@@ -477,10 +478,10 @@ class ListController(
         reload()
     }
 
-    /** The header of the complete group [id] was pressed. */
+    /** The header of the complete group [id] was pressed; it shows at once, without a build. */
     fun toggleGroup(id: GroupId) {
         builder.folds.toggle(id)
-        reload()
+        built.update { it?.refolded(builder.folds.now()) }
     }
 
     /**
