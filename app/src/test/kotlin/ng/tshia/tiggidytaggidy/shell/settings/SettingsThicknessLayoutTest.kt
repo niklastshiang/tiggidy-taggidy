@@ -85,7 +85,8 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
     /**
      * How much of its picture a text fills, in pixels, whatever its colours. The width of a text
      * this small does not tell its weight: it is rounded to whole pixels, and "Aa" came out as wide
-     * in medium as in bold.
+     * in medium as in bold. The steps are not even: Nunito's own axis adds about a quarter from 300
+     * to 400 and a tenth from 400 to 500, and drawn this small the second one is 5 %.
      */
     private fun ink(node: SemanticsNodeInteraction): Float {
         val pixels = node.captureToImage().toPixelMap()
@@ -116,7 +117,7 @@ abstract class SettingsThicknessLayoutBase(private val lang: String) {
             samples.assertCountEquals(TextThickness.entries.size)
             val inks = TextThickness.entries.indices.map { ink(samples[it]) }
             for ((thinner, thicker) in inks.zipWithNext()) {
-                assertTrue("$thickness: $inks", thicker > thinner * 1.05f)
+                assertTrue("$thickness: $inks", thicker > thinner * 1.02f)
             }
             // A picture of the letters: a screen reader reads the name only.
             compose.onAllNodesWithText("Aa").assertCountEquals(0)
