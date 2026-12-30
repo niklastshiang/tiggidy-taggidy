@@ -1764,6 +1764,17 @@
     <string name="news_12_0_3_text">L’app li riconosce dal suono e li mostra in “Suggerimenti”. Decidi tu quale file resta. L’altro va nel cestino di Android.</string>
     <string name="news_12_0_4_title">Trovare un’impostazione</string>
     <string name="news_12_0_4_text">Tocca la lente nelle impostazioni e scrivi che cosa cerchi. Puoi cambiarla subito lì.</string>
+    <string name="news_13_0_catcher">Wi-Fi? Perché aspettare?</string>
+    <string name="news_13_0_1_title">Funziona senza internet</string>
+    <string name="news_13_0_1_text">Atmosfera, BPM e volume non aspettano più il Wi-Fi. Lo aspettano solo le ricerche di testi, tag e copertine, a meno che tu non consenta i dati mobili nelle impostazioni.</string>
+    <string name="news_13_0_2_title">Trascina e via</string>
+    <string name="news_13_0_2_text">Trascina i brani verso il basso e l’app si mette al lavoro. Se consuma batteria, prima chiede.</string>
+    <string name="news_13_0_3_title">Uno sguardo in studio</string>
+    <string name="news_13_0_3_text">Tocca la scheda “Brani in studio” per vedere quale brano è in lavorazione, che cosa è stato trovato e che cosa viene dopo.</string>
+    <string name="news_13_0_4_title">Finiti, a colpo d’occhio</string>
+    <string name="news_13_0_4_text">Una spunta indica i brani finiti. La qualità audio resta grigia finché non viene misurata.</string>
+    <string name="news_13_0_5_title">Cartelle più semplici</string>
+    <string name="news_13_0_5_text">Music e Download hanno un interruttore ciascuna, con tutto ciò che contengono. Le eccezioni le aggiungi sotto.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

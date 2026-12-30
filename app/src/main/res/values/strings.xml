@@ -1665,6 +1665,17 @@
     <string name="news_12_0_3_text">The app finds them by their sound and shows them under “Suggestions”. You decide which file stays. The other one goes to Android’s trash.</string>
     <string name="news_12_0_4_title">Find a setting</string>
     <string name="news_12_0_4_text">Tap the magnifying glass in the settings and type what you are looking for. You can switch it right there.</string>
+    <string name="news_13_0_catcher">Wi-Fi? Why wait?</string>
+    <string name="news_13_0_1_title">Works without internet</string>
+    <string name="news_13_0_1_text">Mood, BPM and loudness no longer wait for Wi-Fi. Only the lookups for lyrics, tags and covers do, unless you allow mobile data in the settings.</string>
+    <string name="news_13_0_2_title">Pull to start</string>
+    <string name="news_13_0_2_text">Pull your songs down, and the app gets to work. If that costs battery, it asks first.</string>
+    <string name="news_13_0_3_title">A look into the studio</string>
+    <string name="news_13_0_3_text">Tap the card “Songs in the studio” to see which song is up, what was found and what comes next.</string>
+    <string name="news_13_0_4_title">Finished at a glance</string>
+    <string name="news_13_0_4_text">A tick marks finished songs. The sound quality stays grey until it has been measured.</string>
+    <string name="news_13_0_5_title">Folders made simple</string>
+    <string name="news_13_0_5_text">Music and Download have one switch each, with everything in them. You add exceptions below.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

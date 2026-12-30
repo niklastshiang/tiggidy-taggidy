@@ -124,6 +124,10 @@ abstract class NewsPictures(private val lang: String) {
     fun releaseTwelve() =
         every("twelve", listOf(NEWS_ENTRIES.single { it.release == ReleaseNumber(12, 0) }))
 
+    @Test
+    fun releaseThirteen() =
+        every("thirteen", listOf(NEWS_ENTRIES.single { it.release == ReleaseNumber(13, 0) }))
+
     @Test fun tickTakenOut() = every("tick-out", listOf(seven), tick = false)
 }
 

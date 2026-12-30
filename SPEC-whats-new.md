@@ -187,3 +187,11 @@ from three proposals. The other languages speak of new clothes and packed bags, 
 backup, the songs that are there twice, the search in the settings. The second quotes "Backup" and the third "Suggestions"; `WordingTest` holds both
 in every language. The Easter egg is not named. Tests: `NewsEntriesTest.release12*`, `NewsLayoutTest.release12*` (German, font scale 1 and 2);
 pictures `*-twelve-*.png`.
+
+### Release 13's entry (2026-12-30)
+
+The catcher ("Wi-Fi? Why wait?", German "WLAN? Wozu warten?") is the owner's choice of 2026-12-30 from three proposals; the German words were on the card
+as a proposal. Five points, Claude's wording for the owner's eyes: work without internet, the pull, the look into the studio, the tick with the grey
+quality, the folders. The third quotes the status card's title; `WordingTest` holds it in every language. The models on mobile data and the tap on a
+notification are in the notes only. Tests: `NewsEntriesTest.release13*`, `NewsLayoutTest.release13*` (German, font scale 1 and 2); pictures
+`*-thirteen-*.png`.

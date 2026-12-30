@@ -167,4 +167,14 @@ class NewsLayoutTest {
     @Test fun release12WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(twelve), twelveLast)
 
     @Test fun release12WholeAtFontScale2() = assertWholeAt(2.0f, listOf(twelve), twelveLast)
+
+    private val thirteen = NEWS_ENTRIES.single { it.release == ReleaseNumber(13, 0) }
+
+    private val thirteenLast =
+        "Music und Download haben je einen Schalter, mit allem, was darin liegt. Ausnahmen legst du darunter fest."
+
+    @Test
+    fun release13WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(thirteen), thirteenLast)
+
+    @Test fun release13WholeAtFontScale2() = assertWholeAt(2.0f, listOf(thirteen), thirteenLast)
 }

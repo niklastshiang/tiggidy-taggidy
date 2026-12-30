@@ -1665,6 +1665,17 @@
     <string name="news_12_0_3_text">Uygulama onları sesinden tanır ve “Öneriler” altında gösterir. Hangi dosyanın kalacağına sen karar verirsin. Diğeri Android’in çöp kutusuna gider.</string>
     <string name="news_12_0_4_title">Bir ayarı bul</string>
     <string name="news_12_0_4_text">Ayarlarda büyütece dokun ve aradığını yaz. Onu hemen orada değiştirebilirsin.</string>
+    <string name="news_13_0_catcher">Wi-Fi mı? Neden bekleyelim?</string>
+    <string name="news_13_0_1_title">İnternetsiz de çalışır</string>
+    <string name="news_13_0_1_text">Ruh hâli, BPM ve ses yüksekliği artık Wi-Fi beklemez. Yalnızca söz, etiket ve kapak aramaları bekler; ayarlarda mobil veriye izin verirsen onlar da beklemez.</string>
+    <string name="news_13_0_2_title">Çek ve başlat</string>
+    <string name="news_13_0_2_text">Şarkılarını aşağı çek, uygulama işe koyulsun. Bu pil harcayacaksa önce sorar.</string>
+    <string name="news_13_0_3_title">Stüdyoya bir bakış</string>
+    <string name="news_13_0_3_text">“Şarkılar stüdyoda” kartına dokun; hangi şarkının işlendiğini, ne bulunduğunu ve sırada ne olduğunu gör.</string>
+    <string name="news_13_0_4_title">Bitenler bir bakışta</string>
+    <string name="news_13_0_4_text">Bir onay işareti biten şarkıları gösterir. Ses kalitesi ölçülene kadar gri kalır.</string>
+    <string name="news_13_0_5_title">Klasörler artık kolay</string>
+    <string name="news_13_0_5_text">Music ve Download için birer anahtar var, içlerindeki her şeyle birlikte. İstisnaları altına eklersin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

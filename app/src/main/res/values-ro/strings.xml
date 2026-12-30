@@ -1764,6 +1764,17 @@
     <string name="news_12_0_3_text">Aplicația le recunoaște după sunet și le arată la „Sugestii”. Tu hotărăști ce fișier rămâne. Celălalt ajunge în coșul de gunoi din Android.</string>
     <string name="news_12_0_4_title">Găsește o setare</string>
     <string name="news_12_0_4_text">Atinge lupa din setări și scrie ce cauți. Poți schimba setarea chiar acolo.</string>
+    <string name="news_13_0_catcher">Wi-Fi? De ce să aștepți?</string>
+    <string name="news_13_0_1_title">Merge fără internet</string>
+    <string name="news_13_0_1_text">Atmosfera, BPM-ul și volumul nu mai așteaptă Wi-Fi. Așteaptă doar căutările de versuri, etichete și coperți, dacă nu permiți datele mobile în setări.</string>
+    <string name="news_13_0_2_title">Trage și pornește</string>
+    <string name="news_13_0_2_text">Trage piesele în jos și aplicația se apucă de lucru. Dacă asta consumă bateria, întreabă mai întâi.</string>
+    <string name="news_13_0_3_title">O privire în studio</string>
+    <string name="news_13_0_3_text">Atinge cardul „Piesele sunt în studio” ca să vezi ce piesă e la rând, ce s-a găsit și ce urmează.</string>
+    <string name="news_13_0_4_title">Gata, dintr-o privire</string>
+    <string name="news_13_0_4_text">O bifă arată piesele terminate. Calitatea sunetului rămâne gri până când este măsurată.</string>
+    <string name="news_13_0_5_title">Dosare mai simple</string>
+    <string name="news_13_0_5_text">Music și Download au câte un comutator, cu tot ce conțin. Excepțiile le adaugi dedesubt.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

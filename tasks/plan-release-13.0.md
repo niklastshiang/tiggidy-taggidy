@@ -46,9 +46,11 @@ Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen
 
 - [x] **app-shell-200**: the parts merged; with only "Automatic lookups may use mobile data" on, the switch above it said that lookups wait for a network
       without a data limit, which was not true; it says that mobile data are allowed anyway now, in eleven languages (`SPEC-work-offline.md` 6).
-- [ ] CI is green on the joined branch: the tests, the build and the emulator journeys.
+- [x] CI is green on the joined branch: the tests, the build and the emulator journeys (8b0e971b, 2026-12-30).
 - [ ] Phone: the steps at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
       `SPEC-work-offline.md`, `SPEC-studio-view.md`, `SPEC-app-shell.md` for the notifications), with the owner's agreement.
-- [ ] The release number 13.0, the news in eleven languages, the notes and the README: when the catcher is settled with the owner.
+- [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
+- [ ] The owner's yes to the notes' first paragraph.
+- [ ] Before the tag: release 12.1 taken over from `main`; the versions (ADR 0003), the lessons, the figure on "About" and the version's badge.
 
 Built in cloud containers without the Android SDK: CI is the check, nothing of it has been on a phone.

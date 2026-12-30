@@ -1863,6 +1863,17 @@
     <string name="news_12_0_3_text">Aplikacja rozpoznaje je po brzmieniu i pokazuje w części „Propozycje”. Ty decydujesz, który plik zostaje. Drugi trafia do kosza Androida.</string>
     <string name="news_12_0_4_title">Znajdź ustawienie</string>
     <string name="news_12_0_4_text">Dotknij lupy w ustawieniach i wpisz, czego szukasz. Zmienisz to od razu na miejscu.</string>
+    <string name="news_13_0_catcher">Wi-Fi? Po co czekać?</string>
+    <string name="news_13_0_1_title">Działa bez internetu</string>
+    <string name="news_13_0_1_text">Nastrój, BPM i głośność nie czekają już na Wi-Fi. Czeka tylko wyszukiwanie tekstów, tagów i okładek, chyba że zezwolisz w ustawieniach na dane komórkowe.</string>
+    <string name="news_13_0_2_title">Pociągnij i gotowe</string>
+    <string name="news_13_0_2_text">Pociągnij utwory w dół, a aplikacja zacznie pracę. Jeśli to zużyje baterię, najpierw zapyta.</string>
+    <string name="news_13_0_3_title">Rzut oka do studia</string>
+    <string name="news_13_0_3_text">Dotknij karty „Utwory są w studiu”, aby zobaczyć, który utwór jest w pracy, co znaleziono i co będzie dalej.</string>
+    <string name="news_13_0_4_title">Gotowe na pierwszy rzut oka</string>
+    <string name="news_13_0_4_text">Znacznik wskazuje gotowe utwory. Jakość dźwięku pozostaje szara, dopóki nie zostanie zmierzona.</string>
+    <string name="news_13_0_5_title">Prostsze foldery</string>
+    <string name="news_13_0_5_text">Music i Download mają po jednym przełączniku, razem ze wszystkim w środku. Wyjątki dodajesz niżej.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v12.0"><strong>Dressed up, backed up</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v13.0"><strong>Wi-Fi? Why wait?</strong></a>
 </p>
 
 <p align="center">
@@ -238,7 +238,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 12.0" below).
+  limits of the check were measured on a PC (see "Known in release 13.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -273,7 +273,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 12.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 13.0</b>: smaller things that are not fixed yet</summary>
 
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
@@ -329,7 +329,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
 | The app | 44 MB |
-| Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
+| Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; on a network without a data limit, or on mobile data too if you switch that on |
 | Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |
 
@@ -466,6 +466,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 13.0:** what needs no internet works without Wi-Fi; pulling the songs down starts the work; a view of what the app is doing;
+  a tick for finished songs, and no verdict on the quality before it is measured; simpler folders; the models on mobile data if you want it
 - [x] **Release 12.0:** a backup of the settings and of what you decided about your songs, for a new phone; songs that are there twice found
   by their sound; a search in the settings; a new look
 - [x] **Release 11:** the app in eleven languages, with a way to report a mistake in the texts; artists with Cyrillic names under

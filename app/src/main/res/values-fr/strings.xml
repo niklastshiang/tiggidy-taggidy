@@ -1764,6 +1764,17 @@
     <string name="news_12_0_3_text">L’appli les reconnaît au son et les montre sous « Suggestions ». Tu décides quel fichier reste. L’autre va dans la corbeille d’Android.</string>
     <string name="news_12_0_4_title">Trouver un réglage</string>
     <string name="news_12_0_4_text">Appuie sur la loupe dans les réglages et écris ce que tu cherches. Tu peux le changer sur place.</string>
+    <string name="news_13_0_catcher">Le Wi-Fi ? Pourquoi attendre ?</string>
+    <string name="news_13_0_1_title">Marche sans Internet</string>
+    <string name="news_13_0_1_text">L’ambiance, le BPM et le volume n’attendent plus le Wi-Fi. Seules les recherches de paroles, de tags et de pochettes l’attendent, sauf si tu autorises les données mobiles dans les réglages.</string>
+    <string name="news_13_0_2_title">Tire, c’est parti</string>
+    <string name="news_13_0_2_text">Tire tes morceaux vers le bas et l’appli se met au travail. Si cela coûte de la batterie, elle demande d’abord.</string>
+    <string name="news_13_0_3_title">Un coup d’œil au studio</string>
+    <string name="news_13_0_3_text">Touche la carte « Morceaux au studio » pour voir quel morceau est en cours, ce qui a été trouvé et ce qui vient ensuite.</string>
+    <string name="news_13_0_4_title">Terminé, d’un coup d’œil</string>
+    <string name="news_13_0_4_text">Une coche signale les morceaux terminés. La qualité sonore reste grise tant qu’elle n’est pas mesurée.</string>
+    <string name="news_13_0_5_title">Des dossiers plus simples</string>
+    <string name="news_13_0_5_text">Music et Download ont chacun un interrupteur, avec tout ce qu’ils contiennent. Tu ajoutes les exceptions en dessous.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

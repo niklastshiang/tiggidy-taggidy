@@ -1651,6 +1651,17 @@
     <string name="news_12_0_3_text">Die App erkennt sie am Klang und zeigt sie unter „Vorschläge“. Du entscheidest, welche Datei bleibt. Die andere kommt in den Papierkorb von Android.</string>
     <string name="news_12_0_4_title">Einstellungen finden</string>
     <string name="news_12_0_4_text">Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen.</string>
+    <string name="news_13_0_catcher">WLAN? Wozu warten?</string>
+    <string name="news_13_0_1_title">Geht auch ohne Internet</string>
+    <string name="news_13_0_1_text">Stimmung, BPM und Lautstärke warten nicht mehr auf WLAN. Nur das Suchen von Songtexten, Tags und Covern wartet noch, außer du erlaubst in den Einstellungen mobile Daten.</string>
+    <string name="news_13_0_2_title">Ziehen und los</string>
+    <string name="news_13_0_2_text">Zieh deine Songs nach unten, und die App legt los. Kostet das Akku, fragt sie vorher.</string>
+    <string name="news_13_0_3_title">Ein Blick ins Studio</string>
+    <string name="news_13_0_3_text">Tippe auf die Karte „Songs sind im Studio“: Du siehst, welcher Song dran ist, was gefunden wurde und was als Nächstes kommt.</string>
+    <string name="news_13_0_4_title">Fertig auf einen Blick</string>
+    <string name="news_13_0_4_text">Ein Häkchen zeigt fertige Songs. Die Klangqualität bleibt grau, bis sie gemessen ist.</string>
+    <string name="news_13_0_5_title">Ordner, ganz einfach</string>
+    <string name="news_13_0_5_text">Music und Download haben je einen Schalter, mit allem, was darin liegt. Ausnahmen legst du darunter fest.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

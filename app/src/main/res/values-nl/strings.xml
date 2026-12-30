@@ -1665,6 +1665,17 @@
     <string name="news_12_0_3_text">De app herkent ze aan de klank en toont ze onder ‘Suggesties’. Jij beslist welk bestand blijft. Het andere gaat naar de prullenbak van Android.</string>
     <string name="news_12_0_4_title">Een instelling vinden</string>
     <string name="news_12_0_4_text">Tik in de instellingen op het vergrootglas en typ wat je zoekt. Je kunt het daar meteen aanpassen.</string>
+    <string name="news_13_0_catcher">Wifi? Waarom wachten?</string>
+    <string name="news_13_0_1_title">Werkt zonder internet</string>
+    <string name="news_13_0_1_text">Sfeer, BPM en geluidssterkte wachten niet meer op wifi. Alleen het zoeken naar songteksten, tags en hoezen wacht nog, tenzij je in de instellingen mobiele data toestaat.</string>
+    <string name="news_13_0_2_title">Trek en start</string>
+    <string name="news_13_0_2_text">Trek je nummers omlaag en de app gaat aan de slag. Kost dat batterij, dan vraagt de app het eerst.</string>
+    <string name="news_13_0_3_title">Een kijkje in de studio</string>
+    <string name="news_13_0_3_text">Tik op de kaart ‘Nummers zijn in de studio’ en zie welk nummer aan de beurt is, wat er is gevonden en wat er daarna komt.</string>
+    <string name="news_13_0_4_title">Klaar in één oogopslag</string>
+    <string name="news_13_0_4_text">Een vinkje toont welke nummers klaar zijn. De geluidskwaliteit blijft grijs tot die gemeten is.</string>
+    <string name="news_13_0_5_title">Mappen, heel eenvoudig</string>
+    <string name="news_13_0_5_text">Music en Download hebben elk één schakelaar, met alles wat erin zit. Uitzonderingen voeg je eronder toe.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

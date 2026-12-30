@@ -123,6 +123,7 @@ class WordingTest {
             "news_11_4_text" to "settings_report_title",
             "news_12_0_2_text" to "tile_backup",
             "news_12_0_3_text" to "place_suggestions",
+            "news_13_0_3_text" to "status_working_title",
             "settings_cover_limit_note" to "settings_cover_shrink",
             "settings_search_none_songs" to "place_songs",
             "backup_folder_open_sub" to "mode_manual_title",

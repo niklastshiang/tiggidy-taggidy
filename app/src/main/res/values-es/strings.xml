@@ -1764,6 +1764,17 @@
     <string name="news_12_0_3_text">La app las reconoce por el sonido y las muestra en «Sugerencias». Tú decides qué archivo se queda. El otro va a la papelera de Android.</string>
     <string name="news_12_0_4_title">Encontrar un ajuste</string>
     <string name="news_12_0_4_text">Toca la lupa en los ajustes y escribe lo que buscas. Puedes cambiarlo ahí mismo.</string>
+    <string name="news_13_0_catcher">¿Wifi? ¿Para qué esperar?</string>
+    <string name="news_13_0_1_title">Funciona sin internet</string>
+    <string name="news_13_0_1_text">El ambiente, los BPM y el volumen ya no esperan al wifi. Solo esperan las búsquedas de letras, etiquetas y portadas, salvo que permitas los datos móviles en los ajustes.</string>
+    <string name="news_13_0_2_title">Desliza y listo</string>
+    <string name="news_13_0_2_text">Desliza tus canciones hacia abajo y la app se pone a trabajar. Si eso gasta batería, pregunta antes.</string>
+    <string name="news_13_0_3_title">Un vistazo al estudio</string>
+    <string name="news_13_0_3_text">Toca la tarjeta «Canciones en el estudio» y verás qué canción está en marcha, qué se ha encontrado y qué viene después.</string>
+    <string name="news_13_0_4_title">Terminadas, de un vistazo</string>
+    <string name="news_13_0_4_text">Una marca señala las canciones terminadas. La calidad de sonido queda en gris hasta que se mide.</string>
+    <string name="news_13_0_5_title">Carpetas más sencillas</string>
+    <string name="news_13_0_5_text">Music y Download tienen un interruptor cada una, con todo lo que contienen. Debajo añades las excepciones.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>
