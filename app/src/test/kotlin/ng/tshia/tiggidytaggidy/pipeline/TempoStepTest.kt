@@ -96,6 +96,8 @@ class TempoStepTest {
             { bar },
         )
 
+    private val atWork = SongAtWork()
+
     private val step =
         TempoStep(
             others,
@@ -111,6 +113,7 @@ class TempoStepTest {
                 broken?.let { throw it }
                 empty
             },
+            atWork = atWork,
         )
 
     @After fun tearDown() = db.close()
@@ -364,5 +367,25 @@ class TempoStepTest {
         val names = NewNames("Song", null)
         step.read(song, before, -1, names)
         assertEquals(listOf<NewNames?>(names), others.names)
+    }
+
+    @Test
+    fun theViewIsToldThatTheTempoIsMeasuredAndWhetherOneWasFound() {
+        var meanwhile: Map<WorkStep, StepState>? = null
+        heard = {
+            meanwhile = atWork.current.value?.steps
+            97.6
+        }
+        val found = atWork.during(song) { find() }
+        assertEquals(mapOf(WorkStep.BPM to StepState.RUNNING), meanwhile)
+        assertEquals(mapOf(WorkStep.BPM to StepState.FOUND), found)
+        // Measured already: the step does not come, so it is not shown.
+        assertEquals(emptyMap<WorkStep, StepState>(), atWork.during(song) { find() })
+        memory.forget(song.uri)
+        heard = { null }
+        assertEquals(
+            mapOf(WorkStep.BPM to StepState.NOTHING),
+            atWork.during(song) { find() },
+        )
     }
 }

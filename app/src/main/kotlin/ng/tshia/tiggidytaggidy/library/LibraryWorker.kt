@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
+import ng.tshia.tiggidytaggidy.pipeline.SongAtWork
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
@@ -355,7 +356,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     internal val doors = ServiceDoors.shared.also { it.network.connect(context) }
     private val breaker by lazy { doors.breaker }
     internal val lyricsLater = doors.lyricsLater
-    private val extras by lazy { songExtras(context, database, queue, breaker) }
+    private val atWork = SongAtWork.shared
+    private val extras by lazy { songExtras(context, database, queue, breaker, atWork) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
@@ -375,6 +377,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             cleaning = nameCleaning(context),
             there = itemsThere(context, database),
             lyricsLater = lyricsLater,
+            atWork = atWork,
         )
     }
     private val namesDue by lazy { namesDue(context, database) }
@@ -491,7 +494,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         LibraryRun(
             MediaIndex(mediaSource, queue),
             queue,
-            currentSink(),
+            // The view behind the status card shows the song in hand (SPEC-studio-view 3).
+            atWork.showing(currentSink()),
             mediaSource::exists,
             permissions,
             { readPluggedIn(context) },

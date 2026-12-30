@@ -47,6 +47,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
 import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
 import ng.tshia.tiggidytaggidy.shell.owner.showSuggestionsList
 import ng.tshia.tiggidytaggidy.shell.rememberNavigator
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsRoute
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsViewModel
 import ng.tshia.tiggidytaggidy.shell.setup.SetupRoute
@@ -192,6 +193,10 @@ class MainActivity : ComponentActivity() {
                             onOpenLog = { showPlace(Place.LOG) },
                             duplicates =
                                 duplicatesOffer(twice) { navigator.open(Destination.Duplicates) },
+                            studio = list.studio,
+                            onOpenRunning = {
+                                navigator.open(Destination.SettingsPage(SettingsPlace.RUNNING))
+                            },
                         )
                     },
                     song = { destination, onTop ->

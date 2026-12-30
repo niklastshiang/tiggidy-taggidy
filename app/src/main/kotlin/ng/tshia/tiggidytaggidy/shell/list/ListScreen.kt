@@ -83,6 +83,10 @@ import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
+import ng.tshia.tiggidytaggidy.shell.studio.StudioCard
+import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
+import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
+import ng.tshia.tiggidytaggidy.shell.studio.StudioView
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
@@ -131,6 +135,8 @@ fun ListScreen(
     statusCard: StatusCardState? = null,
     /** How many songs are there twice, a cover of one, and the way to them (SPEC-duplicates 12). */
     duplicates: DuplicatesOffer = DuplicatesOffer(),
+    /** The view behind the status card (SPEC-studio-view); null: the card opens nothing. */
+    studio: StudioView? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -173,6 +179,22 @@ fun ListScreen(
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
+    if (studio?.open == true) {
+        StudioSheet(
+            StudioCard(statusCard, state.progress),
+            studio.state,
+            thumbnails,
+            StudioTaps(
+                onClosed = studio.onClosed,
+                onSong = onOpenSong,
+                onDetails = studio.onDetails,
+                onWorkNow = knocks::first,
+                onLookThrough = onLookThrough,
+                onTryAgain = onTryGrantsAgain,
+                onCancel = onCancel,
+            ),
+        )
+    }
     val suggestions = state.onlySuggestions
     BackHandler(enabled = onTop && suggestions, onBack = onShowSongs)
     Box(modifier.fillMaxSize()) {
@@ -309,8 +331,11 @@ fun ListScreen(
                                     onWorkNow = knocks::first,
                                     onLookThrough = onLookThrough,
                                     onTryAgain = onTryGrantsAgain,
+                                    onOpen = studio?.onOpen,
                                 ) {
-                                    state.progress?.let { card -> ProgressCard(card, onCancel) }
+                                    state.progress?.let { card ->
+                                        ProgressCard(card, onCancel, studio?.onOpen)
+                                    }
                                 }
                                 state.genreMoodOffer?.let {
                                     GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)

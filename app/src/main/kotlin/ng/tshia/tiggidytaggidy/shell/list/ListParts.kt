@@ -101,6 +101,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.progressText
+import ng.tshia.tiggidytaggidy.shell.status.OpensArrow
+import ng.tshia.tiggidytaggidy.shell.status.opens
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /** Loads a row's small cover from the app's cache; null when the file cannot be read. */
@@ -264,7 +266,11 @@ internal fun GrantsLeftNotice(songs: Int, onTryAgain: () -> Unit) {
 
 /** The progress card while the alignment service runs, with Cancel. */
 @Composable
-internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
+internal fun ProgressCard(
+    card: ProgressCard,
+    onCancel: () -> Unit,
+    onOpen: (() -> Unit)? = null,
+) {
     ProgressFace(
         count = stringResource(R.string.list_progress_count, card.n, card.m),
         sentence =
@@ -284,13 +290,15 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
         total = card.total,
         cancelLabel = stringResource(R.string.list_cancel),
         onCancel = onCancel,
+        onOpen = onOpen,
     )
 }
 
 /**
  * The look of a progress card (SPEC-expressive-look): the count large, a label and the song in
  * hand, the wavy bar and Cancel; [note] is a line under the button (what Cancel is doing). The
- * alignment service and "Accept all" both show their work like this.
+ * alignment service and "Accept all" both show their work like this. With [onOpen] a tap on the
+ * card opens the view of what is happening (SPEC-studio-view 1).
  */
 @Composable
 internal fun ProgressFace(
@@ -303,6 +311,7 @@ internal fun ProgressFace(
     cancelLabel: String,
     onCancel: () -> Unit,
     note: String? = null,
+    onOpen: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val percent = if (total > 0) done * 100 / total else 0
@@ -310,7 +319,9 @@ internal fun ProgressFace(
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
             .fillMaxWidth()
-            .background(colors.primary, RoundedCornerShape(36.dp))
+            .clip(RoundedCornerShape(36.dp))
+            .background(colors.primary)
+            .opens(stringResource(R.string.studio_open), onOpen)
             .padding(start = 22.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -347,6 +358,7 @@ internal fun ProgressFace(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (onOpen != null) OpensArrow(colors.onPrimary)
         }
         val bar = Modifier.fillMaxWidth().semantics { contentDescription = description }
         val stroke = with(LocalDensity.current) { Stroke(6.dp.toPx(), cap = StrokeCap.Round) }

@@ -66,6 +66,8 @@ class TempoStep(
     private val pluggedIn: () -> Boolean,
     private val measure: (Int) -> Double? = ::measureTempo,
     private val isOpen: (Int) -> Boolean = ::bpmIsOpen,
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongExtras {
 
     private fun now() = due.wanted() && pluggedIn()
@@ -109,7 +111,14 @@ class TempoStep(
             false
         }
 
-    private fun hear(song: Song, fd: Int): Heard =
+    private fun hear(song: Song, fd: Int): Heard {
+        atWork.begin(WorkStep.BPM)
+        val heard = measured(song, fd)
+        atWork.end(WorkStep.BPM, StepState.of(heard is Heard.Measured, later = null))
+        return heard
+    }
+
+    private fun measured(song: Song, fd: Int): Heard =
         try {
             measure(fd)?.let { Heard.Measured(it) } ?: Heard.NoTempo
         } catch (e: TempoException) {

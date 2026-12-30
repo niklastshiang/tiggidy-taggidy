@@ -134,3 +134,8 @@ Drawn by Claude on 2026-12-28 (`SPEC-backup.md`), **approved by the owner the sa
 8, the AcoustID key with its password, follow his addition of that day; he sees them with the pull request. `backup.html` holds eight
 boards (the tile, its page, the first start, the preview, after the restore, the files that do not fit, the key, the password),
 `backup.png` is its render. Folders and numbers are invented.
+
+## Release 13: a look into the studio (`release13/`)
+
+Drawn by Claude on 2026-12-30 (`SPEC-studio-view.md`), **approved by the owner the same day** ("Ja, so bauen"). `studio.html` holds the boards, `studio.png` is its render.
+The built view differs in one point: the measurements come before the lookups, because the job works in that order. Songs and artists are invented.

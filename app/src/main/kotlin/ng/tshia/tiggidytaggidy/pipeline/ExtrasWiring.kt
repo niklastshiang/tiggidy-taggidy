@@ -57,8 +57,9 @@ fun songExtras(
     database: QueueDatabase,
     queue: SongQueue,
     breaker: ServiceBreaker = ServiceBreaker(),
+    atWork: SongAtWork = SongAtWork(),
 ): GenreMoodStep {
-    val others = tagsAndCover(context, database, queue, breaker)
+    val others = tagsAndCover(context, database, queue, breaker, atWork)
     val tempo =
         TempoStep(
             others,
@@ -66,6 +67,7 @@ fun songExtras(
             tempoDue(context, database),
             TempoMemory(database),
             pluggedIn = { readPluggedIn(context) },
+            atWork = atWork,
         )
     val loudness =
         LoudnessStep(
@@ -74,6 +76,7 @@ fun songExtras(
             loudnessDue(context, database),
             LoudnessMemory(database),
             pluggedIn = { readPluggedIn(context) },
+            atWork = atWork,
         )
     val quality =
         QualityStep(
@@ -83,6 +86,7 @@ fun songExtras(
             QualityMemory(database),
             pluggedIn = { readPluggedIn(context) },
             prints = SoundPrintMemory(database),
+            atWork = atWork,
         )
     val identities = IdentityMemory(database)
     val genres = genreClient(breaker)
@@ -94,6 +98,7 @@ fun songExtras(
         identities::recall,
         breaker.guardingGenres(genres::lookUp),
         breaker = breaker,
+        atWork = atWork,
     )
 }
 
@@ -411,6 +416,7 @@ fun tagsAndCover(
     database: QueueDatabase,
     queue: SongQueue,
     breaker: ServiceBreaker = ServiceBreaker(),
+    atWork: SongAtWork = SongAtWork(),
 ): TagsAndCover {
     val memory = PipelineMemory(database)
     val identities = IdentityMemory(database)
@@ -468,6 +474,7 @@ fun tagsAndCover(
         leftAlone = { uri, stamp ->
             memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
         },
+        atWork = atWork,
     )
 }
 

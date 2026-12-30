@@ -9,3 +9,10 @@ Nothing of it goes to `main` before release 12.1 and the owner's yes. The other 
 - [x] **app-shell-189**: the second switch with the backup, the status card and the details, the texts in eleven languages (rules 6, 7).
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
+
+## A look into the studio (`SPEC-studio-view.md`)
+
+- [x] **pipeline-56**: the job and its steps tell which song is in hand and what is done for it (rules 3, 5).
+- [x] **app-shell-190**: the card opens the view; what it reads; the sheet; the texts in eleven languages (rules 1, 2, 4 to 7).
+
+Builds on the work without Wi-Fi. Built in the same way: CI is the check, nothing of it has been on a phone.

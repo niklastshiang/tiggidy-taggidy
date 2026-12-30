@@ -17,6 +17,8 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 
 ### The status card
 
+Since release 13 a tap on the card opens a view of what is happening (`SPEC-studio-view.md`).
+
 1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state **except 10, "Done"**, where it is hidden (owner, 2026-12-18, to open question 1: "Ausblenden, wenn fertig."; rule 4 keeps it hidden only when "done" is known). It has a title, one sentence, at most one button, and in state 2 a bar. The first matching state of the table below wins. The card is the list's own element and **replaces** the built card "N songs could not be unlocked for writing" (`GrantsLeftNotice`, `ListScreen.kt:262-263`, `list_grants_left_*`), which is state 13 in this card's form (SPEC-write-grants 7 said it goes when this card is built); the notices of the permissions stay (they carry the fixes).
 2. **The states** (the first match wins, evaluated in the order **1, 2, 3, 4, 12, 9, 5, 6, 7, 8, 13, 10, 11**; the numbers are names, 12 and 13 are SPEC-write-grants' W1 and W2; `%1$d` and `%2$d` are filled in; English and German strings are given below, in "The texts"):
 

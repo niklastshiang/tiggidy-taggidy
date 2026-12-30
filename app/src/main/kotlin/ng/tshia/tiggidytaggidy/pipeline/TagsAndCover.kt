@@ -87,6 +87,8 @@ class TagsAndCover(
     private val leftAlone: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /** What the owner said the song is goes along with the job's write, too (SPEC-assign 8). */
     private val words: OwnersWords = OwnersWords.PROCESS,
+    /** Is told which step the song is at (SPEC-studio-view 3). */
+    private val atWork: SongAtWork = SongAtWork(),
 ) : SongExtras {
 
     override fun wanted(): Boolean =
@@ -180,6 +182,8 @@ class TagsAndCover(
         // The file is open only here: the fingerprint is made now, for the lookup in `find`.
         val fingerprint =
             if (identifier.wantsFingerprint(song.uri, stamp, discs)) fingerprintOf(fd) else null
+        if (toFill.isNotEmpty()) atWork.plan(WorkStep.TAGS)
+        if (coverWork) atWork.plan(WorkStep.COVER)
         return PendingExtras {
             find(song, stamp, details, toFill, coverWork, current, fingerprint, discs)
         }
@@ -200,6 +204,14 @@ class TagsAndCover(
         var later: String? = null
         // Only the album artist and the disc wait: what is known of the song serves the rest.
         var discsLater: String? = null
+        // The song is recognised for what is to be filled first.
+        val recognisedFor =
+            when {
+                toFill.isNotEmpty() -> WorkStep.TAGS
+                coverWork -> WorkStep.COVER
+                else -> WorkStep.GENRE
+            }
+        atWork.begin(recognisedFor)
         val identity =
             when (val identified = identifier.identify(song, stamp, details, fingerprint, discs)) {
                 is Identified.Known -> {
@@ -213,11 +225,19 @@ class TagsAndCover(
                 else -> null
             }
         val basic = identity?.let { only(fillEmpty(details, it), toFill) }
+        when (recognisedFor) {
+            WorkStep.TAGS ->
+                atWork.end(WorkStep.TAGS, StepState.of(basic != null, later ?: discsLater))
+            // Recognised, the song's genre is looked up next (`GenreMoodStep`).
+            WorkStep.GENRE -> atWork.end(WorkStep.GENRE, StepState.of(found = false, later))
+            else -> Unit
+        }
         val album = albumOf(song.uri, details, basic, identity)
         // The cover is looked for by the release identify found: without its answer the cover is
         // left as it is and not asked for, and no "no cover found" is remembered.
         val cover =
             if (coverWork && later == null) {
+                atWork.begin(WorkStep.COVER)
                 when (val result = coverer.work(song.uri, stamp, current, identity, album)) {
                     is CoverResult.Write -> result
                     is CoverResult.Nothing -> null
@@ -229,6 +249,7 @@ class TagsAndCover(
             } else {
                 null
             }
+        if (coverWork) atWork.end(WorkStep.COVER, StepState.of(found = cover != null, later))
         if (basic == null && cover == null) {
             return (later ?: discsLater)?.let { ExtrasFound.TryLater(it) } ?: ExtrasFound.Nothing
         }

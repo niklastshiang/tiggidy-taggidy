@@ -42,6 +42,8 @@ class WordingTest {
             "notification_progress_text",
             // quotes the status card's "x of y songs done" (a run's progress)
             "news_8_1_text",
+            // the songs a run is through with (SPEC-studio-view 5)
+            "studio_finished",
         )
     private val statusCard = setOf("status_")
 
