@@ -50,10 +50,16 @@ opened at a first start after the test app's data were cleared. All 1,587 audio 
 - [x] **app-shell-188**: a notice at the top of the songs broke a long word with large letters ("Benachrichtigung-en"): its button is under the words then.
 - [x] **duplicates-5**: with nothing else to decide, the card of the duplicates stuck to the title of Suggestions; the front cover sat too low, and the text began
       12 dp right of the songs' (the owner saw it, 2026-12-30).
-- [ ] **duplicates-4**: the pair, the trash and the way back on the phone: did not run, because of pipeline-54 and a network without a check by Android.
+- [x] **duplicates-4**: second round, a debug build of 8ecb00e3 with three test files, by a tap with mobile data allowed: the pair FLAC/MP3 found and the third
+      file not in it; the FLAC recommended; the MP3 trashed (Android's trash, 30 days), brought back from the log with the same SHA-256; without the permission to
+      manage media Android asks, and "no" changes nothing; "Keep both" and "Ask again". All 2,344 audio, video and lyrics files kept size and time.
+      Not tried: Android's "yes", keeping the MP3, three files in a group, pairs on two albums, sound that cannot be decoded, the run at the charger, the owner's own songs.
+- [x] **duplicates-6**: the button in the log said "Aufnehmen", the word for left-out songs; it says "Zurückholen" now, as in the drawing.
+- Seen and left as it is: a file brought back is a pair again only after the next run, since its fingerprint is dropped; the first song of a run took 2 min 25 s
+  until its suggestions were kept, the two after it 8 s each (cause not looked into).
 - [ ] A backup with a password on the phone (no key was connected in the test app); the update from release 11 itself.
 - Seen and left as it is: a tap on Settings within 0.2 s of a tap on Log can miss, because the icon moves by 72 dp; the first opening of the settings after a start
   shows an empty screen for about 0.35 s (debug build; to be measured with the release build); the order A–Z is not in a backup; Android's box "250 audio files are being
   changed" comes up while the app takes write access, as since release 7, and nothing is written.
 
-Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
+Built in a cloud container without the Android SDK: CI is the check. What is still open on a phone is in the specs.

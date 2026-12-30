@@ -50,8 +50,9 @@ measurements: `spikes/duplicates/RESULTS.md`.
     and the page says so.
 18. What is asked for is kept first (`trashed`, state `asked`), and only the system's own answer about the row makes it `done`: never the dialog's
     result.
-19. The log lists the files in the trash with "Bring back". Brought back, by the app or another one, a file is read in like a song that was left out:
+19. The log lists the files in the trash with "Bring back" (German "Zurückholen"; "Aufnehmen" is the word for what was left out). Brought back, by the app or another one, a file is read in like a song that was left out:
     queued, not announced as new. Its suggestions, noes and memories are gone; its undo steps stay.
+    Its fingerprint is gone, too: the pair is shown again once a run has listened to the file.
 
 ### How it can end
 
@@ -83,7 +84,8 @@ Deleting for good, choosing without the owner, merging the tags of two files.
 
 ## Phone steps
 
-- [ ] A FLAC and its MP3: found after a run at the charger, trashed, seen in the Files app's trash, brought back from the log.
-- [ ] The same with the permission to manage media taken away: Android's own question comes, and its "no" changes nothing.
+- [x] A FLAC and its MP3: found after a run, trashed, seen in the Files app's trash, brought back from the log, byte for byte (Pixel 9 Pro XL, 2026-12-30; the run by a tap,
+      not at the charger).
+- [x] The same with the permission to manage media taken away: Android's own question comes, and its "no" changes nothing (2026-12-30; its "yes" was not tried).
 - [ ] The first run after the update with the owner's library: how long the listening takes, how many groups there are, which of them are wrong.
-- [ ] The pages at font scale 1 and 2.
+- [ ] The card with its covers and text aligned (12aaa60d), at font scale 1 and 2.

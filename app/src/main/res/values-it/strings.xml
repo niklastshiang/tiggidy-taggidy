@@ -24,6 +24,8 @@
     <string name="log_none">Il disco è ancora vuoto. Appena l’app modifica un brano, qui leggi quando e cosa. Quello che ripristini non compare più.</string>
     <string name="log_trashed">Doppione spostato nel cestino: %1$s</string>
     <string name="log_trash_gone">Non è più nel cestino.</string>
+    <string name="log_trash_back">Ripristina</string>
+    <string name="log_trash_back_song">Ripristina %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d brano è doppio</item>
         <item quantity="many">%1$d brani sono doppi</item>

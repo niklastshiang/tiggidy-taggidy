@@ -24,6 +24,8 @@
     <string name="log_none">El disco sigue en blanco. En cuanto la app cambie una canción, aquí verás cuándo y qué. Lo que deshagas dejará de aparecer.</string>
     <string name="log_trashed">Duplicado movido a la papelera: %1$s</string>
     <string name="log_trash_gone">Ya no está en la papelera.</string>
+    <string name="log_trash_back">Recuperar</string>
+    <string name="log_trash_back_song">Recuperar %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d canción está repetida</item>
         <item quantity="many">%1$d canciones están repetidas</item>
