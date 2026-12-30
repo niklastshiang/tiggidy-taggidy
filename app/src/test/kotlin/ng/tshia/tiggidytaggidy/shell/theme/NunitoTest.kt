@@ -67,14 +67,15 @@ class NunitoTest {
     /**
      * The file's own default is its thinnest weight, 200, and that is what is drawn when a font
      * does not name its place on the axis, whatever weight it is listed under. Nunito's letters
-     * grow wider with their weight, so the widths tell which one is drawn.
+     * grow wider with their weight, so the widths tell which one is drawn. The size is large
+     * because a letter's width is rounded to whole pixels.
      */
     @Test
     fun everyWeightIsDrawnInItsOwnThickness() {
         compose.setContent {
             Column {
                 val sample = "Hamburgefonstiv"
-                val style = TextStyle(fontSize = 60.sp)
+                val style = TextStyle(fontSize = 600.sp)
                 val file = FontFamily(Font(R.font.nunito))
                 Text(sample, Modifier.testTag("file"), style = style, fontFamily = file)
                 for (weight in NunitoWeights) {

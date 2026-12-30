@@ -27,7 +27,7 @@ The app has a new look and can move house: one file takes your settings and ever
 - On a Pixel 9 Pro XL with Android 17, as a second app with a debug build: the update from release 10 kept all songs and settings; the
   backup was saved, restored, undone, and opened at a first start; the search, the bar and the new look, in German, also with large letters. With
   three test files: a FLAC and its MP3 were found as a pair, the MP3 went to the trash and came back unchanged. None of the phone's own music, video and lyrics
-  files changed.
+  files changed. The first build of 12.0 was installed over release 11 on the owner's own app: all songs and settings were still there.
 - Not on a phone: finding pairs in a whole collection and at the charger, pairs on two albums, and a backup with a password. Those only passed their tests.
 
 ### Known
