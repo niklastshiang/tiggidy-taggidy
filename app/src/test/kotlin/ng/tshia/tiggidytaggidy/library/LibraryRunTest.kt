@@ -1236,7 +1236,7 @@ class LibraryRunTest {
                 look = async { run(source, RecordingSink()).refresh() }
             }
             repeat(20) { yield() }
-            answered += look!!.isCompleted
+            answered += look.isCompleted
             SinkResult.DONE
         }
         run(source, sink).run()
