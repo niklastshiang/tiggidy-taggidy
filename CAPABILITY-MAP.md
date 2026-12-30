@@ -57,11 +57,7 @@ Release 12 (owner, 2026-12-28; in work): one new module, `duplicates`. `SPEC-rou
 
 Release 13.0 (owner, 2026-12-29 and 2026-12-30; in work): `SPEC-work-offline.md` (`library`, `pipeline`, `app-shell`): what needs no internet does not wait for Wi-Fi; only the lookups do. `SPEC-studio-view.md` (`app-shell`, `pipeline`): a tap on the status card shows what is happening: the song in hand with its steps, what comes next, what is missing. `SPEC-pull-to-start.md` (`app-shell`): pulling the songs down starts "Work on songs now". `SPEC-models-mobile.md` (`models`, `app-shell`, `library`): the models may be downloaded on mobile data, when the owner turns that on. `SPEC-folders.md` (`library`, `app-shell`): a folder counts with everything in it, two switches and a list of exceptions, and a folder can be taken in inside a left-out one. `SPEC-song-status.md` (`app-shell`): a sign instead of "Meets the bar", and grey until the quality is measured.
 
-Release 14 (owner, 2026-12-30; in work, after release 13): no new module; two delta specs for songs LRCLIB has nothing for. `SPEC-lyrics-wider-search.md` (`lyrics`, `pipeline`): the text of another version of the same song, timed on the phone against a stricter floor. `SPEC-own-lyrics.md` (`lyrics`, `tags`, `pipeline`, `library`, `app-shell`): the owner pastes the lyrics, the phone sets the times.
-
-Release 14 (owner, 2026-12-30; in work): `SPEC-start-now.md` (`app-shell`): "Work on songs now" is called "Start now", and its dialog says only what holds at this moment.
-
-Release 14 (owner, 2026-12-30; in work): `SPEC-rounder-font.md` 6 (`app-shell`): each button of the text thickness shows "Aa" in its own thickness.
+Release 14.0 (owner, 2026-12-30; in work): no new module. `SPEC-lyrics-wider-search.md` (`lyrics`, `pipeline`): the text of another version of the same song, timed on the phone against a stricter floor. `SPEC-own-lyrics.md` (`lyrics`, `tags`, `pipeline`, `library`, `app-shell`): the owner pastes the lyrics, the phone sets the times. `SPEC-start-now.md` (`app-shell`): "Work on songs now" is called "Start now", and its dialog says only what holds at this moment. `SPEC-rounder-font.md` 5 and 6 (`app-shell`): each button of the text thickness shows "Aa" in its own thickness, and "Bold" is bolder. `SPEC-long-list.md` 8a and `SPEC-expressive-look.md` 14 (`app-shell`): a week opens at once. `SPEC-status.md` 8 and state 14 (`app-shell`): a wait is said in minutes, hours or days, and "Short break" stands where the card could not tell.
 
 ## V1
 

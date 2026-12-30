@@ -412,7 +412,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
 - **Never:** edit tags or lyrics by hand beyond SPEC-cover 12 to 14, SPEC-explicit, SPEC-tempo 6 and
   SPEC-lyrics-cleanup (since release 14 the owner can paste a whole text, `SPEC-own-lyrics.md`); start
-  alignment from the app outside "Work on songs now", "Save and time" (`SPEC-own-lyrics.md` 5) and
+  alignment from the app outside "Start now", "Save and time" (`SPEC-own-lyrics.md` 5) and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria

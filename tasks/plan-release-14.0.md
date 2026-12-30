@@ -1,6 +1,7 @@
 # Implementation Plan: release 14.0
 
-Begun on 2026-12-30. Nothing of it goes to `main` before release 13, and only with the owner's yes.
+Begun on 2026-12-30. Six pull requests (38, 42 to 46) are brought together on one branch. Nothing of it goes to `main` before the
+tag `v13.0` is set, and only with the owner's yes. Built in cloud containers without the Android SDK: CI is the check.
 
 ## Lyrics for songs without a hit (`SPEC-lyrics-wider-search.md`, `SPEC-own-lyrics.md`)
 
@@ -13,3 +14,55 @@ Confirmed by the owner on 2026-12-30 ("prima :)"), with the drawing `docs/drawin
 - [x] **pipeline-60**: own texts count as work left and start the service without the charger.
 - [x] **app-shell-220**: "Paste lyrics", "Replace lyrics", the page, the card and the list, in eleven languages.
 - [ ] The phone steps at the end of both specs.
+
+## "Start now", a new name and a short dialog (`SPEC-start-now.md`)
+
+Confirmed by the owner on 2026-12-30 ("Ja, Name überall ändern"), with the drawing `docs/drawings/release14/start-now.png`.
+
+- [x] **app-shell-230**: the name in every text and the dialog's short lines, in eleven languages (rules 1 to 5).
+- [ ] The phone steps at the end of the spec.
+
+## The text thickness shows how it looks (`SPEC-rounder-font.md` 6)
+
+Confirmed by the owner on 2026-12-30 ("A" on a card), with the drawing `docs/drawings/release14/thickness-preview.png`.
+
+- [x] **app-shell-240**: "Aa" and the name of each button in its own thickness.
+- [x] **app-shell-241**: "Bold" draws plain text at 600, about 20 % thicker than "Medium"; every layout test run once in "Bold".
+- [ ] On the phone: the page "Look" with each thickness chosen, light and dark, and with large letters.
+
+The layout test was seen red in CI before the buttons were built: the name "Medium" was drawn in the chosen thickness and not in its own.
+
+## A week opens faster (`SPEC-long-list.md` 8a, `SPEC-expressive-look.md` 14)
+
+Asked for by the owner on 2026-12-30 ("Das Aufklappen einer Woche dauert mir ne Spur zu lang").
+
+- [x] **app-shell-250**: a tap on a week's header shows or hides its songs without building the list anew, and the rows move in about half the time.
+- [ ] On the phone: opening and folding a week, a day and a month, new and existing songs; the filter and the card of the existing songs, whose rows move the same way.
+
+The new tests were seen red in CI: a build per tap and the rows 4 px beyond their place before the change (run 52790950624), and the group folded again by the build
+under way with that one line taken out (run 52795644716); the first form of that test was red for a reason of its own making.
+
+## A wait is said so that it can be read (`SPEC-status.md` 8)
+
+Asked for by the owner on 2026-12-30: the card said that MusicBrainz is asked again "in about 1154 minutes".
+
+What the number was: not a wait of MusicBrainz (its door is closed for 10 minutes), but the time to the next regular look, with a check
+interval of a day or more. At the charger the app asks earlier (after 15 minutes, 1 hour, 4 hours), which the card did not say.
+
+- [x] **app-shell-251**: minutes, hours or days in eleven languages, on the card and in the details; the card names the retry at the
+  charger when that comes first. No wait changes.
+- [ ] On the phone: the card while a service does not answer, with a daily interval, at the charger and without it.
+
+## "Short break" instead of "Cannot tell what the app is doing" (`SPEC-status.md`, state 14)
+
+Asked for by the owner on 2026-12-30, who saw state 11 although the app could read everything; the text confirmed the same day ("Ja, so bauen").
+
+- [x] **app-shell-260**: a state of its own for songs left at the charger while nothing runs, with the time of the next run and the button, in eleven languages.
+- [ ] On the phone: the card at the charger, ten minutes after a service did not answer.
+
+## The six brought together
+
+- [x] One plan and one line in `CAPABILITY-MAP.md`; app-shell-250 was given twice, the readable wait is app-shell-251 now. The specs
+  written for release 14 name the button "Start now".
+- [ ] Every layout test once in "Bold": the texts of the other five changes were never drawn in the bolder one of app-shell-241.
+- [ ] On the phone, together: a pasted text that waits (without the lyrics models, plugged in) and what the status card says of it.
