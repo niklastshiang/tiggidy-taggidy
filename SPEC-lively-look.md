@@ -34,9 +34,17 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 
 ## The bar
 
-5. **One pill** glides from place to place, in one piece, and changes its width on the way.
-6. **The icon moves once** when its place is chosen: the note swings, the stars pop, the clock's hand goes round, the sliders
-   slide. Who can start it: a change of the place shown; a rebuild of the same place does not.
+5. **One pill** glides from place to place, in one piece, and calmly (owner, 2026-12-29: the bar "wirkt hektisch, wenn man zwischen den
+   einzelnen Tabs springt"; Mornye's bar was the example, as an idea only). It goes straight to the place chosen:
+   - the places it passes stay closed: no name, no colour, no width changes there;
+   - its edge that shows the way is ahead and the other one follows, in about a quarter of a second, and neither passes its target;
+     names, colours, the bar's width and the button beside it (7a) go between the two;
+   - a tap in the middle of a movement turns it round from where everything is, without a jump;
+   - a name fades in once its place is more than half open, and is gone before the place left is closed.
+   With animations removed the pill is there at once.
+6. **The icon moves once**, a little, when its place is chosen: the note swings, the stars grow, the clock's hand goes round, the
+   sliders slide. Every movement begins and ends at rest, so nothing jumps, also when the next place is tapped meanwhile: the icon left
+   ends its movement. Who can start it: a change of the place shown; a rebuild of the same place does not.
 7. **The number pops** when it changes while the bar is on screen. The first number a bar shows just stands there.
 7a. **The button beside the bar comes and goes softly** (owner, 2026-12-28: "Sobald man auf Log springt oder Settings, dann geht das
    Sync symbol hart weg"). Going to a place without it, the button shrinks and fades into the bar's end while the bar grows into its
@@ -80,7 +88,8 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 - `BeatTest`, in native graphics: every picture moves, stands still at rest or unseen, and shows what is changed.
 - `HeadedPageTest`: the head follows the content down to its small height and back, stays with the name, can be dragged itself, folds away in
   a low window, and nothing scrolled to lies under it.
-- `PlacesBarTest`: the button beside the bar goes and comes in steps, the bar with it, and does nothing while it goes; the pill is one, lies on the chosen place at rest and between two on the way.
+- `PlacesBarTest`: the button beside the bar goes and comes in steps, the bar with it, and does nothing while it goes; the pill is one, lies on the chosen place at rest and between two on the way; on a
+  jump the places passed keep their width, nothing passes its target, and a second tap on the way makes no jump.
 - `AboutPageTest`: every row opens its address; the form's text has version, model and Android and nothing else; it also
   compares the figure of the tokens with the records.
 - `EggTest`: five taps on the spot start the egg and no run; four and a pause do not, a tap elsewhere does not; tap and back

@@ -109,9 +109,36 @@ class App {
         }
     }
 
-    /** Taps [what] as soon as it is there. */
+    /** Taps [what] as soon as it is there and rests. */
     fun tap(what: BySelector, limit: Long = PATIENCE) {
-        with(what, limit) { it.click() }
+        with(what, limit) {
+            rest(it)
+            it.click()
+        }
+    }
+
+    /**
+     * Waits until [found] has kept its place for [STILL] milliseconds. A click goes to where the
+     * thing was when it was looked up, and the bar grows for a moment after a change of place: a
+     * tap meant for Settings led nowhere (CI, 2026-12-29). What never rests is tapped all the same
+     * after [RESTLESS] milliseconds, and the output says so.
+     */
+    private fun rest(found: UiObject2) {
+        val start = SystemClock.elapsedRealtime()
+        var place = found.visibleBounds
+        var since = start
+        while (SystemClock.elapsedRealtime() - since < STILL) {
+            if (SystemClock.elapsedRealtime() - start > RESTLESS) {
+                tell("tapped while it moved, at $place")
+                return
+            }
+            SystemClock.sleep(50)
+            val now = found.visibleBounds
+            if (now != place) {
+                place = now
+                since = SystemClock.elapsedRealtime()
+            }
+        }
     }
 
     /**
@@ -173,5 +200,9 @@ class App {
 
         /** How long a button or a field may be covered by Android's own window (see [type]). */
         private const val PATIENCE = 30_000L
+
+        /** How long a thing keeps its place before a tap, and how long that is waited for. */
+        private const val STILL = 300L
+        private const val RESTLESS = 5_000L
     }
 }

@@ -22,10 +22,11 @@ TOTAL              4459  177   96.03%  526   37   92.97%  3365  108   96.79%   0
 
 class Figures(unittest.TestCase):
     def test_the_version_is_the_release_number_of_gradle_properties(self):
-        self.assertEqual("12", badges.version("# a comment\ntiggidy.version=12\norg.gradle.x=1\n"))
+        self.assertEqual("12.34", badges.version("# a comment\ntiggidy.version=12.34\norg.gradle.x=1\n"))
 
-    def test_a_version_that_is_not_an_integer_is_not_read(self):
-        self.assertIsNone(badges.version("tiggidy.version=1.2\n"))
+    def test_a_version_that_is_not_two_numbers_is_not_read(self):
+        self.assertIsNone(badges.version("tiggidy.version=10\n"))
+        self.assertIsNone(badges.version("tiggidy.version=1.2.3\n"))
 
     def test_rust_coverage_is_the_total_rows_line_share_rounded_down(self):
         self.assertEqual("96", badges.rust_lines(LLVM_COV))
@@ -41,14 +42,21 @@ class Figures(unittest.TestCase):
 
 
 class Badges(unittest.TestCase):
-    FACTS = {"version": "1", "rust": "96", "kotlin": "98", "ai_cost": "≈ 300 USD", "ai_tokens": "850 M"}
+    FACTS = {"version": "1", "rust": "96", "kotlin": "98"}
 
     def test_the_rows_carry_the_measured_figures(self):
         rows = badges.rows(self.FACTS)
         self.assertIn(("coverage", "coverage", "Rust 96% · Kotlin 98%"), rows["facts"])
         self.assertIn(("version", "release", "1"), rows["facts"])
-        self.assertIn(("ai-cost", "AI cost", "≈ 300 USD"), rows["origin"])
-        self.assertIn(("tokens", "tokens", "850 M"), rows["origin"])
+
+    def test_neither_the_cost_nor_the_tokens_are_a_badge(self):
+        # owner, 2026-12-29: the README shows nothing of what the AI cost
+        self.assertEqual(
+            ["built-with", "code", "decisions"],
+            [file for file, _, _ in badges.rows(self.FACTS)["origin"]],
+        )
+        # and the script does not read the usage records for a badge any more
+        self.assertFalse(hasattr(badges, "ai_figures"))
 
     def test_no_two_badges_share_a_file_name(self):
         names = [f"{row}-{file}" for row, items in badges.rows(self.FACTS).items() for file, _, _ in items]

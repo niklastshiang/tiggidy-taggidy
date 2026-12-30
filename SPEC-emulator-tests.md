@@ -40,6 +40,9 @@ One install, in this order; the first sets the app up.
 | t6 | five songs are deleted while the app is away; the count follows | 45 s |
 | t7 | the bar at the bottom: Suggestions, Log and Settings one after the other, then back to the songs (SPEC-settings-tiles 6) | 10 s a screen |
 
+A tap waits until its target has kept its place for 300 ms: the bar moves for a moment after a change of place (SPEC-lively-look 5, 7a), and the
+click goes to where the target was when it was looked up. Taps into the movement are a step on the phone.
+
 Measured on GitHub's machines on 2026-12-28, over four runs: the reading 62 to 128 s, back from the home screen 0.4 to 2 s, a
 cold start 6 to 14 s, a new or deleted song 6 to 12 s. The time each wait took is in the output. The limits are far above it on purpose: an emulator on a shared machine says
 nothing about the phone's speed, and a limit that fails now and then is soon ignored. They catch what takes a minute, not

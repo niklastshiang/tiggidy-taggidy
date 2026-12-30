@@ -81,7 +81,7 @@ class OpenFilePageTest {
                 Triple(Refusal.Unreadable, "This file cannot be read", "Open another file"),
                 Triple(Refusal.NoSongs, "The app cannot see your songs", "Open backup"),
                 Triple(
-                    Refusal.Newer(14),
+                    Refusal.Newer("14.0"),
                     "This backup is newer than your app",
                     "Get the new version",
                 ),
@@ -94,7 +94,7 @@ class OpenFilePageTest {
         }
         compose
             .onNodeWithText(
-                "It comes from version 14, this is version ${BuildConfig.VERSION_NAME}.",
+                "It comes from version 14.0, this is version ${BuildConfig.VERSION_NAME}.",
                 substring = true,
             )
             .assertExists()
@@ -106,7 +106,7 @@ class OpenFilePageTest {
     fun thePasswordIsAskedForAndAWrongOneIsSaid() {
         file = OpenFile.Locked(HEAD)
         show()
-        sees("From version 12, with a password")
+        sees("From version 12.0, with a password")
         compose.onNodeWithText("The password is not right.").assertDoesNotExist()
         button("Continue").assertIsNotEnabled()
         compose.onNodeWithText("Password").performTextInput("correct house")
@@ -120,7 +120,7 @@ class OpenFilePageTest {
     fun thePreviewSaysWhatRestoringWouldDo() {
         file = OpenFile.Shown(HEAD, 734, preview)
         show()
-        sees("From version 12, 734 songs")
+        sees("From version 12.0, 734 songs")
         sees(
             "They replace the ones on this phone, “Just do it” included. " +
                 "2 settings are new to this version and stay out.",

@@ -103,7 +103,7 @@ class BackupRouteTest {
             BackupSources(
                 phone.restore,
                 BackupFiles(app.contentResolver),
-                version = 12,
+                version = "12.0",
                 now = { 0 },
                 saved = { null },
                 keepSaved = {},

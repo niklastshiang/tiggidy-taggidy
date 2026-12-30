@@ -26,6 +26,8 @@
     <string name="log_none">Платівка ще порожня. Щойно застосунок змінить пісню, тут буде видно, коли і що. Відкочене звідси зникає.</string>
     <string name="log_trashed">Дублікат переміщено в кошик: %1$s</string>
     <string name="log_trash_gone">У кошику його вже немає.</string>
+    <string name="log_trash_back">Повернути</string>
+    <string name="log_trash_back_song">Повернути: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d пісня є двічі</item>
         <item quantity="few">%1$d пісні є двічі</item>
@@ -214,8 +216,8 @@
     <string name="backup_undo_text">Застосунок пам’ятає, які налаштування мав цей телефон до відновлення.</string>
     <string name="backup_undo">Відкотити</string>
     <string name="backup_of">Копія від %1$s</string>
-    <string name="backup_from">З версії %1$d, %2$s</string>
-    <string name="backup_locked">З версії %1$d, з паролем</string>
+    <string name="backup_from">З версії %1$s, %2$s</string>
+    <string name="backup_locked">З версії %1$s, з паролем</string>
     <string name="backup_unlock_title">Пароль копії</string>
     <string name="backup_unlock_text">Його задано під час збереження.</string>
     <string name="backup_wrong">Пароль неправильний.</string>
@@ -260,7 +262,7 @@
     <string name="backup_songs_none">Для жодної пісні немає чого відновлювати</string>
     <string name="backup_cancel">Скасувати</string>
     <string name="backup_newer_title">Ця копія новіша за твій застосунок</string>
-    <string name="backup_newer_text">Вона з версії %1$d, а тут версія %2$s. Спершу онови застосунок. Доти тут усе лишиться, як є.</string>
+    <string name="backup_newer_text">Вона з версії %1$s, а тут версія %2$s. Спершу онови застосунок. Доти тут усе лишиться, як є.</string>
     <string name="backup_newer_get">Отримати нову версію</string>
     <string name="backup_damaged_title">Цей файл пошкоджено</string>
     <string name="backup_damaged_text">Бракує частини, можливо, його скопійовано не повністю. Нічого не змінено.</string>
@@ -1725,7 +1727,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Не вдалося зберегти вибір. Спробуй ще раз.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Нове у версії %1$d</string>
+    <string name="news_label">Нове у версії %1$s</string>
     <string name="news_tick">Повідомити знову після наступного оновлення</string>
     <string name="news_close">Зрозуміло</string>
     <string name="news_settings_switch">Новини після оновлення</string>
@@ -1755,6 +1757,24 @@
     <string name="news_10_4_text">«Якість обкладинки» тепер означає 500, 800 або 1000 пікселів. Обкладинки, менші за твій вибір, шукаються знову. Великі обкладинки застосунок зменшує, лише якщо ти цього хочеш.</string>
     <string name="news_10_5_title">Нові пісні, пораховані</string>
     <string name="news_10_5_text">Число біля «Пісні» показує, скільки нових пісень ще не переглянуто. Воно зникає, щойно ти зазирнеш у список.</string>
+    <string name="news_11_catcher">Тут гучність до одинадцяти</string>
+    <string name="news_11_1_title">Дев’ять нових мов</string>
+    <string name="news_11_1_text">Застосунок тепер говорить також французькою, італійською, іспанською, польською, румунською, нідерландською, португальською, турецькою та українською.</string>
+    <string name="news_11_2_title">Мова, яку хочеш ти</string>
+    <string name="news_11_2_text">Застосунок говорить мовою твого телефона. Іншу мову лише для нього можна вибрати в налаштуваннях Android, у мовах застосунків.</string>
+    <string name="news_11_3_title">А–Я поруч з A–Z</string>
+    <string name="news_11_3_text">Виконавці та пісні з назвами кирилицею тепер мають власні літери, після Z.</string>
+    <string name="news_11_4_title">Щось звучить не так?</string>
+    <string name="news_11_4_text">Тексти написав і переклав ШІ. Скажи, що не так: у налаштуваннях, у розділі «Про застосунок», через «Повідомити про помилку перекладу».</string>
+    <string name="news_12_0_catcher">Новий одяг, зібрані валізи</string>
+    <string name="news_12_0_1_title">Новий вигляд</string>
+    <string name="news_12_0_1_text">Кругліший шрифт, рухливі плитки та панель, що спокійно ковзає з місця на місце. Якщо анімації Android вимкнено, усе стоїть на місці.</string>
+    <string name="news_12_0_2_title">На новий телефон</string>
+    <string name="news_12_0_2_text">«Резервна копія» в налаштуваннях збирає в один файл твої налаштування та рішення щодо пісень. Відкрий його на новому телефоні, і все продовжиться з того самого місця. Музику скопіюй окремо.</string>
+    <string name="news_12_0_3_title">Дублікати пісень</string>
+    <string name="news_12_0_3_text">Застосунок упізнає їх за звучанням і показує в розділі «Пропозиції». Ти вирішуєш, який файл лишиться. Інший потрапить у кошик Android.</string>
+    <string name="news_12_0_4_title">Знайти налаштування</string>
+    <string name="news_12_0_4_text">Торкнися лупи в налаштуваннях і напиши, що шукаєш. Змінити це можна просто там.</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
     <string name="news_8_1_title">Що робить застосунок</string>
     <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>

@@ -7,7 +7,7 @@ because white text is hard to read on them. The value (second half) is set bold:
 font weight, so the value's glyph path gets a white outline of its own.
 
 The coverage figures are measured by running the two coverage tools, the version comes from
-`gradle.properties`, the AI figures from every device's record in `docs/usage/`. Run it inside the
+`gradle.properties`. What the AI cost is no badge (owner, 2026-12-29). Run it inside the
 toolbox container, where the toolchain is (CLAUDE.md, *Toolchain*):
 
     toolbox run -c tiggidy bash -c 'source scripts/env.sh; source scripts/onnxruntime.sh;
@@ -42,7 +42,7 @@ KOTLIN_COVERAGE = ["./gradlew", "--quiet", ":app:koverLogDebug"]
 
 def version(properties: str) -> str | None:
     """The release number in `gradle.properties`."""
-    found = re.search(r"^tiggidy\.version=(\d+)$", properties, re.M)
+    found = re.search(r"^tiggidy\.version=(\d+\.\d+)$", properties, re.M)
     return found.group(1) if found else None
 
 
@@ -67,19 +67,6 @@ def _run(command: list[str]) -> str:
     return done.stdout
 
 
-def ai_figures() -> dict[str, str]:
-    """What building the app with Claude Code cost, summed over every device's record in
-    docs/usage/ (scripts/ai_usage.py --record), not one machine's logs."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import ai_usage  # next to this script
-
-    _rows, total = ai_usage.summary()
-    return {
-        "ai_cost": f"≈ {total['cost']:,.0f} USD",
-        "ai_tokens": f"{total['tokens'] / 1e6:,.0f} M",
-    }
-
-
 def facts() -> dict[str, str]:
     """Version from gradle.properties, coverage from a run of both tools."""
     number = version((ROOT / "gradle.properties").read_text(encoding="utf-8"))
@@ -87,7 +74,7 @@ def facts() -> dict[str, str]:
     kotlin = kotlin_lines(_run(KOTLIN_COVERAGE))
     if not (number and rust and kotlin):
         sys.exit("could not read the version or a coverage figure")
-    return {"version": number, "rust": rust, "kotlin": kotlin, **ai_figures()}
+    return {"version": number, "rust": rust, "kotlin": kotlin}
 
 
 def rows(f: dict[str, str]) -> dict[str, list[tuple[str, str, str]]]:
@@ -104,8 +91,6 @@ def rows(f: dict[str, str]) -> dict[str, list[tuple[str, str, str]]]:
             ("built-with", "built with", "Claude Code"),
             ("code", "code", "100% AI"),
             ("decisions", "decisions", "100% human"),
-            ("ai-cost", "AI cost", f["ai_cost"]),  # at API prices, see README > ORIGIN
-            ("tokens", "tokens", f["ai_tokens"]),
         ],
     }
 

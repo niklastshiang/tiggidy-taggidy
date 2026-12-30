@@ -31,7 +31,7 @@ sealed interface Refusal {
     data object Damaged : Refusal
 
     /** Written by release [version], in a form this one does not know. */
-    data class Newer(val version: Int) : Refusal
+    data class Newer(val version: String) : Refusal
 
     /** The file cannot be read at all. */
     data object Unreadable : Refusal
@@ -89,8 +89,8 @@ data class BackupState(
 class BackupSources(
     val restore: Restore,
     val files: BackupFiles,
-    /** This release. */
-    val version: Int,
+    /** This release, `<major>.<minor>`. */
+    val version: String,
     val now: () -> Long,
     val saved: () -> Long?,
     val keepSaved: (Long) -> Unit,

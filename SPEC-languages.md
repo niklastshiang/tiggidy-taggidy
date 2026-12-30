@@ -50,11 +50,25 @@ What no test can say is whether a sentence sounds right. No native speaker has r
 
 ## For the eyes, on a phone
 
-- [ ] The app's entry in Android's "App languages" lists the eleven languages, and choosing one changes the app and its
-      notifications.
-- [ ] The setup's battery step names Android's choice "Unrestricted" as Android itself does in each language. The words are
-      Claude's and not compared with a phone: Sans restriction, Senza limitazioni, Sin restricciones, Bez ograniczeń, Fără
-      restricții, Onbeperkt, Sem restrições, Kısıtlanmamış, Без обмежень.
-- [ ] The list, a song, the suggestions and the notifications, once in Polish (long words) and once in Ukrainian.
-- [ ] A–Z with Cyrillic artists: headers and the letter bar.
-- [ ] The row "Report a mistake" opens the form with language and version filled in (once it is on `main`).
+Looked at on 2026-12-29: on a Pixel 6 (German Android) with a debug build of release 11 as a second app
+(`-Ptiggidy.idSuffix=.bench`) that had no access to the songs, and, for everything that needs songs, on an emulator (Android 17,
+x86_64) with generated songs, some of them with Ukrainian, Greek and digit names.
+
+- [x] The app's entry in Android's "App languages" lists the eleven languages, and choosing one changes the app at once (Pixel 6:
+      Polish, Ukrainian). Its notification "paused" was seen in Polish on the phone and in Polish and Ukrainian on the emulator. A
+      notification that is already showing keeps its old language until the app posts it again (seen on the phone).
+- [x] The setup's battery step names Android's choice "Unrestricted" as Android itself does in each language: Sans restriction,
+      Senza limitazioni, Sin restricciones, Bez ograniczeń, Fără restricții, Onbeperkt, Sem restrições, Kısıtlanmamış, Без обмежень
+      are the words in the string resources of the Pixel 6's own Settings app. On that Android the choice stands behind the row
+      "Allow background usage"; the app's path does not name that row.
+- [x] The list, a song, the settings and the notification "paused", once in Polish (long words) and once in Ukrainian: on the
+      phone the setup, the settings, "About", the news and the empty pages; with songs on the emulator. Nothing cut off, on top of
+      each other or untranslated. In Polish the title of the setup's second step breaks so that its "1" stands alone on the second
+      line.
+- [ ] Not seen yet in a new language: suggestions with entries, and the notifications other than "paused" (timing, battery,
+      write access, suggestions). The list and a song with real songs on a phone.
+- [x] A–Z with Cyrillic artists, on the emulator, in English and Ukrainian: headers and letter bar run A to Z, then А, Б, В, Г, Ґ,
+      Д, Е, Є, Ж, І, Ї, Й, К, О, Ш, Я for the names there, then "#" with the Greek name and the one that starts with a digit. A tap
+      on a letter of the bar and a drag over it jump there. Not on a phone: the owner's has no such song.
+- [x] The row "Report a mistake" opens GitHub with `template=translation.yml&language=pl&version=11` in the address (Pixel 6, in
+      Polish). GitHub asks to sign in first, so the filled form itself was not seen.

@@ -24,6 +24,8 @@
     <string name="log_none">O disco ainda está em branco. Assim que a app alterar uma música, vês aqui quando e o quê. O que anulares desaparece daqui.</string>
     <string name="log_trashed">Duplicado movido para o lixo: %1$s</string>
     <string name="log_trash_gone">Já não está no lixo.</string>
+    <string name="log_trash_back">Recuperar</string>
+    <string name="log_trash_back_song">Recuperar %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d música está repetida</item>
         <item quantity="many">%1$d músicas estão repetidas</item>
@@ -201,8 +203,8 @@
     <string name="backup_undo_text">A app lembra-se de como este telemóvel estava definido antes de restaurares.</string>
     <string name="backup_undo">Anular</string>
     <string name="backup_of">Cópia de %1$s</string>
-    <string name="backup_from">Da versão %1$d, %2$s</string>
-    <string name="backup_locked">Da versão %1$d, com palavra-passe</string>
+    <string name="backup_from">Da versão %1$s, %2$s</string>
+    <string name="backup_locked">Da versão %1$s, com palavra-passe</string>
     <string name="backup_unlock_title">Palavra-passe da cópia</string>
     <string name="backup_unlock_text">Escolheste-a ao guardar.</string>
     <string name="backup_wrong">A palavra-passe não está certa.</string>
@@ -243,7 +245,7 @@
     <string name="backup_songs_none">Nenhuma música tem algo para restaurar</string>
     <string name="backup_cancel">Cancelar</string>
     <string name="backup_newer_title">Esta cópia é mais recente do que a tua app</string>
-    <string name="backup_newer_text">Vem da versão %1$d e esta é a versão %2$s. Atualiza primeiro a app. Até lá, aqui fica tudo como está.</string>
+    <string name="backup_newer_text">Vem da versão %1$s e esta é a versão %2$s. Atualiza primeiro a app. Até lá, aqui fica tudo como está.</string>
     <string name="backup_newer_get">Obter a nova versão</string>
     <string name="backup_damaged_title">Este ficheiro está danificado</string>
     <string name="backup_damaged_text">Falta uma parte, talvez não tenha sido copiado por inteiro. Nada foi alterado.</string>
@@ -1630,7 +1632,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Não foi possível guardar a escolha. Tenta de novo.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Novidades da versão %1$d</string>
+    <string name="news_label">Novidades da versão %1$s</string>
     <string name="news_tick">Avisar-me outra vez após a próxima atualização</string>
     <string name="news_close">Percebido</string>
     <string name="news_settings_switch">Novidades após uma atualização</string>
@@ -1660,6 +1662,24 @@
     <string name="news_10_4_text">“Qualidade da capa” significa agora 500, 800 ou 1000 píxeis. As capas abaixo da tua escolha são procuradas de novo. A app só reduz as capas grandes se tu quiseres.</string>
     <string name="news_10_5_title">Músicas novas, contadas</string>
     <string name="news_10_5_text">Um número em “Músicas” diz quantas músicas novas ainda não viste. Desaparece assim que as vires.</string>
+    <string name="news_11_catcher">Esta vai até ao onze</string>
+    <string name="news_11_1_title">Nove línguas novas</string>
+    <string name="news_11_1_text">A aplicação fala agora também francês, italiano, espanhol, polaco, romeno, neerlandês, português, turco e ucraniano.</string>
+    <string name="news_11_2_title">A língua que quiseres</string>
+    <string name="news_11_2_text">A aplicação fala a língua do teu telemóvel. Podes escolher outra só para ela nas definições do Android, nos idiomas das aplicações.</string>
+    <string name="news_11_3_title">A–Z com letras cirílicas</string>
+    <string name="news_11_3_text">Os artistas e as músicas com nomes em cirílico têm agora letras próprias, depois do Z.</string>
+    <string name="news_11_4_title">Algo soa mal?</string>
+    <string name="news_11_4_text">Uma IA escreveu e traduziu os textos. Diz o que está errado: nas definições, em “Acerca de”, com “Comunicar um erro de tradução”.</string>
+    <string name="news_12_0_catcher">Roupa nova e malas feitas</string>
+    <string name="news_12_0_1_title">Novo aspeto</string>
+    <string name="news_12_0_1_text">Letra mais redonda, mosaicos que se mexem e uma barra que desliza com calma de um sítio para o outro. Se desativaste as animações do Android, tudo fica parado.</string>
+    <string name="news_12_0_2_title">A caminho do telemóvel novo</string>
+    <string name="news_12_0_2_text">“Cópia de segurança”, nas definições, põe num ficheiro as tuas definições e o que decidiste sobre as tuas músicas. Abre-o no telemóvel novo e continua onde ficaste. A música, copias tu.</string>
+    <string name="news_12_0_3_title">Músicas repetidas</string>
+    <string name="news_12_0_3_text">A app reconhece-as pelo som e mostra-as em “Sugestões”. Tu decides que ficheiro fica. O outro vai para o lixo do Android.</string>
+    <string name="news_12_0_4_title">Encontrar uma definição</string>
+    <string name="news_12_0_4_text">Toca na lupa nas definições e escreve o que procuras. Podes mudá-lo logo ali.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>

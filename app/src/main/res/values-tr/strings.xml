@@ -22,6 +22,8 @@
     <string name="log_none">Plak henüz boş. Uygulama bir şarkıyı değiştirir değiştirmez neyin ne zaman değiştiğini burada görürsün. Geri aldıkların buradan kaybolur.</string>
     <string name="log_trashed">Yinelenen dosya çöp kutusuna taşındı: %1$s</string>
     <string name="log_trash_gone">Artık çöp kutusunda değil.</string>
+    <string name="log_trash_back">Geri getir</string>
+    <string name="log_trash_back_song">Geri getir: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d şarkı iki kez var</item>
         <item quantity="other">%1$d şarkı iki kez var</item>
@@ -188,8 +190,8 @@
     <string name="backup_undo_text">Uygulama, geri yüklemeden önce bu telefonun nasıl ayarlandığını aklında tuttu.</string>
     <string name="backup_undo">Geri al</string>
     <string name="backup_of">Yedek: %1$s</string>
-    <string name="backup_from">Sürüm %1$d, %2$s</string>
-    <string name="backup_locked">Sürüm %1$d, parolalı</string>
+    <string name="backup_from">Sürüm %1$s, %2$s</string>
+    <string name="backup_locked">Sürüm %1$s, parolalı</string>
     <string name="backup_unlock_title">Yedeğin parolası</string>
     <string name="backup_unlock_text">Bunu yedeklerken belirledin.</string>
     <string name="backup_wrong">Parola doğru değil.</string>
@@ -226,7 +228,7 @@
     <string name="backup_songs_none">Hiçbir şarkı için geri yüklenecek bir şey yok</string>
     <string name="backup_cancel">İptal</string>
     <string name="backup_newer_title">Bu yedek uygulamandan daha yeni</string>
-    <string name="backup_newer_text">Yedeğin sürümü %1$d, buradaki sürüm %2$s. Önce uygulamayı güncelle. O zamana kadar burada her şey olduğu gibi kalır.</string>
+    <string name="backup_newer_text">Yedeğin sürümü %1$s, buradaki sürüm %2$s. Önce uygulamayı güncelle. O zamana kadar burada her şey olduğu gibi kalır.</string>
     <string name="backup_newer_get">Yeni sürümü al</string>
     <string name="backup_damaged_title">Bu dosya hasarlı</string>
     <string name="backup_damaged_text">Bir bölümü eksik, belki tam kopyalanmadı. Hiçbir şey değiştirilmedi.</string>
@@ -1535,7 +1537,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Seçim kaydedilemedi. Yeniden dene.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Sürüm %1$d yenilikleri</string>
+    <string name="news_label">Sürüm %1$s yenilikleri</string>
     <string name="news_tick">Sonraki güncellemeden sonra yine haber ver</string>
     <string name="news_close">Anladım</string>
     <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
@@ -1565,6 +1567,24 @@
     <string name="news_10_4_text">“Kapak kalitesi” artık 500, 800 veya 1000 piksel demek. Seçiminin altındaki kapaklar yeniden aranır. Uygulama büyük kapakları yalnızca sen istersen küçültür.</string>
     <string name="news_10_5_title">Yeni şarkılar, sayılmış</string>
     <string name="news_10_5_text">“Şarkılar” üzerindeki sayı, henüz görmediğin kaç yeni şarkı olduğunu söyler. Baktıktan sonra kaybolur.</string>
+    <string name="news_11_catcher">Bunun sesi on bire kadar açılıyor</string>
+    <string name="news_11_1_title">Dokuz yeni dil</string>
+    <string name="news_11_1_text">Uygulama artık Fransızca, İtalyanca, İspanyolca, Lehçe, Rumence, Felemenkçe, Portekizce, Türkçe ve Ukraynaca da konuşuyor.</string>
+    <string name="news_11_2_title">İstediğin dil</string>
+    <string name="news_11_2_text">Uygulama telefonunun dilini konuşur. Yalnızca bu uygulama için başka bir dili Android ayarlarında, uygulama dilleri bölümünde seçebilirsin.</string>
+    <string name="news_11_3_title">Kiril harfleriyle A–Z</string>
+    <string name="news_11_3_text">Adı Kiril harfleriyle yazılan sanatçıların ve şarkıların artık Z’den sonra kendi harfleri var.</string>
+    <string name="news_11_4_title">Kulağa yanlış gelen bir şey mi var?</string>
+    <string name="news_11_4_text">Metinleri bir yapay zekâ yazdı ve çevirdi. Neyin yanlış olduğunu ayarlarda, “Hakkında” altındaki “Çeviri hatası bildir” ile söyle.</string>
+    <string name="news_12_0_catcher">Yeni kıyafet, hazır bavul</string>
+    <string name="news_12_0_1_title">Yeni görünüm</string>
+    <string name="news_12_0_1_text">Daha yuvarlak bir yazı tipi, hareket eden karolar ve bir yerden diğerine sakince kayan bir çubuk. Android’in animasyonlarını kapattıysan her şey yerinde durur.</string>
+    <string name="news_12_0_2_title">Yeni telefona doğru</string>
+    <string name="news_12_0_2_text">Ayarlardaki “Yedek”, ayarlarını ve şarkıların için verdiğin kararları tek bir dosyaya koyar. Dosyayı yeni telefonda aç, kaldığın yerden devam et. Müziği kendin kopyalarsın.</string>
+    <string name="news_12_0_3_title">Yinelenen şarkılar</string>
+    <string name="news_12_0_3_text">Uygulama onları sesinden tanır ve “Öneriler” altında gösterir. Hangi dosyanın kalacağına sen karar verirsin. Diğeri Android’in çöp kutusuna gider.</string>
+    <string name="news_12_0_4_title">Bir ayarı bul</string>
+    <string name="news_12_0_4_text">Ayarlarda büyütece dokun ve aradığını yaz. Onu hemen orada değiştirebilirsin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

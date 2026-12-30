@@ -216,9 +216,11 @@ fun ListScreen(
             val placement = if (moving != null && motionAllowed(context)) spatial else snap()
             val justDone = rememberJustDone(state, onTop)
             if (suggestions) {
-                // With only duplicates to decide on, "nothing" would be wrong.
+                // With only duplicates to decide on, "nothing" would be wrong; the space the line
+                // keeps below it stays, or their card sticks to the title.
                 if (state.suggestionSongs > 0 || duplicates.songs == 0)
                     SuggestionsLine(state.suggestionSongs)
+                else Spacer(Modifier.size(14.dp))
             } else {
                 OrderAndFilter(state.order, onOrder, state.onlyMissing, byOwner(onToggleFilter))
             }

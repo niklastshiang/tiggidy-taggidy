@@ -48,7 +48,7 @@ class BackupWiringTest {
         assertEquals(5L, backupSources(app).saved())
         BackupStore(app).saved = null
         assertNull(sources.saved())
-        assertEquals(BuildConfig.VERSION_NAME, "${sources.version}")
+        assertEquals(BuildConfig.VERSION_NAME, sources.version)
         assertTrue(sources.now() > 0)
     }
 

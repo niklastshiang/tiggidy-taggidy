@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,11 +30,15 @@ import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesState
 import ng.tshia.tiggidytaggidy.shell.duplicates.WhichStaysPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.paperBoats
+import ng.tshia.tiggidytaggidy.shell.list.Notice
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.settings.PageActions
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.everySetting
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,8 +49,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The pages release 12 brought (backup, duplicates, "About") in every language, with real glyph
- * widths at font scale 1 and 2: no text is cut and no word broken (SPEC-languages, *Checks*).
+ * The pages release 12 brought (backup, duplicates, "About") and the list's notices in every
+ * language, with real glyph widths at font scale 1 and 2: no text is cut and no word broken
+ * (SPEC-languages, *Checks*).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -101,6 +107,14 @@ class PagesInEveryLanguageTest {
             },
             { WhichStaysPage(same, null, noThumbnails, onBack = {}, onKeepAll = {}, onKeep = {}) },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
+            {
+                // The amber cards over the songs: the two that were broken on the phone.
+                Column {
+                    for (step in listOf(SetupStep.POST_NOTIFICATIONS, SetupStep.BATTERY)) {
+                        Notice(StepStatus(step, false, Fix.AppSettings), waiting = 3, onFix = {})
+                    }
+                }
+            },
         )
 
     private fun nothingIsCut() {

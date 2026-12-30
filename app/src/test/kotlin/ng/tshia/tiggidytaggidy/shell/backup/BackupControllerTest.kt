@@ -63,7 +63,7 @@ class BackupControllerTest {
             BackupSources(
                 phone.restore,
                 BackupFiles(app.contentResolver),
-                version = 12,
+                version = "12.0",
                 now = { NOW },
                 saved = { saved },
                 keepSaved = { saved = it },
@@ -120,7 +120,7 @@ class BackupControllerTest {
         controller.prepare(null)
         controller.save(uri)
         val read = BackupCodec.read(target.readBytes()) as OpenedBackup.Read
-        assertEquals(12, read.head.version)
+        assertEquals("12.0", read.head.version)
         assertEquals(NOW, read.head.created)
         assertEquals(listOf("Music/Books/"), read.content.folders)
         assertEquals(NOW, state.saved)
@@ -200,7 +200,7 @@ class BackupControllerTest {
         target.writeText(whole.dropLast(20))
         assertEquals(Refusal.Damaged, refusal())
         target.writeText(whole.replace("\"format\": 1", "\"format\": 2"))
-        assertEquals(Refusal.Newer(12), refusal())
+        assertEquals(Refusal.Newer("12.0"), refusal())
         target.writeText(whole)
         phone.media.permitted = false
         assertEquals(Refusal.NoSongs, refusal())

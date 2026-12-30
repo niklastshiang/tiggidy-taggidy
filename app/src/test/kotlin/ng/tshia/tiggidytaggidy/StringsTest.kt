@@ -309,7 +309,7 @@ class StringsTest {
         }
     }
 
-    private companion object {
+    internal companion object {
         /** The app's languages by folder, and the plural forms Unicode's CLDR gives each. */
         val PLURAL_FORMS: Map<String, Set<String>> =
             mapOf(

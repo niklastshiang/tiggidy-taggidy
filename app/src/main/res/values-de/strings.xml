@@ -21,6 +21,8 @@
     <string name="log_none">Noch eine leere Platte. Sobald die App einen Song ändert, steht hier, wann und was. Was du rückgängig machst, wird nicht mehr aufgeführt.</string>
     <string name="log_trashed">Doppelte Datei in den Papierkorb gelegt: %1$s</string>
     <string name="log_trash_gone">Liegt nicht mehr im Papierkorb.</string>
+    <string name="log_trash_back">Zurückholen</string>
+    <string name="log_trash_back_song">%1$s zurückholen</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d Song liegt doppelt</item>
         <item quantity="other">%1$d Songs liegen doppelt</item>
@@ -185,8 +187,8 @@
     <string name="backup_undo_text">Die App hat sich gemerkt, wie dieses Handy vor dem Wiederherstellen eingestellt war.</string>
     <string name="backup_undo">Rückgängig</string>
     <string name="backup_of">Sicherung vom %1$s</string>
-    <string name="backup_from">Aus Version %1$d, %2$s</string>
-    <string name="backup_locked">Aus Version %1$d, mit Passwort</string>
+    <string name="backup_from">Aus Version %1$s, %2$s</string>
+    <string name="backup_locked">Aus Version %1$s, mit Passwort</string>
     <string name="backup_unlock_title">Passwort der Sicherung</string>
     <string name="backup_unlock_text">Du hast es beim Speichern festgelegt.</string>
     <string name="backup_wrong">Das Passwort stimmt nicht.</string>
@@ -223,7 +225,7 @@
     <string name="backup_songs_none">Zu keinem Song ist etwas gespeichert</string>
     <string name="backup_cancel">Abbrechen</string>
     <string name="backup_newer_title">Diese Sicherung ist neuer als deine App</string>
-    <string name="backup_newer_text">Sie kommt aus Version %1$d, hier läuft Version %2$s. Aktualisiere erst die App. Bis dahin bleibt hier alles, wie es ist.</string>
+    <string name="backup_newer_text">Sie kommt aus Version %1$s, hier läuft Version %2$s. Aktualisiere erst die App. Bis dahin bleibt hier alles, wie es ist.</string>
     <string name="backup_newer_get">Neue Version holen</string>
     <string name="backup_damaged_title">Diese Datei ist beschädigt</string>
     <string name="backup_damaged_text">Ein Teil fehlt, vielleicht wurde sie nicht ganz kopiert. Es wurde nichts geändert.</string>
@@ -1522,7 +1524,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal.</string>
     <!-- Neu nach einem Update (SPEC-whats-new). Der Eintrag für Release 7 ist ein ENTWURF. -->
-    <string name="news_label">Neu in Version %1$d</string>
+    <string name="news_label">Neu in Version %1$s</string>
     <string name="news_tick">Nach dem nächsten Update wieder Bescheid sagen</string>
     <string name="news_close">Verstanden</string>
     <string name="news_settings_switch">Neuigkeiten nach einem Update</string>
@@ -1551,6 +1553,24 @@
     <string name="news_10_4_text">„Cover-Qualität“ heißt jetzt 500, 800 oder 1000 Pixel, und Cover unter deiner Auswahl werden neu gesucht. Große Cover verkleinert die App nur noch, wenn du es willst.</string>
     <string name="news_10_5_title">Neue Songs, gezählt</string>
     <string name="news_10_5_text">Eine Zahl bei „Songs“ sagt, wie viele neue Songs du noch nicht gesehen hast. Hast du nachgesehen, ist sie weg.</string>
+    <string name="news_11_catcher">Der hier geht bis elf</string>
+    <string name="news_11_1_title">Neun neue Sprachen</string>
+    <string name="news_11_1_text">Die App spricht jetzt auch Französisch, Italienisch, Spanisch, Polnisch, Rumänisch, Niederländisch, Portugiesisch, Türkisch und Ukrainisch.</string>
+    <string name="news_11_2_title">Die Sprache, die du willst</string>
+    <string name="news_11_2_text">Die App spricht die Sprache deines Handys. Eine andere nur für diese App stellst du in den Android-Einstellungen bei den Sprachen der Apps ein.</string>
+    <string name="news_11_3_title">A–Z mit kyrillischen Buchstaben</string>
+    <string name="news_11_3_text">Interpreten und Songs mit kyrillischen Namen haben jetzt eigene Buchstaben, hinter dem Z.</string>
+    <string name="news_11_4_title">Etwas klingt falsch?</string>
+    <string name="news_11_4_text">Eine KI hat die Texte geschrieben und übersetzt. Sag, was nicht stimmt: in den Einstellungen unter „Über die App“ mit „Fehler in den Texten melden“.</string>
+    <string name="news_12_0_catcher">Frisch umgezogen</string>
+    <string name="news_12_0_1_title">Neues Aussehen</string>
+    <string name="news_12_0_1_text">Rundere Schrift, Kacheln, die sich bewegen, und eine Leiste, die ruhig von Ort zu Ort gleitet. Hast du die Animationen in Android ausgeschaltet, steht alles still.</string>
+    <string name="news_12_0_2_title">Auf ins neue Handy</string>
+    <string name="news_12_0_2_text">„Sicherung“ in den Einstellungen packt deine Einstellungen und deine Entscheidungen zu den Songs in eine Datei. Öffne sie auf dem neuen Handy, und es geht da weiter, wo du aufgehört hast. Die Musik kopierst du selbst.</string>
+    <string name="news_12_0_3_title">Songs, die doppelt liegen</string>
+    <string name="news_12_0_3_text">Die App erkennt sie am Klang und zeigt sie unter „Vorschläge“. Du entscheidest, welche Datei bleibt. Die andere kommt in den Papierkorb von Android.</string>
+    <string name="news_12_0_4_title">Einstellungen finden</string>
+    <string name="news_12_0_4_text">Tippe in den Einstellungen auf die Lupe und schreib, was du suchst. Du kannst es gleich dort umstellen.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

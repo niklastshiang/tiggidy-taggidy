@@ -551,9 +551,9 @@ class RestoreTest {
         decideEverything()
         move()
         val other = BackupContent(settings = mapOf("news" to "false"))
-        assertNotNull(new.restore.restore(BackupHead(13, 5), other))
+        assertNotNull(new.restore.restore(BackupHead("13.0", 5), other))
         assertEquals(
-            RestoreLeft(BackupHead(13, 5), emptyList(), emptyList(), false),
+            RestoreLeft(BackupHead("13.0", 5), emptyList(), emptyList(), false),
             new.restore.left(),
         )
         new.restore.undo()

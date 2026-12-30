@@ -129,6 +129,7 @@ class BackupCodecTest {
                 "no contents" to changed(bytes) { remove("content") },
                 "no version" to changed(bytes) { remove("version") },
                 "a version that is none" to changed(bytes) { put("version", "twelve") },
+                "a version without its minor number" to changed(bytes) { put("version", 12) },
                 "no time" to changed(bytes) { remove("created") },
                 "settings that are a list" to recounted(bytes) { put("settings", full.folders) },
                 "no songs" to recounted(bytes) { remove("songs") },
@@ -161,8 +162,8 @@ class BackupCodecTest {
     @Test
     fun aLaterFormatIsNewerWhateverElseIsInIt() {
         val bytes = BackupCodec.write(full, HEAD)
-        val later = changed(bytes) { put("format", 2).put("version", 31).remove("sha256") }
-        assertEquals(OpenedBackup.Newer(31), BackupCodec.read(later))
+        val later = changed(bytes) { put("format", 2).put("version", "31.0").remove("sha256") }
+        assertEquals(OpenedBackup.Newer("31.0"), BackupCodec.read(later))
     }
 
     @Test

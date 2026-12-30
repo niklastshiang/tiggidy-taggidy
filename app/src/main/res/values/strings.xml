@@ -22,6 +22,8 @@
     <string name="log_none">Still a blank record. As soon as the app changes a song, it says here when and what. What you undo is no longer listed.</string>
     <string name="log_trashed">Duplicate file moved to the trash: %1$s</string>
     <string name="log_trash_gone">No longer in the trash.</string>
+    <string name="log_trash_back">Bring back</string>
+    <string name="log_trash_back_song">Bring %1$s back</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d song is there twice</item>
         <item quantity="other">%1$d songs are there twice</item>
@@ -188,8 +190,8 @@
     <string name="backup_undo_text">The app remembers how this phone was set before you restored.</string>
     <string name="backup_undo">Undo</string>
     <string name="backup_of">Backup of %1$s</string>
-    <string name="backup_from">From version %1$d, %2$s</string>
-    <string name="backup_locked">From version %1$d, with a password</string>
+    <string name="backup_from">From version %1$s, %2$s</string>
+    <string name="backup_locked">From version %1$s, with a password</string>
     <string name="backup_unlock_title">Password of the backup</string>
     <string name="backup_unlock_text">You set it when you saved.</string>
     <string name="backup_wrong">The password is not right.</string>
@@ -226,7 +228,7 @@
     <string name="backup_songs_none">No song has anything to restore</string>
     <string name="backup_cancel">Cancel</string>
     <string name="backup_newer_title">This backup is newer than your app</string>
-    <string name="backup_newer_text">It comes from version %1$d, this is version %2$s. Update the app first. Until then everything here stays as it is.</string>
+    <string name="backup_newer_text">It comes from version %1$s, this is version %2$s. Update the app first. Until then everything here stays as it is.</string>
     <string name="backup_newer_get">Get the new version</string>
     <string name="backup_damaged_title">This file is damaged</string>
     <string name="backup_damaged_text">A part is missing, perhaps it was not copied whole. Nothing was changed.</string>
@@ -1535,7 +1537,7 @@
     </plurals>
     <string name="setup_mode_not_saved">The choice could not be saved. Please try again.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">New in version %1$d</string>
+    <string name="news_label">New in version %1$s</string>
     <string name="news_tick">Tell me again after the next update</string>
     <string name="news_close">Got it</string>
     <string name="news_settings_switch">News after an update</string>
@@ -1565,6 +1567,24 @@
     <string name="news_10_4_text">“Cover quality” now means 500, 800 or 1000 pixels, and covers below your choice are looked for again. The app makes large covers smaller only if you want it.</string>
     <string name="news_10_5_title">New songs, counted</string>
     <string name="news_10_5_text">A number on Songs says how many new songs you have not seen yet. It is gone once you have looked.</string>
+    <string name="news_11_catcher">This one goes to eleven</string>
+    <string name="news_11_1_title">Nine new languages</string>
+    <string name="news_11_1_text">The app now also speaks French, Italian, Spanish, Polish, Romanian, Dutch, Portuguese, Turkish and Ukrainian.</string>
+    <string name="news_11_2_title">The language you want</string>
+    <string name="news_11_2_text">The app speaks your phone’s language. You can set another one for this app alone, in Android’s settings under the languages of the apps.</string>
+    <string name="news_11_3_title">A–Z with Cyrillic letters</string>
+    <string name="news_11_3_text">Artists and songs with Cyrillic names have letters of their own now, after the Z.</string>
+    <string name="news_11_4_title">Something reads wrong?</string>
+    <string name="news_11_4_text">An AI wrote and translated the texts. Tell us what is wrong: in the settings, under “About”, with “Report a mistake in the texts”.</string>
+    <string name="news_12_0_catcher">Dressed up, backed up</string>
+    <string name="news_12_0_1_title">A new look</string>
+    <string name="news_12_0_1_text">Rounder type, tiles that move, and a bar that glides calmly from place to place. If you have switched off Android’s animations, everything stands still.</string>
+    <string name="news_12_0_2_title">Off to a new phone</string>
+    <string name="news_12_0_2_text">“Backup” in the settings puts your settings and what you decided about your songs into one file. Open it on the new phone and go on where you stopped. You copy the music itself.</string>
+    <string name="news_12_0_3_title">Songs that are there twice</string>
+    <string name="news_12_0_3_text">The app finds them by their sound and shows them under “Suggestions”. You decide which file stays. The other one goes to Android’s trash.</string>
+    <string name="news_12_0_4_title">Find a setting</string>
+    <string name="news_12_0_4_text">Tap the magnifying glass in the settings and type what you are looking for. You can switch it right there.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

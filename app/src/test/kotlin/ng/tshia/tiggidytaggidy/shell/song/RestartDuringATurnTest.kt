@@ -479,7 +479,7 @@ class RestartDuringATurnTest {
             )
         val settings = BackupSettings(store) {}
         Restore(db, media, store, settings, AcoustIdKeys(prefs("acoustid")), words)
-            .restore(BackupHead(12, 1), BackupContent(songs = listOf(said)))
+            .restore(BackupHead("12.0", 1), BackupContent(songs = listOf(said)))
     }
 
     private fun assertRestored() {

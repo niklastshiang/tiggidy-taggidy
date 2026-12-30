@@ -24,6 +24,8 @@
     <string name="log_none">Le disque est encore vierge. Dès que l’appli modifie un morceau, tu vois ici quand et quoi. Ce que tu défais n’est plus affiché.</string>
     <string name="log_trashed">Doublon mis à la corbeille : %1$s</string>
     <string name="log_trash_gone">N’est plus dans la corbeille.</string>
+    <string name="log_trash_back">Reprendre</string>
+    <string name="log_trash_back_song">Reprendre %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d morceau est en double</item>
         <item quantity="many">%1$d morceaux sont en double</item>
@@ -201,8 +203,8 @@
     <string name="backup_undo_text">L’appli a retenu les réglages que ce téléphone avait avant la restauration.</string>
     <string name="backup_undo">Défaire</string>
     <string name="backup_of">Sauvegarde du %1$s</string>
-    <string name="backup_from">De la version %1$d, %2$s</string>
-    <string name="backup_locked">De la version %1$d, avec mot de passe</string>
+    <string name="backup_from">De la version %1$s, %2$s</string>
+    <string name="backup_locked">De la version %1$s, avec mot de passe</string>
     <string name="backup_unlock_title">Mot de passe de la sauvegarde</string>
     <string name="backup_unlock_text">Tu l’as choisi au moment de sauvegarder.</string>
     <string name="backup_wrong">Ce n’est pas le bon mot de passe.</string>
@@ -243,7 +245,7 @@
     <string name="backup_songs_none">Aucun morceau n’a quelque chose à restaurer</string>
     <string name="backup_cancel">Annuler</string>
     <string name="backup_newer_title">Cette sauvegarde est plus récente que ton appli</string>
-    <string name="backup_newer_text">Elle vient de la version %1$d, ici c’est la version %2$s. Mets d’abord l’appli à jour. D’ici là, rien ne change ici.</string>
+    <string name="backup_newer_text">Elle vient de la version %1$s, ici c’est la version %2$s. Mets d’abord l’appli à jour. D’ici là, rien ne change ici.</string>
     <string name="backup_newer_get">Obtenir la nouvelle version</string>
     <string name="backup_damaged_title">Ce fichier est endommagé</string>
     <string name="backup_damaged_text">Il en manque une partie, la copie était peut-être incomplète. Rien n’a été modifié.</string>
@@ -1630,7 +1632,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Impossible d’enregistrer ce choix. Réessaie.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Nouveau dans la version %1$d</string>
+    <string name="news_label">Nouveau dans la version %1$s</string>
     <string name="news_tick">Me prévenir encore après la prochaine mise à jour</string>
     <string name="news_close">Compris</string>
     <string name="news_settings_switch">Nouveautés après une mise à jour</string>
@@ -1660,6 +1662,24 @@
     <string name="news_10_4_text">« Qualité des pochettes » signifie maintenant 500, 800 ou 1000 pixels. Les pochettes en dessous de ton choix sont recherchées à nouveau. L’appli ne réduit les grandes pochettes que si tu le veux.</string>
     <string name="news_10_5_title">Les nouveaux morceaux, comptés</string>
     <string name="news_10_5_text">Un nombre sur « Morceaux » dit combien de nouveaux morceaux tu n’as pas encore vus. Il disparaît dès que tu as regardé.</string>
+    <string name="news_11_catcher">Celle-ci monte jusqu’à onze</string>
+    <string name="news_11_1_title">Neuf nouvelles langues</string>
+    <string name="news_11_1_text">L’appli parle maintenant aussi français, italien, espagnol, polonais, roumain, néerlandais, portugais, turc et ukrainien.</string>
+    <string name="news_11_2_title">La langue que tu veux</string>
+    <string name="news_11_2_text">L’appli parle la langue de ton téléphone. Tu peux en choisir une autre pour elle seule, dans les réglages d’Android, aux langues des applis.</string>
+    <string name="news_11_3_title">A–Z avec les lettres cyrilliques</string>
+    <string name="news_11_3_text">Les artistes et les morceaux aux noms cyrilliques ont maintenant leurs propres lettres, après le Z.</string>
+    <string name="news_11_4_title">Une phrase sonne faux ?</string>
+    <string name="news_11_4_text">Une IA a écrit et traduit les textes. Dis ce qui ne va pas : dans les réglages, sous « À propos », avec « Signaler une erreur de traduction ».</string>
+    <string name="news_12_0_catcher">Tout beau, tout sauvegardé</string>
+    <string name="news_12_0_1_title">Nouvelle apparence</string>
+    <string name="news_12_0_1_text">Une écriture plus ronde, des tuiles qui bougent et une barre qui glisse calmement d’un endroit à l’autre. Si tu as désactivé les animations d’Android, rien ne bouge.</string>
+    <string name="news_12_0_2_title">En route vers le nouveau téléphone</string>
+    <string name="news_12_0_2_text">« Sauvegarde », dans les réglages, met dans un fichier tes réglages et ce que tu as décidé pour tes morceaux. Ouvre-le sur le nouveau téléphone et reprends là où tu en étais. La musique, tu la copies toi-même.</string>
+    <string name="news_12_0_3_title">Des morceaux en double</string>
+    <string name="news_12_0_3_text">L’appli les reconnaît au son et les montre sous « Suggestions ». Tu décides quel fichier reste. L’autre va dans la corbeille d’Android.</string>
+    <string name="news_12_0_4_title">Trouver un réglage</string>
+    <string name="news_12_0_4_text">Appuie sur la loupe dans les réglages et écris ce que tu cherches. Tu peux le changer sur place.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

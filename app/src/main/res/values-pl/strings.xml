@@ -26,6 +26,8 @@
     <string name="log_none">Płyta jest jeszcze pusta. Gdy tylko aplikacja zmieni jakiś utwór, zobaczysz tu, kiedy i co. To, co cofniesz, zniknie z listy.</string>
     <string name="log_trashed">Duplikat przeniesiony do kosza: %1$s</string>
     <string name="log_trash_gone">Nie ma go już w koszu.</string>
+    <string name="log_trash_back">Przywróć</string>
+    <string name="log_trash_back_song">Przywróć: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d utwór jest podwójny</item>
         <item quantity="few">%1$d utwory są podwójne</item>
@@ -214,8 +216,8 @@
     <string name="backup_undo_text">Aplikacja pamięta ustawienia tego telefonu sprzed przywrócenia.</string>
     <string name="backup_undo">Cofnij</string>
     <string name="backup_of">Kopia z %1$s</string>
-    <string name="backup_from">Z wersji %1$d, %2$s</string>
-    <string name="backup_locked">Z wersji %1$d, z hasłem</string>
+    <string name="backup_from">Z wersji %1$s, %2$s</string>
+    <string name="backup_locked">Z wersji %1$s, z hasłem</string>
     <string name="backup_unlock_title">Hasło kopii</string>
     <string name="backup_unlock_text">To hasło ustalone przy zapisywaniu.</string>
     <string name="backup_wrong">Hasło się nie zgadza.</string>
@@ -260,7 +262,7 @@
     <string name="backup_songs_none">Żaden utwór nie ma nic do przywrócenia</string>
     <string name="backup_cancel">Anuluj</string>
     <string name="backup_newer_title">Ta kopia jest nowsza niż twoja aplikacja</string>
-    <string name="backup_newer_text">Pochodzi z wersji %1$d, a tu działa wersja %2$s. Najpierw zaktualizuj aplikację. Do tego czasu wszystko tu zostaje, jak jest.</string>
+    <string name="backup_newer_text">Pochodzi z wersji %1$s, a tu działa wersja %2$s. Najpierw zaktualizuj aplikację. Do tego czasu wszystko tu zostaje, jak jest.</string>
     <string name="backup_newer_get">Pobierz nową wersję</string>
     <string name="backup_damaged_title">Ten plik jest uszkodzony</string>
     <string name="backup_damaged_text">Brakuje jego części, być może nie skopiował się w całości. Niczego nie zmieniono.</string>
@@ -1725,7 +1727,7 @@
     </plurals>
     <string name="setup_mode_not_saved">Nie udało się zapisać wyboru. Spróbuj ponownie.</string>
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
-    <string name="news_label">Nowości w wersji %1$d</string>
+    <string name="news_label">Nowości w wersji %1$s</string>
     <string name="news_tick">Powiadom mnie znów po następnej aktualizacji</string>
     <string name="news_close">Rozumiem</string>
     <string name="news_settings_switch">Nowości po aktualizacji</string>
@@ -1755,6 +1757,24 @@
     <string name="news_10_4_text">„Jakość okładki” oznacza teraz 500, 800 lub 1000 pikseli. Okładki poniżej twojego wyboru są wyszukiwane ponownie. Duże okładki aplikacja zmniejsza tylko wtedy, gdy tego chcesz.</string>
     <string name="news_10_5_title">Nowe utwory, policzone</string>
     <string name="news_10_5_text">Liczba przy „Utwory” mówi, ile nowych utworów jeszcze czeka na obejrzenie. Znika, gdy tylko zajrzysz na listę.</string>
+    <string name="news_11_catcher">Ta skala sięga jedenastu</string>
+    <string name="news_11_1_title">Dziewięć nowych języków</string>
+    <string name="news_11_1_text">Aplikacja mówi teraz także po francusku, włosku, hiszpańsku, polsku, rumuńsku, niderlandzku, portugalsku, turecku i ukraińsku.</string>
+    <string name="news_11_2_title">Język, który chcesz</string>
+    <string name="news_11_2_text">Aplikacja mówi w języku telefonu. Inny język tylko dla niej ustawisz w ustawieniach Androida, przy językach aplikacji.</string>
+    <string name="news_11_3_title">A–Z z cyrylicą</string>
+    <string name="news_11_3_text">Wykonawcy i utwory z nazwami pisanymi cyrylicą mają teraz własne litery, po Z.</string>
+    <string name="news_11_4_title">Coś brzmi źle?</string>
+    <string name="news_11_4_text">Teksty napisała i przetłumaczyła AI. Powiedz, co się nie zgadza: w ustawieniach, w części „O aplikacji”, przez „Zgłoś błąd w tłumaczeniu”.</string>
+    <string name="news_12_0_catcher">Nowe ubranie, spakowane walizki</string>
+    <string name="news_12_0_1_title">Nowy wygląd</string>
+    <string name="news_12_0_1_text">Bardziej zaokrąglona czcionka, kafelki, które się ruszają, i pasek, który spokojnie przesuwa się z miejsca na miejsce. Przy wyłączonych animacjach Androida wszystko stoi w miejscu.</string>
+    <string name="news_12_0_2_title">Przeprowadzka na nowy telefon</string>
+    <string name="news_12_0_2_text">„Kopia zapasowa” w ustawieniach zapisuje w jednym pliku twoje ustawienia i decyzje dotyczące utworów. Otwórz go na nowym telefonie, a wszystko potoczy się dalej od tego samego miejsca. Muzykę kopiujesz samodzielnie.</string>
+    <string name="news_12_0_3_title">Podwójne utwory</string>
+    <string name="news_12_0_3_text">Aplikacja rozpoznaje je po brzmieniu i pokazuje w części „Propozycje”. Ty decydujesz, który plik zostaje. Drugi trafia do kosza Androida.</string>
+    <string name="news_12_0_4_title">Znajdź ustawienie</string>
+    <string name="news_12_0_4_text">Dotknij lupy w ustawieniach i wpisz, czego szukasz. Zmienisz to od razu na miejscu.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>
