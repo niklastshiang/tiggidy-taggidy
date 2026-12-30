@@ -24,6 +24,8 @@
     <string name="log_none">Le disque est encore vierge. Dès que l’appli modifie un morceau, tu vois ici quand et quoi. Ce que tu défais n’est plus affiché.</string>
     <string name="log_trashed">Doublon mis à la corbeille : %1$s</string>
     <string name="log_trash_gone">N’est plus dans la corbeille.</string>
+    <string name="log_trash_back">Reprendre</string>
+    <string name="log_trash_back_song">Reprendre %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d morceau est en double</item>
         <item quantity="many">%1$d morceaux sont en double</item>

@@ -22,6 +22,8 @@
     <string name="log_none">De plaat is nog leeg. Zodra de app een nummer verandert, zie je hier wanneer en wat. Wat je ongedaan maakt, verdwijnt hier.</string>
     <string name="log_trashed">Dubbel bestand in de prullenbak gelegd: %1$s</string>
     <string name="log_trash_gone">Ligt niet meer in de prullenbak.</string>
+    <string name="log_trash_back">Terughalen</string>
+    <string name="log_trash_back_song">%1$s terughalen</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d nummer staat er dubbel</item>
         <item quantity="other">%1$d nummers staan er dubbel</item>

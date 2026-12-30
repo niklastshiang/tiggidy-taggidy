@@ -235,12 +235,12 @@ private fun TrashedEntry(file: LogTrashed, shape: Shape, onBringBack: (Uri) -> U
         )
         when (file.where) {
             Whereabouts.IN_TRASH -> {
-                val spoken = stringResource(R.string.leave_out_bring_back_song, file.title)
+                val spoken = stringResource(R.string.log_trash_back_song, file.title)
                 OutlinedButton(
                     { onBringBack(file.uri) },
                     Modifier.semantics { contentDescription = spoken },
                 ) {
-                    Text(stringResource(R.string.leave_out_bring_back), fontSize = 15.sp)
+                    Text(stringResource(R.string.log_trash_back), fontSize = 15.sp)
                 }
             }
             Whereabouts.GONE ->

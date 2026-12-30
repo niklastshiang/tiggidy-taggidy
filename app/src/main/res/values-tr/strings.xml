@@ -22,6 +22,8 @@
     <string name="log_none">Plak henüz boş. Uygulama bir şarkıyı değiştirir değiştirmez neyin ne zaman değiştiğini burada görürsün. Geri aldıkların buradan kaybolur.</string>
     <string name="log_trashed">Yinelenen dosya çöp kutusuna taşındı: %1$s</string>
     <string name="log_trash_gone">Artık çöp kutusunda değil.</string>
+    <string name="log_trash_back">Geri getir</string>
+    <string name="log_trash_back_song">Geri getir: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d şarkı iki kez var</item>
         <item quantity="other">%1$d şarkı iki kez var</item>

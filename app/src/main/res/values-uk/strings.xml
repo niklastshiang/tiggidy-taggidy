@@ -26,6 +26,8 @@
     <string name="log_none">Платівка ще порожня. Щойно застосунок змінить пісню, тут буде видно, коли і що. Відкочене звідси зникає.</string>
     <string name="log_trashed">Дублікат переміщено в кошик: %1$s</string>
     <string name="log_trash_gone">У кошику його вже немає.</string>
+    <string name="log_trash_back">Повернути</string>
+    <string name="log_trash_back_song">Повернути: %1$s</string>
     <plurals name="duplicates_card">
         <item quantity="one">%1$d пісня є двічі</item>
         <item quantity="few">%1$d пісні є двічі</item>

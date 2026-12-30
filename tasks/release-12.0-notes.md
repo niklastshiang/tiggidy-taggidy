@@ -1,6 +1,6 @@
-<!-- DRAFT of the GitHub release notes of release 12.0 (2026-12-29).
+<!-- The GitHub release notes of release 12.0 (2026-12-30).
 Title (the catcher chosen by the owner, 2026-12-30): Release 12.0: Dressed up, backed up
-The first paragraph is Claude's proposal, not settled with the owner yet; Taaada announces those two and nothing else. "Tried" waits for the phone. -->
+The first paragraph was approved by the owner on 2026-12-30 ("yes"); Taaada announces those two and nothing else. -->
 
 The app has a new look and can move house: one file takes your settings and everything you decided about your songs to a new phone. It also finds the songs you have twice.
 
@@ -24,7 +24,11 @@ The app has a new look and can move house: one file takes your settings and ever
 
 ### Tried
 
-- By its tests and on an emulator, in English. Not tried on a phone yet.
+- On a Pixel 9 Pro XL with Android 17, as a second app with a debug build: the update from release 10 kept all songs and settings; the
+  backup was saved, restored, undone, and opened at a first start; the search, the bar and the new look, in German, also with large letters. With
+  three test files: a FLAC and its MP3 were found as a pair, the MP3 went to the trash and came back unchanged. None of the phone's own music, video and lyrics
+  files changed.
+- Not on a phone: finding pairs in a whole collection and at the charger, pairs on two albums, and a backup with a password. Those only passed their tests.
 
 ### Known
 
