@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
@@ -29,7 +28,7 @@ import java.io.File
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.MarksPanel
 import ng.tshia.tiggidytaggidy.shell.song.MarkDot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -45,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
  * The strip's marks and the legend of the marks in native graphics (SPEC-standings 3 and 4): the
  * declined segment is two filled halves with a gap, read from the pixels; the segment of a quality
  * that is not measured is a thin line (SPEC-song-status 5); the strip with six states and the
- * legend dialog are drawn, light and dark, at font scale 1.0 and 2.0, English and German, into
+ * legend are drawn, light and dark, at font scale 1.0 and 2.0, English and German, into
  * `app/build/pictures/app-shell-102/` for the eye (drawing:
  * `docs/drawings/release8/declined-mark.html`).
  */
@@ -161,7 +160,9 @@ class MarkPicturesTest {
                                         sixStates.forEach { MarkDot(it.state) }
                                     }
                                 }
-                                MarksDialog("Teardrop", sixStates) {}
+                                Box(Modifier.testTag("legend")) {
+                                    MarksPanel("Teardrop", sixStates) {}
+                                }
                             }
                         }
                     }
@@ -188,7 +189,7 @@ class MarkPicturesTest {
             dark,
             scale,
             language,
-            compose.onNode(isDialog()).captureToImage().asAndroidBitmap(),
+            compose.onNodeWithTag("legend").captureToImage().asAndroidBitmap(),
         )
     }
 

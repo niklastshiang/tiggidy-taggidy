@@ -42,6 +42,13 @@ Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen
 - [x] **app-shell-199**: the state "not measured yet" in the bar's view, the list, the song view and the songs that are there twice (rules 4 to 8).
 - [x] **app-shell-191**: the mark instead of "Meets the bar" in rows, headers and the song view (rules 1 to 3); the texts in eleven languages.
 
+## What the marks mean, from the bottom edge (`SPEC-app-shell.md`, "What the marks mean")
+
+Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
+
+- [x] **app-shell-221**: the explanation of the marks is a sheet like the news instead of a narrow window; the texts are unchanged.
+- [ ] Phone: opened from a row and from a song, both swipes, Back, a tap above it, the largest font, dark mode.
+
 ## The parts together
 
 - [x] **app-shell-200**: the parts merged; with only "Automatic lookups may use mobile data" on, the switch above it said that lookups wait for a network

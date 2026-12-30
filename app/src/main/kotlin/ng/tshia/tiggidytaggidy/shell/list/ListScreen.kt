@@ -74,7 +74,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
-import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.MarksSheet
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
 import ng.tshia.tiggidytaggidy.shell.duplicates.DuplicatesCard
@@ -186,7 +186,7 @@ fun ListScreen(
         )
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
-    explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
+    explained?.let { MarksSheet(it.title, it.marks) { explained = null } }
     if (studio?.open == true) {
         StudioSheet(
             StudioCard(statusCard, state.progress),

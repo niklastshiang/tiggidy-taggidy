@@ -95,7 +95,7 @@ tick on again brings no old news.
   so the app lets it go on. A pull under 56 dp that is let go slowly returns to where it was.
 - `ModalBottomSheet` is still `@ExperimentalMaterial3Api` in material3 1.5.0 (its API file read 2026-12-29). The owner's wish needs a
   sheet, so the one place that opts in is `shell/parts/Sheet.kt`; the other dialogs that name it as a reason stay dialogs, he did
-  not ask for them.
+  not ask for them. In release 13 "What the marks mean" follows, at his wish (2026-12-30, SPEC-app-shell).
 - Tests: `NewsWindowTest` (both swipes, a slip of the finger, Back and a tap above it at their heights, the tick), `NewsLayoutTest` and
   `NewsPictures` (the full height).
 - **Phone steps:** "What is new" on the page "About": swipe up on the text, scroll to the end, swipe down in one go; the same with
