@@ -22,3 +22,9 @@ Builds on the work without Wi-Fi. Built in the same way: CI is the check, nothin
 - [x] **app-shell-196**: the pull, when it asks first, the look for new songs, tests (rules 1 to 7).
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
+
+## A tap on a notification opens the app (`SPEC-app-shell.md`, "A tap on a notification opens the app")
+
+- [x] **app-shell-197**: the two notifications of running work and the model notice get a tap, with tests seen red in CI first.
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone step is in the spec.

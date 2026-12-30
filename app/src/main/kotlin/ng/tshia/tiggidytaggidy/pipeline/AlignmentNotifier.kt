@@ -12,19 +12,23 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.openApp
 
 /**
  * [AlignmentNotice] as the foreground service's notification (channel `alignment`, quiet, ongoing,
  * id [ID]): "Aligning lyrics: <title> (<n> of <m>)" with a progress bar and a Cancel action that
- * sends [cancel]. A model problem and a stop at a low charge are separate notices in the `notices`
- * channel; the latter goes away when the service starts again. Without POST_NOTIFICATIONS the
- * system still shows the service's notification in the task manager; the notices are then only
- * logged.
+ * sends [cancel]; a tap opens the app. A model problem and a stop at a low charge are separate
+ * notices in the `notices` channel; the latter goes away when the service starts again. Without
+ * POST_NOTIFICATIONS the system still shows the service's notification in the task manager; the
+ * notices are then only logged.
  */
 class AlignmentNotifier(private val context: Context, private val cancel: PendingIntent) :
     AlignmentNotice {
     private val manager = NotificationManagerCompat.from(context)
     private var title = ""
+
+    /** Opens the app; asked for once, not for every step of the bar. */
+    private val tap by lazy { openApp(context) }
 
     /** The notification the service starts in the foreground with, before the first song. */
     fun starting(): Notification {
@@ -69,6 +73,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
+                .setContentIntent(tap)
                 .build(),
         )
     }
@@ -95,7 +100,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
-        val builder =
+        val notification =
             NotificationCompat.Builder(context, NOTICES)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
@@ -103,17 +108,9 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
-        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            builder.setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    0,
-                    it,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
-        }
-        manager.notify(LOW_BATTERY_ID, builder.build())
+                .setContentIntent(tap)
+                .build()
+        manager.notify(LOW_BATTERY_ID, notification)
     }
 
     override fun clear() = manager.cancel(ID)
@@ -130,6 +127,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setOngoing(true)
+            .setContentIntent(tap)
             .setOnlyAlertOnce(true)
             .setProgress(total, done, total == 0)
             .addAction(0, context.getString(R.string.notification_cancel), cancel)

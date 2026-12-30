@@ -29,6 +29,12 @@ class AlignmentNotifierTest {
     private fun shown(id: Int) =
         shadowOf(manager).activeNotifications.single { it.id == id }.notification
 
+    private fun assertOpensTheApp(n: Notification) =
+        assertEquals(
+            "ng.tshia.tiggidytaggidy.MainActivity",
+            shadowOf(n.contentIntent).savedIntent.component?.className,
+        )
+
     private fun text(n: Notification, key: String) = n.extras.getCharSequence(key)?.toString()
 
     @Test
@@ -58,6 +64,26 @@ class AlignmentNotifierTest {
             text(n, "android.title"),
         )
         assertEquals("Cancel", n.actions.single().title.toString())
+    }
+
+    @Test
+    fun aTapOnTheServiceNotificationOpensTheAppAndCancelsNothing() {
+        grant()
+        val notifier = AlignmentNotifier(context, cancel)
+        assertOpensTheApp(notifier.starting())
+        notifier.aligning("Song", 1, 1, "content://song")
+        notifier.progress(3, 12)
+        val n = shown(AlignmentNotifier.ID)
+        assertOpensTheApp(n)
+        assertEquals(0, n.flags and Notification.FLAG_AUTO_CANCEL)
+        assertEquals(cancel, n.actions.single().actionIntent)
+    }
+
+    @Test
+    fun aTapOnTheModelProblemOpensTheApp() {
+        grant()
+        AlignmentNotifier(context, cancel).modelProblem("mms.onnx missing")
+        assertOpensTheApp(shadowOf(manager).activeNotifications.single().notification)
     }
 
     @Test
