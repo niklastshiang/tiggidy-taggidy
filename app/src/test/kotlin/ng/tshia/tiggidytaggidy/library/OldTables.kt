@@ -59,7 +59,7 @@ internal fun dropMoreTags(v: SQLiteDatabase) {
     if (journal) v.execSQL("ALTER TABLE run_journal DROP COLUMN loudness")
 }
 
-/** Takes away what versions 25 to 27 added. */
+/** Takes away what versions 25 to 28 added. */
 internal fun dropSeen(v: SQLiteDatabase) {
     dropRestore(v)
     dropDuplicates(v)
@@ -72,8 +72,12 @@ internal fun dropRestore(v: SQLiteDatabase) {
     v.execSQL("DROP TABLE restore_step")
 }
 
-/** Takes away what version 27 added. */
+/** Takes away what version 28 added; what it changed in the misses stays. */
+internal fun dropOwnLyrics(v: SQLiteDatabase) = v.execSQL("DROP TABLE owners_lyrics")
+
+/** Takes away what versions 27 and 28 added. */
 internal fun dropDuplicates(v: SQLiteDatabase) {
+    dropOwnLyrics(v)
     for (table in listOf("sound_print", "kept_duplicates", "trashed")) {
         v.execSQL("DROP TABLE $table")
     }

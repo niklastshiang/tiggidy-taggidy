@@ -659,6 +659,8 @@
     <string name="row_lyrics_failed">Tekst: błąd</string>
     <string name="row_lyrics_queued">Tekst: w kolejce</string>
     <string name="row_lyrics_taken_back">Tekst: po cofnięciu zostawiony w spokoju</string>
+    <string name="row_own_text_misfit">Tekst: twój tekst nie pasuje</string>
+    <string name="row_own_text_cannot">Tekst: brak czasów dla twojego tekstu</string>
     <string name="last_run_button">Cofnij ostatni przebieg</string>
     <string name="last_run_title">Cofnąć ostatni przebieg?</string>
     <plurals name="last_run_text">
@@ -797,6 +799,36 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Pokaż mniej wersów</string>
     <string name="song_lyrics_taken_back">Cofnięto. Aplikacja zostawia ten utwór w spokoju.</string>
+    <string name="own_text_offer">Masz tekst? Wklej go, a telefon doda czasy.</string>
+    <string name="own_text_title">Wklej tekst</string>
+    <string name="own_text_replace">Zastąp tekst</string>
+    <string name="own_text_replace_hint">Wklej własny tekst tego utworu.</string>
+    <string name="own_text_field">Tekst</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d wers. „[Refren]” się nie liczy.</item>
+        <item quantity="few">%1$d wersy. „[Refren]” się nie liczy.</item>
+        <item quantity="many">%1$d wersów. „[Refren]” się nie liczy.</item>
+        <item quantity="other">%1$d wersu. „[Refren]” się nie liczy.</item>
+    </plurals>
+    <string name="own_text_with_times">Tekst ma już swoje czasy. Zostaną użyte bez zmian.</string>
+    <string name="own_text_replaces">Zastąpi tekst w pliku. Możesz to cofnąć.</string>
+    <string name="own_text_private">Tekst zostaje na twoim telefonie.</string>
+    <string name="own_text_clipboard">Wklej ze schowka</string>
+    <string name="own_text_clipboard_empty">W schowku nie ma tekstu.</string>
+    <string name="own_text_too_long">Ten tekst jest za długi jak na utwór.</string>
+    <string name="own_text_not_kept">Nie udało się zapisać tekstu. Czy w telefonie jest jeszcze miejsce?</string>
+    <string name="own_text_save">Zapisz i zsynchronizuj</string>
+    <string name="own_text_save_timed">Zapisz</string>
+    <string name="own_text_waiting">Twój tekst czeka na czasy</string>
+    <string name="own_text_waiting_hint">Telefon zacznie sam, gdy tylko będzie mógł. Potrzebuje do tego modeli tekstów.</string>
+    <string name="own_text_timing">Trwa synchronizacja twojego tekstu</string>
+    <string name="own_text_misfit">Twój tekst nie pasuje do śpiewu</string>
+    <string name="own_text_misfit_hint">Dlatego nie dostał czasów. Może pochodzi z innej wersji.</string>
+    <string name="own_text_cannot">Telefon nie może zsynchronizować twojego tekstu</string>
+    <string name="own_text_cannot_hint">Możesz go zmienić albo zapisać bez czasów.</string>
+    <string name="own_text_change">Zmień tekst</string>
+    <string name="own_text_keep">Zapisz bez czasów</string>
+    <string name="own_text_keep_not">Nie udało się zapisać tekstu: %1$s.</string>
     <string name="song_retry">Zacznij od nowa</string>
     <string name="song_retry_hint">Zapomina, co aplikacja znalazła, a czego nie znalazła dla tego utworu.</string>
     <string name="song_retry_title">Zacząć od nowa z tym utworem?</string>

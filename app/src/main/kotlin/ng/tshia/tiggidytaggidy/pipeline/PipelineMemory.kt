@@ -17,13 +17,17 @@ import ng.tshia.tiggidytaggidy.shell.askAgainOn
 
 /**
  * A song waiting for alignment: the song as queued, the file it was read as, the text and the
- * song's [origin] (new songs come before existing ones).
+ * song's [origin] (new songs come before existing ones). [other] is set when the text is another
+ * version's (SPEC-lyrics-wider-search): it must fit better, and when it does not, nothing was found
+ * once more than [misses] times.
  */
 data class WaitingSong(
     val song: Song,
     val stamp: FileStamp,
     val text: String,
     val origin: Origin,
+    val other: Boolean = false,
+    val misses: UInt = 0u,
 )
 
 /**
@@ -47,7 +51,7 @@ data class CheckSong(val song: Song, val stamp: FileStamp, val lines: List<Timed
 /**
  * What `pipeline` remembers per song (SPEC-pipeline, *Memory*), in the queue's database. An entry
  * holds for the file as it was ([FileStamp]); a changed file reads as [Memory.New]. The outcomes
- * are `no_lyrics`, `waiting`, `aligned`, `failed`, `check` and `taken_back`.
+ * are `no_lyrics`, `waiting`, `waiting_other`, `aligned`, `failed`, `check` and `taken_back`.
  */
 class PipelineMemory(private val db: QueueDatabase) {
 
@@ -144,6 +148,11 @@ class PipelineMemory(private val db: QueueDatabase) {
             }
             if (memory is Memory.Waiting) {
                 row.put("text", memory.text)
+                row.put("since", nextSince(this))
+            }
+            if (memory is Memory.WaitingOther) {
+                row.put("text", memory.text)
+                row.put("misses", memory.misses.toLong())
                 row.put("since", nextSince(this))
             }
             insertWithOnConflict(TABLE, null, row, SQLiteDatabase.CONFLICT_REPLACE)
@@ -318,6 +327,20 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
+     * Forgets what is remembered of the lyrics of [uri], whatever its stamp: a miss, a text that
+     * waits, aligned lines, a check. The owner brought a text of his own (SPEC-own-lyrics 4). A
+     * failure, a write taken back and a count of attempts are not about the lyrics alone and stay.
+     */
+    fun forgetLyrics(uri: Uri) {
+        db.writableDatabase.delete(
+            TABLE,
+            "uri = ? AND outcome IN ('$NO_LYRICS', '$WAITING', '$WAITING_OTHER', '$ALIGNED', " +
+                "'$CHECK')",
+            arrayOf(uri.toString()),
+        )
+    }
+
+    /**
      * Remembers [lines], LRCLIB's synced lyrics just written to the file as it now is ([stamp]),
      * for a check on the phone (SPEC-pipeline, "Checking LRCLIB's synced lyrics"). The job reads
      * the row as [Memory.New]: it is not an outcome the core decides on, only a note for the
@@ -484,7 +507,8 @@ class PipelineMemory(private val db: QueueDatabase) {
         db.writableDatabase.transaction {
             val where =
                 "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ? " +
-                    "AND outcome IN ('$WAITING', '$CHECK', '$ALIGNED') AND text IS NOT NULL"
+                    "AND outcome IN ('$WAITING', '$WAITING_OTHER', '$CHECK', '$ALIGNED') " +
+                    "AND text IS NOT NULL"
             val args =
                 arrayOf(
                     uri.toString(),
@@ -497,7 +521,7 @@ class PipelineMemory(private val db: QueueDatabase) {
                     if (it.moveToFirst()) it.getString(0) to it.getString(1) else return@transaction
                 }
             val new =
-                if (outcome == WAITING) text(old)
+                if (outcome == WAITING || outcome == WAITING_OTHER) text(old)
                 else parseLrc(old)?.let { formatLrc(lines(it.lines)) } ?: old
             val row = ContentValues()
             row.put("text", new)
@@ -510,8 +534,15 @@ class PipelineMemory(private val db: QueueDatabase) {
      * first; without [includeBacklog] new songs only (SPEC-pipeline, "For app-shell").
      */
     fun waiting(includeBacklog: Boolean = true): List<WaitingSong> =
-        rows(WAITING, includeBacklog) { song, stamp, text, origin ->
-            WaitingSong(song, stamp, text, origin)
+        rows(setOf(WAITING, WAITING_OTHER), includeBacklog) { row ->
+            WaitingSong(
+                row.song,
+                row.stamp,
+                row.text,
+                row.origin,
+                other = row.outcome == WAITING_OTHER,
+                misses = row.misses,
+            )
         }
 
     /**
@@ -531,7 +562,7 @@ class PipelineMemory(private val db: QueueDatabase) {
             row,
             """
             uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?
-                AND outcome IN ('$WAITING', '$CHECK')
+                AND outcome IN ('$WAITING', '$WAITING_OTHER', '$CHECK')
             """
                 .trimIndent(),
             arrayOf(
@@ -548,8 +579,8 @@ class PipelineMemory(private val db: QueueDatabase) {
      * lines cannot be read back is left out.
      */
     fun aligned(includeBacklog: Boolean = true): List<AlignedSong> =
-        rows(ALIGNED, includeBacklog) { song, stamp, text, origin ->
-            parseLrc(text)?.let { AlignedSong(song, stamp, it.lines, origin) }
+        rows(setOf(ALIGNED), includeBacklog) { row ->
+            parseLrc(row.text)?.let { AlignedSong(row.song, row.stamp, it.lines, row.origin) }
         }
 
     /**
@@ -557,8 +588,8 @@ class PipelineMemory(private val db: QueueDatabase) {
      * out.
      */
     fun checks(includeBacklog: Boolean = true): List<CheckSong> =
-        rows(CHECK, includeBacklog) { song, stamp, text, _ ->
-            parseLrc(text)?.let { CheckSong(song, stamp, it.lines) }
+        rows(setOf(CHECK), includeBacklog) { row ->
+            parseLrc(row.text)?.let { CheckSong(row.song, row.stamp, it.lines) }
         }
 
     /**
@@ -571,19 +602,31 @@ class PipelineMemory(private val db: QueueDatabase) {
             checks(includeBacklog).count { canWrite(it.song) } +
             aligned(includeBacklog).count { canWrite(it.song) }
 
+    /** A row of `pipeline` that holds a text, with its song. */
+    private class TextRow(
+        val song: Song,
+        val stamp: FileStamp,
+        val text: String,
+        val origin: Origin,
+        val outcome: String,
+        val misses: UInt,
+    )
+
     private fun <T : Any> rows(
-        outcome: String,
+        outcomes: Set<String>,
         includeBacklog: Boolean,
-        build: (Song, FileStamp, String, Origin) -> T?,
+        build: (TextRow) -> T?,
     ): List<T> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT s.uri, s.relative_path, s.display_name, s.mime_type, s.duration_ms,
-                       s.generation_added, p.size, p.date_modified, p.generation_modified, p.text, s.origin
+                       s.generation_added, p.size, p.date_modified, p.generation_modified, p.text, s.origin,
+                       p.outcome, p.misses
                 FROM pipeline p JOIN songs s ON s.uri = p.uri
-                WHERE p.outcome = ? AND (s.origin = ? OR ? = '1')
+                WHERE p.outcome IN (${outcomes.joinToString { "'$it'" }}) AND (s.origin = ? OR ? = '1')
                   AND s.state <> '${QueueState.WAITING_FOR_GRANT.name}'
+                  AND NOT EXISTS (SELECT 1 FROM owners_lyrics o WHERE o.uri = p.uri)
                   AND NOT EXISTS (
                     SELECT 1 FROM suggestions g
                     WHERE g.uri = p.uri AND g.item = 'LYRICS' AND g.size = p.size
@@ -600,7 +643,6 @@ class PipelineMemory(private val db: QueueDatabase) {
                 """
                     .trimIndent(),
                 arrayOf(
-                    outcome,
                     Origin.NEW.name,
                     if (includeBacklog) "1" else "0",
                     Origin.NEW.name,
@@ -621,10 +663,14 @@ class PipelineMemory(private val db: QueueDatabase) {
                         val stamp =
                             FileStamp(cursor.getLong(6), cursor.getLong(7), cursor.getLong(8))
                         build(
-                                song,
-                                stamp,
-                                cursor.getString(9),
-                                Origin.valueOf(cursor.getString(10)),
+                                TextRow(
+                                    song,
+                                    stamp,
+                                    cursor.getString(9),
+                                    Origin.valueOf(cursor.getString(10)),
+                                    cursor.getString(11),
+                                    cursor.getLong(12).toUInt(),
+                                ),
                             )
                             ?.let(::add)
                     }
@@ -641,6 +687,7 @@ class PipelineMemory(private val db: QueueDatabase) {
         when (getString(0)) {
             NO_LYRICS -> Memory.NoLyrics(getLong(1).toUInt(), getLong(2))
             WAITING -> Memory.Waiting(getString(3))
+            WAITING_OTHER -> Memory.WaitingOther(getString(3), getLong(1).toUInt())
             // The text is gone into the lines; the song still waits for its lyrics to be written.
             ALIGNED ->
                 Memory.Waiting(
@@ -656,6 +703,7 @@ class PipelineMemory(private val db: QueueDatabase) {
         when (this) {
             is Memory.NoLyrics -> NO_LYRICS
             is Memory.Waiting -> WAITING
+            is Memory.WaitingOther -> WAITING_OTHER
             else -> FAILED
         }
 
@@ -668,6 +716,9 @@ class PipelineMemory(private val db: QueueDatabase) {
             "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?"
         private const val NO_LYRICS = "no_lyrics"
         private const val WAITING = "waiting"
+
+        /** Waits with another version's text (SPEC-lyrics-wider-search 4). */
+        private const val WAITING_OTHER = "waiting_other"
         private const val CHECK = "check"
         private const val ALIGNED = "aligned"
         private const val FAILED = "failed"

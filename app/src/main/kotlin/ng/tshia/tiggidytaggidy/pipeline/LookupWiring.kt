@@ -116,6 +116,7 @@ private fun lookupParts(
             extras = extras,
             cleaning = nameCleaning(context),
             there = itemsThere(context, database),
+            ownText = OwnersLyrics(database)::has,
             lyricsLater = lyricsLater,
         )
     return LookupParts(pipeline, breaker, lyricsLater, genres)

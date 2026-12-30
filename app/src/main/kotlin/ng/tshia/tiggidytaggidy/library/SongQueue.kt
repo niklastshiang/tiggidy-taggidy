@@ -258,6 +258,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         db.writableDatabase.transaction {
             delete("songs", "uri = ?", uri)
             delete("pipeline", "uri = ?", uri)
+            delete("owners_lyrics", "uri = ?", uri)
         }
     }
 
@@ -266,7 +267,11 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * before the memory left with them). The two share the database, not their classes.
      */
     fun forgetOrphanedMemory() {
-        db.writableDatabase.execSQL("DELETE FROM pipeline WHERE uri NOT IN (SELECT uri FROM songs)")
+        db.writableDatabase.transaction {
+            for (table in listOf("pipeline", "owners_lyrics")) {
+                execSQL("DELETE FROM $table WHERE uri NOT IN (SELECT uri FROM songs)")
+            }
+        }
     }
 
     /**

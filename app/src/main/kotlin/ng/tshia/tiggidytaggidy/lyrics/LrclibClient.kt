@@ -6,6 +6,8 @@ import kotlin.random.Random
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.chooseLrclib
 import ng.tshia.tiggidytaggidy.core.chooseLrclibFurther
+import ng.tshia.tiggidytaggidy.core.chooseLrclibOtherVersion
+import ng.tshia.tiggidytaggidy.core.lrclibBareTitle
 import ng.tshia.tiggidytaggidy.core.lrclibExtraArtists
 import ng.tshia.tiggidytaggidy.core.mergeLrclibExtra
 import ng.tshia.tiggidytaggidy.core.version
@@ -34,11 +36,13 @@ fun lrclibUserAgent(version: String = version()) =
  * Looks lyrics up at LRCLIB (SPEC-lyrics, *Lookup* and *Being a good client*): `/api/get` first,
  * `/api/search` when that has nothing usable, then, when the whole artist tag brought no synced
  * lyrics, `/api/search` with the album artist and with the first name of the artist tag
- * (SPEC-lyrics-artist-fallback), at most four requests in all; one request at a time and at least
- * [MIN_GAP_MS] apart, also across lookups. [nowMs] is a monotonic clock and [sleep] waits; both are
- * injected so tests do not wait. A 429 closes the door until its `Retry-After` plus up to 30 %
- * jitter has passed. Nothing about the user is sent: only the song's title, artist (or one name of
- * it, or the album artist), album and length.
+ * (SPEC-lyrics-artist-fallback); when all of that has nothing, the answers are read again for
+ * another version of the song, and a title with an addition such as "(Radio Edit)" is asked once
+ * more without it (SPEC-lyrics-wider-search). At most five requests in all; one request at a time
+ * and at least [MIN_GAP_MS] apart, also across lookups. [nowMs] is a monotonic clock and [sleep]
+ * waits; both are injected so tests do not wait. A 429 closes the door until its `Retry-After` plus
+ * up to 30 % jitter has passed. Nothing about the user is sent: only the song's title, artist (or
+ * one name of it, or the album artist), album and length.
  */
 class LrclibClient(
     private val http: LrclibHttp,
@@ -63,20 +67,65 @@ class LrclibClient(
         val track = title?.trim().orEmpty()
         val by = artist?.trim().orEmpty()
         if (track.isEmpty() || by.isEmpty()) return LookupResult.NoQuery
-        val whole = wholeTag(track, by, album, durationMs)
-        return when ((whole as? LookupResult.Answer)?.found) {
-            is Found.NotFound,
-            is Found.Plain -> withOneName(whole, track, by, albumArtist, durationMs)
-            else -> whole
+        val searches = mutableListOf<String>()
+        val whole = wholeTag(track, by, album, durationMs, searches)
+        val asked =
+            when ((whole as? LookupResult.Answer)?.found) {
+                is Found.NotFound,
+                is Found.Plain -> withOneName(whole, track, by, albumArtist, durationMs, searches)
+                else -> whole
+            }
+        return if (asked == LookupResult.Answer(Found.NotFound)) {
+            otherVersion(track, by, albumArtist, durationMs, searches)
+        } else {
+            asked
         }
     }
 
-    /** The requests with the artist tag as it is: `/api/get`, then `/api/search`. */
+    /**
+     * What another version of the song gives, after nothing was found (SPEC-lyrics-wider-search):
+     * first out of the [searches] that were answered already, then, for a title with an addition
+     * such as "(Radio Edit)", out of one more search for the title without it, with the shortest
+     * name of the artist tag. A failure of that request makes the lookup "try later", as a failure
+     * of any further request; what it would keep after three days is "nothing found".
+     */
+    private fun otherVersion(
+        track: String,
+        by: String,
+        albumArtist: String?,
+        durationMs: Long,
+        searches: List<String>,
+    ): LookupResult {
+        val names = lrclibExtraArtists(by, albumArtist)
+        fun choose(bodies: List<String>) =
+            chooseLrclibOtherVersion(
+                bodies,
+                durationMs.coerceAtLeast(0).toULong(),
+                track,
+                listOf(by) + names,
+            )
+        val found = choose(searches)
+        if (found !is Found.NotFound) return LookupResult.Answer(found)
+        val bare = lrclibBareTitle(track) ?: return LookupResult.Answer(found)
+        val name = names.lastOrNull { by.startsWith(it, ignoreCase = true) } ?: by
+        val reply = request(searchUrl(bare, name))
+        return when {
+            reply.status == 200 -> LookupResult.Answer(choose(listOf(reply.body)))
+            mayTryLater(reply) -> tryLater(reply, Found.NotFound)
+            else -> nothingFor()
+        }
+    }
+
+    /**
+     * The requests with the artist tag as it is: `/api/get`, then `/api/search`, whose answer goes
+     * into [searches].
+     */
     private fun wholeTag(
         track: String,
         by: String,
         album: String?,
         durationMs: Long,
+        searches: MutableList<String>,
     ): LookupResult {
         val seconds = ((durationMs + 500) / 1000).coerceIn(MIN_SECONDS, MAX_SECONDS)
         val get = buildString {
@@ -99,7 +148,10 @@ class LrclibClient(
         }
         val second = request(searchUrl(track, by))
         return when (second.status) {
-            200 -> LookupResult.Answer(chooseLrclib(getBody, second.body, durationArg))
+            200 -> {
+                searches += second.body
+                LookupResult.Answer(chooseLrclib(getBody, second.body, durationArg))
+            }
             404 -> LookupResult.Answer(Found.NotFound)
             else -> if (mayTryLater(second)) tryLater(second) else nothingFor()
         }
@@ -112,7 +164,7 @@ class LrclibClient(
      * request makes the lookup "try later" whatever was found before (plain lyrics are found again,
      * and an instrumental flag is no answer while a request is missing); the whole tag's result
      * goes with it, for the job's bound (SPEC-lyrics-artist-fallback 9). Only records of the song
-     * and of the artist asked (or the whole tag) count.
+     * and of the artist asked (or the whole tag) count. Every answer goes into [searches].
      */
     private fun withOneName(
         whole: LookupResult,
@@ -120,6 +172,7 @@ class LrclibClient(
         by: String,
         albumArtist: String?,
         durationMs: Long,
+        searches: MutableList<String>,
     ): LookupResult {
         var found = (whole as LookupResult.Answer).found
         val wholeFound = found
@@ -128,6 +181,7 @@ class LrclibClient(
             if (found is Found.Synced) break
             val reply = request(searchUrl(track, name))
             if (reply.status == 200) {
+                searches += reply.body
                 val further =
                     chooseLrclibFurther(
                         reply.body,

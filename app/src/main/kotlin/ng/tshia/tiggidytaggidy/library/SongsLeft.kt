@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
+import ng.tshia.tiggidytaggidy.pipeline.ownTextsWaiting
 import ng.tshia.tiggidytaggidy.pipeline.qualityDue
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -34,12 +35,14 @@ fun songsLeftNow(context: Context, db: QueueDatabase): JournalCounts {
         queued = read("queued") { queue.toHandOver(backlog) },
         toAlign =
             read("to align") {
+                val own = ownTextsWaiting(context, db).size
                 if (lyrics) {
                     val canWrite = canWriteNow(context)
-                    memory.waiting(backlog).count { canWrite(it.song) } +
+                    own +
+                        memory.waiting(backlog).count { canWrite(it.song) } +
                         memory.aligned(backlog).count { canWrite(it.song) }
                 } else {
-                    0
+                    own
                 }
             },
         toCheck =

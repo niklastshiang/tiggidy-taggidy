@@ -32,6 +32,8 @@ import ng.tshia.tiggidytaggidy.shell.duplicates.WhichStaysPage
 import ng.tshia.tiggidytaggidy.shell.duplicates.paperBoats
 import ng.tshia.tiggidytaggidy.shell.list.Notice
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextPage
+import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextPageState
 import ng.tshia.tiggidytaggidy.shell.settings.PageActions
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
@@ -39,6 +41,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.everySetting
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.song.OwnLyricsCards
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -107,6 +110,11 @@ class PagesInEveryLanguageTest {
             },
             { WhichStaysPage(same, null, noThumbnails, onBack = {}, onKeepAll = {}, onKeep = {}) },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
+            {
+                val pasted = OwnTextPageState("Papierboote", "Lina Falter", "la\nla", true)
+                OwnTextPage(pasted, onBack = {}, onSave = {}, clipboard = { null })
+            },
+            { OwnLyricsCards() },
             {
                 // The amber cards over the songs: the two that were broken on the phone.
                 Column {

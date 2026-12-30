@@ -72,6 +72,7 @@ fun lookupKind(result: LookupResult): String =
             when (val found = result.found) {
                 is Found.Synced -> "synced lines=${found.lines.size}"
                 is Found.Plain -> "plain lines=${found.text.lines().size}"
+                is Found.OtherVersion -> "other_version lines=${found.text.lines().size}"
                 Found.Instrumental -> "instrumental"
                 Found.NotFound -> "not_found"
             }
@@ -82,6 +83,7 @@ fun lookupText(result: LookupResult): String? =
     when ((result as? LookupResult.Answer)?.found) {
         is Found.Synced -> formatLrc((result.found as Found.Synced).lines)
         is Found.Plain -> (result.found as Found.Plain).text
+        is Found.OtherVersion -> (result.found as Found.OtherVersion).text
         else -> null
     }
 

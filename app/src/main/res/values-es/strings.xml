@@ -618,6 +618,8 @@
     <string name="row_lyrics_failed">Letra: error</string>
     <string name="row_lyrics_queued">Letra: en cola</string>
     <string name="row_lyrics_taken_back">Letra: la app no la toca tras «Deshacer»</string>
+    <string name="row_own_text_misfit">Letra: tu texto no encaja</string>
+    <string name="row_own_text_cannot">Letra: sin tiempos para tu texto</string>
     <string name="last_run_button">Deshacer la última pasada</string>
     <string name="last_run_title">¿Deshacer la última pasada?</string>
     <plurals name="last_run_text">
@@ -747,6 +749,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Mostrar menos líneas</string>
     <string name="song_lyrics_taken_back">Deshecho. La app deja esta canción en paz.</string>
+    <string name="own_text_offer">¿Tienes la letra? Pégala y el teléfono le pone los tiempos.</string>
+    <string name="own_text_title">Pegar la letra</string>
+    <string name="own_text_replace">Sustituir la letra</string>
+    <string name="own_text_replace_hint">Pega tu propio texto para esta canción.</string>
+    <string name="own_text_field">Letra</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d línea. «[Estribillo]» no cuenta.</item>
+        <item quantity="many">%1$d de líneas. «[Estribillo]» no cuenta.</item>
+        <item quantity="other">%1$d líneas. «[Estribillo]» no cuenta.</item>
+    </plurals>
+    <string name="own_text_with_times">El texto ya trae sus tiempos. Se usan tal cual.</string>
+    <string name="own_text_replaces">Sustituye la letra del archivo. Puedes deshacerlo.</string>
+    <string name="own_text_private">El texto se queda en tu teléfono.</string>
+    <string name="own_text_clipboard">Pegar del portapapeles</string>
+    <string name="own_text_clipboard_empty">No hay texto en el portapapeles.</string>
+    <string name="own_text_too_long">Este texto es demasiado largo para una canción.</string>
+    <string name="own_text_not_kept">No se pudo guardar el texto. ¿Queda espacio en el teléfono?</string>
+    <string name="own_text_save">Guardar y sincronizar</string>
+    <string name="own_text_save_timed">Guardar</string>
+    <string name="own_text_waiting">Tu texto espera sus tiempos</string>
+    <string name="own_text_waiting_hint">El teléfono empieza solo en cuanto puede. Para ello necesita los modelos de letras.</string>
+    <string name="own_text_timing">Tu texto se está sincronizando</string>
+    <string name="own_text_misfit">Tu texto no encaja con el canto</string>
+    <string name="own_text_misfit_hint">Por eso no tiene tiempos. Quizá sea de otra versión.</string>
+    <string name="own_text_cannot">El teléfono no puede sincronizar tu texto</string>
+    <string name="own_text_cannot_hint">Puedes cambiarlo o guardarlo sin tiempos.</string>
+    <string name="own_text_change">Cambiar el texto</string>
+    <string name="own_text_keep">Guardar sin tiempos</string>
+    <string name="own_text_keep_not">No se pudo guardar el texto: %1$s.</string>
     <string name="song_retry">Empezar de nuevo</string>
     <string name="song_retry_hint">Olvida lo que la app encontró y no encontró para esta canción.</string>
     <string name="song_retry_title">¿Empezar de nuevo con esta canción?</string>

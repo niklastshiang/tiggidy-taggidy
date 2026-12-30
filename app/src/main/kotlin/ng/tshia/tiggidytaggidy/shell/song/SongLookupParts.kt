@@ -60,7 +60,7 @@ sealed interface LookState {
 
 /**
  * The song view's menu: a button with three dots on the cover (opposite the back button) and up to
- * three entries: "Look for suggestions" ([onLook]; greyed, saying "Looking…", while a lookup runs)
+ * four entries: "Look for suggestions" ([onLook]; greyed, saying "Looking…", while a lookup runs)
  * and "Start over" ([onStartOver], only where the app remembers a miss, SPEC-standings 22; greyed
  * while one is on its way, [startingOver]) and "Leave out this song" ([onLeaveOut], SPEC-leave-out
  * 12). Each is null where it is not offered.
@@ -73,6 +73,8 @@ internal fun SongMenu(
     startingOver: Boolean,
     modifier: Modifier = Modifier,
     onLeaveOut: (() -> Unit)? = null,
+    /** "Replace lyrics" (SPEC-own-lyrics 1), for a song that has some. */
+    onOwnText: (() -> Unit)? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -122,6 +124,21 @@ internal fun SongMenu(
                     },
                     Modifier.heightIn(min = 48.dp).testTag(SONG_START_OVER),
                     enabled = !startingOver,
+                )
+            }
+            if (onOwnText != null) {
+                DropdownMenuItem(
+                    text = {
+                        EntryText(
+                            stringResource(R.string.own_text_replace),
+                            stringResource(R.string.own_text_replace_hint),
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onOwnText()
+                    },
+                    Modifier.heightIn(min = 48.dp).testTag(SONG_OWN_TEXT),
                 )
             }
             if (onLeaveOut != null) {

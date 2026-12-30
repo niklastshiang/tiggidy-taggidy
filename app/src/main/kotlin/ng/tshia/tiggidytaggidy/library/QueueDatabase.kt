@@ -39,7 +39,10 @@ import android.database.sqlite.SQLiteOpenHelper
  * `songs.seen`: whether the owner has seen a new song in the list (SPEC-new-songs-badge), version
  * 26 (library-90) the `restore_waiting` and `restore_step` tables: the songs of a backup that are
  * not on the phone yet, and what the last restore did (SPEC-backup 10, 11 and 15), version 27
- * (duplicates-2) the tables `sound_print`, `kept_duplicates` and `trashed` (SPEC-duplicates).
+ * (duplicates-2) the tables `sound_print`, `kept_duplicates` and `trashed` (SPEC-duplicates),
+ * version 28 (lyrics-25, lyrics-27) the `owners_lyrics` table: the texts the owner pasted
+ * (SPEC-own-lyrics); the songs LRCLIB had nothing for are due once more, for it is asked more
+ * broadly now (SPEC-lyrics-wider-search 7).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -88,6 +91,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createRunJournal(db)
         createRestore(db)
         createDuplicates(db)
+        createOwnersLyrics(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -174,6 +178,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         }
         if (oldVersion < 26) createRestore(db)
         if (oldVersion < 27) createDuplicates(db)
+        if (oldVersion < 28) {
+            createOwnersLyrics(db)
+            askOnceMore(db)
+        }
     }
 
     /**
@@ -240,6 +248,45 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 at INTEGER NOT NULL,
                 done INTEGER NOT NULL
             )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * The texts the owner pasted (SPEC-own-lyrics 4): `state` is the name of an `OwnTextState`,
+     * `since` its place among those that wait, `attempts` the tries to time it that did not end. A
+     * text belongs to the song, not to a stamp of its file.
+     */
+    private fun createOwnersLyrics(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE owners_lyrics (
+                uri TEXT PRIMARY KEY,
+                text TEXT NOT NULL,
+                state TEXT NOT NULL,
+                since INTEGER NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * Every remembered miss of LRCLIB is due today (SPEC-lyrics-wider-search 7): the day of the
+     * last one is set back by the wait that follows it (7 days after the first, 30 after the
+     * second; a third, after which nothing is asked, counts as a second). The day is that of UTC:
+     * at most a few hours beside the phone's.
+     */
+    private fun askOnceMore(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            UPDATE pipeline SET
+                last_day = CAST(strftime('%s', 'now') AS INTEGER) / 86400
+                    - CASE WHEN misses < 2 THEN 7 ELSE 30 END,
+                misses = MIN(misses, 2)
+            WHERE outcome = 'no_lyrics'
             """
                 .trimIndent(),
         )
@@ -696,7 +743,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 27
+        private const val VERSION = 28
 
         @Volatile private var shared: QueueDatabase? = null
 

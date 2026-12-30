@@ -23,6 +23,9 @@ sealed interface Destination {
     /** Which song the file at the URI is, for the owner to say (SPEC-assign). */
     data class Assign(val uri: Uri) : Destination
 
+    /** The page to paste a text for the song at the URI (SPEC-own-lyrics). */
+    data class OwnText(val uri: Uri) : Destination
+
     /** The settings: the page of tiles. */
     data object Settings : Destination
 
@@ -116,6 +119,7 @@ class Navigator(start: List<Destination>) {
         private const val LOG = "log"
         private const val SONG = "song:"
         private const val ASSIGN = "assign:"
+        private const val OWN_TEXT = "own-text:"
         private const val CLEAN_UP = "clean-up"
         private const val DUPLICATES = "duplicates"
         private const val WHICH_STAYS = "which-stays:"
@@ -131,6 +135,7 @@ class Navigator(start: List<Destination>) {
                 Destination.Log -> LOG
                 is Destination.Song -> SONG + destination.uri
                 is Destination.Assign -> ASSIGN + destination.uri
+                is Destination.OwnText -> OWN_TEXT + destination.uri
                 Destination.CleanUp -> CLEAN_UP
                 Destination.Duplicates -> DUPLICATES
                 is Destination.WhichStays -> WHICH_STAYS + destination.uri
@@ -146,6 +151,8 @@ class Navigator(start: List<Destination>) {
                 text == LOG -> Destination.Log
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
                 text.startsWith(ASSIGN) -> Destination.Assign(text.removePrefix(ASSIGN).toUri())
+                text.startsWith(OWN_TEXT) ->
+                    Destination.OwnText(text.removePrefix(OWN_TEXT).toUri())
                 text == CLEAN_UP -> Destination.CleanUp
                 text == DUPLICATES -> Destination.Duplicates
                 text.startsWith(WHICH_STAYS) ->

@@ -577,6 +577,8 @@
     <string name="row_lyrics_failed">Sözler: başarısız</string>
     <string name="row_lyrics_queued">Sözler: sırada</string>
     <string name="row_lyrics_taken_back">Sözler: geri alındığı için dokunulmuyor</string>
+    <string name="row_own_text_misfit">Sözler: metnin uymuyor</string>
+    <string name="row_own_text_cannot">Sözler: metnin için zaman yok</string>
     <string name="last_run_button">Son çalışmayı geri al</string>
     <string name="last_run_title">Son çalışma geri alınsın mı?</string>
     <plurals name="last_run_text">
@@ -697,6 +699,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Daha az satır göster</string>
     <string name="song_lyrics_taken_back">Geri alındı. Uygulama bu şarkıya dokunmaz.</string>
+    <string name="own_text_offer">Sözler sende var mı? Yapıştır, telefon zamanları eklesin.</string>
+    <string name="own_text_title">Sözleri yapıştır</string>
+    <string name="own_text_replace">Sözleri değiştir</string>
+    <string name="own_text_replace_hint">Bu şarkı için kendi metnini yapıştır.</string>
+    <string name="own_text_field">Sözler</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d satır. “[Nakarat]” sayılmaz.</item>
+        <item quantity="other">%1$d satır. “[Nakarat]” sayılmaz.</item>
+    </plurals>
+    <string name="own_text_with_times">Metin zamanlarını kendisi getiriyor. Olduğu gibi kullanılır.</string>
+    <string name="own_text_replaces">Dosyadaki sözlerin yerine geçer. Bunu geri alabilirsin.</string>
+    <string name="own_text_private">Metin telefonunda kalır.</string>
+    <string name="own_text_clipboard">Panodan yapıştır</string>
+    <string name="own_text_clipboard_empty">Panoda metin yok.</string>
+    <string name="own_text_too_long">Bu metin bir şarkı için çok uzun.</string>
+    <string name="own_text_not_kept">Metin kaydedilemedi. Telefonda hâlâ yer var mı?</string>
+    <string name="own_text_save">Kaydet ve eşzamanla</string>
+    <string name="own_text_save_timed">Kaydet</string>
+    <string name="own_text_waiting">Metnin zamanlarını bekliyor</string>
+    <string name="own_text_waiting_hint">Telefon mümkün olur olmaz kendiliğinden başlar. Bunun için söz modelleri gerekir.</string>
+    <string name="own_text_timing">Metnin şu anda eşzamanlanıyor</string>
+    <string name="own_text_misfit">Metnin söylenenlere uymuyor</string>
+    <string name="own_text_misfit_hint">Bu yüzden zaman almadı. Belki başka bir sürüme aittir.</string>
+    <string name="own_text_cannot">Telefon metnini eşzamanlayamıyor</string>
+    <string name="own_text_cannot_hint">Onu değiştirebilir ya da zamansız kaydedebilirsin.</string>
+    <string name="own_text_change">Metni değiştir</string>
+    <string name="own_text_keep">Zamansız kaydet</string>
+    <string name="own_text_keep_not">Metin kaydedilemedi: %1$s.</string>
     <string name="song_retry">Baştan başla</string>
     <string name="song_retry_hint">Uygulamanın bu şarkı için bulduklarını ve bulamadıklarını unutur.</string>
     <string name="song_retry_title">Bu şarkıda baştan başlansın mı?</string>

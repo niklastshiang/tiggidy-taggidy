@@ -573,6 +573,8 @@
     <string name="row_lyrics_failed">Songtext: fehlgeschlagen</string>
     <string name="row_lyrics_queued">Songtext: eingereiht</string>
     <string name="row_lyrics_taken_back">Songtext: nach „Rückgängig“ in Ruhe gelassen</string>
+    <string name="row_own_text_misfit">Songtext: dein Text passt nicht</string>
+    <string name="row_own_text_cannot">Songtext: keine Zeiten für deinen Text</string>
     <string name="last_run_button">Letzten Lauf rückgängig machen</string>
     <string name="last_run_title">Letzten Lauf rückgängig machen?</string>
     <plurals name="last_run_text">
@@ -693,6 +695,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
     <string name="song_lyrics_taken_back">Rückgängig gemacht. Die App lässt diesen Song in Ruhe.</string>
+    <string name="own_text_offer">Hast du den Text? Füge ihn ein, das Handy setzt die Zeiten dazu.</string>
+    <string name="own_text_title">Text einfügen</string>
+    <string name="own_text_replace">Songtext ersetzen</string>
+    <string name="own_text_replace_hint">Füge deinen eigenen Text für diesen Song ein.</string>
+    <string name="own_text_field">Songtext</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">Eine Zeile. „[Refrain]“ wird nicht mitgezählt.</item>
+        <item quantity="other">%1$d Zeilen. „[Refrain]“ wird nicht mitgezählt.</item>
+    </plurals>
+    <string name="own_text_with_times">Der Text bringt seine Zeiten mit. Sie werden so übernommen.</string>
+    <string name="own_text_replaces">Er ersetzt den Songtext in der Datei. Du kannst das rückgängig machen.</string>
+    <string name="own_text_private">Der Text bleibt auf deinem Handy.</string>
+    <string name="own_text_clipboard">Aus Zwischenablage einfügen</string>
+    <string name="own_text_clipboard_empty">In der Zwischenablage ist kein Text.</string>
+    <string name="own_text_too_long">Dieser Text ist zu lang für einen Song.</string>
+    <string name="own_text_not_kept">Der Text konnte nicht gespeichert werden. Ist auf dem Handy noch Platz?</string>
+    <string name="own_text_save">Speichern und takten</string>
+    <string name="own_text_save_timed">Speichern</string>
+    <string name="own_text_waiting">Dein Text wartet auf seine Zeiten</string>
+    <string name="own_text_waiting_hint">Das Handy fängt von selbst an, sobald es kann. Es braucht dafür die Songtext-Modelle.</string>
+    <string name="own_text_timing">Dein Text wird gerade getaktet</string>
+    <string name="own_text_misfit">Dein Text passt nicht zum Gesang</string>
+    <string name="own_text_misfit_hint">Deshalb hat er keine Zeiten bekommen. Vielleicht gehört er zu einer anderen Fassung.</string>
+    <string name="own_text_cannot">Das Handy kann deinen Text nicht takten</string>
+    <string name="own_text_cannot_hint">Du kannst ihn ändern oder ohne Zeiten speichern.</string>
+    <string name="own_text_change">Text ändern</string>
+    <string name="own_text_keep">Ohne Zeiten speichern</string>
+    <string name="own_text_keep_not">Der Text konnte nicht gespeichert werden: %1$s.</string>
     <string name="song_retry">Neu beginnen</string>
     <string name="song_retry_hint">Vergisst, was die App zu diesem Song gefunden und nicht gefunden hat.</string>
     <string name="song_retry_title">Mit diesem Song neu beginnen?</string>

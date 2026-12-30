@@ -46,6 +46,8 @@ import ng.tshia.tiggidytaggidy.shell.owner.GrantWorks
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
 import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
 import ng.tshia.tiggidytaggidy.shell.owner.showSuggestionsList
+import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextRoute
+import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextViewModel
 import ng.tshia.tiggidytaggidy.shell.rememberNavigator
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsRoute
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsViewModel
@@ -64,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val list: ListViewModel by viewModels()
     private val songs: SongViewModel by viewModels()
     private val assigning: AssignViewModel by viewModels()
+    private val pasting: OwnTextViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
     private val backup: BackupViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
@@ -199,6 +202,7 @@ class MainActivity : ComponentActivity() {
                             onBack = backs::onBackPressed,
                             onTop = onTop,
                             onAssign = { navigator.open(Destination.Assign(destination.uri)) },
+                            onOwnText = { navigator.open(Destination.OwnText(destination.uri)) },
                         )
                     },
                     assign = { destination ->
@@ -212,6 +216,17 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     onLeaveAssign = assigning::leave,
+                    ownText = { destination ->
+                        OwnTextRoute(
+                            pasting.controller(destination.uri),
+                            onBack = backs::onBackPressed,
+                            onSaved = {
+                                navigator.back()
+                                pasting.leave()
+                            },
+                        )
+                    },
+                    onLeaveOwnText = pasting::leave,
                     onLeave = { songs.leave(it.uri) },
                     settings = { onTop ->
                         SettingsRoute(

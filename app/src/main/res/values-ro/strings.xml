@@ -618,6 +618,8 @@
     <string name="row_lyrics_failed">Versuri: eroare</string>
     <string name="row_lyrics_queued">Versuri: în coadă</string>
     <string name="row_lyrics_taken_back">Versuri: lăsate în pace după „Desfă”</string>
+    <string name="row_own_text_misfit">Versuri: textul tău nu se potrivește</string>
+    <string name="row_own_text_cannot">Versuri: fără timpi pentru textul tău</string>
     <string name="last_run_button">Desfă ultima rulare</string>
     <string name="last_run_title">Desfaci ultima rulare?</string>
     <plurals name="last_run_text">
@@ -747,6 +749,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Arată mai puține versuri</string>
     <string name="song_lyrics_taken_back">Desfăcut. Aplicația lasă piesa în pace.</string>
+    <string name="own_text_offer">Ai versurile? Lipește-le, iar telefonul adaugă timpii.</string>
+    <string name="own_text_title">Lipește versurile</string>
+    <string name="own_text_replace">Înlocuiește versurile</string>
+    <string name="own_text_replace_hint">Lipește propriul tău text pentru această piesă.</string>
+    <string name="own_text_field">Versuri</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d vers. „[Refren]” nu se numără.</item>
+        <item quantity="few">%1$d versuri. „[Refren]” nu se numără.</item>
+        <item quantity="other">%1$d de versuri. „[Refren]” nu se numără.</item>
+    </plurals>
+    <string name="own_text_with_times">Textul are deja timpii lui. Sunt folosiți așa cum sunt.</string>
+    <string name="own_text_replaces">Înlocuiește versurile din fișier. Poți desface asta.</string>
+    <string name="own_text_private">Textul rămâne pe telefonul tău.</string>
+    <string name="own_text_clipboard">Lipește din clipboard</string>
+    <string name="own_text_clipboard_empty">Nu există text în clipboard.</string>
+    <string name="own_text_too_long">Acest text este prea lung pentru o piesă.</string>
+    <string name="own_text_not_kept">Textul nu a putut fi salvat. Mai este loc pe telefon?</string>
+    <string name="own_text_save">Salvează și sincronizează</string>
+    <string name="own_text_save_timed">Salvează</string>
+    <string name="own_text_waiting">Textul tău își așteaptă timpii</string>
+    <string name="own_text_waiting_hint">Telefonul începe singur imediat ce poate. Are nevoie de modelele de versuri.</string>
+    <string name="own_text_timing">Textul tău se sincronizează acum</string>
+    <string name="own_text_misfit">Textul tău nu se potrivește cu vocea</string>
+    <string name="own_text_misfit_hint">De aceea nu a primit timpi. Poate este al altei versiuni.</string>
+    <string name="own_text_cannot">Telefonul nu poate sincroniza textul tău</string>
+    <string name="own_text_cannot_hint">Îl poți schimba sau salva fără timpi.</string>
+    <string name="own_text_change">Schimbă textul</string>
+    <string name="own_text_keep">Salvează fără timpi</string>
+    <string name="own_text_keep_not">Textul nu a putut fi salvat: %1$s.</string>
     <string name="song_retry">Ia-o de la capăt</string>
     <string name="song_retry_hint">Uită ce a găsit și ce nu a găsit aplicația pentru această piesă.</string>
     <string name="song_retry_title">O iei de la capăt cu această piesă?</string>

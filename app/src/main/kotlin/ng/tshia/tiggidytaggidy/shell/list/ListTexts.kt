@@ -65,6 +65,9 @@ internal fun LyricsLine.rowText(): String {
         LyricsLine.Failed -> stringResource(R.string.row_lyrics_failed)
         LyricsLine.Queued -> stringResource(R.string.row_lyrics_queued)
         LyricsLine.TakenBack -> stringResource(R.string.row_lyrics_taken_back)
+        LyricsLine.OwnWaiting -> stringResource(R.string.row_lyrics_waiting)
+        LyricsLine.OwnMisfit -> stringResource(R.string.row_own_text_misfit)
+        LyricsLine.OwnCannot -> stringResource(R.string.row_own_text_cannot)
     }
 }
 

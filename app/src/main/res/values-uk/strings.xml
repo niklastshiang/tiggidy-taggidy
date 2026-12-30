@@ -659,6 +659,8 @@
     <string name="row_lyrics_failed">Текст: помилка</string>
     <string name="row_lyrics_queued">Текст: у черзі</string>
     <string name="row_lyrics_taken_back">Текст: після відкоту не чіпається</string>
+    <string name="row_own_text_misfit">Текст: твій текст не підходить</string>
+    <string name="row_own_text_cannot">Текст: немає часу для твого тексту</string>
     <string name="last_run_button">Відкотити останній запуск</string>
     <string name="last_run_title">Відкотити останній запуск?</string>
     <plurals name="last_run_text">
@@ -797,6 +799,36 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Показати менше рядків</string>
     <string name="song_lyrics_taken_back">Відкочено. Застосунок не чіпає цієї пісні.</string>
+    <string name="own_text_offer">Маєш текст? Встав його, а телефон додасть час.</string>
+    <string name="own_text_title">Вставити текст</string>
+    <string name="own_text_replace">Замінити текст</string>
+    <string name="own_text_replace_hint">Встав власний текст для цієї пісні.</string>
+    <string name="own_text_field">Текст</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d рядок. «[Приспів]» не рахується.</item>
+        <item quantity="few">%1$d рядки. «[Приспів]» не рахується.</item>
+        <item quantity="many">%1$d рядків. «[Приспів]» не рахується.</item>
+        <item quantity="other">%1$d рядка. «[Приспів]» не рахується.</item>
+    </plurals>
+    <string name="own_text_with_times">Текст уже має свій час. Його буде взято як є.</string>
+    <string name="own_text_replaces">Він замінить текст у файлі. Це можна відкотити.</string>
+    <string name="own_text_private">Текст лишається на твоєму телефоні.</string>
+    <string name="own_text_clipboard">Вставити з буфера обміну</string>
+    <string name="own_text_clipboard_empty">У буфері обміну немає тексту.</string>
+    <string name="own_text_too_long">Цей текст задовгий для пісні.</string>
+    <string name="own_text_not_kept">Не вдалося зберегти текст. Чи є ще місце на телефоні?</string>
+    <string name="own_text_save">Зберегти й синхронізувати</string>
+    <string name="own_text_save_timed">Зберегти</string>
+    <string name="own_text_waiting">Твій текст чекає на час</string>
+    <string name="own_text_waiting_hint">Телефон почне сам, щойно зможе. Для цього потрібні моделі для текстів.</string>
+    <string name="own_text_timing">Твій текст зараз синхронізується</string>
+    <string name="own_text_misfit">Твій текст не збігається зі співом</string>
+    <string name="own_text_misfit_hint">Тому він не отримав часу. Можливо, він від іншої версії.</string>
+    <string name="own_text_cannot">Телефон не може синхронізувати твій текст</string>
+    <string name="own_text_cannot_hint">Його можна змінити або зберегти без часу.</string>
+    <string name="own_text_change">Змінити текст</string>
+    <string name="own_text_keep">Зберегти без часу</string>
+    <string name="own_text_keep_not">Не вдалося зберегти текст: %1$s.</string>
     <string name="song_retry">Почати спочатку</string>
     <string name="song_retry_hint">Забуває, що застосунок знайшов і чого не знайшов для цієї пісні.</string>
     <string name="song_retry_title">Почати з цією піснею спочатку?</string>

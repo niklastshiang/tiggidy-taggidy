@@ -577,6 +577,8 @@
     <string name="row_lyrics_failed">Songtekst: mislukt</string>
     <string name="row_lyrics_queued">Songtekst: in de wachtrij</string>
     <string name="row_lyrics_taken_back">Songtekst: met rust gelaten na ongedaan maken</string>
+    <string name="row_own_text_misfit">Songtekst: jouw tekst past niet</string>
+    <string name="row_own_text_cannot">Songtekst: geen tijden voor jouw tekst</string>
     <string name="last_run_button">Laatste ronde ongedaan maken</string>
     <string name="last_run_title">Laatste ronde ongedaan maken?</string>
     <plurals name="last_run_text">
@@ -697,6 +699,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Minder regels tonen</string>
     <string name="song_lyrics_taken_back">Ongedaan gemaakt. De app laat dit nummer met rust.</string>
+    <string name="own_text_offer">Heb je de songtekst? Plak hem, de telefoon zet de tijden erbij.</string>
+    <string name="own_text_title">Songtekst plakken</string>
+    <string name="own_text_replace">Songtekst vervangen</string>
+    <string name="own_text_replace_hint">Plak je eigen tekst voor dit nummer.</string>
+    <string name="own_text_field">Songtekst</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">Eén regel. ‘[Refrein]’ telt niet mee.</item>
+        <item quantity="other">%1$d regels. ‘[Refrein]’ telt niet mee.</item>
+    </plurals>
+    <string name="own_text_with_times">De tekst brengt zijn tijden mee. Ze worden zo overgenomen.</string>
+    <string name="own_text_replaces">Hij vervangt de songtekst in het bestand. Je kunt dat ongedaan maken.</string>
+    <string name="own_text_private">De tekst blijft op je telefoon.</string>
+    <string name="own_text_clipboard">Plakken van klembord</string>
+    <string name="own_text_clipboard_empty">Er staat geen tekst op het klembord.</string>
+    <string name="own_text_too_long">Deze tekst is te lang voor een nummer.</string>
+    <string name="own_text_not_kept">De tekst kon niet worden opgeslagen. Is er nog ruimte op de telefoon?</string>
+    <string name="own_text_save">Opslaan en synchroniseren</string>
+    <string name="own_text_save_timed">Opslaan</string>
+    <string name="own_text_waiting">Jouw tekst wacht op zijn tijden</string>
+    <string name="own_text_waiting_hint">De telefoon begint vanzelf zodra het kan. Daar zijn de songtekstmodellen voor nodig.</string>
+    <string name="own_text_timing">Jouw tekst wordt nu gesynchroniseerd</string>
+    <string name="own_text_misfit">Jouw tekst past niet bij de zang</string>
+    <string name="own_text_misfit_hint">Daarom kreeg hij geen tijden. Misschien hoort hij bij een andere versie.</string>
+    <string name="own_text_cannot">De telefoon kan jouw tekst niet synchroniseren</string>
+    <string name="own_text_cannot_hint">Je kunt hem wijzigen of zonder tijden opslaan.</string>
+    <string name="own_text_change">Tekst wijzigen</string>
+    <string name="own_text_keep">Zonder tijden opslaan</string>
+    <string name="own_text_keep_not">De tekst kon niet worden opgeslagen: %1$s.</string>
     <string name="song_retry">Opnieuw beginnen</string>
     <string name="song_retry_hint">Vergeet wat de app voor dit nummer wel en niet heeft gevonden.</string>
     <string name="song_retry_title">Opnieuw beginnen met dit nummer?</string>

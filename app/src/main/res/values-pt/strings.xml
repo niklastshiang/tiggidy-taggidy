@@ -618,6 +618,8 @@
     <string name="row_lyrics_failed">Letra: falhou</string>
     <string name="row_lyrics_queued">Letra: em fila</string>
     <string name="row_lyrics_taken_back">Letra: deixada em paz depois de anular</string>
+    <string name="row_own_text_misfit">Letra: o teu texto não corresponde</string>
+    <string name="row_own_text_cannot">Letra: sem tempos para o teu texto</string>
     <string name="last_run_button">Anular a última execução</string>
     <string name="last_run_title">Anular a última execução?</string>
     <plurals name="last_run_text">
@@ -747,6 +749,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Mostrar menos linhas</string>
     <string name="song_lyrics_taken_back">Anulado. A app deixa esta música em paz.</string>
+    <string name="own_text_offer">Tens a letra? Cola-a e o telemóvel acrescenta os tempos.</string>
+    <string name="own_text_title">Colar a letra</string>
+    <string name="own_text_replace">Substituir a letra</string>
+    <string name="own_text_replace_hint">Cola o teu próprio texto para esta música.</string>
+    <string name="own_text_field">Letra</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d linha. “[Refrão]” não conta.</item>
+        <item quantity="many">%1$d de linhas. “[Refrão]” não conta.</item>
+        <item quantity="other">%1$d linhas. “[Refrão]” não conta.</item>
+    </plurals>
+    <string name="own_text_with_times">O texto já traz os seus tempos. São usados tal como estão.</string>
+    <string name="own_text_replaces">Substitui a letra no ficheiro. Podes anular isso.</string>
+    <string name="own_text_private">O texto fica no teu telemóvel.</string>
+    <string name="own_text_clipboard">Colar da área de transferência</string>
+    <string name="own_text_clipboard_empty">Não há texto na área de transferência.</string>
+    <string name="own_text_too_long">Este texto é demasiado longo para uma música.</string>
+    <string name="own_text_not_kept">Não foi possível guardar o texto. Ainda há espaço no telemóvel?</string>
+    <string name="own_text_save">Guardar e sincronizar</string>
+    <string name="own_text_save_timed">Guardar</string>
+    <string name="own_text_waiting">O teu texto espera pelos tempos</string>
+    <string name="own_text_waiting_hint">O telemóvel começa sozinho assim que puder. Para isso precisa dos modelos de letras.</string>
+    <string name="own_text_timing">O teu texto está a ser sincronizado</string>
+    <string name="own_text_misfit">O teu texto não corresponde ao canto</string>
+    <string name="own_text_misfit_hint">Por isso ficou sem tempos. Talvez seja de outra versão.</string>
+    <string name="own_text_cannot">O telemóvel não consegue sincronizar o teu texto</string>
+    <string name="own_text_cannot_hint">Podes alterá-lo ou guardá-lo sem tempos.</string>
+    <string name="own_text_change">Alterar o texto</string>
+    <string name="own_text_keep">Guardar sem tempos</string>
+    <string name="own_text_keep_not">Não foi possível guardar o texto: %1$s.</string>
     <string name="song_retry">Recomeçar</string>
     <string name="song_retry_hint">Esquece o que a app encontrou e não encontrou para esta música.</string>
     <string name="song_retry_title">Recomeçar com esta música?</string>
