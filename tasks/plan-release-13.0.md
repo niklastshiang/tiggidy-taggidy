@@ -16,3 +16,9 @@ Built in a cloud container without the Android SDK: CI is the check, nothing of 
 - [x] **app-shell-190**: the card opens the view; what it reads; the sheet; the texts in eleven languages (rules 1, 2, 4 to 7).
 
 Builds on the work without Wi-Fi. Built in the same way: CI is the check, nothing of it has been on a phone.
+
+## Pulling the songs down starts the work (`SPEC-pull-to-start.md`)
+
+- [x] **app-shell-196**: the pull, when it asks first, the look for new songs, tests (rules 1 to 7).
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
