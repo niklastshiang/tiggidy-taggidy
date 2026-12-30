@@ -65,9 +65,9 @@ class NunitoTest {
     }
 
     /**
-     * The file's own default is its thinnest weight, 200, and that is what is drawn when a font does
-     * not name its place on the axis, whatever weight it is listed under. Nunito's letters grow
-     * wider with their weight, so the widths tell which one is drawn.
+     * The file's own default is its thinnest weight, 200, and that is what is drawn when a font
+     * does not name its place on the axis, whatever weight it is listed under. Nunito's letters
+     * grow wider with their weight, so the widths tell which one is drawn.
      */
     @Test
     fun everyWeightIsDrawnInItsOwnThickness() {

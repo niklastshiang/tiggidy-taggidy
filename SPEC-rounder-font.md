@@ -7,6 +7,9 @@ Roboto, Nunito, Rubik and Google Sans on the list and the settings). Release 12.
 
 1. **Every text of the app is set in Nunito,** titles, buttons and dialogs included. Notifications stay in the system's font,
    which Android sets. Sizes, line heights, weights and the spacing of the titles stay as they are.
+   The first build of release 12.0 drew every text in the file's thinnest weight, 200, titles too: the fonts were listed by weight, but
+   their place on the file's axis was not named, and then Compose draws the file's own default. Seen by the owner on his phone on
+   2026-12-30 ("sieht die Schrift auf dem Handy sehr dünn aus"); he chose the drawing's weights, 400 for plain text ("lieber wie im Entwurf").
 2. **The font is in the app:** the variable file from Google Fonts, unchanged (277 KB, version 3.602, SIL Open Font License 1.1).
    Nothing is loaded from the network. The licence is on the page "Licences".
 3. **Languages:** the file has every letter of the app's languages and of those planned for release 11 (French, Italian, Spanish,
@@ -17,13 +20,15 @@ Roboto, Nunito, Rubik and Google Sans on the list and the settings). Release 12.
 
 ## How
 
-`shell/theme/Nunito.kt` lists every weight the screens use; Compose draws only listed weights. The theme's type scale names the
+`shell/theme/Nunito.kt` lists every weight the screens use; Compose draws only listed weights. Each names its place on
+the axis (`wght`), or the file's default, 200, is drawn. The theme's type scale names the
 family, so `Text` inherits it. Three styles are built outside the scale and name it themselves: the bar's names, the hero
 title, the search field.
 
 ## Testing Strategy
 
 - The type scale, a plain text, and the hero title carry Nunito; every weight written in the sources is in the family.
+- Every weight is wider than the one before it and than the file's default: so the weight that was asked for is the one that is drawn.
 - The existing layout tests in native graphics, German and at font scale 2, run in Nunito as they are.
 - On the phone: the list, a song, the settings and the search, light and dark, before the release.
 
