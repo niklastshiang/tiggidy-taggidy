@@ -24,6 +24,12 @@ enum class SinkResult {
      * it as skipped, failed or not ready, and goes on with the next song.
      */
     WAITS,
+
+    /**
+     * The song was worked on as far as it goes without a lookup that waits for a network
+     * (SPEC-work-offline 3). The run keeps it as waiting for one and goes on with the next song.
+     */
+    WAITS_FOR_NETWORK,
 }
 
 /** Where the library hands a song to be processed; `pipeline` implements it. */

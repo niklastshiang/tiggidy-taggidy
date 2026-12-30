@@ -28,6 +28,7 @@ class StatusDetailsReaderTest {
         plugged: () -> Boolean = { true },
         percent: () -> Int = { 80 },
         network: () -> NetworkKind? = { NetworkKind.UNMETERED },
+        lookups: () -> LookupsNow = { LookupsNow.ALLOWED },
         jobs: Map<String, List<JobInfo>> = emptyMap(),
         journal: (Int) -> List<JournalRow> = { emptyList() },
         left: () -> JournalCounts = { JournalCounts() },
@@ -46,7 +47,7 @@ class StatusDetailsReaderTest {
                     runLock = { false },
                     progress = { RunProgressNow(null, 0, null) },
                     pluggedIn = plugged,
-                    unmetered = { null },
+                    lookups = lookups,
                     workLeft = workLeft,
                     jobs = { name -> jobs[name].orEmpty() },
                     lastLooked = { null },
@@ -101,7 +102,7 @@ class StatusDetailsReaderTest {
         assertEquals(Unknown, details.waitingForApp)
         assertEquals(Unknown, details.serviceAtWork)
         // The jobs are read on their own: a charging job that cannot say what it waits for.
-        assertEquals(4, details.jobs.size)
+        assertEquals(5, details.jobs.size)
     }
 
     @Test
@@ -138,7 +139,7 @@ class StatusDetailsReaderTest {
     }
 
     @Test
-    fun theFourJobsAreListedInOrderAndAnAbsentOneIsNotQueued() {
+    fun theFiveJobsAreListedInOrderAndAnAbsentOneIsNotQueued() {
         val details = reader().read()
         assertEquals(
             listOf(
@@ -146,11 +147,12 @@ class StatusDetailsReaderTest {
                 LibraryScheduler.PERIODIC_WORK,
                 LibraryScheduler.FOLLOW_UP_WORK,
                 LibraryScheduler.CHARGING_WORK,
+                LibraryScheduler.LOOKUPS_WORK,
             ),
             details.jobs.map { it.work },
         )
-        assertEquals(List(4) { Value(JobShown.NOT_QUEUED) }, details.jobs.map { it.shown })
-        assertEquals(List(4) { Value(emptyList<JobWait>()) }, details.jobs.map { it.waits })
+        assertEquals(List(5) { Value(JobShown.NOT_QUEUED) }, details.jobs.map { it.shown })
+        assertEquals(List(5) { Value(emptyList<JobWait>()) }, details.jobs.map { it.waits })
     }
 
     @Test
@@ -184,7 +186,7 @@ class StatusDetailsReaderTest {
                     runLock = { false },
                     progress = { RunProgressNow(null, 0, null) },
                     pluggedIn = { true },
-                    unmetered = { true },
+                    lookups = { LookupsNow.ALLOWED },
                     workLeft = { 0 },
                     jobs = { name ->
                         if (name == LibraryScheduler.CHARGING_WORK) error("no") else emptyList()
@@ -207,45 +209,78 @@ class StatusDetailsReaderTest {
     }
 
     @Test
-    fun theWaitingChargingJobWaitsForTheChargerAndForTheNetworkAsTheFactsSay() {
+    fun theWaitingChargingJobWaitsForTheChargerOnly() {
         val queued = mapOf(LibraryScheduler.CHARGING_WORK to listOf(job(JobState.ENQUEUED)))
-        fun waits(plugged: () -> Boolean, network: () -> NetworkKind?) =
-            reader(plugged = plugged, network = network, jobs = queued)
+        fun waits(plugged: () -> Boolean) =
+            reader(
+                    plugged = plugged,
+                    network = { NetworkKind.NONE },
+                    lookups = { LookupsNow.WAIT },
+                    jobs = queued,
+                )
                 .read()
                 .job(LibraryScheduler.CHARGING_WORK)
                 .waits
-        assertEquals(
-            Value(listOf(JobWait.CHARGER, JobWait.NETWORK)),
-            waits({ false }, { NetworkKind.METERED }),
-        )
-        assertEquals(Value(listOf(JobWait.CHARGER)), waits({ false }, { NetworkKind.UNMETERED }))
-        assertEquals(Value(listOf(JobWait.NETWORK)), waits({ true }, { NetworkKind.NONE }))
-        assertEquals(Value(emptyList<JobWait>()), waits({ true }, { NetworkKind.UNMETERED }))
-        assertEquals(Unknown, waits({ error("no battery") }, { NetworkKind.UNMETERED }))
-        assertEquals(Unknown, waits({ true }, { null }))
+        assertEquals(Value(listOf(JobWait.CHARGER)), waits { false })
+        assertEquals(Value(emptyList<JobWait>()), waits { true })
+        assertEquals(Unknown, waits { error("no battery") })
     }
 
     @Test
-    fun theWaitingFollowUpWaitsOnlyForTheNetworkAndTheOthersForNothingNamed() {
-        val queued = JobInfo(JobState.ENQUEUED, emptySet(), null)
-        val details =
+    fun theWaitingRunForTheLookupsWaitsForTheChargerAndForTheNetworkAsTheFactsSay() {
+        fun waits(vararg tags: String, plugged: () -> Boolean, lookups: () -> LookupsNow) =
             reader(
-                    plugged = { false },
-                    network = { NetworkKind.METERED },
+                    plugged = plugged,
+                    lookups = lookups,
                     jobs =
                         mapOf(
-                            LibraryScheduler.FOLLOW_UP_WORK to listOf(queued),
-                            LibraryScheduler.TRIGGER_WORK to listOf(queued),
-                            LibraryScheduler.PERIODIC_WORK to listOf(queued),
+                            LibraryScheduler.LOOKUPS_WORK to listOf(job(JobState.ENQUEUED, *tags)),
                         ),
                 )
                 .read()
+                .job(LibraryScheduler.LOOKUPS_WORK)
+                .waits
+        val network = Value(listOf(JobWait.NETWORK))
+        val nothing = Value(emptyList<JobWait>())
         assertEquals(
-            Value(listOf(JobWait.NETWORK)),
-            details.job(LibraryScheduler.FOLLOW_UP_WORK).waits,
+            Value(listOf(JobWait.CHARGER, JobWait.NETWORK)),
+            waits(plugged = { false }) { LookupsNow.WAIT },
         )
-        assertEquals(Value(emptyList<JobWait>()), details.job(LibraryScheduler.TRIGGER_WORK).waits)
-        assertEquals(Value(emptyList<JobWait>()), details.job(LibraryScheduler.PERIODIC_WORK).waits)
+        assertEquals(
+            Value(listOf(JobWait.CHARGER)),
+            waits(plugged = { false }) { LookupsNow.ALLOWED },
+        )
+        assertEquals(network, waits(plugged = { true }) { LookupsNow.OFFLINE })
+        assertEquals(network, waits(plugged = { true }) { LookupsNow.WAIT_BUT_A_TAP_HELPS })
+        assertEquals(nothing, waits(plugged = { true }) { LookupsNow.ALLOWED })
+        assertEquals(Unknown, waits(plugged = { error("no battery") }) { LookupsNow.ALLOWED })
+        assertEquals(Unknown, waits(plugged = { true }) { error("no settings") })
+        // After a run the owner started: no charger, and any network once that is allowed.
+        val manual = LibraryScheduler.MANUAL_TAG
+        assertEquals(network, waits(manual, plugged = { false }) { LookupsNow.WAIT })
+        assertEquals(
+            nothing,
+            waits(manual, plugged = { false }) { LookupsNow.WAIT_BUT_A_TAP_HELPS },
+        )
+    }
+
+    @Test
+    fun theOtherWaitingJobsWaitForNothingNamed() {
+        val queued = JobInfo(JobState.ENQUEUED, emptySet(), null)
+        val works =
+            listOf(
+                LibraryScheduler.FOLLOW_UP_WORK,
+                LibraryScheduler.TRIGGER_WORK,
+                LibraryScheduler.PERIODIC_WORK,
+            )
+        val details =
+            reader(
+                    plugged = { false },
+                    lookups = { LookupsNow.WAIT },
+                    jobs = works.associateWith { listOf(queued) },
+                )
+                .read()
+        for (work in works) assertEquals(Value(emptyList<JobWait>()), details.job(work).waits)
     }
 
     @Test

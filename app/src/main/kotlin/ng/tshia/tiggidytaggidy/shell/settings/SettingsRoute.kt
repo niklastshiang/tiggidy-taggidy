@@ -129,6 +129,7 @@ fun SettingsRoute(
             checkLyrics = controller::setCheckLyrics,
             interval = controller::setInterval,
             manualMetered = controller::setManualMetered,
+            lookupsMetered = controller::setLookupsMetered,
             download = controller::download,
             deleteModels = controller::deleteModels,
             downloadGenreMood = controller::downloadGenreMood,

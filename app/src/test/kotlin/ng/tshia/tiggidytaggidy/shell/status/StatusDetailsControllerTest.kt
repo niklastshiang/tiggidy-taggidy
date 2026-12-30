@@ -30,7 +30,7 @@ class StatusDetailsControllerTest {
                         runLock = { false },
                         progress = { RunProgressNow(null, 0, null) },
                         pluggedIn = { true },
-                        unmetered = { true },
+                        lookups = { LookupsNow.ALLOWED },
                         workLeft = {
                             counts++
                             left

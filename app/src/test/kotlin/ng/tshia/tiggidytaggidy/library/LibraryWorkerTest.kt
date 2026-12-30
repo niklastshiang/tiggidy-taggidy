@@ -1,14 +1,12 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
-import androidx.work.Configuration
 import androidx.work.ListenableWorker
+import androidx.work.NetworkType
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
-import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
@@ -18,6 +16,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
 import ng.tshia.tiggidytaggidy.loudness.Measured
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
@@ -127,11 +126,7 @@ class LibraryWorkerTest {
     fun setUp() {
         db = QueueDatabase(context, name)
         queue = SongQueue(db)
-        WorkManagerTestInitHelper.initializeTestWorkManager(
-            context,
-            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
-        )
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
     }
 
     @After
@@ -143,7 +138,8 @@ class LibraryWorkerTest {
         context.deleteDatabase(name)
     }
 
-    private var meteredAllowed = false
+    private var meteredAllowed: (Boolean) -> Boolean = { false }
+    private var networkWaits: () -> Boolean = { false }
 
     private fun build(vararg tags: String) =
         TestListenableWorkerBuilder<LibraryWorker>(context)
@@ -183,9 +179,10 @@ class LibraryWorkerTest {
                             leftNow = { counts() },
                             closedDoors = { doors() },
                             failedAndDue = { failedDue },
-                            meteredAllowed = { meteredAllowed },
+                            meteredAllowed = { meteredAllowed(it) },
                             wallClock = { wall.also { wall += 500 } },
                             keepModels = { events += "models" },
+                            networkWaits = { networkWaits() },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -321,31 +318,67 @@ class LibraryWorkerTest {
         assertTrue(LibraryScheduler.MANUAL_TAG in tags)
     }
 
-    private fun followUpNetwork() = followUps().single().constraints.requiredNetworkType
-
     @Test
-    fun theContinuationOfAManualRunWaitsForAnUnmeteredNetworkWithTheSwitchOff() = runBlocking {
-        budgetRunsOut()
-        build(LibraryScheduler.MANUAL_TAG).doWork()
-        assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
-    }
-
-    @Test
-    fun theContinuationOfAManualRunMayUseAnyNetworkWithTheSwitchOn() = runBlocking {
-        meteredAllowed = true
-        budgetRunsOut()
-        build(LibraryScheduler.MANUAL_TAG).doWork()
-        assertEquals(androidx.work.NetworkType.CONNECTED, followUpNetwork())
-    }
-
-    @Test
-    fun theContinuationOfAnAutomaticRunStaysOnAnUnmeteredNetworkWhateverTheSwitchSays() =
-        runBlocking {
-            meteredAllowed = true
-            budgetRunsOut()
-            build().doWork()
-            assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
+    fun theContinuationOfAnyRunNeedsNoNetworkWhateverTheSwitchSays() = runBlocking {
+        for (allowed in listOf(false, true)) {
+            for (tags in listOf(emptyArray(), arrayOf(LibraryScheduler.MANUAL_TAG))) {
+                meteredAllowed = { allowed }
+                manager.cancelUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).result.get()
+                budgetRunsOut()
+                queue.requeueDone(queue.all().map { it.uri })
+                build(*tags).doWork()
+                assertEquals(
+                    NetworkType.NOT_REQUIRED,
+                    followUps().single { !it.state.isFinished }.constraints.requiredNetworkType,
+                )
+            }
         }
+    }
+
+    private fun lookupRuns() =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.LOOKUPS_WORK).get()
+
+    @Test
+    fun aRunWithSongsThatWaitForANetworkQueuesOneRunForTheLookupsAtTheCharger() = runBlocking {
+        networkWaits = { true }
+        build().doWork()
+        build().doWork()
+        val run = lookupRuns().single()
+        assertEquals(NetworkType.UNMETERED, run.constraints.requiredNetworkType)
+        assertTrue(run.constraints.requiresCharging())
+        assertFalse(LibraryScheduler.MANUAL_TAG in run.tags)
+        assertEquals(JournalFollowUp.NETWORK, rows.last().followUp)
+        assertNull(rows.last().whyNot)
+    }
+
+    @Test
+    fun theLookupsAfterAnOwnersRunWaitForTheNetworkOnlyAndForAnyWhenItIsAllowed() = runBlocking {
+        networkWaits = { true }
+        meteredAllowed = { manual -> manual }
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        val run = lookupRuns().single()
+        assertEquals(NetworkType.CONNECTED, run.constraints.requiredNetworkType)
+        assertFalse(run.constraints.requiresCharging())
+        assertTrue(LibraryScheduler.MANUAL_TAG in run.tags)
+    }
+
+    @Test
+    fun aRunForTheLookupsWithSongsStillWaitingQueuesTheNextFifteenMinutesLater() = runBlocking {
+        networkWaits = { true }
+        build(LibraryScheduler.LOOKUPS_TAG).doWork()
+        assertEquals(15 * 60_000L, lookupRuns().single().initialDelayMillis)
+    }
+
+    @Test
+    fun withoutAWaitingSongAPermissionOrAReadableQueueNoRunForTheLookupsIsQueued() = runBlocking {
+        build().doWork()
+        networkWaits = { error("the table cannot be read") }
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        networkWaits = { true }
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        assertEquals(0, lookupRuns().size)
+    }
 
     @Test
     fun retryAndSynchroniseNowFollowUpsAreNoContinuationAndQueueSkippedSongsAgain() = runBlocking {

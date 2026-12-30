@@ -32,10 +32,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The work section with the switch "Work on songs now may use mobile data" in native graphics (real
- * text widths), in English and German, at font scale 1.0 and 2.0, with the switch off and on: every
- * text lays out whole inside the screen (lesson, 2026-12-03). The pictures go to
- * `app/build/pictures/app-shell-84b/`.
+ * The work section with its two switches for mobile data in native graphics (real text widths), in
+ * English and German, at font scale 1.0 and 2.0, with both off and on: every text lays out whole
+ * inside the screen (lesson, 2026-12-03). The pictures go to `app/build/pictures/app-shell-84b/`.
  */
 abstract class SettingsMeteredLayoutBase(private val lang: String) {
     @get:Rule val compose = createComposeRule()
@@ -46,12 +45,18 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
                 "„Jetzt bearbeiten“ darf mobile Daten nutzen",
                 "Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.",
                 "An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.",
+                "Automatisches Suchen darf mobile Daten nutzen",
+                "Aus: Startet die App von selbst, sucht sie nur in einem Netz ohne Datenlimit.",
+                "An: Songtexte, Tags und Cover werden auch über mobile Daten gesucht.",
             )
         } else {
             listOf(
                 "“Work on songs now” may use mobile data",
                 "Off: Lookups wait for a network without a data limit.",
                 "On: The lookups of that run may use a network with a data limit.",
+                "Automatic lookups may use mobile data",
+                "Off: Runs the app starts itself look up only on a network without a data limit.",
+                "On: Lyrics, tags and covers are looked up on mobile data too.",
             )
         }
 
@@ -71,6 +76,7 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
             modelsOnDisk = false,
             requirements = emptyList(),
             manualMetered = on,
+            lookupsMetered = on,
         )
 
     private fun assertWhole(text: String) {
@@ -115,6 +121,9 @@ abstract class SettingsMeteredLayoutBase(private val lang: String) {
         assertWhole(texts[0])
         assertWhole(texts[if (on) 2 else 1])
         compose.onNodeWithText(texts[if (on) 1 else 2]).assertDoesNotExistCompat()
+        assertWhole(texts[3])
+        assertWhole(texts[if (on) 5 else 4])
+        compose.onNodeWithText(texts[if (on) 4 else 5]).assertDoesNotExistCompat()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File("build/pictures/app-shell-84b").apply { mkdirs() }
         File(dir, "$lang-${if (on) "on" else "off"}-scale${scale.toInt()}.png").outputStream().use {

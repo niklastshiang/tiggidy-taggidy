@@ -50,6 +50,8 @@ class SettingsActions(
     val acceptAllAtWork: () -> Boolean = { false },
     /** Asks for an ordinary run of the job (it writes what waits, in the automatic mode). */
     val requestRun: () -> Unit = {},
+    /** A run for the lookups that waits follows the two switches for mobile data. */
+    val followNetworkRule: () -> Unit = {},
 )
 
 /**
@@ -404,6 +406,19 @@ class SettingsController(
     fun setManualMetered(on: Boolean) {
         store.manualMetered = on
         reload()
+        followNetworkRule()
+    }
+
+    /** "Automatic lookups may use mobile data" was turned (SPEC-work-offline 6). */
+    fun setLookupsMetered(on: Boolean) {
+        store.lookupsMetered = on
+        reload()
+        followNetworkRule()
+    }
+
+    /** A run for the lookups that waits follows the switch, also when the page is left at once. */
+    private fun followNetworkRule() {
+        scope.launch { withContext(NonCancellable + io) { actions.followNetworkRule() } }
     }
 
     /** The interval slider was released at [interval]. */

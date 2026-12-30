@@ -11,6 +11,8 @@ Changes the shipped modules `app-shell` (list, settings), `library` (a journal o
 service's journal row). What does not change: what is looked up, heard, aligned and checked; the charger, network and battery rules; the scope; every write.
 This spec only shows and records; it starts no work and writes no file. (The exceptions are F4, F6 and the follow-ups F1, F2, F5, each its own task and its own decision of the owner.) The faults it found (below) are separate. The text of the list's rows for a song that waits for the app (D4, "the row texts say nothing about it") is not part of this spec; it is the row's, in `SPEC-app-shell.md`.
 
+**Changed in release 13 (`SPEC-work-offline.md` 7):** only songs whose lookups wait make the card wait for a network, and the gap of 2d needs none.
+
 ## What changes
 
 ### The status card

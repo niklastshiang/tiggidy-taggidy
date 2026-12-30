@@ -124,6 +124,12 @@ class ListStatusCardTest {
     }
 
     @Test
+    fun theNetworkWaitThatATapEndsHasTheButton() {
+        show(plain(), StatusCardState.WaitingForNetwork(3, tapHelps = true))
+        compose.onNodeWithText("Work on songs now").assertHasClickAction()
+    }
+
+    @Test
     fun theTimingStateShowsTheProgressCardOnceWithItsCancel() {
         show(
             mainState().copy(progress = ProgressCard("Song", 2, 5, 1, 4)),

@@ -72,12 +72,13 @@ recording, a remix or a remaster is never taken for the same song. The suggestio
 which file stays. The other goes to Android's trash, and the log brings it back as long as it is there. Nothing is
 deleted without your tap.
 
-All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Work on songs now** (the tempo, the loudness and the quality check only on the charger). A card at the top of the list says what the
+All of this happens while the phone charges, or when you tap **Work on songs now** (the tempo, the loudness and the
+quality check only on the charger). Only the lookups of lyrics, tags and covers wait for a network without a data limit;
+the rest works offline. A card at the top of the list says what the
 app is doing and what it waits for: "x of y songs done" while it works, the charger, a network without a data limit, a
 service that does not answer, your answer to suggestions, or write access. It is hidden when nothing is left. In the
-settings, the tile "What is running" shows the details behind it, and a switch under "Work" lets "Work on songs now" use
-mobile data (off by default).
+settings, the tile "What is running" shows the details behind it, and two switches under "Work" let the lookups use mobile
+data, for "Work on songs now" or always (both off by default).
 
 The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first".
 "Ask first" prepares everything and writes only when you accept. "Just do it" fills gaps right away and also improves
@@ -390,7 +391,7 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
 ```
 
 - **Noticing.** A background job wakes when the media index changes and at the check interval,
-  on a network without a data limit. It finds the songs in `Music/` and `Download/` that are new
+  with or without a network. It finds the songs in `Music/` and `Download/` that are new
   or changed.
 - **Timing on the phone.** The text is aligned with the audio twice with
   [MMS](https://github.com/facebookresearch/fairseq/tree/main/examples/mms): once on the vocals

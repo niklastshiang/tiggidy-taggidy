@@ -2,15 +2,16 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.provider.MediaStore
-import androidx.work.Configuration
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.util.concurrent.TimeUnit
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,9 +29,7 @@ class LibrarySchedulerTest {
 
     @Before
     fun initWorkManager() {
-        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
         scheduler = LibraryScheduler(manager)
     }
 
@@ -52,11 +51,11 @@ class LibrarySchedulerTest {
     }
 
     @Test
-    fun triggerWatchesAudioWithDescendantsOnUnmeteredWithoutCharging() {
+    fun triggerWatchesAudioWithDescendantsWithoutANetworkOrCharging() {
         scheduler.start(CheckInterval.DEFAULT)
         val info = infos(LibraryScheduler.TRIGGER_WORK).single()
         assertTrue(LibraryScheduler.TRIGGER_TAG in info.tags)
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertFalse(info.constraints.requiresCharging())
         val trigger = info.constraints.contentUriTriggers.single()
         assertEquals(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, trigger.uri)
@@ -64,11 +63,11 @@ class LibrarySchedulerTest {
     }
 
     @Test
-    fun periodicRunsAtTheIntervalOnUnmeteredWithoutCharging() {
+    fun periodicRunsAtTheIntervalWithoutANetworkOrCharging() {
         scheduler.start(CheckInterval.HOUR_12)
         val info = infos(LibraryScheduler.PERIODIC_WORK).single()
         assertEquals(TimeUnit.HOURS.toMillis(12), repeatMillis())
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertFalse(info.constraints.requiresCharging())
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
         assertFalse(LibraryScheduler.TRIGGER_TAG in info.tags)
@@ -116,29 +115,29 @@ class LibrarySchedulerTest {
     }
 
     @Test
-    fun followUpIsUniqueUnmeteredAndNeedsNoCharging() {
+    fun followUpIsUniqueAndNeedsNoNetworkAndNoCharging() {
         scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
         scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
         val info = infos(LibraryScheduler.FOLLOW_UP_WORK).single()
         assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
         assertFalse(LibraryScheduler.TRIGGER_TAG in info.tags)
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertFalse(info.constraints.requiresCharging())
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
     }
 
     @Test
-    fun aManualFollowUpCarriesItsTagAndKeepsTheJobsNetworkRules() {
+    fun aManualFollowUpCarriesItsTagAndNeedsNoNetwork() {
         scheduler.enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
         val info = infos(LibraryScheduler.FOLLOW_UP_WORK).single()
         assertTrue(LibraryScheduler.MANUAL_TAG in info.tags)
         assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertFalse(info.constraints.requiresCharging())
     }
 
     @Test
-    fun theChargingRunIsUniqueRequiresChargingAndKeepsTheJobsNetworkRule() {
+    fun theChargingRunIsUniqueAndRequiresChargingAndNoNetwork() {
         scheduler.enqueueWhenCharging()
         val first = infos(LibraryScheduler.CHARGING_WORK).single()
         scheduler.enqueueWhenCharging()
@@ -147,7 +146,7 @@ class LibrarySchedulerTest {
         assertTrue(LibraryScheduler.CHARGING_TAG in info.tags)
         assertFalse(LibraryScheduler.MANUAL_TAG in info.tags)
         assertTrue(info.constraints.requiresCharging())
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
         assertEquals(WorkInfo.State.ENQUEUED, info.state)
     }
@@ -158,7 +157,7 @@ class LibrarySchedulerTest {
         val info = infos(LibraryScheduler.CHARGING_WORK).single()
         assertEquals(15 * 60_000L, info.initialDelayMillis)
         assertTrue(info.constraints.requiresCharging())
-        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         // Not a successor: a waiting one is kept and none is queued behind it.
         scheduler.enqueueWhenCharging(delayed = true)
         assertEquals(info.id, infos(LibraryScheduler.CHARGING_WORK).single().id)
@@ -223,5 +222,154 @@ class LibrarySchedulerTest {
         val tags = infos(LibraryScheduler.FOLLOW_UP_WORK).single().tags
         assertTrue(LibraryScheduler.MANUAL_TAG in tags)
         assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
+    }
+
+    private fun lookups() = infos(LibraryScheduler.LOOKUPS_WORK)
+
+    @Test
+    fun theRunForTheLookupsWaitsForAnUnmeteredNetworkAndTheChargerAndIsKeptOnce() {
+        scheduler.enqueueForLookups()
+        val first = lookups().single()
+        scheduler.enqueueForLookups()
+        val info = lookups().single()
+        assertEquals(first.id, info.id)
+        assertEquals(WorkInfo.State.ENQUEUED, info.state)
+        assertTrue(LibraryScheduler.LOOKUPS_TAG in info.tags)
+        assertFalse(LibraryScheduler.MANUAL_TAG in info.tags)
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertTrue(info.constraints.requiresCharging())
+        assertEquals(0L, info.initialDelayMillis)
+    }
+
+    @Test
+    fun aManualRunForTheLookupsWaitsForTheNetworkOnlyAndTakesThePlaceOfAWaitingOne() {
+        scheduler.enqueueForLookups()
+        scheduler.enqueueForLookups(manual = true, anyNetwork = true)
+        val info = lookups().single { !it.state.isFinished }
+        assertTrue(LibraryScheduler.MANUAL_TAG in info.tags)
+        assertEquals(NetworkType.CONNECTED, info.constraints.requiredNetworkType)
+        assertFalse(info.constraints.requiresCharging())
+        // The run after an automatic one does not take the manual one's place.
+        scheduler.enqueueForLookups()
+        assertEquals(info.id, lookups().single { !it.state.isFinished }.id)
+    }
+
+    @Test
+    fun theSuccessorOfARunForTheLookupsQueuesBehindItFifteenMinutesLater() {
+        scheduler.enqueueForLookups()
+        scheduler.enqueueForLookups(successor = true)
+        assertEquals(2, lookups().size)
+        assertEquals(15 * 60_000L, lookups().maxOf { it.initialDelayMillis })
+    }
+
+    /** What release 12 queued: every job on a network without a data limit. */
+    private fun enqueueAsRelease12() {
+        val unmetered = { Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED) }
+        fun run() = OneTimeWorkRequestBuilder<LibraryWorker>()
+        manager.enqueueUniqueWork(
+            LibraryScheduler.TRIGGER_WORK,
+            ExistingWorkPolicy.KEEP,
+            run()
+                .setConstraints(
+                    unmetered()
+                        .addContentUriTrigger(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true)
+                        .build(),
+                )
+                .addTag(LibraryScheduler.TRIGGER_TAG)
+                .build(),
+        )
+        manager.enqueueUniquePeriodicWork(
+            LibraryScheduler.PERIODIC_WORK,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<LibraryWorker>(4, TimeUnit.HOURS)
+                .setConstraints(unmetered().build())
+                .build(),
+        )
+        manager.enqueueUniqueWork(
+            LibraryScheduler.FOLLOW_UP_WORK,
+            ExistingWorkPolicy.KEEP,
+            run()
+                .setConstraints(unmetered().build())
+                .addTag(LibraryScheduler.FOLLOW_UP_TAG)
+                .addTag(LibraryScheduler.MANUAL_TAG)
+                .build(),
+        )
+        manager.enqueueUniqueWork(
+            LibraryScheduler.CHARGING_WORK,
+            ExistingWorkPolicy.KEEP,
+            run()
+                .setConstraints(unmetered().setRequiresCharging(true).build())
+                .setInitialDelay(15, TimeUnit.MINUTES)
+                .addTag(LibraryScheduler.CHARGING_TAG)
+                .build(),
+        )
+    }
+
+    private val olderWorks =
+        listOf(
+            LibraryScheduler.TRIGGER_WORK,
+            LibraryScheduler.PERIODIC_WORK,
+            LibraryScheduler.FOLLOW_UP_WORK,
+            LibraryScheduler.CHARGING_WORK,
+        )
+
+    @Test
+    fun theJobsOfAnOlderVersionLoseTheirNetworkAndStayTheSameJobsOtherwise() {
+        enqueueAsRelease12()
+        val before = olderWorks.associateWith { infos(it).single() }
+        assertTrue(
+            before.values.all { it.constraints.requiredNetworkType == NetworkType.UNMETERED },
+        )
+        scheduler.followNetworkRule { false }
+        for (work in olderWorks) {
+            val old = before.getValue(work)
+            val new = infos(work).single()
+            assertEquals(work, old.id, new.id)
+            assertEquals(work, NetworkType.NOT_REQUIRED, new.constraints.requiredNetworkType)
+            assertEquals(work, old.tags, new.tags)
+            assertEquals(work, old.initialDelayMillis, new.initialDelayMillis)
+            assertEquals(work, old.periodicityInfo, new.periodicityInfo)
+            assertEquals(
+                work,
+                old.constraints.requiresCharging(),
+                new.constraints.requiresCharging(),
+            )
+            assertEquals(
+                work,
+                old.constraints.contentUriTriggers,
+                new.constraints.contentUriTriggers,
+            )
+        }
+    }
+
+    @Test
+    fun aRunForTheLookupsThatWaitsFollowsTheRuleOfItsKind() {
+        scheduler.enqueueForLookups()
+        val id = lookups().single().id
+        fun networkAfter(rule: (Boolean) -> Boolean): NetworkType {
+            scheduler.followNetworkRule(rule)
+            val info = lookups().single()
+            assertEquals(id, info.id)
+            assertTrue(info.constraints.requiresCharging())
+            return info.constraints.requiredNetworkType
+        }
+        assertEquals(NetworkType.CONNECTED, networkAfter { true })
+        // Allowed for the owner's runs only: this one is none.
+        assertEquals(NetworkType.UNMETERED, networkAfter { manual -> manual })
+        scheduler.enqueueForLookups(manual = true)
+        scheduler.followNetworkRule { manual -> manual }
+        assertEquals(
+            NetworkType.CONNECTED,
+            lookups().single { !it.state.isFinished }.constraints.requiredNetworkType,
+        )
+    }
+
+    @Test
+    fun followingTheRuleStartsAndAddsNothing() {
+        scheduler.followNetworkRule { true }
+        assertEquals(
+            emptyList<WorkInfo>(),
+            (olderWorks + LibraryScheduler.LOOKUPS_WORK).flatMap { infos(it) },
+        )
     }
 }

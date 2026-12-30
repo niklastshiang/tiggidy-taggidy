@@ -320,8 +320,13 @@
     </plurals>
     <string name="status_network_title">Weiter geht’s im Netz ohne Datenlimit</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d Song wartet. Die App macht weiter, sobald WLAN da ist.</item>
-        <item quantity="other">%1$d Songs warten. Die App macht weiter, sobald WLAN da ist.</item>
+        <item quantity="one">%1$d Song wartet auf Songtext, Tags oder Cover. Die App sucht danach, sobald WLAN da ist.</item>
+        <item quantity="other">%1$d Songs warten auf Songtexte, Tags oder Cover. Die App sucht danach, sobald WLAN da ist.</item>
+    </plurals>
+    <string name="status_offline_title">Weiter geht’s mit Internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d Song wartet auf Songtext, Tags oder Cover. Die App sucht danach, sobald das Handy online ist.</item>
+        <item quantity="other">%1$d Songs warten auf Songtexte, Tags oder Cover. Die App sucht danach, sobald das Handy online ist.</item>
     </plurals>
     <string name="status_both_title">Weiter geht’s am Ladegerät und im Netz ohne Datenlimit</string>
     <string name="status_done_title">Alles im Takt</string>
@@ -965,6 +970,9 @@
     <string name="settings_work_metered">„Jetzt bearbeiten“ darf mobile Daten nutzen</string>
     <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
     <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
+    <string name="settings_lookups_metered">Automatisches Suchen darf mobile Daten nutzen</string>
+    <string name="settings_lookups_metered_off">Aus: Startet die App von selbst, sucht sie nur in einem Netz ohne Datenlimit.</string>
+    <string name="settings_lookups_metered_on">An: Songtexte, Tags und Cover werden auch über mobile Daten gesucht.</string>
     <string name="settings_models_title">Songtext-Modelle</string>
     <string name="settings_model_aligner">Taktung (MMS)</string>
     <string name="settings_model_separation">Stimmentrennung (HTD_16k)</string>
@@ -1036,6 +1044,7 @@
     <string name="status_details_job_periodic">Regelmäßiger Blick</string>
     <string name="status_details_job_follow_up">Weitermachen</string>
     <string name="status_details_job_charging">Lauf fürs Ladegerät</string>
+    <string name="status_details_job_lookups">Lauf fürs Suchen</string>
     <string name="status_details_job_not_queued">Nichts geplant</string>
     <string name="status_details_job_enqueued">Wartet auf den Start</string>
     <string name="status_details_job_running">Läuft</string>
@@ -1077,6 +1086,7 @@
     <string name="status_details_row_manual">Von dir gestartet</string>
     <string name="status_details_row_follow_up">Folgelauf geplant</string>
     <string name="status_details_row_charging">Lauf fürs Ladegerät geplant</string>
+    <string name="status_details_row_lookups">Lauf fürs Suchen geplant</string>
     <string name="status_details_why_plugged">Kein Lauf fürs Ladegerät geplant: Das Handy lädt schon, und der reguläre Lauf kommt trotzdem.</string>
     <string name="status_details_why_nothing">Kein Folgelauf nötig: Es ist nichts mehr zu tun.</string>
     <string name="status_details_why_manual">Kein Folgelauf geplant: Du hast diesen Lauf selbst gestartet.</string>

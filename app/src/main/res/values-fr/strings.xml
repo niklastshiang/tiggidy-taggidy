@@ -346,9 +346,15 @@
     </plurals>
     <string name="status_network_title">Reprise dès qu’il y a un réseau sans limite de données</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d morceau attend. L’appli continue dès que le Wi-Fi est là.</item>
-        <item quantity="many">%1$d morceaux attendent. L’appli continue dès que le Wi-Fi est là.</item>
-        <item quantity="other">%1$d morceaux attendent. L’appli continue dès que le Wi-Fi est là.</item>
+        <item quantity="one">%1$d morceau attend des paroles, des tags ou une pochette. L’appli les cherche dès que le Wi-Fi est là.</item>
+        <item quantity="many">%1$d morceaux attendent des paroles, des tags ou une pochette. L’appli les cherche dès que le Wi-Fi est là.</item>
+        <item quantity="other">%1$d morceaux attendent des paroles, des tags ou une pochette. L’appli les cherche dès que le Wi-Fi est là.</item>
+    </plurals>
+    <string name="status_offline_title">Reprise dès qu’il y a Internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d morceau attend des paroles, des tags ou une pochette. L’appli les cherche dès que le téléphone est en ligne.</item>
+        <item quantity="many">%1$d morceaux attendent des paroles, des tags ou une pochette. L’appli les cherche dès que le téléphone est en ligne.</item>
+        <item quantity="other">%1$d morceaux attendent des paroles, des tags ou une pochette. L’appli les cherche dès que le téléphone est en ligne.</item>
     </plurals>
     <string name="status_both_title">Reprise en charge et sur un réseau sans limite de données</string>
     <string name="status_done_title">Tout est accordé</string>
@@ -1039,6 +1045,9 @@
     <string name="settings_work_metered">« Traiter maintenant » peut utiliser les données mobiles</string>
     <string name="settings_work_metered_off">Désactivé : les recherches attendent un réseau sans limite de données.</string>
     <string name="settings_work_metered_on">Activé : les recherches de ce passage peuvent utiliser un réseau avec limite de données.</string>
+    <string name="settings_lookups_metered">Les recherches automatiques peuvent utiliser les données mobiles</string>
+    <string name="settings_lookups_metered_off">Désactivé : quand l’appli démarre seule, elle ne cherche que sur un réseau sans limite de données.</string>
+    <string name="settings_lookups_metered_on">Activé : paroles, tags et pochettes sont aussi recherchés avec les données mobiles.</string>
     <string name="settings_models_title">Modèles de paroles</string>
     <string name="settings_model_aligner">Synchronisation (MMS)</string>
     <string name="settings_model_separation">Séparation de la voix (HTD_16k)</string>
@@ -1110,6 +1119,7 @@
     <string name="status_details_job_periodic">Vérification régulière</string>
     <string name="status_details_job_follow_up">Suite du travail</string>
     <string name="status_details_job_charging">Passage pendant la charge</string>
+    <string name="status_details_job_lookups">Passage pour les recherches</string>
     <string name="status_details_job_not_queued">Rien de prévu</string>
     <string name="status_details_job_enqueued">En attente de démarrage</string>
     <string name="status_details_job_running">En cours</string>
@@ -1152,6 +1162,7 @@
     <string name="status_details_row_manual">Lancé par toi</string>
     <string name="status_details_row_follow_up">Passage suivant prévu</string>
     <string name="status_details_row_charging">Passage pendant la charge prévu</string>
+    <string name="status_details_row_lookups">Passage pour les recherches prévu</string>
     <string name="status_details_why_plugged">Pas de passage prévu pour la charge : le téléphone est déjà en charge, et le passage régulier a lieu de toute façon.</string>
     <string name="status_details_why_nothing">Pas besoin d’un autre passage : il ne reste rien à faire.</string>
     <string name="status_details_why_manual">Pas d’autre passage prévu : tu as lancé celui-ci toi-même.</string>

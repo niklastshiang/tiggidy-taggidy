@@ -88,7 +88,8 @@ fun ServiceBreaker.guardingLyrics(
             whole = (it as? LookupResult.TryLater)?.whole
             (it as? LookupResult.TryLater)?.reason
         },
-        { LookupResult.TryLater(it, whole) },
+        // A lookup the network cut short is asked again whole, and is no failed further request.
+        { LookupResult.TryLater(it, whole.takeUnless { _ -> ServiceBreaker.isNetworkWait(it) }) },
     ) {
         lookup(title, artist, album, durationMs, albumArtist)
     }

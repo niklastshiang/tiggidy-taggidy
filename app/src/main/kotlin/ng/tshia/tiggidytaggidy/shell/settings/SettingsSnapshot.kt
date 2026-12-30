@@ -31,6 +31,8 @@ data class SettingsSnapshot(
     /** Whether a cover over [coverLimit] is made smaller (SPEC-cover-steps 6). */
     val coverShrink: Boolean = false,
     val coverLimit: CoverLimit = CoverLimit.DEFAULT,
+    /** Whether the lookups of every run may use a network with a data limit. */
+    val lookupsMetered: Boolean = false,
 ) {
     /** The longer side a cover may have; null while covers are not made smaller. */
     val coverMaxSide: UInt?
@@ -66,4 +68,5 @@ fun SettingsStore.snapshot() =
         manualMetered,
         coverShrink,
         coverLimit,
+        lookupsMetered = lookupsMetered,
     )

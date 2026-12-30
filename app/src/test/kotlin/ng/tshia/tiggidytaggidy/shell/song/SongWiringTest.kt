@@ -5,13 +5,13 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.ControllerScopeRule
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -129,7 +129,7 @@ class SongWiringTest {
 
     @Test
     fun startOverQueuesTheSongAgainAndSchedulesARun() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         fill()
         val controller = controller(files = storeHolding(row.stamp, mutableListOf()))
         controller.show(1080)
@@ -145,7 +145,7 @@ class SongWiringTest {
 
     @Test
     fun aSongThatArrivesDeclinedGetsTheCardAndTheTapPutsItBackToWork() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         // SPEC-standings 13 (work left): the song was done by the owner's no; its card is there
         // from
         // the first build, and the tap leaves it queued with its no gone, writing nothing.
@@ -178,7 +178,7 @@ class SongWiringTest {
 
     @Test
     fun theTapOnAFileThatChangedMeanwhileChangesNothing() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        heldWorkManager(app)
         fill()
         val db = QueueDatabase.shared(app)
         val queue = SongQueue(db)

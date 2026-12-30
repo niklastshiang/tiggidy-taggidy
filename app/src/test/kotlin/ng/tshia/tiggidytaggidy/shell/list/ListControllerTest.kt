@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.LookupsNow
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.status.StatusController
 import ng.tshia.tiggidytaggidy.shell.status.StatusReader
@@ -88,7 +89,7 @@ class ListControllerTest {
                         statusReads++
                         false
                     },
-                    unmetered = { true },
+                    lookups = { LookupsNow.ALLOWED },
                     workLeft = { statusWorkLeft },
                     jobs = { emptyList() },
                     lastLooked = { null },

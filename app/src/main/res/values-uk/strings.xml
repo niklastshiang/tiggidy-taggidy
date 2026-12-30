@@ -368,10 +368,17 @@
     </plurals>
     <string name="status_network_title">Далі в мережі без обмеження трафіку</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d пісня чекає. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="few">%1$d пісні чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="many">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
-        <item quantity="other">%1$d пісень чекають. Застосунок продовжить, щойно з’явиться Wi-Fi.</item>
+        <item quantity="one">%1$d пісня чекає на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="few">%1$d пісні чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="many">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+        <item quantity="other">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Далі, щойно буде інтернет</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d пісня чекає на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="few">%1$d пісні чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="many">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
+        <item quantity="other">%1$d пісень чекають на текст, теги чи обкладинку. Застосунок пошукає їх, щойно телефон буде онлайн.</item>
     </plurals>
     <string name="status_both_title">Далі на зарядці й у мережі без обмеження трафіку</string>
     <string name="status_done_title">Усе налаштовано</string>
@@ -1102,6 +1109,9 @@
     <string name="settings_work_metered">«Обробити зараз» може використовувати мобільний трафік</string>
     <string name="settings_work_metered_off">Вимкнено: пошук чекає на мережу без обмеження трафіку.</string>
     <string name="settings_work_metered_on">Увімкнено: пошук у цьому запуску може використовувати мережу з обмеженням трафіку.</string>
+    <string name="settings_lookups_metered">Автоматичний пошук може використовувати мобільний трафік</string>
+    <string name="settings_lookups_metered_off">Вимкнено: коли застосунок починає сам, він шукає лише в мережі без обмеження трафіку.</string>
+    <string name="settings_lookups_metered_on">Увімкнено: тексти, теги й обкладинки шукаються і через мобільний трафік.</string>
     <string name="settings_models_title">Моделі для текстів</string>
     <string name="settings_model_aligner">Синхронізація (MMS)</string>
     <string name="settings_model_separation">Відокремлення вокалу (HTD_16k)</string>
@@ -1173,6 +1183,7 @@
     <string name="status_details_job_periodic">Регулярна перевірка</string>
     <string name="status_details_job_follow_up">Продовження</string>
     <string name="status_details_job_charging">Запуск на зарядці</string>
+    <string name="status_details_job_lookups">Запуск для пошуку</string>
     <string name="status_details_job_not_queued">Нічого не заплановано</string>
     <string name="status_details_job_enqueued">Чекає на початок</string>
     <string name="status_details_job_running">Триває зараз</string>
@@ -1216,6 +1227,7 @@
     <string name="status_details_row_manual">Запущено тобою</string>
     <string name="status_details_row_follow_up">Заплановано продовження</string>
     <string name="status_details_row_charging">Заплановано запуск на зарядці</string>
+    <string name="status_details_row_lookups">Заплановано запуск для пошуку</string>
     <string name="status_details_why_plugged">Запуску на зарядці не заплановано: телефон уже заряджається, а регулярний запуск і так відбудеться.</string>
     <string name="status_details_why_nothing">Наступний запуск не потрібен: роботи більше немає.</string>
     <string name="status_details_why_manual">Наступного запуску не заплановано: цей запущено тобою.</string>

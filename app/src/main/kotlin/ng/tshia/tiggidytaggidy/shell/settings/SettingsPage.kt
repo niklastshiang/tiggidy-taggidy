@@ -62,6 +62,7 @@ class PageActions(
     val checkLyrics: (Boolean) -> Unit = {},
     val interval: (CheckInterval) -> Unit = {},
     val manualMetered: (Boolean) -> Unit = {},
+    val lookupsMetered: (Boolean) -> Unit = {},
     /** The owner agreed to the download, at once or in the dialog. */
     val download: () -> Unit = {},
     val deleteModels: () -> Unit = {},

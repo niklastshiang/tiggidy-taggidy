@@ -182,6 +182,14 @@ class SettingsStore(
         get() = prefs.getBoolean(MANUAL_METERED_KEY, false)
         set(value) = prefs.edit { putBoolean(MANUAL_METERED_KEY, value) }
 
+    /**
+     * Whether the lookups of every run may use a network with a data limit, those the app starts by
+     * itself too (SPEC-work-offline 6); off until the owner turns it on.
+     */
+    var lookupsMetered: Boolean
+        get() = prefs.getBoolean(LOOKUPS_METERED_KEY, false)
+        set(value) = prefs.edit { putBoolean(LOOKUPS_METERED_KEY, value) }
+
     /** The grouping of new songs; anything unknown reads as [Grouping.DEFAULT]. */
     var grouping: Grouping
         get() =
@@ -372,6 +380,7 @@ class SettingsStore(
         const val MODE_HELD_KEY = "mode_held"
         const val NEWS_WANTED_KEY = "news_wanted"
         const val MANUAL_METERED_KEY = "manual_metered"
+        const val LOOKUPS_METERED_KEY = "lookups_metered"
     }
 }
 

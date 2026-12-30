@@ -66,9 +66,14 @@ class GenreMoodDue(
     /**
      * The songs; those that were there before the app only with [includeBacklog]. A mood still to
      * be heard counts whether or not the phone is plugged in (it is work left for a charging run,
-     * SPEC-genre-mood 3); with [withoutCharger] only the work that needs none is counted.
+     * SPEC-genre-mood 3); with [withoutCharger] only the work that needs none is counted, and with
+     * [withoutLookups] only the work that asks no service (SPEC-work-offline 3).
      */
-    fun songs(includeBacklog: Boolean = true, withoutCharger: Boolean = false): List<Uri> {
+    fun songs(
+        includeBacklog: Boolean = true,
+        withoutCharger: Boolean = false,
+        withoutLookups: Boolean = false,
+    ): List<Uri> {
         val genre = genreWanted()
         val mood = moodWanted()
         if (!genre && !mood) return emptyList()
@@ -77,7 +82,7 @@ class GenreMoodDue(
             .filter { includeBacklog || it.origin != Origin.BACKLOG }
             .filter { row ->
                 val recalled = memory.recall(row.uri, row.stamp)
-                (genre && genreDue(row, recalled.genre)) ||
+                (genre && genreDue(row, recalled.genre, !withoutLookups)) ||
                     (mood && moodDue(row, recalled.mood, listening))
             }
             .filterNot { leftAlone(it.uri, it.stamp) }
@@ -125,11 +130,12 @@ class GenreMoodDue(
         }
 
     /** A genre the bar misses, found and not written, or not asked yet for a recognised song. */
-    private fun genreDue(row: IndexedSong, field: Field): Boolean =
+    private fun genreDue(row: IndexedSong, field: Field, lookups: Boolean): Boolean =
         missesGenre(row.toDetails()) &&
             !there(row.uri, row.stamp, SuggestionItem.GENRE) &&
             (field.state == FieldState.Found ||
-                (field.state == FieldState.NotYet &&
+                (lookups &&
+                    field.state == FieldState.NotYet &&
                     identities(row.uri, row.stamp) is Recalled.Found))
 
     /** An empty mood, found and not written, or still to be heard while that can be done. */

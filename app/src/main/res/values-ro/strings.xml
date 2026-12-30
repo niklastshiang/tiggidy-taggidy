@@ -346,9 +346,15 @@
     </plurals>
     <string name="status_network_title">Continuă pe o rețea fără limită de date</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d piesă așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
-        <item quantity="few">%1$d piese așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
-        <item quantity="other">%1$d de piese așteaptă. Aplicația continuă de îndată ce există Wi-Fi.</item>
+        <item quantity="one">%1$d piesă așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce există Wi-Fi.</item>
+        <item quantity="few">%1$d piese așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce există Wi-Fi.</item>
+        <item quantity="other">%1$d de piese așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce există Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Continuă când există internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d piesă așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce telefonul este online.</item>
+        <item quantity="few">%1$d piese așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce telefonul este online.</item>
+        <item quantity="other">%1$d de piese așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce telefonul este online.</item>
     </plurals>
     <string name="status_both_title">Continuă la încărcător și pe o rețea fără limită de date</string>
     <string name="status_done_title">Totul e acordat</string>
@@ -1039,6 +1045,9 @@
     <string name="settings_work_metered">„Prelucrează acum” poate folosi datele mobile</string>
     <string name="settings_work_metered_off">Dezactivat: căutările așteaptă o rețea fără limită de date.</string>
     <string name="settings_work_metered_on">Activat: căutările din acea rulare pot folosi o rețea cu limită de date.</string>
+    <string name="settings_lookups_metered">Căutările automate pot folosi datele mobile</string>
+    <string name="settings_lookups_metered_off">Dezactivat: când pornește singură, aplicația caută doar pe o rețea fără limită de date.</string>
+    <string name="settings_lookups_metered_on">Activat: versurile, etichetele și coperțile se caută și prin datele mobile.</string>
     <string name="settings_models_title">Modele de versuri</string>
     <string name="settings_model_aligner">Sincronizare (MMS)</string>
     <string name="settings_model_separation">Separarea vocii (HTD_16k)</string>
@@ -1110,6 +1119,7 @@
     <string name="status_details_job_periodic">Verificare periodică</string>
     <string name="status_details_job_follow_up">Continuare</string>
     <string name="status_details_job_charging">Rulare la încărcător</string>
+    <string name="status_details_job_lookups">Rulare pentru căutări</string>
     <string name="status_details_job_not_queued">Nimic planificat</string>
     <string name="status_details_job_enqueued">Așteaptă să pornească</string>
     <string name="status_details_job_running">În curs</string>
@@ -1152,6 +1162,7 @@
     <string name="status_details_row_manual">Pornită de tine</string>
     <string name="status_details_row_follow_up">Rulare de continuare planificată</string>
     <string name="status_details_row_charging">Rulare la încărcător planificată</string>
+    <string name="status_details_row_lookups">Rulare pentru căutări planificată</string>
     <string name="status_details_why_plugged">Nicio rulare la încărcător planificată: telefonul se încarcă deja, iar rularea periodică vine oricum.</string>
     <string name="status_details_why_nothing">Nu e nevoie de altă rulare: nu mai e nimic de făcut.</string>
     <string name="status_details_why_manual">Nicio altă rulare planificată: pe aceasta ai pornit-o tu.</string>

@@ -135,6 +135,8 @@ data class SettingsState(
     /** The switch "Make large covers smaller" and the size chosen for it. */
     val coverShrink: Boolean = false,
     val coverLimit: CoverLimit = CoverLimit.DEFAULT,
+    /** The switch "Automatic lookups may use mobile data". */
+    val lookupsMetered: Boolean = false,
 ) {
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
@@ -292,5 +294,6 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         manualMetered = input.settings.manualMetered,
         coverShrink = input.settings.coverShrink,
         coverLimit = input.settings.coverLimit,
+        lookupsMetered = input.settings.lookupsMetered,
     )
 }

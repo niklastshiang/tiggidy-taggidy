@@ -84,6 +84,10 @@ class LibraryRun(
      * or the owner asks again (SPEC-status 2a, review fix F15).
      */
     private val leftAlone: () -> Collection<Uri> = { emptyList() },
+    /** Whether the run's lookups may use the network there is (SPEC-work-offline 2). */
+    private val network: LookupNetwork = LookupNetwork.Open,
+    /** The songs of [moreToDo], and others, with work that needs no lookup now. */
+    private val workWithoutLookups: () -> Collection<Uri> = { emptyList() },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -105,8 +109,10 @@ class LibraryRun(
      * away. Once one was, such a song is skipped, and only [NOT_READY_IN_A_ROW] in a row end the
      * run. A service that does not answer is no reason for it (the sink skips or finishes the song
      * and the services' doors close, SPEC-pipeline "A service that does not answer"), so the songs
-     * behind do not wait for it. [newRun] is called here at the start of a run that is no
-     * continuation, so the doors are half open again (a probe each); a continuation keeps them.
+     * behind do not wait for it. Nor is a lookup that waits for a network: the song is worked on
+     * without it and waits for the run that has one (SPEC-work-offline 3). [newRun] is called here
+     * at the start of a run that is no continuation, so the doors are half open again (a probe
+     * each); a continuation keeps them.
      */
     suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
         lock.withLock {
@@ -122,17 +128,10 @@ class LibraryRun(
             // over and has no notification. (A manual run that finds the charge too low ends the
             // same way a moment later: its notification is gone with the run, Claude's choice.)
             progress.looking(tally.ended, manual || pluggedIn())
+            network.begin(manual)
             try {
                 index.refresh().let { tell(it.songs, it.gone) }
-                if (!continuation) {
-                    // A song the job leaves alone has no other work either: only its damage check
-                    // reads it (SPEC-status 2a, review fix F15).
-                    val alone = leftAlone().toSet()
-                    val more = moreToDo().filterNot { it in alone }
-                    queue.requeueSkipped(except = notDue().toSet() - more.toSet())
-                    queue.requeueDone(more)
-                    queue.skipQueued(alone)
-                }
+                if (!continuation) queueWhatIsDue()
                 queue.forgetOrphanedMemory()
                 returnWaitingWithGrant()
                 if (!plugged()) return RunOutcome.QueuedOnly
@@ -146,6 +145,28 @@ class LibraryRun(
                 progress.clear()
             }
         }
+
+    /**
+     * Queues the songs with work this run can do. While a lookup may not be made, a song with
+     * nothing else due is not read again and again: it waits for a network (SPEC-work-offline 3).
+     */
+    private fun queueWhatIsDue() {
+        // A song the job leaves alone has no other work either: only its damage check reads it
+        // (SPEC-status 2a, review fix F15).
+        val alone = leftAlone().toSet()
+        val due = moreToDo().filterNot { it in alone }
+        val asks = network.mayAsk()
+        val more = if (asks) due else workWithoutLookups().filterNot { it in alone }
+        queue.requeueSkipped(except = notDue().toSet() - more.toSet())
+        queue.requeueDone(more)
+        if (asks) {
+            queue.returnFromNetwork()
+        } else {
+            queue.returnFromNetwork(only = more)
+            queue.waitForNetwork(due - more.toSet())
+        }
+        queue.skipQueued(alone)
+    }
 
     /**
      * What the run has taken from the queue: [done] ended `DONE` in this run, [ended] ended `DONE`
@@ -276,6 +297,11 @@ class LibraryRun(
                 }
                 SinkResult.SKIPPED -> {
                     if (queue.end(song, QueueState.SKIPPED, seen, restarted)) tally.ended++
+                }
+                SinkResult.WAITS_FOR_NETWORK -> {
+                    if (queue.end(song, QueueState.WAITING_FOR_NETWORK, seen, restarted)) {
+                        tally.ended++
+                    }
                 }
                 SinkResult.IO_ERROR -> {
                     ioErrors += song

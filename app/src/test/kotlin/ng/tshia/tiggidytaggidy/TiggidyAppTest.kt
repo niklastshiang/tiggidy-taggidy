@@ -41,7 +41,7 @@ class TiggidyAppTest {
     }
 
     @Test
-    fun theStartOfTheAppAsksForOneCatchUpRunWithoutATriggerOnTheNetworkRuleAndKeepsTheTime() {
+    fun theStartOfTheAppAsksForOneCatchUpRunWithoutATriggerOrANetworkAndKeepsTheTime() {
         // library-43: the app's own start, the one call of TiggidyApp.onCreate. The call runs off
         // the main thread: the test waits for its end.
         runBlocking { app.catchUpJob.join() }
@@ -53,7 +53,7 @@ class TiggidyAppTest {
         assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
         assertTrue(LibraryScheduler.MANUAL_TAG !in info.tags)
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
-        assertEquals(androidx.work.NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertEquals(androidx.work.NetworkType.NOT_REQUIRED, info.constraints.requiredNetworkType)
         assertTrue(
             app.getSharedPreferences("catch_up", android.content.Context.MODE_PRIVATE)
                 .getLong("last_asked", 0L) > 0L,

@@ -23,6 +23,9 @@ enum class JournalFollowUp {
 
     /** A run that waits for the charger. */
     CHARGING,
+
+    /** A run for the lookups, which waits for a network (SPEC-work-offline 4). */
+    NETWORK,
 }
 
 /** Why no run was queued, when none was (SPEC-status 9). */

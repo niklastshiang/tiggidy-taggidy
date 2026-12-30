@@ -436,7 +436,7 @@ fun tagsAndCover(
                 today,
                 lookUp = { breaker.guardingFingerprints(acoustIdLookUp(context)) },
                 suggest = breaker.guardingSuggestions(musicBrainz::suggest),
-                acoustIdDown = { breaker.reasonClosed(Service.ACOUSTID) },
+                acoustIdDown = { breaker.reasonNotAsked(Service.ACOUSTID) },
                 answered = answeredSyncs(differs),
             ),
         identities = identities,

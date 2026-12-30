@@ -112,13 +112,17 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
             )
         is StatusCardState.WaitingForNetwork ->
             StatusText(
-                resources.getString(R.string.status_network_title),
+                resources.getString(
+                    if (state.offline) R.string.status_offline_title
+                    else R.string.status_network_title,
+                ),
                 resources.getQuantityString(
-                    R.plurals.status_network_text,
+                    if (state.offline) R.plurals.status_offline_text
+                    else R.plurals.status_network_text,
                     state.songs,
                     state.songs,
                 ),
-                button = null,
+                button = StatusButton.WORK_NOW.takeIf { state.tapHelps },
             )
         is StatusCardState.Done ->
             StatusText(
