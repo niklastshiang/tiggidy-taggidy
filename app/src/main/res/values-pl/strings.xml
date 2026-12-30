@@ -1774,6 +1774,9 @@
     <string name="news_12_0_3_text">Aplikacja rozpoznaje je po brzmieniu i pokazuje w części „Propozycje”. Ty decydujesz, który plik zostaje. Drugi trafia do kosza Androida.</string>
     <string name="news_12_0_4_title">Znajdź ustawienie</string>
     <string name="news_12_0_4_text">Dotknij lupy w ustawieniach i wpisz, czego szukasz. Zmienisz to od razu na miejscu.</string>
+    <string name="news_12_1_catcher">Cienko czy grubo</string>
+    <string name="news_12_1_1_title">Tekst tak gruby, jak lubisz</string>
+    <string name="news_12_1_1_text">Tekst ma teraz trzy grubości: Cienki, Średni lub Gruby. Wybierasz ją w ustawieniach, w części „Wygląd”.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

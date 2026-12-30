@@ -1679,6 +1679,9 @@
     <string name="news_12_0_3_text">L’app li riconosce dal suono e li mostra in “Suggerimenti”. Decidi tu quale file resta. L’altro va nel cestino di Android.</string>
     <string name="news_12_0_4_title">Trovare un’impostazione</string>
     <string name="news_12_0_4_text">Tocca la lente nelle impostazioni e scrivi che cosa cerchi. Puoi cambiarla subito lì.</string>
+    <string name="news_12_1_catcher">Dal sottile allo spesso</string>
+    <string name="news_12_1_1_title">Testo spesso quanto vuoi</string>
+    <string name="news_12_1_1_text">Ora il testo ha tre spessori: Sottile, Medio o Spesso. Lo scegli nelle impostazioni, in “Aspetto”.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v12.0"><strong>Dressed up, backed up</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v12.1"><strong>Through thick and thin</strong></a>
 </p>
 
 <p align="center">
@@ -188,6 +188,7 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 12.1 has not been tried on a phone yet:** the three weights of the text have only passed their tests.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
   release 10, the backup (saved, restored, undone, opened at a first start), the search and the new look, and, with three test files, a pair
   found, trashed and brought back unchanged. None of the phone's own music, video and lyrics files changed. Finding pairs in a whole collection and at the charger,
@@ -236,7 +237,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 12.0" below).
+  limits of the check were measured on a PC (see "Known in release 12.1" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -271,8 +272,9 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 12.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 12.1</b>: smaller things that are not fixed yet</summary>
 
+- With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
   announced was settled.
@@ -464,6 +466,7 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 12.1:** the thickness of the text in three steps
 - [x] **Release 12.0:** a backup of the settings and of what you decided about your songs, for a new phone; songs that are there twice found
   by their sound; a search in the settings; a new look
 - [x] **Release 11:** the app in eleven languages, with a way to report a mistake in the texts; artists with Cyrillic names under

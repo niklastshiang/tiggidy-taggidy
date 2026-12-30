@@ -187,3 +187,10 @@ from three proposals. The other languages speak of new clothes and packed bags, 
 backup, the songs that are there twice, the search in the settings. The second quotes "Backup" and the third "Suggestions"; `WordingTest` holds both
 in every language. The Easter egg is not named. Tests: `NewsEntriesTest.release12*`, `NewsLayoutTest.release12*` (German, font scale 1 and 2);
 pictures `*-twelve-*.png`.
+
+### Release 12.1's entry (2026-12-30)
+
+The catcher ("Through thick and thin", German "Durch dick und dünn") is the owner's choice of 2026-12-30 from three proposals. Dutch has the
+same saying; the other languages speak of thin and thick. One point, the text thickness; its text is the paragraph the owner saw, with "in
+the settings" added. It quotes "Look" and the names of the three steps; `WordingTest` holds all four in every language. Tests:
+`NewsEntriesTest.release12Point1*`, `NewsLayoutTest.release12Point1*` (German, font scale 1 and 2).

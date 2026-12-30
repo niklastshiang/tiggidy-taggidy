@@ -1584,6 +1584,9 @@
     <string name="news_12_0_3_text">Uygulama onları sesinden tanır ve “Öneriler” altında gösterir. Hangi dosyanın kalacağına sen karar verirsin. Diğeri Android’in çöp kutusuna gider.</string>
     <string name="news_12_0_4_title">Bir ayarı bul</string>
     <string name="news_12_0_4_text">Ayarlarda büyütece dokun ve aradığını yaz. Onu hemen orada değiştirebilirsin.</string>
+    <string name="news_12_1_catcher">İnceden kalına</string>
+    <string name="news_12_1_1_title">Yazı istediğin kadar kalın</string>
+    <string name="news_12_1_1_text">Yazının artık üç kalınlığı var: İnce, Orta veya Kalın. Ayarlarda “Görünüm” altında seçersin.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>
