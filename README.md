@@ -193,7 +193,9 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 14.0 has not been tried on a phone yet.** Its parts have passed their tests.
+- **Release 14.0 was tried on one phone**, a Pixel 6, on 2026-12-30, as a second app with a debug build: the update from release 13.0, pasted lyrics and their undo,
+  the words of another version, "Start now", the waiting times, the text thickness, and weeks, days and months opened and folded. Not tried: TalkBack by ear, a wait of
+  days on the card, the refusal of words that do not fit, languages other than German, and very large collections.
 - **Release 13.0 was tried on two phones**, first a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
   folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
   mode. It worked on test files only. On a Pixel 6 the same day:

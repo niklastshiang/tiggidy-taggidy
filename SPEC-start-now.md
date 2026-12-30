@@ -36,5 +36,5 @@ lines show; what a run does stays as it is.
 
 ## Open phone steps
 
-- [ ] The dialog without the charger on Wi-Fi, at the charger, and in flight mode.
+- [x] The dialog without the charger on Wi-Fi, at the charger, and in flight mode (Pixel 6, 2026-12-30). It closes when the phone changes between light and dark.
 - [ ] The name on the status card, in Settings under "Work", and read by TalkBack on the round button.

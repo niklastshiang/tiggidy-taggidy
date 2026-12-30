@@ -60,5 +60,5 @@ The text is not part of a backup (`SPEC-backup.md`): what was written is in the 
 
 ## Open
 
-- [ ] On the phone: paste a text for a song without lyrics, unplugged; one of another song; one with times; one without the models; undo.
+- [x] On the phone (Pixel 6, 2026-12-30): paste a text for a song without lyrics, unplugged; one of another song; one with times; one without the models; undo.
 - [ ] No native speaker has read the texts in the nine languages other than English and German.
