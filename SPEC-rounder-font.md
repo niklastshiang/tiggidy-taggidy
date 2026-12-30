@@ -44,6 +44,8 @@ title, the search field; they read it from `LocalNunito`.
 - Each button's name and its "Aa" are in the button's own family, with every step chosen in turn; each "Aa" fills more of its picture than the thinner one;
   in German and English at font scale 1 and 2 no name is cut. A screen reader finds the name only.
 - The chosen step is stored, reaches a text and a title at once, and arrives through a backup.
+- `PagesInEveryLanguageTest` looks at its pages at font scale 2 in bold. Every test was run once with bold as the default (2026-12-30): one text
+  was cut, the Italian "Ci sono suggerimenti in attesa" at font scale 2 in the studio view, and is "Suggerimenti in attesa" now.
 - The existing layout tests in native graphics, German and at font scale 2, run in Nunito as they are.
 - On the phone: the list, a song, the settings and the search, light and dark, before the release.
 

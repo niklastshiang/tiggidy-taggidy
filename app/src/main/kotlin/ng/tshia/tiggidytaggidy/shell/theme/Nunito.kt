@@ -36,7 +36,7 @@ enum class TextThickness(drawn: (Int) -> Int) {
 
     companion object {
         /** The thickness before the owner chooses one. */
-        val DEFAULT = BOLD
+        val DEFAULT = MEDIUM
     }
 }
 
