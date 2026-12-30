@@ -31,7 +31,7 @@ Origin: the owner, 2026-12-30: "Wenn ich den Hauptordner erlaubt habe, brauche i
    songs left out by themselves. Below them "Leave out a folder" and, when something is left out that holds folders, "Take in a
    folder". Each is there only when there is a folder to choose. A folder without songs that is an exception is listed all the same.
 10. **Choosing** opens a sheet with the folders that can be chosen, by path, those directly in `Music` and `Download` first; an arrow shows
-    those in a folder. Several can be ticked. The folders in a ticked one disappear from the list: they go with it. The button says
+    those in a folder. Several can be ticked. The folders in a ticked one disappear from the list: they go with it, and its line says so. The button says
     how many folders it is about, and nothing changes before it. Closing the sheet changes nothing.
 11. **When the folders cannot be read**, the page says so, claims no number and offers no sheet (SPEC-leave-out 10). The switches and the
     exceptions still work.

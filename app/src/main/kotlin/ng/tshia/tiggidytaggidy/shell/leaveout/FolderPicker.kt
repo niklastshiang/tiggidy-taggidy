@@ -98,10 +98,11 @@ fun ColumnScope.FolderPicker(
 private fun Pick(row: PickRow, shape: Shape, onPick: () -> Unit, onOpen: () -> Unit) {
     val name = row.folder.path.folderName
     val songs = row.folder.songs
+    val count = pluralStringResource(R.plurals.leave_out_songs, songs, songs)
     Surfaced(shape, Modifier.toggleable(row.picked, role = Role.Checkbox) { onPick() }) {
         NameAndLine(
             name,
-            pluralStringResource(R.plurals.leave_out_songs, songs, songs),
+            if (row.withAll) stringResource(R.string.folders_all, count) else count,
             Modifier.weight(1f),
         )
         if (row.opens) {

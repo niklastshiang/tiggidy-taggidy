@@ -102,6 +102,14 @@ class LeaveOutStateTest {
     }
 
     @Test
+    fun onlyATickedFolderThatHoldsOthersSaysThatTheyGoWithIt() {
+        val folders = state().toLeaveOut
+        fun withAll(picked: Set<String>) = pickRows(folders, emptySet(), picked).map { it.withAll }
+        assertEquals(listOf(false, false, false), withAll(emptySet()))
+        assertEquals(listOf(true, false, false), withAll(setOf("Music/A/", "Music/b/")))
+    }
+
+    @Test
     fun aTickTakesTheTicksInItAway() {
         assertEquals(
             setOf("Music/A/", "Music/b/"),

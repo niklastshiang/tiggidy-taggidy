@@ -140,15 +140,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: The pictures of the folders, for the eye (goes before the merge)
-        if: ${{ !cancelled() && matrix.part == 'tests' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pictures
-          path: app/build/pictures/app-shell-156/
-          if-no-files-found: ignore
-          retention-days: 3
-
   secrets:
     runs-on: ubuntu-26.04
     steps:

@@ -90,12 +90,16 @@ fun leaveOutState(counts: Map<String, Int>?, choices: FolderChoices): LeaveOutSt
     )
 }
 
-/** One row of a sheet: whether it is [picked], and whether an arrow shows the folders in it. */
+/**
+ * One row of a sheet: whether it is [picked], whether an arrow shows the folders in it, and whether
+ * it is picked together with [folders in it][withAll], which the list no longer shows.
+ */
 data class PickRow(
     val folder: FolderChoice,
     val picked: Boolean,
     val opens: Boolean,
     val open: Boolean,
+    val withAll: Boolean,
 )
 
 /**
@@ -111,8 +115,10 @@ fun pickRows(folders: List<FolderChoice>, open: Set<String>, picked: Set<String>
     return folders
         .filter { (path) -> around.getValue(path).all { it in open && it !in picked } }
         .map { folder ->
-            val opens = folder.path in holding && folder.path !in picked
-            PickRow(folder, folder.path in picked, opens, opens && folder.path in open)
+            val holds = folder.path in holding
+            val isPicked = folder.path in picked
+            val opens = holds && !isPicked
+            PickRow(folder, isPicked, opens, opens && folder.path in open, holds && isPicked)
         }
 }
 
