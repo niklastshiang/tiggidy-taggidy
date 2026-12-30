@@ -387,6 +387,14 @@
     <string name="status_done_last">Última comprobación: %1$s.</string>
     <string name="status_done_next">Próxima comprobación %1$s.</string>
     <string name="status_done_never">La app aún no ha comprobado nada.</string>
+    <string name="status_break_title">Pausa breve</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d canción sigue esperando.</item>
+        <item quantity="many">%1$d canciones siguen esperando.</item>
+        <item quantity="other">%1$d canciones siguen esperando.</item>
+    </plurals>
+    <string name="status_break_next">Seguimos %1$s.</string>
+    <string name="status_break_new_song">Seguimos cuando llegue una canción nueva.</string>
     <string name="status_unknown_title">No se puede saber qué hace la app</string>
     <string name="status_unknown_text">Mira en «En marcha», en los ajustes.</string>
     <string name="status_work_now">Procesar ahora</string>

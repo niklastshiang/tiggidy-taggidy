@@ -387,6 +387,14 @@
     <string name="status_done_last">Dernière vérification : %1$s.</string>
     <string name="status_done_next">Prochaine vérification %1$s.</string>
     <string name="status_done_never">L’appli n’a pas encore vérifié.</string>
+    <string name="status_break_title">Petite pause</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d morceau attend encore.</item>
+        <item quantity="many">%1$d morceaux attendent encore.</item>
+        <item quantity="other">%1$d morceaux attendent encore.</item>
+    </plurals>
+    <string name="status_break_next">Reprise %1$s.</string>
+    <string name="status_break_new_song">Reprise à l’arrivée d’un nouveau morceau.</string>
     <string name="status_unknown_title">Impossible de dire ce que fait l’appli</string>
     <string name="status_unknown_text">Regarde sous « En ce moment » dans les réglages.</string>
     <string name="status_work_now">Traiter maintenant</string>

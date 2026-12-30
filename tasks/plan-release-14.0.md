@@ -13,4 +13,11 @@ interval of a day or more. At the charger the app asks earlier (after 15 minutes
   charger when that comes first. No wait changes.
 - [ ] On the phone: the card while a service does not answer, with a daily interval, at the charger and without it.
 
+## "Short break" instead of "Cannot tell what the app is doing" (`SPEC-status.md`, state 14)
+
+Asked for by the owner on 2026-12-30, who saw state 11 although the app could read everything; the text confirmed the same day ("Ja, so bauen").
+
+- [x] **app-shell-260**: a state of its own for songs left at the charger while nothing runs, with the time of the next run and the button, in eleven languages.
+- [ ] On the phone: the card at the charger, ten minutes after a service did not answer.
+
 Built in a cloud container without the Android SDK: CI is the check.

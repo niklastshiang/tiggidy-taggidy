@@ -414,6 +414,15 @@
     <string name="status_done_last">Ostatnie sprawdzenie: %1$s.</string>
     <string name="status_done_next">Następne sprawdzenie %1$s.</string>
     <string name="status_done_never">Aplikacja jeszcze niczego nie sprawdzała.</string>
+    <string name="status_break_title">Krótka przerwa</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d utwór jeszcze czeka.</item>
+        <item quantity="few">%1$d utwory jeszcze czekają.</item>
+        <item quantity="many">%1$d utworów jeszcze czeka.</item>
+        <item quantity="other">%1$d utworów jeszcze czeka.</item>
+    </plurals>
+    <string name="status_break_next">Ciąg dalszy %1$s.</string>
+    <string name="status_break_new_song">Ciąg dalszy, gdy pojawi się nowy utwór.</string>
     <string name="status_unknown_title">Nie wiadomo, co robi aplikacja</string>
     <string name="status_unknown_text">Zajrzyj do „Co się dzieje” w ustawieniach.</string>
     <string name="status_work_now">Przetwórz teraz</string>

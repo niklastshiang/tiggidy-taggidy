@@ -360,6 +360,13 @@
     <string name="status_done_last">Laatst gecontroleerd: %1$s.</string>
     <string name="status_done_next">Volgende controle %1$s.</string>
     <string name="status_done_never">De app heeft nog niets gecontroleerd.</string>
+    <string name="status_break_title">Korte pauze</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d nummer wacht nog.</item>
+        <item quantity="other">%1$d nummers wachten nog.</item>
+    </plurals>
+    <string name="status_break_next">Verder %1$s.</string>
+    <string name="status_break_new_song">Verder als er een nieuw nummer komt.</string>
     <string name="status_unknown_title">Wat de app doet, is niet te zeggen</string>
     <string name="status_unknown_text">Kijk bij ‘Wat er loopt’ in de instellingen.</string>
     <string name="status_work_now">Nu bewerken</string>

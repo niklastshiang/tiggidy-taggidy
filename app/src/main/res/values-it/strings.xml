@@ -387,6 +387,14 @@
     <string name="status_done_last">Ultimo controllo: %1$s.</string>
     <string name="status_done_next">Prossimo controllo %1$s.</string>
     <string name="status_done_never">L’app non ha ancora controllato.</string>
+    <string name="status_break_title">Breve pausa</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d brano aspetta ancora.</item>
+        <item quantity="many">%1$d brani aspettano ancora.</item>
+        <item quantity="other">%1$d brani aspettano ancora.</item>
+    </plurals>
+    <string name="status_break_next">Si riprende %1$s.</string>
+    <string name="status_break_new_song">Si riprende quando arriva un nuovo brano.</string>
     <string name="status_unknown_title">Impossibile dire cosa sta facendo l’app</string>
     <string name="status_unknown_text">Guarda sotto “In corso” nelle impostazioni.</string>
     <string name="status_work_now">Elabora ora</string>

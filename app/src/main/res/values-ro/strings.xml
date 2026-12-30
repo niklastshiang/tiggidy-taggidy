@@ -387,6 +387,14 @@
     <string name="status_done_last">Ultima verificare: %1$s.</string>
     <string name="status_done_next">Următoarea verificare: %1$s.</string>
     <string name="status_done_never">Aplicația nu a verificat încă nimic.</string>
+    <string name="status_break_title">Scurtă pauză</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d piesă mai așteaptă.</item>
+        <item quantity="few">%1$d piese mai așteaptă.</item>
+        <item quantity="other">%1$d de piese mai așteaptă.</item>
+    </plurals>
+    <string name="status_break_next">Continuăm %1$s.</string>
+    <string name="status_break_new_song">Continuăm când apare o piesă nouă.</string>
     <string name="status_unknown_title">Nu se poate spune ce face aplicația</string>
     <string name="status_unknown_text">Vezi în setări, la „Ce rulează”.</string>
     <string name="status_work_now">Prelucrează acum</string>

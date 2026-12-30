@@ -130,6 +130,12 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                 doneSentence(resources, state, time),
                 button = null,
             )
+        is StatusCardState.ShortBreak ->
+            StatusText(
+                resources.getString(R.string.status_break_title),
+                breakSentence(resources, state),
+                StatusButton.WORK_NOW,
+            )
         StatusCardState.CannotTell ->
             StatusText(
                 resources.getString(R.string.status_unknown_title),
@@ -172,6 +178,17 @@ private const val HALF_AN_HOUR = 30
 private const val HOURS_PER_DAY = 24
 private const val MINUTES_PER_DAY = 1_440
 private const val HALF_A_DAY = 720
+
+/** "12 songs still wait. The app goes on in about 4 hours."; without a time, with a new song. */
+private fun breakSentence(resources: Resources, state: StatusCardState.ShortBreak): String {
+    val songs = resources.getQuantityString(R.plurals.status_break_songs, state.songs, state.songs)
+    val next =
+        when (val minutes = state.nextInMinutes) {
+            null -> resources.getString(R.string.status_break_new_song)
+            else -> resources.getString(R.string.status_break_next, waitText(resources, minutes))
+        }
+    return "$songs $next"
+}
 
 /** "Last looked at 14:05. Next look in about 11 minutes."; without a time, "has not looked yet". */
 private fun doneSentence(

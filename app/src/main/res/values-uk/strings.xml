@@ -414,6 +414,15 @@
     <string name="status_done_last">Остання перевірка: %1$s.</string>
     <string name="status_done_next">Наступна перевірка %1$s.</string>
     <string name="status_done_never">Застосунок ще нічого не перевіряв.</string>
+    <string name="status_break_title">Коротка перерва</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d пісня ще чекає.</item>
+        <item quantity="few">%1$d пісні ще чекають.</item>
+        <item quantity="many">%1$d пісень ще чекають.</item>
+        <item quantity="other">%1$d пісень ще чекають.</item>
+    </plurals>
+    <string name="status_break_next">Продовження %1$s.</string>
+    <string name="status_break_new_song">Продовження, коли з’явиться нова пісня.</string>
     <string name="status_unknown_title">Невідомо, що робить застосунок</string>
     <string name="status_unknown_text">Подивись у налаштуваннях, розділ «Що відбувається».</string>
     <string name="status_work_now">Обробити зараз</string>

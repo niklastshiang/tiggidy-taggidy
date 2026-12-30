@@ -356,6 +356,13 @@
     <string name="status_done_last">Zuletzt nachgesehen um %1$s.</string>
     <string name="status_done_next">Nächster Blick %1$s.</string>
     <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
+    <string name="status_break_title">Kurze Pause</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d Song wartet noch.</item>
+        <item quantity="other">%1$d Songs warten noch.</item>
+    </plurals>
+    <string name="status_break_next">Weiter geht’s %1$s.</string>
+    <string name="status_break_new_song">Weiter geht’s, sobald ein neuer Song kommt.</string>
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
     <string name="status_unknown_text">Sieh unter „Was läuft“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt bearbeiten</string>

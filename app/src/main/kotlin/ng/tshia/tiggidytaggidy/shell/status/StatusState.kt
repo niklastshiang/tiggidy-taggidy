@@ -88,7 +88,7 @@ data class StatusFacts(
     /** The time of the retry that waits at the charger, while the phone is plugged in. */
     val retryAt: Long? = null,
 ) {
-    /** The next time a run asks a service that did not answer again: whichever comes first. */
+    /** The next run that goes on with the songs and asks a silent service again (7, 14). */
     val nextAskAt: Long?
         get() = listOfNotNull(nextLookAt, retryAt).minOrNull()
 }
@@ -165,6 +165,12 @@ sealed interface StatusCardState {
     /** State 10: [lastLooked] is null without a journal row; [nextInMinutes] only when said. */
     data class Done(val lastLooked: Long?, val nextInMinutes: Int?) : StatusCardState
 
+    /**
+     * State 14: [songs] have work left, the phone is plugged in and nothing runs or waits for a
+     * condition; [nextInMinutes]: the next run, only when said.
+     */
+    data class ShortBreak(val songs: Int, val nextInMinutes: Int?) : StatusCardState
+
     /** State 11. */
     data object CannotTell : StatusCardState
 }
@@ -199,6 +205,9 @@ object StatusResolver {
         if (refused > 0 && waitingForApp > 0) {
             return StatusCardState.SongsCannotBeWritten(waitingForApp)
         }
+        shortBreak(facts, songs, doors, now)?.let {
+            return it
+        }
         // "All in tune" also needs the count of the songs that wait for the app (W2).
         if (
             facts.runLock.isFalse() &&
@@ -213,6 +222,30 @@ object StatusResolver {
             )
         }
         return StatusCardState.CannotTell
+    }
+
+    /**
+     * State 14: songs are left and the phone is plugged in, but no run is going (a service that did
+     * not answer is let in again before the next run asks it). Every fact that could name another
+     * reason is read; one that is not leaves state 11.
+     */
+    private fun shortBreak(
+        facts: StatusFacts,
+        songs: Int?,
+        doors: Doors?,
+        now: Long,
+    ): StatusCardState.ShortBreak? {
+        val read =
+            listOf(
+                facts.waitingForApp,
+                facts.networkWaiting,
+                facts.lookups,
+                facts.jobWaits,
+                facts.continuationWaits,
+            )
+        if (songs == null || doors == null || read.any { it is Known.Unknown }) return null
+        if (!facts.pluggedIn.isTrue() || !facts.runLock.isFalse()) return null
+        return StatusCardState.ShortBreak(songs, minutes(facts.nextAskAt, now))
     }
 
     /** State 5, and 6 when the songs left wait for nothing but lookups that need no charger. */

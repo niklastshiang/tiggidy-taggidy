@@ -360,6 +360,13 @@
     <string name="status_done_last">Son kontrol: %1$s.</string>
     <string name="status_done_next">Sonraki kontrol %1$s.</string>
     <string name="status_done_never">Uygulama henüz hiçbir şeyi kontrol etmedi.</string>
+    <string name="status_break_title">Kısa bir ara</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d şarkı hâlâ bekliyor.</item>
+        <item quantity="other">%1$d şarkı hâlâ bekliyor.</item>
+    </plurals>
+    <string name="status_break_next">Devam: %1$s.</string>
+    <string name="status_break_new_song">Yeni bir şarkı gelince devam.</string>
     <string name="status_unknown_title">Uygulamanın ne yaptığı bilinmiyor</string>
     <string name="status_unknown_text">Ayarlarda “Çalışanlar” bölümüne bak.</string>
     <string name="status_work_now">Şimdi işle</string>

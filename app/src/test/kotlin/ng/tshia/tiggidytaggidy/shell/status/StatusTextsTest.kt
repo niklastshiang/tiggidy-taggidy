@@ -94,6 +94,34 @@ class StatusTextsTest {
         )
     }
 
+    @Test
+    fun theShortBreakSaysHowManySongsWaitAndWhenItGoesOn() {
+        assertEquals(
+            StatusText(
+                "Kurze Pause",
+                "12 Songs warten noch. Weiter geht’s in etwa 4 Stunden.",
+                StatusButton.WORK_NOW,
+            ),
+            de(StatusCardState.ShortBreak(12, 240)),
+        )
+        assertEquals(
+            "1 Song wartet noch. Weiter geht’s, sobald ein neuer Song kommt.",
+            de(StatusCardState.ShortBreak(1, null)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "Short break",
+                "12 songs still wait. The app goes on in about 4 hours.",
+                StatusButton.WORK_NOW,
+            ),
+            en(StatusCardState.ShortBreak(12, 240)),
+        )
+        assertEquals(
+            "1 song still waits. The app goes on when a new song comes.",
+            en(StatusCardState.ShortBreak(1, null)).sentence,
+        )
+    }
+
     private val states =
         listOf(
             StatusCardState.Paused,
@@ -114,6 +142,8 @@ class StatusTextsTest {
             StatusCardState.Done(1_000L, null),
             StatusCardState.Done(1_000L, 1),
             StatusCardState.Done(1_000L, 11),
+            StatusCardState.ShortBreak(1, null),
+            StatusCardState.ShortBreak(12, 240),
             StatusCardState.CannotTell,
             StatusCardState.StoppedAtLowBattery(18, 7),
             StatusCardState.StoppedAtLowBattery(18, 1),
@@ -316,6 +346,7 @@ class StatusTextsTest {
                 when (state) {
                     is StatusCardState.WaitingForCharger,
                     is StatusCardState.StoppedAtLowBattery,
+                    is StatusCardState.ShortBreak,
                     is StatusCardState.ServiceSilent -> StatusButton.WORK_NOW
                     is StatusCardState.WaitingForNetwork ->
                         StatusButton.WORK_NOW.takeIf { state.tapHelps }
