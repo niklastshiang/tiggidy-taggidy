@@ -17,8 +17,8 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
 
 ### Changed
 
-- **Finished at a glance:** a tick in place of the words "Meets the bar". The quality is grey until it has been measured, and only then does a
-  song count as finished. After the update some songs may therefore count as unfinished until the phone has been on the charger.
+- **Finished at a glance:** a tick in place of the words "Meets the bar". Where the app can measure the quality, it is grey until that is done, and only then does the
+  song count as finished (Opus, ALAC and WAV are judged by their format). After the update some songs may therefore count as unfinished until the phone has been on the charger.
 - **Folders:** `Music` and `Download` have one switch each and count with everything in them. Below are the exceptions. With `Music` off, single folders
   in it can be taken in.
 - **What the marks mean** comes up from the bottom edge like the news: a swipe up shows all of it, a swipe down takes it away.
@@ -31,6 +31,8 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
   with its switch in both positions, songs that wait for a network and go on by themselves, the taps on notifications, "What the marks mean", dark mode and the
   largest letters. The test app changed only its own test files.
 - Six smaller faults were found there and mended. The last one, the name of a service on the status card, has only passed its tests.
+- A review of the code before the release found five more, mended with tests and not tried on a phone. The weightiest: one server that could not be reached made the
+  app take the whole internet for gone and leave the other songs waiting.
 - Not tried on a phone: real mobile data, flight mode, TalkBack, and the update from release 12.
 
 ### Known

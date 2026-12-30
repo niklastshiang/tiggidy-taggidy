@@ -298,11 +298,13 @@ class Restore(
                 if (now == null) return@transaction emptyList()
                 leftOut.takeInFolder(folder)
                 steps.forget(StepKind.FOLDER, folder)
-                if (now in leftOut.taken()) {
-                    steps.add(RestoreStep(StepKind.FOLDER_IN, now, before = now))
+                // Also what was taken in inside it, as at the restore (SPEC-folders 13).
+                val taken = leftOut.taken().filter { it.startsWith(now) }
+                for (inside in taken) {
+                    steps.add(RestoreStep(StepKind.FOLDER_IN, inside, before = inside))
                 }
                 if (now !in leftOut.folders()) steps.add(RestoreStep(StepKind.FOLDER, now))
-                leftOut.leaveOutFolder(now)
+                leftOut.leaveOutFolder(now) + taken.flatMap(leftOut::forgetTaken)
             }
         releaseWhenSettled()
         return gone

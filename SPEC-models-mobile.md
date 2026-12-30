@@ -37,8 +37,9 @@ one switch that holds until it is turned off, not a permission per download.
 
 ## What it does not change
 
-- The library's job and its lookups: they have two switches of their own (`SPEC-work-offline.md` 6). Models that have just arrived are followed by a run also on
-  mobile data, because no run waits for a network any more (`SPEC-work-offline.md` 1); that run's lookups ask those two switches, not this one.
+- The library's job and its lookups: they have two switches of their own (`SPEC-work-offline.md` 6). The lyrics' models are followed by a run once they have arrived, also on
+  mobile data, because no run waits for a network any more (`SPEC-work-offline.md` 1); that run's lookups ask those two switches, not this one. The genre and mood models wait
+  for the next regular run.
 - Roaming is not told apart: it counts as mobile data.
 
 ## Tests

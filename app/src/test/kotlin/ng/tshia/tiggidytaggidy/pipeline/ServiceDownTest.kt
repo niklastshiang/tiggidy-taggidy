@@ -112,6 +112,7 @@ class ServiceDownTest {
     private var musicBrainzFailure: IOException? = null
     private var retryAfter: String? = null
     private var archiveUp = true
+    private var archiveFailure = "HTTP 503"
     private var lrclibAnswer: LookupResult = LookupResult.Answer(Found.Synced(lines))
     private var mode = WriteMode.AUTOMATIC
 
@@ -213,7 +214,7 @@ class ServiceDownTest {
                 override fun front(groupId: String, releaseId: String): FrontResult {
                     archiveRequests++
                     return if (archiveUp) FrontResult.Found(front)
-                    else FrontResult.TryLater("HTTP 503")
+                    else FrontResult.TryLater(archiveFailure)
                 }
 
                 override fun small(groupId: String) = FrontResult.NoneThere
@@ -395,6 +396,24 @@ class ServiceDownTest {
         // Asked once for the run, not at every song.
         assertEquals(1, archiveRequests)
         assertEquals(emptyList<Long>(), clock.sleeps)
+    }
+
+    @Test
+    fun anArchiveWhoseHostCannotBeFoundCostsTheSongsOnlyTheirCoverToo() {
+        musicBrainzUp = true
+        archiveUp = false
+        archiveFailure = "network: No route to host"
+        // None waits for a network, so none keeps the songs behind it from their turn.
+        assertEquals(List(3) { SinkResult.DONE }, run())
+        for (song in songs) {
+            val write = files.of(song).single()
+            assertEquals(lines, write.lyrics)
+            assertEquals(BasicTags(null, null, "LP", 1990u, 3u), write.basic)
+            assertNull(write.cover)
+            assertEquals(CoverRecalled.New, covers.recall(song.uri, stampOf(song)))
+        }
+        assertEquals(3, archiveRequests)
+        assertTrue(breaker.reasonClosed(Service.COVER_ARCHIVE) != null)
     }
 
     @Test

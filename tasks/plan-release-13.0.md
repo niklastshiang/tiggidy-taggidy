@@ -68,10 +68,15 @@ Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
       app had `Music` left out and its log was empty.
 - [x] **app-shell-204**: the card said "MusicBrainz genres hat nicht geantwortet"; it and a song's own lookup say the service's name in the app's language
       now (`SPEC-status.md`, F14). Not seen on the phone again.
+- [x] **app-shell-205**: the review of the code before the release (2026-12-30), each with tests: one host that cannot be found no longer holds up the other services and songs; an owner's
+      run for the lookups does not come back on battery every 15 minutes; the network rule is asked before every request of a lookup (`SPEC-work-offline.md` 2, 4); a song that also
+      has work for the charger is counted there (7); a folder named in place of a missing one after a restore is left out with what was taken in inside it. The documents were
+      compared with the code the same day.
 - [ ] Phone, still open: real mobile data and flight mode, TalkBack, the update from release 12. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
       `SPEC-work-offline.md`, `SPEC-studio-view.md`, `SPEC-app-shell.md` for the notifications), with the owner's agreement.
 - [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
 - [x] The owner's yes to the notes' first paragraph ("Passt", 2026-12-30).
-- [ ] Before the tag: the versions (ADR 0003), the lessons and the version's badge; the figure on "About" is counted up to 2026-12-30.
+- [x] The versions (ADR 0003) and the lessons, 2026-12-30.
+- [ ] Before the tag: the version's badge; the figure on "About" is counted up to 2026-12-30.
 
 Built in cloud containers without the Android SDK: CI is the check of every commit.

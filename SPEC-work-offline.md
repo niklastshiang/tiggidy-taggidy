@@ -14,13 +14,17 @@ condition of the automatic work. How it is built, the second switch and the text
    - a validated network with one: only with a switch of rule 6;
    - none, one that is not validated, or an answer that cannot be read: no.
 
-   A request that fails while the network went is no failure of the service. A run that finds that no host can be reached although the system
-   says there is a network asks nothing more. Neither ends the run.
+   The rule is asked again before each further request of one lookup (a redirect, a repeat after a wait), so a lookup under way does not go on over mobile data when
+   the Wi-Fi goes. A request that fails while the network went is no failure of the service. A run that finds that no host can be reached although the system
+   says there is a network asks nothing more. Neither ends the run. **One host that cannot be found is not "no host"**: it is a failure of its service, counted like
+   a timeout (the door closes after three in a row), and the other services and the songs behind go on. Only a second host that cannot be found, in a run in which no
+   service has answered yet, says that there is no internet (review of 2026-12-30: one unreachable picture server had held up every song behind it, in every run).
 3. **A song whose request waited** is worked on as far as it goes, what was found is written, nothing is remembered as "not found", and the song gets the queue state
    `WAITING_FOR_NETWORK`. It is not taken again while requests would still wait, except for work that needs none.
 4. **The run for the lookups** (`library-network`) is queued when a run ends with such songs. It waits for a network without a data limit (any network when rule 6 allows
    it) **and the charger**; after a run the owner started it is manual and waits for the network only, as such a run did before. One at a time; one that ends with songs still
-   waiting queues the next behind itself, 15 minutes later at the earliest.
+   waiting queues the next behind itself, 15 minutes later at the earliest. When a manual one had a network it may use and songs wait all the same, the next is an automatic
+   one: it would come back on battery every 15 minutes otherwise.
 5. **A song may be written twice**: first what the phone finds by itself, later what the lookups bring. Each write is a step of its own in the log and can be undone.
 6. **Two switches**, both off at first:
    - "“Work on songs now” may use mobile data" (`manual_metered`), as it is: for the runs the owner starts;
@@ -32,7 +36,8 @@ condition of the automatic work. How it is built, the second switch and the text
 7. **The status card** says that songs wait for the network only when songs do (`WAITING_FOR_NETWORK`) and the requests may not use the network there is:
    - with a switch of rule 6 on "for every run" only the lack of any network is left: "Back on with the internet";
    - on mobile data with the first switch on, the card has the button "Work on songs now", because a tap goes on at once;
-   - unplugged, "and a network without a data limit" is added only when every song left waits for it;
+   - unplugged, "and a network without a data limit" is added only when every song left waits for it, and for nothing else: a song that also has something to measure or
+     to time counts as work for the charger;
    - after a run the owner started, the run for the lookups needs no charger (4): when every song left waits for it, the card says that and not "at the charger"; when others
      are left too, the card for the charger counts only those and does not name lookups (`status_charger_only_text`). Found on the phone, 2026-12-30: the view behind the
      card said both that lookups go on with Wi-Fi and that they need the charger;

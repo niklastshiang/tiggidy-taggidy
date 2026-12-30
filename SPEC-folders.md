@@ -24,11 +24,11 @@ Origin: the owner, 2026-12-30: "Wenn ich den Hauptordner erlaubt habe, brauche i
 ## The screen
 
 7. **The tile and its page are called "Folders"**; the search finds them by "leave out", too. The tile's line: "Nothing left out", or
-   "Left out: 2 folders and 1 song", the exceptions and a switched off `Music` or `Download` counted.
+   "Left out: 2 folders and 1 song", a switched off `Music` or `Download` counted; folders taken in are not.
 8. **"Where the app works"**: `Music` and `Download`, each with a switch and no others. The line says how many songs the app works on
    and how many folders are left out in it; of one that is off, how many folders it takes from it, or the songs left out.
 9. **"Exceptions"**: the folders of rule 3, each with its songs and a button that turns it round ("Bring back", "Leave out"), then the
-   songs left out by themselves. Below them "Leave out a folder" and, when something is left out that holds folders, "Take in a
+   songs left out by themselves. Below them, when something is left out that holds folders, "Take in a folder", and then "Leave out a
    folder". Each is there only when there is a folder to choose. A folder without songs that is an exception is listed all the same.
 10. **Choosing** opens a sheet with the folders that can be chosen, by path, those directly in `Music` and `Download` first; an arrow shows
     those in a folder. Several can be ticked. The folders in a ticked one disappear from the list: they go with it, and its line says so. The button says

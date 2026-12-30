@@ -319,6 +319,34 @@ class StatusResolverTest {
     }
 
     @Test
+    fun songsThatWaitForANetworkAndTheChargerCountAsWorkForTheCharger() {
+        val base =
+            quiet.copy(
+                pluggedIn = Value(false),
+                jobWaits = Value(true),
+                workLeft = Value(5),
+                networkWaiting = Value(5),
+                networkAndCharger = Value(3),
+                lookups = Value(LookupsNow.WAIT),
+            )
+        assertEquals(StatusCardState.WaitingForCharger(5, alsoNetwork = false), resolve(base))
+        assertEquals(
+            StatusCardState.WaitingForCharger(3, alsoNetwork = false, lookupsGoOn = true),
+            resolve(base.copy(lookupsWithoutCharger = true)),
+        )
+        // Plugged in, the charger is there: only the network is waited for.
+        assertEquals(
+            StatusCardState.WaitingForNetwork(5),
+            resolve(base.copy(pluggedIn = Value(true))),
+        )
+        // Not known: as if there were none.
+        assertEquals(
+            StatusCardState.WaitingForCharger(5, alsoNetwork = true),
+            resolve(base.copy(networkAndCharger = Unknown)),
+        )
+    }
+
+    @Test
     fun everyUnknownFactInTurnGivesElevenNeverTenWhereDoneNeedsIt() {
         assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(runLock = Unknown)))
         assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(workLeft = Unknown)))

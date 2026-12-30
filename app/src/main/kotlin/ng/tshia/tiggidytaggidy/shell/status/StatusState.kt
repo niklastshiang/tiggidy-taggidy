@@ -66,8 +66,10 @@ data class StatusFacts(
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
-    /** The songs among [workLeft] that only wait for a lookup (SPEC-work-offline 3). */
+    /** The songs among [workLeft] that wait for a lookup (SPEC-work-offline 3). */
     val networkWaiting: Known<Int> = Known.Value(0),
+    /** The songs among [networkWaiting] that have work for the charger too. */
+    val networkAndCharger: Known<Int> = Known.Value(0),
     /**
      * The run for the lookups that waits is the owner's: it needs a network and no charger
      * (SPEC-work-offline 4). False also when the jobs cannot be read.
@@ -214,7 +216,8 @@ object StatusResolver {
         waiting: StatusCardState.WaitingForNetwork?,
     ): StatusCardState {
         // Songs with other work go on at the charger, whatever the network.
-        val others = songs - (waiting?.songs ?: 0)
+        val both = (facts.networkAndCharger as? Known.Value)?.value ?: 0
+        val others = songs - (waiting?.songs ?: 0) + both
         return when {
             waiting == null -> StatusCardState.WaitingForCharger(songs, alsoNetwork = false)
             !facts.lookupsWithoutCharger -> {
