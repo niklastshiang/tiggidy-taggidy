@@ -28,7 +28,7 @@ class SettingsFindTest {
                 FindTexts("Cover-Qualität", "Cover", listOf("Schon okay", "Ganz nett", "Riesig")),
             "metered" to
                 FindTexts(
-                    "„Jetzt bearbeiten“ darf mobile Daten nutzen",
+                    "„Jetzt loslegen“ darf mobile Daten nutzen",
                     "Arbeit",
                     words = "WLAN Internet",
                     below = listOf("An: mit Datenlimit", "Aus: ohne Datenlimit"),

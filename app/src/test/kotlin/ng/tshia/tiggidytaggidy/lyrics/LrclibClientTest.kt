@@ -124,6 +124,56 @@ class LrclibClientTest {
         assertEquals(2, fake.urls.size)
     }
 
+    private fun version(title: String, seconds: Int, text: String) =
+        """{"trackName":"$title","artistName":"Band","duration":$seconds,""" +
+            """"plainLyrics":"$text","syncedLyrics":"[00:09.00] $text"}"""
+
+    @Test
+    fun whenNothingElseIsFoundAnotherVersionInTheSearchGivesItsTextWithoutARequestMore() {
+        val search = "[${version("Song", 240, "far")},${version("Song (Extended Mix)", 200, "la")}]"
+        val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, search)))
+        assertEquals(
+            LookupResult.Answer(Found.OtherVersion("la")),
+            client(fake).lookup("Song", "Band", null, 180_000, null),
+        )
+        assertEquals(2, fake.urls.size)
+    }
+
+    @Test
+    fun aTitleWithAnAdditionIsAskedOnceMoreWithoutIt() {
+        val found = HttpReply(200, "[${version("Song", 240, "la")}]")
+        val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, "[]"), found))
+        assertEquals(
+            LookupResult.Answer(Found.OtherVersion("la")),
+            client(fake).lookup("Song (Radio Edit)", "Band", null, 180_000, null),
+        )
+        assertEquals(
+            "https://lrclib.net/api/search?track_name=Song&artist_name=Band",
+            fake.urls.last(),
+        )
+        assertEquals(3, fake.urls.size)
+    }
+
+    @Test
+    fun aRemixIsNoOtherVersion() {
+        val search = "[${version("Song (Some Remix)", 240, "la")}]"
+        val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, search)))
+        assertEquals(
+            LookupResult.Answer(Found.NotFound),
+            client(fake).lookup("Song", "Band", null, 180_000, null),
+        )
+    }
+
+    @Test
+    fun aFailureOfTheLastSearchIsTryLater() {
+        val fake =
+            Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, "[]"), HttpReply(502, "")))
+        assertEquals(
+            LookupResult.TryLater("HTTP 502", Found.NotFound),
+            client(fake).lookup("Song (Radio Edit)", "Band", null, 180_000, null),
+        )
+    }
+
     @Test
     fun nothingInTheSearchIsNotFound() {
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, "[]")))

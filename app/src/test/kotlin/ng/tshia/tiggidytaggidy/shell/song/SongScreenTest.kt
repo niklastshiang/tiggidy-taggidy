@@ -173,7 +173,7 @@ class SongScreenTest {
     @Test
     fun theStripOpensTheSheetOfMarksAndItClosesAgain() {
         show(songState(missingLyrics()))
-        val strip = hasClickLabel("What the marks mean")
+        val strip = hasClickLabel("Explain the marks")
         compose.onNode(strip).assertHeightIsAtLeast(48.dp)
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
         compose.onNode(strip).performClick()

@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.batteryPercent
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.isPluggedIn
 import ng.tshia.tiggidytaggidy.library.networkAndChargerWork
+import ng.tshia.tiggidytaggidy.library.songsWaitingForModels
 import ng.tshia.tiggidytaggidy.library.songsWithWorkLeft
 import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
@@ -72,6 +73,8 @@ class StatusSources(
     val networkWaiting: () -> Int = { 0 },
     /** The songs among [networkWaiting] that have work for the charger too. */
     val networkAndCharger: () -> Int = { 0 },
+    /** The songs among those with work left that only wait for the lyrics' models. */
+    val waitingForModels: () -> Int = { 0 },
     val now: () -> Long = System::currentTimeMillis,
 )
 
@@ -119,11 +122,16 @@ class StatusReader(private val sources: StatusSources) {
                     }
                 }
             }
-        val next =
-            (jobsOf(LibraryScheduler.PERIODIC_WORK) as? Known.Value)
+        val nextOf = { name: String ->
+            (jobsOf(name) as? Known.Value)
                 ?.value
                 ?.firstOrNull { it.state == JobState.ENQUEUED }
                 ?.nextScheduleMs
+                ?.takeIf { it > now }
+        }
+        val next = nextOf(LibraryScheduler.PERIODIC_WORK)
+        // The retry waits for the charger: its time says something only while the phone has one.
+        val retry = if (plugged.isTrue()) nextOf(LibraryScheduler.CHARGING_WORK) else null
         val lookupsWithoutCharger =
             (jobsOf(LibraryScheduler.LOOKUPS_WORK) as? Known.Value)?.value.orEmpty().any {
                 it.state == JobState.ENQUEUED && LibraryScheduler.MANUAL_TAG in it.tags
@@ -144,6 +152,7 @@ class StatusReader(private val sources: StatusSources) {
             mayAsk = known { sources.mayAsk() },
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
+            waitingForModels = known { sources.waitingForModels() },
             networkWaiting = known { sources.networkWaiting() },
             networkAndCharger = known { sources.networkAndCharger() },
             lookupsWithoutCharger = lookupsWithoutCharger,
@@ -151,7 +160,8 @@ class StatusReader(private val sources: StatusSources) {
             jobWaits = jobWaits,
             continuationWaits = continuation,
             lastLooked = known { sources.lastLooked() },
-            nextLookAt = next?.takeIf { it > now },
+            nextLookAt = next,
+            retryAt = retry,
         )
     }
 
@@ -228,6 +238,7 @@ fun realStatusSources(context: Context): StatusSources {
             SongQueue(database).networkWaitingUris(existingSongsStore(app).workOnExisting).size
         },
         networkAndCharger = { networkAndChargerWork(app, database) },
+        waitingForModels = { songsWaitingForModels(app, database) },
     )
 }
 

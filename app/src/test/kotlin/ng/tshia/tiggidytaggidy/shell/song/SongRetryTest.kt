@@ -43,11 +43,14 @@ import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.songsWithSuggestions
 import ng.tshia.tiggidytaggidy.tempo.Heard
@@ -215,6 +218,25 @@ class SongRetryTest {
         val after = state()
         assertEquals(LyricsLine.Queued, after.lyrics.line)
         assertFalse(after.rememberedMisses)
+    }
+
+    @Test
+    fun aTextSavedWithoutTimesStaysWhileTheFileHoldsItAndGoesOnceThatWasUndone() {
+        val texts = OwnersLyrics(db)
+        val index = SongIndex(db)
+        fun kept(inFile: String?, stamp: FileStamp = row.stamp): Boolean {
+            texts.save(song.uri, "one\n\ntwo")
+            texts.settle(song.uri, "one\n\ntwo", OwnTextState.KEPT)
+            index.put(row.copy(plainText = inFile, stamp = stamp))
+            assertEquals(StartedOver.Done(), startOver())
+            return texts.has(song.uri)
+        }
+        assertTrue("the file holds it", kept("one\n\ntwo"))
+        assertTrue("only the blank lines and the ends differ", kept("one \r\ntwo\n"))
+        assertFalse("undone, no lyrics", kept(null))
+        assertFalse("undone, the lyrics before", kept("others"))
+        val behind = row.stamp.copy(size = row.stamp.size + 1)
+        assertTrue("the index is behind, so nobody can tell", kept(null, behind))
     }
 
     @Test

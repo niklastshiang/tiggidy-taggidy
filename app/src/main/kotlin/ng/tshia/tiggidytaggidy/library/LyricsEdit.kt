@@ -13,6 +13,8 @@ import ng.tshia.tiggidytaggidy.core.writeExplicit
 import ng.tshia.tiggidytaggidy.core.writeGenre
 import ng.tshia.tiggidytaggidy.core.writeMood
 import ng.tshia.tiggidytaggidy.core.writeNames
+import ng.tshia.tiggidytaggidy.core.writeOwnPlainLyrics
+import ng.tshia.tiggidytaggidy.core.writeOwnSyncedLyrics
 import ng.tshia.tiggidytaggidy.core.writePlainLyrics
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
 import ng.tshia.tiggidytaggidy.core.writeTrackGain
@@ -45,6 +47,17 @@ fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit =
     when (lyrics) {
         is ReplacedLyrics.Synced -> replaceSyncedLyrics(descriptor.fd, lyrics.lines)
         is ReplacedLyrics.Plain -> writePlainLyrics(descriptor.fd, lyrics.text)
+    }
+}
+
+/**
+ * The edit that makes [lyrics], the owner's own text, the song's only lyrics (SPEC-own-lyrics 10):
+ * what other lyrics the file held goes; errors as in [syncedLyricsEdit].
+ */
+fun ownLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit = { descriptor ->
+    when (lyrics) {
+        is ReplacedLyrics.Synced -> writeOwnSyncedLyrics(descriptor.fd, lyrics.lines)
+        is ReplacedLyrics.Plain -> writeOwnPlainLyrics(descriptor.fd, lyrics.text)
     }
 }
 

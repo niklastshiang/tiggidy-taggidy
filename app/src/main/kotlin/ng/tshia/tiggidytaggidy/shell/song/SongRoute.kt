@@ -36,6 +36,7 @@ fun SongRoute(
     onTop: Boolean,
     modifier: Modifier = Modifier,
     onAssign: (() -> Unit)? = null,
+    onOwnText: (() -> Unit)? = null,
 ) {
     val widthPx = LocalResources.current.displayMetrics.widthPixels
     // Opened from the list, the row's small cover is at hand: the view's colours come from it.
@@ -58,6 +59,8 @@ fun SongRoute(
     val startingOver by controller.startingOver.collectAsState()
     val look by controller.lookState.collectAsState()
     val quiet by controller.quiet.collectAsState()
+    val ownTextKept by controller.ownTextKept.collectAsState()
+    val keepingOwnText by controller.keepingOwnText.collectAsState()
     val context = LocalContext.current
     var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
@@ -125,6 +128,15 @@ fun SongRoute(
                         ?.let { { controller.lookForSuggestions(widthPx) } },
                 quietSign = quiet,
                 onAssign = onAssign,
+                ownText =
+                    onOwnText?.let {
+                        OwnTextOffer(
+                            open = it,
+                            keep = { controller.keepWithoutTimes(widthPx) },
+                            keeping = keepingOwnText,
+                            kept = ownTextKept,
+                        )
+                    },
                 onLeaveOut =
                     controller.canLeaveOut
                         .takeIf { it }

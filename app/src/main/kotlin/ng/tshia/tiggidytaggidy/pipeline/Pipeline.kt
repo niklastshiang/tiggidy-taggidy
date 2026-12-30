@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
+import android.net.Uri
 import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
@@ -48,24 +49,24 @@ fun interface Lookup {
 
 /**
  * `pipeline` in the job (SPEC-pipeline): reads a song's tags, asks LRCLIB at most once (one lookup,
- * which may be up to four requests, SPEC-lyrics-artist-fallback), and writes synced lyrics or the
- * instrumental marker at once. A song that needs alignment is remembered as waiting and handed back
- * as skipped, so it does not stop the run; the foreground service aligns it. With the setting on,
- * LRCLIB's synced lyrics, once written, are also remembered for a check on the phone
- * ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next to a song is not read:
- * other apps' files are invisible to the app (library-9), and its own exist only next to tags it
- * wrote. What a single song throws is caught for that song, and an attempt is counted in the memory
- * before the step that can fail (SPEC-pipeline, "One song never stops the others"). After the
- * lyrics step (before it for a song without a title or an artist, which is then looked up as what
- * it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the cover
- * and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of that,
- * [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are asked
- * with the clean name, which goes into the same write. The write is made through [library]'s gate:
- * in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions. A service
- * that does not answer (LRCLIB, MusicBrainz, AcoustID, the Cover Art Archive) costs the song only
- * what depends on it: the rest is written, the missing part stays due and nothing is remembered as
- * not found, and the song is skipped, not stopped on (SPEC-pipeline, "A service that does not
- * answer").
+ * which may be up to five requests, SPEC-lyrics-artist-fallback and SPEC-lyrics-wider-search), and
+ * writes synced lyrics or the instrumental marker at once. A song that needs alignment is
+ * remembered as waiting and handed back as skipped, so it does not stop the run; the foreground
+ * service aligns it. With the setting on, LRCLIB's synced lyrics, once written, are also remembered
+ * for a check on the phone ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next
+ * to a song is not read: other apps' files are invisible to the app (library-9), and its own exist
+ * only next to tags it wrote. What a single song throws is caught for that song, and an attempt is
+ * counted in the memory before the step that can fail (SPEC-pipeline, "One song never stops the
+ * others"). After the lyrics step (before it for a song without a title or an artist, which is then
+ * looked up as what it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic
+ * tags, the cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before
+ * any of that, [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups
+ * are asked with the clean name, which goes into the same write. The write is made through
+ * [library]'s gate: in the manual mode (SPEC-suggestions 5) what it would write is kept as
+ * suggestions. A service that does not answer (LRCLIB, MusicBrainz, AcoustID, the Cover Art
+ * Archive) costs the song only what depends on it: the rest is written, the missing part stays due
+ * and nothing is remembered as not found, and the song is skipped, not stopped on (SPEC-pipeline,
+ * "A service that does not answer").
  */
 class Pipeline(
     private val library: SelfLibrary,
@@ -85,6 +86,10 @@ class Pipeline(
      * 5). Such a name is not cleaned again and such lyrics are not looked up again.
      */
     private val there: ItemsThere = NOTHING_THERE,
+    /**
+     * Whether the song's lyrics are the owner's own: the app brings no others (SPEC-own-lyrics).
+     */
+    private val ownText: (Uri) -> Boolean = { false },
     /** The songs whose lyrics wait for a service that did not answer, for the job's follow-up. */
     internal val lyricsLater: LyricsLater = LyricsLater(),
     /** Is told which step the song is at (SPEC-studio-view 3). */
@@ -148,9 +153,13 @@ class Pipeline(
         val early = if (recogniseFirst) pending.findNow(song) else null
         val known = (early as? ExtrasFound.Write)?.basic?.let { tags.filledWith(it) } ?: tags
         val identifyLater = early?.dueLater
-        val lyrics =
-            if (lyricsWanted() && there(song.uri, stamp, SuggestionItem.LYRICS)) {
-                // Kept as a suggestion or declined: nothing is looked up, nothing is aligned.
+        val lookedUp =
+            if (
+                lyricsWanted() &&
+                    (ownText(song.uri) || there(song.uri, stamp, SuggestionItem.LYRICS))
+            ) {
+                // The owner's own text, kept as a suggestion or declined: nothing is looked up,
+                // nothing is aligned.
                 LyricsPart(SinkResult.DONE)
             } else if (
                 lyricsWanted() && recogniseFirst && !known.canAsk() && identifyLater != null
@@ -167,6 +176,11 @@ class Pipeline(
                 LyricsPart(SinkResult.SKIPPED)
             }
         val found = early ?: pending.findNow(song)
+        // He may have pasted his text while LRCLIB or the services above were asked: then LRCLIB's
+        // answer is not written. The look at it is the last thing before the write.
+        val lyrics =
+            if (lookedUp.lines != null && ownText(song.uri)) LyricsPart(SinkResult.DONE)
+            else lookedUp
         val write = found as? ExtrasFound.Write
         // What a service did not answer for stays due and costs the song nothing else: what the
         // others found is written now (SPEC-pipeline, "A service that does not answer").
@@ -263,7 +277,11 @@ class Pipeline(
                     }
                 }
             step = decide(facts)
-            val found = step is Step.Write || step is Step.WriteInstrumental || step is Step.Align
+            val found =
+                step is Step.Write ||
+                    step is Step.WriteInstrumental ||
+                    step is Step.Align ||
+                    step is Step.AlignOther
             atWork.end(WorkStep.LYRICS, StepState.of(found, later = null))
         }
         return carryOut(song, stamp, remembered, step)
@@ -302,6 +320,7 @@ class Pipeline(
         return when (found) {
             is Found.Synced -> Found.Synced(cleanUp(found.lines, title, artist).lines)
             is Found.Plain -> Found.Plain(cleanUpText(found.text, title, artist).text)
+            is Found.OtherVersion -> Found.OtherVersion(cleanUpText(found.text, title, artist).text)
             Found.Instrumental,
             Found.NotFound -> found
         }
@@ -396,6 +415,7 @@ class Pipeline(
     /** Whether the lyrics step will ask LRCLIB, as far as the tags say it before anything else. */
     private fun asksForLyrics(song: Song, stamp: FileStamp, tags: SongTags, memory: Memory) =
         lyricsWanted() &&
+            !ownText(song.uri) &&
             !there(song.uri, stamp, SuggestionItem.LYRICS) &&
             decide(factsOf(tags, memory)) is Step.Lookup
 
@@ -429,6 +449,16 @@ class Pipeline(
             }
             is Step.Align -> {
                 memory.remember(song.uri, stamp, Memory.Waiting(step.text))
+                LyricsPart(SinkResult.SKIPPED)
+            }
+            is Step.AlignOther -> {
+                val misses =
+                    when (remembered) {
+                        is Memory.NoLyrics -> remembered.misses
+                        is Memory.WaitingOther -> remembered.misses
+                        else -> 0u
+                    }
+                memory.remember(song.uri, stamp, Memory.WaitingOther(step.text, misses))
                 LyricsPart(SinkResult.SKIPPED)
             }
             is Step.NothingFound -> {

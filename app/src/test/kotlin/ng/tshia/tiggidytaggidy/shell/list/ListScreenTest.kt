@@ -653,7 +653,7 @@ class ListScreenTest {
     @Test
     fun theStripAndItsLineHaveATapTargetOfTheirOwnAtLeast48dpHigh() {
         show(mainState().copy(progress = null))
-        val targets = compose.onAllNodes(hasClickLabel("What the marks mean"))
+        val targets = compose.onAllNodes(hasClickLabel("Explain the marks"))
         // Five songs on screen: 3 new, 2 more in the second group.
         assertTrue(targets.fetchSemanticsNodes().size >= 5)
         targets[0].assertHeightIsAtLeast(48.dp)
@@ -663,7 +663,7 @@ class ListScreenTest {
     @Test
     fun aTapOnTheStripOpensTheSheetOfThatSongAndDoesNotOpenTheSong() {
         show(mainState().copy(progress = null))
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].performClick()
         assertEquals(emptyList<Uri>(), opened)
         compose.onNodeWithText("What the marks mean").assertExists()
         compose.onAllNodesWithText("Teardrop").assertCountEquals(2)
@@ -724,7 +724,7 @@ class ListScreenTest {
                     existing = ExistingPart(false, ExistingSummary(1, 0, null), groups),
                 ),
         )
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].performClick()
         compose.onAllNodesWithText("One More Time").assertCountEquals(2)
         compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(2)
     }
@@ -733,7 +733,7 @@ class ListScreenTest {
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanSheetSpeaksGerman() {
         show(mainState().copy(progress = null))
-        compose.onAllNodes(hasClickLabel("Was die Markierungen bedeuten"))[0].performClick()
+        compose.onAllNodes(hasClickLabel("Markierungen erklären"))[0].performClick()
         compose.onNodeWithText("Was die Markierungen bedeuten").assertExists()
         compose.onNodeWithText("Legende").assertExists()
         compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
@@ -754,20 +754,20 @@ class ListScreenTest {
 
     private fun openSync(
         state: ListState = mainState().copy(progress = null),
-        button: String = "Work on songs now",
+        button: String = "Start now",
     ) {
         show(state)
         compose.onNodeWithContentDescription(button).performClick()
     }
 
     private fun openGermanSync(state: ListState = mainState().copy(progress = null)) =
-        openSync(state, "Jetzt bearbeiten")
+        openSync(state, "Jetzt loslegen")
 
     @Test
     fun theWorkButtonIsBesideTheBarAndOpensTheDialogWithoutStarting() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithText("Work on songs now").assertExists()
+        compose.onNodeWithText("Start now").assertExists()
         assertEquals(0, syncs)
     }
 
@@ -776,34 +776,33 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose
             .onNodeWithText(
-                "The app looks for new songs, looks up their lyrics, missing tags and covers, and times the lyrics of the songs that wait for it.",
-            )
-            .assertExists()
-        compose.onNodeWithText("3 songs are waiting for timing.").assertExists()
-        compose
-            .onNodeWithText(
-                "Timing a song takes about 5 minutes, also without the charger. That uses battery and warms the phone.",
+                "The app looks for new songs and fetches missing lyrics, tags and covers.",
             )
             .assertExists()
         compose
+            .onNodeWithText("3 songs are waiting for timing, about 5 minutes each.")
+            .assertExists()
+        compose
             .onNodeWithText(
-                "The app stops when the battery reaches 20 % and the phone is not charging.",
+                "Without the charger this uses battery. The app stops at 20 %;",
+                substring = true,
             )
             .assertExists()
+        compose.onAllNodesWithText("Wi-Fi", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("The lyrics models", substring = true).assertCountEquals(0)
     }
 
     @Test
     fun oneWaitingSongIsInTheSingular() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 1))
-        compose.onNodeWithText("1 song is waiting for timing.").assertExists()
+        compose.onNodeWithText("1 song is waiting for timing, about 5 minutes.").assertExists()
     }
 
     @Test
-    fun withNoSongWaitingTheDialogSaysSoInsteadOfACount() {
+    fun withNoSongWaitingTheDialogSaysNothingAboutTiming() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 0))
-        compose.onNodeWithText("No song is waiting for timing yet.").assertExists()
-        compose.onAllNodesWithText("are waiting for timing", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("The app looks for new songs", substring = true).assertExists()
+        compose.onAllNodesWithText("for timing, about", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -812,7 +811,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, notices = listOf(models)))
         compose
             .onNodeWithText(
-                "The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.",
+                "Nothing will be timed: the lyrics models are not downloaded.",
             )
             .assertExists()
     }
@@ -830,7 +829,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, lyricsWanted = false))
         compose
             .onNodeWithText(
-                "Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.",
+                "The app looks for new songs and fetches missing tags and covers. Synced lyrics are switched off in the bar.",
             )
             .assertExists()
     }
@@ -840,7 +839,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "BPM and quality are checked only while the phone is charging. Without the charger they are left out.",
+                "Without the charger this uses battery. The app stops at 20 %; BPM and quality are left out.",
             )
             .assertExists()
     }
@@ -851,7 +850,7 @@ class ListScreenTest {
         compose.onAllNodesWithText("BPM and", substring = true).assertCountEquals(0)
         compose
             .onNodeWithText(
-                "The quality is checked only while the phone is charging. Without the charger it is left out.",
+                "Without the charger this uses battery. The app stops at 20 %; the quality check is left out.",
             )
             .assertExists()
     }
@@ -862,12 +861,10 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.",
+                "At 20 % battery or less, without the charger, the app only looks for new songs.",
             )
             .assertExists()
-        compose
-            .onAllNodesWithText("The app stops when the battery", substring = true)
-            .assertCountEquals(0)
+        compose.onAllNodesWithText("The app stops at", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -882,7 +879,7 @@ class ListScreenTest {
         openGermanSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "BPM und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.",
+                "Ohne Ladegerät kostet das Akku. Bei 20 % hört die App auf; BPM und Qualität bleiben aus.",
             )
             .assertExists()
     }
@@ -893,7 +890,7 @@ class ListScreenTest {
         openGermanSync(mainState().copy(progress = null, bpmWanted = false))
         compose
             .onNodeWithText(
-                "Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.",
+                "Ohne Ladegerät kostet das Akku. Bei 20 % hört die App auf; die Qualität bleibt aus.",
             )
             .assertExists()
     }
@@ -905,7 +902,7 @@ class ListScreenTest {
         openGermanSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und getaktet wird auch nichts.",
+                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs.",
             )
             .assertExists()
     }
@@ -929,13 +926,13 @@ class ListScreenTest {
                     lyricsWanted = false,
                 ),
         )
-        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
+        compose.onNodeWithContentDescription("Jetzt loslegen").performClick()
         compose
             .onNodeWithText("Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.")
             .assertExists()
         compose
             .onNodeWithText(
-                "Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.",
+                "Die App sucht neue Songs und holt fehlende Tags und Cover. Synchronisierte Songtexte sind in der Messlatte ausgeschaltet.",
             )
             .assertExists()
     }
@@ -973,11 +970,11 @@ class ListScreenTest {
     fun theGermanDialogSpeaksGerman() {
         val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, false))
         show(mainState().copy(progress = null, notices = listOf(models), waitingForAlignment = 2))
-        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
-        compose.onNodeWithText("2 Songs warten auf die Taktung.").assertExists()
+        compose.onNodeWithContentDescription("Jetzt loslegen").performClick()
         compose
-            .onNodeWithText("Bei 20 % Akku hört die App auf, wenn das Handy nicht lädt.")
+            .onNodeWithText("2 Songs warten auf die Taktung, etwa 5 Minuten pro Song.")
             .assertExists()
+        compose.onNodeWithText("Bei 20 % hört die App auf", substring = true).assertExists()
         compose
             .onNodeWithText("Songtext-Modelle sind nicht heruntergeladen", substring = true)
             .assertExists()
@@ -1090,7 +1087,7 @@ class ListScreenTest {
         // Both keep the strip's own target and every text.
         compose.onNodeWithText("The Weeknd").assertExists()
         compose.onNodeWithText("Daft Punk").assertExists()
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].assertHeightIsAtLeast(48.dp)
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[0].assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -1098,7 +1095,7 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithText("Blinding Lights").clickTopLeft()
         assertEquals(listOf(TestRows.uri(2)), opened)
-        compose.onAllNodes(hasClickLabel("What the marks mean"))[1].performClick()
+        compose.onAllNodes(hasClickLabel("Explain the marks"))[1].performClick()
         compose.onNodeWithText("Legend").assertExists()
     }
 

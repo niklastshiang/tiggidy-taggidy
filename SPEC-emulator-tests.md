@@ -33,7 +33,7 @@ One install, in this order; the first sets the app up.
 | | What | Limit |
 |---|---|---|
 | t1 | first start, by a command and not by the icon: permissions through Android's dialogs, the setup, the reading; the list counts every song and never says that there are none | 300 s for the reading |
-| t2 | "Work on songs now", then home for 1, 5 and 20 s; each time the list is back, and the app is there once, not stacked on itself (F24) | 10 s |
+| t2 | "Start now", then home for 1, 5 and 20 s; each time the list is back, and the app is there once, not stacked on itself (F24) | 10 s |
 | t3 | the process ended, a cold start; the list is there and never says that there are none | 30 s |
 | t4 | search one of the 750, open it, back to the list | 10 s a screen |
 | t5 | a song arrives while the app is away, for a second only, so that the list still looks through the songs (F25); it is listed on return, the count of the others stays | 45 s |

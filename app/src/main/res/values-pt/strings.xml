@@ -385,15 +385,19 @@
     <string name="status_both_title">Continua com o carregador e numa rede sem limite de dados</string>
     <string name="status_done_title">Tudo afinado</string>
     <string name="status_done_last">Última verificação: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Próxima verificação daqui a cerca de %1$d minuto.</item>
-        <item quantity="many">Próxima verificação daqui a cerca de %1$d minutos.</item>
-        <item quantity="other">Próxima verificação daqui a cerca de %1$d minutos.</item>
-    </plurals>
+    <string name="status_done_next">Próxima verificação %1$s.</string>
     <string name="status_done_never">A app ainda não verificou nada.</string>
+    <string name="status_break_title">Pausa curta</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d música ainda espera.</item>
+        <item quantity="many">%1$d músicas ainda esperam.</item>
+        <item quantity="other">%1$d músicas ainda esperam.</item>
+    </plurals>
+    <string name="status_break_next">Continuamos %1$s.</string>
+    <string name="status_break_new_song">Continuamos quando chegar uma música nova.</string>
     <string name="status_unknown_title">Não é possível saber o que a app está a fazer</string>
     <string name="status_unknown_text">Vê em “Em curso”, nas definições.</string>
-    <string name="status_work_now">Tratar agora</string>
+    <string name="status_work_now">Começar agora</string>
     <string name="status_stopped_title">Parada com %1$d %% de bateria</string>
     <plurals name="status_stopped_text">
         <item quantity="one">%1$d música ainda espera. Liga o telemóvel ao carregador ou inicia de novo.</item>
@@ -406,13 +410,23 @@
         <item quantity="many">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
         <item quantity="other">%1$d músicas esperam uma resposta. A app volta a perguntar na próxima verificação, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">daqui a cerca de %1$d minuto</item>
         <item quantity="many">daqui a cerca de %1$d minutos</item>
         <item quantity="other">daqui a cerca de %1$d minutos</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">daqui a cerca de %1$d hora</item>
+        <item quantity="many">daqui a cerca de %1$d horas</item>
+        <item quantity="other">daqui a cerca de %1$d horas</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">daqui a cerca de %1$d dia</item>
+        <item quantity="many">daqui a cerca de %1$d dias</item>
+        <item quantity="other">daqui a cerca de %1$d dias</item>
+    </plurals>
     <string name="status_asks_charging">quando o telemóvel carregar</string>
-    <string name="status_asks_other">quando chegar uma música nova ou tocares em “Tratar agora”</string>
+    <string name="status_asks_other">quando chegar uma música nova ou tocares em “Começar agora”</string>
     <string name="status_access_title">A pedir acesso de escrita</string>
     <plurals name="status_access_text">
         <item quantity="one">A app pede ao Android acesso de escrita para %1$d música.</item>
@@ -658,6 +672,8 @@
     <string name="row_lyrics_failed">Letra: falhou</string>
     <string name="row_lyrics_queued">Letra: em fila</string>
     <string name="row_lyrics_taken_back">Letra: deixada em paz depois de anular</string>
+    <string name="row_own_text_misfit">Letra: o teu texto não corresponde</string>
+    <string name="row_own_text_cannot">Letra: sem tempos para o teu texto</string>
     <string name="last_run_button">Anular a última execução</string>
     <string name="last_run_title">Anular a última execução?</string>
     <plurals name="last_run_text">
@@ -710,32 +726,31 @@
     <string name="song_gap">Em falta</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Tamanho desconhecido</string>
-    <string name="sync_button">Tratar agora</string>
-    <string name="sync_title">Tratar agora</string>
-    <string name="sync_what">A app procura músicas novas, as suas letras e as etiquetas e capas em falta, e sincroniza as letras das músicas em espera.</string>
+    <string name="sync_button">Começar agora</string>
+    <string name="sync_title">Começar agora</string>
+    <string name="sync_what">A app procura músicas novas e vai buscar as letras, etiquetas e capas em falta.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d música espera a sincronização.</item>
-        <item quantity="many">%1$d músicas esperam a sincronização.</item>
-        <item quantity="other">%1$d músicas esperam a sincronização.</item>
+        <item quantity="one">%1$d música espera a sincronização, cerca de 5 minutos.</item>
+        <item quantity="many">%1$d músicas esperam a sincronização, cerca de 5 minutos por música.</item>
+        <item quantity="other">%1$d músicas esperam a sincronização, cerca de 5 minutos por música.</item>
     </plurals>
-    <string name="sync_none">Ainda não há músicas à espera de sincronização.</string>
-    <string name="sync_cost">Sincronizar uma música demora cerca de 5 minutos, também sem carregador. Isso gasta bateria e aquece o telemóvel.</string>
-    <string name="sync_stop">A app para quando a bateria chega a %1$d %% e o telemóvel não está a carregar.</string>
-    <string name="sync_no_models">Os modelos de letras não estão transferidos. Sem eles não há sincronização; só se procuram músicas novas, letras, etiquetas e capas.</string>
+    <string name="sync_no_models">Nada será sincronizado: os modelos de letras não estão transferidos.</string>
     <string name="sync_no_battery">Nada será sincronizado: falta a definição de bateria “Sem restrições”.</string>
-    <string name="sync_no_lyrics">As letras sincronizadas estão desativadas nos critérios, por isso só se procuram músicas novas, as suas etiquetas e capas.</string>
-    <string name="sync_bpm">Os BPM e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
-    <string name="sync_bpm_loudness">Os BPM, o volume e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
-    <string name="sync_loudness">O volume e a qualidade só são verificados enquanto o telemóvel carrega. Sem carregador, são ignorados.</string>
-    <string name="sync_quality">A qualidade só é verificada enquanto o telemóvel carrega. Sem carregador, é ignorada.</string>
-    <string name="sync_low_battery">Com %1$d %% de bateria ou menos e sem carregador, a app só procura músicas novas. Não vai buscar letras, etiquetas nem capas e não sincroniza nada.</string>
-    <string name="sync_running">Estão a ser sincronizadas letras. Para parar, toca em Cancelar no cartão de progresso ou na notificação.</string>
-    <string name="sync_running_hearing">A app está a ouvir uma música para saber o género. Para parar, toca em Cancelar no cartão de progresso ou na notificação.</string>
+    <string name="sync_no_lyrics">A app procura músicas novas e vai buscar as etiquetas e capas em falta. As letras sincronizadas estão desativadas nos critérios.</string>
+    <string name="sync_bpm">Sem carregador, isto gasta bateria. A app para aos %1$d %%; os BPM e a qualidade são ignorados.</string>
+    <string name="sync_bpm_loudness">Sem carregador, isto gasta bateria. A app para aos %1$d %%; os BPM, o volume e a qualidade são ignorados.</string>
+    <string name="sync_loudness">Sem carregador, isto gasta bateria. A app para aos %1$d %%; o volume e a qualidade são ignorados.</string>
+    <string name="sync_quality">Sem carregador, isto gasta bateria. A app para aos %1$d %%; a qualidade é ignorada.</string>
+    <string name="sync_low_battery">Com %1$d %% de bateria ou menos e sem carregador, a app só procura músicas novas.</string>
+    <string name="sync_running">Estão a ser sincronizadas letras. Para parar, toca em Cancelar no cartão de progresso.</string>
+    <string name="sync_running_hearing">A app está a ouvir uma música para saber o género. Para parar, toca em Cancelar no cartão de progresso.</string>
     <string name="sync_start">Iniciar</string>
-    <string name="sync_metered_off">A procura de letras, etiquetas e capas espera por uma rede sem limite de dados; as músicas à espera de sincronização começam já.</string>
-    <string name="sync_metered_on">A procura de letras, etiquetas e capas pode usar uma rede com limite de dados, porque o permitiste nas definições.</string>
+    <string name="sync_metered_off">Procura letras, etiquetas e capas assim que houver Wi-Fi.</string>
+    <string name="sync_metered_on">A procura usa dados móveis.</string>
+    <string name="sync_offline">Procura letras, etiquetas e capas assim que houver Internet.</string>
     <string name="dialog_close">Fechar</string>
     <string name="marks_title">O que significam as marcas</string>
+    <string name="marks_open">Explicar as marcas</string>
     <string name="marks_bar_sentence">Os critérios são tudo o que uma música precisa: os elementos que escolheste nas definições, em “Os teus critérios”. Uma música que os tem todos cumpre os critérios.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Em falta, a app pode preencher</string>
@@ -789,6 +804,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Mostrar menos linhas</string>
     <string name="song_lyrics_taken_back">Anulado. A app deixa esta música em paz.</string>
+    <string name="own_text_offer">Tens a letra? Cola-a e o telemóvel acrescenta os tempos.</string>
+    <string name="own_text_title">Colar a letra</string>
+    <string name="own_text_replace">Substituir a letra</string>
+    <string name="own_text_replace_hint">Cola o teu próprio texto para esta música.</string>
+    <string name="own_text_field">Letra</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d linha. “[Refrão]” não conta.</item>
+        <item quantity="many">%1$d de linhas. “[Refrão]” não conta.</item>
+        <item quantity="other">%1$d linhas. “[Refrão]” não conta.</item>
+    </plurals>
+    <string name="own_text_with_times">O texto já traz os seus tempos. São usados tal como estão.</string>
+    <string name="own_text_replaces">Substitui a letra no ficheiro. Podes anular isso.</string>
+    <string name="own_text_private">O texto fica no teu telemóvel.</string>
+    <string name="own_text_clipboard">Colar da área de transferência</string>
+    <string name="own_text_clipboard_empty">Não há texto na área de transferência.</string>
+    <string name="own_text_too_long">Este texto é demasiado longo para uma música.</string>
+    <string name="own_text_not_kept">Não foi possível guardar o texto. Ainda há espaço no telemóvel?</string>
+    <string name="own_text_save">Guardar e sincronizar</string>
+    <string name="own_text_save_timed">Guardar</string>
+    <string name="own_text_waiting">O teu texto espera pelos tempos</string>
+    <string name="own_text_waiting_hint">O telemóvel começa sozinho assim que puder. Para isso precisa dos modelos de letras.</string>
+    <string name="own_text_timing">O teu texto está a ser sincronizado</string>
+    <string name="own_text_misfit">O teu texto não corresponde ao canto</string>
+    <string name="own_text_misfit_hint">Por isso ficou sem tempos. Talvez seja de outra versão.</string>
+    <string name="own_text_cannot">O telemóvel não consegue sincronizar o teu texto</string>
+    <string name="own_text_cannot_hint">Podes alterá-lo ou guardá-lo sem tempos.</string>
+    <string name="own_text_change">Alterar o texto</string>
+    <string name="own_text_keep">Guardar sem tempos</string>
+    <string name="own_text_keep_not">Não foi possível guardar o texto: %1$s.</string>
     <string name="song_retry">Recomeçar</string>
     <string name="song_retry_hint">Esquece o que a app encontrou e não encontrou para esta música.</string>
     <string name="song_retry_title">Recomeçar com esta música?</string>
@@ -1076,7 +1120,7 @@
     <string name="settings_work_existing">Tratar também as músicas existentes</string>
     <string name="settings_work_existing_sub">As músicas novas vão sempre primeiro. Uma grande coleção de discos precisa de muitas noites a carregar.</string>
     <string name="settings_work_check">Verificar no telemóvel os tempos do LRCLIB</string>
-    <string name="settings_work_check_sub">Cerca de 5 minutos por música, só durante o carregamento ou com “Tratar agora”</string>
+    <string name="settings_work_check_sub">Cerca de 5 minutos por música, só durante o carregamento ou com “Começar agora”</string>
     <string name="settings_interval_title">Procurar músicas novas também com intervalo</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1084,7 +1128,7 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 dia</string>
     <string name="settings_interval_10080">1 sem.</string>
-    <string name="settings_work_metered">“Tratar agora” pode usar dados móveis</string>
+    <string name="settings_work_metered">“Começar agora” pode usar dados móveis</string>
     <string name="settings_work_metered_off">Desativado: as pesquisas esperam por uma rede sem limite de dados.</string>
     <string name="settings_work_metered_on">Ativado: as pesquisas dessa execução podem usar uma rede com limite de dados.</string>
     <string name="settings_work_metered_anyway">Desativado: estas pesquisas podem usar dados móveis na mesma, porque as automáticas podem.</string>
@@ -1211,11 +1255,7 @@
     <string name="status_details_job_network">À espera de uma rede sem limite de dados</string>
     <string name="status_details_job_both">À espera do carregador e de uma rede sem limite de dados</string>
     <string name="status_details_every">Intervalo: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">próxima daqui a cerca de %1$d minuto</item>
-        <item quantity="many">próxima daqui a cerca de %1$d minutos</item>
-        <item quantity="other">próxima daqui a cerca de %1$d minutos</item>
-    </plurals>
+    <string name="status_details_next_in">próxima %1$s</string>
     <string name="status_details_service">Sincronização e audição</string>
     <string name="status_details_service_busy">A trabalhar numa música</string>
     <string name="status_details_service_idle">Sem trabalho</string>
@@ -1733,7 +1773,7 @@
     <string name="news_9_1_title">Definições em mosaicos</string>
     <string name="news_9_1_text">Cada mosaico mostra com uma imagem e uma linha como essa parte está definida. Um toque abre-o.</string>
     <string name="news_9_2_title">Uma barra em baixo</string>
-    <string name="news_9_2_text">Músicas, Sugestões, Registo e Definições estão a um toque. “Tratar agora” é o botão ao lado.</string>
+    <string name="news_9_2_text">Músicas, Sugestões, Registo e Definições estão a um toque. “Começar agora” é o botão ao lado.</string>
     <string name="news_9_3_title">O registo</string>
     <string name="news_9_3_text">Dia a dia, mostra o que a app alterou nas tuas músicas, antes e depois.</string>
     <string name="news_9_4_title">Identifica tu uma música</string>
@@ -1783,6 +1823,17 @@
     <string name="news_13_0_4_text">Um visto assinala as músicas prontas. A qualidade do som fica a cinzento até ser medida.</string>
     <string name="news_13_0_5_title">Pastas mais simples</string>
     <string name="news_13_0_5_text">Music e Download têm um interruptor cada, com tudo o que contêm. As exceções juntas-as por baixo.</string>
+    <string name="news_14_0_catcher">Tens a letra?</string>
+    <string name="news_14_0_1_title">A tua própria letra</string>
+    <string name="news_14_0_1_text">Falta a letra a uma música? Abre-a, toca em “Colar a letra” e o telemóvel acrescenta os tempos.</string>
+    <string name="news_14_0_2_title">Procura mais a fundo</string>
+    <string name="news_14_0_2_text">Se a app não encontra a letra, experimenta a de outra versão. Só a guarda se condisser com a voz.</string>
+    <string name="news_14_0_3_title">Vamos a isso</string>
+    <string name="news_14_0_3_text">“Começar agora” é o novo nome do botão que põe a app a trabalhar. Diz-te em poucas palavras o que vai acontecer.</string>
+    <string name="news_14_0_4_title">Primeiro ver, depois escolher</string>
+    <string name="news_14_0_4_text">Cada espessura do texto mostra agora o seu aspeto, e “Grosso” é mais grosso.</string>
+    <string name="news_14_0_5_title">Acabaram-se os enigmas</string>
+    <string name="news_14_0_5_text">As esperas aparecem agora em horas ou dias, não em mil minutos. E numa pausa curta a app diz quando continua.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>

@@ -385,15 +385,19 @@
     <string name="status_both_title">Continuă la încărcător și pe o rețea fără limită de date</string>
     <string name="status_done_title">Totul e acordat</string>
     <string name="status_done_last">Ultima verificare: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Următoarea verificare: peste vreo %1$d minut.</item>
-        <item quantity="few">Următoarea verificare: peste vreo %1$d minute.</item>
-        <item quantity="other">Următoarea verificare: peste vreo %1$d de minute.</item>
-    </plurals>
+    <string name="status_done_next">Următoarea verificare: %1$s.</string>
     <string name="status_done_never">Aplicația nu a verificat încă nimic.</string>
+    <string name="status_break_title">Scurtă pauză</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d piesă mai așteaptă.</item>
+        <item quantity="few">%1$d piese mai așteaptă.</item>
+        <item quantity="other">%1$d de piese mai așteaptă.</item>
+    </plurals>
+    <string name="status_break_next">Continuăm %1$s.</string>
+    <string name="status_break_new_song">Continuăm când apare o piesă nouă.</string>
     <string name="status_unknown_title">Nu se poate spune ce face aplicația</string>
     <string name="status_unknown_text">Vezi în setări, la „Ce rulează”.</string>
-    <string name="status_work_now">Prelucrează acum</string>
+    <string name="status_work_now">Începe acum</string>
     <string name="status_stopped_title">Oprită la %1$d %% baterie</string>
     <plurals name="status_stopped_text">
         <item quantity="one">%1$d piesă încă așteaptă. Conectează telefonul sau pornește din nou.</item>
@@ -406,13 +410,23 @@
         <item quantity="few">%1$d piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
         <item quantity="other">%1$d de piese așteaptă un răspuns. Aplicația întreabă din nou la următoarea verificare, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">peste vreo %1$d minut</item>
         <item quantity="few">peste vreo %1$d minute</item>
         <item quantity="other">peste vreo %1$d de minute</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">peste vreo %1$d oră</item>
+        <item quantity="few">peste vreo %1$d ore</item>
+        <item quantity="other">peste vreo %1$d de ore</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">peste vreo %1$d zi</item>
+        <item quantity="few">peste vreo %1$d zile</item>
+        <item quantity="other">peste vreo %1$d de zile</item>
+    </plurals>
     <string name="status_asks_charging">când telefonul se încarcă</string>
-    <string name="status_asks_other">când apare o piesă nouă sau atingi „Prelucrează acum”</string>
+    <string name="status_asks_other">când apare o piesă nouă sau atingi „Începe acum”</string>
     <string name="status_access_title">Se cere acces la scriere</string>
     <plurals name="status_access_text">
         <item quantity="one">Aplicația cere de la Android acces la scriere pentru %1$d piesă.</item>
@@ -658,6 +672,8 @@
     <string name="row_lyrics_failed">Versuri: eroare</string>
     <string name="row_lyrics_queued">Versuri: în coadă</string>
     <string name="row_lyrics_taken_back">Versuri: lăsate în pace după „Desfă”</string>
+    <string name="row_own_text_misfit">Versuri: textul tău nu se potrivește</string>
+    <string name="row_own_text_cannot">Versuri: fără timpi pentru textul tău</string>
     <string name="last_run_button">Desfă ultima rulare</string>
     <string name="last_run_title">Desfaci ultima rulare?</string>
     <plurals name="last_run_text">
@@ -710,32 +726,31 @@
     <string name="song_gap">Lipsă</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Dimensiune necunoscută</string>
-    <string name="sync_button">Prelucrează acum</string>
-    <string name="sync_title">Prelucrează acum</string>
-    <string name="sync_what">Aplicația caută piese noi, versurile lor, etichetele și coperțile care lipsesc și sincronizează versurile pieselor care așteaptă.</string>
+    <string name="sync_button">Începe acum</string>
+    <string name="sync_title">Începe acum</string>
+    <string name="sync_what">Aplicația caută piese noi și aduce versurile, etichetele și coperțile care lipsesc.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d piesă așteaptă sincronizarea.</item>
-        <item quantity="few">%1$d piese așteaptă sincronizarea.</item>
-        <item quantity="other">%1$d de piese așteaptă sincronizarea.</item>
+        <item quantity="one">%1$d piesă așteaptă sincronizarea, cam 5 minute.</item>
+        <item quantity="few">%1$d piese așteaptă sincronizarea, cam 5 minute de piesă.</item>
+        <item quantity="other">%1$d de piese așteaptă sincronizarea, cam 5 minute de piesă.</item>
     </plurals>
-    <string name="sync_none">Încă nu așteaptă nicio piesă sincronizarea.</string>
-    <string name="sync_cost">Sincronizarea unei piese durează cam 5 minute, și fără încărcător. Consumă baterie și încălzește telefonul.</string>
-    <string name="sync_stop">Aplicația se oprește când bateria ajunge la %1$d %% și telefonul nu se încarcă.</string>
-    <string name="sync_no_models">Modelele de versuri nu sunt descărcate. Fără ele nu există sincronizare, se caută doar piese noi, versuri, etichete și coperți.</string>
+    <string name="sync_no_models">Nu se va sincroniza nimic: modelele de versuri nu sunt descărcate.</string>
     <string name="sync_no_battery">Nu se va sincroniza nimic: lipsește setarea bateriei „Fără restricții”.</string>
-    <string name="sync_no_lyrics">Versurile sincronizate sunt dezactivate în criterii, așa că se caută doar piese noi, etichetele și coperțile lor.</string>
-    <string name="sync_bpm">BPM și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
-    <string name="sync_bpm_loudness">BPM, volumul și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
-    <string name="sync_loudness">Volumul și calitatea se verifică doar cât telefonul se încarcă. Fără încărcător sunt omise.</string>
-    <string name="sync_quality">Calitatea se verifică doar cât telefonul se încarcă. Fără încărcător este omisă.</string>
-    <string name="sync_low_battery">La %1$d %% baterie sau mai puțin, fără încărcător, aplicația caută doar piese noi. Nu aduce versuri, etichete sau coperți și nu sincronizează nimic.</string>
-    <string name="sync_running">Chiar acum se sincronizează versuri. Pentru a opri, atinge Anulează pe cardul de progres sau în notificare.</string>
-    <string name="sync_running_hearing">Aplicația ascultă acum o piesă ca să îi afle genul. Pentru a opri, atinge Anulează pe cardul de progres sau în notificare.</string>
+    <string name="sync_no_lyrics">Aplicația caută piese noi și aduce etichetele și coperțile care lipsesc. Versurile sincronizate sunt dezactivate în criterii.</string>
+    <string name="sync_bpm">Fără încărcător, asta consumă baterie. Aplicația se oprește la %1$d %%; BPM și calitatea sunt omise.</string>
+    <string name="sync_bpm_loudness">Fără încărcător, asta consumă baterie. Aplicația se oprește la %1$d %%; BPM, volumul și calitatea sunt omise.</string>
+    <string name="sync_loudness">Fără încărcător, asta consumă baterie. Aplicația se oprește la %1$d %%; volumul și calitatea sunt omise.</string>
+    <string name="sync_quality">Fără încărcător, asta consumă baterie. Aplicația se oprește la %1$d %%; calitatea este omisă.</string>
+    <string name="sync_low_battery">La %1$d %% baterie sau mai puțin, fără încărcător, aplicația caută doar piese noi.</string>
+    <string name="sync_running">Chiar acum se sincronizează versuri. Pentru a opri, atinge Anulează pe cardul de progres.</string>
+    <string name="sync_running_hearing">Aplicația ascultă acum o piesă ca să îi afle genul. Pentru a opri, atinge Anulează pe cardul de progres.</string>
     <string name="sync_start">Pornește</string>
-    <string name="sync_metered_off">Căutările de versuri, etichete și coperți așteaptă o rețea fără limită de date; piesele care așteaptă sincronizarea pornesc imediat.</string>
-    <string name="sync_metered_on">Căutările de versuri, etichete și coperți pot folosi o rețea cu limită de date, fiindcă ai permis asta în setări.</string>
+    <string name="sync_metered_off">Caută versuri, etichete și coperți de îndată ce există Wi-Fi.</string>
+    <string name="sync_metered_on">Căutările folosesc datele mobile.</string>
+    <string name="sync_offline">Caută versuri, etichete și coperți de îndată ce există internet.</string>
     <string name="dialog_close">Închide</string>
     <string name="marks_title">Ce înseamnă marcajele</string>
+    <string name="marks_open">Explică marcajele</string>
     <string name="marks_bar_sentence">Criteriile sunt tot ce îi trebuie unei piese: elementele alese de tine în setări, la „Criteriile tale”. O piesă care le are pe toate îndeplinește criteriile.</string>
     <string name="marks_legend">Legendă</string>
     <string name="marks_fillable">Lipsește, aplicația poate completa</string>
@@ -789,6 +804,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Arată mai puține versuri</string>
     <string name="song_lyrics_taken_back">Desfăcut. Aplicația lasă piesa în pace.</string>
+    <string name="own_text_offer">Ai versurile? Lipește-le, iar telefonul adaugă timpii.</string>
+    <string name="own_text_title">Lipește versurile</string>
+    <string name="own_text_replace">Înlocuiește versurile</string>
+    <string name="own_text_replace_hint">Lipește propriul tău text pentru această piesă.</string>
+    <string name="own_text_field">Versuri</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d vers. „[Refren]” nu se numără.</item>
+        <item quantity="few">%1$d versuri. „[Refren]” nu se numără.</item>
+        <item quantity="other">%1$d de versuri. „[Refren]” nu se numără.</item>
+    </plurals>
+    <string name="own_text_with_times">Textul are deja timpii lui. Sunt folosiți așa cum sunt.</string>
+    <string name="own_text_replaces">Înlocuiește versurile din fișier. Poți desface asta.</string>
+    <string name="own_text_private">Textul rămâne pe telefonul tău.</string>
+    <string name="own_text_clipboard">Lipește din clipboard</string>
+    <string name="own_text_clipboard_empty">Nu există text în clipboard.</string>
+    <string name="own_text_too_long">Acest text este prea lung pentru o piesă.</string>
+    <string name="own_text_not_kept">Textul nu a putut fi salvat. Mai este loc pe telefon?</string>
+    <string name="own_text_save">Salvează și sincronizează</string>
+    <string name="own_text_save_timed">Salvează</string>
+    <string name="own_text_waiting">Textul tău își așteaptă timpii</string>
+    <string name="own_text_waiting_hint">Telefonul începe singur imediat ce poate. Are nevoie de modelele de versuri.</string>
+    <string name="own_text_timing">Textul tău se sincronizează acum</string>
+    <string name="own_text_misfit">Textul tău nu se potrivește cu vocea</string>
+    <string name="own_text_misfit_hint">De aceea nu a primit timpi. Poate este al altei versiuni.</string>
+    <string name="own_text_cannot">Telefonul nu poate sincroniza textul tău</string>
+    <string name="own_text_cannot_hint">Îl poți schimba sau salva fără timpi.</string>
+    <string name="own_text_change">Schimbă textul</string>
+    <string name="own_text_keep">Salvează fără timpi</string>
+    <string name="own_text_keep_not">Textul nu a putut fi salvat: %1$s.</string>
     <string name="song_retry">Ia-o de la capăt</string>
     <string name="song_retry_hint">Uită ce a găsit și ce nu a găsit aplicația pentru această piesă.</string>
     <string name="song_retry_title">O iei de la capăt cu această piesă?</string>
@@ -1076,7 +1120,7 @@
     <string name="settings_work_existing">Prelucrează și piesele existente</string>
     <string name="settings_work_existing_sub">Piesele noi au mereu prioritate. O colecție mare de discuri are nevoie de multe nopți de încărcare.</string>
     <string name="settings_work_check">Verifică pe telefon timpii de la LRCLIB</string>
-    <string name="settings_work_check_sub">Cam 5 minute de piesă, doar în timpul încărcării sau cu „Prelucrează acum”</string>
+    <string name="settings_work_check_sub">Cam 5 minute de piesă, doar în timpul încărcării sau cu „Începe acum”</string>
     <string name="settings_interval_title">Caută piese noi și la intervale</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1084,7 +1128,7 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 zi</string>
     <string name="settings_interval_10080">1 săpt.</string>
-    <string name="settings_work_metered">„Prelucrează acum” poate folosi datele mobile</string>
+    <string name="settings_work_metered">„Începe acum” poate folosi datele mobile</string>
     <string name="settings_work_metered_off">Dezactivat: căutările așteaptă o rețea fără limită de date.</string>
     <string name="settings_work_metered_on">Activat: căutările din acea rulare pot folosi o rețea cu limită de date.</string>
     <string name="settings_work_metered_anyway">Dezactivat: aceste căutări pot folosi oricum datele mobile, pentru că cele automate pot.</string>
@@ -1211,11 +1255,7 @@
     <string name="status_details_job_network">Se așteaptă o rețea fără limită de date</string>
     <string name="status_details_job_both">Așteaptă încărcătorul și o rețea fără limită de date</string>
     <string name="status_details_every">Interval: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">următoarea peste vreo %1$d minut</item>
-        <item quantity="few">următoarea peste vreo %1$d minute</item>
-        <item quantity="other">următoarea peste vreo %1$d de minute</item>
-    </plurals>
+    <string name="status_details_next_in">următoarea %1$s</string>
     <string name="status_details_service">Sincronizare și ascultare</string>
     <string name="status_details_service_busy">Lucrează la o piesă</string>
     <string name="status_details_service_idle">Nu lucrează</string>
@@ -1733,7 +1773,7 @@
     <string name="news_9_1_title">Setările ca plăci</string>
     <string name="news_9_1_text">Fiecare placă arată printr-o imagine și un rând cum este setată acea parte. O atingere o deschide.</string>
     <string name="news_9_2_title">O bară jos</string>
-    <string name="news_9_2_text">Piese, Sugestii, Jurnal și Setări sunt la o atingere distanță. „Prelucrează acum” este butonul de lângă.</string>
+    <string name="news_9_2_text">Piese, Sugestii, Jurnal și Setări sunt la o atingere distanță. „Începe acum” este butonul de lângă.</string>
     <string name="news_9_3_title">Jurnalul</string>
     <string name="news_9_3_text">Zi de zi arată ce a schimbat aplicația la piesele tale, înainte și după.</string>
     <string name="news_9_4_title">Identifică tu o piesă</string>
@@ -1783,6 +1823,17 @@
     <string name="news_13_0_4_text">O bifă arată piesele terminate. Calitatea sunetului rămâne gri până când este măsurată.</string>
     <string name="news_13_0_5_title">Dosare mai simple</string>
     <string name="news_13_0_5_text">Music și Download au câte un comutator, cu tot ce conțin. Excepțiile le adaugi dedesubt.</string>
+    <string name="news_14_0_catcher">Ai versurile?</string>
+    <string name="news_14_0_1_title">Versurile tale</string>
+    <string name="news_14_0_1_text">Unei piese îi lipsesc versurile? Deschide-o, atinge „Lipește versurile”, iar telefonul adaugă timpii.</string>
+    <string name="news_14_0_2_title">Caută mai atent</string>
+    <string name="news_14_0_2_text">Dacă aplicația nu găsește versurile, le încearcă pe cele ale altei versiuni. Le păstrează doar dacă se potrivesc cu vocea.</string>
+    <string name="news_14_0_3_title">La treabă</string>
+    <string name="news_14_0_3_text">„Începe acum” este noul nume al butonului care pune aplicația la treabă. Îți spune pe scurt ce urmează.</string>
+    <string name="news_14_0_4_title">Întâi vezi, apoi alegi</string>
+    <string name="news_14_0_4_text">Fiecare grosime a textului arată acum cum va fi, iar „Gros” este mai gros.</string>
+    <string name="news_14_0_5_title">Fără ghicitori</string>
+    <string name="news_14_0_5_text">Timpii de așteptare sunt acum în ore sau zile, nu într-o mie de minute. Iar la o scurtă pauză aplicația spune când continuă.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

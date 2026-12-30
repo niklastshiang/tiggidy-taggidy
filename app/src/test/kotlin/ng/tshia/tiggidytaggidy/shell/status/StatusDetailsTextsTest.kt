@@ -267,7 +267,7 @@ abstract class StatusDetailsTextsBase {
                 interval = CheckInterval.HOUR_4,
                 next = 5_000_000L + 601_000L,
             )
-        val minutes = context.resources.getQuantityString(R.plurals.status_details_next_in, 11, 11)
+        val minutes = s(R.string.status_details_next_in, waitText(context.resources, 11))
         assertEquals(
             listOf(
                     s(R.string.status_details_job_enqueued),

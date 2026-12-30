@@ -176,8 +176,8 @@ class SettingsStore(
         get() = isOnBar(BarItem.SYNCED_LYRICS)
 
     /**
-     * Whether the owner's "Work on songs now" may use a network with a data limit (SPEC-status F6,
-     * owner, 2026-12-18); off until the owner turns it on.
+     * Whether the owner's "Start now" may use a network with a data limit (SPEC-status F6, owner,
+     * 2026-12-18); off until the owner turns it on.
      */
     var manualMetered: Boolean
         get() = prefs.getBoolean(MANUAL_METERED_KEY, false)

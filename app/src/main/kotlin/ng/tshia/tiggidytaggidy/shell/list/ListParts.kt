@@ -532,7 +532,7 @@ internal fun SongCardView(
     justDone: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val marksLabel = stringResource(R.string.marks_title)
+    val marksLabel = stringResource(R.string.marks_open)
     val interaction = remember { MutableInteractionSource() }
     val press by pressProgress(interaction)
     val departure = rememberCoverDeparture(row.uri, corner = 26.dp)
@@ -651,7 +651,7 @@ internal fun SongRowView(
     justDone: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val marksLabel = stringResource(R.string.marks_title)
+    val marksLabel = stringResource(R.string.marks_open)
     val interaction = remember { MutableInteractionSource() }
     val press by pressProgress(interaction)
     val departure = rememberCoverDeparture(row.uri, corner = 14.dp)
@@ -755,7 +755,10 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
                 is RowLead.Suggestions -> SuggestionsNote(first.count, Modifier, size)
                 is RowLead.Lyrics -> {
                     val failed =
-                        first.line is LyricsLine.NothingFound || first.line is LyricsLine.Failed
+                        first.line is LyricsLine.NothingFound ||
+                            first.line is LyricsLine.Failed ||
+                            first.line is LyricsLine.OwnMisfit ||
+                            first.line is LyricsLine.OwnCannot
                     NoteText(
                         first.line.rowText(),
                         Modifier,

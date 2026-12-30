@@ -189,4 +189,15 @@ class NewsLayoutTest {
     fun release13WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(thirteen), thirteenLast)
 
     @Test fun release13WholeAtFontScale2() = assertWholeAt(2.0f, listOf(thirteen), thirteenLast)
+
+    private val fourteen = NEWS_ENTRIES.single { it.release == ReleaseNumber(14, 0) }
+
+    private val fourteenLast =
+        "Wartezeiten stehen jetzt in Stunden oder Tagen da, nicht in tausend Minuten. " +
+            "Und bei einer kurzen Pause sagt die App, wann es weitergeht."
+
+    @Test
+    fun release14WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(fourteen), fourteenLast)
+
+    @Test fun release14WholeAtFontScale2() = assertWholeAt(2.0f, listOf(fourteen), fourteenLast)
 }

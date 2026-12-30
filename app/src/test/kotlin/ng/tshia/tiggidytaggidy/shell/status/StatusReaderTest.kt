@@ -35,6 +35,7 @@ class StatusReaderTest {
         waitingForApp: () -> Int = { 0 },
         mayAsk: () -> Boolean = { false },
         networkWaiting: () -> Int = { 0 },
+        waitingForModels: () -> Int = { 0 },
     ) =
         StatusReader(
             StatusSources(
@@ -53,6 +54,7 @@ class StatusReaderTest {
                 waitingForApp,
                 mayAsk,
                 networkWaiting,
+                waitingForModels = waitingForModels,
             ) {
                 now
             },
@@ -68,6 +70,13 @@ class StatusReaderTest {
 
     private fun job(state: JobState, vararg tags: String, next: Long? = null) =
         JobInfo(state, tags.toSet(), next)
+
+    @Test
+    fun theSongsThatWaitForTheModelsAreReadAndAFailedReadIsUnknown() {
+        assertEquals(Known.Value(2), facts(reader(waitingForModels = { 2 })).waitingForModels)
+        val broken = reader(waitingForModels = { error("database is locked") })
+        assertEquals(Known.Unknown, facts(broken).waitingForModels)
+    }
 
     @Test
     fun aSourceThatThrowsIsUnknownAndTheOthersAreRead() {
@@ -204,6 +213,38 @@ class StatusReaderTest {
         assertEquals(null, next(job(JobState.ENQUEUED, next = now)))
         assertEquals(null, next(job(JobState.ENQUEUED)))
         assertEquals(null, next())
+    }
+
+    @Test
+    fun aServiceIsAskedAgainAtTheEarlierOfTheLookAndTheRetryThatHasItsCharger() {
+        fun ask(retry: JobInfo?, look: Long? = now + 900_000, plugged: () -> Boolean = { true }) =
+            facts(
+                    reader(
+                        plugged = plugged,
+                        jobs =
+                            mapOf(
+                                LibraryScheduler.PERIODIC_WORK to
+                                    {
+                                        listOf(job(JobState.ENQUEUED, next = look))
+                                    },
+                                LibraryScheduler.CHARGING_WORK to { listOfNotNull(retry) },
+                            ),
+                    ),
+                )
+                .nextAskAt
+        val soon = job(JobState.ENQUEUED, next = now + 60_000)
+        assertEquals(now + 60_000, ask(soon))
+        assertEquals(now + 60_000, ask(soon, look = null))
+        assertEquals(now + 900_000, ask(job(JobState.ENQUEUED, next = now + 1_000_000)))
+        // Without a charger, or when that is not known, the retry's time says nothing.
+        assertEquals(now + 900_000, ask(soon) { false })
+        assertEquals(now + 900_000, ask(soon) { error("no battery status") })
+        // No retry, one that is past its time and still waits, one that runs, one without a time.
+        assertEquals(now + 900_000, ask(null))
+        assertEquals(now + 900_000, ask(job(JobState.ENQUEUED, next = now)))
+        assertEquals(now + 900_000, ask(job(JobState.RUNNING, next = now + 60_000)))
+        assertEquals(now + 900_000, ask(job(JobState.ENQUEUED)))
+        assertEquals(null, ask(null, look = null))
     }
 
     @Test

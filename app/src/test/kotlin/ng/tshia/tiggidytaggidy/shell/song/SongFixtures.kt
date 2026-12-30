@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -23,12 +24,14 @@ internal fun songState(
     undoWrittenAt: Long? = null,
     undoCard: ng.tshia.tiggidytaggidy.shell.parts.UndoCardState? = null,
     declined: List<DeclinedNo> = emptyList(),
+    ownText: OwnTextState? = null,
 ): SongState =
     SongStateBuilder(
             takenBack = { _, _ -> takenBack },
             undoWrittenAt = { undoWrittenAt },
             undoCard = { undoCard },
             declined = { uri -> declined.filter { it.uri == uri } },
+            ownText = { ownText },
             recall = { _: Uri, _: FileStamp -> memory },
         )
         .build(

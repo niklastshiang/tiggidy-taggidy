@@ -72,6 +72,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.BarRoom
 import ng.tshia.tiggidytaggidy.shell.MarksSheet
@@ -98,7 +99,7 @@ import ng.tshia.tiggidytaggidy.shell.studio.StudioView
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
  * order and the filter, then in one lazy column the notices, the progress card, the groups of new
  * songs and the existing songs (folded to one card, or unfolded); over it the bar at the bottom
- * with "Work on songs now" beside it. The same screen is the place Suggestions while
+ * with "Start now" beside it. The same screen is the place Suggestions while
  * [ListState.onlySuggestions] is on: only the songs that have one, without groups
  * (SPEC-settings-tiles 12). Stateless: [state] says what to draw, the callbacks say what the user
  * did; [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
@@ -140,6 +141,7 @@ fun ListScreen(
     onTryGrantsAgain: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
     pluggedIn: () -> Boolean = { false },
+    requestReach: () -> RequestReach = { RequestReach.UNMETERED },
     statusCard: StatusCardState? = null,
     /** How many songs are there twice, a cover of one, and the way to them (SPEC-duplicates 12). */
     duplicates: DuplicatesOffer = DuplicatesOffer(),
@@ -156,6 +158,7 @@ fun ListScreen(
             state,
             lowWithoutCharger = remember { lowWithoutCharger() },
             charging = remember { pluggedIn() },
+            reach = remember { requestReach() },
             onStart = {
                 knocks.forget()
                 onStartSync()
@@ -242,8 +245,9 @@ fun ListScreen(
                 }
                 action()
             }
-            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-            val placement = if (moving != null && motionAllowed(context)) spatial else snap()
+            // The effects spring: quicker than the spatial one, and never beyond the place (14).
+            val quick = MaterialTheme.motionScheme.defaultEffectsSpec<IntOffset>()
+            val placement = if (moving != null && motionAllowed(context)) quick else snap()
             val justDone = rememberJustDone(state, onTop)
             if (suggestions) {
                 // With only duplicates to decide on, "nothing" would be wrong; the space the line
@@ -488,7 +492,7 @@ private fun PullToStart(
 /** How long the sign of a pull stays once the owner has let go. */
 internal const val PULLED_MS = 1_000L
 
-/** Where the button "Work on songs now" is; not a state, since only a tap asks for it. */
+/** Where the button "Start now" is; not a state, since only a tap asks for it. */
 private class ButtonPlace {
     var coordinates: LayoutCoordinates? = null
 

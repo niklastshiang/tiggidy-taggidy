@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -291,6 +292,7 @@ fun waitingForTheApp(
                 }
                 .map { it.uri }
         },
+        ownTexts = { OwnersLyrics(database).waiting().map { it.song.uri } },
     )
 }
 

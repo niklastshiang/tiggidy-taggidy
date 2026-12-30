@@ -208,6 +208,25 @@ class ListMotionTest {
     }
 
     @Test
+    fun rowsAreQuicklyAtTheirNewPlaceAndDoNotGoBeyondIt() {
+        show(state(), onFilter = { set -> set(shorter().copy(onlyMissing = true)) })
+        val before = top("Older")
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
+        val tops =
+            List(60) {
+                frames(1)
+                top("Older")
+            }
+        val after = tops.last()
+        val way = before - after
+        assertTrue("way $way", way > 0)
+        assertTrue("beyond $after: $tops", tops.all { it >= after })
+        // 12 frames are 192 ms.
+        assertTrue("after 12 frames $tops", tops[11] - after < way * 0.08f)
+    }
+
+    @Test
     fun rowsAreJustPlacedWhenTheListChangesFromTheBackground() {
         val change = show(state())
         val before = top("Older")

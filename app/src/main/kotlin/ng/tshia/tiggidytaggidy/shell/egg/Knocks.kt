@@ -5,15 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 
-/** The taps on "Work on songs now" that wake the Easter egg (SPEC-lively-look 12). */
+/** The taps on "Start now" that wake the Easter egg (SPEC-lively-look 12). */
 internal const val KNOCKS = 5
 
 /** After this pause the taps are forgotten and the dialog closes. */
 internal const val KNOCK_PAUSE_MS = 900L
 
 /**
- * Counts the taps on the button "Work on songs now" while its dialog is open over it. Only [again]
- * counts on, and it never starts a run: that is what the dialog's button is for.
+ * Counts the taps on the button "Start now" while its dialog is open over it. Only [again] counts
+ * on, and it never starts a run: that is what the dialog's button is for.
  */
 @Stable
 internal class Knocks {

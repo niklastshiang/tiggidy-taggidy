@@ -385,15 +385,19 @@
     <string name="status_both_title">Si riprende con il caricabatterie e una rete senza limiti di dati</string>
     <string name="status_done_title">Tutto intonato</string>
     <string name="status_done_last">Ultimo controllo: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Prossimo controllo tra circa %1$d minuto.</item>
-        <item quantity="many">Prossimo controllo tra circa %1$d minuti.</item>
-        <item quantity="other">Prossimo controllo tra circa %1$d minuti.</item>
-    </plurals>
+    <string name="status_done_next">Prossimo controllo %1$s.</string>
     <string name="status_done_never">L’app non ha ancora controllato.</string>
+    <string name="status_break_title">Breve pausa</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d brano aspetta ancora.</item>
+        <item quantity="many">%1$d brani aspettano ancora.</item>
+        <item quantity="other">%1$d brani aspettano ancora.</item>
+    </plurals>
+    <string name="status_break_next">Si riprende %1$s.</string>
+    <string name="status_break_new_song">Si riprende quando arriva un nuovo brano.</string>
     <string name="status_unknown_title">Impossibile dire cosa sta facendo l’app</string>
     <string name="status_unknown_text">Guarda sotto “In corso” nelle impostazioni.</string>
-    <string name="status_work_now">Elabora ora</string>
+    <string name="status_work_now">Inizia ora</string>
     <string name="status_stopped_title">Fermata al %1$d %% di batteria</string>
     <plurals name="status_stopped_text">
         <item quantity="one">%1$d brano aspetta ancora. Collega il telefono o riavvia.</item>
@@ -406,13 +410,23 @@
         <item quantity="many">%1$d brani aspettano la risposta. L’app chiederà di nuovo al prossimo controllo, %2$s.</item>
         <item quantity="other">%1$d brani aspettano la risposta. L’app chiederà di nuovo al prossimo controllo, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">tra circa %1$d minuto</item>
         <item quantity="many">tra circa %1$d minuti</item>
         <item quantity="other">tra circa %1$d minuti</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">tra circa %1$d ora</item>
+        <item quantity="many">tra circa %1$d ore</item>
+        <item quantity="other">tra circa %1$d ore</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">tra circa %1$d giorno</item>
+        <item quantity="many">tra circa %1$d giorni</item>
+        <item quantity="other">tra circa %1$d giorni</item>
+    </plurals>
     <string name="status_asks_charging">quando il telefono è in carica</string>
-    <string name="status_asks_other">quando arriva un nuovo brano o tocchi “Elabora ora”</string>
+    <string name="status_asks_other">quando arriva un nuovo brano o tocchi “Inizia ora”</string>
     <string name="status_access_title">Richiesta di accesso in scrittura</string>
     <plurals name="status_access_text">
         <item quantity="one">L’app chiede ad Android l’accesso in scrittura per %1$d brano.</item>
@@ -658,6 +672,8 @@
     <string name="row_lyrics_failed">Testo: non riuscito</string>
     <string name="row_lyrics_queued">Testo: in coda</string>
     <string name="row_lyrics_taken_back">Testo: lasciato stare dopo “Ripristina”</string>
+    <string name="row_own_text_misfit">Testo: il tuo testo non corrisponde</string>
+    <string name="row_own_text_cannot">Testo: niente tempi per il tuo testo</string>
     <string name="last_run_button">Ripristina l’ultima passata</string>
     <string name="last_run_title">Ripristinare l’ultima passata?</string>
     <plurals name="last_run_text">
@@ -710,32 +726,31 @@
     <string name="song_gap">Da completare</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Dimensioni sconosciute</string>
-    <string name="sync_button">Elabora ora</string>
-    <string name="sync_title">Elabora ora</string>
-    <string name="sync_what">L’app cerca nuovi brani, i loro testi, i tag e le copertine mancanti e sincronizza i testi dei brani in attesa.</string>
+    <string name="sync_button">Inizia ora</string>
+    <string name="sync_title">Inizia ora</string>
+    <string name="sync_what">L’app cerca nuovi brani e recupera testi, tag e copertine mancanti.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d brano aspetta la sincronizzazione.</item>
-        <item quantity="many">%1$d brani aspettano la sincronizzazione.</item>
-        <item quantity="other">%1$d brani aspettano la sincronizzazione.</item>
+        <item quantity="one">%1$d brano aspetta la sincronizzazione, circa 5 minuti.</item>
+        <item quantity="many">%1$d brani aspettano la sincronizzazione, circa 5 minuti per brano.</item>
+        <item quantity="other">%1$d brani aspettano la sincronizzazione, circa 5 minuti per brano.</item>
     </plurals>
-    <string name="sync_none">Nessun brano aspetta ancora la sincronizzazione.</string>
-    <string name="sync_cost">Sincronizzare un brano richiede circa 5 minuti, anche senza caricabatterie. Consuma batteria e scalda il telefono.</string>
-    <string name="sync_stop">L’app si ferma quando la batteria arriva al %1$d %% e il telefono non è in carica.</string>
-    <string name="sync_no_models">I modelli per i testi non sono scaricati. Servono per la sincronizzazione, quindi si cercano solo nuovi brani, testi, tag e copertine.</string>
+    <string name="sync_no_models">Non verrà sincronizzato nulla: i modelli per i testi non sono scaricati.</string>
     <string name="sync_no_battery">Non verrà sincronizzato nulla: manca l’impostazione della batteria “Senza limitazioni”.</string>
-    <string name="sync_no_lyrics">I testi sincronizzati sono disattivati nei criteri, quindi si cercano solo nuovi brani, i loro tag e le copertine.</string>
-    <string name="sync_bpm">BPM e qualità vengono controllati solo mentre il telefono è in carica. Senza caricabatterie si saltano.</string>
-    <string name="sync_bpm_loudness">BPM, volume e qualità vengono controllati solo mentre il telefono è in carica. Senza caricabatterie si saltano.</string>
-    <string name="sync_loudness">Volume e qualità vengono controllati solo mentre il telefono è in carica. Senza caricabatterie si saltano.</string>
-    <string name="sync_quality">La qualità viene controllata solo mentre il telefono è in carica. Senza caricabatterie si salta.</string>
-    <string name="sync_low_battery">Con il %1$d %% di batteria o meno e senza caricabatterie, l’app cerca solo nuovi brani. Non recupera testi, tag o copertine e non sincronizza nulla.</string>
-    <string name="sync_running">In questo momento si stanno sincronizzando dei testi. Per fermare, tocca Annulla sulla scheda di avanzamento o nella notifica.</string>
-    <string name="sync_running_hearing">In questo momento l’app ascolta un brano per capirne il genere. Per fermare, tocca Annulla sulla scheda di avanzamento o nella notifica.</string>
+    <string name="sync_no_lyrics">L’app cerca nuovi brani e recupera tag e copertine mancanti. I testi sincronizzati sono disattivati nei criteri.</string>
+    <string name="sync_bpm">Senza caricabatterie consuma batteria. L’app si ferma al %1$d %%; BPM e qualità si saltano.</string>
+    <string name="sync_bpm_loudness">Senza caricabatterie consuma batteria. L’app si ferma al %1$d %%; BPM, volume e qualità si saltano.</string>
+    <string name="sync_loudness">Senza caricabatterie consuma batteria. L’app si ferma al %1$d %%; volume e qualità si saltano.</string>
+    <string name="sync_quality">Senza caricabatterie consuma batteria. L’app si ferma al %1$d %%; la qualità si salta.</string>
+    <string name="sync_low_battery">Con il %1$d %% di batteria o meno e senza caricabatterie, l’app cerca solo nuovi brani.</string>
+    <string name="sync_running">In questo momento si stanno sincronizzando dei testi. Per fermare, tocca Annulla sulla scheda di avanzamento.</string>
+    <string name="sync_running_hearing">In questo momento l’app ascolta un brano per capirne il genere. Per fermare, tocca Annulla sulla scheda di avanzamento.</string>
     <string name="sync_start">Avvia</string>
-    <string name="sync_metered_off">La ricerca di testi, tag e copertine aspetta una rete senza limiti di dati; i brani da sincronizzare partono subito.</string>
-    <string name="sync_metered_on">La ricerca di testi, tag e copertine può usare una rete con limiti di dati, perché l’hai consentito nelle impostazioni.</string>
+    <string name="sync_metered_off">Cercherà testi, tag e copertine appena ci sarà il Wi-Fi.</string>
+    <string name="sync_metered_on">La ricerca usa i dati mobili.</string>
+    <string name="sync_offline">Cercherà testi, tag e copertine appena ci sarà Internet.</string>
     <string name="dialog_close">Chiudi</string>
     <string name="marks_title">Cosa significano i segni</string>
+    <string name="marks_open">Spiega i segni</string>
     <string name="marks_bar_sentence">I criteri sono ciò che serve a un brano: gli elementi scelti sotto “I tuoi criteri” nelle impostazioni. Un brano che li ha tutti soddisfa i criteri.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Manca, l’app può aggiungerlo</string>
@@ -789,6 +804,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Mostra meno righe</string>
     <string name="song_lyrics_taken_back">Ripristinato. L’app lascia stare questo brano.</string>
+    <string name="own_text_offer">Hai il testo? Incollalo, il telefono aggiunge i tempi.</string>
+    <string name="own_text_title">Incolla il testo</string>
+    <string name="own_text_replace">Sostituisci il testo</string>
+    <string name="own_text_replace_hint">Incolla il tuo testo per questo brano.</string>
+    <string name="own_text_field">Testo</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d riga. “[Ritornello]” non conta.</item>
+        <item quantity="many">%1$d di righe. “[Ritornello]” non conta.</item>
+        <item quantity="other">%1$d righe. “[Ritornello]” non conta.</item>
+    </plurals>
+    <string name="own_text_with_times">Il testo ha già i suoi tempi. Vengono usati così come sono.</string>
+    <string name="own_text_replaces">Sostituisce il testo nel file. Puoi ripristinare.</string>
+    <string name="own_text_private">Il testo resta sul tuo telefono.</string>
+    <string name="own_text_clipboard">Incolla dagli appunti</string>
+    <string name="own_text_clipboard_empty">Negli appunti non c’è testo.</string>
+    <string name="own_text_too_long">Questo testo è troppo lungo per un brano.</string>
+    <string name="own_text_not_kept">Impossibile salvare il testo. C’è ancora spazio sul telefono?</string>
+    <string name="own_text_save">Salva e sincronizza</string>
+    <string name="own_text_save_timed">Salva</string>
+    <string name="own_text_waiting">Il tuo testo aspetta i suoi tempi</string>
+    <string name="own_text_waiting_hint">Il telefono comincia da solo appena può. Gli servono i modelli per i testi.</string>
+    <string name="own_text_timing">Sincronizzazione del tuo testo in corso</string>
+    <string name="own_text_misfit">Il tuo testo non corrisponde al canto</string>
+    <string name="own_text_misfit_hint">Per questo non ha tempi. Forse è di un’altra versione.</string>
+    <string name="own_text_cannot">Il telefono non può sincronizzare il tuo testo</string>
+    <string name="own_text_cannot_hint">Puoi modificarlo o salvarlo senza tempi.</string>
+    <string name="own_text_change">Modifica il testo</string>
+    <string name="own_text_keep">Salva senza tempi</string>
+    <string name="own_text_keep_not">Impossibile salvare il testo: %1$s.</string>
     <string name="song_retry">Ricomincia</string>
     <string name="song_retry_hint">Dimentica cosa l’app ha trovato e non trovato per questo brano.</string>
     <string name="song_retry_title">Ricominciare con questo brano?</string>
@@ -1076,7 +1120,7 @@
     <string name="settings_work_existing">Elabora anche i brani esistenti</string>
     <string name="settings_work_existing_sub">I nuovi brani hanno sempre la precedenza. Una grande collezione di dischi richiede molte notti di carica.</string>
     <string name="settings_work_check">Controlla i tempi di LRCLIB sul telefono</string>
-    <string name="settings_work_check_sub">Circa 5 minuti per brano, solo in carica o con “Elabora ora”</string>
+    <string name="settings_work_check_sub">Circa 5 minuti per brano, solo in carica o con “Inizia ora”</string>
     <string name="settings_interval_title">Cerca nuovi brani anche a intervalli</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1084,7 +1128,7 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 giorno</string>
     <string name="settings_interval_10080">1 sett.</string>
-    <string name="settings_work_metered">“Elabora ora” può usare i dati mobili</string>
+    <string name="settings_work_metered">“Inizia ora” può usare i dati mobili</string>
     <string name="settings_work_metered_off">Disattivato: le ricerche aspettano una rete senza limiti di dati.</string>
     <string name="settings_work_metered_on">Attivato: le ricerche di quella passata possono usare una rete con limiti di dati.</string>
     <string name="settings_work_metered_anyway">Disattivato: queste ricerche possono comunque usare i dati mobili, perché quelle automatiche possono.</string>
@@ -1151,7 +1195,7 @@
     <string name="studio_finished">Appena finiti</string>
     <string name="studio_changed_last">Ultime modifiche</string>
     <string name="studio_unchanged">Nessuna modifica</string>
-    <string name="studio_suggested">Ci sono suggerimenti in attesa</string>
+    <string name="studio_suggested">Suggerimenti in attesa</string>
     <string name="studio_details">Tutti i dettagli</string>
     <string name="studio_missing">Manca ancora</string>
     <string name="studio_wifi">Wi-Fi</string>
@@ -1211,11 +1255,7 @@
     <string name="status_details_job_network">In attesa di una rete senza limiti di dati</string>
     <string name="status_details_job_both">In attesa del caricabatterie e di una rete senza limiti di dati</string>
     <string name="status_details_every">Intervallo: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">prossimo tra circa %1$d minuto</item>
-        <item quantity="many">prossimo tra circa %1$d minuti</item>
-        <item quantity="other">prossimo tra circa %1$d minuti</item>
-    </plurals>
+    <string name="status_details_next_in">prossimo %1$s</string>
     <string name="status_details_service">Sincronizzazione e ascolto</string>
     <string name="status_details_service_busy">Al lavoro su un brano</string>
     <string name="status_details_service_idle">Non al lavoro</string>
@@ -1733,7 +1773,7 @@
     <string name="news_9_1_title">Impostazioni a riquadri</string>
     <string name="news_9_1_text">Ogni riquadro mostra con un’immagine e una riga com’è impostata quella parte. Un tocco lo apre.</string>
     <string name="news_9_2_title">Una barra in basso</string>
-    <string name="news_9_2_text">Brani, Suggerimenti, Registro e Impostazioni sono a un tocco l’uno dall’altro. “Elabora ora” è il pulsante accanto.</string>
+    <string name="news_9_2_text">Brani, Suggerimenti, Registro e Impostazioni sono a un tocco l’uno dall’altro. “Inizia ora” è il pulsante accanto.</string>
     <string name="news_9_3_title">Il registro</string>
     <string name="news_9_3_text">Giorno per giorno elenca cosa ha cambiato l’app nei tuoi brani, prima e dopo.</string>
     <string name="news_9_4_title">Identifica tu un brano</string>
@@ -1783,6 +1823,17 @@
     <string name="news_13_0_4_text">Una spunta indica i brani finiti. La qualità audio resta grigia finché non viene misurata.</string>
     <string name="news_13_0_5_title">Cartelle più semplici</string>
     <string name="news_13_0_5_text">Music e Download hanno un interruttore ciascuna, con tutto ciò che contengono. Le eccezioni le aggiungi sotto.</string>
+    <string name="news_14_0_catcher">Hai il testo?</string>
+    <string name="news_14_0_1_title">Il tuo testo</string>
+    <string name="news_14_0_1_text">A un brano manca il testo? Aprilo, tocca “Incolla il testo” e il telefono aggiunge i tempi.</string>
+    <string name="news_14_0_2_title">Cerca più a fondo</string>
+    <string name="news_14_0_2_text">Se l’app non trova il testo, prova quello di un’altra versione. Lo tiene solo se corrisponde al canto.</string>
+    <string name="news_14_0_3_title">Si parte</string>
+    <string name="news_14_0_3_text">“Inizia ora” è il nuovo nome del pulsante che mette l’app al lavoro. Ti dice in breve che cosa succede.</string>
+    <string name="news_14_0_4_title">Prima vedi, poi scegli</string>
+    <string name="news_14_0_4_text">Ogni spessore del testo ora mostra il suo aspetto, e “Spesso” è più spesso.</string>
+    <string name="news_14_0_5_title">Basta indovinelli</string>
+    <string name="news_14_0_5_text">Le attese ora sono in ore o giorni, non in mille minuti. E durante una breve pausa l’app dice quando riprende.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

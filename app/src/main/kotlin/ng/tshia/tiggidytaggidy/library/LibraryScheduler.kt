@@ -53,7 +53,7 @@ class LibraryScheduler(private val workManager: WorkManager) {
         workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
     }
 
-    /** Registers the owner's "Work on songs now", behind a follow-up that waits or runs. */
+    /** Registers the owner's "Start now", behind a follow-up that waits or runs. */
     fun enqueueManual() = enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
 
     /**

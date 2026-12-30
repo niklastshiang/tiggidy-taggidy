@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 76f5b554 (2026-12-30, before release 13.0, by the subjects and the messages of the fixes; before that f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 7caead0 (2026-12-30, before release 14.0, by the subjects and the messages of the fixes; before that 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,22 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## Branches built side by side give the same number twice
+
+- **Seen:** 2026-12-30, twice: four task numbers when the pull requests of release 13 were brought together, and `app-shell-250` when those of release 14 were.
+- **What happened:** each thread read the plan, took the next free number and could not see that another did the same an hour before.
+- **Next time:** each thread gets a range of its own when it starts, and whoever brings the branches together looks for doubles first.
+- **Became a rule:** 2026-12-30, `CLAUDE.md` ("Numbers in parallel").
+
+## A new store of the owner's is unknown to everyone who writes, counts or promises
+
+- **Seen:** 2026-12-30, five times in the review of release 14: the pasted texts (`owners_lyrics`) were not known to the last look before the job's
+  write, to the suggestions, to the count of songs that wait for the app, to the status card and to "Start over".
+- **What happened:** the spec listed every way the timing can end. It did not list who else writes the same item of the file, who counts work and
+  who tells the owner what comes next. Near to "What a new feature takes out of a store is missed by whoever looks it up there".
+- **Next time:** the spec of a new store has a table of everyone who writes, suggests, counts, forgets or announces the same item, each with a test.
+- **Became a rule:** not yet.
 
 ## A condition that stops everything needs more than one witness
 

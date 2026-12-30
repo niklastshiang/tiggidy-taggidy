@@ -19,9 +19,15 @@ Roboto, Nunito, Rubik and Google Sans on the list and the settings). Release 12.
    measured in Nunito too. No text is cut that was not cut before.
 5. **The thickness is the owner's choice** (owner, 2026-12-30, release 12.1): "Text thickness" / "Schriftstärke" on the page "Look", between
    the colours and the grouping, in three steps. Medium ("Mittel"), the default, draws the weights the screens ask for, 400 for plain text
-   (owner, the same day, on a picture of 200, 300 and 400: "lieber wie im Entwurf"); light ("Fein") is 100 less, bold ("Kräftig") 100 more,
-   each for every text, so a title stays thicker than the text below it. It changes at once, is kept over a restart and goes into a
+   (owner, the same day, on a picture of 200, 300 and 400: "lieber wie im Entwurf"); light ("Fein") is 100 less, bold ("Kräftig") more,
+   each for every text, so a title stays thicker than the text below it. Bold is 200 more for plain text, less for what is heavier already, and 100
+   more for the heaviest title (850), whose place on the font's axis ends at 1000 (owner, 2026-12-30, release 14: "Ja" to about 20 % more instead of
+   10; up to release 13.0 it was 100 for every text, and Nunito's own axis hardly grows between 400 and 500). It changes at once, is kept over a restart and goes into a
    backup (`text_thickness`). The Easter egg is a picture and stays medium. The names of the steps are *Claude's choice*.
+6. **Each button shows its thickness before it is chosen** (owner, 2026-12-30, release 14: "sollte eine kurze Darstellung bekommen, wie es
+   danach aussieht"; "A" on a card with `docs/drawings/release14/thickness-preview.png`): a large "Aa" at the weight of plain text stands above
+   the name, and both are drawn in the button's own thickness, whichever one is chosen. "Aa" is a picture of the letters: it is the same in
+   every language and a screen reader does not read it out. The search in the settings shows the same buttons.
 
 ## How
 
@@ -35,7 +41,11 @@ title, the search field; they read it from `LocalNunito`.
 - The type scale, a plain text, and the hero title carry Nunito; every weight written in the sources is in the family.
 - Every weight is wider than the one before it and than the file's default, in each of the three steps, and each step is wider than the
   one before: so the weight that was asked for is the one that is drawn.
+- Each button's name and its "Aa" are in the button's own family, with every step chosen in turn; each "Aa" fills more of its picture than the thinner one;
+  in German and English at font scale 1 and 2 no name is cut. A screen reader finds the name only.
 - The chosen step is stored, reaches a text and a title at once, and arrives through a backup.
+- `PagesInEveryLanguageTest` looks at its pages at font scale 2 in bold. Every test was run once with bold as the default (2026-12-30): one text
+  was cut, the Italian "Ci sono suggerimenti in attesa" at font scale 2 in the studio view, and is "Suggerimenti in attesa" now.
 - The existing layout tests in native graphics, German and at font scale 2, run in Nunito as they are.
 - On the phone: the list, a song, the settings and the search, light and dark, before the release.
 

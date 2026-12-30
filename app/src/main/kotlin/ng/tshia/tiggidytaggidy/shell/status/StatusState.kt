@@ -66,6 +66,8 @@ data class StatusFacts(
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
+    /** The songs among [workLeft] that only wait for lyrics models that are missing (state 15). */
+    val waitingForModels: Known<Int> = Known.Value(0),
     /** The songs among [workLeft] that wait for a lookup (SPEC-work-offline 3). */
     val networkWaiting: Known<Int> = Known.Value(0),
     /** The songs among [networkWaiting] that have work for the charger too. */
@@ -85,7 +87,13 @@ data class StatusFacts(
     val lastLooked: Known<Long?>,
     /** The next time of the periodic job, when it is enqueued; null when none is said. */
     val nextLookAt: Long? = null,
-)
+    /** The time of the retry that waits at the charger, while the phone is plugged in. */
+    val retryAt: Long? = null,
+) {
+    /** The next run that goes on with the songs and asks a silent service again (7, 14). */
+    val nextAskAt: Long?
+        get() = listOfNotNull(nextLookAt, retryAt).minOrNull()
+}
 
 /**
  * The outside services that did not answer ([closed]: their names, in the order of the services),
@@ -147,8 +155,8 @@ sealed interface StatusCardState {
     ) : StatusCardState
 
     /**
-     * State 6. [tapHelps]: "Work on songs now" would look up on the network there is; [offline]:
-     * any network will do, there is none.
+     * State 6. [tapHelps]: "Start now" would look up on the network there is; [offline]: any
+     * network will do, there is none.
      */
     data class WaitingForNetwork(
         val songs: Int,
@@ -158,6 +166,15 @@ sealed interface StatusCardState {
 
     /** State 10: [lastLooked] is null without a journal row; [nextInMinutes] only when said. */
     data class Done(val lastLooked: Long?, val nextInMinutes: Int?) : StatusCardState
+
+    /**
+     * State 14: [songs] have work left, the phone is plugged in and nothing runs or waits for a
+     * condition; [nextInMinutes]: the next run, only when said.
+     */
+    data class ShortBreak(val songs: Int, val nextInMinutes: Int?) : StatusCardState
+
+    /** State 15: [songs] wait for their times, and the lyrics' models are not on the phone. */
+    data class ModelsMissing(val songs: Int) : StatusCardState
 
     /** State 11. */
     data object CannotTell : StatusCardState
@@ -176,7 +193,9 @@ object StatusResolver {
         gettingWriteAccess(facts, waitingForApp)?.let {
             return it
         }
-        val songs = (facts.workLeft as? Known.Value)?.value?.takeIf { it > 0 }
+        // What no run and no charger brings on is not promised for one: state 15 says it.
+        val forModels = (facts.waitingForModels as? Known.Value)?.value ?: 0
+        val songs = (facts.workLeft as? Known.Value)?.value?.minus(forModels)?.takeIf { it > 0 }
         stoppedAtLowBattery(facts, songs)?.let {
             return it
         }
@@ -193,20 +212,57 @@ object StatusResolver {
         if (refused > 0 && waitingForApp > 0) {
             return StatusCardState.SongsCannotBeWritten(waitingForApp)
         }
+        shortBreak(facts, songs, doors, now)?.let {
+            return it
+        }
+        if (
+            forModels > 0 &&
+                songs == null &&
+                facts.workLeft is Known.Value &&
+                facts.runLock.isFalse()
+        ) {
+            return StatusCardState.ModelsMissing(forModels)
+        }
         // "All in tune" also needs the count of the songs that wait for the app (W2).
         if (
             facts.runLock.isFalse() &&
                 doors != null &&
                 songs == null &&
                 facts.workLeft is Known.Value &&
+                facts.waitingForModels is Known.Value &&
                 facts.waitingForApp == Known.Value(0)
         ) {
             return StatusCardState.Done(
                 (facts.lastLooked as? Known.Value)?.value,
-                minutes(facts, now),
+                minutes(facts.nextLookAt, now),
             )
         }
         return StatusCardState.CannotTell
+    }
+
+    /**
+     * State 14: songs are left and the phone is plugged in, but no run is going (a service that did
+     * not answer is let in again before the next run asks it). Every fact that could name another
+     * reason is read; one that is not leaves state 11.
+     */
+    private fun shortBreak(
+        facts: StatusFacts,
+        songs: Int?,
+        doors: Doors?,
+        now: Long,
+    ): StatusCardState.ShortBreak? {
+        val read =
+            listOf(
+                facts.waitingForApp,
+                facts.waitingForModels,
+                facts.networkWaiting,
+                facts.lookups,
+                facts.jobWaits,
+                facts.continuationWaits,
+            )
+        if (songs == null || doors == null || read.any { it is Known.Unknown }) return null
+        if (!facts.pluggedIn.isTrue() || !facts.runLock.isFalse()) return null
+        return StatusCardState.ShortBreak(songs, minutes(facts.nextAskAt, now))
     }
 
     /** State 5, and 6 when the songs left wait for nothing but lookups that need no charger. */
@@ -282,14 +338,14 @@ object StatusResolver {
             }
         if (waiting == 0) return null
         val again =
-            minutes(facts, now)?.let { AsksAgain.InMinutes(it) }
+            minutes(facts.nextAskAt, now)?.let { AsksAgain.InMinutes(it) }
                 ?: if (facts.pluggedIn.isFalse()) AsksAgain.WhenCharging else AsksAgain.NewSongOrTap
         return StatusCardState.ServiceSilent(doors.closed.firstOrNull() ?: LRCLIB, waiting, again)
     }
 
-    /** The periodic job's next look in whole minutes, rounded up; only a time ahead (rule 8). */
-    private fun minutes(facts: StatusFacts, now: Long): Int? =
-        facts.nextLookAt?.takeIf { it > now }?.let { ((it - now + 59_999) / 60_000).toInt() }
+    /** The time until [at] in whole minutes, rounded up; only a time ahead (rule 8). */
+    private fun minutes(at: Long?, now: Long): Int? =
+        at?.takeIf { it > now }?.let { ((it - now + 59_999) / 60_000).toInt() }
 
     /** The name of `LoopEnd.BATTERY_LOW`, as the journal keeps it. */
     private const val LOW_BATTERY_END = "BATTERY_LOW"

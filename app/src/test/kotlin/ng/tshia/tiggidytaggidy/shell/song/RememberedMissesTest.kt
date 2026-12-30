@@ -41,8 +41,17 @@ class RememberedMissesTest {
                 LyricsLine.NothingFound(LocalDate.of(2026, 12, 29)),
                 LyricsLine.Failed,
                 LyricsLine.TakenBack,
+                // The owner's own text that could not be timed (SPEC-own-lyrics 11).
+                LyricsLine.OwnMisfit,
+                LyricsLine.OwnCannot,
             )
-        val notOffered = listOf(null, LyricsLine.WaitingForAlignment, LyricsLine.Queued)
+        val notOffered =
+            listOf(
+                null,
+                LyricsLine.WaitingForAlignment,
+                LyricsLine.Queued,
+                LyricsLine.OwnWaiting,
+            )
         offered.forEach { assertEquals(it.toString(), true, misses(line = it)) }
         notOffered.forEach { assertEquals(it.toString(), false, misses(line = it)) }
     }

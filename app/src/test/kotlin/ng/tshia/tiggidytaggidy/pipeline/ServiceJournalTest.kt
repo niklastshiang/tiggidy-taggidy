@@ -34,6 +34,11 @@ open class JournalingService : GatedAlignmentService() {
     val delays = java.util.Collections.synchronizedList(mutableListOf<Long>())
     var left = JournalCounts(queued = 2, toAlign = 1)
 
+    /** A text the owner pasted waits and could be timed. */
+    var ownTextWaits = false
+
+    override fun ownTextsLeft() = ownTextWaits
+
     override fun serviceWorkLeft(): Boolean {
         if (workLeftFails) error("the memory cannot be read")
         return workLeft

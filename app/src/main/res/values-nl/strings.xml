@@ -358,14 +358,18 @@
     <string name="status_both_title">Verder aan de oplader en op een netwerk zonder datalimiet</string>
     <string name="status_done_title">Alles is gestemd</string>
     <string name="status_done_last">Laatst gecontroleerd: %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Volgende controle over ongeveer %1$d minuut.</item>
-        <item quantity="other">Volgende controle over ongeveer %1$d minuten.</item>
-    </plurals>
+    <string name="status_done_next">Volgende controle %1$s.</string>
     <string name="status_done_never">De app heeft nog niets gecontroleerd.</string>
+    <string name="status_break_title">Korte pauze</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d nummer wacht nog.</item>
+        <item quantity="other">%1$d nummers wachten nog.</item>
+    </plurals>
+    <string name="status_break_next">Verder %1$s.</string>
+    <string name="status_break_new_song">Verder als er een nieuw nummer komt.</string>
     <string name="status_unknown_title">Wat de app doet, is niet te zeggen</string>
     <string name="status_unknown_text">Kijk bij ‘Wat er loopt’ in de instellingen.</string>
-    <string name="status_work_now">Nu bewerken</string>
+    <string name="status_work_now">Nu beginnen</string>
     <string name="status_stopped_title">Gestopt bij %1$d %% batterij</string>
     <plurals name="status_stopped_text">
         <item quantity="one">Er wacht nog %1$d nummer. Sluit de telefoon aan of start opnieuw.</item>
@@ -376,12 +380,20 @@
         <item quantity="one">%1$d nummer wacht op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
         <item quantity="other">%1$d nummers wachten op antwoord. De app vraagt het opnieuw bij de volgende controle, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">over ongeveer %1$d minuut</item>
         <item quantity="other">over ongeveer %1$d minuten</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">over ongeveer %1$d uur</item>
+        <item quantity="other">over ongeveer %1$d uur</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">over ongeveer %1$d dag</item>
+        <item quantity="other">over ongeveer %1$d dagen</item>
+    </plurals>
     <string name="status_asks_charging">als de telefoon oplaadt</string>
-    <string name="status_asks_other">als er een nieuw nummer komt of je ‘Nu bewerken’ aantikt</string>
+    <string name="status_asks_other">als er een nieuw nummer komt of je ‘Nu beginnen’ aantikt</string>
     <string name="status_access_title">Schrijftoegang wordt gevraagd</string>
     <plurals name="status_access_text">
         <item quantity="one">De app vraagt Android om schrijftoegang voor %1$d nummer.</item>
@@ -613,6 +625,8 @@
     <string name="row_lyrics_failed">Songtekst: mislukt</string>
     <string name="row_lyrics_queued">Songtekst: in de wachtrij</string>
     <string name="row_lyrics_taken_back">Songtekst: met rust gelaten na ongedaan maken</string>
+    <string name="row_own_text_misfit">Songtekst: jouw tekst past niet</string>
+    <string name="row_own_text_cannot">Songtekst: geen tijden voor jouw tekst</string>
     <string name="last_run_button">Laatste ronde ongedaan maken</string>
     <string name="last_run_title">Laatste ronde ongedaan maken?</string>
     <plurals name="last_run_text">
@@ -661,31 +675,30 @@
     <string name="song_gap">Ontbreekt</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Grootte onbekend</string>
-    <string name="sync_button">Nu bewerken</string>
-    <string name="sync_title">Nu bewerken</string>
-    <string name="sync_what">De app zoekt nieuwe nummers, hun songteksten en ontbrekende tags en hoezen, en synchroniseert de songteksten van nummers die daarop wachten.</string>
+    <string name="sync_button">Nu beginnen</string>
+    <string name="sync_title">Nu beginnen</string>
+    <string name="sync_what">De app zoekt nieuwe nummers en haalt ontbrekende songteksten, tags en hoezen op.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d nummer wacht op synchronisatie.</item>
-        <item quantity="other">%1$d nummers wachten op synchronisatie.</item>
+        <item quantity="one">%1$d nummer wacht op synchronisatie, ongeveer 5 minuten.</item>
+        <item quantity="other">%1$d nummers wachten op synchronisatie, ongeveer 5 minuten per nummer.</item>
     </plurals>
-    <string name="sync_none">Er wacht nog geen nummer op synchronisatie.</string>
-    <string name="sync_cost">Eén nummer synchroniseren duurt ongeveer 5 minuten, ook zonder oplader. Dat kost batterij en maakt de telefoon warm.</string>
-    <string name="sync_stop">De app stopt als de batterij op %1$d %% komt en de telefoon niet oplaadt.</string>
-    <string name="sync_no_models">De songtekstmodellen zijn niet gedownload. Zonder modellen geen synchronisatie; alleen zoeken naar nieuwe nummers, songteksten, tags en hoezen.</string>
+    <string name="sync_no_models">Er wordt niets gesynchroniseerd: de songtekstmodellen zijn niet gedownload.</string>
     <string name="sync_no_battery">Er wordt niets gesynchroniseerd: de batterij-instelling ‘Onbeperkt’ ontbreekt.</string>
-    <string name="sync_no_lyrics">Gesynchroniseerde songteksten staan uit in de eisen, dus er wordt alleen gezocht naar nieuwe nummers, hun tags en hoezen.</string>
-    <string name="sync_bpm">BPM en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
-    <string name="sync_bpm_loudness">BPM, geluidssterkte en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
-    <string name="sync_loudness">Geluidssterkte en kwaliteit worden alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader worden ze overgeslagen.</string>
-    <string name="sync_quality">Kwaliteit wordt alleen gecontroleerd terwijl de telefoon oplaadt. Zonder oplader wordt ze overgeslagen.</string>
-    <string name="sync_low_battery">Bij %1$d %% batterij of minder zoekt de app zonder oplader alleen naar nieuwe nummers. Hij haalt geen songteksten, tags of hoezen op en synchroniseert niets.</string>
-    <string name="sync_running">Er worden nu songteksten gesynchroniseerd. Stoppen doe je met Annuleren op de voortgangskaart of in de melding.</string>
-    <string name="sync_running_hearing">De app luistert nu naar een nummer voor het genre. Stoppen doe je met Annuleren op de voortgangskaart of in de melding.</string>
+    <string name="sync_no_lyrics">De app zoekt nieuwe nummers en haalt ontbrekende tags en hoezen op. Gesynchroniseerde songteksten staan uit in de eisen.</string>
+    <string name="sync_bpm">Zonder oplader kost dit batterij. De app stopt bij %1$d %%; BPM en kwaliteit worden overgeslagen.</string>
+    <string name="sync_bpm_loudness">Zonder oplader kost dit batterij. De app stopt bij %1$d %%; BPM, geluidssterkte en kwaliteit worden overgeslagen.</string>
+    <string name="sync_loudness">Zonder oplader kost dit batterij. De app stopt bij %1$d %%; geluidssterkte en kwaliteit worden overgeslagen.</string>
+    <string name="sync_quality">Zonder oplader kost dit batterij. De app stopt bij %1$d %%; kwaliteit wordt overgeslagen.</string>
+    <string name="sync_low_battery">Bij %1$d %% batterij of minder zoekt de app zonder oplader alleen naar nieuwe nummers.</string>
+    <string name="sync_running">Er worden nu songteksten gesynchroniseerd. Stoppen doe je met Annuleren op de voortgangskaart.</string>
+    <string name="sync_running_hearing">De app luistert nu naar een nummer voor het genre. Stoppen doe je met Annuleren op de voortgangskaart.</string>
     <string name="sync_start">Starten</string>
-    <string name="sync_metered_off">Zoeken naar songteksten, tags en hoezen wacht op een netwerk zonder datalimiet; nummers die op synchronisatie wachten beginnen meteen.</string>
-    <string name="sync_metered_on">Zoeken naar songteksten, tags en hoezen mag een netwerk met datalimiet gebruiken, want dat heb je in de instellingen toegestaan.</string>
+    <string name="sync_metered_off">Songteksten, tags en hoezen zoekt hij zodra er wifi is.</string>
+    <string name="sync_metered_on">Het zoeken gebruikt mobiele data.</string>
+    <string name="sync_offline">Songteksten, tags en hoezen zoekt hij zodra er internet is.</string>
     <string name="dialog_close">Sluiten</string>
     <string name="marks_title">Wat de tekens betekenen</string>
+    <string name="marks_open">De tekens uitleggen</string>
     <string name="marks_bar_sentence">De eisen zijn wat een nummer allemaal nodig heeft: de punten die je in de instellingen onder ‘Jouw eisen’ hebt gekozen. Een nummer dat ze allemaal heeft, voldoet aan de eisen.</string>
     <string name="marks_legend">Legenda</string>
     <string name="marks_fillable">Ontbreekt, de app kan het aanvullen</string>
@@ -735,6 +748,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Minder regels tonen</string>
     <string name="song_lyrics_taken_back">Ongedaan gemaakt. De app laat dit nummer met rust.</string>
+    <string name="own_text_offer">Heb je de songtekst? Plak hem, de telefoon zet de tijden erbij.</string>
+    <string name="own_text_title">Songtekst plakken</string>
+    <string name="own_text_replace">Songtekst vervangen</string>
+    <string name="own_text_replace_hint">Plak je eigen tekst voor dit nummer.</string>
+    <string name="own_text_field">Songtekst</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">Eén regel. ‘[Refrein]’ telt niet mee.</item>
+        <item quantity="other">%1$d regels. ‘[Refrein]’ telt niet mee.</item>
+    </plurals>
+    <string name="own_text_with_times">De tekst brengt zijn tijden mee. Ze worden zo overgenomen.</string>
+    <string name="own_text_replaces">Hij vervangt de songtekst in het bestand. Je kunt dat ongedaan maken.</string>
+    <string name="own_text_private">De tekst blijft op je telefoon.</string>
+    <string name="own_text_clipboard">Plakken van klembord</string>
+    <string name="own_text_clipboard_empty">Er staat geen tekst op het klembord.</string>
+    <string name="own_text_too_long">Deze tekst is te lang voor een nummer.</string>
+    <string name="own_text_not_kept">De tekst kon niet worden opgeslagen. Is er nog ruimte op de telefoon?</string>
+    <string name="own_text_save">Opslaan en synchroniseren</string>
+    <string name="own_text_save_timed">Opslaan</string>
+    <string name="own_text_waiting">Jouw tekst wacht op zijn tijden</string>
+    <string name="own_text_waiting_hint">De telefoon begint vanzelf zodra het kan. Daar zijn de songtekstmodellen voor nodig.</string>
+    <string name="own_text_timing">Jouw tekst wordt nu gesynchroniseerd</string>
+    <string name="own_text_misfit">Jouw tekst past niet bij de zang</string>
+    <string name="own_text_misfit_hint">Daarom kreeg hij geen tijden. Misschien hoort hij bij een andere versie.</string>
+    <string name="own_text_cannot">De telefoon kan jouw tekst niet synchroniseren</string>
+    <string name="own_text_cannot_hint">Je kunt hem wijzigen of zonder tijden opslaan.</string>
+    <string name="own_text_change">Tekst wijzigen</string>
+    <string name="own_text_keep">Zonder tijden opslaan</string>
+    <string name="own_text_keep_not">De tekst kon niet worden opgeslagen: %1$s.</string>
     <string name="song_retry">Opnieuw beginnen</string>
     <string name="song_retry_hint">Vergeet wat de app voor dit nummer wel en niet heeft gevonden.</string>
     <string name="song_retry_title">Opnieuw beginnen met dit nummer?</string>
@@ -1009,7 +1050,7 @@
     <string name="settings_work_existing">Ook bestaande nummers bewerken</string>
     <string name="settings_work_existing_sub">Nieuwe nummers gaan altijd voor. Een grote platencollectie heeft veel nachten opladen nodig.</string>
     <string name="settings_work_check">Tijden van LRCLIB op de telefoon controleren</string>
-    <string name="settings_work_check_sub">Ongeveer 5 minuten per nummer, alleen tijdens het opladen of met ‘Nu bewerken’</string>
+    <string name="settings_work_check_sub">Ongeveer 5 minuten per nummer, alleen tijdens het opladen of met ‘Nu beginnen’</string>
     <string name="settings_interval_title">Ook met een interval nieuwe nummers zoeken</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 uur</string>
@@ -1017,7 +1058,7 @@
     <string name="settings_interval_720">12 uur</string>
     <string name="settings_interval_1440">1 dag</string>
     <string name="settings_interval_10080">1 week</string>
-    <string name="settings_work_metered">‘Nu bewerken’ mag mobiele data gebruiken</string>
+    <string name="settings_work_metered">‘Nu beginnen’ mag mobiele data gebruiken</string>
     <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
     <string name="settings_work_metered_anyway">Uit: dit zoeken mag toch mobiele data gebruiken, omdat automatisch zoeken dat mag.</string>
@@ -1143,10 +1184,7 @@
     <string name="status_details_job_network">Wacht op een netwerk zonder datalimiet</string>
     <string name="status_details_job_both">Wacht op de oplader en een netwerk zonder datalimiet</string>
     <string name="status_details_every">Interval: %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">volgende over ongeveer %1$d minuut</item>
-        <item quantity="other">volgende over ongeveer %1$d minuten</item>
-    </plurals>
+    <string name="status_details_next_in">volgende %1$s</string>
     <string name="status_details_service">Synchroniseren en luisteren</string>
     <string name="status_details_service_busy">Werkt aan een nummer</string>
     <string name="status_details_service_idle">Werkt niet</string>
@@ -1633,7 +1671,7 @@
     <string name="news_9_1_title">Instellingen als tegels</string>
     <string name="news_9_1_text">Elke tegel toont met een plaatje en een regel hoe dat onderdeel is ingesteld. Een tik opent het.</string>
     <string name="news_9_2_title">Een balk onderaan</string>
-    <string name="news_9_2_text">Nummers, Suggesties, Logboek en Instellingen zijn één tik ver weg. ‘Nu bewerken’ is de knop ernaast.</string>
+    <string name="news_9_2_text">Nummers, Suggesties, Logboek en Instellingen zijn één tik ver weg. ‘Nu beginnen’ is de knop ernaast.</string>
     <string name="news_9_3_title">Het logboek</string>
     <string name="news_9_3_text">Dag voor dag laat het zien wat de app aan je nummers veranderde, voor en na.</string>
     <string name="news_9_4_title">Zelf een nummer herkennen</string>
@@ -1683,6 +1721,17 @@
     <string name="news_13_0_4_text">Een vinkje toont welke nummers klaar zijn. De geluidskwaliteit blijft grijs tot die gemeten is.</string>
     <string name="news_13_0_5_title">Mappen, heel eenvoudig</string>
     <string name="news_13_0_5_text">Music en Download hebben elk één schakelaar, met alles wat erin zit. Uitzonderingen voeg je eronder toe.</string>
+    <string name="news_14_0_catcher">Heb je de songtekst?</string>
+    <string name="news_14_0_1_title">Je eigen songtekst</string>
+    <string name="news_14_0_1_text">Mist een nummer zijn songtekst? Open het, tik op ‘Songtekst plakken’ en de telefoon zet de tijden erbij.</string>
+    <string name="news_14_0_2_title">Zoekt grondiger</string>
+    <string name="news_14_0_2_text">Vindt de app geen songtekst, dan probeert hij die van een andere versie. Die blijft alleen als hij bij de zang past.</string>
+    <string name="news_14_0_3_title">Aan de slag</string>
+    <string name="news_14_0_3_text">‘Nu beginnen’ is de nieuwe naam van de knop die de app aan het werk zet. Hij zegt kort wat er gaat gebeuren.</string>
+    <string name="news_14_0_4_title">Eerst zien, dan kiezen</string>
+    <string name="news_14_0_4_text">Elke dikte van de tekst laat nu zien hoe ze eruitziet, en ‘Dik’ is dikker.</string>
+    <string name="news_14_0_5_title">Geen raadsels meer</string>
+    <string name="news_14_0_5_text">Wachttijden staan nu in uren of dagen, niet in duizend minuten. En bij een korte pauze zegt de app wanneer hij verdergaat.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

@@ -56,6 +56,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -264,7 +265,153 @@ class AlignmentLoopTest {
             genre = genre,
             alignWanted = { alignWanted },
             restarts = Restarts(SongQueue(db), forgetForRestart(context, db)),
+            ownTexts = own,
         )
+
+    private val pasted by lazy { OwnersLyrics(db) }
+    private val ownWritten = mutableListOf<Pair<String, List<TimedLine>>>()
+    private var noRoom = false
+
+    /** The real rows; only the write is a fake. */
+    private val own =
+        object : OwnTexts {
+            override fun waiting() = pasted.waiting()
+
+            override fun has(song: Song) = pasted.has(song.uri)
+
+            override fun begin(own: OwnTextSong) = pasted.beginAttempt(own.song.uri, own.text)
+
+            override fun end(own: OwnTextSong) = pasted.endAttempt(own.song.uri, own.text)
+
+            override fun settle(own: OwnTextSong, state: OwnTextState) =
+                pasted.settle(own.song.uri, own.text, state)
+
+            override suspend fun write(
+                own: OwnTextSong,
+                stamp: FileStamp,
+                lines: List<TimedLine>,
+            ): Boolean {
+                assertEquals(files.stamp, stamp)
+                if (!noRoom) {
+                    ownWritten += own.text to lines
+                    pasted.written(own.song.uri, own.text)
+                }
+                return noRoom
+            }
+        }
+
+    private fun paste(id: Int, text: String) {
+        SongQueue(db).enqueue("external_primary", listOf(song(id)), 10)
+        pasted.save(song(id).uri, text)
+    }
+
+    @Test
+    fun theOwnersTextIsTimedFirstAlsoWhileThePhoneIsUnplugged() {
+        waiting(1)
+        paste(2, "his")
+        plugged = mutableListOf(false, false)
+        assertEquals(LoopEnd.UNPLUGGED, run())
+        assertEquals(listOf("his"), aligned)
+        assertEquals(listOf("his" to lines), ownWritten)
+        assertEquals(null, pasted.of(song(2).uri))
+        assertEquals(emptyList<SongResult>(), files.batches)
+    }
+
+    @Test
+    fun theOwnersTextWaitsWhenTheChargeIsLowAndGoesOnPluggedIn() {
+        paste(1, "his")
+        plugged = mutableListOf(false)
+        level = mutableListOf(20)
+        assertEquals(LoopEnd.BATTERY_LOW, run())
+        assertTrue("batteryLow 1" in notices.calls)
+        assertEquals(emptyList<String>(), aligned)
+        level = mutableListOf(20)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("his"), aligned)
+    }
+
+    @Test
+    fun timesHeBroughtAlongAreTakenWithoutTheModel() {
+        paste(1, "[00:01.00] one\n[00:02.50] two")
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(
+            listOf(TimedLine(1_000u, "one"), TimedLine(2_500u, "two")),
+            ownWritten.single().second,
+        )
+    }
+
+    @Test
+    fun aTextOfHisThatCannotBeTimedIsKeptAndSaysWhy() {
+        val table =
+            listOf(
+                Triple(LyricsException.LowAgreement(), OwnTextState.MISFIT, LoopEnd.EMPTY),
+                Triple(LyricsException.LowConfidence(), OwnTextState.MISFIT, LoopEnd.EMPTY),
+                Triple(LyricsException.NoText(), OwnTextState.CANNOT, LoopEnd.EMPTY),
+                Triple(LyricsException.TooLong(), OwnTextState.CANNOT, LoopEnd.EMPTY),
+                Triple(LyricsException.Audio("bad"), OwnTextState.CANNOT, LoopEnd.EMPTY),
+                Triple(LyricsException.Model("gone"), OwnTextState.WAITING, LoopEnd.MODEL),
+                Triple(LyricsException.Cancelled(), OwnTextState.WAITING, LoopEnd.CANCELLED),
+            )
+        for ((error, state, end) in table) {
+            paste(1, "his")
+            failure = error
+            val case = error.javaClass.simpleName
+            assertEquals(case, end, run())
+            assertEquals(case, OwnText("his", state), pasted.of(song(1).uri))
+        }
+        assertEquals(emptyList<Any>(), ownWritten)
+    }
+
+    @Test
+    fun aTextOfHisThatBreaksTheModelEveryTimeIsTriedThreeTimes() {
+        paste(1, "his")
+        failure = IllegalStateException("broken")
+        repeat(3) {
+            run()
+            assertEquals(OwnTextState.WAITING, pasted.of(song(1).uri)?.state)
+        }
+        run()
+        assertEquals(3, aligned.size)
+        assertEquals(OwnText("his", OwnTextState.CANNOT), pasted.of(song(1).uri))
+    }
+
+    @Test
+    fun withoutRoomForTheSafetyCopyTheLoopEndsAndHisTextWaits() {
+        paste(1, "his")
+        paste(2, "his too")
+        noRoom = true
+        assertEquals(LoopEnd.NOT_READY, run())
+        assertEquals(listOf("his"), aligned)
+        assertEquals(2, pasted.waiting().size)
+    }
+
+    @Test
+    fun aTextPastedWhileTheAppsOwnIsAlignedIsTheOneThatIsWritten() {
+        waiting(1)
+        var first = true
+        assertEquals(
+            LoopEnd.EMPTY,
+            run(
+                onAlign = {
+                    if (first) paste(1, "his")
+                    first = false
+                },
+            ),
+        )
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(listOf("text 1", "his"), aligned)
+        assertEquals(listOf("his" to lines), ownWritten)
+    }
+
+    @Test
+    fun aMissOfTheAppsTextIsNotRememberedOverTheTextHePastedMeanwhile() {
+        waiting(1)
+        failure = LyricsException.LowAgreement()
+        run(onAlign = { if (it == "text 1") paste(1, "his") })
+        assertEquals(Memory.New, recall(1))
+        assertEquals(OwnText("his", OwnTextState.MISFIT), pasted.of(song(1).uri))
+    }
 
     private fun recall(id: Int) = memory.recall(song(id).uri, STAMP)
 
@@ -295,6 +442,37 @@ class AlignmentLoopTest {
     fun aSongNoTapTouchedKeepsWhatTheServiceRemembers() {
         waiting(1)
         failure = LyricsException.NoText()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.NoLyrics(1u, DAY), recall(1))
+    }
+
+    private fun waitingOther(misses: UInt, agreement: Float) {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 10)
+        memory.remember(song(1).uri, STAMP, Memory.WaitingOther("text 1", misses))
+        result = Aligned(result.lines, agreement)
+    }
+
+    @Test
+    fun theTextOfAnotherVersionThatFitsIsWritten() {
+        waitingOther(1u, 0.6f)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(formatLrc(lines), files.batches.single().lrc)
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun theTextOfAnotherVersionBelowItsFloorIsAMissMoreAndNotWritten() {
+        // 0.59 would do for a text of the song itself (SPEC-lyrics-wider-search 5, 6).
+        waitingOther(1u, 0.59f)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(Memory.NoLyrics(2u, DAY), recall(1))
+    }
+
+    @Test
+    fun theTextOfAnotherVersionThatDoesNotFitAtAllKeepsTheCountToo() {
+        waitingOther(0u, 1f)
+        failure = LyricsException.LowAgreement()
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(Memory.NoLyrics(1u, DAY), recall(1))
     }

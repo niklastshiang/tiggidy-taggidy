@@ -41,14 +41,14 @@ class QueueWaitingMigrationTest {
     @Test
     fun aDatabaseWithRowsInEveryOldStateOpensAgainAndTakesTheNewState() {
         QueueDatabase(context, name).use { db ->
-            assertEquals(27, db.readableDatabase.version)
+            assertEquals(28, db.readableDatabase.version)
             row(db, 1, "QUEUED")
             row(db, 2, "DONE")
             row(db, 3, "SKIPPED")
             row(db, 4, "QUEUED", setAside = 1)
         }
         QueueDatabase(context, name).use { db ->
-            assertEquals(27, db.readableDatabase.version)
+            assertEquals(28, db.readableDatabase.version)
             val queue = SongQueue(db)
             assertEquals(QueueState.QUEUED, queue.state(song(1)))
             assertEquals(QueueState.DONE, queue.state(song(2)))

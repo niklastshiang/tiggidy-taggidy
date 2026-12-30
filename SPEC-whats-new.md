@@ -202,3 +202,10 @@ as a proposal. Five points, Claude's wording for the owner's eyes: work without 
 quality, the folders. The third quotes the status card's title; `WordingTest` holds it in every language. The models on mobile data and the tap on a
 notification are in the notes only. Tests: `NewsEntriesTest.release13*`, `NewsLayoutTest.release13*` (German, font scale 1 and 2); pictures
 `*-thirteen-*.png`.
+
+### Release 14's entry (2026-12-30)
+
+The catcher ("Got the words?", German "Hast du den Text?") is the owner's choice of 2026-12-30 from three proposals, both languages on the card. Five
+points, Claude's wording for the owner's eyes: the pasted lyrics, the wider search, "Start now", the text thickness, the waits with the short break.
+The first, third and fourth quote "Paste lyrics", "Start now" and "Bold"; `WordingTest` holds them in every language. The weeks that open at once are in
+the notes only. Tests: `NewsEntriesTest.release14*`, `NewsLayoutTest.release14*` (German, font scale 1 and 2); pictures `*-fourteen-*.png`.

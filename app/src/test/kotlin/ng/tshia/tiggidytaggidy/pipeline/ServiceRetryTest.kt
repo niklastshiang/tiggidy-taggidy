@@ -72,6 +72,18 @@ class ServiceRetryTest {
     }
 
     @Test
+    fun anEmptyEndAsksForARunWhenATextOfTheOwnersCameAsTheLoopWasEnding() {
+        val service = serviceFor {
+            it.workLeft = true
+            it.ownTextWaits = true
+            it.gate.complete(LoopEnd.EMPTY)
+        }
+        end(service)
+        assertEquals(1, service.retries.size)
+        assertEquals(JournalFollowUp.CHARGING, service.rows.single().followUp)
+    }
+
+    @Test
     fun noRunWhileNoWorkIsLeft() {
         for (loopEnd in LoopEnd.entries) {
             val service = serviceFor { it.gate.complete(loopEnd) }

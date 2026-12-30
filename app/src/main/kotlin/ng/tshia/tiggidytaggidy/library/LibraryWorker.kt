@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
@@ -33,6 +34,7 @@ import ng.tshia.tiggidytaggidy.pipeline.loudnessDue
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
+import ng.tshia.tiggidytaggidy.pipeline.ownTextsWaiting
 import ng.tshia.tiggidytaggidy.pipeline.qualityDue
 import ng.tshia.tiggidytaggidy.pipeline.selfLibrary
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
@@ -384,6 +386,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             extras = extras,
             cleaning = nameCleaning(context),
             there = itemsThere(context, database),
+            ownText = OwnersLyrics(database)::has,
             lyricsLater = lyricsLater,
             atWork = atWork,
         )
@@ -424,11 +427,12 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         val failed = { failedAndDue(breaker, lyricsLater) { extras.due() - asleep } }
         return workLeft(SongQueue(db), backlog, failed) {
             val lyrics =
-                if (settingsStore(context).lyricsWanted) {
-                    PipelineMemory(db).toAlign(backlog, canWriteNow(context))
-                } else {
-                    0
-                }
+                ownTextsWaiting(context, db).size +
+                    if (settingsStore(context).lyricsWanted) {
+                        PipelineMemory(db).toAlign(backlog, canWriteNow(context))
+                    } else {
+                        0
+                    }
             if (lyrics > 0) {
                 lyrics
             } else {

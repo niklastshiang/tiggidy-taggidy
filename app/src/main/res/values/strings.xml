@@ -358,14 +358,18 @@
     <string name="status_both_title">Back on at the charger, with a network without a data limit</string>
     <string name="status_done_title">All in tune</string>
     <string name="status_done_last">Last looked at %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Next look in about %1$d minute.</item>
-        <item quantity="other">Next look in about %1$d minutes.</item>
-    </plurals>
+    <string name="status_done_next">Next look %1$s.</string>
     <string name="status_done_never">The app has not looked yet.</string>
+    <string name="status_break_title">Short break</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d song still waits.</item>
+        <item quantity="other">%1$d songs still wait.</item>
+    </plurals>
+    <string name="status_break_next">The app goes on %1$s.</string>
+    <string name="status_break_new_song">The app goes on when a new song comes.</string>
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
     <string name="status_unknown_text">Look under “What is running” in the settings.</string>
-    <string name="status_work_now">Work on songs now</string>
+    <string name="status_work_now">Start now</string>
     <string name="status_stopped_title">Stopped at %1$d %% battery</string>
     <plurals name="status_stopped_text">
         <item quantity="one">%1$d song still waits. Plug the phone in or start again.</item>
@@ -376,12 +380,20 @@
         <item quantity="one">%1$d song waits for it. The app asks again at its next look, %2$s.</item>
         <item quantity="other">%1$d songs wait for it. The app asks again at its next look, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">in about %1$d minute</item>
         <item quantity="other">in about %1$d minutes</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">in about %1$d hour</item>
+        <item quantity="other">in about %1$d hours</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">in about %1$d day</item>
+        <item quantity="other">in about %1$d days</item>
+    </plurals>
     <string name="status_asks_charging">when the phone charges</string>
-    <string name="status_asks_other">when a new song comes or you tap Work on songs now</string>
+    <string name="status_asks_other">when a new song comes or you tap “Start now”</string>
     <string name="status_access_title">Getting write access</string>
     <plurals name="status_access_text">
         <item quantity="one">Asking Android for write access to %1$d song.</item>
@@ -613,6 +625,8 @@
     <string name="row_lyrics_failed">Lyrics: failed</string>
     <string name="row_lyrics_queued">Lyrics: queued</string>
     <string name="row_lyrics_taken_back">Lyrics: left alone after undo</string>
+    <string name="row_own_text_misfit">Lyrics: your text does not fit</string>
+    <string name="row_own_text_cannot">Lyrics: no times for your text</string>
     <string name="last_run_button">Undo the last run</string>
     <string name="last_run_title">Undo the last run?</string>
     <plurals name="last_run_text">
@@ -661,31 +675,30 @@
     <string name="song_gap">Gap</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Size not known</string>
-    <string name="sync_button">Work on songs now</string>
-    <string name="sync_title">Work on songs now</string>
-    <string name="sync_what">The app looks for new songs, looks up their lyrics, missing tags and covers, and times the lyrics of the songs that wait for it.</string>
+    <string name="sync_button">Start now</string>
+    <string name="sync_title">Start now</string>
+    <string name="sync_what">The app looks for new songs and fetches missing lyrics, tags and covers.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d song is waiting for timing.</item>
-        <item quantity="other">%1$d songs are waiting for timing.</item>
+        <item quantity="one">%1$d song is waiting for timing, about 5 minutes.</item>
+        <item quantity="other">%1$d songs are waiting for timing, about 5 minutes each.</item>
     </plurals>
-    <string name="sync_none">No song is waiting for timing yet.</string>
-    <string name="sync_cost">Timing a song takes about 5 minutes, also without the charger. That uses battery and warms the phone.</string>
-    <string name="sync_stop">The app stops when the battery reaches %1$d %% and the phone is not charging.</string>
-    <string name="sync_no_models">The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.</string>
+    <string name="sync_no_models">Nothing will be timed: the lyrics models are not downloaded.</string>
     <string name="sync_no_battery">Nothing will be timed: the battery setting “Unrestricted” is missing.</string>
-    <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
-    <string name="sync_bpm">BPM and quality are checked only while the phone is charging. Without the charger they are left out.</string>
-    <string name="sync_bpm_loudness">BPM, loudness and quality are checked only while the phone is charging. Without the charger they are left out.</string>
-    <string name="sync_loudness">Loudness and quality are checked only while the phone is charging. Without the charger they are left out.</string>
-    <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
-    <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.</string>
-    <string name="sync_running">Lyrics are being timed right now. Stop it with Cancel on the progress card or in the notification.</string>
-    <string name="sync_running_hearing">The genre of a song is being listened for right now. Stop it with Cancel on the progress card or in the notification.</string>
+    <string name="sync_no_lyrics">The app looks for new songs and fetches missing tags and covers. Synced lyrics are switched off in the bar.</string>
+    <string name="sync_bpm">Without the charger this uses battery. The app stops at %1$d %%; BPM and quality are left out.</string>
+    <string name="sync_bpm_loudness">Without the charger this uses battery. The app stops at %1$d %%; BPM, loudness and quality are left out.</string>
+    <string name="sync_loudness">Without the charger this uses battery. The app stops at %1$d %%; loudness and quality are left out.</string>
+    <string name="sync_quality">Without the charger this uses battery. The app stops at %1$d %%; the quality check is left out.</string>
+    <string name="sync_low_battery">At %1$d %% battery or less, without the charger, the app only looks for new songs.</string>
+    <string name="sync_running">Lyrics are being timed right now. Cancel on the progress card stops it.</string>
+    <string name="sync_running_hearing">The genre of a song is being listened for right now. Cancel on the progress card stops it.</string>
     <string name="sync_start">Start</string>
-    <string name="sync_metered_off">Lookups for lyrics, tags and covers wait for a network without a data limit; songs that wait for timing start at once.</string>
-    <string name="sync_metered_on">The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings.</string>
+    <string name="sync_metered_off">It looks up lyrics, tags and covers once there is Wi-Fi.</string>
+    <string name="sync_metered_on">The lookups use mobile data.</string>
+    <string name="sync_offline">It looks up lyrics, tags and covers once there is internet.</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
+    <string name="marks_open">Explain the marks</string>
     <string name="marks_bar_sentence">The bar is what a song needs: the items you chose under “Your bar” in the settings. A song that has them all meets the bar.</string>
     <string name="marks_legend">Legend</string>
     <string name="marks_fillable">Missing, the app can fill it</string>
@@ -735,6 +748,34 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
     <string name="song_lyrics_taken_back">Undone. The app leaves this song alone.</string>
+    <string name="own_text_offer">Do you have the lyrics? Paste them, and the phone adds the times.</string>
+    <string name="own_text_title">Paste lyrics</string>
+    <string name="own_text_replace">Replace lyrics</string>
+    <string name="own_text_replace_hint">Paste your own text for this song.</string>
+    <string name="own_text_field">Lyrics</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">One line. “[Chorus]” does not count.</item>
+        <item quantity="other">%1$d lines. “[Chorus]” does not count.</item>
+    </plurals>
+    <string name="own_text_with_times">The text brings its times along. They are used as they are.</string>
+    <string name="own_text_replaces">It replaces the lyrics in the file. You can undo that.</string>
+    <string name="own_text_private">The text stays on your phone.</string>
+    <string name="own_text_clipboard">Paste from clipboard</string>
+    <string name="own_text_clipboard_empty">There is no text on the clipboard.</string>
+    <string name="own_text_too_long">This text is too long for a song.</string>
+    <string name="own_text_not_kept">The text could not be saved. Is there still room on the phone?</string>
+    <string name="own_text_save">Save and time</string>
+    <string name="own_text_save_timed">Save</string>
+    <string name="own_text_waiting">Your text is waiting for its times</string>
+    <string name="own_text_waiting_hint">The phone starts by itself as soon as it can. It needs the lyrics models for this.</string>
+    <string name="own_text_timing">Your text is being timed now</string>
+    <string name="own_text_misfit">Your text does not fit the singing</string>
+    <string name="own_text_misfit_hint">That is why it got no times. Maybe it belongs to another version.</string>
+    <string name="own_text_cannot">The phone cannot time your text</string>
+    <string name="own_text_cannot_hint">You can change it or save it without times.</string>
+    <string name="own_text_change">Change text</string>
+    <string name="own_text_keep">Save without times</string>
+    <string name="own_text_keep_not">The text could not be saved: %1$s.</string>
     <string name="song_retry">Start over</string>
     <string name="song_retry_hint">Forgets what the app found and could not find for this song.</string>
     <string name="song_retry_title">Start over with this song?</string>
@@ -1009,7 +1050,7 @@
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first. A large record collection takes many nights of charging.</string>
     <string name="settings_work_check">Check LRCLIB’s times on the phone</string>
-    <string name="settings_work_check_sub">About 5 minutes per song, only while charging or with “Work on songs now”</string>
+    <string name="settings_work_check_sub">About 5 minutes per song, only while charging or with “Start now”</string>
     <string name="settings_interval_title">Also look for new songs every</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1017,7 +1058,7 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 day</string>
     <string name="settings_interval_10080">1 week</string>
-    <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
+    <string name="settings_work_metered">“Start now” may use mobile data</string>
     <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
     <string name="settings_work_metered_anyway">Off: These lookups may use mobile data anyway, because the automatic ones may.</string>
@@ -1143,10 +1184,7 @@
     <string name="status_details_job_network">Waiting for a network without a data limit</string>
     <string name="status_details_job_both">Waiting for the charger and a network without a data limit</string>
     <string name="status_details_every">Every %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">next in about %1$d minute</item>
-        <item quantity="other">next in about %1$d minutes</item>
-    </plurals>
+    <string name="status_details_next_in">next %1$s</string>
     <string name="status_details_service">Timing and listening</string>
     <string name="status_details_service_busy">At work on a song</string>
     <string name="status_details_service_idle">Not at work</string>
@@ -1633,7 +1671,7 @@
     <string name="news_9_1_title">Settings as tiles</string>
     <string name="news_9_1_text">Each tile shows with a picture and a line how that part is set. A tap opens it.</string>
     <string name="news_9_2_title">A bar at the bottom</string>
-    <string name="news_9_2_text">Songs, Suggestions, Log and Settings are one tap apart. “Work on songs now” is the button beside it.</string>
+    <string name="news_9_2_text">Songs, Suggestions, Log and Settings are one tap apart. “Start now” is the button beside it.</string>
     <string name="news_9_3_title">The log</string>
     <string name="news_9_3_text">Day by day, it lists what the app changed in your songs, before and after.</string>
     <string name="news_9_4_title">Assign a song yourself</string>
@@ -1683,6 +1721,17 @@
     <string name="news_13_0_4_text">A tick marks finished songs. The sound quality stays grey until it has been measured.</string>
     <string name="news_13_0_5_title">Folders made simple</string>
     <string name="news_13_0_5_text">Music and Download have one switch each, with everything in them. You add exceptions below.</string>
+    <string name="news_14_0_catcher">Got the words?</string>
+    <string name="news_14_0_1_title">Your own lyrics</string>
+    <string name="news_14_0_1_text">A song has no lyrics? Open it, tap “Paste lyrics”, and the phone adds the times.</string>
+    <string name="news_14_0_2_title">A wider search</string>
+    <string name="news_14_0_2_text">When the app finds no lyrics for a song, it tries those of another version. It only keeps them if they fit the singing.</string>
+    <string name="news_14_0_3_title">Let’s go</string>
+    <string name="news_14_0_3_text">“Start now” is the new name of the button that gets the app to work. It tells you briefly what will happen.</string>
+    <string name="news_14_0_4_title">See before you choose</string>
+    <string name="news_14_0_4_text">Each text thickness now shows how it looks, and “Bold” is bolder.</string>
+    <string name="news_14_0_5_title">No more riddles</string>
+    <string name="news_14_0_5_text">Waiting times are now in hours or days, not in a thousand minutes. And during a short break the app says when it goes on.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

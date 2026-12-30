@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
@@ -93,6 +94,34 @@ class NunitoTest {
             val widths = TextThickness.entries.map { width(it.family, weight) }
             assertEquals("$weight", widths.distinct().sorted(), widths)
         }
+    }
+
+    /**
+     * From 400 to 500 Nunito grows by a tenth only, so "Bold" was hard to tell from "Medium"
+     * (owner, 2026-12-30). The widths tell which weight is drawn, at a size where a pixel does not
+     * matter.
+     */
+    @Test
+    fun boldDrawsPlainTextTwoHundredThickerAndTheHeaviestTitleOneHundred() {
+        lateinit var measurer: TextMeasurer
+        compose.setContent { measurer = rememberTextMeasurer() }
+        compose.waitForIdle()
+        fun width(family: FontFamily, weight: Int): Float {
+            val style =
+                TextStyle(fontSize = 600.sp, fontFamily = family, fontWeight = FontWeight(weight))
+            return measurer.measure("Hamburgefonstiv", style).multiParagraph.maxIntrinsicWidth
+        }
+        fun drawnAt(weight: Int) =
+            FontFamily(
+                Font(
+                    R.font.nunito,
+                    FontWeight(400),
+                    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+                ),
+            )
+        val bold = TextThickness.BOLD.family
+        assertEquals(width(drawnAt(600), 400), width(bold, 400))
+        assertEquals(width(drawnAt(950), 400), width(bold, 850))
     }
 
     @Test

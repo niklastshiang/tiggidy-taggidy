@@ -66,6 +66,8 @@ class ListControllerTest {
     private var answers = Answers.NONE
     private var settings = SettingsSnapshot()
     private var answerReads = 0
+    /** Runs while a build is under way, after it has decided what is folded. */
+    private var lateInABuild: () -> Unit = {}
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
@@ -119,6 +121,10 @@ class ListControllerTest {
                     },
                     genreMoodOpen = { genreMoodOpen },
                     grantsLeft = { grantsLeft },
+                    unseen = {
+                        lateInABuild()
+                        emptySet()
+                    },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -507,6 +513,35 @@ class ListControllerTest {
         assertEquals(false, folded())
         controller.toggleGroup(id)
         assertEquals(true, folded())
+    }
+
+    @Test
+    fun theOwnersTapOnAGroupShowsAtOnceWithoutABuild() {
+        songs = listOf(TestRows.complete(1))
+        val id = (controller.state.value!!.newSongs.single().fold as GroupFold.Complete).id
+        val before = reads
+        controller.toggleGroup(id)
+        assertEquals(false, folded())
+        assertEquals(1, controller.state.value!!.newSongs.single().rows.size)
+        controller.toggleGroup(id)
+        assertEquals(true, folded())
+        assertEquals(0, controller.state.value!!.newSongs.single().rows.size)
+        assertEquals(before, reads)
+    }
+
+    @Test
+    fun aBuildThatWasUnderWayDuringTheTapDoesNotFoldTheGroupAgain() {
+        songs = listOf(TestRows.complete(1))
+        val id = (controller.state.value!!.newSongs.single().fold as GroupFold.Complete).id
+        lateInABuild = {
+            lateInABuild = {}
+            controller.toggleGroup(id)
+        }
+        val before = reads
+        controller.reload()
+        // Open with the very build that had it folded; no second one puts it right.
+        assertEquals(false, folded())
+        assertEquals(before + 1, reads)
     }
 
     @Test

@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::tags::lrc::parse_lrc;
+
 /// One line of lyrics: the text as it was written and the string MMS is aligned against.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Line {
@@ -51,6 +53,26 @@ pub fn clean_lines(plain: &str) -> Result<Vec<Line>, TextError> {
         return Err(TextError::NoText);
     }
     Ok(lines)
+}
+
+/// How many lines of a text the owner pastes will be sung (SPEC-own-lyrics 3): of an LRC text the
+/// lines with words, of any other the lines that `clean_lines` keeps.
+#[uniffi::export]
+#[must_use]
+pub fn sung_lines(text: &str) -> u32 {
+    let count = match parse_lrc(text) {
+        Some(lrc) => lrc
+            .lines
+            .iter()
+            .filter(|line| !line.text.trim().is_empty())
+            .count(),
+        None => text
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty() && !is_section_label(line))
+            .count(),
+    };
+    u32::try_from(count).unwrap_or(u32::MAX)
 }
 
 /// A trimmed line that starts with `[` and ends with `]`.
@@ -188,6 +210,17 @@ mod tests {
         assert_eq!(
             TextError::NoText.to_string(),
             "the lyrics have no alignable text"
+        );
+    }
+
+    #[test]
+    fn the_sung_lines_are_those_that_get_a_time() {
+        assert_eq!(sung_lines(""), 0);
+        assert_eq!(sung_lines("[Chorus]\n \n"), 0);
+        assert_eq!(sung_lines("[Verse 1]\none\n\n two \r\n[Chorus]\nthree"), 3);
+        assert_eq!(
+            sung_lines("[ar:Duo]\n[00:01.00] one\n[00:02.00]\n[00:03.00] two"),
+            2
         );
     }
 }

@@ -109,7 +109,7 @@ class SettingsSearchTest {
         show()
         // It stands only in the text for "off" ("Lookups wait").
         type("wait")
-        val name = "“Work on songs now” may use mobile data"
+        val name = "“Start now” may use mobile data"
         toggle(name).assertIsOff().performClick()
         toggle(name).assertIsOn()
         assertEquals(true, state.manualMetered)
@@ -180,6 +180,6 @@ class SettingsSearchTest {
             .onNodeWithText("You search songs with the magnifying glass on “Songs”.")
             .assertExists()
         compose.onNode(hasSetTextAction()).performTextReplacement("wi-fi 5g")
-        toggle("“Work on songs now” may use mobile data").assertExists()
+        toggle("“Start now” may use mobile data").assertExists()
     }
 }

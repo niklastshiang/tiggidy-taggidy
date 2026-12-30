@@ -399,6 +399,7 @@ private val lookSettings: List<Setting>
                         scope.state.textThickness,
                         { it.label },
                         scope.actions.textThickness,
+                        ownFont = { it.family },
                     )
                 },
                 R.string.find_thickness,

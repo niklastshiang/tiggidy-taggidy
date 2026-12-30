@@ -385,15 +385,19 @@
     <string name="status_both_title">Reprise en charge et sur un réseau sans limite de données</string>
     <string name="status_done_title">Tout est accordé</string>
     <string name="status_done_last">Dernière vérification : %1$s.</string>
-    <plurals name="status_done_next">
-        <item quantity="one">Prochaine vérification dans environ %1$d minute.</item>
-        <item quantity="many">Prochaine vérification dans environ %1$d minutes.</item>
-        <item quantity="other">Prochaine vérification dans environ %1$d minutes.</item>
-    </plurals>
+    <string name="status_done_next">Prochaine vérification %1$s.</string>
     <string name="status_done_never">L’appli n’a pas encore vérifié.</string>
+    <string name="status_break_title">Petite pause</string>
+    <plurals name="status_break_songs">
+        <item quantity="one">%1$d morceau attend encore.</item>
+        <item quantity="many">%1$d morceaux attendent encore.</item>
+        <item quantity="other">%1$d morceaux attendent encore.</item>
+    </plurals>
+    <string name="status_break_next">Reprise %1$s.</string>
+    <string name="status_break_new_song">Reprise à l’arrivée d’un nouveau morceau.</string>
     <string name="status_unknown_title">Impossible de dire ce que fait l’appli</string>
     <string name="status_unknown_text">Regarde sous « En ce moment » dans les réglages.</string>
-    <string name="status_work_now">Traiter maintenant</string>
+    <string name="status_work_now">Commencer maintenant</string>
     <string name="status_stopped_title">Arrêt à %1$d %% de batterie</string>
     <plurals name="status_stopped_text">
         <item quantity="one">%1$d morceau attend encore. Branche le téléphone ou relance.</item>
@@ -406,13 +410,23 @@
         <item quantity="many">%1$d morceaux attendent sa réponse. L’appli redemande à la prochaine vérification, %2$s.</item>
         <item quantity="other">%1$d morceaux attendent sa réponse. L’appli redemande à la prochaine vérification, %2$s.</item>
     </plurals>
-    <plurals name="status_asks_minutes">
+    <plurals name="status_in_minutes">
         <item quantity="one">dans environ %1$d minute</item>
         <item quantity="many">dans environ %1$d minutes</item>
         <item quantity="other">dans environ %1$d minutes</item>
     </plurals>
+    <plurals name="status_in_hours">
+        <item quantity="one">dans environ %1$d heure</item>
+        <item quantity="many">dans environ %1$d heures</item>
+        <item quantity="other">dans environ %1$d heures</item>
+    </plurals>
+    <plurals name="status_in_days">
+        <item quantity="one">dans environ %1$d jour</item>
+        <item quantity="many">dans environ %1$d jours</item>
+        <item quantity="other">dans environ %1$d jours</item>
+    </plurals>
     <string name="status_asks_charging">quand le téléphone charge</string>
-    <string name="status_asks_other">à l’arrivée d’un morceau ou quand tu touches « Traiter maintenant »</string>
+    <string name="status_asks_other">à l’arrivée d’un morceau ou quand tu touches « Commencer maintenant »</string>
     <string name="status_access_title">Demande d’accès en écriture</string>
     <plurals name="status_access_text">
         <item quantity="one">L’appli demande à Android l’accès en écriture pour %1$d morceau.</item>
@@ -658,6 +672,8 @@
     <string name="row_lyrics_failed">Paroles : échec</string>
     <string name="row_lyrics_queued">Paroles : en file d’attente</string>
     <string name="row_lyrics_taken_back">Paroles : laissées telles quelles après « Défaire »</string>
+    <string name="row_own_text_misfit">Paroles : ton texte ne correspond pas</string>
+    <string name="row_own_text_cannot">Paroles : pas de minutage pour ton texte</string>
     <string name="last_run_button">Défaire le dernier passage</string>
     <string name="last_run_title">Défaire le dernier passage ?</string>
     <plurals name="last_run_text">
@@ -710,32 +726,31 @@
     <string name="song_gap">À compléter</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Taille inconnue</string>
-    <string name="sync_button">Traiter maintenant</string>
-    <string name="sync_title">Traiter maintenant</string>
-    <string name="sync_what">L’appli cherche les nouveaux morceaux, leurs paroles, les tags et pochettes manquants, et synchronise les paroles des morceaux en attente.</string>
+    <string name="sync_button">Commencer maintenant</string>
+    <string name="sync_title">Commencer maintenant</string>
+    <string name="sync_what">L’appli cherche les nouveaux morceaux et récupère les paroles, tags et pochettes manquants.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d morceau attend la synchronisation.</item>
-        <item quantity="many">%1$d morceaux attendent la synchronisation.</item>
-        <item quantity="other">%1$d morceaux attendent la synchronisation.</item>
+        <item quantity="one">%1$d morceau attend la synchronisation, environ 5 minutes.</item>
+        <item quantity="many">%1$d morceaux attendent la synchronisation, environ 5 minutes par morceau.</item>
+        <item quantity="other">%1$d morceaux attendent la synchronisation, environ 5 minutes par morceau.</item>
     </plurals>
-    <string name="sync_none">Aucun morceau n’attend encore la synchronisation.</string>
-    <string name="sync_cost">Synchroniser un morceau prend environ 5 minutes, même sans chargeur. Cela consomme de la batterie et chauffe le téléphone.</string>
-    <string name="sync_stop">L’appli s’arrête quand la batterie atteint %1$d %% et que le téléphone n’est pas en charge.</string>
-    <string name="sync_no_models">Les modèles de paroles ne sont pas téléchargés. La synchronisation en a besoin : seules la recherche de nouveaux morceaux et celle des paroles, tags et pochettes ont lieu.</string>
+    <string name="sync_no_models">Rien ne sera synchronisé : les modèles de paroles ne sont pas téléchargés.</string>
     <string name="sync_no_battery">Rien ne sera synchronisé : le réglage de batterie « Sans restriction » manque.</string>
-    <string name="sync_no_lyrics">Les paroles synchronisées sont désactivées dans tes critères : seule la recherche de nouveaux morceaux, de leurs tags et pochettes a lieu.</string>
-    <string name="sync_bpm">Le BPM et la qualité ne sont vérifiés que pendant la charge du téléphone. Sans chargeur, ils sont laissés de côté.</string>
-    <string name="sync_bpm_loudness">Le BPM, le volume et la qualité ne sont vérifiés que pendant la charge du téléphone. Sans chargeur, ils sont laissés de côté.</string>
-    <string name="sync_loudness">Le volume et la qualité ne sont vérifiés que pendant la charge du téléphone. Sans chargeur, ils sont laissés de côté.</string>
-    <string name="sync_quality">La qualité n’est vérifiée que pendant la charge du téléphone. Sans chargeur, elle est laissée de côté.</string>
-    <string name="sync_low_battery">À %1$d %% de batterie ou moins et sans chargeur, l’appli cherche seulement les nouveaux morceaux. Elle ne récupère ni paroles, ni tags, ni pochettes et ne synchronise rien.</string>
-    <string name="sync_running">Des paroles sont en cours de synchronisation. Pour arrêter, touche Annuler sur la carte de progression ou dans la notification.</string>
-    <string name="sync_running_hearing">L’appli écoute un morceau pour en trouver le genre. Pour arrêter, touche Annuler sur la carte de progression ou dans la notification.</string>
+    <string name="sync_no_lyrics">L’appli cherche les nouveaux morceaux et récupère les tags et pochettes manquants. Les paroles synchronisées sont désactivées dans tes critères.</string>
+    <string name="sync_bpm">Sans chargeur, cela consomme de la batterie. L’appli s’arrête à %1$d %% ; le BPM et la qualité sont laissés de côté.</string>
+    <string name="sync_bpm_loudness">Sans chargeur, cela consomme de la batterie. L’appli s’arrête à %1$d %% ; le BPM, le volume et la qualité sont laissés de côté.</string>
+    <string name="sync_loudness">Sans chargeur, cela consomme de la batterie. L’appli s’arrête à %1$d %% ; le volume et la qualité sont laissés de côté.</string>
+    <string name="sync_quality">Sans chargeur, cela consomme de la batterie. L’appli s’arrête à %1$d %% ; la qualité est laissée de côté.</string>
+    <string name="sync_low_battery">À %1$d %% de batterie ou moins et sans chargeur, l’appli cherche seulement les nouveaux morceaux.</string>
+    <string name="sync_running">Des paroles sont en cours de synchronisation. Pour arrêter, touche Annuler sur la carte de progression.</string>
+    <string name="sync_running_hearing">L’appli écoute un morceau pour en trouver le genre. Pour arrêter, touche Annuler sur la carte de progression.</string>
     <string name="sync_start">Démarrer</string>
-    <string name="sync_metered_off">La recherche de paroles, tags et pochettes attend un réseau sans limite de données ; les morceaux à synchroniser démarrent tout de suite.</string>
-    <string name="sync_metered_on">La recherche de paroles, tags et pochettes peut utiliser un réseau avec limite de données, car tu l’as permis dans les réglages.</string>
+    <string name="sync_metered_off">Elle cherchera paroles, tags et pochettes dès que le Wi-Fi sera là.</string>
+    <string name="sync_metered_on">La recherche utilise les données mobiles.</string>
+    <string name="sync_offline">Elle cherchera paroles, tags et pochettes dès qu’il y aura Internet.</string>
     <string name="dialog_close">Fermer</string>
     <string name="marks_title">Ce que signifient les marques</string>
+    <string name="marks_open">Expliquer les marques</string>
     <string name="marks_bar_sentence">Les critères disent ce qu’il faut à un morceau : les éléments choisis sous « Tes critères » dans les réglages. Un morceau qui les a tous remplit les critères.</string>
     <string name="marks_legend">Légende</string>
     <string name="marks_fillable">Manquant, l’appli peut le compléter</string>
@@ -789,6 +804,35 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Afficher moins de lignes</string>
     <string name="song_lyrics_taken_back">Modification défaite. L’appli laisse ce morceau tranquille.</string>
+    <string name="own_text_offer">Tu as les paroles ? Colle-les, le téléphone ajoute le minutage.</string>
+    <string name="own_text_title">Coller les paroles</string>
+    <string name="own_text_replace">Remplacer les paroles</string>
+    <string name="own_text_replace_hint">Colle ton propre texte pour ce morceau.</string>
+    <string name="own_text_field">Paroles</string>
+    <plurals name="own_text_lines">
+        <item quantity="one">%1$d ligne. « [Refrain] » ne compte pas.</item>
+        <item quantity="many">%1$d de lignes. « [Refrain] » ne compte pas.</item>
+        <item quantity="other">%1$d lignes. « [Refrain] » ne compte pas.</item>
+    </plurals>
+    <string name="own_text_with_times">Le texte apporte son minutage. Il est repris tel quel.</string>
+    <string name="own_text_replaces">Il remplace les paroles du fichier. Tu peux défaire cela.</string>
+    <string name="own_text_private">Le texte reste sur ton téléphone.</string>
+    <string name="own_text_clipboard">Coller depuis le presse-papiers</string>
+    <string name="own_text_clipboard_empty">Il n’y a pas de texte dans le presse-papiers.</string>
+    <string name="own_text_too_long">Ce texte est trop long pour un morceau.</string>
+    <string name="own_text_not_kept">Impossible d’enregistrer le texte. Reste-t-il de la place sur le téléphone ?</string>
+    <string name="own_text_save">Enregistrer et synchroniser</string>
+    <string name="own_text_save_timed">Enregistrer</string>
+    <string name="own_text_waiting">Ton texte attend son minutage</string>
+    <string name="own_text_waiting_hint">Le téléphone commence tout seul dès qu’il peut. Il lui faut les modèles de paroles.</string>
+    <string name="own_text_timing">Ton texte est en cours de synchronisation</string>
+    <string name="own_text_misfit">Ton texte ne correspond pas au chant</string>
+    <string name="own_text_misfit_hint">C’est pourquoi il n’a pas de minutage. Il vient peut-être d’une autre version.</string>
+    <string name="own_text_cannot">Le téléphone ne peut pas synchroniser ton texte</string>
+    <string name="own_text_cannot_hint">Tu peux le modifier ou l’enregistrer sans minutage.</string>
+    <string name="own_text_change">Modifier le texte</string>
+    <string name="own_text_keep">Enregistrer sans minutage</string>
+    <string name="own_text_keep_not">Impossible d’enregistrer le texte : %1$s.</string>
     <string name="song_retry">Recommencer</string>
     <string name="song_retry_hint">Oublie ce que l’appli a trouvé et pas trouvé pour ce morceau.</string>
     <string name="song_retry_title">Recommencer avec ce morceau ?</string>
@@ -1076,7 +1120,7 @@
     <string name="settings_work_existing">Traiter aussi les morceaux existants</string>
     <string name="settings_work_existing_sub">Les nouveaux morceaux passent toujours en premier. Une grande discothèque demande beaucoup de nuits de charge.</string>
     <string name="settings_work_check">Vérifier les temps de LRCLIB sur le téléphone</string>
-    <string name="settings_work_check_sub">Environ 5 minutes par morceau, seulement en charge ou avec « Traiter maintenant »</string>
+    <string name="settings_work_check_sub">Environ 5 minutes par morceau, seulement en charge ou avec « Commencer maintenant »</string>
     <string name="settings_interval_title">Chercher aussi les nouveaux morceaux à intervalle régulier</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -1084,7 +1128,7 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 jour</string>
     <string name="settings_interval_10080">1 sem.</string>
-    <string name="settings_work_metered">« Traiter maintenant » peut utiliser les données mobiles</string>
+    <string name="settings_work_metered">« Commencer maintenant » peut utiliser les données mobiles</string>
     <string name="settings_work_metered_off">Désactivé : les recherches attendent un réseau sans limite de données.</string>
     <string name="settings_work_metered_on">Activé : les recherches de ce passage peuvent utiliser un réseau avec limite de données.</string>
     <string name="settings_work_metered_anyway">Désactivé : ces recherches peuvent quand même utiliser les données mobiles, car les automatiques le peuvent.</string>
@@ -1211,11 +1255,7 @@
     <string name="status_details_job_network">En attente d’un réseau sans limite de données</string>
     <string name="status_details_job_both">En attente du chargeur et d’un réseau sans limite de données</string>
     <string name="status_details_every">Intervalle : %1$s</string>
-    <plurals name="status_details_next_in">
-        <item quantity="one">prochain dans environ %1$d minute</item>
-        <item quantity="many">prochain dans environ %1$d minutes</item>
-        <item quantity="other">prochain dans environ %1$d minutes</item>
-    </plurals>
+    <string name="status_details_next_in">prochain %1$s</string>
     <string name="status_details_service">Synchronisation et écoute</string>
     <string name="status_details_service_busy">Travaille sur un morceau</string>
     <string name="status_details_service_idle">Inactif</string>
@@ -1733,7 +1773,7 @@
     <string name="news_9_1_title">Des réglages en tuiles</string>
     <string name="news_9_1_text">Chaque tuile montre par une image et une ligne comment cette partie est réglée. Un appui l’ouvre.</string>
     <string name="news_9_2_title">Une barre en bas</string>
-    <string name="news_9_2_text">Morceaux, Suggestions, Journal et Réglages sont à un appui l’un de l’autre. « Traiter maintenant » est le bouton à côté.</string>
+    <string name="news_9_2_text">Morceaux, Suggestions, Journal et Réglages sont à un appui l’un de l’autre. « Commencer maintenant » est le bouton à côté.</string>
     <string name="news_9_3_title">Le journal</string>
     <string name="news_9_3_text">Jour après jour, il montre ce que l’appli a changé dans tes morceaux, avant et après.</string>
     <string name="news_9_4_title">Identifier un morceau toi-même</string>
@@ -1783,6 +1823,17 @@
     <string name="news_13_0_4_text">Une coche signale les morceaux terminés. La qualité sonore reste grise tant qu’elle n’est pas mesurée.</string>
     <string name="news_13_0_5_title">Des dossiers plus simples</string>
     <string name="news_13_0_5_text">Music et Download ont chacun un interrupteur, avec tout ce qu’ils contiennent. Tu ajoutes les exceptions en dessous.</string>
+    <string name="news_14_0_catcher">Tu as les paroles ?</string>
+    <string name="news_14_0_1_title">Tes propres paroles</string>
+    <string name="news_14_0_1_text">Il manque les paroles d’un morceau ? Ouvre-le, touche « Coller les paroles » et le téléphone ajoute le minutage.</string>
+    <string name="news_14_0_2_title">Une recherche plus large</string>
+    <string name="news_14_0_2_text">Si l’appli ne trouve pas de paroles, elle essaie celles d’une autre version. Elle ne les garde que si elles collent au chant.</string>
+    <string name="news_14_0_3_title">C’est parti</string>
+    <string name="news_14_0_3_text">« Commencer maintenant » est le nouveau nom du bouton qui met l’appli au travail. Il te dit en bref ce qui va se passer.</string>
+    <string name="news_14_0_4_title">Voir avant de choisir</string>
+    <string name="news_14_0_4_text">Chaque épaisseur du texte montre maintenant son aspect, et « Épaisse » est plus épaisse.</string>
+    <string name="news_14_0_5_title">Fini les devinettes</string>
+    <string name="news_14_0_5_text">Les temps d’attente sont maintenant en heures ou en jours, pas en milliers de minutes. Et pendant une petite pause, l’appli dit quand elle reprend.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

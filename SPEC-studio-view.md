@@ -23,7 +23,7 @@ Drawing: `docs/drawings/release13/studio.png`.
    cover, genre, saving. The drawing had the measurements last; the job measures first, and the view says what is (*Claude's choice*). A step that is not due is not shown.
    - runs: "Looking for lyrics"; found: "Lyrics found". Never "added": the file is written once, at the end.
    - "nothing found", "no answer, again later" (the service did not answer) and "waiting for a network" (SPEC-work-offline 2) are three texts.
-4. **Next** are the two songs the run takes next and how many are behind them. While the genre is listened for only the number is said: that list is dear to read.
+4. **Next** are the two songs the run takes next and how many are behind them. For the timing, texts the owner pasted come first, as the service takes them (release 14). While the genre is listened for only the number is said: that list is dear to read.
 5. **The last songs:** three, each once, the newest first, with what became of them: what was changed (from the undo data), "Nothing changed", or that suggestions wait, also those an earlier
    run found (2026-12-30: "Nothing changed" stood at a song with five suggestions). "Just finished"
    when this process worked on songs, "Last changed" when they are only known from the log. A song that failed or waits is not among them, unless something was written into it. A song that is gone

@@ -34,6 +34,8 @@ class WaitingForTheAppTest {
     private var mode = WriteMode.AUTOMATIC
     private var granted = emptySet<Uri>()
 
+    private var ownTexts = emptyList<Uri>()
+
     /** What the media store still holds; null: it cannot tell. */
     private var held: Set<Uri>? = null
     private val count =
@@ -44,6 +46,7 @@ class WaitingForTheAppTest {
             { uris -> uris.filter { it in granted }.toSet() },
             { mode },
             present = { uris -> held?.let { h -> uris.filter { it in h }.toSet() } },
+            ownTexts = { ownTexts },
         )
 
     @After
@@ -134,6 +137,18 @@ class WaitingForTheAppTest {
         rows.begin(song(2).uri, "copy", stamp)
         // The repair of a write that did not end needs the grant in every mode.
         assertEquals(1, count.count())
+    }
+
+    @Test
+    fun aPastedTextWithoutAGrantWaitsForTheAppInBothModesAndAsksForARun() {
+        queued(1, 2)
+        ownTexts = listOf(song(1).uri, song(2).uri)
+        granted = setOf(song(2).uri)
+        for (each in WriteMode.entries) {
+            mode = each
+            assertEquals(each.name, setOf(song(1).uri), count.uris())
+            assertEquals(each.name, setOf(song(1).uri), count.runWaiting())
+        }
     }
 
     @Test

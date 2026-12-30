@@ -612,7 +612,7 @@
       }
     },
     "2026-12-30": {
-      "active_minutes": 219,
+      "active_minutes": 310,
       "models": {
         "claude-fable-5-2": {
           "responses": 68,
@@ -622,11 +622,11 @@
           "cache_write": 137419
         },
         "claude-opus-5-6": {
-          "responses": 189,
-          "input": 410,
-          "output": 138248,
-          "cache_read": 30818361,
-          "cache_write": 599678
+          "responses": 294,
+          "input": 638,
+          "output": 212017,
+          "cache_read": 52877594,
+          "cache_write": 1283022
         },
         "claude-sonnet-5-6": {
           "responses": 35,

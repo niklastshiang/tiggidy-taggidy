@@ -86,10 +86,10 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
 - **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
-- **Work on songs now** (owner, 2026-12-02): a button in the list's top bar (since release 9 beside the bar at the bottom; since release 13 pulling the
+- **Start now** ("Work on songs now" up to release 13; the name and the dialog's short lines are in `SPEC-start-now.md`; owner, 2026-12-02): a button in the list's top bar (since release 9 beside the bar at the bottom; since release 13 pulling the
   songs down does the same and asks only where it costs battery, `SPEC-pull-to-start.md`). The button asks first, in a
   dialog that says what happens and what it costs (how many songs wait, and only when some do, about 5 minutes of
-  work per song (`sync_cost`; about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), also without the charger: battery and heat); after "Start" it runs the job's
+  work per song (about 10 before release 10; the 12 minutes for a 4-minute song of SPEC-pipeline are what was measured), and without the charger that it uses battery); after "Start" it runs the job's
   work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
   `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
   loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when
@@ -101,7 +101,8 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   (owner, 2026-12-15) it also says that the quality check, and the BPM when they are on the bar, run only while
   the phone charges (one line for both, a line for the quality alone when the BPM is off the bar), and, when the
   charge is at 20 % or under and the phone is not charging (read when the dialog opens), that the app then only
-  looks for new songs and fetches and aligns nothing, instead of the line about where the run stops.
+  looks for new songs and fetches and aligns nothing, instead of the line about where the run stops. (Since release 14 the dialog
+  says only what matters at that moment: `SPEC-start-now.md` 2 to 4.)
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
   (since release 4: subgenre, mood and quality; since release 5 only quality, `fillable_items`). The row's lyrics state also shows "waiting for alignment", "nothing
@@ -212,6 +213,7 @@ The rules are in the five delta specs; what follows says only where each piece s
 
 - **The list's top.** One status card says what the app is doing and what it waits for, in thirteen states, with the counts "x of y songs done" for a run (`SPEC-status.md`; `shell/status/StatusCard.kt`, `StatusSlot`). It is hidden when nothing is left (state 10) and before it has been read; the timing and listening states keep the old progress card with its Cancel inside the slot; the amber notice for songs without write access (`GrantsLeftNotice`) shows only where no card is wired (`ListScreen`). The suggestions card of the manual mode says both numbers where they differ: "12 songs have suggestions: 9 can be accepted at once", and how many only differ (`list_sugg_title_both`, `list_sugg_differs`; the counts are `ListState.suggestionSongs` and `writableSongs`, the same that the question of "Accept all" writes by); the notification keeps its one number (`list_sugg_title`).
 - **The row and the strip.** The strip has seven marks (the seventh, a quality that is **not measured yet**, is a thin grey line: `SPEC-song-status.md` 5): met, missing and fillable, missing and not fillable, **declined** (two short halves; the song still meets the bar) and **low quality** (a gap that stays; the app cannot change it) and **damaged** (the same drawing and the same gap, with the words of a damaged file: "· file damaged"; `MarkState.DAMAGED`, `SPEC-standings.md` F16) (`MarkState`, `SPEC-standings.md` 1 to 5, 16 to 18). "Missing and not fillable" is also an item whose listening ended for this file without an answer (no tempo, nothing heard, cannot be heard): the mark follows what the app remembers (`SPEC-standings.md` 27a). The line under it takes a tail that is never cut: "· 1 declined", "· 2 more missing", "· low quality" (`RowNote`, `SPEC-standings.md` 26, 27).
+- **What a screen reader says for the tap on the strip** is "Explain the marks" / "Markierungen erklären" (release 14): the sheet's title has no verb, and "double-tap to what the marks mean" is no sentence.
 - **The legend** ("What the marks mean", `MarksSheet`) begins with one sentence that says what the bar is, and lists the seven marks.
 - **The song view.** A card "Declined by you" lists each declined item with "Suggest it after all", which works at the next run (`SongDeclinedCard`, `TakeBack`, `SPEC-standings.md` 8 to 15). The undo card shows "before → after" for each item the app changed, where the change record exists; a change written by releases 2 to 7 says that what exactly changed was not kept (`SPEC-changes-shown.md` A). The menu ("More") has "Look for suggestions" and "Start over", which asks first, takes the song's claim and keeps the owner's noes (`SongRetry.startOver`, `SPEC-standings.md` D). The dialog of "Undo the last run" lists the run's songs (`SPEC-changes-shown.md` B); a failed model download says why and what to do (C).
 - **The settings.** The cover has two switches, "Fill in missing covers" and "Improve existing covers"; the size buttons are off while the second one is off (`SPEC-says-what-it-does.md` D). The section "Work" has the switch "“Work on songs now” may use mobile data" (off by default, `SPEC-status.md` F6) and, as before, "Also work on existing songs". A section "What the app is doing" shows the details behind the card (`StatusDetailsSection`, `SPEC-status.md` 14). The sub-lines say what "Just do it" really changes (`SPEC-says-what-it-does.md` C).
@@ -411,7 +413,8 @@ settings and return values, tested without Compose. Android calls stay in thin a
 - **Ask first:** a new dependency (navigation, image loading); an experimental Material API
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
 - **Never:** edit tags or lyrics by hand beyond SPEC-cover 12 to 14, SPEC-explicit, SPEC-tempo 6 and
-  SPEC-lyrics-cleanup; start alignment from the app outside "Work on songs now" and
+  SPEC-lyrics-cleanup (since release 14 the owner can paste a whole text, `SPEC-own-lyrics.md`); start
+  alignment from the app outside "Start now", "Save and time" (`SPEC-own-lyrics.md` 5) and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria

@@ -17,14 +17,11 @@ use lofty::probe::Probe;
 use super::TimedLine;
 use super::guard::Goes;
 use super::lrc::{as_compared, format_lrc, parse_lrc};
-use super::raw::{LYR, LYRICS_KEY};
+use super::raw::{LYR, LYRICS_KEY, UNSYNCED_KEY};
 use super::read::{
     LyricsState, TagsError, parse_options, parse_sylt, read_tags_from, sylt_to_lines,
 };
 use super::write::{edit_fields, edit_id3v2, remove_comments, rewind};
-
-/// The other lyrics field of Vorbis comments; the app writes `LYRICS`.
-const UNSYNCED_KEY: &str = "UNSYNCEDLYRICS";
 
 /// Replaces the song's plain lyrics, as `read_tags_from` gives them, by `text`: in every `USLT`
 /// (MP3, AAC), `LYRICS` or `UNSYNCEDLYRICS` (FLAC, Ogg Vorbis, Opus, Speex) or `©lyr` (MP4) that

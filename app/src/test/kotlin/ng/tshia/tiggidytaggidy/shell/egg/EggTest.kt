@@ -43,7 +43,7 @@ class EggTest {
 
     private val egg = Egg()
     private var runs = 0
-    private val spot = "Work on songs now"
+    private val spot = "Start now"
 
     private fun show() {
         compose.setContent {

@@ -80,8 +80,9 @@ private class BackJobs {
  * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
  * draws the setup, [list] the list, [song] a song, [settings] the settings' tiles, [settingsPage]
  * the page of one of them, [log] the log and [cleanUp] the clean-up of the lyrics; each is given
- * whether it is on top. [assign] draws the page to say which song it is. [licences] and [licence]
- * draw the list of licences and one of them, which do nothing when they come to the front.
+ * whether it is on top. [assign] draws the page to say which song it is, [ownText] the one to paste
+ * its text. [licences] and [licence] draw the list of licences and one of them, which do nothing
+ * when they come to the front.
  */
 @Composable
 fun TiggidyShell(
@@ -103,6 +104,9 @@ fun TiggidyShell(
     assign: @Composable (Destination.Assign) -> Unit = {},
     /** The page to say which song it is was left by back. */
     onLeaveAssign: () -> Unit = {},
+    /** The page to paste a text for a song (SPEC-own-lyrics 2). */
+    ownText: @Composable (Destination.OwnText) -> Unit = {},
+    onLeaveOwnText: () -> Unit = {},
     /** The songs that are there twice, and the files of one of them (SPEC-duplicates 13, 14). */
     duplicates: @Composable (onTop: Boolean) -> Unit = {},
     whichStays: @Composable (Destination.WhichStays, onTop: Boolean) -> Unit = { _, _ -> },
@@ -155,6 +159,7 @@ fun TiggidyShell(
             motion.commit()
             leaving?.let(onLeave)
             if (navigator.current is Destination.Assign) onLeaveAssign()
+            if (navigator.current is Destination.OwnText) onLeaveOwnText()
             navigator.back()
             motion.reset()
         } finally {
@@ -187,6 +192,7 @@ fun TiggidyShell(
                         Destination.List -> list(onTop)
                         is Destination.Song -> song(destination, onTop)
                         is Destination.Assign -> assign(destination)
+                        is Destination.OwnText -> ownText(destination)
                         Destination.Settings -> settings(onTop)
                         is Destination.SettingsPage -> settingsPage(destination, onTop)
                         Destination.Log -> log(onTop)

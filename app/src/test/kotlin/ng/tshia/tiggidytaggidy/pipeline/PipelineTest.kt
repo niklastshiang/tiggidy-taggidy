@@ -186,6 +186,8 @@ class PipelineTest {
 
     private var lookup: Lookup = lrclib
 
+    private var ownText: (Uri) -> Boolean = { false }
+
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
             gated(library, grants = { hasGrant }),
@@ -195,6 +197,7 @@ class PipelineTest {
             { today },
             decide ?: ::nextStep,
             checkWanted = { checkWanted },
+            ownText = { ownText(it) },
             lyricsLater = lyricsLater,
         )
 
@@ -211,6 +214,38 @@ class PipelineTest {
         }
 
     private fun remembered() = memory.recall(song.uri, STAMP)
+
+    @Test
+    fun aSongWithATextOfTheOwnersIsNotLookedUpAndNotWritten() {
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        ownText = { it == song.uri }
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(emptyList<List<Any?>>(), lrclib.asked)
+        assertEquals(emptyList<List<SongResult>>(), library.batches)
+        assertEquals(Memory.New, remembered())
+    }
+
+    @Test
+    fun aTextPastedWhileLrclibIsAskedKeepsItsAnswerOutOfTheFile() {
+        var pasted = false
+        ownText = { pasted }
+        lookup = Lookup { title, artist, album, durationMs, albumArtist ->
+            lrclib.lookup(title, artist, album, durationMs, albumArtist).also { pasted = true }
+        }
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(1, lrclib.asked.size)
+        assertEquals(emptyList<List<SongResult>>(), library.batches)
+    }
+
+    @Test
+    fun theTextOfAnotherVersionWaitsWithTheMissesItCameAfter() {
+        memory.remember(song.uri, STAMP, Memory.NoLyrics(1u, DAY - 7))
+        lrclib.answer = LookupResult.Answer(Found.OtherVersion("la la"))
+        process()
+        assertEquals(Memory.WaitingOther("la la", 1u), remembered())
+        assertEquals(emptyList<List<SongResult>>(), library.batches)
+    }
 
     @Test
     fun syncedLyricsFromLrclibAreWrittenAtOnce() {
@@ -939,7 +974,7 @@ class PipelineTest {
     @Test
     fun anOutageOverManyLookupsOfOneDayCountsOnce() {
         furtherFailed(Found.Plain("p"))
-        // Downloads, "Work on songs now", follow-ups: every lookup fails, all on one day.
+        // Downloads, "Start now", follow-ups: every lookup fails, all on one day.
         repeat(6) {
             assertEquals(SinkResult.SKIPPED, process())
             assertEquals(Memory.New, remembered())

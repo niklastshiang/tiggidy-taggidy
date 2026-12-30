@@ -6,7 +6,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Service
 
 /** The one button a card may have (SPEC-status 1). */
 enum class StatusButton {
-    /** "Work on songs now": opens the dialog of the run. */
+    /** "Start now": opens the dialog of the run. */
     WORK_NOW,
 
     /** "Look through": the suggestions. */
@@ -67,12 +67,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     state.songs,
                     state.songs,
                     when (val again = state.again) {
-                        is AsksAgain.InMinutes ->
-                            resources.getQuantityString(
-                                R.plurals.status_asks_minutes,
-                                again.minutes,
-                                again.minutes,
-                            )
+                        is AsksAgain.InMinutes -> waitText(resources, again.minutes)
                         AsksAgain.WhenCharging -> resources.getString(R.string.status_asks_charging)
                         AsksAgain.NewSongOrTap -> resources.getString(R.string.status_asks_other)
                     },
@@ -135,6 +130,22 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                 doneSentence(resources, state, time),
                 button = null,
             )
+        is StatusCardState.ShortBreak ->
+            StatusText(
+                resources.getString(R.string.status_break_title),
+                breakSentence(resources, state),
+                StatusButton.WORK_NOW,
+            )
+        is StatusCardState.ModelsMissing ->
+            StatusText(
+                resources.getString(R.string.notice_models_title),
+                resources.getQuantityString(
+                    R.plurals.status_break_songs,
+                    state.songs,
+                    state.songs,
+                ) + " " + resources.getString(R.string.own_text_waiting_hint),
+                button = null,
+            )
         StatusCardState.CannotTell ->
             StatusText(
                 resources.getString(R.string.status_unknown_title),
@@ -157,6 +168,38 @@ internal fun serviceName(resources: Resources, raw: String): String {
     }
 }
 
+/**
+ * A wait of [minutes] in the unit it is easily read in (SPEC-status 8): minutes under an hour, then
+ * whole hours, and whole days once it rounds to 24 hours.
+ */
+internal fun waitText(resources: Resources, minutes: Int): String {
+    val hours = (minutes + HALF_AN_HOUR) / MINUTES_PER_HOUR
+    val (words, n) =
+        when {
+            minutes < MINUTES_PER_HOUR -> R.plurals.status_in_minutes to minutes
+            hours < HOURS_PER_DAY -> R.plurals.status_in_hours to hours
+            else -> R.plurals.status_in_days to (minutes + HALF_A_DAY) / MINUTES_PER_DAY
+        }
+    return resources.getQuantityString(words, n, n)
+}
+
+private const val MINUTES_PER_HOUR = 60
+private const val HALF_AN_HOUR = 30
+private const val HOURS_PER_DAY = 24
+private const val MINUTES_PER_DAY = 1_440
+private const val HALF_A_DAY = 720
+
+/** "12 songs still wait. The app goes on in about 4 hours."; without a time, with a new song. */
+private fun breakSentence(resources: Resources, state: StatusCardState.ShortBreak): String {
+    val songs = resources.getQuantityString(R.plurals.status_break_songs, state.songs, state.songs)
+    val next =
+        when (val minutes = state.nextInMinutes) {
+            null -> resources.getString(R.string.status_break_new_song)
+            else -> resources.getString(R.string.status_break_next, waitText(resources, minutes))
+        }
+    return "$songs $next"
+}
+
 /** "Last looked at 14:05. Next look in about 11 minutes."; without a time, "has not looked yet". */
 private fun doneSentence(
     resources: Resources,
@@ -169,7 +212,7 @@ private fun doneSentence(
             listOfNotNull(
                     resources.getString(R.string.status_done_last, time(last)),
                     state.nextInMinutes?.let {
-                        resources.getQuantityString(R.plurals.status_done_next, it, it)
+                        resources.getString(R.string.status_done_next, waitText(resources, it))
                     },
                 )
                 .joinToString(" ")

@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.pipeline.OwnTextState
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -71,6 +72,8 @@ class ListSources(
     val grantsLeft: () -> Int = { 0 },
     /** The new songs the owner has not seen in the list yet; none by default. */
     val unseen: () -> Set<Uri> = { emptySet() },
+    /** Where the texts the owner pasted stand; none by default (SPEC-own-lyrics 12). */
+    val ownTexts: () -> Map<Uri, OwnTextState> = { emptyMap() },
 )
 
 /**
@@ -239,7 +242,8 @@ class ListController(
         scope.launch {
             for (request in requests) {
                 val next = withContext(io) { build() }
-                built.value = next
+                // The owner may have tapped a header while this was built (SPEC-long-list 8a).
+                built.value = next.refolded(builder.folds.now())
                 look.update { it.copy(seen = it.seen intersect next.arrived) }
                 songsSeen()
             }
@@ -477,10 +481,10 @@ class ListController(
         reload()
     }
 
-    /** The header of the complete group [id] was pressed. */
+    /** The header of the complete group [id] was pressed; it shows at once, without a build. */
     fun toggleGroup(id: GroupId) {
         builder.folds.toggle(id)
-        reload()
+        built.update { it?.refolded(builder.folds.now()) }
     }
 
     /**
@@ -592,6 +596,7 @@ class ListController(
                     genreMoodOpen = sources.genreMoodOpen(),
                     grantsLeft = sources.grantsLeft(),
                     reading = scanning.isLocked,
+                    ownTexts = sources.ownTexts(),
                 ),
             )
         // Only what the list holds: a song counts once it is read, and no more once it is gone.

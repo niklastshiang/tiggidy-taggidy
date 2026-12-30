@@ -43,9 +43,9 @@ private fun meets(constraints: Constraints, net: Net): Boolean =
     }
 
 /**
- * "Work on songs now" and mobile data (SPEC-work-offline 4, 6; SPEC-status F6): the run starts
- * without a network, and only the run for the lookups after it waits for one, for any when a switch
- * allows it.
+ * "Start now" and mobile data (SPEC-work-offline 4, 6; SPEC-status F6): the run starts without a
+ * network, and only the run for the lookups after it waits for one, for any when a switch allows
+ * it.
  */
 @RunWith(RobolectricTestRunner::class)
 class ManualMeteredTest {

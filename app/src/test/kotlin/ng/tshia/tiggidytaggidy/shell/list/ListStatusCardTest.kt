@@ -80,7 +80,7 @@ class ListStatusCardTest {
         val card = compose.onNodeWithText("Paused").getBoundsInRoot()
         val notice = compose.onNodeWithText("Music access needed").getBoundsInRoot()
         assertTrue("the card is above the notice", card.bottom <= notice.top)
-        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
+        compose.onAllNodesWithText("Start now").assertCountEquals(0)
     }
 
     @Test
@@ -105,7 +105,7 @@ class ListStatusCardTest {
         compose.onNodeWithText("Back on at the charger").assertExists()
         assertEquals(0, syncs)
         compose
-            .onNodeWithText("Work on songs now")
+            .onNodeWithText("Start now")
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
@@ -120,13 +120,13 @@ class ListStatusCardTest {
     fun theNetworkWaitAndTheCannotTellCardHaveNoButton() {
         show(plain(), StatusCardState.WaitingForNetwork(3))
         compose.onNodeWithText("Back on with a network without a data limit").assertExists()
-        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
+        compose.onAllNodesWithText("Start now").assertCountEquals(0)
     }
 
     @Test
     fun theNetworkWaitThatATapEndsHasTheButton() {
         show(plain(), StatusCardState.WaitingForNetwork(3, tapHelps = true))
-        compose.onNodeWithText("Work on songs now").assertHasClickAction()
+        compose.onNodeWithText("Start now").assertHasClickAction()
     }
 
     @Test
@@ -179,7 +179,7 @@ class ListStatusCardTest {
             plain().copy(progress = ProgressCard("Song", 2, 5, 0, 0, AligningKind.HEARING)),
             StatusCardState.Listening,
         )
-        compose.onNodeWithContentDescription("Work on songs now").performClick()
+        compose.onNodeWithContentDescription("Start now").performClick()
         compose
             .onNodeWithText(
                 "The genre of a song is being listened for right now.",
@@ -193,14 +193,14 @@ class ListStatusCardTest {
     fun theLowBatteryAndTheSilentServiceOfferWorkOnSongsNowAndTheOwnerWaitOffersLookThrough() {
         show(plain(), StatusCardState.StoppedAtLowBattery(18, 5))
         compose.onNodeWithText("Stopped at 18 % battery").assertExists()
-        compose.onNodeWithText("Work on songs now").assertHasClickAction()
+        compose.onNodeWithText("Start now").assertHasClickAction()
     }
 
     @Test
     fun theSilentServiceShowsItsNameAndWhenItIsAskedAgain() {
         show(plain(), StatusCardState.ServiceSilent("LRCLIB", 4, AsksAgain.InMinutes(15)))
         compose.onNodeWithText("LRCLIB did not answer").assertExists()
-        compose.onNodeWithText("Work on songs now").performClick()
+        compose.onNodeWithText("Start now").performClick()
         compose.onNodeWithText("Start").assertExists()
         assertEquals(0, syncs)
     }
@@ -209,7 +209,7 @@ class ListStatusCardTest {
     fun theOwnerWaitLeadsBackToTheSuggestionsAndStartsNothingElse() {
         show(plain(), StatusCardState.WaitingForOwner(3))
         compose.onNodeWithText("That’s your cue").assertExists()
-        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
+        compose.onAllNodesWithText("Start now").assertCountEquals(0)
         assertEquals(0, looks)
         compose.onNodeWithText("Look through").performClick()
         assertEquals(1, looks)
@@ -239,6 +239,6 @@ class ListStatusCardTest {
         compose.onNodeWithText("Getting write access").assertExists()
         compose.onNodeWithText("Asking Android for write access to 3 songs.").assertExists()
         compose.onAllNodesWithText("Try again").assertCountEquals(0)
-        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
+        compose.onAllNodesWithText("Start now").assertCountEquals(0)
     }
 }

@@ -3,14 +3,17 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.content.Context
 import android.net.Uri
 import androidx.work.WorkManager
+import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.songsLeftNow
 import ng.tshia.tiggidytaggidy.models.FileState
@@ -41,11 +44,34 @@ fun alignmentStep(
         { settingsStore(context).lyricsWanted },
         { manual -> journalRefusal(context, manual) },
         { songsToHear(context, genre, canWrite) },
+        { ownTextsToTime(context, QueueDatabase.shared(context)).size },
+        { readBatteryPercent(context) },
     )
 }
 
+/**
+ * The owner's own texts that wait and that the app may write into their songs now, whatever the
+ * models say: work left for the service (SPEC-own-lyrics 5). An owner's write needs the system's
+ * grant in both modes.
+ */
+fun ownTextsWaiting(context: Context, database: QueueDatabase): List<OwnTextSong> {
+    val waiting = OwnersLyrics(database).waiting()
+    if (waiting.isEmpty()) return waiting
+    val granted = MediaStoreFiles(context).hasWriteGrant(waiting.map { it.song.uri }).toSet()
+    return waiting.filter { it.song.uri in granted }
+}
+
+/** Those of [ownTextsWaiting] that can get their times now: with their own, or with the models. */
+fun ownTextsToTime(context: Context, database: QueueDatabase): List<OwnTextSong> {
+    val waiting = ownTextsWaiting(context, database)
+    if (waiting.isEmpty()) return waiting
+    val models = modelStore(context).state().values.all { it == FileState.Ready }
+    return if (models) waiting else waiting.filter { parseLrc(it.text) != null }
+}
+
 private fun songsToAlign(context: Context, memory: PipelineMemory, canWrite: (Song) -> Boolean) =
-    if (settingsStore(context).lyricsWanted) memory.toAlign(canWrite = canWrite) else 0
+    ownTextsWaiting(context, QueueDatabase.shared(context)).size +
+        if (settingsStore(context).lyricsWanted) memory.toAlign(canWrite = canWrite) else 0
 
 /**
  * The row of a start the system refused (SPEC-status F3): the service's kind, outcome "refused",
@@ -90,6 +116,7 @@ private fun genreWaiting(
     genre: GenreHearing,
     canWrite: (Song) -> Boolean,
 ): Int {
+    val own = ownTextsWaiting(context, QueueDatabase.shared(context)).map { it.song.uri }
     val aligning =
         if (settingsStore(context).lyricsWanted) {
             (memory.waiting().map { it.song.uri } +
@@ -99,7 +126,7 @@ private fun genreWaiting(
         } else {
             emptySet()
         }
-    return songsToHear(context, genre, canWrite, except = aligning)
+    return songsToHear(context, genre, canWrite, except = aligning + own)
 }
 
 /** The songs that wait to be heard for their genre, without those in [except]. */

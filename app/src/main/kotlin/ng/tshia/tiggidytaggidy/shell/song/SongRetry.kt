@@ -21,9 +21,11 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.loudness.LoudnessMemory
+import ng.tshia.tiggidytaggidy.pipeline.OwnersLyrics
 import ng.tshia.tiggidytaggidy.pipeline.OwnersWords
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /** What became of the owner's "Start over" (SPEC-standings 21, 22). */
@@ -88,6 +90,7 @@ class SongRetry(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val loudness: LoudnessMemory = LoudnessMemory(database),
     private val prints: SoundPrintMemory = SoundPrintMemory(database),
+    private val ownLyrics: OwnersLyrics = OwnersLyrics(database),
     /** What he said the song is goes, too. */
     private val words: OwnersWords = OwnersWords.PROCESS,
 ) {
@@ -144,10 +147,14 @@ class SongRetry(
                 return StartedOver.Gone
             }
         if (now != shown) return StartedOver.Changed
+        // What the file holds is only taken from a row of this very file.
+        val row = SongIndex(database).get(song.uri)?.takeIf { it.stamp == now }
         try {
             database.writableDatabase.transaction {
                 words.drop(song.uri)
                 memory.forget(song.uri)
+                ownLyrics.forgetMisses(song.uri)
+                row?.let { ownLyrics.forgetUndone(song.uri, it.plainText) }
                 identities.forget(song.uri)
                 covers.forget(song.uri)
                 tempos.forget(song.uri)

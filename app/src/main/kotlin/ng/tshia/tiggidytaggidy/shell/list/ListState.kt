@@ -66,7 +66,15 @@ data class SongGroup(
     /** The current week, day or month of the new songs: drawn as large cards. */
     val large: Boolean = false,
     val fold: GroupFold = GroupFold.Fixed,
-)
+    /** The rows of a folded group, so that a tap shows them without a build (SPEC-long-list 8a). */
+    val hidden: List<SongRow> = emptyList(),
+) {
+    /** The group as it is while the groups [folded] are folded; one that cannot fold stays. */
+    fun refolded(folded: Set<GroupId>): SongGroup {
+        if (fold !is GroupFold.Complete || fold.folded == fold.id in folded) return this
+        return copy(rows = hidden, hidden = rows, fold = fold.copy(folded = !fold.folded))
+    }
+}
 
 /** Whether a group can be folded to its header, and whether it is (SPEC-long-list 6). */
 sealed interface GroupFold {
@@ -130,7 +138,7 @@ data class ListState(
     val bpmWanted: Boolean = true,
     /** Whether the loudness is on the bar: it too is measured only with the charger. */
     val loudnessWanted: Boolean = false,
-    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    /** Whether "Start now" may use a network with a data limit (SPEC-status F6). */
     val manualMetered: Boolean = false,
     /** The switch "Download models on mobile data too", for the texts of the offers. */
     val modelsMetered: Boolean = false,
@@ -185,6 +193,13 @@ data class ListState(
     /** How many songs a pass could not unlock for writing; 0: no card (SPEC-write-grants). */
     val grantsLeft: Int = 0,
 ) {
+    /** The state with exactly the groups [folded] folded, of those that can be. */
+    fun refolded(folded: Set<GroupId>): ListState =
+        copy(
+            newSongs = newSongs.map { it.refolded(folded) },
+            existing = existing.copy(groups = existing.groups.map { it.refolded(folded) }),
+        )
+
     /** The order the list is in. */
     val order: ListOrder
         get() = if (letters == null) ListOrder.TIME else ListOrder.NAME

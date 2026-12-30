@@ -111,6 +111,8 @@ fun SongScreen(
     quietSign: Boolean = false,
     onLeaveOut: (() -> Unit)? = null,
     onAssign: (() -> Unit)? = null,
+    /** The owner's own text for the song (SPEC-own-lyrics); null: not offered. */
+    ownText: OwnTextOffer? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -193,7 +195,9 @@ fun SongScreen(
                     )
                 }
                 // The song view's menu lies opposite the back button (SPEC-suggestions 17).
-                if (onLook != null || startOver != null || onLeaveOut != null) {
+                val replaceText = ownText?.open.takeIf { state.offersReplacing }
+                val entries = listOf(onLook, startOver, replaceText, onLeaveOut)
+                if (entries.any { it != null }) {
                     SongMenu(
                         look,
                         onLook,
@@ -202,6 +206,7 @@ fun SongScreen(
                         Modifier.align(Alignment.TopEnd)
                             .padding(end = 12.dp, top = 8.dp + topInset),
                         onLeaveOut,
+                        replaceText,
                     )
                 }
             }
@@ -248,7 +253,7 @@ fun SongScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .clickable(
-                        onClickLabel = stringResource(R.string.marks_title),
+                        onClickLabel = stringResource(R.string.marks_open),
                         role = Role.Button,
                     ) {
                         explaining = true
@@ -298,7 +303,7 @@ fun SongScreen(
             if (state.facts.isNotEmpty()) {
                 FactsCard(state.facts, onAssign.takeIf { state.writable })
             }
-            LyricsCard(state, beingAligned, cleanedUp, onCleanUp)
+            LyricsCard(state, beingAligned, cleanedUp, onCleanUp, ownText)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
             UndoCard(state.undoWrittenAt, state.undoCard, undoResult, undoneStepAt, onTakeBack)
             QualityCard(state.quality)

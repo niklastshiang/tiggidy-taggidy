@@ -31,6 +31,119 @@ class StatusTextsTest {
 
     private fun de(state: StatusCardState) = statusText(german, state) { "14:05" }!!
 
+    /** The wait in the unit it is read in: the ends of each unit (SPEC-status 8). */
+    @Test
+    fun aWaitIsSaidInMinutesThenHoursThenDays() {
+        val said =
+            mapOf(
+                1 to "in about 1 minute",
+                59 to "in about 59 minutes",
+                60 to "in about 1 hour",
+                89 to "in about 1 hour",
+                90 to "in about 2 hours",
+                // What the owner's phone said as "1154 minutes" (2026-12-30).
+                1_154 to "in about 19 hours",
+                1_409 to "in about 23 hours",
+                1_410 to "in about 1 day",
+                2_159 to "in about 1 day",
+                2_160 to "in about 2 days",
+                10_080 to "in about 7 days",
+            )
+        for ((minutes, words) in said) {
+            assertEquals("$minutes", words, waitText(english, minutes))
+        }
+        assertEquals("in etwa 1 Stunde", waitText(german, 60))
+        assertEquals("in etwa 19 Stunden", waitText(german, 1_154))
+        assertEquals("in etwa 1 Tag", waitText(german, 1_440))
+        assertEquals("in etwa 7 Tagen", waitText(german, 10_080))
+    }
+
+    @Test
+    fun theFormsOfAWaitFollowTheNumberInTheLanguagesWithMoreThanTwo() {
+        fun say(language: String, vararg minutes: Int) = minutes.map {
+            waitText(resources(Locale.forLanguageTag(language)), it)
+        }
+        assertEquals(
+            listOf("za około 1 godzinę", "za około 3 godziny", "za około 19 godzin"),
+            say("pl", 60, 180, 1_140),
+        )
+        assertEquals(
+            listOf("приблизно через 21 годину", "приблизно через 22 години"),
+            say("uk", 1_260, 1_320),
+        )
+        assertEquals(
+            listOf("peste vreo 19 ore", "peste vreo 20 de ore"),
+            say("ro", 1_140, 1_200),
+        )
+        assertEquals(
+            listOf("en aproximadamente 1 hora", "en unas 19 horas", "en unos 3 días"),
+            say("es", 60, 1_140, 4_320),
+        )
+    }
+
+    @Test
+    fun theCardSaysALongWaitInHours() {
+        assertEquals(
+            "7 Songs warten darauf. Die App fragt beim nächsten Mal wieder, in etwa 19 Stunden.",
+            de(StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(1_154)))
+                .sentence,
+        )
+        assertEquals(
+            "Zuletzt nachgesehen um 14:05. Nächster Blick in etwa 19 Stunden.",
+            de(StatusCardState.Done(1_000L, 1_154)).sentence,
+        )
+    }
+
+    @Test
+    fun theShortBreakSaysHowManySongsWaitAndWhenItGoesOn() {
+        assertEquals(
+            StatusText(
+                "Kurze Pause",
+                "12 Songs warten noch. Weiter geht’s in etwa 4 Stunden.",
+                StatusButton.WORK_NOW,
+            ),
+            de(StatusCardState.ShortBreak(12, 240)),
+        )
+        assertEquals(
+            "1 Song wartet noch. Weiter geht’s, sobald ein neuer Song kommt.",
+            de(StatusCardState.ShortBreak(1, null)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "Short break",
+                "12 songs still wait. The app goes on in about 4 hours.",
+                StatusButton.WORK_NOW,
+            ),
+            en(StatusCardState.ShortBreak(12, 240)),
+        )
+        assertEquals(
+            "1 song still waits. The app goes on when a new song comes.",
+            en(StatusCardState.ShortBreak(1, null)).sentence,
+        )
+    }
+
+    @Test
+    fun missingModelsAreNamedAndNoTimeIsPromised() {
+        assertEquals(
+            StatusText(
+                "Songtext-Modelle nicht heruntergeladen",
+                "1 Song wartet noch. Das Handy fängt von selbst an, sobald es kann. " +
+                    "Es braucht dafür die Songtext-Modelle.",
+                null,
+            ),
+            de(StatusCardState.ModelsMissing(1)),
+        )
+        assertEquals(
+            StatusText(
+                "Lyrics models not downloaded",
+                "12 songs still wait. The phone starts by itself as soon as it can. " +
+                    "It needs the lyrics models for this.",
+                null,
+            ),
+            en(StatusCardState.ModelsMissing(12)),
+        )
+    }
+
     private val states =
         listOf(
             StatusCardState.Paused,
@@ -51,6 +164,10 @@ class StatusTextsTest {
             StatusCardState.Done(1_000L, null),
             StatusCardState.Done(1_000L, 1),
             StatusCardState.Done(1_000L, 11),
+            StatusCardState.ShortBreak(1, null),
+            StatusCardState.ShortBreak(12, 240),
+            StatusCardState.ModelsMissing(1),
+            StatusCardState.ModelsMissing(12),
             StatusCardState.CannotTell,
             StatusCardState.StoppedAtLowBattery(18, 7),
             StatusCardState.StoppedAtLowBattery(18, 1),
@@ -253,6 +370,7 @@ class StatusTextsTest {
                 when (state) {
                     is StatusCardState.WaitingForCharger,
                     is StatusCardState.StoppedAtLowBattery,
+                    is StatusCardState.ShortBreak,
                     is StatusCardState.ServiceSilent -> StatusButton.WORK_NOW
                     is StatusCardState.WaitingForNetwork ->
                         StatusButton.WORK_NOW.takeIf { state.tapHelps }
@@ -263,11 +381,11 @@ class StatusTextsTest {
             assertEquals(state.toString(), expected, en(state).button)
         }
         assertEquals(
-            "Work on songs now",
+            "Start now",
             english.getString(ng.tshia.tiggidytaggidy.R.string.status_work_now),
         )
         assertEquals(
-            "Jetzt bearbeiten",
+            "Jetzt loslegen",
             german.getString(ng.tshia.tiggidytaggidy.R.string.status_work_now),
         )
     }
@@ -303,7 +421,7 @@ class StatusTextsTest {
             en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
         )
         assertEquals(
-            "2 songs wait for it. The app asks again at its next look, when a new song comes or you tap Work on songs now.",
+            "2 songs wait for it. The app asks again at its next look, when a new song comes or you tap “Start now”.",
             en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
         )
         assertEquals(
@@ -357,7 +475,7 @@ class StatusTextsTest {
             de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
         )
         assertEquals(
-            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst.",
+            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn ein neuer Song kommt oder du „Jetzt loslegen“ tippst.",
             de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
         )
         assertEquals(
