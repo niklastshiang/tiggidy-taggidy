@@ -74,7 +74,7 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
   while the services are asked is no longer followed by LRCLIB's lyrics; a suggestion for the lyrics ends with the save; a pasted text without
   the grant is counted among the songs that wait for the app; the status card says that the lyrics models are missing (state 15) instead of
   promising a next run; "Start over" gives a song free whose write without times was undone; the studio lists pasted texts first. The
-  studio's order has no test of its own: Robolectric grants no write access to a song.
+  studio's order has no test of its own: Robolectric grants no write access to a song. The other tests were seen red in CI, nine of 5657 and each for its reason (f1ca25f, run 52816517064).
 - [ ] Found in the same review and left for later, none of them loses a text or a file: the timing of a song is thrown away when the job writes the same song meanwhile
   and is made again; an `.lrc` beside a song whose tag could not be written stays; a manual start is lost while a pasted text is being timed;
   a text that waits cannot be withdrawn, only changed; "does not fit" stands until the owner acts, also when the file was changed elsewhere;
