@@ -61,6 +61,8 @@ Release 14 (owner, 2026-12-30; in work, after release 13): no new module; two de
 
 Release 14 (owner, 2026-12-30; in work): `SPEC-start-now.md` (`app-shell`): "Work on songs now" is called "Start now", and its dialog says only what holds at this moment.
 
+Release 14 (owner, 2026-12-30; in work): `SPEC-rounder-font.md` 6 (`app-shell`): each button of the text thickness shows "Aa" in its own thickness.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

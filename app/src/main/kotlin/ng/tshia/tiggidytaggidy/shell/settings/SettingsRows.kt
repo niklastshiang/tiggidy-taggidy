@@ -36,10 +36,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,7 +121,8 @@ internal fun SwitchRow(
  * The [options] as a connected group of toggle buttons; the chosen one is a pill. [sizeLine], when
  * given, writes a second line under each name. [perRow] buttons share a row; more options wrap into
  * further rows that stay as close as the buttons of one row, so the group still reads as one. With
- * large letters each has a row of its own, so that no name is cut.
+ * large letters each has a row of its own, so that no name is cut. [ownFont], when given, is the
+ * font an option stands for: its button shows "Aa" and its name in it (SPEC-rounder-font 6).
  */
 @Composable
 internal fun <T> ChoiceButtons(
@@ -129,6 +133,7 @@ internal fun <T> ChoiceButtons(
     onChange: (T) -> Unit,
     perRow: Int = options.size,
     enabled: Boolean = true,
+    ownFont: ((T) -> FontFamily)? = null,
     sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -156,7 +161,7 @@ internal fun <T> ChoiceButtons(
                     ToggleButton(
                         checked = option == selected,
                         onCheckedChange = { if (it) onChange(option) },
-                        Modifier.weight(1f).heightIn(min = 52.dp),
+                        Modifier.weight(1f).heightIn(min = if (ownFont == null) 52.dp else 84.dp),
                         enabled = enabled,
                         shapes = shapes,
                         colors =
@@ -168,9 +173,12 @@ internal fun <T> ChoiceButtons(
                             ),
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val font = ownFont?.invoke(option)
+                            if (font != null) FontSample(font)
                             Text(
                                 stringResource(label(option)),
                                 fontSize = 15.sp,
+                                fontFamily = font,
                                 fontWeight =
                                     if (option == selected) FontWeight(650) else FontWeight(550),
                                 maxLines = 1,
@@ -189,6 +197,23 @@ internal fun <T> ChoiceButtons(
             }
         }
     }
+}
+
+/**
+ * "Aa" at the weight of plain text in [font]: a picture of the letters, the same in every language
+ * and nothing for a screen reader, which has the name below it.
+ */
+@Composable
+private fun FontSample(font: FontFamily) {
+    Text(
+        "Aa",
+        Modifier.clearAndSetSemantics { testTag = "thickness-sample" },
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        fontFamily = font,
+        fontWeight = FontWeight(400),
+        maxLines = 1,
+    )
 }
 
 /**

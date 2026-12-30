@@ -55,6 +55,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.song.OwnLyricsCards
 import ng.tshia.tiggidytaggidy.shell.studio.studioPages
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,7 +68,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The pages release 12 brought (backup, duplicates, "About"), the view behind the status card
  * (SPEC-studio-view) and the list's notices in every language, with real glyph widths at font scale
- * 1 and 2: no text is cut and no word broken (SPEC-languages, *Checks*).
+ * 1 and, in the thickest letters, 2: no text is cut and no word broken (SPEC-languages, *Checks*).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -171,9 +172,12 @@ class PagesInEveryLanguageTest {
         var step by mutableIntStateOf(0)
         compose.setContent {
             val density = LocalDensity.current
-            val scale = if (step < pages.size) 1f else 2f
+            // The large letters are also the thickest: no text of the app is wider.
+            val large = step >= pages.size
+            val scale = if (large) 2f else 1f
+            val thickness = if (large) TextThickness.BOLD else TextThickness.DEFAULT
             CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-                TiggidyTheme(darkTheme = false) {
+                TiggidyTheme(darkTheme = false, thickness = thickness) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         key(step) { pages[step % pages.size]() }
                     }

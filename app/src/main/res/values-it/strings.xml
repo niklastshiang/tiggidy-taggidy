@@ -1180,7 +1180,7 @@
     <string name="studio_finished">Appena finiti</string>
     <string name="studio_changed_last">Ultime modifiche</string>
     <string name="studio_unchanged">Nessuna modifica</string>
-    <string name="studio_suggested">Ci sono suggerimenti in attesa</string>
+    <string name="studio_suggested">Suggerimenti in attesa</string>
     <string name="studio_details">Tutti i dettagli</string>
     <string name="studio_missing">Manca ancora</string>
     <string name="studio_wifi">Wi-Fi</string>
