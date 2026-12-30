@@ -1924,6 +1924,17 @@
     <string name="news_13_0_4_text">Znacznik wskazuje gotowe utwory. Jakość dźwięku pozostaje szara, dopóki nie zostanie zmierzona.</string>
     <string name="news_13_0_5_title">Prostsze foldery</string>
     <string name="news_13_0_5_text">Music i Download mają po jednym przełączniku, razem ze wszystkim w środku. Wyjątki dodajesz niżej.</string>
+    <string name="news_14_0_catcher">Masz tekst?</string>
+    <string name="news_14_0_1_title">Twój własny tekst</string>
+    <string name="news_14_0_1_text">Utwór nie ma tekstu? Otwórz go, dotknij „Wklej tekst”, a telefon doda czasy.</string>
+    <string name="news_14_0_2_title">Szuka dokładniej</string>
+    <string name="news_14_0_2_text">Gdy aplikacja nie znajdzie tekstu, próbuje tekstu innej wersji. Zachowuje go tylko wtedy, gdy pasuje do śpiewu.</string>
+    <string name="news_14_0_3_title">Do dzieła</string>
+    <string name="news_14_0_3_text">„Zacznij teraz” to nowa nazwa przycisku, który uruchamia pracę aplikacji. Krótko mówi, co się stanie.</string>
+    <string name="news_14_0_4_title">Najpierw zobacz, potem wybierz</string>
+    <string name="news_14_0_4_text">Każda grubość tekstu pokazuje teraz, jak wygląda, a „Gruby” jest grubszy.</string>
+    <string name="news_14_0_5_title">Koniec zagadek</string>
+    <string name="news_14_0_5_text">Czas czekania jest teraz w godzinach lub dniach, a nie w tysiącu minut. A podczas krótkiej przerwy aplikacja mówi, kiedy ruszy dalej.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

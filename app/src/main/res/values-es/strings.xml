@@ -1822,6 +1822,17 @@
     <string name="news_13_0_4_text">Una marca señala las canciones terminadas. La calidad de sonido queda en gris hasta que se mide.</string>
     <string name="news_13_0_5_title">Carpetas más sencillas</string>
     <string name="news_13_0_5_text">Music y Download tienen un interruptor cada una, con todo lo que contienen. Debajo añades las excepciones.</string>
+    <string name="news_14_0_catcher">¿Tienes la letra?</string>
+    <string name="news_14_0_1_title">Tu propia letra</string>
+    <string name="news_14_0_1_text">¿A una canción le falta la letra? Ábrela, toca «Pegar la letra» y el teléfono le pone los tiempos.</string>
+    <string name="news_14_0_2_title">Busca más a fondo</string>
+    <string name="news_14_0_2_text">Si la app no encuentra la letra, prueba con la de otra versión. Solo la guarda si encaja con la voz.</string>
+    <string name="news_14_0_3_title">Vamos allá</string>
+    <string name="news_14_0_3_text">«Empezar ahora» es el nuevo nombre del botón que pone la app a trabajar. Te dice en pocas palabras qué va a pasar.</string>
+    <string name="news_14_0_4_title">Primero ver, luego elegir</string>
+    <string name="news_14_0_4_text">Cada grosor del texto muestra ahora cómo queda, y «Grueso» es más grueso.</string>
+    <string name="news_14_0_5_title">Sin acertijos</string>
+    <string name="news_14_0_5_text">Las esperas se dicen ahora en horas o días, no en mil minutos. Y en una pausa breve la app dice cuándo sigue.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

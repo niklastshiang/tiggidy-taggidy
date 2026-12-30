@@ -1706,6 +1706,17 @@
     <string name="news_13_0_4_text">Ein Häkchen zeigt, welchen Songs nichts mehr fehlt. Die Klangqualität bleibt grau, bis sie gemessen ist.</string>
     <string name="news_13_0_5_title">Ordner, ganz einfach</string>
     <string name="news_13_0_5_text">Music und Download haben je einen Schalter, mit allem, was darin liegt. Ausnahmen legst du darunter fest.</string>
+    <string name="news_14_0_catcher">Hast du den Text?</string>
+    <string name="news_14_0_1_title">Dein eigener Songtext</string>
+    <string name="news_14_0_1_text">Einem Song fehlt der Songtext? Öffne ihn, tippe auf „Text einfügen“, und das Handy setzt die Zeiten dazu.</string>
+    <string name="news_14_0_2_title">Sucht gründlicher</string>
+    <string name="news_14_0_2_text">Findet die App keinen Songtext, probiert sie den einer anderen Fassung. Sie behält ihn nur, wenn er zum Gesang passt.</string>
+    <string name="news_14_0_3_title">Auf geht’s</string>
+    <string name="news_14_0_3_text">„Jetzt loslegen“ heißt jetzt der Knopf, der die App an die Arbeit schickt. Er sagt dir kurz, was passiert.</string>
+    <string name="news_14_0_4_title">Erst sehen, dann wählen</string>
+    <string name="news_14_0_4_text">Jede Schriftstärke zeigt jetzt, wie sie aussieht. Und „Kräftig“ ist kräftiger.</string>
+    <string name="news_14_0_5_title">Schluss mit Rätseln</string>
+    <string name="news_14_0_5_text">Wartezeiten stehen jetzt in Stunden oder Tagen da, nicht in tausend Minuten. Und bei einer kurzen Pause sagt die App, wann es weitergeht.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

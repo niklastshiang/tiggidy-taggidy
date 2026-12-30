@@ -1720,6 +1720,17 @@
     <string name="news_13_0_4_text">Een vinkje toont welke nummers klaar zijn. De geluidskwaliteit blijft grijs tot die gemeten is.</string>
     <string name="news_13_0_5_title">Mappen, heel eenvoudig</string>
     <string name="news_13_0_5_text">Music en Download hebben elk één schakelaar, met alles wat erin zit. Uitzonderingen voeg je eronder toe.</string>
+    <string name="news_14_0_catcher">Heb je de songtekst?</string>
+    <string name="news_14_0_1_title">Je eigen songtekst</string>
+    <string name="news_14_0_1_text">Mist een nummer zijn songtekst? Open het, tik op ‘Songtekst plakken’ en de telefoon zet de tijden erbij.</string>
+    <string name="news_14_0_2_title">Zoekt grondiger</string>
+    <string name="news_14_0_2_text">Vindt de app geen songtekst, dan probeert ze die van een andere versie. Ze houdt hem alleen als hij bij de zang past.</string>
+    <string name="news_14_0_3_title">Aan de slag</string>
+    <string name="news_14_0_3_text">‘Nu beginnen’ is de nieuwe naam van de knop die de app aan het werk zet. Hij zegt kort wat er gaat gebeuren.</string>
+    <string name="news_14_0_4_title">Eerst zien, dan kiezen</string>
+    <string name="news_14_0_4_text">Elke dikte van de tekst laat nu zien hoe ze eruitziet, en ‘Dik’ is dikker.</string>
+    <string name="news_14_0_5_title">Geen raadsels meer</string>
+    <string name="news_14_0_5_text">Wachttijden staan nu in uren of dagen, niet in duizend minuten. En bij een korte pauze zegt de app wanneer ze verdergaat.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

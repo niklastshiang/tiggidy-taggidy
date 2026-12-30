@@ -1720,6 +1720,17 @@
     <string name="news_13_0_4_text">A tick marks finished songs. The sound quality stays grey until it has been measured.</string>
     <string name="news_13_0_5_title">Folders made simple</string>
     <string name="news_13_0_5_text">Music and Download have one switch each, with everything in them. You add exceptions below.</string>
+    <string name="news_14_0_catcher">Got the words?</string>
+    <string name="news_14_0_1_title">Your own lyrics</string>
+    <string name="news_14_0_1_text">A song has no lyrics? Open it, tap “Paste lyrics”, and the phone adds the times.</string>
+    <string name="news_14_0_2_title">A wider search</string>
+    <string name="news_14_0_2_text">When the app finds no lyrics for a song, it tries those of another version. It only keeps them if they fit the singing.</string>
+    <string name="news_14_0_3_title">Let’s go</string>
+    <string name="news_14_0_3_text">“Start now” is the new name of the button that gets the app to work. It tells you briefly what will happen.</string>
+    <string name="news_14_0_4_title">See before you choose</string>
+    <string name="news_14_0_4_text">Each text thickness now shows how it looks, and “Bold” is bolder.</string>
+    <string name="news_14_0_5_title">No more riddles</string>
+    <string name="news_14_0_5_text">Waiting times are now in hours or days, not in a thousand minutes. And during a short break the app says when it goes on.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

@@ -1822,6 +1822,17 @@
     <string name="news_13_0_4_text">Una spunta indica i brani finiti. La qualità audio resta grigia finché non viene misurata.</string>
     <string name="news_13_0_5_title">Cartelle più semplici</string>
     <string name="news_13_0_5_text">Music e Download hanno un interruttore ciascuna, con tutto ciò che contengono. Le eccezioni le aggiungi sotto.</string>
+    <string name="news_14_0_catcher">Hai il testo?</string>
+    <string name="news_14_0_1_title">Il tuo testo</string>
+    <string name="news_14_0_1_text">A un brano manca il testo? Aprilo, tocca “Incolla il testo” e il telefono aggiunge i tempi.</string>
+    <string name="news_14_0_2_title">Cerca più a fondo</string>
+    <string name="news_14_0_2_text">Se l’app non trova il testo, prova quello di un’altra versione. Lo tiene solo se corrisponde al canto.</string>
+    <string name="news_14_0_3_title">Si parte</string>
+    <string name="news_14_0_3_text">“Inizia ora” è il nuovo nome del pulsante che mette l’app al lavoro. Ti dice in breve che cosa succede.</string>
+    <string name="news_14_0_4_title">Prima vedi, poi scegli</string>
+    <string name="news_14_0_4_text">Ogni spessore del testo ora mostra il suo aspetto, e “Spesso” è più spesso.</string>
+    <string name="news_14_0_5_title">Basta indovinelli</string>
+    <string name="news_14_0_5_text">Le attese ora sono in ore o giorni, non in mille minuti. E durante una breve pausa l’app dice quando riprende.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

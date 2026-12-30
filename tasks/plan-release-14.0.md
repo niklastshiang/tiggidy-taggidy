@@ -67,3 +67,7 @@ Asked for by the owner on 2026-12-30, who saw state 11 although the app could re
 - [x] Every test once in "Bold" with all six changes (2026-12-30, 0699b5a): red were only the five tests that name the default
   thickness or a size measured in it; no text was cut off.
 - [ ] On the phone, together: a pasted text that waits (without the lyrics models, plugged in) and what the status card says of it.
+- [x] **app-shell-270**: the release number 14.0, the news in eleven languages, the notes as a draft, the README, the version's badge. The catcher is the
+  owner's choice (2026-12-30): "Got the words?" / "Hast du den Text?".
+- [ ] The owner's yes to the notes' first paragraph.
+- [ ] Before the tag: the versions (ADR 0003), the lessons, a review of the code since 13.0, the figure on "About", "Tried" in the notes and the README.

@@ -1720,6 +1720,17 @@
     <string name="news_13_0_4_text">Bir onay işareti biten şarkıları gösterir. Ses kalitesi ölçülene kadar gri kalır.</string>
     <string name="news_13_0_5_title">Klasörler artık kolay</string>
     <string name="news_13_0_5_text">Music ve Download için birer anahtar var, içlerindeki her şeyle birlikte. İstisnaları altına eklersin.</string>
+    <string name="news_14_0_catcher">Sözler sende var mı?</string>
+    <string name="news_14_0_1_title">Kendi sözlerin</string>
+    <string name="news_14_0_1_text">Bir şarkının sözleri mi eksik? Şarkıyı aç, “Sözleri yapıştır” seçeneğine dokun, telefon zamanları eklesin.</string>
+    <string name="news_14_0_2_title">Daha geniş arama</string>
+    <string name="news_14_0_2_text">Uygulama sözleri bulamazsa başka bir sürümün sözlerini dener. Yalnızca söylenenle uyuşursa saklar.</string>
+    <string name="news_14_0_3_title">Haydi başlayalım</string>
+    <string name="news_14_0_3_text">“Şimdi başla”, uygulamayı işe koyan düğmenin yeni adı. Ne olacağını kısaca söyler.</string>
+    <string name="news_14_0_4_title">Önce gör, sonra seç</string>
+    <string name="news_14_0_4_text">Her yazı kalınlığı artık nasıl göründüğünü gösteriyor ve “Kalın” daha kalın.</string>
+    <string name="news_14_0_5_title">Bilmece bitti</string>
+    <string name="news_14_0_5_text">Bekleme süreleri artık saat veya gün olarak yazıyor, bin dakika olarak değil. Kısa bir arada uygulama ne zaman devam edeceğini söylüyor.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

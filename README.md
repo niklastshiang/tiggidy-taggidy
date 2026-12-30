@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v13.0"><strong>Wi-Fi? Why wait?</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v14.0"><strong>Got the words?</strong></a>
 </p>
 
 <p align="center">
@@ -44,6 +44,8 @@ written within seconds, without the credits and adverts some of them carry. When
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
 place every line. That takes about 5 minutes per song since release 10, which uses a smaller model
 and the phone's faster cores (one song of 3:37 on a Pixel 9 Pro XL: 4 minutes, with release 9 it was 10).
+When LRCLIB has nothing for a song, the words of another version of it are tried, and you can paste the lyrics yourself; both are timed
+on the phone.
 
 It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
@@ -191,6 +193,7 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 14.0 has not been tried on a phone yet.** Its parts have passed their tests.
 - **Release 13.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
   folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
   mode. It worked on test files only. Not tried: real mobile data, flight mode, TalkBack, the update from release 12, and what a review of
@@ -245,7 +248,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 13.0" below).
+  limits of the check were measured on a PC (see "Known in release 14.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -280,7 +283,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 13.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 14.0</b>: smaller things that are not fixed yet</summary>
 
 - With the largest letters the word for the track number can break in the middle in the song view.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
@@ -297,7 +300,10 @@ Read this before you install it.
 - A cover switch turned off while the app is already looking a song up does not stop the cover of that one song.
 - After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data
   limit; the card at the top of the list does.
-- The card at the top of the list can say "Cannot tell what the app is doing" for a moment, though nothing is wrong.
+- The card at the top of the list can say "Cannot tell what the app is doing" for a moment, though nothing is wrong; since release 14
+  no longer at the charger while songs wait for the next run.
+- How well the text of another version must fit the singing (60 %) is an estimate and not measured yet; below it nothing is written.
+- A text you pasted is not part of a backup until it is written into the song.
 - "Assign song" can offer the year and the track number of a reissue; both are shown before anything is written.
 - A cover suggestion from release 9 that only makes a cover smaller still waits after the update.
 - With "Make large covers smaller" on, a song whose file holds only a back cover over the size you chose is looked at in every
@@ -479,6 +485,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 14.0:** lyrics you paste yourself, timed on the phone; a wider search for lyrics; "Start now" with a short dialog; the text
+  thickness shows how it looks; a week opens at once; waiting times in hours or days
 - [x] **Release 13.0:** what needs no internet works without Wi-Fi; pulling the songs down starts the work; a view of what the app is doing;
   a tick for finished songs, and no verdict on the quality before it is measured; simpler folders; the models on mobile data if you want it
 - [x] **Release 12.1:** the thickness of the text in three steps

@@ -1822,6 +1822,17 @@
     <string name="news_13_0_4_text">O bifă arată piesele terminate. Calitatea sunetului rămâne gri până când este măsurată.</string>
     <string name="news_13_0_5_title">Dosare mai simple</string>
     <string name="news_13_0_5_text">Music și Download au câte un comutator, cu tot ce conțin. Excepțiile le adaugi dedesubt.</string>
+    <string name="news_14_0_catcher">Ai versurile?</string>
+    <string name="news_14_0_1_title">Versurile tale</string>
+    <string name="news_14_0_1_text">Unei piese îi lipsesc versurile? Deschide-o, atinge „Lipește versurile”, iar telefonul adaugă timpii.</string>
+    <string name="news_14_0_2_title">Caută mai atent</string>
+    <string name="news_14_0_2_text">Dacă aplicația nu găsește versurile, le încearcă pe cele ale altei versiuni. Le păstrează doar dacă se potrivesc cu vocea.</string>
+    <string name="news_14_0_3_title">La treabă</string>
+    <string name="news_14_0_3_text">„Începe acum” este noul nume al butonului care pune aplicația la treabă. Îți spune pe scurt ce urmează.</string>
+    <string name="news_14_0_4_title">Întâi vezi, apoi alegi</string>
+    <string name="news_14_0_4_text">Fiecare grosime a textului arată acum cum va fi, iar „Gros” este mai gros.</string>
+    <string name="news_14_0_5_title">Fără ghicitori</string>
+    <string name="news_14_0_5_text">Timpii de așteptare sunt acum în ore sau zile, nu într-o mie de minute. Iar la o scurtă pauză aplicația spune când continuă.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>
