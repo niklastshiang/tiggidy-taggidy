@@ -365,6 +365,11 @@
         <item quantity="many">%1$d músicas esperam. As pesquisas, a sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
         <item quantity="other">%1$d músicas esperam. As pesquisas, a sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d música espera. A sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+        <item quantity="many">%1$d músicas esperam. A sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+        <item quantity="other">%1$d músicas esperam. A sincronização, os BPM e a verificação da qualidade só são feitos enquanto o telemóvel carrega.</item>
+    </plurals>
     <string name="status_network_title">Continua numa rede sem limite de dados</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d música espera por letra, etiquetas ou capa. A app procura-as assim que houver Wi-Fi.</item>
@@ -461,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Permitir a escrita, parte 1</string>
-    <string name="setup_location_text">Com o passo seguinte, permite que a app escreva letras, etiquetas e capas nas tuas músicas sem perguntar ficheiro a ficheiro.</string>
+    <string name="setup_location_text">Com a parte 2, permite que a app escreva letras, etiquetas e capas nas tuas músicas sem perguntar ficheiro a ficheiro.</string>
     <string name="setup_location_hint_label">O que o Android mostra</string>
     <string name="setup_location_hint">A janela fala em “fotos e vídeos”. É assim que o Android chama a esta permissão; a app só toca em músicas. Escolhe aí o acesso total.</string>
     <string name="setup_location_action">Permitir</string>

@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -187,36 +189,69 @@ fun SetupStepScreen(
         download?.let {
             DownloadBar(it.onDisk, it.totalBytes, Modifier.padding(bottom = 18.dp))
         }
+        StepButtons(
+            action =
+                stringResource(
+                    when {
+                        status.met -> R.string.setup_continue
+                        fix is Fix.AppSettings && status.step.askedByDialog ->
+                            R.string.setup_action_app_settings
+                        else -> texts.action
+                    },
+                ),
+            onAction = { if (status.met) onAdvance() else onFix(fix) },
+            onSkip = onAdvance.takeIf { !status.met },
+        )
+    }
+}
+
+/**
+ * The step's button and, when the step can be skipped, "Skip" beside it. With large letters "Skip"
+ * is under the button: beside it the button had no room for a long word and cut it (seen on the
+ * phone at the largest font size, 2026-12-30).
+ */
+@Composable
+internal fun StepButtons(action: String, onAction: () -> Unit, onSkip: (() -> Unit)?) {
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ActionButton(action, onAction, Modifier.fillMaxWidth())
+            onSkip?.let { SkipButton(it) }
+        }
+    } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!status.met) {
-                TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
-                    Text(
-                        stringResource(R.string.setup_skip),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+            onSkip?.let {
+                SkipButton(it)
                 Spacer(Modifier.width(8.dp))
             }
-            Button(
-                onClick = { if (status.met) onAdvance() else onFix(fix) },
-                Modifier.weight(1f).height(64.dp),
-                shape = RoundedCornerShape(32.dp),
-            ) {
-                Text(
-                    stringResource(
-                        when {
-                            status.met -> R.string.setup_continue
-                            fix is Fix.AppSettings && status.step.askedByDialog ->
-                                R.string.setup_action_app_settings
-                            else -> texts.action
-                        },
-                    ),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            ActionButton(action, onAction, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun SkipButton(onSkip: () -> Unit) {
+    TextButton(onClick = onSkip, Modifier.heightIn(min = 56.dp)) {
+        Text(
+            stringResource(R.string.setup_skip),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun ActionButton(action: String, onAction: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onAction,
+        modifier.heightIn(min = 64.dp),
+        shape = RoundedCornerShape(32.dp),
+    ) {
+        Text(
+            action,
+            fontSize = 17.sp,
+            fontWeight = FontWeight(650),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

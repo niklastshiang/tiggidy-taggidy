@@ -365,6 +365,11 @@
         <item quantity="many">%1$d brani aspettano. Ricerche, sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
         <item quantity="other">%1$d brani aspettano. Ricerche, sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d brano aspetta. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+        <item quantity="many">%1$d brani aspettano. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+        <item quantity="other">%1$d brani aspettano. Sincronizzazione, BPM e controllo della qualità avvengono solo mentre il telefono è in carica.</item>
+    </plurals>
     <string name="status_network_title">Si riprende con una rete senza limiti di dati</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d brano aspetta testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
@@ -461,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Consenti la scrittura, parte 1</string>
-    <string name="setup_location_text">Insieme al passaggio successivo, permette all’app di scrivere testi, tag e copertine nei tuoi brani senza chiedere per ogni file.</string>
+    <string name="setup_location_text">Insieme alla parte 2, permette all’app di scrivere testi, tag e copertine nei tuoi brani senza chiedere per ogni file.</string>
     <string name="setup_location_hint_label">Cosa mostra Android</string>
     <string name="setup_location_hint">La finestra parla di “foto e video”. È così che Android chiama questa autorizzazione; l’app tocca solo i brani. Scegli l’accesso completo.</string>
     <string name="setup_location_action">Consenti</string>

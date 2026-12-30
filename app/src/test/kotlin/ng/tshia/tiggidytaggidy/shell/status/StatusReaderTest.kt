@@ -7,6 +7,8 @@ import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -105,6 +107,20 @@ class StatusReaderTest {
             assertEquals(Value(now), facts(reader(lookups = { now })).lookups)
         }
         assertEquals(Value(6), facts(reader(networkWaiting = { 6 })).networkWaiting)
+    }
+
+    @Test
+    fun onlyAWaitingRunOfTheOwnerForTheLookupsNeedsNoCharger() {
+        fun without(name: String, read: () -> List<JobInfo>) =
+            facts(reader(jobs = none + (name to read))).lookupsWithoutCharger
+        val lookups = LibraryScheduler.LOOKUPS_WORK
+        val manual = LibraryScheduler.MANUAL_TAG
+        assertTrue(without(lookups) { listOf(job(JobState.ENQUEUED, manual)) })
+        assertFalse(without(lookups) { listOf(job(JobState.ENQUEUED)) })
+        assertFalse(without(lookups) { listOf(job(JobState.OTHER, manual)) })
+        assertFalse(without(lookups) { error("unreadable") })
+        val followUp = LibraryScheduler.FOLLOW_UP_WORK
+        assertFalse(without(followUp) { listOf(job(JobState.ENQUEUED, manual)) })
     }
 
     @Test

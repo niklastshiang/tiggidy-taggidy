@@ -365,6 +365,11 @@
         <item quantity="many">%1$d morceaux attendent. Les recherches, la synchronisation, le BPM et le contrôle de qualité n’ont lieu que pendant la charge du téléphone.</item>
         <item quantity="other">%1$d morceaux attendent. Les recherches, la synchronisation, le BPM et le contrôle de qualité n’ont lieu que pendant la charge du téléphone.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d morceau attend. La synchronisation, le BPM et le contrôle de qualité n’ont lieu que pendant la charge du téléphone.</item>
+        <item quantity="many">%1$d morceaux attendent. La synchronisation, le BPM et le contrôle de qualité n’ont lieu que pendant la charge du téléphone.</item>
+        <item quantity="other">%1$d morceaux attendent. La synchronisation, le BPM et le contrôle de qualité n’ont lieu que pendant la charge du téléphone.</item>
+    </plurals>
     <string name="status_network_title">Reprise dès qu’il y a un réseau sans limite de données</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d morceau attend des paroles, des tags ou une pochette. L’appli les cherche dès que le Wi-Fi est là.</item>
@@ -461,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Autoriser l’écriture, partie 1</string>
-    <string name="setup_location_text">Avec l’étape suivante, l’appli peut écrire paroles, tags et pochettes dans tes morceaux sans poser la question pour chaque fichier.</string>
+    <string name="setup_location_text">Avec la partie 2, l’appli peut écrire paroles, tags et pochettes dans tes morceaux sans poser la question pour chaque fichier.</string>
     <string name="setup_location_hint_label">Ce qu’Android affiche</string>
     <string name="setup_location_hint">La fenêtre parle de « photos et vidéos ». C’est ainsi qu’Android nomme cette autorisation ; l’appli ne touche qu’aux morceaux. Choisis d’y autoriser l’accès complet.</string>
     <string name="setup_location_action">Autoriser</string>

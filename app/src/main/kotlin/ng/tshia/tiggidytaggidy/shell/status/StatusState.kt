@@ -68,6 +68,11 @@ data class StatusFacts(
     val workLeft: Known<Int>,
     /** The songs among [workLeft] that only wait for a lookup (SPEC-work-offline 3). */
     val networkWaiting: Known<Int> = Known.Value(0),
+    /**
+     * The run for the lookups that waits is the owner's: it needs a network and no charger
+     * (SPEC-work-offline 4). False also when the jobs cannot be read.
+     */
+    val lookupsWithoutCharger: Boolean = false,
     /** Whether the lookups may use the network there is now. */
     val lookups: Known<LookupsNow>,
     /** One of the library's jobs is enqueued and waits to start. */
@@ -129,8 +134,15 @@ sealed interface StatusCardState {
     /** State 13: Android did not give the write access of [songs]. */
     data class SongsCannotBeWritten(val songs: Int) : StatusCardState
 
-    /** State 5, with [alsoNetwork] 5 and 6 together. */
-    data class WaitingForCharger(val songs: Int, val alsoNetwork: Boolean) : StatusCardState
+    /**
+     * State 5, with [alsoNetwork] 5 and 6 together. [lookupsGoOn]: the lookups that are left need
+     * no charger, so the card does not name them and [songs] are the others (SPEC-work-offline 7).
+     */
+    data class WaitingForCharger(
+        val songs: Int,
+        val alsoNetwork: Boolean,
+        val lookupsGoOn: Boolean = false,
+    ) : StatusCardState
 
     /**
      * State 6. [tapHelps]: "Work on songs now" would look up on the network there is; [offline]:
@@ -168,11 +180,7 @@ object StatusResolver {
         }
         val charger = songs != null && facts.pluggedIn.isFalse()
         val waiting = networkWait(facts)
-        if (songs != null && charger) {
-            // Songs with other work go on at the charger, whatever the network.
-            val alsoNetwork = waiting != null && !waiting.offline && waiting.songs >= songs
-            return StatusCardState.WaitingForCharger(songs, alsoNetwork)
-        }
+        if (songs != null && charger) return atTheCharger(facts, songs, waiting)
         if (songs != null && waiting != null) return waiting
         val doors = (facts.doors as? Known.Value)?.value
         silent(facts, doors, now)?.let {
@@ -197,6 +205,26 @@ object StatusResolver {
             )
         }
         return StatusCardState.CannotTell
+    }
+
+    /** State 5, and 6 when the songs left wait for nothing but lookups that need no charger. */
+    private fun atTheCharger(
+        facts: StatusFacts,
+        songs: Int,
+        waiting: StatusCardState.WaitingForNetwork?,
+    ): StatusCardState {
+        // Songs with other work go on at the charger, whatever the network.
+        val others = songs - (waiting?.songs ?: 0)
+        return when {
+            waiting == null -> StatusCardState.WaitingForCharger(songs, alsoNetwork = false)
+            !facts.lookupsWithoutCharger -> {
+                val alsoNetwork = !waiting.offline && others <= 0
+                StatusCardState.WaitingForCharger(songs, alsoNetwork)
+            }
+            others <= 0 -> waiting
+            else ->
+                StatusCardState.WaitingForCharger(others, alsoNetwork = false, lookupsGoOn = true)
+        }
     }
 
     /**

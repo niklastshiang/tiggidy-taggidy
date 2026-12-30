@@ -33,6 +33,7 @@ class StudioReaderTest {
     private var toTime = listOf<Song>()
     private var timesRead = 0
     private var changes = listOf<LogStep>()
+    private var suggested = setOf<Uri>()
     private var network: StatusCardState.WaitingForNetwork? = null
 
     private val reader =
@@ -50,6 +51,7 @@ class StudioReaderTest {
                 },
                 changes = { limit -> changes.take(limit) },
                 newestChange = { uri -> changes.firstOrNull { it.uri == uri } },
+                suggested = { it.uri in suggested },
                 network = { network },
             ),
         )
@@ -174,6 +176,25 @@ class StudioReaderTest {
                 StudioEnded(named(1), StudioResult.Changed(body)),
             ),
             recent.songs,
+        )
+    }
+
+    @Test
+    fun aRunThatFindsNothingNewDoesNotHideTheSuggestionsOfAnEarlierOne() {
+        suggested = setOf(TestRows.uri(1), TestRows.uri(3))
+        ended =
+            listOf(
+                EndedSong(song(3), 280, 300, Outcome.WRITTEN),
+                EndedSong(song(2), 260, 280, Outcome.UNCHANGED),
+                EndedSong(song(1), 200, 260, Outcome.UNCHANGED),
+            )
+        assertEquals(
+            listOf(
+                StudioResult.Changed(CardBody.NoDetails),
+                StudioResult.Unchanged,
+                StudioResult.Suggested,
+            ),
+            reader.recent().songs.map { it.result },
         )
     }
 

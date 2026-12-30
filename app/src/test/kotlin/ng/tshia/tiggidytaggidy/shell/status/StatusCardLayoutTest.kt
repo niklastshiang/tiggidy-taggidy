@@ -47,6 +47,8 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "working-looking" to StatusCardState.Working(0, null),
             "charger" to StatusCardState.WaitingForCharger(729, alsoNetwork = false),
             "charger-network" to StatusCardState.WaitingForCharger(729, alsoNetwork = true),
+            "charger-lookups-go-on" to
+                StatusCardState.WaitingForCharger(729, alsoNetwork = false, lookupsGoOn = true),
             "network" to StatusCardState.WaitingForNetwork(1),
             "network-tap" to StatusCardState.WaitingForNetwork(729, tapHelps = true),
             "offline" to StatusCardState.WaitingForNetwork(729, offline = true),

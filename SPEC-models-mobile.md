@@ -22,6 +22,8 @@ one switch that holds until it is turned off, not a permission per download.
    - turned off, running on a metered network: it stops at the next piece (64 KB), keeps what it has, records no failure, and goes on from there on an unmetered network;
    - turned off, running on an unmetered network: it goes on.
 6. **The texts are true for either position:** the setup's steps, the list's two offers, both consents, "Waiting for a network", and what follows an interrupted download.
+   A download that has begun and may not use the network there is says what it waits for and how much is left, not "Downloading" (found on the phone, 2026-12-30). Read
+   with the state, once a second while the list is open.
 7. **A model that an update of the app brings** (SPEC-lyrics-speed 11 to 13) is fetched by the same rule, so with the switch on also on mobile data and without a question. The owner was told so before he chose.
 8. **A backup holds the switch** (`models_mobile_data`); a restore sets it and the downloads follow it.
 
@@ -43,6 +45,7 @@ one switch that holds until it is turned off, not a permission per download.
 
 - `ModelsOnMobileDataTest`: rules 3, 4 and 5 (both ways, waiting, running, stopped in the middle and resumed, before the first request), both groups, the app's own work never writes the switch.
 - `ModelsMeteredSettingTest`: rules 1, 2 and 6 in the settings, the owner's tap down to the job. `SetupModelsMeteredTest`: the setup's steps, whole on a Pixel 6's screen in English, German and Ukrainian.
+- `ModelsPartTest`, `SetupFactsTest`: a download that stopped in the middle, by every kind of network and both positions.
 - `BackupSettingsTest`: rule 8. `ListGenreMoodNoticeTest`, `ListStateBuilderTest`: the list's offers.
 
 ## On the phone (open)

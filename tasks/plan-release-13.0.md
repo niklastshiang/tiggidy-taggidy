@@ -47,10 +47,20 @@ Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen
 - [x] **app-shell-200**: the parts merged; with only "Automatic lookups may use mobile data" on, the switch above it said that lookups wait for a network
       without a data limit, which was not true; it says that mobile data are allowed anyway now, in eleven languages (`SPEC-work-offline.md` 6).
 - [x] CI is green on the joined branch: the tests, the build and the emulator journeys (8b0e971b, 2026-12-30).
-- [ ] Phone: the steps at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
+- [x] Phone, first round (Pixel 9 Pro XL, Android 17, 2026-12-30, 05b7c2f4 as an app of its own, no charger): the folders, the pull, the studio, the marks, the models'
+      switch, songs without an unmetered network, the taps on notifications, dark mode and the largest font. The 2,847 audio files in `Music` and `Download` had
+      the same path, size and time afterwards; the owner's own app stayed as it was.
+- [ ] **app-shell-203**: the five faults of that round: the setup's button cut "Herunterladen" at the largest font; a stopped model download still said
+      "Downloading" (`SPEC-models-mobile.md` 6); "Nothing changed" at a song with waiting suggestions (`SPEC-studio-view.md` 5); the studio's two lines about the
+      lookups contradicted each other (`SPEC-work-offline.md` 7); the setup's step for part 1 of writing called part 2 "the next step", which it is not. Built with
+      tests; to be seen on the phone.
+- [ ] Seen there and left: the track number's word breaks at the largest font; the page "Lyrics" moves when a download starts; the icons of the status bar were
+      white on light once, after font size and theme were changed together (cause unknown, gone after opening the app again).
+- [ ] Phone, second round: everything at the charger (BPM, mood, loudness, quality, grey to tick), the five mended places, real mobile data and flight mode, TalkBack, the
+      update from release 12. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
       `SPEC-work-offline.md`, `SPEC-studio-view.md`, `SPEC-app-shell.md` for the notifications), with the owner's agreement.
 - [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
 - [x] The owner's yes to the notes' first paragraph ("Passt", 2026-12-30).
 - [ ] Before the tag: the versions (ADR 0003), the lessons, the figure on "About" and the version's badge.
 
-Built in cloud containers without the Android SDK: CI is the check, nothing of it has been on a phone.
+Built in cloud containers without the Android SDK: CI is the check of every commit.

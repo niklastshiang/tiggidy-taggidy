@@ -74,6 +74,8 @@ class StudioSources(
     /** The newest changes with what they changed, at most as many as asked for. */
     val changes: (limit: Int) -> List<LogStep>,
     val newestChange: (Uri) -> LogStep?,
+    /** Whether suggestions wait for the song as its file is now, whichever run found them. */
+    val suggested: (IndexedSong) -> Boolean,
     val network: () -> StatusCardState.WaitingForNetwork?,
 )
 
@@ -163,7 +165,12 @@ class StudioReader(private val sources: StudioSources) {
 
     private fun resultOf(ended: EndedSong): StudioResult =
         when (ended.outcome) {
-            Outcome.UNCHANGED -> StudioResult.Unchanged
+            Outcome.UNCHANGED ->
+                if (sources.row(ended.song.uri)?.let(sources.suggested) == true) {
+                    StudioResult.Suggested
+                } else {
+                    StudioResult.Unchanged
+                }
             Outcome.SUGGESTED -> StudioResult.Suggested
             Outcome.WRITTEN -> {
                 val change = sources.newestChange(ended.song.uri)

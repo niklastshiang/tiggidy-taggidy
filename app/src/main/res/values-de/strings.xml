@@ -337,6 +337,10 @@
         <item quantity="one">%1$d Song wartet. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
         <item quantity="other">%1$d Songs warten. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d Song wartet. Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+        <item quantity="other">%1$d Songs warten. Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+    </plurals>
     <string name="status_network_title">Weiter geht’s im Netz ohne Datenlimit</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d Song wartet auf Songtext, Tags oder Cover. Die App sucht danach, sobald WLAN da ist.</item>
@@ -422,7 +426,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Schreiben erlauben, Teil 1</string>
-    <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte, Tags und Cover in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
+    <string name="setup_location_text">Zusammen mit Teil 2 kann die App Songtexte, Tags und Cover in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
     <string name="setup_location_hint_label">Was Android zeigt</string>
     <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an. Wähle dort „Vollen Zugriff erlauben“.</string>
     <string name="setup_location_action">Erlauben</string>

@@ -365,6 +365,11 @@
         <item quantity="many">%1$d canciones esperan. Las búsquedas, la sincronización, los BPM y el control de calidad solo se hacen mientras el teléfono se carga.</item>
         <item quantity="other">%1$d canciones esperan. Las búsquedas, la sincronización, los BPM y el control de calidad solo se hacen mientras el teléfono se carga.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d canción espera. La sincronización, los BPM y el control de calidad solo se hacen mientras el teléfono se carga.</item>
+        <item quantity="many">%1$d canciones esperan. La sincronización, los BPM y el control de calidad solo se hacen mientras el teléfono se carga.</item>
+        <item quantity="other">%1$d canciones esperan. La sincronización, los BPM y el control de calidad solo se hacen mientras el teléfono se carga.</item>
+    </plurals>
     <string name="status_network_title">Seguimos con una red sin límite de datos</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d canción espera letra, etiquetas o portada. La app las busca en cuanto haya wifi.</item>
@@ -461,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Permitir la escritura, parte 1</string>
-    <string name="setup_location_text">Junto con el paso siguiente, permite que la app escriba letras, etiquetas y portadas en tus canciones sin preguntar por cada archivo.</string>
+    <string name="setup_location_text">Junto con la parte 2, permite que la app escriba letras, etiquetas y portadas en tus canciones sin preguntar por cada archivo.</string>
     <string name="setup_location_hint_label">Lo que muestra Android</string>
     <string name="setup_location_hint">El diálogo habla de «fotos y vídeos». Así llama Android a este permiso; la app solo toca canciones. Elige ahí el acceso completo.</string>
     <string name="setup_location_action">Permitir</string>

@@ -24,7 +24,8 @@ Drawing: `docs/drawings/release13/studio.png`.
    - runs: "Looking for lyrics"; found: "Lyrics found". Never "added": the file is written once, at the end.
    - "nothing found", "no answer, again later" (the service did not answer) and "waiting for a network" (SPEC-work-offline 2) are three texts.
 4. **Next** are the two songs the run takes next and how many are behind them. While the genre is listened for only the number is said: that list is dear to read.
-5. **The last songs:** three, each once, the newest first, with what became of them: what was changed (from the undo data), "Nothing changed", or that suggestions wait. "Just finished"
+5. **The last songs:** three, each once, the newest first, with what became of them: what was changed (from the undo data), "Nothing changed", or that suggestions wait, also those an earlier
+   run found (2026-12-30: "Nothing changed" stood at a song with five suggestions). "Just finished"
    when this process worked on songs, "Last changed" when they are only known from the log. A song that failed or waits is not among them, unless something was written into it. A song that is gone
    or left out is not shown.
 6. **What is missing** is said in the sentences of the card's own states, so the view and the card cannot disagree. While the app waits for the charger, songs that wait for a network as well have a line of their own.

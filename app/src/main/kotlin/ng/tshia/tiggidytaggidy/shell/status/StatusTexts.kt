@@ -104,7 +104,8 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     else R.string.status_charger_title,
                 ),
                 resources.getQuantityString(
-                    R.plurals.status_charger_text,
+                    if (state.lookupsGoOn) R.plurals.status_charger_only_text
+                    else R.plurals.status_charger_text,
                     state.songs,
                     state.songs,
                 ),

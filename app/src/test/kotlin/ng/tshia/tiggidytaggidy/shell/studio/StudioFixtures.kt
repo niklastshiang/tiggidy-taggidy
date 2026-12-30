@@ -54,6 +54,15 @@ private val everyWait: List<@Composable () -> Unit> =
             )
         },
         {
+            // After a run of the owner's: the lookups go on without the charger.
+            val network = StatusCardState.WaitingForNetwork(9)
+            val charger = StatusCardState.WaitingForCharger(720, false, lookupsGoOn = true)
+            Page(
+                StudioCard(charger, null),
+                StudioState(StudioWork(), someRecent.copy(network = network)),
+            )
+        },
+        {
             val offline = StatusCardState.WaitingForNetwork(729, offline = true)
             Page(StudioCard(offline, null), null)
         },

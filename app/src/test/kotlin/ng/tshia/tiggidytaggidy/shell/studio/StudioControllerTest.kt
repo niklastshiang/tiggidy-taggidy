@@ -48,6 +48,7 @@ class StudioControllerTest {
                         emptyList()
                     },
                     newestChange = { null },
+                    suggested = { false },
                     network = { null },
                 ),
             ),

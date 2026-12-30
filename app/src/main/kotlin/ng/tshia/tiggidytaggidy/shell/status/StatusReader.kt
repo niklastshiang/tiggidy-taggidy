@@ -121,6 +121,10 @@ class StatusReader(private val sources: StatusSources) {
                 ?.value
                 ?.firstOrNull { it.state == JobState.ENQUEUED }
                 ?.nextScheduleMs
+        val lookupsWithoutCharger =
+            (jobsOf(LibraryScheduler.LOOKUPS_WORK) as? Known.Value)?.value.orEmpty().any {
+                it.state == JobState.ENQUEUED && LibraryScheduler.MANUAL_TAG in it.tags
+            }
         return StatusFacts(
             blocked = blocked,
             runLock = known { sources.runLock() },
@@ -138,6 +142,7 @@ class StatusReader(private val sources: StatusSources) {
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
             networkWaiting = known { sources.networkWaiting() },
+            lookupsWithoutCharger = lookupsWithoutCharger,
             lookups = known { sources.lookups() },
             jobWaits = jobWaits,
             continuationWaits = continuation,

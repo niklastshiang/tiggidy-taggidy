@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.pipeline.EndedSong
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.SongAtWork
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.log.logStep
 import ng.tshia.tiggidytaggidy.shell.status.networkWait
@@ -110,6 +111,7 @@ internal fun realStudioSources(app: Context): StudioSources {
     val queue = SongQueue(database)
     val memory = PipelineMemory(database)
     val undo = UndoSteps(database)
+    val suggestions = suggestionStore(app, database)
     val existing = existingSongsStore(app)
     val status = realStatusSources(app)
     return StudioSources(
@@ -128,6 +130,7 @@ internal fun realStudioSources(app: Context): StudioSources {
         },
         changes = { limit -> undo.newestFirst(limit, ::logStep) },
         newestChange = { uri -> undo.newest(uri)?.let(::logStep) },
+        suggested = { song -> suggestions.of(song.uri, song.stamp).isNotEmpty() },
         network = { networkWait(status.networkWaiting(), status.lookups()) },
     )
 }

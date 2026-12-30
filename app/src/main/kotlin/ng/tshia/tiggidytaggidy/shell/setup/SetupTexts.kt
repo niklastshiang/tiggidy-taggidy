@@ -161,25 +161,26 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
 /**
  * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 382 MB" once bytes
  * are on the disk, "Waiting for a network without a data limit" (or just "for a network", when any
- * will do) while none have arrived, with the size when only a part of the group is to come
- * (SPEC-app-shell, *First start*; SPEC-lyrics-speed 16).
+ * will do) while none have arrived, with the size when only a part of the group is to come, and
+ * with what is left when the download began and may not use the network there is now
+ * (SPEC-app-shell, *First start*; SPEC-lyrics-speed 16; SPEC-models-mobile 6).
  */
 @Composable
 fun Fix.DownloadModels.progressText(): String {
     val context = LocalContext.current
     return when {
         failure != null -> failedReason(failure) + ". " + failedNextStep(failure, !wifiOnly)
-        onDisk > 0 ->
+        onDisk > 0 && (mayRun || onDisk >= totalBytes) ->
             stringResource(
                 R.string.setup_models_state_downloading,
                 Formatter.formatShortFileSize(context, onDisk),
                 Formatter.formatShortFileSize(context, totalBytes),
             )
-        part > 0 ->
+        part > 0 || onDisk > 0 ->
             stringResource(
                 if (wifiOnly) R.string.setup_models_state_waiting_part
                 else R.string.setup_models_state_waiting_part_metered,
-                Formatter.formatShortFileSize(context, totalBytes),
+                Formatter.formatShortFileSize(context, totalBytes - onDisk),
             )
         else ->
             stringResource(

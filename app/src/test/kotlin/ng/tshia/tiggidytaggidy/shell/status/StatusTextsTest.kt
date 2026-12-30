@@ -40,6 +40,8 @@ class StatusTextsTest {
             StatusCardState.WaitingForCharger(1, false),
             StatusCardState.WaitingForCharger(7, false),
             StatusCardState.WaitingForCharger(7, true),
+            StatusCardState.WaitingForCharger(1, false, lookupsGoOn = true),
+            StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true),
             StatusCardState.WaitingForNetwork(1),
             StatusCardState.WaitingForNetwork(7),
             StatusCardState.WaitingForNetwork(7, tapHelps = true),
@@ -93,6 +95,10 @@ class StatusTextsTest {
         )
         assertTrue(
             en(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 song waits."),
+        )
+        assertEquals(
+            "7 songs wait. Timing, BPM and the quality check happen only while the phone charges.",
+            en(StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true)).sentence,
         )
         assertEquals(
             "Back on at the charger, with a network without a data limit",
@@ -166,6 +172,10 @@ class StatusTextsTest {
         )
         assertTrue(
             de(StatusCardState.WaitingForCharger(1, false)).sentence.startsWith("1 Song wartet."),
+        )
+        assertEquals(
+            "7 Songs warten. Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.",
+            de(StatusCardState.WaitingForCharger(7, false, lookupsGoOn = true)).sentence,
         )
         assertEquals(
             "Weiter geht’s am Ladegerät und im Netz ohne Datenlimit",

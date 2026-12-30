@@ -341,6 +341,10 @@
         <item quantity="one">%1$d nummer wacht. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
         <item quantity="other">%1$d nummers wachten. Zoeken, synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d nummer wacht. Synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+        <item quantity="other">%1$d nummers wachten. Synchroniseren, BPM en de kwaliteitscontrole lopen alleen terwijl de telefoon oplaadt.</item>
+    </plurals>
     <string name="status_network_title">Verder op een netwerk zonder datalimiet</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d nummer wacht op songtekst, tags of hoes. De app zoekt ernaar zodra er wifi is.</item>
@@ -426,7 +430,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Schrijven toestaan, deel 1</string>
-    <string name="setup_location_text">Samen met de volgende stap kan de app songteksten, tags en hoezen in je nummers schrijven zonder bij elk bestand te vragen.</string>
+    <string name="setup_location_text">Samen met deel 2 kan de app songteksten, tags en hoezen in je nummers schrijven zonder bij elk bestand te vragen.</string>
     <string name="setup_location_hint_label">Wat Android toont</string>
     <string name="setup_location_hint">Het venster vraagt naar ‘foto’s en video’s’. Zo noemt Android dit recht; de app komt alleen aan nummers. Kies daar volledige toegang.</string>
     <string name="setup_location_action">Toestaan</string>

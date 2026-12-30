@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -12,8 +13,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.backup.RestorePreview
@@ -44,7 +48,9 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.everySetting
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepButtons
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.studio.studioPages
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -132,7 +138,18 @@ class PagesInEveryLanguageTest {
             },
         )
 
-    private val pages = own + studioPages
+    /** The two buttons under every step of the setup: "Download" was cut beside "Skip". */
+    private val setupButtons: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            val actions =
+                SetupStep.entries.map { it.texts.action } + R.string.setup_action_app_settings
+            for (action in actions.distinct()) {
+                StepButtons(stringResource(action), onAction = {}, onSkip = {})
+            }
+        }
+    }
+
+    private val pages = own + setupButtons + studioPages
 
     /** The page "Folders" with `Music` [on] or off, and an exception to that. */
     private fun folderPage(on: Boolean) =

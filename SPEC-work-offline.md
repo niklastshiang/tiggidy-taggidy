@@ -33,6 +33,9 @@ condition of the automatic work. How it is built, the second switch and the text
    - with a switch of rule 6 on "for every run" only the lack of any network is left: "Back on with the internet";
    - on mobile data with the first switch on, the card has the button "Work on songs now", because a tap goes on at once;
    - unplugged, "and a network without a data limit" is added only when every song left waits for it;
+   - after a run the owner started, the run for the lookups needs no charger (4): when every song left waits for it, the card says that and not "at the charger"; when others
+     are left too, the card for the charger counts only those and does not name lookups (`status_charger_only_text`). Found on the phone, 2026-12-30: the view behind the
+     card said both that lookups go on with Wi-Fi and that they need the charger;
    - between two runs of a stretch it shows "Working on songs", also on mobile data (before, it said that it waits for a network).
 8. **After the update** the jobs an older version queued lose their network rule at the start of the process, as the same work (`updateWork`).
 

@@ -10,7 +10,9 @@ import ng.tshia.tiggidytaggidy.models.ModelFile
 import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
+import ng.tshia.tiggidytaggidy.pipeline.readRequestReach
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -30,8 +32,10 @@ fun readSetupFacts(
     bar: () -> Set<BarItem> = { settingsStore(context).barItems.toSet() },
     barChosen: () -> Boolean = { setupStore(context).barChosen },
     modelsMetered: () -> Boolean = { settingsStore(context).modelsMetered },
+    reach: () -> RequestReach = { readRequestReach(context) },
 ): SetupFacts {
     val files = models.state()
+    val metered = modelsMetered()
     val genreMoodFiles = genreMood.state()
     // What the lyrics' download has to fetch: after an update that is the new file alone.
     val toFetch = models.toFetch().ifEmpty { manifest.files }
@@ -53,7 +57,13 @@ fun readSetupFacts(
         modeChosen = modeChosen(),
         bar = bar(),
         barChosen = barChosen(),
-        modelsMetered = modelsMetered(),
+        modelsMetered = metered,
+        modelsMayRun =
+            when (reach()) {
+                RequestReach.NONE -> false
+                RequestReach.METERED -> metered
+                RequestReach.UNMETERED -> true
+            },
     )
 }
 

@@ -389,6 +389,12 @@
         <item quantity="many">%1$d utworów czeka. Wyszukiwanie, synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
         <item quantity="other">%1$d utworów czeka. Wyszukiwanie, synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d utwór czeka. Synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
+        <item quantity="few">%1$d utwory czekają. Synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
+        <item quantity="many">%1$d utworów czeka. Synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
+        <item quantity="other">%1$d utworów czeka. Synchronizacja, BPM i kontrola jakości działają tylko podczas ładowania telefonu.</item>
+    </plurals>
     <string name="status_network_title">Ciąg dalszy w sieci bez limitu danych</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d utwór czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy będzie Wi-Fi.</item>
@@ -496,7 +502,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Zezwól na zapis, część 1</string>
-    <string name="setup_location_text">Razem z następnym krokiem pozwala to aplikacji zapisywać teksty, tagi i okładki w twoich utworach bez pytania o każdy plik.</string>
+    <string name="setup_location_text">Razem z częścią 2 pozwala to aplikacji zapisywać teksty, tagi i okładki w twoich utworach bez pytania o każdy plik.</string>
     <string name="setup_location_hint_label">Co pokazuje Android</string>
     <string name="setup_location_hint">Okno pyta o „zdjęcia i filmy”. Tak Android nazywa to uprawnienie; aplikacja rusza tylko utwory. Wybierz tam pełny dostęp.</string>
     <string name="setup_location_action">Zezwól</string>

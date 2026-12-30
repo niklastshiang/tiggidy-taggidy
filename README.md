@@ -276,6 +276,8 @@ Read this before you install it.
 <details>
 <summary><b>Known in release 13.0</b>: smaller things that are not fixed yet</summary>
 
+- With the largest letters the word for the track number can break in the middle in the song view.
+- On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it

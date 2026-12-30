@@ -341,6 +341,10 @@
         <item quantity="one">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
         <item quantity="other">%1$d şarkı bekliyor. Aramalar, eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d şarkı bekliyor. Eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+        <item quantity="other">%1$d şarkı bekliyor. Eşzamanlama, BPM ve kalite kontrolü yalnızca telefon şarj olurken çalışır.</item>
+    </plurals>
     <string name="status_network_title">Veri sınırı olmayan ağda devam edecek</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama Wi-Fi gelir gelmez bunları arar.</item>
@@ -426,7 +430,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Yazmaya izin ver, 1. bölüm</string>
-    <string name="setup_location_text">Sonraki adımla birlikte, uygulamanın her dosya için sormadan şarkılarına söz, etiket ve kapak yazmasını sağlar.</string>
+    <string name="setup_location_text">2. bölümle birlikte, uygulamanın her dosya için sormadan şarkılarına söz, etiket ve kapak yazmasını sağlar.</string>
     <string name="setup_location_hint_label">Android’in gösterdiği</string>
     <string name="setup_location_hint">Pencere “fotoğraflar ve videolar” için sorar. Android bu izne böyle diyor; uygulama yalnızca şarkılara dokunur. Orada tam erişimi seç.</string>
     <string name="setup_location_action">İzin ver</string>

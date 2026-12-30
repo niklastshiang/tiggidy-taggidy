@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
@@ -108,5 +109,20 @@ class SetupFactsTest {
         val scan = IndexScan({ null }, { emptyList() }, indexer).asFirstScan()
         assertNull(scan.progress.value)
         assertEquals(ScanResult.PERMISSION_MISSING, runBlocking { scan.run() })
+    }
+
+    @Test
+    fun theDownloadsMayUseTheNetworkThereIsByTheOwnersSwitch() {
+        fun mayRun(reach: RequestReach, metered: Boolean) =
+            stepStatuses(
+                    readSetupFacts(context, modelsMetered = { metered }, reach = { reach }),
+                )
+                .map { it.fix }
+                .filterIsInstance<Fix.DownloadModels>()
+                .map { it.mayRun }
+        assertEquals(listOf(true, true), mayRun(RequestReach.UNMETERED, metered = false))
+        assertEquals(listOf(false, false), mayRun(RequestReach.METERED, metered = false))
+        assertEquals(listOf(true, true), mayRun(RequestReach.METERED, metered = true))
+        assertEquals(listOf(false, false), mayRun(RequestReach.NONE, metered = true))
     }
 }

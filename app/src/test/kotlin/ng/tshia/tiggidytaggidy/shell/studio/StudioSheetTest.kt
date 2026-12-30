@@ -156,6 +156,27 @@ class StudioSheetTest {
     }
 
     @Test
+    fun theTwoLinesOfWhatIsMissingDoNotContradictEachOther() {
+        card = StatusCardState.WaitingForCharger(3, alsoNetwork = false, lookupsGoOn = true)
+        studio =
+            StudioState(
+                StudioWork(),
+                StudioRecent(network = StatusCardState.WaitingForNetwork(2)),
+            )
+        open = true
+        show()
+        inSheet(
+                "2 songs wait for lyrics, tags or covers. " +
+                    "The app looks them up when Wi-Fi is there.",
+            )
+            .assertExists()
+        inSheet(
+                "3 songs wait. Timing, BPM and the quality check happen only while the phone charges.",
+            )
+            .assertExists()
+    }
+
+    @Test
     fun whatIsMissingIsSaidWithTheCardsOwnButton() {
         card = StatusCardState.WaitingForCharger(5, alsoNetwork = false)
         studio =

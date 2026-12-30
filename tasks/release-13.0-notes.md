@@ -1,6 +1,6 @@
 <!-- DRAFT of the GitHub release notes of release 13.0 (2026-12-30).
 Title (the catcher chosen by the owner, 2026-12-30): Release 13.0: Wi-Fi? Why wait?
-The first paragraph was approved by the owner on 2026-12-30 ("Passt"); Taaada announces those two and nothing else. "Tried" is still to be written. -->
+The first paragraph was approved by the owner on 2026-12-30 ("Passt"); Taaada announces those two and nothing else. "Tried" says what the first round on the phone saw; a round at the charger is still to come. -->
 
 The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyrics need no internet, so only the lookups wait for it. Pull your songs down to start the work, and tap the status card to watch it.
 
@@ -25,10 +25,17 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
 
 ### Tried
 
-- To be written after the test on a phone. So far only the tests and the journeys on an emulator have passed.
+- On a Pixel 9 Pro XL with Android 17, as a second app beside release 12.0 and without the charger: folders, pulling to start, the look into the studio with
+  a lyric timed while it was open, the marks of the songs, the models' download with its switch in both positions, songs that wait for a network and go on by
+  themselves, the taps on notifications, dark mode and the largest letters. The songs already on the phone were compared before and after: none changed.
+- Five smaller faults were found there and mended. The mended places have only passed their tests so far.
+- Not tried on a phone: anything at the charger (BPM, moods, loudness, the check of the quality), real mobile data and flight mode, TalkBack, and the update from
+  release 12.
 
 ### Known
 
+- With the largest letters the word for the track number breaks in the middle of the word in the song view, in German at least.
+- On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
 - What the notes of releases 12.0 and 12.1 name as known still holds.
 
 Updating keeps your settings, your songs' state and the models. The APK is signed with the same key as

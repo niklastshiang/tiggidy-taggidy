@@ -389,6 +389,12 @@
         <item quantity="many">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
         <item quantity="other">%1$d пісень чекають. Пошук, синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d пісня чекає. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="few">%1$d пісні чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="many">%1$d пісень чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+        <item quantity="other">%1$d пісень чекають. Синхронізація, BPM і перевірка якості працюють, лише поки телефон заряджається.</item>
+    </plurals>
     <string name="status_network_title">Далі в мережі без обмеження трафіку</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d пісня чекає на текст, теги чи обкладинку. Застосунок пошукає їх, щойно з’явиться Wi-Fi.</item>
@@ -496,7 +502,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Дозволити запис, частина 1</string>
-    <string name="setup_location_text">Разом із наступним кроком це дає застосунку записувати тексти, теги й обкладинки у твої пісні, не питаючи про кожен файл.</string>
+    <string name="setup_location_text">Разом із частиною 2 це дає застосунку записувати тексти, теги й обкладинки у твої пісні, не питаючи про кожен файл.</string>
     <string name="setup_location_hint_label">Що показує Android</string>
     <string name="setup_location_hint">Вікно питає про «фото й відео». Так Android називає цей дозвіл; застосунок чіпає лише пісні. Обери там повний доступ.</string>
     <string name="setup_location_action">Дозволити</string>

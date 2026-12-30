@@ -365,6 +365,11 @@
         <item quantity="few">%1$d piese așteaptă. Căutările, sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
         <item quantity="other">%1$d de piese așteaptă. Căutările, sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
     </plurals>
+    <plurals name="status_charger_only_text">
+        <item quantity="one">%1$d piesă așteaptă. Sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+        <item quantity="few">%1$d piese așteaptă. Sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+        <item quantity="other">%1$d de piese așteaptă. Sincronizarea, BPM și verificarea calității rulează doar cât telefonul se încarcă.</item>
+    </plurals>
     <string name="status_network_title">Continuă pe o rețea fără limită de date</string>
     <plurals name="status_network_text">
         <item quantity="one">%1$d piesă așteaptă versuri, etichete sau copertă. Aplicația le caută de îndată ce există Wi-Fi.</item>
@@ -461,7 +466,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Permite scrierea, partea 1</string>
-    <string name="setup_location_text">Împreună cu pasul următor, aplicația poate scrie versuri, etichete și coperți în piesele tale fără să întrebe la fiecare fișier.</string>
+    <string name="setup_location_text">Împreună cu partea 2, aplicația poate scrie versuri, etichete și coperți în piesele tale fără să întrebe la fiecare fișier.</string>
     <string name="setup_location_hint_label">Ce arată Android</string>
     <string name="setup_location_hint">Fereastra întreabă de „fotografii și videoclipuri”. Așa numește Android permisiunea; aplicația se atinge doar de piese. Alege acolo accesul complet.</string>
     <string name="setup_location_action">Permite</string>

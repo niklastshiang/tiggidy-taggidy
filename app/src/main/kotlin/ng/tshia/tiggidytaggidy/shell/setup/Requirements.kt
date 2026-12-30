@@ -80,6 +80,8 @@ data class SetupFacts(
     val barChosen: Boolean = false,
     /** The switch "Download models on mobile data too", for both groups. */
     val modelsMetered: Boolean = false,
+    /** The downloads may use the network there is now (SPEC-models-mobile 6). */
+    val modelsMayRun: Boolean = true,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -118,6 +120,8 @@ sealed interface Fix {
         val group: ModelGroup = ModelGroup.LYRICS,
         /** How many files are to be fetched when they are only a part of the group; 0: all. */
         val part: Int = 0,
+        /** The download may use the network there is now; false also without one. */
+        val mayRun: Boolean = true,
     ) : Fix {
         /** Bytes have arrived and more are to come: what the download bar shows. */
         val underWay: Boolean
@@ -179,6 +183,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                         facts.modelBytesOnDisk,
                         facts.modelFailure,
                         part = facts.modelsPart,
+                        mayRun = facts.modelsMayRun,
                     )
                 step == SetupStep.GENRE_MOOD_MODELS ->
                     Fix.DownloadModels(
@@ -188,6 +193,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                         facts.genreMoodOnDisk,
                         facts.genreMoodFailure,
                         ModelGroup.GENRE_MOOD,
+                        mayRun = facts.modelsMayRun,
                     )
                 requirement == null -> Fix.AppSettings
                 requirement.grant == GrantPath.MANAGE_MEDIA_SETTINGS -> Fix.ManageMediaSettings
