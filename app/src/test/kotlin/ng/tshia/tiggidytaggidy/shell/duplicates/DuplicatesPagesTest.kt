@@ -13,7 +13,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.KeptPair
+import ng.tshia.tiggidytaggidy.core.qualityVerdict
+import ng.tshia.tiggidytaggidy.shell.BarView
+import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -59,6 +65,28 @@ class DuplicatesPagesTest {
             onKeepAll = { taps += "all" },
             onKeep = { uri: Uri -> taps += "only ${uri.lastPathSegment}" },
         )
+    }
+
+    @Test
+    fun aFileThatIsNotMeasuredYetHasNoVerdictAndLosesNoItemForIt() {
+        // SPEC-song-status 8: the open quality counts as before when files are compared.
+        val marks =
+            listOf(
+                Mark(BarItem.TITLE, MarkState.MET),
+                Mark(BarItem.QUALITY, MarkState.NOT_MEASURED),
+            )
+        val open =
+            duplicateFile(
+                flac.song,
+                "Music/",
+                qualityVerdict(flac.song.file, DeepCheck.NotChecked),
+                BarView(marks, false),
+                awaitsMeasuring = true,
+            )
+        assertEquals(2, open.items)
+        showFiles(DuplicateSet(listOf(open, mp3)))
+        compose.onNodeWithText("Not measured yet").assertExists()
+        compose.onNodeWithText("Top").assertDoesNotExist()
     }
 
     @Test

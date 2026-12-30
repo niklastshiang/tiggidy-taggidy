@@ -675,6 +675,7 @@
     <string name="row_meets">Spełnia wymagania</string>
     <string name="row_missing">Brakuje: %1$s</string>
     <string name="row_low_quality">Jakość dźwięku jest niska</string>
+    <string name="row_not_measured">Jakość dźwięku jeszcze niezmierzona</string>
     <string name="row_low_quality_tail">niska jakość dźwięku</string>
     <string name="row_damaged">Plik jest uszkodzony</string>
     <string name="row_damaged_tail">plik uszkodzony</string>
@@ -786,6 +787,7 @@
     <string name="marks_declined">Odrzucone przez ciebie. Aplikacja tego nie rusza; utwór i tak spełnia wymagania.</string>
     <string name="marks_low_quality">Jakość dźwięku jest niska. Aplikacja tego nie zmieni; pomoże tylko lepszy plik.</string>
     <string name="marks_damaged">Plik jest uszkodzony. Aplikacja go nie naprawi; pomoże tylko inna kopia.</string>
+    <string name="marks_not_measured">Jakość dźwięku nie została jeszcze zmierzona. Dzieje się to podczas ładowania telefonu.</string>
     <string name="song_mark_met">Spełnione</string>
     <string name="song_mark_declined">Odrzucone przez ciebie</string>
     <string name="song_mark_low_quality">Jakość dźwięku jest niska</string>
@@ -797,6 +799,7 @@
     <string name="song_bar_meets">spełnia wymagania</string>
     <string name="song_bar_low_quality">jakość dźwięku jest niska</string>
     <string name="song_bar_damaged">plik jest uszkodzony</string>
+    <string name="song_bar_not_measured">jakość dźwięku jeszcze niezmierzona</string>
     <plurals name="song_bar_declined">
         <item quantity="one">odrzucone przez ciebie: %1$s</item>
         <item quantity="few">odrzucone przez ciebie: %1$s</item>
@@ -960,6 +963,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niska</string>
     <string name="song_quality_damaged">Uszkodzony</string>
+    <string name="song_quality_not_measured">Jeszcze niezmierzona</string>
     <string name="song_quality_show">Pokaż szczegóły</string>
     <string name="song_quality_hide">Ukryj szczegóły</string>
     <plurals name="song_unit_bit">
@@ -1070,6 +1074,7 @@
     <string name="song_check_none">Uszkodzenia i fałszywa jakość: nic nie znaleziono.</string>
     <string name="song_check_none_unmeasured">Uszkodzenia i fałszywa jakość: nic nie znaleziono; nie udało się zmierzyć widma.</string>
     <string name="song_check_not_yet">Uszkodzenia i fałszywa jakość: jeszcze niesprawdzone (dzieje się to podczas ładowania).</string>
+    <string name="song_check_at_the_charger">Nastąpi, gdy telefon będzie się ładować.</string>
     <string name="song_check_cannot">Uszkodzenia i fałszywa jakość: tego formatu nie da się sprawdzić.</string>
 
     <!-- Settings -->

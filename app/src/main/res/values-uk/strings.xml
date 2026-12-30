@@ -675,6 +675,7 @@
     <string name="row_meets">Відповідає вимогам</string>
     <string name="row_missing">Бракує: %1$s</string>
     <string name="row_low_quality">Низька якість звуку</string>
+    <string name="row_not_measured">Якість звуку ще не виміряно</string>
     <string name="row_low_quality_tail">низька якість звуку</string>
     <string name="row_damaged">Файл пошкоджено</string>
     <string name="row_damaged_tail">файл пошкоджено</string>
@@ -786,6 +787,7 @@
     <string name="marks_declined">Відхилено тобою. Застосунок цього не чіпає; пісня все одно відповідає вимогам.</string>
     <string name="marks_low_quality">Низька якість звуку. Застосунок не може цього змінити; допоможе лише кращий файл.</string>
     <string name="marks_damaged">Файл пошкоджено. Застосунок не може його полагодити; допоможе лише інша копія.</string>
+    <string name="marks_not_measured">Якість звуку ще не виміряно. Це робиться, поки телефон заряджається.</string>
     <string name="song_mark_met">Виконано</string>
     <string name="song_mark_declined">Відхилено тобою</string>
     <string name="song_mark_low_quality">Низька якість звуку</string>
@@ -797,6 +799,7 @@
     <string name="song_bar_meets">відповідає вимогам</string>
     <string name="song_bar_low_quality">низька якість звуку</string>
     <string name="song_bar_damaged">файл пошкоджено</string>
+    <string name="song_bar_not_measured">якість звуку ще не виміряно</string>
     <plurals name="song_bar_declined">
         <item quantity="one">відхилено тобою: %1$s</item>
         <item quantity="few">відхилено тобою: %1$s</item>
@@ -960,6 +963,7 @@
     <string name="song_quality_ok">Добре</string>
     <string name="song_quality_low">Низька</string>
     <string name="song_quality_damaged">Пошкоджено</string>
+    <string name="song_quality_not_measured">Ще не виміряно</string>
     <string name="song_quality_show">Показати подробиці</string>
     <string name="song_quality_hide">Сховати подробиці</string>
     <plurals name="song_unit_bit">
@@ -1070,6 +1074,7 @@
     <string name="song_check_none">Пошкодження й фальшива якість: нічого не знайдено.</string>
     <string name="song_check_none_unmeasured">Пошкодження й фальшива якість: нічого не знайдено; спектр не вдалося виміряти.</string>
     <string name="song_check_not_yet">Пошкодження й фальшива якість: ще не перевірено (це робиться під час заряджання).</string>
+    <string name="song_check_at_the_charger">Відбудеться, щойно телефон заряджатиметься.</string>
     <string name="song_check_cannot">Пошкодження й фальшива якість: у цьому форматі неможливо перевірити.</string>
 
     <!-- Settings -->

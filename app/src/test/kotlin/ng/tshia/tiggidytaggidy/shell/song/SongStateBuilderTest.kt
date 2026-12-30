@@ -26,6 +26,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.onlyMeasuringIsLeft
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.tempo.Heard
@@ -472,12 +473,14 @@ class SongStateBuilderTest {
         assertEquals(Light.GREEN, unchecked.light)
         assertEquals(DeepCheck.NotChecked, unchecked.deepCheck)
         assertFalse(unchecked.cannotBeChecked)
+        assertTrue(unchecked.awaitsMeasuring)
 
         val fake = DeepCheck.Checked(16_100u, 0u, false)
         val red = quality(Examined.Done(fake))
         assertEquals(Light.RED, red.light)
         assertEquals(fake, red.deepCheck)
         assertTrue(red.reasons.any { it is Reason.LowCutoff })
+        assertFalse(red.awaitsMeasuring)
 
         val damaged = quality(Examined.Done(DeepCheck.Checked(null, 3u, false)))
         assertEquals(Light.YELLOW, damaged.light)
@@ -485,6 +488,32 @@ class SongStateBuilderTest {
         val unsupported = quality(Examined.Unsupported)
         assertEquals(Light.GREEN, unsupported.light)
         assertTrue(unsupported.cannotBeChecked)
+        assertFalse(unsupported.awaitsMeasuring)
+    }
+
+    @Test
+    fun aSongMeetsTheBarOnlyOnceItIsMeasuredAndARedFileIsRedAtOnce() {
+        // SPEC-song-status 4 and 5.
+        fun built(row: IndexedSong, examined: Examined) =
+            SongStateBuilder(examined = { _, _ -> examined }) { _, _ -> Memory.New }
+                .build(row, queueEntry(row), false, SettingsSnapshot())
+        val row = TestRows.complete(1)
+        val open = built(row, Examined.NotYet)
+        assertFalse(open.meetsBar)
+        assertEquals(emptyList<BarItem>(), open.gaps)
+        assertTrue(open.marks.onlyMeasuringIsLeft())
+        val clean = built(row, Examined.Done(DeepCheck.Checked(21_000u, 0u, false)))
+        assertTrue(clean.meetsBar)
+        assertFalse(clean.quality.awaitsMeasuring)
+
+        val low =
+            row.copy(
+                file = FileFacts(Codec.MP3, 96u, 44_100u, null, 2u.toUByte()),
+                light = Light.RED,
+            )
+        val red = built(low, Examined.NotYet)
+        assertFalse(red.quality.awaitsMeasuring)
+        assertEquals(listOf(BarItem.QUALITY), red.gaps)
     }
 
     @Test

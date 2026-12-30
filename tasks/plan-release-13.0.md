@@ -44,3 +44,10 @@ Confirmed by the owner on 2026-12-30, with both ways ("Ja, mit beiden Richtungen
 - [x] **app-shell-189**: the page "Folders" with two switches, the exceptions and the sheets, in eleven languages (rules 7 to 11).
 
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.
+
+## A song's standing at a glance (`SPEC-song-status.md`, drawings `docs/drawings/release13/`)
+
+- [x] **app-shell-190**: the state "not measured yet" in the bar's view, the list, the song view and the songs that are there twice (rules 4 to 8).
+- [x] **app-shell-191**: the mark instead of "Meets the bar" in rows, headers and the song view (rules 1 to 3); the texts in eleven languages.
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

@@ -5,6 +5,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -68,25 +69,30 @@ class BarViewsTest {
     @Test
     fun aVerdictThatArrivesChecksTheSongAgainAndARedOneMissesTheQuality() {
         // SPEC-quality-check 4: the row does not change when the job's check lands.
-        var deep: DeepCheck = DeepCheck.NotChecked
-        val real = BarViews(deep = { _, _ -> deep })
+        var examined: Examined = Examined.NotYet
+        val real = BarViews(examined = { _, _ -> examined })
         val bar = listOf(BarItem.QUALITY)
         fun quality() = real.of(listOf(first), bar, SettingsSnapshot().coverQuality).single().second
-        assertEquals(MarkState.MET, quality().stateOf(BarItem.QUALITY))
-        deep = DeepCheck.Checked(16_100u, 0u, false)
+        // Nobody listened yet: no verdict, not met, and no gap (SPEC-song-status 5).
+        assertEquals(MarkState.NOT_MEASURED, quality().stateOf(BarItem.QUALITY))
+        assertEquals(false, quality().meets)
+        assertEquals(emptyList<BarItem>(), quality().gaps)
+        examined = Examined.Done(DeepCheck.Checked(16_100u, 0u, false))
         assertEquals(MarkState.LOW_QUALITY, quality().stateOf(BarItem.QUALITY))
-        deep = DeepCheck.Checked(18_500u, 0u, false)
+        examined = Examined.Done(DeepCheck.Checked(18_500u, 0u, false))
         assertEquals(MarkState.MET, quality().stateOf(BarItem.QUALITY))
+        assertEquals(true, quality().meets)
     }
 
     /** A song of the real core's rules: only its file's facts and the deep check differ. */
     private fun qualityOf(
         facts: FileFacts,
-        deep: DeepCheck = DeepCheck.NotChecked,
+        deep: DeepCheck.Checked? = null,
         bar: List<BarItem> = listOf(BarItem.QUALITY),
     ): BarView {
         val song = first.copy(file = facts)
-        return BarViews(deep = { _, _ -> deep })
+        val examined = deep?.let { Examined.Done(it) } ?: Examined.NotYet
+        return BarViews(examined = { _, _ -> examined })
             .of(listOf(song), bar, SettingsSnapshot().coverQuality)
             .single()
             .second
@@ -95,6 +101,7 @@ class BarViewsTest {
     private val greenFlac = FileFacts(Codec.FLAC, 900u, 44_100u, 16u.toUByte(), 2u.toUByte())
     private val redMp3 = FileFacts(Codec.MP3, 96u, 44_100u, null, 2u.toUByte())
     private val greenOpus = FileFacts(Codec.OPUS, 160u, 48_000u, null, 2u.toUByte())
+    private val greenAlac = FileFacts(Codec.ALAC, 900u, 44_100u, 16u.toUByte(), 2u.toUByte())
     private val redOpus = FileFacts(Codec.OPUS, 48u, 48_000u, null, 2u.toUByte())
 
     @Test
@@ -110,8 +117,8 @@ class BarViewsTest {
                     qualityOf(redMp3, damaged(0u)),
                     MarkState.LOW_QUALITY,
                 ),
-                // 3: green, not checked yet.
-                Triple("green, not checked", qualityOf(greenFlac), MarkState.MET),
+                // 3: green, not checked yet: open until it is measured (SPEC-song-status 4).
+                Triple("green, not checked", qualityOf(greenFlac), MarkState.NOT_MEASURED),
                 // 4: the spectrum of a lossless file ends far too early.
                 Triple(
                     "spectrum ends early",
@@ -132,8 +139,10 @@ class BarViewsTest {
                     qualityOf(greenFlac, DeepCheck.Checked(null, 0u, true)),
                     MarkState.DAMAGED,
                 ),
-                // 7 and 8: a format that cannot be checked has the metadata's light.
+                // 7 and 8: a format that cannot be checked has the metadata's light, from the
+                // start.
                 Triple("opus, metadata green", qualityOf(greenOpus), MarkState.MET),
+                Triple("alac, metadata green", qualityOf(greenAlac), MarkState.MET),
                 Triple("opus, metadata red", qualityOf(redOpus), MarkState.LOW_QUALITY),
             )
         for ((name, view, expected) in rows) {
@@ -142,6 +151,25 @@ class BarViewsTest {
         // 9: the owner switched the quality off the bar: no mark at all.
         val off = qualityOf(redMp3, bar = listOf(BarItem.TITLE))
         assertEquals(null, off.stateOf(BarItem.QUALITY))
+    }
+
+    @Test
+    fun aFormatThatTurnsOutNotToBeCheckableHasTheLightOfItsFactsAgain() {
+        // An MP3 whose check threw or never came to an end is settled as "cannot be checked".
+        val view =
+            barView(
+                first.copy(file = FileFacts(Codec.MP3, 320u, 44_100u, null, 2u.toUByte())),
+                listOf(BarItem.QUALITY),
+                SettingsSnapshot().coverQuality,
+                examined = Examined.Unsupported,
+            )
+        assertEquals(MarkState.MET, view.stateOf(BarItem.QUALITY))
+        assertEquals(true, view.meets)
+    }
+
+    @Test
+    fun withTheQualityOffTheBarAnOpenMeasurementKeepsNoSongFromMeetingIt() {
+        assertEquals(true, qualityOf(greenFlac, bar = listOf(BarItem.TITLE)).meets)
     }
 
     @Test

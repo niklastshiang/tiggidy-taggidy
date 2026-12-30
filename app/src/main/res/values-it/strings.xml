@@ -633,6 +633,7 @@
     <string name="row_meets">Soddisfa i criteri</string>
     <string name="row_missing">Manca: %1$s</string>
     <string name="row_low_quality">La qualità audio è bassa</string>
+    <string name="row_not_measured">Qualità audio non ancora misurata</string>
     <string name="row_low_quality_tail">qualità audio bassa</string>
     <string name="row_damaged">Il file è danneggiato</string>
     <string name="row_damaged_tail">file danneggiato</string>
@@ -737,6 +738,7 @@
     <string name="marks_declined">Rifiutato da te. L’app lo lascia stare; il brano soddisfa comunque i criteri.</string>
     <string name="marks_low_quality">La qualità audio è bassa. L’app non può cambiarla; serve un file migliore.</string>
     <string name="marks_damaged">Il file è danneggiato. L’app non può ripararlo; serve un’altra copia.</string>
+    <string name="marks_not_measured">La qualità audio non è ancora stata misurata. Avviene mentre il telefono è in carica.</string>
     <string name="song_mark_met">Soddisfatto</string>
     <string name="song_mark_declined">Rifiutato da te</string>
     <string name="song_mark_low_quality">La qualità audio è bassa</string>
@@ -748,6 +750,7 @@
     <string name="song_bar_meets">soddisfa i criteri</string>
     <string name="song_bar_low_quality">la qualità audio è bassa</string>
     <string name="song_bar_damaged">il file è danneggiato</string>
+    <string name="song_bar_not_measured">qualità audio non ancora misurata</string>
     <plurals name="song_bar_declined">
         <item quantity="one">rifiutato da te: %1$s</item>
         <item quantity="many">rifiutati da te: %1$s</item>
@@ -896,6 +899,7 @@
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Bassa</string>
     <string name="song_quality_damaged">Danneggiato</string>
+    <string name="song_quality_not_measured">Non ancora misurata</string>
     <string name="song_quality_show">Mostra dettagli</string>
     <string name="song_quality_hide">Nascondi dettagli</string>
     <plurals name="song_unit_bit">
@@ -1004,6 +1008,7 @@
     <string name="song_check_none">Danni e qualità fasulla: niente di trovato.</string>
     <string name="song_check_none_unmeasured">Danni e qualità fasulla: niente di trovato; lo spettro non si è potuto misurare.</string>
     <string name="song_check_not_yet">Danni e qualità fasulla: non ancora controllato (avviene durante la carica).</string>
+    <string name="song_check_at_the_charger">Avviene appena il telefono è in carica.</string>
     <string name="song_check_cannot">Danni e qualità fasulla: controllo non possibile per questo formato.</string>
 
     <!-- Settings -->

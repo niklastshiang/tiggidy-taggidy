@@ -591,6 +591,7 @@
     <string name="row_meets">Ölçütleri karşılıyor</string>
     <string name="row_missing">Eksik: %1$s</string>
     <string name="row_low_quality">Ses kalitesi düşük</string>
+    <string name="row_not_measured">Ses kalitesi henüz ölçülmedi</string>
     <string name="row_low_quality_tail">ses kalitesi düşük</string>
     <string name="row_damaged">Dosya hasarlı</string>
     <string name="row_damaged_tail">dosya hasarlı</string>
@@ -688,6 +689,7 @@
     <string name="marks_declined">Senin reddettiğin. Uygulama dokunmaz; şarkı yine de ölçütleri karşılar.</string>
     <string name="marks_low_quality">Ses kalitesi düşük. Uygulama bunu değiştiremez; yalnızca daha iyi bir dosya çözüm olur.</string>
     <string name="marks_damaged">Dosya hasarlı. Uygulama onu onaramaz; yalnızca başka bir kopya çözüm olur.</string>
+    <string name="marks_not_measured">Ses kalitesi henüz ölçülmedi. Bu, telefon şarj olurken yapılır.</string>
     <string name="song_mark_met">Karşılandı</string>
     <string name="song_mark_declined">Senin reddettiğin</string>
     <string name="song_mark_low_quality">Ses kalitesi düşük</string>
@@ -699,6 +701,7 @@
     <string name="song_bar_meets">ölçütleri karşılıyor</string>
     <string name="song_bar_low_quality">ses kalitesi düşük</string>
     <string name="song_bar_damaged">dosya hasarlı</string>
+    <string name="song_bar_not_measured">ses kalitesi henüz ölçülmedi</string>
     <plurals name="song_bar_declined">
         <item quantity="one">senin reddettiğin: %1$s</item>
         <item quantity="other">senin reddettiğin: %1$s</item>
@@ -832,6 +835,7 @@
     <string name="song_quality_ok">İyi</string>
     <string name="song_quality_low">Düşük</string>
     <string name="song_quality_damaged">Hasarlı</string>
+    <string name="song_quality_not_measured">Henüz ölçülmedi</string>
     <string name="song_quality_show">Ayrıntıları göster</string>
     <string name="song_quality_hide">Ayrıntıları gizle</string>
     <plurals name="song_unit_bit">
@@ -938,6 +942,7 @@
     <string name="song_check_none">Hasar ve sahte kalite: hiçbir şey bulunamadı.</string>
     <string name="song_check_none_unmeasured">Hasar ve sahte kalite: hiçbir şey bulunamadı; spektrum ölçülemedi.</string>
     <string name="song_check_not_yet">Hasar ve sahte kalite: henüz kontrol edilmedi (şarj sırasında yapılır).</string>
+    <string name="song_check_at_the_charger">Telefon şarj olmaya başlayınca yapılır.</string>
     <string name="song_check_cannot">Hasar ve sahte kalite: bu biçimde kontrol edilemiyor.</string>
 
     <!-- Settings -->

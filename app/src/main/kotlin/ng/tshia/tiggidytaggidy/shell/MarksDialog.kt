@@ -37,6 +37,7 @@ internal val MarkState.words: Int
             MarkState.DECLINED -> R.string.marks_declined
             MarkState.LOW_QUALITY -> R.string.marks_low_quality
             MarkState.DAMAGED -> R.string.marks_damaged
+            MarkState.NOT_MEASURED -> R.string.marks_not_measured
         }
 
 /**

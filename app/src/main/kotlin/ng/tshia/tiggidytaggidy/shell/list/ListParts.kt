@@ -85,11 +85,11 @@ import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
-import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.CoverDeparture
-import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
+import ng.tshia.tiggidytaggidy.shell.parts.DoneMark
 import ng.tshia.tiggidytaggidy.shell.parts.ExplicitMark
 import ng.tshia.tiggidytaggidy.shell.parts.Highlighted
+import ng.tshia.tiggidytaggidy.shell.parts.MeasuringMark
 import ng.tshia.tiggidytaggidy.shell.parts.PRESS_SHRINK
 import ng.tshia.tiggidytaggidy.shell.parts.PressCorner
 import ng.tshia.tiggidytaggidy.shell.parts.RowCorners
@@ -462,7 +462,10 @@ internal fun LetterHeader(letter: Char) {
     )
 }
 
-/** The header of a group whose songs all meet the bar; a tap folds or unfolds it. */
+/**
+ * The header of a group whose songs all meet the bar; a tap folds or unfolds it. The mark says that
+ * they do; a screen reader hears it in words (SPEC-song-status 2).
+ */
 @Composable
 private fun CompleteHeader(group: SongGroup, folded: Boolean, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -496,13 +499,16 @@ private fun CompleteHeader(group: SongGroup, folded: Boolean, onToggle: () -> Un
                 lineHeight = 24.sp,
                 fontWeight = FontWeight(720),
             )
+            val said = pluralStringResource(R.plurals.group_all_meet, group.total, group.total)
             Text(
-                pluralStringResource(R.plurals.group_all_meet, group.total, group.total),
+                pluralStringResource(R.plurals.group_count, group.total, group.total),
+                Modifier.semantics { contentDescription = said },
                 color = colors.onPrimaryContainer,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
             )
         }
+        DoneMark(description = null)
         Icon(
             painterResource(R.drawable.ic_chevron_down),
             contentDescription = null,
@@ -570,7 +576,7 @@ internal fun SongCardView(
                     fontWeight = FontWeight(720),
                     letterSpacing = (-0.2).sp,
                 )
-                if (row.meetsBar) DoneMark(morphIn = justDone != null)
+                StandingMark(row, justDone != null)
             }
             Text(
                 row.artist ?: stringResource(R.string.row_unknown_artist),
@@ -709,46 +715,36 @@ internal fun SongRowView(
             }
         }
         if (row.suggestions > 0 && !row.countSuggestions) SuggestionSign(row.suggestions)
+        StandingMark(row, justDone != null)
     }
 }
 
-/** The line below the strip: the lyrics line, else "Meets the bar", else what is missing. */
 /**
- * The cookie on a card whose song meets the bar. With [morphIn] (the song just became done) it
- * grows out of a circle; else it is simply there.
+ * The mark of a [row] whose song meets the bar, or of one that only waits to be measured; else
+ * nothing (SPEC-song-status 1 and 5).
  */
 @Composable
-private fun DoneMark(morphIn: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val progress = remember { Animatable(if (morphIn) 0f else 1f) }
-    LaunchedEffect(Unit) { if (progress.value < 1f) progress.animateTo(1f, spec) }
-    Box(
-        Modifier.size(28.dp)
-            .testTag(DONE_MARK)
-            .background(colors.primary, CookieShape(progress.value.coerceIn(0f, 1f))),
-        Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_check),
-            contentDescription = null,
-            Modifier.size(16.dp),
-            tint = colors.onPrimary,
-        )
-    }
+private fun StandingMark(row: SongRow, justDone: Boolean) {
+    if (row.meetsBar) DoneMark(stringResource(R.string.row_meets), morphIn = justDone)
+    else if (row.awaitsMeasuring) MeasuringMark()
 }
 
 /**
  * The note below the strip, by [rowLine]: a lead and at most one tail that is never cut
  * (SPEC-standings 26). Both stand on one line when they fit. When they do not, the tail goes to a
  * line of its own and the lead is shown whole, on two lines at most; only a lead longer than that
- * is cut with an ellipsis.
+ * is cut with an ellipsis. A song that meets the bar has its mark and no words for it: then only
+ * the tail stands here, if there is one (SPEC-song-status 1).
  */
 @Composable
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
     val line = rowLine(row)
     val tail = line.tail?.text()
+    if (line.lead == RowLead.Meets) {
+        tail?.let { NoteText(it, modifier, size, colors.onSurfaceVariant, 400, cut = false) }
+        return
+    }
     LeadAndTail(
         modifier,
         size,
@@ -768,13 +764,14 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
                         if (failed) 600 else 400,
                     )
                 }
-                RowLead.Meets ->
+                RowLead.Meets -> Unit
+                RowLead.NotMeasured ->
                     NoteText(
-                        stringResource(R.string.row_meets),
+                        stringResource(R.string.row_not_measured),
                         Modifier,
                         size,
-                        LocalTiggidyColors.current.good,
-                        600,
+                        colors.onSurfaceVariant,
+                        400,
                     )
                 is RowLead.Missing -> {
                     val names = first.items.map { stringResource(it.nameRes) }
@@ -1012,8 +1009,8 @@ private const val FILL_STEP_MS = 60L
 
 /**
  * One mark of the bar as the strip draws it: a filled pill when met, a red outline when missing and
- * fillable, a dashed grey outline when missing and not fillable in this version. The sheet "What
- * the marks mean" draws the same.
+ * fillable, a dashed grey outline when missing and not fillable in this version, a thin grey line
+ * when the quality is not measured yet. The sheet "What the marks mean" draws the same.
  */
 @Composable
 internal fun MarkSegment(
@@ -1049,6 +1046,15 @@ internal fun MarkSegment(
         MarkState.MISSING_NOT_FILLABLE,
         MarkState.LOW_QUALITY,
         MarkState.DAMAGED -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
+        // A thin line where the others are pills: no verdict yet (SPEC-song-status 5).
+        MarkState.NOT_MEASURED ->
+            Box(segment, Alignment.Center) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .height(maxOf(2.dp, height / 5))
+                        .background(colors.outline, CircleShape),
+                )
+            }
         // Two short filled halves with a gap, in the outline colour: a form of its own, not only a
         // colour (docs/drawings/release8/declined-mark.html).
         MarkState.DECLINED ->

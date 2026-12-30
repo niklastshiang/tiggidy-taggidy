@@ -10,6 +10,7 @@ import java.time.ZoneId
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
@@ -23,6 +24,7 @@ import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
+import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -817,6 +819,43 @@ class ListStateBuilderTest {
             folds(songs),
         )
         assertEquals(2, build(songs).newSongs.last().total)
+    }
+
+    @Test
+    fun aSongThatOnlyWaitsToBeMeasuredIsNeitherDoneNorAGapUntilItIsMeasured() {
+        // SPEC-song-status 5 and 6: its group does not fold, "Only gaps" does not list it, and the
+        // measurement makes it a song that just became done.
+        var examined: Examined = Examined.NotYet
+        val open =
+            ListStateBuilder(
+                { _, _ -> Memory.New },
+                clock,
+                views = BarViews(examined = { _, _ -> examined }),
+            )
+        val songs = listOf(TestRows.complete(1, at("2026-11-20"), Origin.BACKLOG))
+        fun state(onlyMissing: Boolean = false) =
+            open.build(input(songs, onlyMissing = onlyMissing).copy(cameToFront = true))
+
+        val before = state()
+        val row = before.songs.single().row
+        assertTrue(row.awaitsMeasuring)
+        assertFalse(row.meetsBar)
+        assertEquals(emptyList<BarItem>(), row.gaps)
+        assertEquals(GroupFold.Fixed, before.existing.groups.single().fold)
+        assertEquals(ExistingSummary(1, 0, null), before.existing.summary)
+        assertEquals(emptyList<ListedSong>(), state(onlyMissing = true).songs)
+
+        examined = Examined.Done(DeepCheck.Checked(21_000u, 0u, false))
+        val after = state()
+        val done = after.songs.single().row
+        assertTrue(done.meetsBar)
+        assertFalse(done.awaitsMeasuring)
+        assertTrue(after.existing.groups.single().fold is GroupFold.Complete)
+        val quality = done.marks.indexOfFirst { it.item == BarItem.QUALITY }
+        assertEquals(
+            mapOf(done.uri to setOf(quality)),
+            becameDone(mapOf(row.uri to row), listOf(done)),
+        )
     }
 
     @Test

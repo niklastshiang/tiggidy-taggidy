@@ -118,7 +118,7 @@ class SongScreenTest {
         compose.onNodeWithText("Top").assertExists()
         compose.onNodeWithText(" · FLAC 16 bit / 44.1 kHz").assertExists()
         compose
-            .onNodeWithText("Damage and fake quality: not checked yet (happens at the charger).")
+            .onNodeWithText("Damage and fake quality: cannot be checked for this format.")
             .assertExists()
         compose.onAllNodesWithText("Start over").assertCountEquals(0)
     }
@@ -450,9 +450,7 @@ class SongScreenTest {
         compose.onNodeWithText("Neu beginnen").assertExists()
         compose.onNodeWithText("Top").assertExists()
         compose
-            .onNodeWithText(
-                "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).",
-            )
+            .onNodeWithText("Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.")
             .assertExists()
         compose.onNodeWithContentDescription("Details anzeigen").performClick()
         compose.onNodeWithText("Abtastrate").assertExists()

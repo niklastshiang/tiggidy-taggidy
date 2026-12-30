@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,12 +54,16 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.allSettled
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.list.Strip
+import ng.tshia.tiggidytaggidy.shell.onlyMeasuringIsLeft
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
+import ng.tshia.tiggidytaggidy.shell.parts.DoneMark
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
+import ng.tshia.tiggidytaggidy.shell.parts.MeasuringMark
 import ng.tshia.tiggidytaggidy.shell.parts.coverLanding
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 
@@ -258,13 +263,22 @@ fun SongScreen(
                     description = summary,
                     filling = opening,
                 )
-                Text(
-                    summary,
+                // The strip above says the summary to a screen reader, "meets the bar" included; on
+                // the screen the mark says that (SPEC-song-status 3).
+                Row(
                     Modifier.padding(top = 8.dp),
-                    color = colors.onSurfaceVariant,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (barMarks.allSettled()) DoneMark(description = null)
+                    else if (barMarks.onlyMeasuringIsLeft()) MeasuringMark()
+                    Text(
+                        barSummary(barMarks, waiting.size, spoken = false),
+                        color = colors.onSurfaceVariant,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    )
+                }
             }
             LookNote(look)
             StartOverNote(startOverNote)

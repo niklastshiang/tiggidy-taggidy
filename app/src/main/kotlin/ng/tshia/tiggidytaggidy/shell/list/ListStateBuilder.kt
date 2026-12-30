@@ -102,7 +102,9 @@ class ListStateBuilder(
         val withSuggestions = standings.count { it.suggestions > 0 }
         val manual = input.settings.writeMode == WriteMode.MANUAL
 
-        fun listedBy(pair: Pair<IndexedSong, BarView>) = !input.onlyMissing || !pair.second.meets
+        // A song that only waits to be measured has no gap (SPEC-song-status 6).
+        fun listedBy(pair: Pair<IndexedSong, BarView>) =
+            !input.onlyMissing || pair.second.gaps.isNotEmpty()
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
         val settledLyrics: Set<Uri> =

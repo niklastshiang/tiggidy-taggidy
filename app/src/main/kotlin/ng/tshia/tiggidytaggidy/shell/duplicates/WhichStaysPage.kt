@@ -242,7 +242,11 @@ private fun Facts(file: DuplicateFile) {
     val song = file.song
     Fact(
         R.string.duplicates_quality,
-        if (file.damaged) stringResource(R.string.song_quality_damaged) else file.light.word(),
+        when {
+            file.awaitsMeasuring -> stringResource(R.string.song_quality_not_measured)
+            file.damaged -> stringResource(R.string.song_quality_damaged)
+            else -> file.light.word()
+        },
     )
     val size = Formatter.formatShortFileSize(LocalContext.current, song.stamp.size)
     Fact(R.string.duplicates_size, size)

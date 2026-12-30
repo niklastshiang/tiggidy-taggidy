@@ -34,9 +34,9 @@ class SongTextsTest {
         return items.map { Mark(it, by[it] ?: MarkState.MET) }
     }
 
-    private fun summary(marks: List<Mark>, waiting: Int = 0): String {
+    private fun summary(marks: List<Mark>, waiting: Int = 0, spoken: Boolean = true): String {
         var said = ""
-        compose.setContent { said = barSummary(marks, waiting) }
+        compose.setContent { said = barSummary(marks, waiting, spoken) }
         compose.waitForIdle()
         return said
     }
@@ -46,6 +46,24 @@ class SongTextsTest {
         assertEquals(
             "6 of 7 · meets the bar · cover declined by you",
             summary(marks(BarItem.COVER to MarkState.DECLINED)),
+        )
+    }
+
+    @Test
+    fun onTheScreenTheMarkSaysThatTheSongMeetsTheBarAndTheLineDoesNot() {
+        assertEquals("7 of 7", summary(marks(), spoken = false))
+    }
+
+    @Test
+    fun aQualityThatIsNotMeasuredIsNotCountedAndTheSongDoesNotMeetTheBarYet() {
+        assertEquals(
+            "5 of 7 · cover declined by you · sound quality not measured yet",
+            summary(
+                marks(
+                    BarItem.COVER to MarkState.DECLINED,
+                    BarItem.QUALITY to MarkState.NOT_MEASURED,
+                ),
+            ),
         )
     }
 

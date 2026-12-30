@@ -134,7 +134,8 @@ class ListScreenTest {
         compose.onNodeWithText("Lyrics: waiting for timing").assertExists()
         compose.onNodeWithText("Missing: mood, BPM").assertExists()
         compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
-        compose.onNodeWithText("Meets the bar").assertExists()
+        compose.onNodeWithContentDescription("Meets the bar").assertExists()
+        compose.onAllNodesWithText("Meets the bar").assertCountEquals(0)
         compose.onNodeWithText("Unknown artist").assertExists()
         compose.onNodeWithText("Existing songs").assertExists()
         compose
@@ -1007,7 +1008,7 @@ class ListScreenTest {
         compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
-        compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
+        compose.onNodeWithContentDescription("Erfüllt die Messlatte").assertExists()
         compose.onNodeWithText("Songtext: wartet auf Taktung").assertExists()
         compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Unbekannter Interpret").assertExists()

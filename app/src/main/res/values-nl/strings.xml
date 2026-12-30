@@ -591,6 +591,7 @@
     <string name="row_meets">Voldoet aan de eisen</string>
     <string name="row_missing">Ontbreekt: %1$s</string>
     <string name="row_low_quality">Geluidskwaliteit is laag</string>
+    <string name="row_not_measured">Geluidskwaliteit nog niet gemeten</string>
     <string name="row_low_quality_tail">lage geluidskwaliteit</string>
     <string name="row_damaged">Bestand is beschadigd</string>
     <string name="row_damaged_tail">bestand beschadigd</string>
@@ -688,6 +689,7 @@
     <string name="marks_declined">Door jou afgewezen. De app blijft eraf; het nummer voldoet toch aan de eisen.</string>
     <string name="marks_low_quality">De geluidskwaliteit is laag. Dat kan de app niet veranderen; alleen een beter bestand helpt.</string>
     <string name="marks_damaged">Het bestand is beschadigd. De app kan het niet repareren; alleen een andere kopie helpt.</string>
+    <string name="marks_not_measured">De geluidskwaliteit is nog niet gemeten. Dat gebeurt terwijl de telefoon oplaadt.</string>
     <string name="song_mark_met">Voldaan</string>
     <string name="song_mark_declined">Door jou afgewezen</string>
     <string name="song_mark_low_quality">Geluidskwaliteit is laag</string>
@@ -699,6 +701,7 @@
     <string name="song_bar_meets">voldoet aan de eisen</string>
     <string name="song_bar_low_quality">geluidskwaliteit is laag</string>
     <string name="song_bar_damaged">het bestand is beschadigd</string>
+    <string name="song_bar_not_measured">geluidskwaliteit nog niet gemeten</string>
     <plurals name="song_bar_declined">
         <item quantity="one">door jou afgewezen: %1$s</item>
         <item quantity="other">door jou afgewezen: %1$s</item>
@@ -832,6 +835,7 @@
     <string name="song_quality_ok">Oké</string>
     <string name="song_quality_low">Laag</string>
     <string name="song_quality_damaged">Beschadigd</string>
+    <string name="song_quality_not_measured">Nog niet gemeten</string>
     <string name="song_quality_show">Details tonen</string>
     <string name="song_quality_hide">Details verbergen</string>
     <plurals name="song_unit_bit">
@@ -938,6 +942,7 @@
     <string name="song_check_none">Schade en nepkwaliteit: niets gevonden.</string>
     <string name="song_check_none_unmeasured">Schade en nepkwaliteit: niets gevonden; het spectrum kon niet worden gemeten.</string>
     <string name="song_check_not_yet">Schade en nepkwaliteit: nog niet gecontroleerd (gebeurt tijdens het opladen).</string>
+    <string name="song_check_at_the_charger">Gebeurt zodra de telefoon oplaadt.</string>
     <string name="song_check_cannot">Schade en nepkwaliteit: niet te controleren bij dit formaat.</string>
 
     <!-- Settings -->
