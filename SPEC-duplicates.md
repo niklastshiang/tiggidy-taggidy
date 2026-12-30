@@ -85,7 +85,7 @@ Deleting for good, choosing without the owner, merging the tags of two files.
 ## Phone steps
 
 - [x] A FLAC and its MP3: found after a run, trashed, seen in the Files app's trash, brought back from the log, byte for byte (Pixel 9 Pro XL, 2026-12-30; the run by a tap,
-      not at the charger).
+      the trash read from MediaStore, not looked at in the Files app).
 - [x] The same with the permission to manage media taken away: Android's own question comes, and its "no" changes nothing (2026-12-30; its "yes" was not tried).
 - [ ] The first run after the update with the owner's library: how long the listening takes, how many groups there are, which of them are wrong.
 - [ ] The card with its covers and text aligned (12aaa60d), at font scale 1 and 2.
