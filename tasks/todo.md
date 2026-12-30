@@ -27,7 +27,7 @@ from the kickoff follows below.
       code (scale, padding, zero filling, size check, cancel, chunk count, input name), not by writing them before it.
 - [x] **lyrics-19**: Pass A leaves out pieces without vocals (rules 4 to 6). Tests seen red by changing the finished code. Open: the
       frame count of short pieces against the real MMS (lyrics-20).
-- [ ] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
+- [x] **lyrics-20**: The core's own path measured on the owner's computer (success criteria 1 to 3). The program is
       `core/examples/evaluate_speed.rs` (`spikes/speed/core.sh` runs it); tried in the cloud with stand-in models and sound only.
       Run on 2026-12-29 on another computer of the owner's (Core i5-8365U, WSL), the 12 songs copied from the phone, the stored figures
       from his Linux computer. Criterion 1 met: 89.0 % within 1 s, 4.0 % over 3 s; hard electronic 88.2 % and 6.9 %; lowest
@@ -36,9 +36,14 @@ from the kickoff follows below.
       local change, not committed) it is **8**, 89.2 % within 1 s. The phone's CPU should calculate exactly; not measured there.
       Starts: 60 of 687 lines are over 20 ms from the stored `htd-skip40` (54 in the precise mode, cause open), but in the 8 songs
       concerned the core and the spike's own program (at 3510d808) agree on every line on that computer; the other 4 songs equal the
-      stored starts. Still running: the wrong texts of the spike's program there, `demucs` among its ways.
-- [ ] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides. The owner had release 10 merged on 2026-12-29 knowing both figures,
-      before the last comparison was done.
+      stored starts.
+      The spike's program over the 12 songs on that computer (finished on 2026-12-30), wrong texts there and stored: `demucs`
+      **24** and 9, `overlap10` 16 and 8, `htd` 16 and 10, `htd-skip40` 15 and 6. The core lets the same 15 pairs through as
+      `htd-skip40` there. So the limit, the stored figure of `demucs`, is missed there by every way, the old one most. Not counted
+      on the phone.
+- [x] Checkpoint `lyrics`, accuracy: the limits met, or the owner decides. The owner had release 10 merged on 2026-12-29 knowing both figures,
+      before the last comparison was done. That one is in lyrics-20; the owner counted criterion 2 as met on 2026-12-30:
+      on the same computer release 10 lets fewer wrong texts through than the old model.
 - [x] **lyrics-21**: The core rule, with `rustix` (rule 8). Tests of 21 to 23 seen red by changing the finished code; the two for the
       note in the app's log (`AlignmentLoopTest`, `LyricsDebugTest`) were not seen red.
 - [x] **lyrics-22**: A thread of its own per song, restricted before the first session (rules 7, 8).
@@ -69,8 +74,8 @@ from the kickoff follows below.
       reopening. 19 of 21 lines start within 0.02 s of release 9's, one is 0.16 s and one 1.78 s apart. The Pixel 6 is open.
 - [ ] **app-shell-180**: Phone and owner: the upgrade from release 9 with the models present (criterion 5).
       Pixel 9 Pro XL, 2026-12-29: database 23 to 25 whole, 734 songs and the settings kept, the old file gone, the others there, the
-      notice names 26 MB. Open: the download by itself, which that network's firewall kept from starting (the owner looks at it with
-      the draft release's APK), and the Pixel 6.
+      notice names 26 MB. The download by itself, which that network's firewall had kept from starting: the owner saw the models ready on another
+      network with the draft release's APK, the same day. Open: the Pixel 6.
 - [ ] **app-shell-181**: Owner: time per song ("about 5 minutes", owner, 2026-12-29), licence line, notice title, news sentence.
 
 ## Release 10: larger minimum sizes for covers, the upper limit as a setting

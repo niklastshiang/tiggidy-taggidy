@@ -1,6 +1,6 @@
 # Implementation Plan: release 13
 
-Begun on 2026-12-29 on top of release 12's branch (#18). Nothing of it goes to `main` before releases 10, 11 and 12.
+Begun on 2026-12-29 on top of release 12's branch (#18), on `main` since 2026-12-30. Nothing of it goes to `main` before the tag `v12` and the owner's yes.
 
 ## A song's standing at a glance (`SPEC-song-status.md`, drawings `docs/drawings/release13/`)
 
