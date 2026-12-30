@@ -114,19 +114,38 @@
         <item quantity="other">%1$d songs</item>
     </plurals>
     <string name="leave_out_both">%1$s and %2$s</string>
-    <string name="leave_out_what">What is off here is no longer in your list, and the app does not touch it. The files stay as they are.</string>
+    <string name="leave_out_what">A folder counts with everything in it. What is left out is not in your list, and the app does not touch it.</string>
     <string name="leave_out_failed">That could not be saved. Everything is as before.</string>
     <string name="leave_out_folders_title">Folders</string>
     <string name="leave_out_unreadable">The folders cannot be read just now. Listed are only Music, Download and what is left out.</string>
     <string name="leave_out_is_out">Left out: %1$s</string>
     <string name="leave_out_out">Left out</string>
-    <string name="leave_out_with">Left out with %1$s</string>
     <string name="leave_out_show">Show the folders in it</string>
     <string name="leave_out_hide">Hide the folders in it</string>
-    <string name="leave_out_songs_title">Single songs</string>
     <string name="leave_out_songs_hint">You leave out a single song through its menu.</string>
     <string name="leave_out_bring_back">Bring back</string>
     <string name="leave_out_bring_back_song">Bring %1$s back</string>
+    <string name="folders_work_title">Where the app works</string>
+    <string name="folders_exceptions">Exceptions</string>
+    <string name="folders_all">%1$s, with every folder in it</string>
+    <string name="folders_some">%1$s, left out: %2$s</string>
+    <string name="folders_only">Only %1$s of it</string>
+    <string name="folders_only_songs">Only %1$s of it, %2$s</string>
+    <string name="folders_in">Taken in</string>
+    <string name="folders_is_in">Taken in: %1$s</string>
+    <string name="folders_single_song">Single song · %1$s</string>
+    <string name="folders_leave_out">Leave out</string>
+    <string name="folders_leave_out_name">Leave out %1$s</string>
+    <string name="folders_add_out">Leave out a folder</string>
+    <string name="folders_add_in">Take in a folder</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Leave out %1$d folder</item>
+        <item quantity="other">Leave out %1$d folders</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Take in %1$d folder</item>
+        <item quantity="other">Take in %1$d folders</item>
+    </plurals>
     <string name="tile_backup">Backup</string>
     <string name="tile_backup_none">Not saved yet</string>
     <string name="tile_backup_last">Last saved on %1$s</string>
@@ -1649,7 +1668,7 @@
     <string name="find_existing">old library all backlog battery</string>
     <string name="find_interval">time schedule interval frequency battery background</string>
     <string name="find_metered">Wi-Fi internet data plan roaming cellular 5G</string>
-    <string name="find_leave_out">ignore exclude hide folder WhatsApp audiobooks podcasts</string>
+    <string name="find_leave_out">leave out bring back ignore exclude hide folder WhatsApp audiobooks podcasts</string>
     <string name="find_acoustid">fingerprint recognise identify Shazam account key</string>
     <string name="find_colours">theme design color dark light accent</string>
     <string name="find_grouping">sort list view order</string>

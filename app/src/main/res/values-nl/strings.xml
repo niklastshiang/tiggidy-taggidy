@@ -114,19 +114,38 @@
         <item quantity="other">%1$d nummers</item>
     </plurals>
     <string name="leave_out_both">%1$s en %2$s</string>
-    <string name="leave_out_what">Wat je hier uitzet, staat niet meer in je lijst en de app blijft eraf. De bestanden blijven zoals ze zijn.</string>
+    <string name="leave_out_what">Een map telt met alles wat erin zit. Wat is overgeslagen, staat niet in je lijst en de app blijft eraf.</string>
     <string name="leave_out_failed">Opslaan lukte niet. Alles is nog zoals het was.</string>
     <string name="leave_out_folders_title">Mappen</string>
     <string name="leave_out_unreadable">De mappen kunnen nu niet worden gelezen. Alleen Music, Download en wat is overgeslagen staan hier.</string>
     <string name="leave_out_is_out">Overgeslagen: %1$s</string>
     <string name="leave_out_out">Overgeslagen</string>
-    <string name="leave_out_with">Overgeslagen samen met %1$s</string>
     <string name="leave_out_show">Submappen tonen</string>
     <string name="leave_out_hide">Submappen verbergen</string>
-    <string name="leave_out_songs_title">Losse nummers</string>
     <string name="leave_out_songs_hint">Eén nummer sla je over in het menu van dat nummer.</string>
     <string name="leave_out_bring_back">Terughalen</string>
     <string name="leave_out_bring_back_song">%1$s terughalen</string>
+    <string name="folders_work_title">Hier werkt de app</string>
+    <string name="folders_exceptions">Uitzonderingen</string>
+    <string name="folders_all">%1$s, met alle submappen</string>
+    <string name="folders_some">%1$s, overgeslagen: %2$s</string>
+    <string name="folders_only">Alleen %1$s hieruit</string>
+    <string name="folders_only_songs">Alleen %1$s hieruit, %2$s</string>
+    <string name="folders_in">Opgenomen</string>
+    <string name="folders_is_in">Opgenomen: %1$s</string>
+    <string name="folders_single_song">Los nummer · %1$s</string>
+    <string name="folders_leave_out">Overslaan</string>
+    <string name="folders_leave_out_name">%1$s overslaan</string>
+    <string name="folders_add_out">Map overslaan</string>
+    <string name="folders_add_in">Map opnemen</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">%1$d map overslaan</item>
+        <item quantity="other">%1$d mappen overslaan</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">%1$d map opnemen</item>
+        <item quantity="other">%1$d mappen opnemen</item>
+    </plurals>
     <string name="tile_backup">Back-up</string>
     <string name="tile_backup_none">Nog niet opgeslagen</string>
     <string name="tile_backup_last">Laatste op %1$s</string>
@@ -1649,7 +1668,7 @@
     <string name="find_existing">oude bibliotheek alle batterij</string>
     <string name="find_interval">tijd schema interval frequentie batterij achtergrond</string>
     <string name="find_metered">wifi internet databundel mobiele data roaming 5G</string>
-    <string name="find_leave_out">negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
+    <string name="find_leave_out">overgeslagen overslaan opnemen negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
     <string name="find_acoustid">vingerafdruk herkennen Shazam account sleutel</string>
     <string name="find_colours">thema ontwerp kleur donker licht accent</string>
     <string name="find_grouping">sorteren lijst weergave volgorde</string>

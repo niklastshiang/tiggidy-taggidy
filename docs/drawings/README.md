@@ -134,3 +134,10 @@ Drawn by Claude on 2026-12-28 (`SPEC-backup.md`), **approved by the owner the sa
 8, the AcoustID key with its password, follow his addition of that day; he sees them with the pull request. `backup.html` holds eight
 boards (the tile, its page, the first start, the preview, after the restore, the files that do not fit, the key, the password),
 `backup.png` is its render. Folders and numbers are invented.
+
+## Release 13: folders (`release13/`)
+
+Drawn by Claude on 2026-12-30 (`SPEC-folders.md`), **approved by the owner the same day** ("Ja, mit beiden Richtungen"). `folders.html`
+holds five boards (the two switches, the sheet, the exceptions, one folder taken in while `Music` is off, dark), `folders.png` is its
+render. The line "1 Ordner ausgelassen" became "ausgelassen: 1 Ordner" in the app, so that it holds in every language. Folders and
+numbers are invented.

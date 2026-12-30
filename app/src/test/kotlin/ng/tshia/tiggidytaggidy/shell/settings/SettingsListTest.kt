@@ -88,7 +88,7 @@ class SettingsListTest {
         var seen = 0
         for (shown in listOf(everySetting(), open)) {
             state = shown
-            // "Leave out" is a page of folders, whose names are not searched (10).
+            // "Folders" is a page of folders, whose names are not searched (10).
             for (page in SettingsPlace.entries - SettingsPlace.LEAVE_OUT) {
                 place = page
                 compose.waitForIdle()

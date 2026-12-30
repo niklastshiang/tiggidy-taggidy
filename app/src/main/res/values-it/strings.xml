@@ -125,19 +125,40 @@
         <item quantity="other">%1$d brani</item>
     </plurals>
     <string name="leave_out_both">%1$s e %2$s</string>
-    <string name="leave_out_what">Ciò che qui è disattivato non è più nel tuo elenco e l’app non lo tocca. I file restano come sono.</string>
+    <string name="leave_out_what">Una cartella vale con tutto ciò che contiene. Ciò che è escluso non è nel tuo elenco e l’app non lo tocca.</string>
     <string name="leave_out_failed">Impossibile salvare. È tutto come prima.</string>
     <string name="leave_out_folders_title">Cartelle</string>
     <string name="leave_out_unreadable">Al momento le cartelle non si possono leggere. Qui ci sono solo Music, Download e ciò che è escluso.</string>
     <string name="leave_out_is_out">Escluso: %1$s</string>
     <string name="leave_out_out">Escluso</string>
-    <string name="leave_out_with">Escluso con %1$s</string>
     <string name="leave_out_show">Mostra le sottocartelle</string>
     <string name="leave_out_hide">Nascondi le sottocartelle</string>
-    <string name="leave_out_songs_title">Singoli brani</string>
     <string name="leave_out_songs_hint">Un singolo brano si esclude dal suo menu.</string>
     <string name="leave_out_bring_back">Riammetti</string>
     <string name="leave_out_bring_back_song">Riammetti %1$s</string>
+    <string name="folders_work_title">Dove lavora l’app</string>
+    <string name="folders_exceptions">Eccezioni</string>
+    <string name="folders_all">%1$s, con tutte le sottocartelle</string>
+    <string name="folders_some">%1$s, escluso: %2$s</string>
+    <string name="folders_only">Solo %1$s da qui</string>
+    <string name="folders_only_songs">Solo %1$s da qui, %2$s</string>
+    <string name="folders_in">Incluso</string>
+    <string name="folders_is_in">Incluso: %1$s</string>
+    <string name="folders_single_song">Singolo brano · %1$s</string>
+    <string name="folders_leave_out">Escludi</string>
+    <string name="folders_leave_out_name">Escludi %1$s</string>
+    <string name="folders_add_out">Escludi una cartella</string>
+    <string name="folders_add_in">Includi una cartella</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">Escludi %1$d cartella</item>
+        <item quantity="many">Escludi %1$d cartelle</item>
+        <item quantity="other">Escludi %1$d cartelle</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">Includi %1$d cartella</item>
+        <item quantity="many">Includi %1$d cartelle</item>
+        <item quantity="other">Includi %1$d cartelle</item>
+    </plurals>
     <string name="tile_backup">Backup</string>
     <string name="tile_backup_none">Non ancora salvato</string>
     <string name="tile_backup_last">Ultimo: %1$s</string>
@@ -1745,7 +1766,7 @@
     <string name="find_existing">vecchi libreria tutti batteria</string>
     <string name="find_interval">ora programma intervallo frequenza batteria background</string>
     <string name="find_metered">Wi-Fi internet traffico dati mobili roaming 5G</string>
-    <string name="find_leave_out">ignorare escludere nascondere cartella WhatsApp audiolibri podcast</string>
+    <string name="find_leave_out">esclusioni includere ignorare escludere nascondere cartella WhatsApp audiolibri podcast</string>
     <string name="find_acoustid">impronta riconoscere identificare Shazam account chiave</string>
     <string name="find_colours">tema design colore scuro chiaro accento</string>
     <string name="find_grouping">ordinare ordine elenco vista</string>

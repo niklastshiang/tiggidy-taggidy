@@ -35,6 +35,7 @@ class BackupCodecTest {
                         ),
                 ),
             connected = true,
+            foldersIn = listOf("Music/Books/Songs/"),
         )
     private val password = "correct horse".toCharArray()
 

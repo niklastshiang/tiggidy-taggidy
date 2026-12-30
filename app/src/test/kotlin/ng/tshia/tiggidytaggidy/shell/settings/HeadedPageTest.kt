@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
-import ng.tshia.tiggidytaggidy.shell.leaveout.FolderRow
+import ng.tshia.tiggidytaggidy.shell.leaveout.FolderException
+import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutActions
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutPage
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutState
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -95,11 +96,11 @@ class HeadedPageTest {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 LeaveOutPage(
-                    LeaveOutState(List(30) { FolderRow("Music/$it/", it) }),
+                    LeaveOutState(
+                        exceptions = List(30) { FolderException("Music/$it/", true, it) },
+                    ),
                     onBack = {},
-                    onFolder = { _, _ -> },
-                    onOpen = {},
-                    onBringBack = {},
+                    LeaveOutActions(),
                 )
             }
         }
@@ -108,7 +109,7 @@ class HeadedPageTest {
         assertTrue("${head()}", head().height < 190.dp && head().height > 100.dp)
         repeat(3) { drag(-800f) }
         near(SmallHeadHeight, head().height)
-        compose.onNodeWithText("Leave out").assertIsDisplayed()
+        compose.onNodeWithText("Folders").assertIsDisplayed()
     }
 
     @Test

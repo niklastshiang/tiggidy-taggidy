@@ -47,7 +47,7 @@ class SettingsTilesTest {
             "Cover",
             "Lyrics",
             "Work",
-            "Leave out",
+            "Folders",
             "Genre, mood",
             "AcoustID",
             "Look",
@@ -244,9 +244,10 @@ class SettingsTilesTest {
         assertLines(
             SettingsPlace.LEAVE_OUT,
             everySetting().copy(leftOutFolders = 0, leftOutSongs = 0) to "Nothing left out",
-            everySetting().copy(leftOutFolders = 1, leftOutSongs = 0) to "1 folder",
-            everySetting().copy(leftOutFolders = 0, leftOutSongs = 2) to "2 songs",
-            everySetting().copy(leftOutFolders = 2, leftOutSongs = 1) to "2 folders and 1 song",
+            everySetting().copy(leftOutFolders = 1, leftOutSongs = 0) to "Left out: 1 folder",
+            everySetting().copy(leftOutFolders = 0, leftOutSongs = 2) to "Left out: 2 songs",
+            everySetting().copy(leftOutFolders = 2, leftOutSongs = 1) to
+                "Left out: 2 folders and 1 song",
         )
 
     @Test

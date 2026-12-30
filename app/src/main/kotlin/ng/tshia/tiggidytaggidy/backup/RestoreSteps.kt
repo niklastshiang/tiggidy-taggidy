@@ -20,6 +20,12 @@ enum class StepKind {
     /** A folder left out, by its path. */
     FOLDER,
 
+    /**
+     * A folder taken in, by its path: [RestoreStep.after] is set when the restore took it in,
+     * [RestoreStep.before] when it was taken in here and the restore left it out (SPEC-folders 13).
+     */
+    FOLDER_IN,
+
     /** A folder left out whose songs were not found yet, by its path (SPEC-backup 11). */
     OPEN_FOLDER,
 

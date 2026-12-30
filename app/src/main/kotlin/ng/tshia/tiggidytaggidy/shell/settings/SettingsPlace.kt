@@ -27,7 +27,7 @@ enum class SettingsPlace(@param:StringRes val title: Int, val wide: Boolean = fa
     COVER(R.string.tile_cover),
     LYRICS(R.string.settings_lyrics_title),
     WORK(R.string.settings_work_title, wide = true),
-    LEAVE_OUT(R.string.tile_leave_out, wide = true),
+    LEAVE_OUT(R.string.leave_out_folders_title, wide = true),
     GENRE_MOOD(R.string.tile_genre_mood),
     ACOUSTID(R.string.settings_acoustid_title),
     LOOK(R.string.tile_look, wide = true),
@@ -141,12 +141,15 @@ internal fun SettingsPlace.line(state: SettingsState, details: StatusDetails?): 
 private fun leftOutLine(folders: Int, songs: Int): String {
     val folderText = pluralStringResource(R.plurals.leave_out_folders, folders, folders)
     val songText = pluralStringResource(R.plurals.leave_out_songs, songs, songs)
-    return when {
-        folders > 0 && songs > 0 -> stringResource(R.string.leave_out_both, folderText, songText)
-        folders > 0 -> folderText
-        songs > 0 -> songText
-        else -> stringResource(R.string.tile_leave_out_none)
-    }
+    val what =
+        when {
+            folders > 0 && songs > 0 ->
+                stringResource(R.string.leave_out_both, folderText, songText)
+            folders > 0 -> folderText
+            songs > 0 -> songText
+            else -> return stringResource(R.string.tile_leave_out_none)
+        }
+    return stringResource(R.string.leave_out_is_out, what)
 }
 
 /** That folders of the restored backup are [open], or the day of the last one [saved]. */

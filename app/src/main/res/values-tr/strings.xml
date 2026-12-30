@@ -114,19 +114,38 @@
         <item quantity="other">%1$d şarkı</item>
     </plurals>
     <string name="leave_out_both">%1$s ve %2$s</string>
-    <string name="leave_out_what">Burada kapattıkların artık listende yer almaz ve uygulama onlara dokunmaz. Dosyalar olduğu gibi kalır.</string>
+    <string name="leave_out_what">Bir klasör, içindeki her şeyle birlikte sayılır. Hariç tutulanlar listende yer almaz ve uygulama onlara dokunmaz.</string>
     <string name="leave_out_failed">Kaydedilemedi. Her şey eskisi gibi.</string>
     <string name="leave_out_folders_title">Klasörler</string>
     <string name="leave_out_unreadable">Klasörler şu anda okunamıyor. Burada yalnızca Music, Download ve hariç tutulanlar var.</string>
     <string name="leave_out_is_out">Hariç: %1$s</string>
     <string name="leave_out_out">Hariç</string>
-    <string name="leave_out_with">Şununla birlikte hariç: %1$s</string>
     <string name="leave_out_show">İçindeki klasörleri göster</string>
     <string name="leave_out_hide">İçindeki klasörleri gizle</string>
-    <string name="leave_out_songs_title">Seçilen şarkılar</string>
     <string name="leave_out_songs_hint">Tek bir şarkıyı kendi menüsünden hariç tutarsın.</string>
     <string name="leave_out_bring_back">Geri getir</string>
     <string name="leave_out_bring_back_song">Geri getir: %1$s</string>
+    <string name="folders_work_title">Uygulamanın çalıştığı yerler</string>
+    <string name="folders_exceptions">İstisnalar</string>
+    <string name="folders_all">%1$s, tüm alt klasörlerle</string>
+    <string name="folders_some">%1$s, hariç: %2$s</string>
+    <string name="folders_only">Buradan yalnızca %1$s</string>
+    <string name="folders_only_songs">Buradan yalnızca %1$s, %2$s</string>
+    <string name="folders_in">Dahil</string>
+    <string name="folders_is_in">Dahil: %1$s</string>
+    <string name="folders_single_song">Tek şarkı · %1$s</string>
+    <string name="folders_leave_out">Hariç tut</string>
+    <string name="folders_leave_out_name">Hariç tut: %1$s</string>
+    <string name="folders_add_out">Klasörü hariç tut</string>
+    <string name="folders_add_in">Klasörü dahil et</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">%1$d klasörü hariç tut</item>
+        <item quantity="other">%1$d klasörü hariç tut</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">%1$d klasörü dahil et</item>
+        <item quantity="other">%1$d klasörü dahil et</item>
+    </plurals>
     <string name="tile_backup">Yedek</string>
     <string name="tile_backup_none">Henüz kaydedilmedi</string>
     <string name="tile_backup_last">Son kayıt: %1$s</string>
@@ -1649,7 +1668,7 @@
     <string name="find_existing">eski kitaplık arşiv hepsi pil</string>
     <string name="find_interval">saat zaman aralık sıklık pil arka plan</string>
     <string name="find_metered">Wi-Fi internet kota mobil veri dolaşım 5G</string>
-    <string name="find_leave_out">yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
+    <string name="find_leave_out">hariç tutulanlar dahil yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
     <string name="find_acoustid">parmak izi tanıma Shazam hesap anahtar</string>
     <string name="find_colours">tema tasarım renk koyu açık vurgu</string>
     <string name="find_grouping">sırala liste görünüm sıra</string>

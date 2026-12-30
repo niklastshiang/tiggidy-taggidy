@@ -111,19 +111,38 @@
         <item quantity="other">%1$d Songs</item>
     </plurals>
     <string name="leave_out_both">%1$s und %2$s</string>
-    <string name="leave_out_what">Was hier aus ist, steht nicht mehr in deiner Liste, und die App fasst es nicht an. Die Dateien bleiben, wie sie sind.</string>
+    <string name="leave_out_what">Ein Ordner gilt immer mit allem, was darin liegt. Was ausgelassen ist, steht nicht in deiner Liste, und die App fasst es nicht an.</string>
     <string name="leave_out_failed">Das ließ sich nicht speichern. Es ist alles wie vorher.</string>
     <string name="leave_out_folders_title">Ordner</string>
     <string name="leave_out_unreadable">Die Ordner lassen sich gerade nicht lesen. Hier stehen nur Music, Download und die ausgelassenen.</string>
     <string name="leave_out_is_out">Ausgelassen: %1$s</string>
     <string name="leave_out_out">Ausgelassen</string>
-    <string name="leave_out_with">Ausgelassen mit %1$s</string>
     <string name="leave_out_show">Ordner darin zeigen</string>
     <string name="leave_out_hide">Ordner darin ausblenden</string>
-    <string name="leave_out_songs_title">Einzelne Songs</string>
     <string name="leave_out_songs_hint">Einen einzelnen Song lässt du über sein Menü aus.</string>
     <string name="leave_out_bring_back">Aufnehmen</string>
     <string name="leave_out_bring_back_song">%1$s wieder aufnehmen</string>
+    <string name="folders_work_title">Hier arbeitet die App</string>
+    <string name="folders_exceptions">Ausnahmen</string>
+    <string name="folders_all">%1$s, mit allen Unterordnern</string>
+    <string name="folders_some">%1$s, ausgelassen: %2$s</string>
+    <string name="folders_only">Nur %1$s daraus</string>
+    <string name="folders_only_songs">Nur %1$s daraus, %2$s</string>
+    <string name="folders_in">Aufgenommen</string>
+    <string name="folders_is_in">Aufgenommen: %1$s</string>
+    <string name="folders_single_song">Einzelner Song · %1$s</string>
+    <string name="folders_leave_out">Auslassen</string>
+    <string name="folders_leave_out_name">%1$s auslassen</string>
+    <string name="folders_add_out">Ordner auslassen</string>
+    <string name="folders_add_in">Ordner aufnehmen</string>
+    <plurals name="folders_leave_out_count">
+        <item quantity="one">%1$d Ordner auslassen</item>
+        <item quantity="other">%1$d Ordner auslassen</item>
+    </plurals>
+    <plurals name="folders_take_in">
+        <item quantity="one">%1$d Ordner aufnehmen</item>
+        <item quantity="other">%1$d Ordner aufnehmen</item>
+    </plurals>
     <string name="tile_backup">Sicherung</string>
     <string name="tile_backup_none">Noch nicht gespeichert</string>
     <string name="tile_backup_last">Zuletzt am %1$s</string>
@@ -1635,7 +1654,7 @@
     <string name="find_existing">alte Bibliothek alle Akku</string>
     <string name="find_interval">Zeit Zeitplan Intervall Häufigkeit Akku Hintergrund</string>
     <string name="find_metered">WLAN Internet Datenvolumen Mobilfunk Roaming 5G</string>
-    <string name="find_leave_out">ignorieren ausschließen ausblenden Ordner WhatsApp Hörbücher Podcasts</string>
+    <string name="find_leave_out">auslassen aufnehmen ignorieren ausschließen ausblenden Ordner WhatsApp Hörbücher Podcasts</string>
     <string name="find_acoustid">Fingerabdruck erkennen Shazam Konto Schlüssel</string>
     <string name="find_colours">Design Thema Theme dunkel hell Akzent bunt</string>
     <string name="find_grouping">sortieren Liste Ansicht Reihenfolge</string>
