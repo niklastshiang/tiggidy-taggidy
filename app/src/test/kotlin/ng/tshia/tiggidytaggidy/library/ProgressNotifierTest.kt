@@ -58,15 +58,11 @@ class ProgressNotifierTest {
     @Test
     fun aTapOpensTheAppAndTheNotificationStays() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        val looking = {
-            notifier.looking(0, handsOver = true)
-            posted().single()
-        }
-        val counting = {
-            notifier.update(2, 5)
-            posted().single()
-        }
-        for (notification in listOf(looking(), counting())) {
+        notifier.looking(0, handsOver = true)
+        val looking = posted().single()
+        notifier.update(2, 5)
+        val counting = posted().single()
+        for (notification in listOf(looking, counting)) {
             val intent = shadowOf(notification.contentIntent).savedIntent
             assertEquals("ng.tshia.tiggidytaggidy.MainActivity", intent.component?.className)
             assertEquals(0, notification.flags and android.app.Notification.FLAG_AUTO_CANCEL)

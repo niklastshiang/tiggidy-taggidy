@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
@@ -43,6 +42,9 @@ class ProgressNotifier(
     private val minGapMs: Long = MIN_GAP_MS,
 ) : Progress {
     private val manager = NotificationManagerCompat.from(context)
+
+    /** Opens the app; asked for once, not for every song. */
+    private val tap by lazy { openApp(context) }
 
     /** When the notification was last posted in this run; null before the first post. */
     private var postedAt: Long? = null
@@ -94,6 +96,7 @@ class ProgressNotifier(
                 .setContentTitle(context.getString(R.string.notification_progress_title))
                 .setContentText(text)
                 .setOngoing(true)
+                .setContentIntent(tap)
                 .setOnlyAlertOnce(true)
                 .apply(bar)
                 .build()
@@ -149,7 +152,7 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
-        val builder =
+        val notification =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_paused_title))
@@ -157,17 +160,9 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
-        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            builder.setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    0,
-                    it,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                ),
-            )
-        }
-        manager.notify(ID, builder.build())
+                .setContentIntent(openApp(context))
+                .build()
+        manager.notify(ID, notification)
     }
 
     override fun clear() = manager.cancel(ID)
