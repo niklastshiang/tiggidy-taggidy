@@ -42,6 +42,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -964,6 +965,22 @@ class SettingsScreenTest {
                 .config[SemanticsActions.GetTextLayoutResult]
                 .action!!(results)
         return results.single().layoutInput.style.fontSize
+    }
+
+    @Test
+    fun theThicknessOfTheTextsIsAConnectedGroupOnThePageLook() {
+        val chosen = mutableListOf<TextThickness>()
+        val actions = PageActions(textThickness = { chosen += it })
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SettingsPage(SettingsPlace.LOOK, state(), actions, onBack = {})
+            }
+        }
+        compose.onNodeWithText("Text thickness").assertExists()
+        compose.onNodeWithText("Medium").assertIsOn()
+        compose.onNodeWithText("Light").assertIsOff().performClick()
+        compose.onNodeWithText("Bold").assertIsOff().performClick()
+        assertEquals(listOf(TextThickness.LIGHT, TextThickness.BOLD), chosen)
     }
 
     @Test

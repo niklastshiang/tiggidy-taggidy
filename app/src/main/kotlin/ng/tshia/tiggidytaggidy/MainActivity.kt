@@ -140,7 +140,8 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val colours by settings.controller.colours.collectAsState()
-            TiggidyTheme(colours = colours) {
+            val thickness by settings.controller.textThickness.collectAsState()
+            TiggidyTheme(colours = colours, thickness = thickness) {
                 val navigator = rememberNavigator(start)
                 val tapped = taps.intValue
                 LaunchedEffect(tapped) {

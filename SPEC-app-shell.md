@@ -154,6 +154,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   synced lyrics on the phone").
 - **Work: the choice "Just do it" / "Ask first"** (release 7, app-shell-76): a real radio group at the top of the section "Work" showing the present mode; switching back to "Just do it" with suggestions waiting asks first (SPEC-suggestions, app-shell-76).
 - **Grouping of new songs:** week (default), day, month.
+- **Text thickness** (owner, 2026-12-30): light, medium (default), bold (`SPEC-rounder-font.md` 5).
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from
   the debug screen; owner, 2026-12-02: up to once a week, fewer steps).

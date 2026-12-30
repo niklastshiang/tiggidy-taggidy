@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /**
  * The two cover switches (SPEC-says-what-it-does 17): [fill] a song that has no cover, [improve] a
@@ -228,6 +229,14 @@ class SettingsStore(
         get() = ColourBlocks.valid(prefs.getInt(COLOUR_BLOCK_KEY, ColourBlocks.DEFAULT))
         set(value) = prefs.edit { putInt(COLOUR_BLOCK_KEY, ColourBlocks.valid(value)) }
 
+    /** How thick the texts are; anything unknown reads as [TextThickness.DEFAULT]. */
+    var textThickness: TextThickness
+        get() =
+            TextThickness.entries.firstOrNull {
+                it.name == prefs.getString(TEXT_THICKNESS_KEY, null)
+            } ?: TextThickness.DEFAULT
+        set(value) = prefs.edit { putString(TEXT_THICKNESS_KEY, value.name) }
+
     /**
      * Earlier builds stored one value under `colours`: a [LegacyColour] name. It is turned into the
      * source and the block once, and removed; a choice already made with the new control wins.
@@ -363,6 +372,7 @@ class SettingsStore(
         const val LEGACY_COLOURS_KEY = "colours"
         const val COLOUR_SOURCE_KEY = "colour_source"
         const val COLOUR_BLOCK_KEY = "colour_block"
+        const val TEXT_THICKNESS_KEY = "text_thickness"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val COVER_IMPROVE_KEY = "cover_improve"
         const val COVER_SHRINK_KEY = "cover_shrink"

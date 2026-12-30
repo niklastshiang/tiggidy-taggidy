@@ -42,6 +42,7 @@ class BackupSettings(
                     ?.let { { store.colourBlock = it } }
             },
         )
+        put("text_thickness", choice(store::textThickness) { store.textThickness = it })
         put("existing_songs", switch(store::workOnExisting) { store.workOnExisting = it })
         put("check_lyrics", switch(store::checkLyrics) { store.checkLyrics = it })
         put("mobile_data", switch(store::manualMetered) { store.manualMetered = it })

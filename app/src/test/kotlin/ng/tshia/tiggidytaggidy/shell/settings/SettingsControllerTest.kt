@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -199,6 +200,15 @@ class SettingsControllerTest {
         assertEquals(ColourChoice(ColourSource.ORIGINAL, 2), controller.colours.value)
         controller.setColours(ColourSource.OWN)
         assertEquals(ColourChoice(ColourSource.OWN, 2), controller.colours.value)
+    }
+
+    @Test
+    fun theThicknessOfTheTextsIsStoredAndAnnouncedAtOnce() {
+        assertEquals(TextThickness.MEDIUM, controller.textThickness.value)
+        controller.setTextThickness(TextThickness.BOLD)
+        assertEquals(TextThickness.BOLD, store.textThickness)
+        assertEquals(TextThickness.BOLD, controller.textThickness.value)
+        assertEquals(TextThickness.BOLD, controller.state.value!!.textThickness)
     }
 
     @Test

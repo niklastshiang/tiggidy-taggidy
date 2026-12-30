@@ -1008,6 +1008,10 @@
     <string name="settings_grouping_week">Săptămână</string>
     <string name="settings_grouping_day">Zi</string>
     <string name="settings_grouping_month">Lună</string>
+    <string name="settings_thickness_title">Grosimea textului</string>
+    <string name="settings_thickness_light">Subțire</string>
+    <string name="settings_thickness_medium">Mediu</string>
+    <string name="settings_thickness_bold">Gros</string>
     <string name="settings_colours_title">Culori</string>
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_own">Culoare proprie</string>
@@ -1750,6 +1754,7 @@
     <string name="find_leave_out">ignoră exclude ascunde dosar folder WhatsApp audiobookuri podcasturi</string>
     <string name="find_acoustid">amprentă recunoaște identifică Shazam cont cheie</string>
     <string name="find_colours">temă design culoare întunecat luminos accent</string>
+    <string name="find_thickness">font litere scris aldin îngroșat</string>
     <string name="find_grouping">sortează listă vizualizare ordine</string>
     <string name="find_backup">backup export import transfer mutare telefon nou salvează restaurează fișier parolă</string>
     <string name="find_undo">spațiu stocare restaurează istoric</string>

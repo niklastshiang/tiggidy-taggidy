@@ -945,6 +945,10 @@
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Dag</string>
     <string name="settings_grouping_month">Maand</string>
+    <string name="settings_thickness_title">Dikte van de tekst</string>
+    <string name="settings_thickness_light">Dun</string>
+    <string name="settings_thickness_medium">Normaal</string>
+    <string name="settings_thickness_bold">Dik</string>
     <string name="settings_colours_title">Kleuren</string>
     <string name="settings_colours_original">Origineel</string>
     <string name="settings_colours_own">Eigen kleur</string>
@@ -1654,6 +1658,7 @@
     <string name="find_leave_out">negeren uitsluiten verbergen map WhatsApp luisterboeken podcasts</string>
     <string name="find_acoustid">vingerafdruk herkennen Shazam account sleutel</string>
     <string name="find_colours">thema ontwerp kleur donker licht accent</string>
+    <string name="find_thickness">lettertype letters vet schrift</string>
     <string name="find_grouping">sorteren lijst weergave volgorde</string>
     <string name="find_backup">exporteren importeren overzetten verhuizen nieuwe telefoon bewaren terugzetten bestand wachtwoord</string>
     <string name="find_undo">opslagruimte terugzetten geschiedenis</string>

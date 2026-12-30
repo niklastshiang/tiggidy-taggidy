@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** What the settings screen does to the world; the real ones are in `SettingsWiring.kt`. */
 class SettingsActions(
@@ -83,12 +84,18 @@ class SettingsController(
      */
     val colours: StateFlow<ColourChoice> = chosenColours
 
+    private val chosenThickness = MutableStateFlow(store.textThickness)
+
+    /** How thick the texts are drawn, for the theme, like [colours]. */
+    val textThickness: StateFlow<TextThickness> = chosenThickness
+
     init {
         scope.launch {
             for (request in requests) {
                 built.value = withContext(io) { buildSettingsState(read()) }.withAcoustIdNotes()
                 // A restored backup may have brought others (SPEC-backup 13).
                 chosenColours.value = ColourChoice(store.colours, store.colourBlock)
+                chosenThickness.value = store.textThickness
             }
         }
     }
@@ -379,6 +386,13 @@ class SettingsController(
         val valid = ColourBlocks.valid(block)
         store.colourBlock = valid
         chosenColours.value = chosenColours.value.copy(block = valid)
+        reload()
+    }
+
+    /** A thickness of the texts was chosen. */
+    fun setTextThickness(thickness: TextThickness) {
+        store.textThickness = thickness
+        chosenThickness.value = thickness
         reload()
     }
 

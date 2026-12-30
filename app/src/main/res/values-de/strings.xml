@@ -934,6 +934,10 @@
     <string name="settings_grouping_week">Woche</string>
     <string name="settings_grouping_day">Tag</string>
     <string name="settings_grouping_month">Monat</string>
+    <string name="settings_thickness_title">Schriftstärke</string>
+    <string name="settings_thickness_light">Fein</string>
+    <string name="settings_thickness_medium">Mittel</string>
+    <string name="settings_thickness_bold">Kräftig</string>
     <string name="settings_colours_title">Farben</string>
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_own">Eigene Farbe</string>
@@ -1159,7 +1163,7 @@
     <string name="about_source">Quelltext auf GitHub</string>
     <string name="about_source_sub">Alles offen, unter GPL 3.0</string>
     <string name="about_telegram">Telegram-Kanal</string>
-    <string name="about_telegram_sub">@tshia_ng sagt Bescheid, wenn eine neue Version da ist</string>
+    <string name="about_telegram_sub">Folge misch (aber bitte nicht wie ein Stalker)</string>
     <string name="about_thanks">Danke</string>
     <string name="about_mb">MusicBrainz</string>
     <string name="about_mb_sub">Titel, Alben, Jahre und Genres</string>
@@ -1640,6 +1644,7 @@
     <string name="find_leave_out">ignorieren ausschließen ausblenden Ordner WhatsApp Hörbücher Podcasts</string>
     <string name="find_acoustid">Fingerabdruck erkennen Shazam Konto Schlüssel</string>
     <string name="find_colours">Design Thema Theme dunkel hell Akzent bunt</string>
+    <string name="find_thickness">Schriftart Buchstaben dünn dick fett Text</string>
     <string name="find_grouping">sortieren Liste Ansicht Reihenfolge</string>
     <string name="find_backup">Backup sichern exportieren importieren übertragen umziehen neues Handy wiederherstellen Datei Passwort</string>
     <string name="find_undo">Speicherplatz wiederherstellen Verlauf</string>

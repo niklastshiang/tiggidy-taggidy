@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.CoverLimit
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,6 +46,7 @@ class BackupSettingsTest {
             grouping = Grouping.DAY
             colours = ColourSource.OWN
             colourBlock = 3
+            textThickness = TextThickness.BOLD
             workOnExisting = !workOnExisting
             checkLyrics = true
             manualMetered = true

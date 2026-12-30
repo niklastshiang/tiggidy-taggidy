@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.shell.parts.title
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** What a setting is drawn from and reports to, on its page and in the search. */
 internal class SettingScope(
@@ -349,6 +350,20 @@ private val lookSettings: List<Setting>
                     )
                 },
                 R.string.find_colours,
+            ),
+            Setting(
+                SettingsPlace.LOOK,
+                R.string.settings_thickness_title,
+                Control.Panel(TextThickness.entries.map { it.label }) { scope ->
+                    ChoiceButtons(
+                        R.string.settings_thickness_title,
+                        TextThickness.entries,
+                        scope.state.textThickness,
+                        { it.label },
+                        scope.actions.textThickness,
+                    )
+                },
+                R.string.find_thickness,
             ),
             Setting(
                 SettingsPlace.LOOK,

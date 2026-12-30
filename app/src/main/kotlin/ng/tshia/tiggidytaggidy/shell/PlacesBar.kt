@@ -68,7 +68,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
-import ng.tshia.tiggidytaggidy.shell.theme.Nunito
+import ng.tshia.tiggidytaggidy.shell.theme.LocalNunito
 
 /** The places the bar at the bottom leads to, in its order (SPEC-settings-tiles 6). */
 enum class Place(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -342,7 +342,8 @@ private fun Places(
     val measurer = rememberTextMeasurer()
     val names = Place.entries.map { stringResource(it.label) }
     val badges = Place.entries.map { badgeText(counts.of(it)) }
-    val widths = names.map { measurer.measure(it, NameStyle, maxLines = 1).size.width }
+    val inBar = nameStyle()
+    val widths = names.map { measurer.measure(it, inBar, maxLines = 1).size.width }
     // Only Songs keeps its number in the pill (SPEC-new-songs-badge 2).
     val badgeWidths = badges.mapIndexed { index, badge ->
         if (badge == null || index != Place.SONGS.ordinal) 0
@@ -450,7 +451,7 @@ private fun PlaceItem(
                         alpha = ((near() - NAME_FROM) / (1f - NAME_FROM)).coerceIn(0f, 1f)
                     },
                     color = colors.onPrimary,
-                    style = NameStyle,
+                    style = nameStyle(),
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -577,12 +578,13 @@ private val BADGE_GAP = 6.dp
 /** The most a badge at the corner is high: the lower half of the icon stays in sight. */
 private val BADGE_AT_CORNER = 20.dp
 
-private val NameStyle =
+@Composable
+private fun nameStyle() =
     TextStyle(
         fontSize = 15.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight(650),
-        fontFamily = Nunito,
+        fontFamily = LocalNunito.current,
     )
 
 private val BAR_HEIGHT = 64.dp

@@ -43,6 +43,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsSection
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** What the owner can do on the settings' pages; every change is reported at once. */
 class PageActions(
@@ -55,6 +56,7 @@ class PageActions(
     val grouping: (Grouping) -> Unit = {},
     val colours: (ColourSource) -> Unit = {},
     val colourBlock: (Int) -> Unit = {},
+    val textThickness: (TextThickness) -> Unit = {},
     val writeMode: (WriteMode) -> Unit = {},
     val confirmModeSwitch: () -> Unit = {},
     val cancelModeSwitch: () -> Unit = {},

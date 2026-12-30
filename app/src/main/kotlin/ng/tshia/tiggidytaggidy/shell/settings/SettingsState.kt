@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** One switch of the bar: whether [item] belongs to it. */
 data class BarSwitch(val item: BarItem, val on: Boolean)
@@ -94,6 +95,8 @@ data class SettingsState(
     val colours: ColourSource,
     /** The own colour's block, kept while another source is chosen. */
     val colourBlock: Int,
+    /** How thick the texts are drawn. */
+    val textThickness: TextThickness = TextThickness.DEFAULT,
     val workOnExisting: Boolean,
     /** LRCLIB's synced lyrics are checked on the phone. */
     val checkLyrics: Boolean,
@@ -246,6 +249,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         coverQuality = input.settings.coverQuality,
         colours = input.settings.colours,
         colourBlock = input.settings.colourBlock,
+        textThickness = input.settings.textThickness,
         workOnExisting = input.settings.workOnExisting,
         checkLyrics = input.settings.checkLyrics,
         interval = input.interval,

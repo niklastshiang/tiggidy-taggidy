@@ -945,6 +945,10 @@
     <string name="settings_grouping_week">Hafta</string>
     <string name="settings_grouping_day">Gün</string>
     <string name="settings_grouping_month">Ay</string>
+    <string name="settings_thickness_title">Yazı kalınlığı</string>
+    <string name="settings_thickness_light">İnce</string>
+    <string name="settings_thickness_medium">Orta</string>
+    <string name="settings_thickness_bold">Kalın</string>
     <string name="settings_colours_title">Renkler</string>
     <string name="settings_colours_original">Orijinal</string>
     <string name="settings_colours_own">Kendi rengin</string>
@@ -1654,6 +1658,7 @@
     <string name="find_leave_out">yok say dışla gizle klasör WhatsApp sesli kitap podcast</string>
     <string name="find_acoustid">parmak izi tanıma Shazam hesap anahtar</string>
     <string name="find_colours">tema tasarım renk koyu açık vurgu</string>
+    <string name="find_thickness">yazı tipi harf font metin</string>
     <string name="find_grouping">sırala liste görünüm sıra</string>
     <string name="find_backup">yedekleme dışa aktar içe aktar taşı yeni telefon kaydet geri yükle dosya parola şifre</string>
     <string name="find_undo">depolama alanı geri yükle geçmiş</string>

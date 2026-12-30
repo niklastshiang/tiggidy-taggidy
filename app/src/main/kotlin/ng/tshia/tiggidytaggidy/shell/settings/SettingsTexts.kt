@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
+import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 
 /** The sub-line under an item's switch (the drawing's wording, per item). */
 @get:StringRes
@@ -105,6 +106,16 @@ internal val CoverQuality.label: Int
             CoverQuality.OKAY -> R.string.settings_cover_okay
             CoverQuality.NICE -> R.string.settings_cover_nice
             CoverQuality.HUGE -> R.string.settings_cover_huge
+        }
+
+/** The thickness's name on its button. */
+@get:StringRes
+internal val TextThickness.label: Int
+    get() =
+        when (this) {
+            TextThickness.LIGHT -> R.string.settings_thickness_light
+            TextThickness.MEDIUM -> R.string.settings_thickness_medium
+            TextThickness.BOLD -> R.string.settings_thickness_bold
         }
 
 /** The colour source's name on its button. */
