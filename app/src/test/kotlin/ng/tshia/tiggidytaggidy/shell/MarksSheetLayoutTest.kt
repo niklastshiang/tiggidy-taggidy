@@ -1,5 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,15 +25,15 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The marks dialog in German, with every item of the bar: whatever the screen and the font scale,
- * the last line of the legend can be reached and lays out whole, and the button stays on screen.
- * Native graphics, because the default mode measures text without real glyph widths. Found on the
- * Pixel 6, 2026-12-15: the legend's last line was cut off.
+ * The marks sheet at its full height in German, with every item of the bar: whatever the screen and
+ * the font scale, the last line of the legend can be reached and lays out whole, and the button
+ * stays on screen. Native graphics, because the default mode measures text without real glyph
+ * widths. Found on the Pixel 6, 2026-12-15: the legend's last line was cut off.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "de-w412dp-h915dp-xxhdpi")
-class MarksDialogLayoutTest {
+class MarksSheetLayoutTest {
     @get:Rule val compose = createComposeRule()
 
     private val last = "Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen."
@@ -38,7 +42,9 @@ class MarksDialogLayoutTest {
         RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                MarksDialog("A rather long title of a song that wraps", marks("mxgmxgmxgmx"), {})
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    MarksPanel("A rather long title of a song that wraps", marks("mxgmxgmxgmx"), {})
+                }
             }
         }
         compose.waitForIdle()
@@ -70,6 +76,7 @@ class MarksDialogLayoutTest {
             "the last line ends above the button: $bounds, $close",
             bounds.bottom <= close.top,
         )
+        assertTrue("the button is on the screen: $close in $screen", close.bottom <= screen)
     }
 
     @Test

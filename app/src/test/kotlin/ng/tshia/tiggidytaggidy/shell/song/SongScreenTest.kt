@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -177,7 +178,8 @@ class SongScreenTest {
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
         compose.onNode(strip).performClick()
         compose.onNodeWithText("Legend").assertExists()
-        compose.onNodeWithText("Close").performClick()
+        // The button may lie below the edge while the sheet is half open.
+        compose.onNodeWithText("Close").performSemanticsAction(SemanticsActions.OnClick)
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
     }
 

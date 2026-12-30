@@ -21,6 +21,7 @@ The app no longer waits for Wi-Fi: moods, tempo, loudness and the timing of lyri
   song count as finished. After the update some songs may therefore count as unfinished until the phone has been on the charger.
 - **Folders:** `Music` and `Download` have one switch each and count with everything in them. Below are the exceptions. With `Music` off, single folders
   in it can be taken in.
+- **What the marks mean** comes up from the bottom edge like the news: a swipe up shows all of it, a swipe down takes it away.
 - The automatic work still needs the charger.
 
 ### Tried

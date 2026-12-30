@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -685,7 +686,8 @@ class ListScreenTest {
             )
             .assertCountEquals(1)
         compose.onNodeWithText("Legend").assertExists()
-        compose.onNodeWithText("Close").performClick()
+        // The button may lie below the edge while the sheet is half open.
+        compose.onNodeWithText("Close").performSemanticsAction(SemanticsActions.OnClick)
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
     }
 
@@ -746,7 +748,8 @@ class ListScreenTest {
                 "Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.",
             )
             .assertCountEquals(1)
-        compose.onNodeWithText("Schließen").performClick()
+        compose.onNodeWithText("Schließen").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onAllNodesWithText("Legende").assertCountEquals(0)
     }
 
     private fun openSync(

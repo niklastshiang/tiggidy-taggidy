@@ -53,7 +53,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.MarksSheet
 import ng.tshia.tiggidytaggidy.shell.allSettled
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.list.Strip
@@ -125,7 +125,7 @@ fun SongScreen(
             onDismiss = { confirmingStartOver = false },
         )
     }
-    if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
+    if (explaining) MarksSheet(state.heading, state.marks) { explaining = false }
     val scroll = rememberScrollState()
     // The screen paints its own ground: in a cover's colours it is not the shell's.
     Box(modifier.fillMaxSize().background(colors.background)) {
