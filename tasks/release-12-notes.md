@@ -1,5 +1,5 @@
 <!-- DRAFT of the GitHub release notes of release 12 (2026-12-29).
-Title (Claude's proposal; the owner chooses the catcher): Release v12: Dressed up, backed up
+Title (the catcher chosen by the owner, 2026-12-30): Release v12: Dressed up, backed up
 The first paragraph is Claude's proposal, not settled with the owner yet; Taaada announces those two and nothing else. "Tried" waits for the phone. -->
 
 The app has a new look and can move house: one file takes your settings and everything you decided about your songs to a new phone. It also finds the songs you have twice.

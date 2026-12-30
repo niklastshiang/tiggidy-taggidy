@@ -191,7 +191,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
-        // The catcher is Claude's proposal (2026-12-29); the owner chooses it.
+        // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
             release = 12,
             catcher = R.string.news_12_catcher,
