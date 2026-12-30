@@ -109,7 +109,7 @@ fun songExtras(
 fun genreClient(breaker: ServiceBreaker): GenreClient =
     GenreClient(
         MusicBrainzSender(
-            HttpServiceHttp(),
+            breaker.checking(HttpServiceHttp()),
             gentle = { breaker.isProbing(Service.MUSICBRAINZ_GENRE) },
         ),
     )
@@ -429,7 +429,7 @@ fun tagsAndCover(
     val maxSide = { settingsStore(context).coverMaxSide }
     val musicBrainz =
         MusicBrainzClient(
-            HttpServiceHttp(),
+            breaker.checking(HttpServiceHttp()),
             gentle = { breaker.isProbing(Service.MUSICBRAINZ) },
         )
     return TagsAndCover(
@@ -448,7 +448,10 @@ fun tagsAndCover(
         identities = identities,
         coverer =
             Coverer(
-                GuardedCoverArchive(CoverArchiveClient(HttpPictureHttp()), breaker),
+                GuardedCoverArchive(
+                    CoverArchiveClient(breaker.checking(HttpPictureHttp())),
+                    breaker,
+                ),
                 covers,
                 BeforeCovers(File(context.filesDir, "covers/before")),
                 readCover = { uri -> coverOf(files, uri) },

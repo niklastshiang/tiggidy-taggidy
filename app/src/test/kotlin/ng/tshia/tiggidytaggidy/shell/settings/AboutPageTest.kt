@@ -94,7 +94,7 @@ class AboutPageTest {
     @Test
     fun theTokensAreShownWithTheirDayAndWhatIsMissing() {
         show()
-        compose.onNodeWithText("4.05 billion tokens").assertExists()
+        compose.onNodeWithText("4.09 billion tokens").assertExists()
         compose.onNode(hasText("versions 1 to 13", true) and hasText("97 %", true)).assertExists()
         compose.onNode(hasText("December 30, 2026", true)).assertExists()
     }

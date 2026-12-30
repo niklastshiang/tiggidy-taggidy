@@ -140,6 +140,7 @@ class LibraryWorkerTest {
 
     private var meteredAllowed: (Boolean) -> Boolean = { false }
     private var networkWaits: () -> Boolean = { false }
+    private var networkAllows = false
 
     private fun build(vararg tags: String) =
         TestListenableWorkerBuilder<LibraryWorker>(context)
@@ -183,6 +184,7 @@ class LibraryWorkerTest {
                             wallClock = { wall.also { wall += 500 } },
                             keepModels = { events += "models" },
                             networkWaits = { networkWaits() },
+                            networkAllows = { networkAllows },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -367,6 +369,30 @@ class LibraryWorkerTest {
         networkWaits = { true }
         build(LibraryScheduler.LOOKUPS_TAG).doWork()
         assertEquals(15 * 60_000L, lookupRuns().single().initialDelayMillis)
+    }
+
+    @Test
+    fun anOwnersRunForTheLookupsThatHadANetworkIsFollowedByAnAutomaticOne() = runBlocking {
+        networkWaits = { true }
+        meteredAllowed = { manual -> manual }
+        for ((allows, tag) in listOf(false to true, true to false)) {
+            networkAllows = allows
+            manager.cancelUniqueWork(LibraryScheduler.LOOKUPS_WORK).result.get()
+            build(LibraryScheduler.LOOKUPS_TAG, LibraryScheduler.MANUAL_TAG).doWork()
+            val run = lookupRuns().single { !it.state.isFinished }
+            assertEquals(tag, LibraryScheduler.MANUAL_TAG in run.tags)
+            assertEquals(!tag, run.constraints.requiresCharging())
+            assertEquals(
+                if (tag) NetworkType.CONNECTED else NetworkType.UNMETERED,
+                run.constraints.requiredNetworkType,
+            )
+            assertEquals(15 * 60_000L, run.initialDelayMillis)
+        }
+        // The first run for the lookups after the owner's own one is theirs whatever the network.
+        manager.cancelUniqueWork(LibraryScheduler.LOOKUPS_WORK).result.get()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        val first = lookupRuns().single { !it.state.isFinished }
+        assertTrue(LibraryScheduler.MANUAL_TAG in first.tags)
     }
 
     @Test

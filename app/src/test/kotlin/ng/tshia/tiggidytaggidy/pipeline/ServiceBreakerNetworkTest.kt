@@ -1,7 +1,15 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import ng.tshia.tiggidytaggidy.core.Found
+import ng.tshia.tiggidytaggidy.cover.BytesReply
+import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
+import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.cover.PictureHttp
+import ng.tshia.tiggidytaggidy.identify.ServiceHttp
+import ng.tshia.tiggidytaggidy.identify.ServiceRequest
+import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
+import ng.tshia.tiggidytaggidy.lyrics.LrclibHttp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -79,15 +87,106 @@ class ServiceBreakerNetworkTest {
 
     @Test
     fun aNetworkWithoutTheInternetIsTriedOnceARunAndNotAtEverySong() {
-        val reason = ask(noHost)
+        ask(noHost)
+        // The second host that cannot be found, and none has answered: there is no internet.
+        val reason = ask(noHost, Service.MUSICBRAINZ)
         assertTrue(reason, ServiceBreaker.isNetworkWait(reason))
         for (service in Service.entries) {
             assertTrue(ServiceBreaker.isNetworkWait(ask(null, service)))
         }
-        assertEquals(1, asked)
+        assertEquals(2, asked)
         breaker.reset()
         assertNull(ask())
-        assertEquals(2, asked)
+        assertEquals(3, asked)
+    }
+
+    @Test
+    fun oneHostThatCannotBeFoundHoldsUpNoOtherServiceAndClosesItsOwnDoorAfterThree() {
+        repeat(3) {
+            assertEquals(
+                "Cover Art Archive: network: host not found",
+                ask(noHost, Service.COVER_ARCHIVE),
+            )
+            assertNull(ask(null, Service.LRCLIB))
+        }
+        assertTrue(breaker.reasonClosed(Service.COVER_ARCHIVE) != null)
+        assertNull(breaker.reasonNotAsked(Service.LRCLIB))
+        // A second one, in a run that had an answer: still no missing internet.
+        assertEquals("MusicBrainz: network: host not found", ask(noHost, Service.MUSICBRAINZ))
+        assertNull(ask(null, Service.LRCLIB))
+    }
+
+    @Test
+    fun oneCoverThatCannotBeFetchedDoesNotCloseTheDoorForTheCoversBehind() {
+        repeat(5) {
+            ask(noHost, Service.COVER_ARCHIVE)
+            assertNull(ask(null, Service.COVER_ARCHIVE))
+        }
+        assertEquals(10, asked)
+    }
+
+    @Test
+    fun theTwoDoorsOfMusicBrainzAreOneHost() {
+        ask(noHost, Service.MUSICBRAINZ)
+        val reason = ask(noHost, Service.MUSICBRAINZ_GENRE)
+        assertEquals("MusicBrainz genres: network: host not found", reason)
+        assertNull(ask(null, Service.LRCLIB))
+    }
+
+    @Test
+    fun aRefusalOfAServerIsAnAnswerOfTheInternet() {
+        ask("HTTP 503", Service.ACOUSTID)
+        ask(noHost, Service.MUSICBRAINZ)
+        assertEquals("LRCLIB: network: host not found", ask(noHost))
+        assertNull(breaker.reasonNotAsked(Service.COVER_ARCHIVE))
+    }
+
+    @Test
+    fun aLookupUnderWayMakesNoFurtherRequestWhenTheWifiGoes() {
+        var sent = 0
+        val http =
+            breaker.checking(
+                PictureHttp { _, _, _ ->
+                    sent++
+                    may = false
+                    BytesReply(307, ByteArray(0), "https://example.org/picture")
+                },
+            )
+        val archive = GuardedCoverArchive(CoverArchiveClient(http), breaker)
+        val answer = archive.small("group") as FrontResult.TryLater
+        assertTrue(answer.reason, ServiceBreaker.isNetworkWait(answer.reason))
+        assertEquals(1, sent)
+        assertEquals(emptyList<ServiceBreaker.Failure>(), breaker.failures())
+    }
+
+    @Test
+    fun everyKindOfRequestAsksTheRuleAndWithoutARuleNoneDoes() {
+        may = false
+        for ((on, sent) in listOf(breaker to 0, ServiceBreaker { 0L } to 3)) {
+            var count = 0
+            val picture = PictureHttp { _, _, _ ->
+                count++
+                BytesReply(404, ByteArray(0))
+            }
+            val service = ServiceHttp {
+                count++
+                HttpReply(404, "")
+            }
+            val lrclib = LrclibHttp { _, _ ->
+                count++
+                HttpReply(404, "")
+            }
+            val answers =
+                listOf(
+                    runCatching { on.checking(picture).get("https://example.org", emptyMap(), 1) },
+                    runCatching {
+                        on.checking(service).send(ServiceRequest("https://example.org", emptyMap()))
+                    },
+                    runCatching { on.checking(lrclib).get("https://example.org", "UA/1") },
+                )
+            assertEquals(sent, answers.count { it.isSuccess })
+            assertEquals(sent, count)
+        }
     }
 
     @Test

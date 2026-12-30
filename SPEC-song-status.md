@@ -17,7 +17,7 @@ on the phone. Changes `app-shell` only; nothing new is stored, no dependency is 
 4. **When it is open:** the memory of the check has nothing for the file as it is (`Examined.NotYet`), the core can decode the format, and the file's own facts do not already make the light red. The check can only
    lower a light, so a red one (an MP3 at 96 kbit/s) is red at once. Opus, ALAC and WAV are never measured (`SPEC-quality-check.md` 7) and have the light of their facts from the
    start, and so has a file that turned out not to be checkable.
-5. **The mark `NOT_MEASURED`** of the item "quality": not met, and no gap. In the strip it is a thin grey line where the others are pills, in the song view and the legend a ring with an
+5. **The mark `NOT_MEASURED`** of the item "quality": not met, and no gap. In the strip and in "What the marks mean" it is a thin grey line where the others are pills, in the song view a ring with an
    hourglass. A song with nothing else open has the empty grey cookie with an hourglass and the words "Sound quality not measured yet". A song with gaps says its gaps.
    Shape and sign tell the marks apart, not the colour alone.
 6. **Counting:** such a song does not count as meeting the bar, its group does not fold, and "Only gaps" does not list it, since nothing is missing that anyone could add. When the

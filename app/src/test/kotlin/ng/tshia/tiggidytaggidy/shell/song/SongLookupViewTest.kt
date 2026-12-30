@@ -21,6 +21,7 @@ class SongLookupViewTest : SongLookupCases() {
             unanswered = { "$it did not answer, so the rest may be missing." },
             nothing = "No encore: nothing new to suggest.",
             noNetwork = "There is no network, so nothing was looked up.",
+            genreService = "MusicBrainz genres",
             noAnswer = { "$it did not answer. Try again later." },
             busy =
                 "The app is working on other songs right now. Try again in a moment. Nothing was changed.",
