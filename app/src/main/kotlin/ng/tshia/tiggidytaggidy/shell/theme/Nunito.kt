@@ -19,15 +19,20 @@ internal val NunitoWeights: List<Int> =
 
 /**
  * How thick the app's texts are drawn (SPEC-rounder-font 5): every weight the screens ask for,
- * [shift] further along the font's axis, so titles stay thicker than the text below them.
+ * moved along the font's axis so that titles stay thicker than the text below them.
  */
-enum class TextThickness(internal val shift: Int) {
-    LIGHT(-100),
-    MEDIUM(0),
-    BOLD(100);
+enum class TextThickness(drawn: (Int) -> Int) {
+    LIGHT({ it - 100 }),
+    MEDIUM({ it }),
+
+    /**
+     * 200 more for plain text (400), because the font hardly grows up to 500; evenly less from
+     * there to 100 more for the heaviest title (850), because the axis ends at 1000.
+     */
+    BOLD({ it + 200 - (it - 400) * 100 / 450 });
 
     /** The app's font, Nunito, in this thickness. */
-    val family: FontFamily = FontFamily(NunitoWeights.map { nunito(it, it + shift) })
+    val family: FontFamily = FontFamily(NunitoWeights.map { nunito(it, drawn(it)) })
 
     companion object {
         /** The thickness before the owner chooses one. */
