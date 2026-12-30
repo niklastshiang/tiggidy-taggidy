@@ -57,6 +57,8 @@ Release 12 (owner, 2026-12-28; in work): one new module, `duplicates`. `SPEC-rou
 
 Release 13.0 (owner, 2026-12-29 and 2026-12-30; in work): `SPEC-work-offline.md` (`library`, `pipeline`, `app-shell`): what needs no internet does not wait for Wi-Fi; only the lookups do. `SPEC-studio-view.md` (`app-shell`, `pipeline`): a tap on the status card shows what is happening: the song in hand with its steps, what comes next, what is missing. `SPEC-pull-to-start.md` (`app-shell`): pulling the songs down starts "Work on songs now". `SPEC-models-mobile.md` (`models`, `app-shell`, `library`): the models may be downloaded on mobile data, when the owner turns that on. `SPEC-folders.md` (`library`, `app-shell`): a folder counts with everything in it, two switches and a list of exceptions, and a folder can be taken in inside a left-out one. `SPEC-song-status.md` (`app-shell`): a sign instead of "Meets the bar", and grey until the quality is measured.
 
+Release 14 (owner, 2026-12-30; in work): `SPEC-rounder-font.md` 6 (`app-shell`): each button of the text thickness shows "Aa" in its own thickness.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner
