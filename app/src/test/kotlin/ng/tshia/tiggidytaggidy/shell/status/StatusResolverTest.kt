@@ -435,7 +435,7 @@ class StatusResolverTest {
             quiet.copy(
                 doors = Value(Doors(listOf("MusicBrainz"), 0, 3)),
                 nextLookAt = now + 1_154 * 60_000L,
-                nextAskAt = now + 15 * 60_000L,
+                retryAt = now + 15 * 60_000L,
             )
         assertEquals(
             AsksAgain.InMinutes(15),

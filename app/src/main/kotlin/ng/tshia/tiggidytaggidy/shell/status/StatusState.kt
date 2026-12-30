@@ -85,12 +85,13 @@ data class StatusFacts(
     val lastLooked: Known<Long?>,
     /** The next time of the periodic job, when it is enqueued; null when none is said. */
     val nextLookAt: Long? = null,
-    /**
-     * The next time a run asks a service that did not answer again: the retry that waits at the
-     * charger, when that comes before [nextLookAt] and the phone is plugged in; else that one.
-     */
-    val nextAskAt: Long? = nextLookAt,
-)
+    /** The time of the retry that waits at the charger, while the phone is plugged in. */
+    val retryAt: Long? = null,
+) {
+    /** The next time a run asks a service that did not answer again: whichever comes first. */
+    val nextAskAt: Long?
+        get() = listOfNotNull(nextLookAt, retryAt).minOrNull()
+}
 
 /**
  * The outside services that did not answer ([closed]: their names, in the order of the services),

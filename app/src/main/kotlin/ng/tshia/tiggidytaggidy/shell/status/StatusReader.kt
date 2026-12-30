@@ -157,7 +157,7 @@ class StatusReader(private val sources: StatusSources) {
             continuationWaits = continuation,
             lastLooked = known { sources.lastLooked() },
             nextLookAt = next,
-            nextAskAt = listOfNotNull(next, retry).minOrNull(),
+            retryAt = retry,
         )
     }
 
