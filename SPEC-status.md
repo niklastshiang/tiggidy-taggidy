@@ -231,6 +231,7 @@ Seen on the phone: the row of a run the owner started said "Kein weiterer Lauf g
 
 1. **The dialog of "Work on songs now"** is built by `syncLines(state, lowWithoutCharger, charging)` (a pure function, table in `SyncDialogLinesTest`): the 10-minute cost only when songs wait for timing (`waitingForAlignment > 0`); the line that BPM and the quality check run only while the phone charges only while it is **not** charging ([charging] is read when the dialog opens, `readPluggedIn`); the stop line says "the app" ("Die App hört auf"); at or under the floor without the charger the floor line replaces the stop line (as before).
 2. The services list shows "MusicBrainz genres" as "MusicBrainz-Genres" in German (`status_service_musicbrainz_genres`), also in a journal row's closed doors; other service names are proper names.
+   The card of state 7 and a song's own lookup say it too (2026-12-30: the card on the phone had the English name).
 3. Settings, Setup list: the state under a requirement says "On"/"Off", "Unrestricted"/"Optimised" for the network and the battery, not the name again (`requirementState`); the setup step screen keeps "Network: off".
 4. A row's tail for a low sound quality: "· sound quality low" / "· Klangqualität niedrig". The song screen's suggestion footer is two plain sentences (`song_sugg_foot`). Claude's choice, listed in `docs/wording.md` ("Review fix F14").
 

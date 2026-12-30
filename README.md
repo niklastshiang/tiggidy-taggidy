@@ -190,6 +190,9 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 13.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build, without and at the charger:
+  folders, pulling to start, the look into the studio, timing, the measurements, the models' download, songs waiting for a network, the largest letters and dark
+  mode. It worked on test files only. Not tried: real mobile data, flight mode, TalkBack, and the update from release 12.
 - **Release 12.1 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30: the signed APK installed over release 12.0, and the three
   weights of the text on five screens, in German and in the light look. Not tried: the dark look, large letters, the suggestions and the log.
 - **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
@@ -279,6 +282,9 @@ Read this before you install it.
 
 - With the largest letters the word for the track number can break in the middle in the song view.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
+- On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
+- For a file whose format cannot be measured, Opus say, the look into the studio says "nothing found".
+- "What the marks mean" closes when the look is changed between light and dark, or the size of the letters, while it is open.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
 - A song that arrives while the app is closed waits until you open the app, on systems that block the request
   (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
