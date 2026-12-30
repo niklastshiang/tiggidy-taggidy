@@ -93,7 +93,10 @@ sheets (owner, 2026-12-03; backlog).
 14. **Rows that change place** when the owner toggles the filter or the fold move with
     `Modifier.animateItem()` (no experimental annotation in foundation 1.13.0, seen in the
     artifact), for 700 ms after the tap. A rebuild from the background places rows without
-    animation (7): the placement is then a snap.
+    animation (7): the placement is then a snap. Since release 14 they move with the default
+    effects spring, an exception to 7's "spatial for bounds": the spatial one took 325 ms to 99 %
+    of the way and went beyond it, this one takes 165 ms and does not (computed from the two
+    springs; the owner found the opening of a week a little too long, 2026-12-30).
 
 ### The song view
 
