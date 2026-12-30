@@ -1,0 +1,11 @@
+# Implementation Plan: release 13.0
+
+Nothing of it goes to `main` before release 12.1 and the owner's yes. The other parts of release 13 have this file on their own branches (#21, #27, #28); the files become one when the branches do.
+
+## Work without Wi-Fi (`SPEC-work-offline.md`)
+
+- [x] **pipeline-55**: the requests ask whether they may use the network; a song whose request waited (rules 2, 3, 5).
+- [x] **library-92**: the runs wait for no network, the state `WAITING_FOR_NETWORK`, the run for the lookups, the jobs of an older version (rules 1, 3, 4, 8).
+- [x] **app-shell-189**: the second switch with the backup, the status card and the details, the texts in eleven languages (rules 6, 7).
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

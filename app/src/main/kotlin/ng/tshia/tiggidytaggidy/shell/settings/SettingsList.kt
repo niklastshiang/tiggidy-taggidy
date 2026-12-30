@@ -333,6 +333,19 @@ private val workSettings: List<Setting>
                 R.string.find_metered,
                 listOf(R.string.settings_work_metered_on, R.string.settings_work_metered_off),
             ),
+            Setting(
+                SettingsPlace.WORK,
+                R.string.settings_lookups_metered,
+                Control.Toggle({ it.lookupsMetered }, { it.lookupsMetered }) {
+                    if (it.lookupsMetered) R.string.settings_lookups_metered_on
+                    else R.string.settings_lookups_metered_off
+                },
+                R.string.find_metered,
+                listOf(
+                    R.string.settings_lookups_metered_on,
+                    R.string.settings_lookups_metered_off,
+                ),
+            ),
         )
 
 private val lookSettings: List<Setting>

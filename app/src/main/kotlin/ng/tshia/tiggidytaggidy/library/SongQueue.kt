@@ -24,6 +24,12 @@ enum class QueueState {
      * a value of the existing text column, so it needs no new column and no version step.
      */
     WAITING_FOR_GRANT,
+
+    /**
+     * The song was worked on as far as it goes, and only a lookup is left that waits for a network
+     * it may use (SPEC-work-offline 3). A value of the same text column.
+     */
+    WAITING_FOR_NETWORK,
 }
 
 /**
@@ -250,6 +256,48 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             }
 
     /**
+     * Keeps the songs at [uris] that are done or skipped as waiting for a network: only a lookup is
+     * due for them, and it may not be made now (SPEC-work-offline 3). Any other row stays.
+     */
+    fun waitForNetwork(uris: Collection<Uri>) {
+        val row = ContentValues()
+        row.put("state", QueueState.WAITING_FOR_NETWORK.name)
+        db.writableDatabase.transaction {
+            for (uri in uris) {
+                update(
+                    "songs",
+                    row,
+                    "uri = ? AND state IN (?, ?)",
+                    arrayOf(uri.toString(), QueueState.DONE.name, QueueState.SKIPPED.name),
+                )
+            }
+        }
+    }
+
+    /**
+     * Puts the songs that wait for a network back in the queue: all of them, or with [only] those
+     * among it. Rows in any other state stay as they are.
+     */
+    fun returnFromNetwork(only: Collection<Uri>? = null) {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        val waiting = QueueState.WAITING_FOR_NETWORK.name
+        db.writableDatabase.transaction {
+            if (only == null) {
+                update("songs", row, "state = ?", arrayOf(waiting))
+            } else {
+                for (uri in only) {
+                    update("songs", row, "uri = ? AND state = ?", arrayOf(uri.toString(), waiting))
+                }
+            }
+        }
+    }
+
+    /** The songs that wait for a network, with the filter of [next]. */
+    fun networkWaitingUris(includeBacklog: Boolean = true): Set<Uri> =
+        urisIn(QueueState.WAITING_FOR_NETWORK, includeBacklog)
+
+    /**
      * Deletes [song] from the queue, and `pipeline`'s memory of it; its state and origin then read
      * as null.
      */
@@ -454,11 +502,14 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * a run for the charger would try (SPEC-status 5).
      */
     fun queuedWork(includeBacklog: Boolean = true): Set<Uri> =
+        urisIn(QueueState.QUEUED, includeBacklog)
+
+    private fun urisIn(state: QueueState, includeBacklog: Boolean): Set<Uri> =
         db.readableDatabase
             .rawQuery(
                 "SELECT uri FROM songs WHERE state = ? AND (origin = ? OR ? = '1')",
                 arrayOf(
-                    QueueState.QUEUED.name,
+                    state.name,
                     Origin.NEW.name,
                     if (includeBacklog) "1" else "0",
                 ),
@@ -580,7 +631,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             again.put("state", QueueState.QUEUED.name)
             // A song that waits for a grant is a new song when its file changed from outside
             // (SPEC-write-grants, "Who can change what"); the app's own write left the kept
-            // stamp, which changes nothing, as for a done song.
+            // stamp, which changes nothing, as for a done song. So is one that waits for a network.
             // IS NOT compares with NULL as a value: a row without a kept stamp is queued again.
             val unlessOwn =
                 if (current == null) ""
@@ -592,6 +643,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                     song.uri.toString(),
                     QueueState.DONE.name,
                     QueueState.WAITING_FOR_GRANT.name,
+                    QueueState.WAITING_FOR_NETWORK.name,
                     current?.size?.toString(),
                     current?.dateModified?.toString(),
                     current?.generationModified?.toString(),
@@ -599,7 +651,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             writable.update(
                 "songs",
                 again,
-                "uri = ? AND state IN (?, ?)$unlessOwn",
+                "uri = ? AND state IN (?, ?, ?)$unlessOwn",
                 args.toTypedArray(),
             )
         }

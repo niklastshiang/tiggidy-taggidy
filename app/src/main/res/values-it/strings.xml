@@ -346,9 +346,15 @@
     </plurals>
     <string name="status_network_title">Si riprende con una rete senza limiti di dati</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d brano aspetta. L’app continua appena c’è il Wi-Fi.</item>
-        <item quantity="many">%1$d brani aspettano. L’app continua appena c’è il Wi-Fi.</item>
-        <item quantity="other">%1$d brani aspettano. L’app continua appena c’è il Wi-Fi.</item>
+        <item quantity="one">%1$d brano aspetta testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+        <item quantity="many">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+        <item quantity="other">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena c’è il Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Si riprende con Internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d brano aspetta testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
+        <item quantity="many">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
+        <item quantity="other">%1$d brani aspettano testo, tag o copertina. L’app li cerca appena il telefono è online.</item>
     </plurals>
     <string name="status_both_title">Si riprende con il caricabatterie e una rete senza limiti di dati</string>
     <string name="status_done_title">Tutto intonato</string>
@@ -1043,6 +1049,9 @@
     <string name="settings_work_metered">“Elabora ora” può usare i dati mobili</string>
     <string name="settings_work_metered_off">Disattivato: le ricerche aspettano una rete senza limiti di dati.</string>
     <string name="settings_work_metered_on">Attivato: le ricerche di quella passata possono usare una rete con limiti di dati.</string>
+    <string name="settings_lookups_metered">Le ricerche automatiche possono usare i dati mobili</string>
+    <string name="settings_lookups_metered_off">Disattivato: quando parte da sola, l’app cerca solo su una rete senza limiti di dati.</string>
+    <string name="settings_lookups_metered_on">Attivato: testi, tag e copertine si cercano anche con i dati mobili.</string>
     <string name="settings_models_title">Modelli per i testi</string>
     <string name="settings_model_aligner">Sincronizzazione (MMS)</string>
     <string name="settings_model_separation">Separazione della voce (HTD_16k)</string>
@@ -1114,6 +1123,7 @@
     <string name="status_details_job_periodic">Controllo regolare</string>
     <string name="status_details_job_follow_up">Proseguimento</string>
     <string name="status_details_job_charging">Passata durante la carica</string>
+    <string name="status_details_job_lookups">Passata per le ricerche</string>
     <string name="status_details_job_not_queued">Niente in programma</string>
     <string name="status_details_job_enqueued">In attesa di partire</string>
     <string name="status_details_job_running">In corso</string>
@@ -1156,6 +1166,7 @@
     <string name="status_details_row_manual">Avviata da te</string>
     <string name="status_details_row_follow_up">Passata successiva in programma</string>
     <string name="status_details_row_charging">Passata durante la carica in programma</string>
+    <string name="status_details_row_lookups">Passata per le ricerche in programma</string>
     <string name="status_details_why_plugged">Nessuna passata in programma per la carica: il telefono è già in carica e la passata regolare avviene comunque.</string>
     <string name="status_details_why_nothing">Non serve un’altra passata: non resta niente da fare.</string>
     <string name="status_details_why_manual">Nessun’altra passata in programma: questa l’hai avviata tu.</string>

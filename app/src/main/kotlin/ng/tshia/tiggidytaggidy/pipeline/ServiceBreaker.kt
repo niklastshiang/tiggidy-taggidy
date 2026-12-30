@@ -35,14 +35,27 @@ enum class Service(val label: String) {
  *
  * The failure is the service's, not the song's: nothing is remembered in a song's memory for it.
  * [now] is a monotonic clock in milliseconds.
+ *
+ * In front of all doors stands the job's network rule, [mayAsk] (SPEC-work-offline 2), asked for
+ * every request: while it says no, nothing is asked and the answer's reason ends in
+ * [WAITS_FOR_NETWORK]. That is no failure of a service, so no door counts it. Null: no rule (what
+ * the owner asks for by hand).
  */
-class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_PER_MS }) {
+class ServiceBreaker(
+    private val mayAsk: (() -> Boolean)? = null,
+    private val now: () -> Long = { System.nanoTime() / NANOS_PER_MS },
+) {
     private class Door {
         var failures = 0
         var closedUntil: Long? = null
         var probing = false
         var reason = ""
     }
+
+    /** The system says there is a network, but no host can be reached: over with [reset]. */
+    @Volatile private var nothingReached = false
+
+    private fun waitsForNetwork(): Boolean = mayAsk != null && (nothingReached || !mayAsk.invoke())
 
     private val doors = EnumMap<Service, Door>(Service::class.java)
 
@@ -65,6 +78,7 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
     /** A new run begins: a closed door lets one probe through at once. */
     @Synchronized
     fun reset() {
+        nothingReached = false
         for (door in doors.values) {
             if (door.closedUntil != null) door.closedUntil = now()
             door.failures = 0
@@ -82,6 +96,13 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
         val until = door.closedUntil ?: return null
         return if (now() < until || door.probing) door.reason else null
     }
+
+    /**
+     * Why a request to [service] would not be made now: the network rule says no, or its door is
+     * closed ([reasonClosed]); null when it would.
+     */
+    fun reasonNotAsked(service: Service): String? =
+        if (waitsForNetwork()) WAITS_FOR_NETWORK else reasonClosed(service)
 
     /**
      * How long [service] stays closed until its next probe is due, in milliseconds; 0 while a probe
@@ -105,7 +126,7 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
      * reason when it is no answer, null when it is one). A failure is named in its reason
      * ("MusicBrainz: HTTP 503": the service and the status, and nothing a client wrote beyond that:
      * [safeReason]), [makeFailure] builds the answer for it; a service that is closed is answered
-     * the same way without a request.
+     * the same way without a request, and so is every service while the network rule says no.
      */
     fun <T> guard(
         service: Service,
@@ -113,6 +134,7 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
         makeFailure: (String) -> T,
         ask: () -> T,
     ): T {
+        if (waitsForNetwork()) return makeFailure("${service.label}: $WAITS_FOR_NETWORK")
         enter(service)?.let {
             return makeFailure("${service.label}: not asked again for now ($it)")
         }
@@ -129,7 +151,16 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
             return answer
         }
         val safe = safeReason(raw)
-        failed(service, kindOf(raw), safe)
+        val kind = kindOf(raw)
+        if (mayAsk != null && raw.startsWith("network:") && kind != Kind.IGNORED) {
+            // The network went while the request was under way, or was none: not the service's.
+            if (kind == Kind.NO_NETWORK) nothingReached = true
+            if (waitsForNetwork()) {
+                left(service)
+                return makeFailure("${service.label}: $WAITS_FOR_NETWORK")
+            }
+        }
+        failed(service, kind, safe)
         return makeFailure("${service.label}: $safe")
     }
 
@@ -198,6 +229,12 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
 
         /** What [safeReason] says of a failure for want of any network (no host to be found). */
         const val NO_CONNECTION = "network: no connection"
+
+        /** How the reason of a request ends that was not made for want of a network it may use. */
+        const val WAITS_FOR_NETWORK = "waits for a network"
+
+        /** Whether [reason] is that of a request that waits for a network. */
+        fun isNetworkWait(reason: String?): Boolean = reason?.endsWith(WAITS_FOR_NETWORK) == true
 
         private const val IN_A_ROW = 3
 

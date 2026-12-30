@@ -324,8 +324,13 @@
     </plurals>
     <string name="status_network_title">Veri sınırı olmayan ağda devam edecek</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
-        <item quantity="other">%1$d şarkı bekliyor. Uygulama Wi-Fi gelir gelmez devam eder.</item>
+        <item quantity="one">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama Wi-Fi gelir gelmez bunları arar.</item>
+        <item quantity="other">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama Wi-Fi gelir gelmez bunları arar.</item>
+    </plurals>
+    <string name="status_offline_title">İnternet gelince devam edecek</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama telefon çevrimiçi olur olmaz bunları arar.</item>
+        <item quantity="other">%1$d şarkı söz, etiket veya kapak bekliyor. Uygulama telefon çevrimiçi olur olmaz bunları arar.</item>
     </plurals>
     <string name="status_both_title">Şarjda ve veri sınırı olmayan ağda devam edecek</string>
     <string name="status_done_title">Her şey akortlu</string>
@@ -980,6 +985,9 @@
     <string name="settings_work_metered">“Şimdi işle” mobil veri kullanabilir</string>
     <string name="settings_work_metered_off">Kapalı: aramalar veri sınırı olmayan ağı bekler.</string>
     <string name="settings_work_metered_on">Açık: o çalışmadaki aramalar veri sınırı olan ağı kullanabilir.</string>
+    <string name="settings_lookups_metered">Otomatik aramalar mobil veri kullanabilir</string>
+    <string name="settings_lookups_metered_off">Kapalı: uygulama kendiliğinden başladığında yalnızca veri sınırı olmayan ağda arar.</string>
+    <string name="settings_lookups_metered_on">Açık: sözler, etiketler ve kapaklar mobil veriyle de aranır.</string>
     <string name="settings_models_title">Söz modelleri</string>
     <string name="settings_model_aligner">Eşzamanlama (MMS)</string>
     <string name="settings_model_separation">Vokal ayırma (HTD_16k)</string>
@@ -1051,6 +1059,7 @@
     <string name="status_details_job_periodic">Düzenli kontrol</string>
     <string name="status_details_job_follow_up">Devamı</string>
     <string name="status_details_job_charging">Şarj çalışması</string>
+    <string name="status_details_job_lookups">Arama çalışması</string>
     <string name="status_details_job_not_queued">Planlanan yok</string>
     <string name="status_details_job_enqueued">Başlamayı bekliyor</string>
     <string name="status_details_job_running">Şu anda çalışıyor</string>
@@ -1092,6 +1101,7 @@
     <string name="status_details_row_manual">Sen başlattın</string>
     <string name="status_details_row_follow_up">Devam çalışması planlandı</string>
     <string name="status_details_row_charging">Şarj çalışması planlandı</string>
+    <string name="status_details_row_lookups">Arama çalışması planlandı</string>
     <string name="status_details_why_plugged">Şarj çalışması planlanmadı: telefon zaten şarj oluyor ve düzenli çalışma nasılsa geliyor.</string>
     <string name="status_details_why_nothing">Başka çalışma gerekmiyor: yapılacak bir şey kalmadı.</string>
     <string name="status_details_why_manual">Başka çalışma planlanmadı: bunu sen başlattın.</string>

@@ -48,6 +48,8 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "charger" to StatusCardState.WaitingForCharger(729, alsoNetwork = false),
             "charger-network" to StatusCardState.WaitingForCharger(729, alsoNetwork = true),
             "network" to StatusCardState.WaitingForNetwork(1),
+            "network-tap" to StatusCardState.WaitingForNetwork(729, tapHelps = true),
+            "offline" to StatusCardState.WaitingForNetwork(729, offline = true),
             "cannot-tell" to StatusCardState.CannotTell,
             "low-battery" to StatusCardState.StoppedAtLowBattery(18, 729),
             "silent" to

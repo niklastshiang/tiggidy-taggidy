@@ -172,18 +172,28 @@ class Pipeline(
         // The song ends skipped and nothing is remembered, so the job's follow-up for the charger
         // is told by this (no network at all is the queue's matter: the song is not ready).
         lyrics.later
-            ?.takeUnless { it.endsWith(ServiceBreaker.NO_CONNECTION) }
+            ?.takeUnless {
+                it.endsWith(ServiceBreaker.NO_CONNECTION) || ServiceBreaker.isNetworkWait(it)
+            }
             ?.let { lyricsLater.add(song.uri) }
+        // A request that waits for a network keeps the song waiting for it, whatever else was found
+        // and written (SPEC-work-offline 3).
+        val waits =
+            ServiceBreaker.isNetworkWait(lyrics.later) ||
+                ServiceBreaker.isNetworkWait(found.dueLater)
         if (lyrics.lines == null && write == null && names == null) {
             // No network at all is no failure of a service: the song is not ready, as before, and
             // the run ends as it did (LibraryRun).
             return when {
+                waits -> SinkResult.WAITS_FOR_NETWORK
                 later == null -> lyrics.result
                 later.endsWith(ServiceBreaker.NO_CONNECTION) -> SinkResult.NOT_READY
                 else -> SinkResult.SKIPPED
             }
         }
-        return write(song, stamp, lyrics, write, names)
+        val written = write(song, stamp, lyrics, write, names)
+        val ended = written == SinkResult.DONE || written == SinkResult.SKIPPED
+        return if (waits && ended) SinkResult.WAITS_FOR_NETWORK else written
     }
 
     /** What the extras find for [song]; nothing when none of their items is to be filled. */

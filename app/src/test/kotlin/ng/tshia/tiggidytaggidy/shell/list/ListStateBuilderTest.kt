@@ -601,6 +601,8 @@ class ListStateBuilderTest {
         assertFalse(builder.build(input(songs)).manualMetered)
         val metered = SettingsSnapshot(manualMetered = true)
         assertTrue(builder.build(input(songs, settings = metered)).manualMetered)
+        val always = SettingsSnapshot(lookupsMetered = true)
+        assertTrue(builder.build(input(songs, settings = always)).manualMetered)
     }
 
     private fun missing(step: SetupStep) = StepStatus(step, false, Fix.AppSettings)

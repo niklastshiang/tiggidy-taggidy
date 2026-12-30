@@ -13,9 +13,10 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 /**
  * How many songs have work left that only a charger lets go on (SPEC-status 5 and 7): the one
  * summary the status card counts with, the groups of [workLeft] (queued and set aside, to align or
- * check, tempo, loudness, quality, genre and mood). A song that is in several groups counts once; a
- * song that waits for the app's write grant counts in none (SPEC-write-grants 3). A group that
- * cannot be read throws: the caller takes that as an unknown fact.
+ * check, tempo, loudness, quality, genre and mood) and those that wait for a network. A song that
+ * is in several groups counts once; a song that waits for the app's write grant counts in none
+ * (SPEC-write-grants 3). A group that cannot be read throws: the caller takes that as an unknown
+ * fact.
  */
 fun songsWithWorkLeft(context: Context, db: QueueDatabase): Int {
     val backlog = existingSongsStore(context).workOnExisting
@@ -23,6 +24,7 @@ fun songsWithWorkLeft(context: Context, db: QueueDatabase): Int {
     val asleep = queue.waitingUris()
     val memory = PipelineMemory(db)
     val songs = HashSet(queue.queuedWork(backlog))
+    songs += queue.networkWaitingUris(backlog)
     if (settingsStore(context).lyricsWanted) {
         val canWrite = canWriteNow(context)
         memory.waiting(backlog).filter { canWrite(it.song) }.mapTo(songs) { it.song.uri }

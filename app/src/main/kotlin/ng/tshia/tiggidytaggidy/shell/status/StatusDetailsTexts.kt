@@ -126,6 +126,7 @@ private class DetailTexts(
                 LibraryScheduler.TRIGGER_WORK -> R.string.status_details_job_trigger
                 LibraryScheduler.PERIODIC_WORK -> R.string.status_details_job_periodic
                 LibraryScheduler.FOLLOW_UP_WORK -> R.string.status_details_job_follow_up
+                LibraryScheduler.LOOKUPS_WORK -> R.string.status_details_job_lookups
                 else -> R.string.status_details_job_charging
             }
         val shown = job.shown
@@ -194,6 +195,7 @@ private class DetailTexts(
         when (row.followUp) {
             JournalFollowUp.FOLLOW_UP -> parts += s(R.string.status_details_row_follow_up)
             JournalFollowUp.CHARGING -> parts += s(R.string.status_details_row_charging)
+            JournalFollowUp.NETWORK -> parts += s(R.string.status_details_row_lookups)
             JournalFollowUp.NONE -> Unit
         }
         if (row.closed.isNotEmpty()) {

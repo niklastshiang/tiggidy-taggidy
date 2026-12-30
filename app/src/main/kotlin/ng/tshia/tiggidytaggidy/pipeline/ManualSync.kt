@@ -119,24 +119,20 @@ private fun songsToHear(
 /**
  * The owner's "Synchronise now" (SPEC-app-shell, *The list*; SPEC-pipeline, *The service's loop*).
  * The manual run is a state that lives in two places and nowhere else: the one-time run of the job
- * ([LibraryScheduler.enqueueManual], its own network rules stay), whose step after the run may
- * start the alignment service unplugged, and the service's start intent, which tells its loop to go
- * on unplugged until the charge is low. Both end by themselves, the service with its loop, the work
- * request with the work; nothing is stored, so no restart can leave it on. The alignment of the
- * songs that already wait starts at once, without waiting for the job's network.
+ * ([LibraryScheduler.enqueueManual]; only its lookups wait for a network), whose step after the run
+ * may start the alignment service unplugged, and the service's start intent, which tells its loop
+ * to go on unplugged until the charge is low. Both end by themselves, the service with its loop,
+ * the work request with the work; nothing is stored, so no restart can leave it on. The alignment
+ * of the songs that already wait starts at once, without waiting for the job.
  */
-class ManualSync(
-    private val scheduler: LibraryScheduler,
-    private val alignment: AfterRun,
-    private val meteredAllowed: () -> Boolean = { false },
-) {
+class ManualSync(private val scheduler: LibraryScheduler, private val alignment: AfterRun) {
     /**
      * Starts the run. [AfterRun] may touch the database, so call this off the main thread. Songs
      * that get their text from this run's lookups are aligned too: the service reads the memory
      * before every song, and the job's own step starts it again if it has already ended.
      */
     fun start() {
-        scheduler.enqueueManual(anyNetwork = meteredAllowed())
+        scheduler.enqueueManual()
         alignment.run(manual = true)
     }
 
@@ -146,8 +142,6 @@ class ManualSync(
             ManualSync(
                 LibraryScheduler(WorkManager.getInstance(context)),
                 alignmentStep(context, memory),
-            ) {
-                settingsStore(context).manualMetered
-            }
+            )
     }
 }

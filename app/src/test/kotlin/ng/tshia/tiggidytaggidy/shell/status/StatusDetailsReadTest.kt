@@ -3,12 +3,10 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
-import androidx.work.Configuration
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.JournalCounts
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
@@ -17,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.RequestReach
 import ng.tshia.tiggidytaggidy.pipeline.Service
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
@@ -46,9 +45,7 @@ class StatusDetailsReadTest {
 
     @Before
     fun start() {
-        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
     }
 
     @After
@@ -62,6 +59,7 @@ class StatusDetailsReadTest {
             LibraryScheduler.FOLLOW_UP_WORK,
             LibraryScheduler.CHARGING_WORK,
             LibraryScheduler.PERIODIC_WORK,
+            LibraryScheduler.LOOKUPS_WORK,
         )
 
     private fun enqueued() = works.flatMap { manager.getWorkInfosForUniqueWork(it).get() }
@@ -102,7 +100,7 @@ class StatusDetailsReadTest {
         assertEquals(songs, queue.all())
         assertEquals(before, filesOf(context.filesDir) + filesOf(context.cacheDir))
         assertEquals(Value(1), details.workLeft)
-        assertEquals(4, details.jobs.size)
+        assertEquals(5, details.jobs.size)
     }
 
     @Test
@@ -158,6 +156,7 @@ class StatusDetailsReadTest {
 
     @Test
     fun aClosedDoorIsClosedWithItsSafeReasonAndTheOthersAreOpen() {
+        ServiceDoors.shared.network.connect({ RequestReach.UNMETERED })
         ServiceDoors.shared.breaker.guard<String?>(Service.LRCLIB, { it }, { it }) {
             "HTTP 503 for https://lrclib.net/api/get?track_name=Secret+Title"
         }

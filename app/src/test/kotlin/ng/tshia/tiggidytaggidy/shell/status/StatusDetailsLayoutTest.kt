@@ -82,10 +82,15 @@ abstract class StatusDetailsLayoutBase(private val lang: String) {
                     JobDetail(
                         LibraryScheduler.FOLLOW_UP_WORK,
                         Value(JobShown.ENQUEUED),
-                        Value(listOf(JobWait.NETWORK)),
+                        Value(emptyList()),
                     ),
                     JobDetail(
                         LibraryScheduler.CHARGING_WORK,
+                        Value(JobShown.ENQUEUED),
+                        Value(listOf(JobWait.CHARGER)),
+                    ),
+                    JobDetail(
+                        LibraryScheduler.LOOKUPS_WORK,
                         Value(JobShown.ENQUEUED),
                         Value(listOf(JobWait.CHARGER, JobWait.NETWORK)),
                     ),
@@ -174,6 +179,7 @@ abstract class StatusDetailsLayoutBase(private val lang: String) {
                     LibraryScheduler.PERIODIC_WORK,
                     LibraryScheduler.FOLLOW_UP_WORK,
                     LibraryScheduler.CHARGING_WORK,
+                    LibraryScheduler.LOOKUPS_WORK,
                 )
                 .map { JobDetail(it, Unknown, Unknown) },
             Unknown,

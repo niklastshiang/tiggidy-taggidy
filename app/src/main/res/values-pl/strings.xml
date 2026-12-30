@@ -368,10 +368,17 @@
     </plurals>
     <string name="status_network_title">Ciąg dalszy w sieci bez limitu danych</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d utwór czeka. Aplikacja ruszy dalej, gdy będzie Wi-Fi.</item>
-        <item quantity="few">%1$d utwory czekają. Aplikacja ruszy dalej, gdy będzie Wi-Fi.</item>
-        <item quantity="many">%1$d utworów czeka. Aplikacja ruszy dalej, gdy będzie Wi-Fi.</item>
-        <item quantity="other">%1$d utworów czeka. Aplikacja ruszy dalej, gdy będzie Wi-Fi.</item>
+        <item quantity="one">%1$d utwór czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy będzie Wi-Fi.</item>
+        <item quantity="few">%1$d utwory czekają na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy będzie Wi-Fi.</item>
+        <item quantity="many">%1$d utworów czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy będzie Wi-Fi.</item>
+        <item quantity="other">%1$d utworów czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy będzie Wi-Fi.</item>
+    </plurals>
+    <string name="status_offline_title">Ciąg dalszy z internetem</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d utwór czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy telefon będzie online.</item>
+        <item quantity="few">%1$d utwory czekają na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy telefon będzie online.</item>
+        <item quantity="many">%1$d utworów czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy telefon będzie online.</item>
+        <item quantity="other">%1$d utworów czeka na tekst, tagi lub okładkę. Aplikacja poszuka ich, gdy telefon będzie online.</item>
     </plurals>
     <string name="status_both_title">Ciąg dalszy przy ładowarce i w sieci bez limitu danych</string>
     <string name="status_done_title">Wszystko gra</string>
@@ -1106,6 +1113,9 @@
     <string name="settings_work_metered">„Przetwórz teraz” może używać danych komórkowych</string>
     <string name="settings_work_metered_off">Wyłączone: wyszukiwanie czeka na sieć bez limitu danych.</string>
     <string name="settings_work_metered_on">Włączone: wyszukiwanie w tym przebiegu może używać sieci z limitem danych.</string>
+    <string name="settings_lookups_metered">Automatyczne wyszukiwanie może używać danych komórkowych</string>
+    <string name="settings_lookups_metered_off">Wyłączone: gdy aplikacja rusza sama, szuka tylko w sieci bez limitu danych.</string>
+    <string name="settings_lookups_metered_on">Włączone: teksty, tagi i okładki są wyszukiwane także przez dane komórkowe.</string>
     <string name="settings_models_title">Modele tekstów</string>
     <string name="settings_model_aligner">Synchronizacja (MMS)</string>
     <string name="settings_model_separation">Oddzielanie wokalu (HTD_16k)</string>
@@ -1177,6 +1187,7 @@
     <string name="status_details_job_periodic">Regularne sprawdzanie</string>
     <string name="status_details_job_follow_up">Dalszy ciąg</string>
     <string name="status_details_job_charging">Przebieg przy ładowarce</string>
+    <string name="status_details_job_lookups">Przebieg dla wyszukiwania</string>
     <string name="status_details_job_not_queued">Nic nie zaplanowano</string>
     <string name="status_details_job_enqueued">Czeka na start</string>
     <string name="status_details_job_running">W toku</string>
@@ -1220,6 +1231,7 @@
     <string name="status_details_row_manual">Uruchomiono przez ciebie</string>
     <string name="status_details_row_follow_up">Zaplanowano kolejny przebieg</string>
     <string name="status_details_row_charging">Zaplanowano przebieg przy ładowarce</string>
+    <string name="status_details_row_lookups">Zaplanowano przebieg dla wyszukiwania</string>
     <string name="status_details_why_plugged">Nie zaplanowano przebiegu przy ładowarce: telefon już się ładuje, a regularny przebieg i tak się odbędzie.</string>
     <string name="status_details_why_nothing">Kolejny przebieg niepotrzebny: nie ma nic więcej do zrobienia.</string>
     <string name="status_details_why_manual">Nie zaplanowano kolejnego przebiegu: ten uruchomiono ręcznie.</string>

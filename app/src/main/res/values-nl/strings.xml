@@ -324,8 +324,13 @@
     </plurals>
     <string name="status_network_title">Verder op een netwerk zonder datalimiet</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d nummer wacht. De app gaat verder zodra er wifi is.</item>
-        <item quantity="other">%1$d nummers wachten. De app gaat verder zodra er wifi is.</item>
+        <item quantity="one">%1$d nummer wacht op songtekst, tags of hoes. De app zoekt ernaar zodra er wifi is.</item>
+        <item quantity="other">%1$d nummers wachten op songtekst, tags of hoes. De app zoekt ernaar zodra er wifi is.</item>
+    </plurals>
+    <string name="status_offline_title">Verder met internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d nummer wacht op songtekst, tags of hoes. De app zoekt ernaar zodra de telefoon online is.</item>
+        <item quantity="other">%1$d nummers wachten op songtekst, tags of hoes. De app zoekt ernaar zodra de telefoon online is.</item>
     </plurals>
     <string name="status_both_title">Verder aan de oplader en op een netwerk zonder datalimiet</string>
     <string name="status_done_title">Alles is gestemd</string>
@@ -980,6 +985,9 @@
     <string name="settings_work_metered">‘Nu bewerken’ mag mobiele data gebruiken</string>
     <string name="settings_work_metered_off">Uit: zoeken wacht op een netwerk zonder datalimiet.</string>
     <string name="settings_work_metered_on">Aan: zoeken in die ronde mag een netwerk met datalimiet gebruiken.</string>
+    <string name="settings_lookups_metered">Automatisch zoeken mag mobiele data gebruiken</string>
+    <string name="settings_lookups_metered_off">Uit: als de app zelf begint, zoekt die alleen op een netwerk zonder datalimiet.</string>
+    <string name="settings_lookups_metered_on">Aan: songteksten, tags en hoezen worden ook via mobiele data gezocht.</string>
     <string name="settings_models_title">Songtekstmodellen</string>
     <string name="settings_model_aligner">Synchronisatie (MMS)</string>
     <string name="settings_model_separation">Zang scheiden (HTD_16k)</string>
@@ -1051,6 +1059,7 @@
     <string name="status_details_job_periodic">Regelmatige controle</string>
     <string name="status_details_job_follow_up">Vervolg</string>
     <string name="status_details_job_charging">Ronde aan de oplader</string>
+    <string name="status_details_job_lookups">Ronde voor het zoeken</string>
     <string name="status_details_job_not_queued">Niets gepland</string>
     <string name="status_details_job_enqueued">Wacht op de start</string>
     <string name="status_details_job_running">Loopt nu</string>
@@ -1092,6 +1101,7 @@
     <string name="status_details_row_manual">Door jou gestart</string>
     <string name="status_details_row_follow_up">Vervolgronde gepland</string>
     <string name="status_details_row_charging">Ronde aan de oplader gepland</string>
+    <string name="status_details_row_lookups">Ronde voor het zoeken gepland</string>
     <string name="status_details_why_plugged">Geen ronde aan de oplader gepland: de telefoon laadt al op en de regelmatige ronde komt toch.</string>
     <string name="status_details_why_nothing">Geen volgende ronde nodig: er is niets meer te doen.</string>
     <string name="status_details_why_manual">Geen volgende ronde gepland: deze heb jij gestart.</string>

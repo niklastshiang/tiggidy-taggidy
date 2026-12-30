@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.backup.BackupStore
 import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
@@ -103,6 +104,7 @@ fun settingsController(
                         .cancel()
                     genreMood.delete()
                 },
+                followNetworkRule = { followNetworkRule(app) },
                 deleteUndo = undo::clear,
                 linker = linker,
                 device = linkDevice,

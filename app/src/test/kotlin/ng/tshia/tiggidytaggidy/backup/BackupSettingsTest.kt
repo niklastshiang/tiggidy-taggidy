@@ -50,6 +50,7 @@ class BackupSettingsTest {
             workOnExisting = !workOnExisting
             checkLyrics = true
             manualMetered = true
+            lookupsMetered = true
             newsWanted = false
             interval = CheckInterval.WEEK_1
             writeMode = WriteMode.MANUAL
@@ -126,5 +127,18 @@ class BackupSettingsTest {
             old.store.releaseMode()
             assertEquals(tapped, old.store.writeMode)
         }
+    }
+
+    @Test
+    fun aRestoredSwitchForMobileDataIsFollowedByTheRunThatWaits() {
+        var followed = 0
+        val settings = BackupSettings(new.store, { followed++ }) { new.store.interval = it }
+        settings.set("news", "false")
+        assertEquals(0, followed)
+        settings.set("mobile_data", "true")
+        settings.set("mobile_data_lookups", "true")
+        assertEquals(2, followed)
+        assertTrue(new.store.manualMetered)
+        assertTrue(new.store.lookupsMetered)
     }
 }

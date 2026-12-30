@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.models.lyricsModelUpkeep
 import ng.tshia.tiggidytaggidy.pipeline.differs
+import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
@@ -79,6 +80,7 @@ class TiggidyApp : Application(), Configuration.Provider {
                 } catch (e: Exception) {
                     Log.w("TiggidyApp", "restored settings could not be applied: $e", e)
                 }
+                followNetworkRule(this@TiggidyApp)
                 try {
                     catchUpRunAtStart(this@TiggidyApp, scheduler)
                 } catch (e: CancellationException) {

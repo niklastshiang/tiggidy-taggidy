@@ -324,8 +324,13 @@
     </plurals>
     <string name="status_network_title">Back on with a network without a data limit</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d song waits. The app goes on when Wi-Fi is there.</item>
-        <item quantity="other">%1$d songs wait. The app goes on when Wi-Fi is there.</item>
+        <item quantity="one">%1$d song waits for lyrics, tags or a cover. The app looks them up when Wi-Fi is there.</item>
+        <item quantity="other">%1$d songs wait for lyrics, tags or covers. The app looks them up when Wi-Fi is there.</item>
+    </plurals>
+    <string name="status_offline_title">Back on with the internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d song waits for lyrics, tags or a cover. The app looks them up when the phone is online.</item>
+        <item quantity="other">%1$d songs wait for lyrics, tags or covers. The app looks them up when the phone is online.</item>
     </plurals>
     <string name="status_both_title">Back on at the charger, with a network without a data limit</string>
     <string name="status_done_title">All in tune</string>
@@ -980,6 +985,9 @@
     <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
     <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
+    <string name="settings_lookups_metered">Automatic lookups may use mobile data</string>
+    <string name="settings_lookups_metered_off">Off: Runs the app starts itself look up only on a network without a data limit.</string>
+    <string name="settings_lookups_metered_on">On: Lyrics, tags and covers are looked up on mobile data too.</string>
     <string name="settings_models_title">Lyrics models</string>
     <string name="settings_model_aligner">Timing (MMS)</string>
     <string name="settings_model_separation">Vocal separation (HTD_16k)</string>
@@ -1051,6 +1059,7 @@
     <string name="status_details_job_periodic">Regular look</string>
     <string name="status_details_job_follow_up">Carrying on</string>
     <string name="status_details_job_charging">Run for the charger</string>
+    <string name="status_details_job_lookups">Run for the lookups</string>
     <string name="status_details_job_not_queued">Nothing planned</string>
     <string name="status_details_job_enqueued">Waiting to start</string>
     <string name="status_details_job_running">Running</string>
@@ -1092,6 +1101,7 @@
     <string name="status_details_row_manual">Started by you</string>
     <string name="status_details_row_follow_up">Follow-up run planned</string>
     <string name="status_details_row_charging">Run for the charger planned</string>
+    <string name="status_details_row_lookups">Run for the lookups planned</string>
     <string name="status_details_why_plugged">No run for charging planned: the phone is already charging, and the regular run comes anyway.</string>
     <string name="status_details_why_nothing">No follow-up run needed: nothing is left to do.</string>
     <string name="status_details_why_manual">No follow-up run planned: you started this run yourself.</string>

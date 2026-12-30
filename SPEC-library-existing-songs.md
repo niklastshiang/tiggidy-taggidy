@@ -27,7 +27,8 @@ the setup's requirements. SPEC-library already queues the existing songs once as
    ```
 3. **The first scan from the app:** `MediaIndex.refresh` can be called by `app-shell` while the app
    is open (the setup's last step), with the same rules as in the job; a run that starts meanwhile
-   waits for it (one refresh at a time, a lock in the process).
+   waits for it (one refresh at a time, a lock in the process). A run that is already at work does the
+   app's update between two songs (`SPEC-work-offline.md` 9).
 4. **The check interval** is set on `app-shell`'s settings screen; the debug screen's control goes.
    The values and the re-scheduling stay as in SPEC-library.
 

@@ -3,12 +3,8 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import androidx.work.Configuration
 import androidx.work.ExistingWorkPolicy
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
@@ -22,6 +18,7 @@ import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.identify.Recalled
@@ -149,9 +146,7 @@ class SongRetryTest {
         db = QueueDatabase(context, name)
         memory = PipelineMemory(db)
         queue = SongQueue(db)
-        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
         identities = IdentityMemory(db)
         covers = CoverMemory(db)
         tempos = TempoMemory(db)
@@ -216,7 +211,7 @@ class SongRetryTest {
         assertEquals(QueueState.QUEUED, queue.state(song))
         assertEquals(Origin.BACKLOG, queue.origin(song))
         val work = manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().single()
-        assertTrue(work.state == WorkInfo.State.ENQUEUED || work.state == WorkInfo.State.BLOCKED)
+        assertFalse(work.state.isFinished)
         val after = state()
         assertEquals(LyricsLine.Queued, after.lyrics.line)
         assertFalse(after.rememberedMisses)

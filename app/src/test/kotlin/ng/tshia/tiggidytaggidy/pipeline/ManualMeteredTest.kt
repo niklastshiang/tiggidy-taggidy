@@ -1,15 +1,11 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
-import androidx.work.Configuration
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
-import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.heldWorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -47,9 +43,9 @@ private fun meets(constraints: Constraints, net: Net): Boolean =
     }
 
 /**
- * "Work on songs now" on a network with a data limit (SPEC-status F6, SPEC-library, owner,
- * 2026-12-18): with the switch off the manual run's follow-up waits for a network without a data
- * limit, with it on it may use any network; the automatic jobs never change.
+ * "Work on songs now" and mobile data (SPEC-work-offline 4, 6; SPEC-status F6): the run starts
+ * without a network, and only the run for the lookups after it waits for one, for any when a switch
+ * allows it.
  */
 @RunWith(RobolectricTestRunner::class)
 class ManualMeteredTest {
@@ -67,11 +63,7 @@ class ManualMeteredTest {
     @Before
     fun setUp() {
         db = QueueDatabase(context, name)
-        WorkManagerTestInitHelper.initializeTestWorkManager(
-            context,
-            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
-        )
-        manager = WorkManager.getInstance(context)
+        manager = heldWorkManager(context)
     }
 
     @After
@@ -83,138 +75,95 @@ class ManualMeteredTest {
     private fun alignment() =
         AfterRun(BatteryCheck({ 0 }, { true }, quiet), { false }, { true }, {})
 
-    private fun constraintsOf(work: String) =
-        manager.getWorkInfosForUniqueWork(work).get().single().constraints
+    private fun waiting(work: String) =
+        manager.getWorkInfosForUniqueWork(work).get().single { !it.state.isFinished }.constraints
 
-    @Test
-    fun withTheSwitchOffTheFollowUpWaitsForAnUnmeteredNetwork() {
-        ManualSync(LibraryScheduler(manager), alignment()) { false }.start()
-        val constraints = constraintsOf(LibraryScheduler.FOLLOW_UP_WORK)
-        assertTrue(meets(constraints, Net.UNMETERED))
-        assertFalse(meets(constraints, Net.METERED))
-        assertFalse(meets(constraints, Net.NONE))
+    /** The run for the lookups as a run asks for it at its end, one of the owner's or not. */
+    private fun afterARun(manual: Boolean): Constraints {
+        manager.cancelUniqueWork(LibraryScheduler.LOOKUPS_WORK).result.get()
+        LibraryScheduler(manager)
+            .enqueueForLookups(manual, anyNetwork = lookupsMayUseAnyNetwork(context, manual))
+        return waiting(LibraryScheduler.LOOKUPS_WORK)
     }
 
     @Test
-    fun withTheSwitchOnTheFollowUpMayUseAnyNetwork() {
-        ManualSync(LibraryScheduler(manager), alignment()) { true }.start()
-        val constraints = constraintsOf(LibraryScheduler.FOLLOW_UP_WORK)
-        assertTrue(meets(constraints, Net.UNMETERED))
-        assertTrue(meets(constraints, Net.METERED))
-        // Without any network nothing could be looked up; the run still waits for one.
-        assertFalse(meets(constraints, Net.NONE))
-    }
-
-    /** What waits to start on [net]: a run behind another one is not among it. */
-    private fun startable(net: Net) =
-        manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().filter {
-            it.state == WorkInfo.State.ENQUEUED && meets(it.constraints, net)
-        }
-
-    @Test
-    fun withTheSwitchOnTheRunDoesNotWaitBehindAFollowUpThatWaitsForWiFi() {
-        val scheduler = LibraryScheduler(manager)
-        // A folder left out, a song assigned, a restore: each queues such a follow-up.
-        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
-        ManualSync(scheduler, alignment()) { true }.start()
-        assertTrue(LibraryScheduler.MANUAL_TAG in startable(Net.METERED).single().tags)
-        // A second tap changes nothing about it.
-        ManualSync(scheduler, alignment()) { true }.start()
-        assertTrue(LibraryScheduler.MANUAL_TAG in startable(Net.METERED).single().tags)
-    }
-
-    @Test
-    fun withTheSwitchOnTheRunDoesNotWaitBehindAManualRunFromBeforeTheSwitch() {
-        val scheduler = LibraryScheduler(manager)
-        ManualSync(scheduler, alignment()) { false }.start()
-        assertEquals(emptyList<WorkInfo>(), startable(Net.METERED))
-        ManualSync(scheduler, alignment()) { true }.start()
-        assertEquals(1, startable(Net.METERED).size)
-    }
-
-    @Test
-    fun withTheSwitchOffTheRunQueuesBehindTheFollowUpAsBefore() {
-        val scheduler = LibraryScheduler(manager)
-        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
-        ManualSync(scheduler, alignment()) { false }.start()
-        val runs = manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
-        assertEquals(
-            listOf(WorkInfo.State.BLOCKED, WorkInfo.State.ENQUEUED),
-            runs.map { it.state }.sortedBy { it.name },
-        )
-        assertEquals(emptyList<WorkInfo>(), startable(Net.METERED))
-    }
-
-    @Test
-    fun theSwitchIsReadWhenTheRunStartsNotWhenTheObjectIsMade() {
-        var on = false
-        val sync = ManualSync(LibraryScheduler(manager), alignment()) { on }
-        on = true
-        sync.start()
-        assertTrue(meets(constraintsOf(LibraryScheduler.FOLLOW_UP_WORK), Net.METERED))
-    }
-
-    @Test
-    fun theRealWiringReadsTheSettingsSwitch() {
+    fun theOwnersRunStartsWithoutAnyNetworkWhateverTheSwitchesSay() {
         val store = settingsStore(context)
-        fun startAgain(): Constraints {
+        for (on in listOf(false, true)) {
+            store.manualMetered = on
             manager.cancelUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).result.get()
-            manager.pruneWork().result.get()
             ManualSync.of(context, PipelineMemory(db)).start()
-            return constraintsOf(LibraryScheduler.FOLLOW_UP_WORK)
+            val constraints = waiting(LibraryScheduler.FOLLOW_UP_WORK)
+            for (net in Net.entries) assertTrue("$on $net", meets(constraints, net))
         }
-        assertFalse(meets(startAgain(), Net.METERED))
-        store.manualMetered = true
-        assertTrue(meets(startAgain(), Net.METERED))
-        store.manualMetered = false
-        assertFalse(meets(startAgain(), Net.METERED))
     }
 
     @Test
-    fun theAutomaticJobsKeepTheirConstraintWhateverTheSwitchSays() {
-        settingsStore(context).manualMetered = true
+    fun theOwnersRunQueuesBehindAFollowUpThatIsAtWork() {
         val scheduler = LibraryScheduler(manager)
-        scheduler.start(CheckInterval.HOUR_1)
-        scheduler.schedulePeriodic(CheckInterval.HOUR_4, ExistingPeriodicWorkPolicy.UPDATE)
-        scheduler.enqueueFollowUp(ExistingWorkPolicy.REPLACE)
-        scheduler.enqueueFollowUp(ExistingWorkPolicy.REPLACE, continuation = true)
-        scheduler.enqueueWhenCharging()
-        for (work in
-            listOf(
-                LibraryScheduler.TRIGGER_WORK,
-                LibraryScheduler.PERIODIC_WORK,
-                LibraryScheduler.FOLLOW_UP_WORK,
-                LibraryScheduler.CHARGING_WORK,
-            )) {
-            val constraints = constraintsOf(work)
-            assertEquals(work, NetworkType.UNMETERED, constraints.requiredNetworkType)
-            assertFalse(work, meets(constraints, Net.METERED))
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        ManualSync(scheduler, alignment()).start()
+        val runs = manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
+        val owners = runs.single { LibraryScheduler.MANUAL_TAG in it.tags }
+        assertEquals(2, runs.size)
+        assertEquals(WorkInfo.State.BLOCKED, owners.state)
+    }
+
+    @Test
+    fun withBothSwitchesOffEveryRunForTheLookupsWaitsForAnUnmeteredNetwork() {
+        for (manual in listOf(false, true)) {
+            val constraints = afterARun(manual)
+            assertTrue(meets(constraints, Net.UNMETERED))
+            assertFalse(meets(constraints, Net.METERED))
+            assertFalse(meets(constraints, Net.NONE))
         }
     }
 
     @Test
-    fun theSwitchIsNotFlippedByTheRunItselfAndSettingItStartsNoRun() {
+    fun theFirstSwitchLetsOnlyTheOwnersRunsUseAnyNetwork() {
+        settingsStore(context).manualMetered = true
+        assertTrue(meets(afterARun(manual = true), Net.METERED))
+        assertFalse(meets(afterARun(manual = true), Net.NONE))
+        assertFalse(meets(afterARun(manual = false), Net.METERED))
+    }
+
+    @Test
+    fun theSecondSwitchLetsEveryRunUseAnyNetwork() {
+        settingsStore(context).lookupsMetered = true
+        for (manual in listOf(false, true)) {
+            assertTrue(meets(afterARun(manual), Net.METERED))
+            assertFalse(meets(afterARun(manual), Net.NONE))
+        }
+    }
+
+    @Test
+    fun aSwitchThatIsTurnedChangesTheRunThatWaitsAndStartsNone() {
         val store = settingsStore(context)
-        ManualSync(LibraryScheduler(manager), alignment()) { store.manualMetered }.start()
-        assertFalse(store.manualMetered)
-        assertEquals(
-            1,
-            manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
-        )
-        store.manualMetered = true
-        store.manualMetered = false
+        afterARun(manual = false)
+        store.lookupsMetered = true
+        followNetworkRule(context)
+        assertTrue(meets(waiting(LibraryScheduler.LOOKUPS_WORK), Net.METERED))
+        store.lookupsMetered = false
+        followNetworkRule(context)
+        assertFalse(meets(waiting(LibraryScheduler.LOOKUPS_WORK), Net.METERED))
         assertEquals(
             emptyList<Any>(),
             listOf(
                     LibraryScheduler.TRIGGER_WORK,
                     LibraryScheduler.PERIODIC_WORK,
+                    LibraryScheduler.FOLLOW_UP_WORK,
                     LibraryScheduler.CHARGING_WORK,
                 )
                 .flatMap { manager.getWorkInfosForUniqueWork(it).get() },
         )
-        assertEquals(
-            1,
-            manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
-        )
+    }
+
+    @Test
+    fun aRunTurnsNoSwitch() {
+        val store = settingsStore(context)
+        ManualSync.of(context, PipelineMemory(db)).start()
+        afterARun(manual = true)
+        assertFalse(store.manualMetered)
+        assertFalse(store.lookupsMetered)
     }
 }

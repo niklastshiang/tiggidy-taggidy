@@ -346,9 +346,15 @@
     </plurals>
     <string name="status_network_title">Seguimos con una red sin límite de datos</string>
     <plurals name="status_network_text">
-        <item quantity="one">%1$d canción espera. La app continúa en cuanto haya wifi.</item>
-        <item quantity="many">%1$d canciones esperan. La app continúa en cuanto haya wifi.</item>
-        <item quantity="other">%1$d canciones esperan. La app continúa en cuanto haya wifi.</item>
+        <item quantity="one">%1$d canción espera letra, etiquetas o portada. La app las busca en cuanto haya wifi.</item>
+        <item quantity="many">%1$d canciones esperan letra, etiquetas o portada. La app las busca en cuanto haya wifi.</item>
+        <item quantity="other">%1$d canciones esperan letra, etiquetas o portada. La app las busca en cuanto haya wifi.</item>
+    </plurals>
+    <string name="status_offline_title">Seguimos con internet</string>
+    <plurals name="status_offline_text">
+        <item quantity="one">%1$d canción espera letra, etiquetas o portada. La app las busca en cuanto el teléfono tenga conexión.</item>
+        <item quantity="many">%1$d canciones esperan letra, etiquetas o portada. La app las busca en cuanto el teléfono tenga conexión.</item>
+        <item quantity="other">%1$d canciones esperan letra, etiquetas o portada. La app las busca en cuanto el teléfono tenga conexión.</item>
     </plurals>
     <string name="status_both_title">Seguimos con el cargador y una red sin límite de datos</string>
     <string name="status_done_title">Todo afinado</string>
@@ -1043,6 +1049,9 @@
     <string name="settings_work_metered">«Procesar ahora» puede usar datos móviles</string>
     <string name="settings_work_metered_off">Desactivado: las búsquedas esperan una red sin límite de datos.</string>
     <string name="settings_work_metered_on">Activado: las búsquedas de esa pasada pueden usar una red con límite de datos.</string>
+    <string name="settings_lookups_metered">Las búsquedas automáticas pueden usar datos móviles</string>
+    <string name="settings_lookups_metered_off">Desactivado: cuando empieza por sí sola, la app solo busca en una red sin límite de datos.</string>
+    <string name="settings_lookups_metered_on">Activado: las letras, etiquetas y portadas se buscan también con datos móviles.</string>
     <string name="settings_models_title">Modelos de letras</string>
     <string name="settings_model_aligner">Sincronización (MMS)</string>
     <string name="settings_model_separation">Separación de la voz (HTD_16k)</string>
@@ -1114,6 +1123,7 @@
     <string name="status_details_job_periodic">Comprobación periódica</string>
     <string name="status_details_job_follow_up">Continuación</string>
     <string name="status_details_job_charging">Pasada para la carga</string>
+    <string name="status_details_job_lookups">Pasada para las búsquedas</string>
     <string name="status_details_job_not_queued">Nada previsto</string>
     <string name="status_details_job_enqueued">Esperando para empezar</string>
     <string name="status_details_job_running">En marcha</string>
@@ -1156,6 +1166,7 @@
     <string name="status_details_row_manual">Iniciada por ti</string>
     <string name="status_details_row_follow_up">Pasada de continuación prevista</string>
     <string name="status_details_row_charging">Pasada para la carga prevista</string>
+    <string name="status_details_row_lookups">Pasada para las búsquedas prevista</string>
     <string name="status_details_why_plugged">No hay una pasada prevista para la carga: el teléfono ya se está cargando y la pasada periódica llega de todos modos.</string>
     <string name="status_details_why_nothing">No hace falta otra pasada: no queda nada por hacer.</string>
     <string name="status_details_why_manual">No hay otra pasada prevista: esta la iniciaste tú.</string>

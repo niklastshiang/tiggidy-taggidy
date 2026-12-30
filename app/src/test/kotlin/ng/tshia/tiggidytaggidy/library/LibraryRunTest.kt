@@ -1196,4 +1196,73 @@ class LibraryRunTest {
         run(CountingSource(1), sink).run()
         assertEquals(listOf("track1.mp3"), sink.seen)
     }
+
+    /** Songs 1 to 3, and song 9 as well once it is [later]. */
+    private class ArrivingSource : MediaSource {
+        var later = false
+        var fails = false
+
+        override fun volumes() = setOf("external_primary")
+
+        override fun generation(volume: String) = if (later) 11L else 10L
+
+        override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> {
+            check(!fails) { "the media index is away" }
+            val ids = if (generation == null) listOf(1, 2, 3) else listOf(9).filter { later }
+            return ids.map {
+                MediaRow(
+                    Uri.parse("content://media/external/audio/media/$it"),
+                    "Music/",
+                    "track$it.mp3",
+                    "audio/mpeg",
+                    1_000L,
+                    it.toLong(),
+                    false,
+                )
+            }
+        }
+
+        override fun exists(uri: Uri) = true
+    }
+
+    @Test
+    fun anAppThatOpensDuringARunSeesANewSongBeforeTheRunIsOver() = runBlocking {
+        val source = ArrivingSource()
+        var look: kotlinx.coroutines.Deferred<List<Song>?>? = null
+        val answered = mutableListOf<Boolean>()
+        val sink = SongSink {
+            if (look == null) {
+                source.later = true
+                look = async { run(source, RecordingSink()).refresh() }
+            }
+            repeat(20) { yield() }
+            answered += look.isCompleted
+            SinkResult.DONE
+        }
+        run(source, sink).run()
+        // Not during the first song, but before the second; the run takes the new song along.
+        assertEquals(listOf(false, true, true, true), answered)
+        assertEquals(listOf("track9.mp3"), look!!.await()!!.map { it.displayName })
+    }
+
+    @Test
+    fun anUpdateForTheAppThatFailsDuringARunIsDoneAfterItAndTheRunGoesOn() = runBlocking {
+        val source = ArrivingSource()
+        var look: kotlinx.coroutines.Deferred<List<Song>?>? = null
+        var songs = 0
+        val sink = SongSink {
+            if (++songs == 1) {
+                source.later = true
+                source.fails = true
+                look = async { run(source, RecordingSink()).refresh() }
+                repeat(20) { yield() }
+            } else {
+                source.fails = false
+            }
+            SinkResult.DONE
+        }
+        run(source, sink).run()
+        assertEquals(3, songs)
+        assertEquals(listOf("track9.mp3"), look!!.await()!!.map { it.displayName })
+    }
 }
