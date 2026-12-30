@@ -72,7 +72,11 @@ Asked for by the owner on 2026-12-30, for release 13 ("lieber 13").
       run for the lookups does not come back on battery every 15 minutes; the network rule is asked before every request of a lookup (`SPEC-work-offline.md` 2, 4); a song that also
       has work for the charger is counted there (7); a folder named in place of a missing one after a restore is left out with what was taken in inside it. The documents were
       compared with the code the same day.
-- [ ] Phone, still open: real mobile data and flight mode, TalkBack, the update from release 12. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
+- [x] Phone, third round (Pixel 6, 2026-12-30, cc3d13f1 over 12.1): the update, flight mode, a Wi-Fi marked as one with a data limit (no SIM in it), the studio's two lines at the same
+      time, TalkBack on the status card and a finished song. No fault; the 332 files in `Music` and `Download` unchanged. Left: TalkBack says "Zum Was die Markierungen bedeuten doppeltippen",
+      which lacks a verb.
+- [x] Released on 2026-12-30 (v13.0 on 135b4bf0), tried by the owner on his phone before.
+- [ ] Phone, still open: real mobile data, one service alone out of reach, TalkBack in the studio's steps. The steps are at the end of each spec (`SPEC-song-status.md`, `SPEC-models-mobile.md`, `SPEC-folders.md`, `SPEC-pull-to-start.md`,
       `SPEC-work-offline.md`, `SPEC-studio-view.md`, `SPEC-app-shell.md` for the notifications), with the owner's agreement.
 - [x] **app-shell-202**: the release number 13.0, the news in eleven languages, the notes as a draft, the README. The catcher is the owner's choice (2026-12-30).
 - [x] The owner's yes to the notes' first paragraph ("Passt", 2026-12-30).
