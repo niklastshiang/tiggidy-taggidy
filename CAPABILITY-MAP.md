@@ -55,6 +55,8 @@ Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und be
 
 Release 12 (owner, 2026-12-28; in work): one new module, `duplicates`. `SPEC-rounder-font.md` (`app-shell`): the app is set in Nunito. `SPEC-lively-look.md` (`app-shell`): tiles that grow into their pages, one gliding pill in the bar, the page "About", an Easter egg. `SPEC-settings-search.md` (`app-shell`): a search in the settings, with the switches in what it finds. `SPEC-backup.md` (`library`, `app-shell`, `identify`, `cover`, `tempo`, `pipeline`): a backup file with the settings, what is left out and what the owner said about the songs, restored on another phone, with the AcoustID key only behind a password. `SPEC-duplicates.md` (`identify`, `quality`, `library`, `pipeline`, `app-shell`; `docs/intent/release-12-duplicates.md`): songs that are there twice, found by their sound; the owner says which file stays, and the other goes to Android's trash and comes back from the log. The app deletes nothing without the owner's tap.
 
+Release 14 (owner, 2026-12-30; in work, after release 13): no new module; two delta specs for songs LRCLIB has nothing for. `SPEC-lyrics-wider-search.md` (`lyrics`, `pipeline`): the text of another version of the same song, timed on the phone against a stricter floor. `SPEC-own-lyrics.md` (`lyrics`, `tags`, `pipeline`, `library`, `app-shell`): the owner pastes the lyrics, the phone sets the times.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

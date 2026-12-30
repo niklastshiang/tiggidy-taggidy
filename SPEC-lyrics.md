@@ -69,6 +69,8 @@ request rules are tested with a fake.
   (2) LRCLIB's instrumental flag → `Instrumental` (`tags` writes the marker `.lrc`); (3) plain
   lyrics already in the file (`LyricsState.plain`), aligned; (4) LRCLIB's plain lyrics, aligned.
   The song's own plain text comes before LRCLIB's because it belongs to this exact download.
+  Since release 14 a text the owner pastes comes before all of them (`SPEC-own-lyrics.md`), and the text of
+  another version of the song after all of them (`SPEC-lyrics-wider-search.md`).
   Nothing found → `NotFound`; `pipeline` decides when to ask again (LRCLIB's docs say missing
   songs may be added later by its background fetcher).
 - **Lookup:** without a title or an artist there is no request (`NoQuery`, so `pipeline` can tell

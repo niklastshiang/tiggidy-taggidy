@@ -81,7 +81,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   alignment goes back to `library` as `SKIPPED` (so it does not stop the run for the songs behind
   it) and is marked in the memory as waiting, with its text.
 - **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
-  outcome (`no_lyrics`, `waiting`, `check`, `failed`, `trying`, `taken_back`) and its date, and the LRCLIB text when it is
+  outcome (`no_lyrics`, `waiting`, `waiting_other` (release 14, SPEC-lyrics-wider-search 6), `check`, `failed`, `trying`, `taken_back`) and its date, and the LRCLIB text when it is
   waiting for alignment. A changed file (new stamp) starts over. The row also holds `later_failures` and `later_day` (release 8,
   SPEC-lyrics-artist-fallback 9): on how many different days, at most one lookup a day, in a row, a lookup ended `TryLater` only
   because a further request failed; the third such day keeps the whole tag's result. A new title or artist of the owner starts it over.
