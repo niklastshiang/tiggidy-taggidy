@@ -128,7 +128,8 @@ finding 1).
   (and its continuations, which stay manual) asks for an unmetered network, like every other run, **unless the owner switched on "Work on songs now may use mobile data"**
   in the settings (off by default; kept in the settings' preferences as `manual_metered`): then it asks for any connected network (`NetworkType.CONNECTED`). Nothing else changes: the trigger, the periodic job,
   an automatic follow-up or continuation and the run that waits for the charger keep the constraint "unmetered network" whatever the switch says, and the alignment service never needed a network. The switch is read when the run is queued
-  (the owner's tap, or a manual run's continuation), so a change holds from the next queued run on. **Who can change it:** the owner, by the settings' switch, and nobody else; no run, the service, the status card
+  (the owner's tap, or a manual run's continuation), so a change holds from the next queued run on. Such a run **takes the place of a follow-up that only waits** (2026-12-30, seen on the phone: it stood behind one that waited for a
+  network without a data limit, and did not start); a run that is at work is never replaced, the manual one queues behind it, and with the switch off nothing changes (`LibraryScheduler.enqueueManual`). **Who can change it:** the owner, by the settings' switch, and nobody else; no run, the service, the status card
   or a reload writes it, and turning it starts no run (tests: `ManualMeteredTest`, `ManualMeteredSettingTest`, `LibraryWorkerTest`).
 - **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
   user: 15 minutes (the default, WorkManager's minimum), 1 hour, 4 hours, 12 hours, 1 day or 1 week

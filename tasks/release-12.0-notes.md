@@ -24,7 +24,10 @@ The app has a new look and can move house: one file takes your settings and ever
 
 ### Tried
 
-- By its tests and on an emulator, in English. Not tried on a phone yet.
+- On a Pixel 9 Pro XL with Android 17, as a second app with a debug build: the update from release 10 kept all songs and settings; the
+  backup was saved, restored, undone, and opened at a first start; the search, the bar and the new look, in German, also with large letters. None of the 1,587
+  music and video files changed.
+- Not on a phone: the songs that are there twice, the trash, and a backup with a password. Those only passed their tests.
 
 ### Known
 

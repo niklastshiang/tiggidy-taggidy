@@ -7,6 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
@@ -61,6 +62,26 @@ class LibraryScheduler(private val workManager: WorkManager) {
         if (continuation) builder.addTag(CONTINUATION_TAG)
         val request = builder.build()
         workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
+    }
+
+    /**
+     * Registers the owner's "Work on songs now". One that may use [anyNetwork] takes the place of a
+     * follow-up that only waits: behind it, it would wait for a network without a data limit after
+     * all (seen on the phone, 2026-12-30), and it does that one's work, too. Behind a run that is
+     * at work it queues, as every other manual run does. Reads WorkManager's state: call it off the
+     * main thread.
+     */
+    fun enqueueManual(anyNetwork: Boolean) {
+        val onlyWaiting =
+            anyNetwork &&
+                workManager.getWorkInfosForUniqueWork(FOLLOW_UP_WORK).get().none {
+                    it.state == WorkInfo.State.RUNNING
+                }
+        enqueueFollowUp(
+            if (onlyWaiting) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE,
+            manual = true,
+            anyNetwork = anyNetwork,
+        )
     }
 
     /**

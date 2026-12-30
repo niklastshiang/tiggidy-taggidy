@@ -40,4 +40,18 @@ Confirmed by the owner on 2026-12-28 ("passt"), the way to the trash included.
 - [x] **app-shell-187**: the release number 12, the news in eleven languages (`SPEC-whats-new.md`), the notes as a draft, the README, the versions read
       again, the lessons. The catcher is the owner's choice (2026-12-30). Open: the first paragraph; the phone steps.
 
+## The round on the phone (2026-12-30, Pixel 9 Pro XL, a debug build of 72e3d5bb beside the owner's app, with his yes)
+
+Done: the update from release 10 (database 25 to 27; 722 songs in the list before and after, one song and one folder left out, the settings the same); the news come up
+and go with one swipe; bar, tiles, "About", dark, font scale 1 and 2, animations off; the search; the backup saved, restored, undone, and
+opened at a first start after the test app's data were cleared. All 1,587 audio and video files have their size and time of before.
+
+- [x] **pipeline-54**: "Work on songs now" with mobile data allowed stood behind a follow-up that waited for Wi-Fi, and never started. It takes that one's place now.
+- [x] **app-shell-188**: a notice at the top of the songs broke a long word with large letters ("Benachrichtigung-en"): its button is under the words then.
+- [ ] **duplicates-4**: the pair, the trash and the way back on the phone: did not run, because of pipeline-54 and a network without a check by Android.
+- [ ] A backup with a password on the phone (no key was connected in the test app); the update from release 11 itself.
+- Seen and left as it is: a tap on Settings within 0.2 s of a tap on Log can miss, because the icon moves by 72 dp; the first opening of the settings after a start
+  shows an empty screen for about 0.35 s (debug build; to be measured with the release build); the order A–Z is not in a backup; Android's box "250 audio files are being
+  changed" comes up while the app takes write access, as since release 7, and nothing is written.
+
 Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone. The phone steps are in the spec.

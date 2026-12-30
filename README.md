@@ -188,8 +188,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 12.0 has not been tried on a phone yet**, only by its tests and on an emulator. That goes for the backup and for the songs that
-  are there twice, too: look at what the app says before you put a file in the trash.
+- **Release 12.0 was tried on one phone**, a Pixel 9 Pro XL with Android 17, on 2026-12-30, as a second app with a debug build: the update from
+  release 10, the backup (saved, restored, undone, opened at a first start), the search and the new look. None of the 1,587 music and video
+  files changed. The songs that are there twice, the trash and a backup with a password have only passed their tests: look at what the app
+  says before you put a file in the trash.
 - **Release 11 was tried on one phone and on an emulator**, on 2026-12-29. On a Pixel 6 with German Android, as a second app with a
   debug build and without access to the songs: the eleven languages in Android's "App languages", the setup, the settings and "About"
   in Polish and Ukrainian, and the nine words for Android's battery choice against the phone's own. On an emulator with made-up songs:
