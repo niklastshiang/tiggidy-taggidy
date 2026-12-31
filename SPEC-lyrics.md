@@ -91,6 +91,8 @@ request rules are tested with a fake.
   open), never as `NotFound`, also when it is a failure of one of the further requests with one artist name
   (SPEC-lyrics-artist-fallback 5: plain lyrics found before are not kept for it, they are found again; since release 8, rule 9, on the third day with such a failure they are kept); the song's other finds are written all the same, and LRCLIB's door closes at
   once for a 429, after three in a row for a 5xx or a network failure (SPEC-pipeline, "A service that does not answer", 2026-12-16). No other header and nothing about the user is sent.
+  An answer of more than 16 MB is not read into memory (since 2026-12-31, lyrics-28): it counts as a 413, so nothing is found for
+  this song and LRCLIB stays open; a refusal that long keeps its status and its `Retry-After`, without the body.
 - **Text for MMS** (as in the spike): empty lines are dropped; a line wholly in square brackets
   (`[Chorus]`) is a section label and is dropped; each remaining line is lower-cased, ä→ae, ö→oe,
   ü→ue, ß→ss, accents removed, typographic apostrophes → `'`, then everything but `a-z` and `'`
@@ -108,8 +110,8 @@ request rules are tested with a fake.
 - **Alignment:** CTC forced alignment (the Viterbi search of torchaudio's `forced_align`, written in
   Rust) over the tokens `*, line 1, *, line 2, …, *`, so instrumental stretches go to `*`. A line's
   start is the first frame of its first character, minus `audio`'s `leading_offset_ms` (AAC). Memory:
-  back-pointers one byte per frame and CTC state (2 × tokens + 1; a 6-minute song with 3000 tokens:
-  about 108 MB, corrected in lyrics-1), scores two rows.
+  back-pointers two bits per frame and CTC state (2 × tokens + 1; a 6-minute song with 3000 tokens:
+  about 27 MB; one byte each and 108 MB until 2026-12-31, lyrics-29), scores two rows.
 - **Which lines get a time** (changed by the owner on 2026-12-02: "lieber Lyrics, die ein
   bisschen schlecht synchronisiert sind, als Zeilen, die komplett fehlen"): every aligned line
   gets pass A's start, also where A and B disagree. Before: only where they placed it within 1 s

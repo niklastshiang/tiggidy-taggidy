@@ -83,4 +83,13 @@ class HttpServiceHttpTest {
             HttpServiceHttp().send(ServiceRequest(url, emptyMap()))
         }
     }
+
+    @Test
+    fun anAnswerWithoutAnEndIsNotReadIntoMemory() {
+        // One byte more than an answer may have (SPEC-identify rule 7).
+        val url = serve(200, "x".repeat(16_000_001))
+        val reply = HttpServiceHttp().send(ServiceRequest(url, emptyMap()))
+        assertEquals(413, reply.status)
+        assertEquals("", reply.body)
+    }
 }
