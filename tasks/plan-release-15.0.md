@@ -38,3 +38,12 @@ Confirmed by the owner on 2026-12-31 ("A: Schlicht" on a card), with the drawing
 Red before the record existed: all eight tests of `RecordTest` and `RecordPlacesTest`, each because the picture was no record (CI, 2026-12-31), and nothing else of 5,665.
 `theFingerTurnsTheRecordOfThePull` came with rule 6. It was red without the turn, but not only for the missing turn: the test had not let the longer pull reach the screen (found when it stayed red with the turn, 2026-12-31). It now checks first that the pull went on; the repaired test was not seen red without the turn.
 `letGoFarBeyondThePointTheRecordGoesOnWithoutAJump` was red for the jump itself: after a pull of 1.6 the record turned back by up to 45 degrees a picture, 185 in all, within ten pictures (CI, 2026-12-31).
+
+## What the phone showed (`SPEC-identify.md`, `SPEC-pull-to-start.md` 3)
+
+Found on the Pixel 6 on 2026-12-31 while PR 50 was tried. Tests first.
+
+- [ ] **app-shell-293**: a password manager is not offered the AcoustID key, and saving puts the keyboard away.
+- [ ] **app-shell-294**: the dialog after a pull waits until the sign is at its place.
+- [ ] On the phone: paste a wrong key with Bitwarden as the password manager, save, then cancel: it neither offers itself nor asks, and the
+      refusal and both buttons are seen. Pull far while songs wait for timing: the sign glides, then the dialog opens.
