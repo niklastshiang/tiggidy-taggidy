@@ -35,6 +35,7 @@ import ng.tshia.tiggidytaggidy.backup.Phone
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -191,6 +192,17 @@ class BackupRouteTest {
             "https://github.com/niklastshiang/tiggidy-taggidy/releases",
             started.dataString,
         )
+    }
+
+    @Test
+    fun aPhoneWithoutABrowserStaysOnThePageOfTheNewerBackup() {
+        shadowOf(app).checkActivities(true)
+        file(format = 2)
+        showPage()
+        tap("Open backup")
+        tap("Get the new version")
+        assertNull(shadowOf(compose.activity).nextStartedActivity)
+        sees("Get the new version")
     }
 
     @Test

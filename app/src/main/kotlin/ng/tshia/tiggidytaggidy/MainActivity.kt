@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.map
 import ng.tshia.tiggidytaggidy.shell.BarCounts
+import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
@@ -60,6 +61,11 @@ import ng.tshia.tiggidytaggidy.shell.song.SongRoute
 import ng.tshia.tiggidytaggidy.shell.song.SongViewModel
 import ng.tshia.tiggidytaggidy.shell.startDestination
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpNotifier
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpRoute
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpViewModel
+import ng.tshia.tiggidytaggidy.shell.wrapup.showWrapUp
 
 /** The one activity: the theme, edge to edge, and the shell with its destinations. */
 class MainActivity : ComponentActivity() {
@@ -74,6 +80,7 @@ class MainActivity : ComponentActivity() {
     private val news: NewsViewModel by viewModels()
     private val log: LogViewModel by viewModels()
     private val duplicates: DuplicatesViewModel by viewModels()
+    private val wrapUp: WrapUpViewModel by viewModels()
 
     /**
      * Counts the taps on the notification about suggestions that were not handled yet
@@ -81,6 +88,9 @@ class MainActivity : ComponentActivity() {
      * later ones from [onNewIntent]. The composition opens the place Suggestions for each.
      */
     private val taps = mutableIntStateOf(0)
+
+    /** The same for the notification of the Wrap-Up (SPEC-wrap-up 15). */
+    private val wrapUpTaps = mutableIntStateOf(0)
 
     /**
      * A tap on the notification reaches the activity that is already there (it is single top).
@@ -90,6 +100,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (PlatformSuggestionNotifier.opens(intent)) taps.intValue++
+        if (WrapUpNotifier.opens(intent)) wrapUpTaps.intValue++
     }
 
     /**
@@ -142,6 +153,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && PlatformSuggestionNotifier.opens(intent)) {
             taps.intValue = 1
         }
+        if (savedInstanceState == null && WrapUpNotifier.opens(intent)) wrapUpTaps.intValue = 1
         setContent {
             val colours by settings.controller.colours.collectAsState()
             val thickness by settings.controller.textThickness.collectAsState()
@@ -158,6 +170,18 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                val wrapUpTapped = wrapUpTaps.intValue
+                LaunchedEffect(wrapUpTapped) {
+                    if (wrapUpTapped > 0) {
+                        showWrapUp(
+                            setupFinished = setupStore(this@MainActivity).finished,
+                            navigator = navigator,
+                            leaveSong = songs::leave,
+                        )
+                    }
+                }
+                val yearly by wrapUp.controller.state.collectAsState()
+                val openWrapUp = { navigator.open(Destination.WrapUp) }
                 val showPlace = { place: Place ->
                     if (place == Place.SUGGESTIONS) list.controller.lookThrough()
                     // Also under the log and the settings, so that back leads to the songs.
@@ -185,6 +209,7 @@ class MainActivity : ComponentActivity() {
                     },
                     list = { onTop ->
                         DuplicatesUpToDate(duplicates.controller, onTop)
+                        ComesToFrontEffect(onTop) { wrapUp.controller.reload() }
                         val twice by duplicates.controller.state.collectAsState()
                         ListRoute(
                             list.controller,
@@ -200,6 +225,12 @@ class MainActivity : ComponentActivity() {
                             onOpenRunning = {
                                 navigator.open(Destination.SettingsPage(SettingsPlace.RUNNING))
                             },
+                            wrapUp =
+                                yearly
+                                    ?.takeIf { it.aboveSongs }
+                                    ?.let {
+                                        WrapUpOffer(it.wrapUp, openWrapUp, wrapUp.controller::later)
+                                    },
                         )
                     },
                     song = { destination, onTop ->
@@ -284,6 +315,7 @@ class MainActivity : ComponentActivity() {
                     },
                     log = { onTop ->
                         DuplicatesUpToDate(duplicates.controller, onTop)
+                        ComesToFrontEffect(onTop) { wrapUp.controller.reload() }
                         val twice by duplicates.controller.state.collectAsState()
                         LogRoute(
                             log.controller,
@@ -294,6 +326,20 @@ class MainActivity : ComponentActivity() {
                             onPlace = showPlace,
                             onBringBack = duplicates.controller::bringBack,
                             bringBackFailed = twice?.note == DuplicatesNote.FAILED,
+                            wrapUp =
+                                yearly
+                                    ?.takeIf { it.inLog }
+                                    ?.let { WrapUpOffer(it.wrapUp, openWrapUp) },
+                        )
+                    },
+                    wrapUp = { onTop ->
+                        val news by newsController.shown.collectAsState()
+                        WrapUpRoute(
+                            wrapUp.controller,
+                            onClose = backs::onBackPressed,
+                            onTop = onTop,
+                            covered = news != null,
+                            onRelease = newsController::open,
                         )
                     },
                     cleanUp = { onTop ->

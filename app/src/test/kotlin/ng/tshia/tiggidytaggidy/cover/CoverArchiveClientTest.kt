@@ -165,4 +165,25 @@ class CoverArchiveClientTest {
         assertArrayEquals(picture, (client(fake).full("release/r") as FrontResult.Found).bytes)
         assertEquals(FrontResult.NoneThere, client(Fake()).full("release-group/none"))
     }
+
+    @Test
+    fun aRedirectThatIsNoHttpsAddressIsNotFollowed() {
+        val front = "$base/release-group/g/front-1200"
+        val nowhere =
+            listOf(
+                "https://archive.org/a b.jpg",
+                "http://archive.org/x.jpg",
+                "ftp://archive.org/x.jpg",
+                "file:///x.jpg",
+            )
+        for (location in nowhere) {
+            val fake = Fake(front to redirect(location))
+            assertEquals(
+                location,
+                FrontResult.TryLater("unusable answer: redirect"),
+                client(fake).front("g", "r"),
+            )
+            assertEquals(listOf(front), fake.urls)
+        }
+    }
 }

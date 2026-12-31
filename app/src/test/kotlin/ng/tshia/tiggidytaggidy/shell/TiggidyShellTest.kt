@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell
 
+import android.view.ViewGroup
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
@@ -13,9 +14,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -96,6 +99,32 @@ class TiggidyShellTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("the list").assertExists()
         assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    @Test
+    fun theWrapUpReachesUnderTheCameraAndASongDoesNot() {
+        val song = Destination.Song("content://x/1".toUri())
+        val navigator = Navigator(listOf(Destination.List, song))
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = {},
+                song = { _, _ -> Box(Modifier.fillMaxSize().testTag("song")) },
+                settings = {},
+                wrapUp = { Box(Modifier.fillMaxSize().testTag("wrap-up")) },
+            )
+        }
+        compose.runOnUiThread {
+            compose.activity
+                .findViewById<ViewGroup>(android.R.id.content)
+                .getChildAt(0)
+                .dispatchApplyWindowInsets(cameraOnTheLeft(40))
+        }
+        fun left(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
+        assertEquals(40f, left("song"))
+        compose.runOnIdle { navigator.open(Destination.WrapUp) }
+        assertEquals(0f, left("wrap-up"))
     }
 
     private fun gesture(progress: Float, edge: Int = BackEventCompat.EDGE_LEFT) =

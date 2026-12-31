@@ -28,7 +28,7 @@ Delta spec for `lyrics`, `tags`, `pipeline`, `library` and `app-shell`. Owner, 2
 7. **A text with times** (LRC) is written with them, without the models.
 8. **Written** as synced lyrics with the `.lrc` beside it, as an owner's change: one undo step, the memories go along, a suggestion for the lyrics
    ends. The row goes. Undone, the song has what it had before, and the app leaves it alone.
-9. **It does not fit** (`misfit`: too little agreement), or the phone cannot time it (`cannot`: no words, too long, the sound cannot be read, the
+9. **It does not fit** (`misfit`: too little agreement), or the phone cannot time it (`cannot`: no words, the song or the text too long (SPEC-lyrics, "Boundaries"), the sound cannot be read, the
    file cannot be written, three attempts that did not end): the card says so and offers "Change text" and "Save without times". Without times it is
    written as plain text, an `.lrc` of the app gets the same text, and the row stays as `kept`: the app never replaces it by itself.
 10. The own text is the only one in the file afterwards: other lyrics fields of the file (`USLT`, `SYLT`, `LYRICS`, `UNSYNCEDLYRICS`, `©lyr`) go with

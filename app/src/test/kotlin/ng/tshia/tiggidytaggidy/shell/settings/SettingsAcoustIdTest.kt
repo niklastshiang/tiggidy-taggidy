@@ -1,16 +1,29 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.content.Context
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import kotlinx.coroutines.CoroutineScope
@@ -331,6 +344,123 @@ class SettingsAcoustIdTest {
         step()
         assertEquals(1, closes)
         compose.onAllNodesWithText("Paste your AcoustID key").assertCountEquals(0)
+    }
+
+    private val spokenOnChange =
+        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+
+    @Test
+    fun aScreenReaderHearsThatConnectingFailed() {
+        show(AcoustIdView(KeyStanding.Failed(KeyProblem.DECLINED), unreachable = true))
+        compose.onNodeWithText("Not connected: ", substring = true).assert(spokenOnChange)
+        compose
+            .onNodeWithText("AcoustID could not be reached. Try again later.")
+            .assert(spokenOnChange)
+    }
+
+    @Test
+    fun aScreenReaderHearsConnectedOnce() {
+        show(AcoustIdView(KeyStanding.Connected("Q2f")))
+        compose.onNodeWithText("Connected").assert(spokenOnChange)
+        compose
+            .onAllNodesWithContentDescription("Connected", useUnmergedTree = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun aScreenReaderHearsThatThePastedKeyIsRefused() {
+        compose.mainClock.autoAdvance = false
+        show(AcoustIdView(KeyStanding.None, paste = PasteProblem.NOT_ACCEPTED))
+        step()
+        compose.onNodeWithText("Paste a key").performScrollTo().performClick()
+        step()
+        compose
+            .onNodeWithText(
+                "AcoustID does not accept this key. Check it on acoustid.org.",
+                useUnmergedTree = true,
+            )
+            .assert(spokenOnChange)
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun theKeyboardLearnsNothingOfAPastedKey() {
+        val asked = mutableListOf<Int>()
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            InterceptPlatformTextInput({ request, next ->
+                val info = EditorInfo()
+                request.createInputConnection(info)
+                asked += info.inputType
+                next.startInputMethod(request)
+            }) {
+                TiggidyTheme { AcoustIdSection(AcoustIdView(KeyStanding.None), AcoustIdActions()) }
+            }
+        }
+        step()
+        compose.onNodeWithText("Paste a key").performClick()
+        step()
+        compose.onNodeWithText("Your key").performClick()
+        step()
+        val type = asked.last()
+        assertEquals(
+            InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            type and InputType.TYPE_MASK_VARIATION,
+        )
+        assertEquals(0, type and InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+    }
+
+    /** The paste form with the field in use and [typed] in it, after a refusal. */
+    private fun typeAKey(typed: String) {
+        compose.mainClock.autoAdvance = false
+        show(AcoustIdView(KeyStanding.None, paste = PasteProblem.NOT_ACCEPTED))
+        step()
+        compose.onNodeWithText("Paste a key").performScrollTo().performClick()
+        step()
+        compose.onNodeWithText("Your key").performClick()
+        step()
+        compose.onNodeWithText("Your key").performTextInput(typed)
+        step()
+        compose.onNodeWithText("Your key").assertIsFocused()
+    }
+
+    @Test
+    fun aPasswordManagerIsNotOfferedThePastedKey() {
+        typeAKey("real-key-Q2f")
+        compose
+            .onNodeWithText("Your key")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ContentDataType,
+                    ContentDataType.None,
+                ),
+            )
+    }
+
+    @Test
+    fun savingPutsTheKeyboardAwaySoThatTheAnswerAndTheButtonsAreSeen() {
+        typeAKey("real-key-Q2f")
+        compose.onNodeWithText("Save").performClick()
+        step()
+        compose.onNodeWithText("Your key").assertIsNotFocused()
+        assertEquals(listOf("real-key-Q2f"), pasted)
+    }
+
+    @Test
+    fun theKeyboardsOwnKeySavesAsWell() {
+        typeAKey("real-key-Q2f")
+        compose.onNodeWithText("Your key").performImeAction()
+        step()
+        compose.onNodeWithText("Your key").assertIsNotFocused()
+        assertEquals(listOf("real-key-Q2f"), pasted)
+    }
+
+    @Test
+    fun theKeyboardsOwnKeySendsNoEmptyKey() {
+        typeAKey(" ")
+        compose.onNodeWithText("Your key").performImeAction()
+        step()
+        assertEquals(emptyList<String>(), pasted)
     }
 
     @Test

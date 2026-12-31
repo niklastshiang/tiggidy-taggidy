@@ -100,6 +100,7 @@ class SafetyRowsTest {
                 """
                     .trimIndent(),
             )
+            v9.execSQL("CREATE TABLE counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
             // The table of the queue, as version 9 had it (the column `requeues` came in 22).
             v9.execSQL(
                 """

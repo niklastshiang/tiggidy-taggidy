@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.news
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.R
 
 /** One point of a release's news: an icon, a line and a sentence (SPEC-whats-new 2). */
@@ -20,6 +21,8 @@ data class NewsEntry(
     val release: ReleaseNumber,
     @StringRes val catcher: Int,
     val points: List<NewsPoint>,
+    /** The day the release was published; the Wrap-Up asks for it (SPEC-wrap-up 7). */
+    val day: LocalDate? = null,
 ) {
     /** The version code of the release (`app/build.gradle.kts` has the same rule). */
     val versionCode: Int
@@ -49,6 +52,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
     listOf(
         NewsEntry(
             release = ReleaseNumber(7, 0),
+            day = LocalDate.of(2026, 12, 21),
             catcher = R.string.news_7_catcher,
             points =
                 listOf(
@@ -68,6 +72,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // Release 8, approved by the owner on 2026-12-28.
         NewsEntry(
             release = ReleaseNumber(8, 0),
+            day = LocalDate.of(2026, 12, 28),
             catcher = R.string.news_8_catcher,
             points =
                 listOf(
@@ -101,6 +106,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // Release 9: the catcher was chosen by the owner on 2026-12-28.
         NewsEntry(
             release = ReleaseNumber(9, 0),
+            day = LocalDate.of(2026, 12, 28),
             catcher = R.string.news_9_catcher,
             points =
                 listOf(
@@ -134,6 +140,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // Release 10: the catcher was chosen by the owner on 2026-12-29.
         NewsEntry(
             release = ReleaseNumber(10, 0),
+            day = LocalDate.of(2026, 12, 29),
             catcher = R.string.news_10_catcher,
             points =
                 listOf(
@@ -167,6 +174,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice (2026-12-29); eleven is the release and the languages.
         NewsEntry(
             release = ReleaseNumber(11, 0),
+            day = LocalDate.of(2026, 12, 30),
             catcher = R.string.news_11_catcher,
             points =
                 listOf(
@@ -195,6 +203,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
             release = ReleaseNumber(12, 0),
+            day = LocalDate.of(2026, 12, 30),
             catcher = R.string.news_12_0_catcher,
             points =
                 listOf(
@@ -223,6 +232,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
             release = ReleaseNumber(12, 1),
+            day = LocalDate.of(2026, 12, 30),
             catcher = R.string.news_12_1_catcher,
             points =
                 listOf(
@@ -236,6 +246,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
             release = ReleaseNumber(13, 0),
+            day = LocalDate.of(2026, 12, 30),
             catcher = R.string.news_13_0_catcher,
             points =
                 listOf(
@@ -269,6 +280,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice from three proposals (2026-12-30).
         NewsEntry(
             release = ReleaseNumber(14, 0),
+            day = LocalDate.of(2026, 12, 31),
             catcher = R.string.news_14_0_catcher,
             points =
                 listOf(
@@ -296,6 +308,35 @@ val NEWS_ENTRIES: List<NewsEntry> =
                         R.drawable.ic_hourglass,
                         R.string.news_14_0_5_title,
                         R.string.news_14_0_5_text,
+                    ),
+                ),
+        ),
+        // The catcher is the owner's choice from three proposals (2026-12-31).
+        NewsEntry(
+            release = ReleaseNumber(15, 0),
+            day = LocalDate.of(2026, 12, 31),
+            catcher = R.string.news_15_0_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_suggest_star,
+                        R.string.news_15_0_1_title,
+                        R.string.news_15_0_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_place_log,
+                        R.string.news_15_0_2_title,
+                        R.string.news_15_0_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_swipe_picture,
+                        R.string.news_15_0_3_title,
+                        R.string.news_15_0_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_setup_music,
+                        R.string.news_15_0_4_title,
+                        R.string.news_15_0_4_text,
                     ),
                 ),
         ),

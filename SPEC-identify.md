@@ -215,6 +215,8 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    text search, a 400, 413, 414 or 431 from MusicBrainz leaves the sound, else "not found"
    (review of release 3, finding 2). The User-Agent is LRCLIB's
    (`Tiggidy-Taggidy/<version> (https://github.com/niklastshiang/tiggidy-taggidy)`).
+   An answer of MusicBrainz or AcoustID of more than 16 MB is not read into memory (since 2026-12-31, identify-24): it counts
+   as a 413, which speaks for this one query and closes no door; a refusal that long keeps its status and `Retry-After`.
 8. **Memory:** per song and stamp, in `QueueDatabase` (version 11, a table `identity`): the
    `Identity` found, or "not found" with its date and number of misses, or "unsure". Not found:
    asked again after 7 days, then 30, then not any more, unless the owner taps Retry or the
@@ -292,6 +294,14 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
   lookup refused with error 6 (the key no longer accepted) is searched by text only, as error
   21, and the section shows "not connected" with that reason. Who changes the key: the owner in
   the section, and the job on error 6.
+  Since 2026-12-31 (app-shell-300 and 301): a phone without a browser stays on the page, which goes on waiting; a screen reader
+  says by itself (politely) when the section comes to another outcome: why it is not connected, that AcoustID could not be
+  reached, that a pasted key is refused, "Connected" (once, not for the tick as well); and the keyboard is asked for a
+  password's field for the pasted key, so that it neither learns nor corrects it (the key stays readable on the screen).
+  Found on the Pixel 6 the same day (app-shell-293): to Android the field is none that is filled in or saved by another app
+  (`ContentDataType.None`), so a password manager neither offers itself nor asks to save the key, whether it is saved or cancelled.
+  Saving, by the button or by the keyboard's own key, puts the keyboard away, so that the answer and both buttons are seen; an empty
+  field saves nothing.
 
 ## Tech Stack
 

@@ -6,8 +6,9 @@ that matters adds a line under "Tried by hand".
 ## Before the tag
 
 - [ ] `git fetch`; the checkout is current; `main` is green (`gh run list --branch main --limit 1`).
-- [ ] Security alerts of the repository read; `cargo deny check` green (part of `scripts/check.sh full`).
-- [ ] Versions checked on the web with the date (ADR 0003); an update is its own commit.
+- [ ] Security alerts of the repository read; `cargo deny check` and `scripts/advisories.py` green (parts of `scripts/check.sh full`).
+- [ ] Versions checked on the web with the date (ADR 0003); an update is its own commit; after one
+      that Gradle downloads, `scripts/gradle_checksums.sh` runs and its result goes into the same commit.
 - [ ] A packaged library that was added or updated: its manifest and the merged manifest read for
       components and permissions it brings (`NoTelemetryTest` holds the known case).
 - [ ] `docs/lessons.md` read through to the newest commit; a lesson seen twice is a rule.
@@ -127,6 +128,9 @@ that matters adds a line under "Tried by hand".
       and German with large letters; animations switched off.
 - [ ] The text thickness (release 12.1; SPEC-rounder-font, 5): the three steps on the list, a song and the settings, light and dark; "Bold" with
       large letters: nothing cut off.
+- [ ] The Wrap-Up (release 15; SPEC-wrap-up): the interim result from the log agrees with the list; a page shared as a story and as a post into
+      another app; with the clock on 21 June the card and one notification.
+- [ ] The record (release 15; SPEC-record): the pull, a song being timed, the sign under the cover while covers are looked for; standing still without animations.
 - [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only

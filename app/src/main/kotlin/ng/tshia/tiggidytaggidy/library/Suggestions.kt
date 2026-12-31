@@ -651,21 +651,6 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
         }
 
         /**
-         * The suggestions of [uri] found for [stamp] go, those of any other stamp stay (an undo, or
-         * a caller that found its file changed: it speaks for its own stamp only). The pictures of
-         * cover rows stay as files until the next [sweep], which names none of them.
-         */
-        fun dropRows(db: QueueDatabase, uri: Uri, stamp: FileStamp) {
-            synchronized(LOCK) {
-                db.writableDatabase.delete(
-                    TABLE,
-                    "uri = ? AND $SAME_FILE",
-                    arrayOf(uri.toString()) + stamp.args(),
-                )
-            }
-        }
-
-        /**
          * The owner changed [items] of [uri] himself, in the file as it is now ([stamp]): a
          * suggestion waiting for one of them is ended, so that "Accept all" cannot overwrite his
          * choice later. The rows of other items stay (they were moved along already).
