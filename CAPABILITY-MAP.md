@@ -63,6 +63,8 @@ Release 15.0 (owner, 2026-12-31; in work): no new module. `SPEC-wrap-up.md` (`li
 
 Release 15.0, the record (owner, 2026-12-31; in work): `SPEC-record.md` (`app-shell`): a turning record in place of every round loading sign.
 
+Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto-update.md` (`app-shell`, ADR 0015): the app installs new releases from GitHub by itself when the owner turns that on; a build for a store leaves it out.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

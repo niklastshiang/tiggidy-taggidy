@@ -51,6 +51,16 @@ val emulatorBuild = emulatorOnly || emulatorProperty.toBoolean()
 // line, not for `gradle.properties` (`scripts/run.sh` starts the app by its plain id).
 val debugIdSuffix = providers.gradleProperty("tiggidy.idSuffix").orNull
 
+// The app updates itself from GitHub (SPEC-auto-update). A build for a store, which updates its
+// apps and forbids them to do it, takes the switch, the job, the receiver and the two permissions
+// out: `-Ptiggidy.updates=false` (ADR 0015).
+val updatesItself =
+    when (val given = providers.gradleProperty("tiggidy.updates").getOrElse("true")) {
+        "true" -> true
+        "false" -> false
+        else -> error("tiggidy.updates is neither true nor false: $given")
+    }
+
 android {
     namespace = "ng.tshia.tiggidytaggidy"
     // 37.1: the Compose BOM from ADR 0003 requires it.
@@ -71,6 +81,7 @@ android {
             "ACOUSTID_CLIENT",
             "\"" + providers.gradleProperty("tiggidy.acoustid.client").getOrElse("") + "\"",
         )
+        buildConfigField("boolean", "UPDATES", "$updatesItself")
     }
 
     // The owner's signing key (ADR 0006), from ~/.gradle/gradle.properties outside the repository.
@@ -268,6 +279,9 @@ androidComponents {
             uniffiBindings,
             UniffiBindings::outputDir,
         )
+        if (updatesItself) {
+            variant.sources.manifests.addStaticManifestFile("src/updates/AndroidManifest.xml")
+        }
     }
 }
 

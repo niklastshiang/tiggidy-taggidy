@@ -2024,4 +2024,34 @@
         <item quantity="many">%1$d de décadas, um só ouvido</item>
         <item quantity="other">%1$d décadas, um só ouvido</item>
     </plurals>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Atualizações</string>
+    <string name="about_news">Novidades</string>
+    <string name="updates_switch">Instalar as atualizações sozinhas</string>
+    <string name="updates_switch_sub">Com Wi-Fi e a carregar, nunca enquanto usas a app</string>
+    <string name="updates_look">Procurar atualizações agora</string>
+    <string name="updates_looking">A procurar no GitHub…</string>
+    <string name="updates_never">Ainda não se procurou</string>
+    <string name="updates_current">A versão %1$s é a mais recente. Última procura: %2$s</string>
+    <string name="updates_found">A versão %1$s chegou</string>
+    <string name="updates_no_answer">O GitHub não deu uma resposta utilizável. Tenta mais tarde.</string>
+    <string name="updates_by_itself">Chega sozinha assim que o telemóvel estiver a carregar com Wi-Fi. A transferência tem %1$s.</string>
+    <string name="updates_size">A transferência tem %1$s.</string>
+    <string name="updates_install">Instalar agora</string>
+    <string name="updates_allow">Permitir a instalação</string>
+    <string name="updates_allow_why">O Android quer a tua autorização para isto uma vez.</string>
+    <string name="updates_queued">Começa assim que houver internet.</string>
+    <string name="updates_waits_song">Espera até a música estar escrita.</string>
+    <string name="updates_installing">A instalar. O Android fecha a app para isso; depois podes voltar a abri-la.</string>
+    <string name="updates_problem_download">A transferência não funcionou.</string>
+    <string name="updates_problem_space">O telemóvel tem pouco espaço.</string>
+    <string name="updates_problem_not_ours">O ficheiro não pertence a esta app, por isso foi eliminado.</string>
+    <string name="updates_problem_install">O Android não instalou a atualização.</string>
+    <string name="updates_offer_title">Atualizações sozinhas?</string>
+    <string name="updates_offer_text">O Tiggidy Taggidy vê no GitHub uma vez por dia e instala as novas versões quando o telemóvel está a carregar com Wi-Fi. O Android pede a tua autorização uma vez.</string>
+    <string name="updates_offer_yes">Ativar</string>
+    <string name="updates_offer_no">Não, obrigado</string>
+    <string name="updates_notice_text">O Android ainda quer o teu ok. Toca aqui para a instalar.</string>
+    <string name="find_updates">automático nova versão transferir GitHub autorização</string>
 </resources>

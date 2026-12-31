@@ -1917,4 +1917,34 @@
         <item quantity="one">%1$d decade, one pair of ears</item>
         <item quantity="other">%1$d decades, one pair of ears</item>
     </plurals>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Updates</string>
+    <string name="about_news">News</string>
+    <string name="updates_switch">Install updates by themselves</string>
+    <string name="updates_switch_sub">On Wi-Fi and while charging, never while you use the app</string>
+    <string name="updates_look">Look for updates now</string>
+    <string name="updates_looking">Looking on GitHub…</string>
+    <string name="updates_never">Not looked for yet</string>
+    <string name="updates_current">Version %1$s is the newest. Looked: %2$s</string>
+    <string name="updates_found">Version %1$s is here</string>
+    <string name="updates_no_answer">GitHub gave no usable answer. Try again later.</string>
+    <string name="updates_by_itself">It comes by itself as soon as the phone charges on Wi-Fi. The download is %1$s.</string>
+    <string name="updates_size">The download is %1$s.</string>
+    <string name="updates_install">Install now</string>
+    <string name="updates_allow">Allow installing</string>
+    <string name="updates_allow_why">Android wants your permission for this once.</string>
+    <string name="updates_queued">Starts as soon as there is internet.</string>
+    <string name="updates_waits_song">Waits until the song is written.</string>
+    <string name="updates_installing">Being installed. Android closes the app for this; you can open it again afterwards.</string>
+    <string name="updates_problem_download">The download did not work.</string>
+    <string name="updates_problem_space">The phone has too little space.</string>
+    <string name="updates_problem_not_ours">The file does not belong to this app, so it was deleted.</string>
+    <string name="updates_problem_install">Android did not install the update.</string>
+    <string name="updates_offer_title">Updates by themselves?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy looks on GitHub once a day and installs new versions while the phone charges on Wi-Fi. Android asks for your permission once.</string>
+    <string name="updates_offer_yes">Turn on</string>
+    <string name="updates_offer_no">No thanks</string>
+    <string name="updates_notice_text">Android still wants your okay. Tap here to install it.</string>
+    <string name="find_updates">automatic new version download GitHub permission</string>
 </resources>

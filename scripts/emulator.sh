@@ -44,8 +44,17 @@ finish() {
 trap finish EXIT
 
 # The build goes on while the emulator starts.
-./gradlew --quiet -Ptiggidy.emulator=only :app:assembleDebug :emulator-tests:assembleDebug
+# Without the updater, as a store gets the app (ADR 0015): so that build is made and run somewhere,
+# and its card is in no journey's way.
+./gradlew --quiet -Ptiggidy.emulator=only -Ptiggidy.updates=false \
+  :app:assembleDebug :emulator-tests:assembleDebug
 say "the app and the tests are built"
+permissions="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump permissions app/build/outputs/apk/debug/app-debug.apk)"
+grep -q "android.permission.INTERNET" <<<"$permissions" || { echo "emulator.sh: the permissions could not be read" >&2; exit 1; }
+if grep -E "REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION" <<<"$permissions" >&2; then
+  echo "emulator.sh: a build for a store asks for the right to install" >&2
+  exit 1
+fi
 python3 scripts/emulator_songs.py "$out/songs" "$songs"
 
 for _ in $(seq 150); do

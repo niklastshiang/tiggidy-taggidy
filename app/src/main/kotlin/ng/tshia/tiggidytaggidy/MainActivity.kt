@@ -61,6 +61,7 @@ import ng.tshia.tiggidytaggidy.shell.song.SongRoute
 import ng.tshia.tiggidytaggidy.shell.song.SongViewModel
 import ng.tshia.tiggidytaggidy.shell.startDestination
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.update.UpdateViewModel
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpNotifier
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpRoute
@@ -79,6 +80,7 @@ class MainActivity : ComponentActivity() {
     private val cleanUp: CleanUpViewModel by viewModels()
     private val news: NewsViewModel by viewModels()
     private val log: LogViewModel by viewModels()
+    private val updates: UpdateViewModel by viewModels()
     private val duplicates: DuplicatesViewModel by viewModels()
     private val wrapUp: WrapUpViewModel by viewModels()
 
@@ -231,6 +233,7 @@ class MainActivity : ComponentActivity() {
                                     ?.let {
                                         WrapUpOffer(it.wrapUp, openWrapUp, wrapUp.controller::later)
                                     },
+                            updates = updates.controller,
                         )
                     },
                     song = { destination, onTop ->
@@ -274,6 +277,7 @@ class MainActivity : ComponentActivity() {
                             onOpen = { navigator.open(Destination.SettingsPage(it)) },
                             counts = barCounts(),
                             onPlace = showPlace,
+                            updates = updates.controller,
                         )
                     },
                     settingsPage = { page, onTop ->
@@ -292,6 +296,7 @@ class MainActivity : ComponentActivity() {
                             onOpen = { navigator.open(Destination.SettingsPage(it)) },
                             leaveOut = settings.leaveOut,
                             backup = backup.controller,
+                            updates = updates.controller,
                         )
                     },
                     duplicates = { onTop ->

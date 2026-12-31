@@ -100,6 +100,8 @@ import ng.tshia.tiggidytaggidy.shell.studio.StudioCard
 import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
 import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
 import ng.tshia.tiggidytaggidy.shell.studio.StudioView
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOfferCard
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpCard
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
@@ -158,6 +160,8 @@ fun ListScreen(
     studio: StudioView? = null,
     /** The card of the Wrap-Up, from 21 June to 5 July (SPEC-wrap-up 14). */
     wrapUp: WrapUpOffer? = null,
+    /** The card that asks once whether the app updates itself; null: it was answered. */
+    updateOffer: UpdateOffer? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -280,6 +284,7 @@ fun ListScreen(
                 state.notices.size +
                     listOf(
                             state.genreMoodOffer != null,
+                            updateOffer != null,
                             state.storageShort,
                             state.grantsLeft > 0,
                             state.lastRunResult != null,
@@ -387,6 +392,7 @@ fun ListScreen(
                                         onDownloadGenreMood,
                                     )
                                 }
+                                updateOffer?.let { UpdateOfferCard(it) }
                                 for (notice in state.notices) {
                                     key(notice.step) {
                                         Notice(notice, state.waitingForAlignment, onFix)

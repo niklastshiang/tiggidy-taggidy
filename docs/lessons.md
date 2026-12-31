@@ -30,6 +30,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Seen:** 2026-12-30, twice: four task numbers when the pull requests of release 13 were brought together, and `app-shell-250` when those of release 14 were.
 - **What happened:** each thread read the plan, took the next free number and could not see that another did the same an hour before.
 - **Next time:** each thread gets a range of its own when it starts, and whoever brings the branches together looks for doubles first.
+- **Seen again:** 2026-12-31, twice: `app-shell-300` to 302, and the notification id 9, which the Wrap-Up and the updater had both taken. Git merged that without a
+  conflict, and one notification would have replaced the other. `NotificationIdsTest` now fails on it.
 - **Became a rule:** 2026-12-30, `CLAUDE.md` ("Numbers in parallel").
 
 ## A new store of the owner's is unknown to everyone who writes, counts or promises

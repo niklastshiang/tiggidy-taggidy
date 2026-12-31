@@ -2024,4 +2024,34 @@
         <item quantity="many">%1$d di decenni, un solo orecchio</item>
         <item quantity="other">%1$d decenni, un solo orecchio</item>
     </plurals>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Aggiornamenti</string>
+    <string name="about_news">Novità</string>
+    <string name="updates_switch">Installa gli aggiornamenti da soli</string>
+    <string name="updates_switch_sub">Con il Wi-Fi e in carica, mai mentre usi l’app</string>
+    <string name="updates_look">Cerca aggiornamenti ora</string>
+    <string name="updates_looking">Ricerca su GitHub…</string>
+    <string name="updates_never">Non ancora cercato</string>
+    <string name="updates_current">La versione %1$s è la più recente. Ultima ricerca: %2$s</string>
+    <string name="updates_found">È arrivata la versione %1$s</string>
+    <string name="updates_no_answer">GitHub non ha dato una risposta utilizzabile. Riprova più tardi.</string>
+    <string name="updates_by_itself">Arriva da sola appena il telefono è in carica con il Wi-Fi. Il download è di %1$s.</string>
+    <string name="updates_size">Il download è di %1$s.</string>
+    <string name="updates_install">Installa ora</string>
+    <string name="updates_allow">Consenti l’installazione</string>
+    <string name="updates_allow_why">Android vuole il tuo permesso per questo una volta.</string>
+    <string name="updates_queued">Parte appena c’è internet.</string>
+    <string name="updates_waits_song">Aspetta che il brano sia scritto.</string>
+    <string name="updates_installing">Installazione in corso. Android chiude l’app per farlo; dopo puoi riaprirla.</string>
+    <string name="updates_problem_download">Il download non è riuscito.</string>
+    <string name="updates_problem_space">Sul telefono c’è troppo poco spazio.</string>
+    <string name="updates_problem_not_ours">Il file non appartiene a questa app, quindi è stato eliminato.</string>
+    <string name="updates_problem_install">Android non ha installato l’aggiornamento.</string>
+    <string name="updates_offer_title">Aggiornamenti da soli?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy guarda su GitHub una volta al giorno e installa le nuove versioni quando il telefono è in carica con il Wi-Fi. Android chiede il tuo permesso una volta.</string>
+    <string name="updates_offer_yes">Attiva</string>
+    <string name="updates_offer_no">No, grazie</string>
+    <string name="updates_notice_text">Android vuole ancora il tuo ok. Tocca qui per installarla.</string>
+    <string name="find_updates">automatico nuova versione scaricare GitHub permesso</string>
 </resources>

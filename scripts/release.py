@@ -140,6 +140,13 @@ def sign(unsigned: Path, signed: Path) -> None:
         )  # fmt: skip
 
 
+# What an APK needs to update itself (ADR 0015); `-Ptiggidy.updates=false` leaves both out.
+UPDATE_PERMISSIONS = (
+    "android.permission.REQUEST_INSTALL_PACKAGES",
+    "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+)
+
+
 def apk_faults(badging: str, certificates: str, number: str, certificate: str) -> list[str]:
     """What `aapt2 dump badging` and `apksigner verify --print-certs` say against the APK."""
     faults = []
@@ -153,6 +160,9 @@ def apk_faults(badging: str, certificates: str, number: str, certificate: str) -
     native = _NATIVE.findall(badging)
     if native != ["'arm64-v8a'"]:
         faults.append(f"its native code is for {native}, not for arm64-v8a alone")
+    for permission in UPDATE_PERMISSIONS:
+        if f"uses-permission: name='{permission}'" not in badging:
+            faults.append(f"it cannot update itself without {permission}")
     signers = set(_CERTIFICATE.findall(certificates))
     if signers != {certificate}:
         faults.append(f"it is signed by {sorted(signers)}, not by {certificate}")
