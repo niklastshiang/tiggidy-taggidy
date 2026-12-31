@@ -209,3 +209,10 @@ The catcher ("Got the words?", German "Hast du den Text?") is the owner's choice
 points, Claude's wording for the owner's eyes: the pasted lyrics, the wider search, "Start now", the text thickness, the waits with the short break.
 The first, third and fourth quote "Paste lyrics", "Start now" and "Bold"; `WordingTest` holds them in every language. The weeks that open at once are in
 the notes only. Tests: `NewsEntriesTest.release14*`, `NewsLayoutTest.release14*` (German, font scale 1 and 2); pictures `*-fourteen-*.png`.
+
+### Release 15's entry (2026-12-31)
+
+The catcher ("Your year on record", German "Dein Jahr auf Platte") is the owner's choice of 2026-12-31 from three proposals, both languages on the card. The other
+languages say it with their word for a record. Four points, Claude's wording for the owner's eyes: the Wrap-Up, its interim result, the pictures to
+share, the turning record. The second quotes "Log" and "See it so far", the third "Share picture"; `WordingTest` holds them in every language.
+Tests: `NewsEntriesTest.release15*`, `NewsLayoutTest.release15*` (German, font scale 1 and 2); pictures `*-fifteen-*.png`.

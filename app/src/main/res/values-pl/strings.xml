@@ -1936,6 +1936,15 @@
     <string name="news_14_0_4_text">Każda grubość tekstu pokazuje teraz, jak wygląda, a „Gruby” jest grubszy.</string>
     <string name="news_14_0_5_title">Koniec zagadek</string>
     <string name="news_14_0_5_text">Czas czekania jest teraz w godzinach lub dniach, a nie w tysiącu minut. A podczas krótkiej przerwy aplikacja mówi, kiedy ruszy dalej.</string>
+    <string name="news_15_0_catcher">Twój rok na płycie</string>
+    <string name="news_15_0_1_title">Twoja kolekcja ma swój Wrap-Up</string>
+    <string name="news_15_0_1_text">21 czerwca aplikacja spojrzy wstecz: twoje nowe utwory, twoje gwiazdy, twoje brzmienie i twoje tempo, strona po stronie.</string>
+    <string name="news_15_0_2_title">Zajrzyj już teraz</string>
+    <string name="news_15_0_2_text">Dotychczasowy wynik znajdziesz w zakładce „Dziennik”, gdy tylko będzie co opowiadać. Dotknij „Zobacz, jak idzie”.</string>
+    <string name="news_15_0_3_title">Jest się czym chwalić</string>
+    <string name="news_15_0_3_text">Każda strona może być obrazem do relacji lub na tablicę: dotknij „Udostępnij obraz”. Sama aplikacja niczego nie wysyła.</string>
+    <string name="news_15_0_4_title">Kręci się</string>
+    <string name="news_15_0_4_text">Gdy aplikacja musi chwilę pomyśleć, kręci się teraz płyta. Pociągnij utwory w dół, a zakręcisz nią samodzielnie.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

@@ -232,9 +232,11 @@ fun wrapUp(span: WrapSpan, today: LocalDate, zone: ZoneId, facts: WrapFacts): Wr
 private fun newSongs(months: List<YearMonth>, since: LocalDate, last: LocalDate): NewSongs? {
     if (months.isEmpty()) return null
     val counts = months.groupingBy { it }.eachCount()
+    // One month with songs has nothing to be compared with, however many empty ones lie around it.
+    val only = counts.keys.singleOrNull()
     val all =
-        generateSequence(YearMonth.from(since)) { it.plusMonths(1) }
-            .takeWhile { it <= YearMonth.from(last) }
+        generateSequence(only ?: YearMonth.from(since)) { it.plusMonths(1) }
+            .takeWhile { it <= (only ?: YearMonth.from(last)) }
             .map { MonthCount(it, counts[it] ?: 0) }
             .toList()
     val best = all.maxByOrNull { it.songs }.takeIf { all.size > 1 }

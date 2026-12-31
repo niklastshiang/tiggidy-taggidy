@@ -37,7 +37,8 @@ The record reacts to nothing: it is there while its place waits, and only the pu
 
 ## Testing Strategy
 
-Native graphics, read off the pixels, each test seen red before the record exists.
+Native graphics, read off the pixels, each test seen red first, but for the repaired
+`theFingerTurnsTheRecordOfThePull` (`tasks/plan-release-15.0.md`).
 
 - `RecordTest`: rules 1 to 4 and 8.
 - `RecordPlacesTest`: rules 5 and 6 for the places that did not use `TiggidyLoading` before, and the sign under the cover.

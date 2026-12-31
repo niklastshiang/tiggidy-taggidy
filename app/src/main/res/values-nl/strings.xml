@@ -1732,6 +1732,15 @@
     <string name="news_14_0_4_text">Elke dikte van de tekst laat nu zien hoe ze eruitziet, en ‘Dik’ is dikker.</string>
     <string name="news_14_0_5_title">Geen raadsels meer</string>
     <string name="news_14_0_5_text">Wachttijden staan nu in uren of dagen, niet in duizend minuten. En bij een korte pauze zegt de app wanneer hij verdergaat.</string>
+    <string name="news_15_0_catcher">Jouw jaar op plaat</string>
+    <string name="news_15_0_1_title">Je verzameling krijgt een Wrap-Up</string>
+    <string name="news_15_0_1_text">Op 21 juni kijkt de app terug: je nieuwe nummers, je headliners, je sound en je tempo, pagina voor pagina.</string>
+    <string name="news_15_0_2_title">Alvast even kijken</string>
+    <string name="news_15_0_2_text">Je tussenstand staat in ‘Logboek’, zodra er genoeg te vertellen is. Tik op ‘Tussenstand bekijken’.</string>
+    <string name="news_15_0_3_title">Gemaakt om mee te pronken</string>
+    <string name="news_15_0_3_text">Elke pagina kan een afbeelding worden voor je verhaal of je feed: tik op ‘Afbeelding delen’. De app zelf verstuurt niets.</string>
+    <string name="news_15_0_4_title">Lekker rond</string>
+    <string name="news_15_0_4_text">Moet de app even nadenken, dan draait er nu een plaat. Trek je je nummers omlaag, dan draai je hem zelf.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

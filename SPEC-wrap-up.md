@@ -20,7 +20,7 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    sweep delete undo steps and leave the count, which is why the count exists.
 5. **What was there before release 15:** version 29 of the database notes the newest undo step there is. In the background of the next start the steps up to it are counted once, newest
    first, in batches; each batch moves the note down in its own transaction, so a killed process neither forgets nor repeats a step. A step that is undone before its turn is not
-   counted and not subtracted. If the owner deletes the undo data in those first seconds, what was not counted is lost.
+   counted and not subtracted. A step from before release 8 has no record of what it changed and counts as nothing. If the owner deletes the undo data in those first seconds, what was not counted is lost.
 
    | Who touches a step | Counted already | Not yet counted |
    | --- | --- | --- |
@@ -40,14 +40,14 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    | Page | Says | Needs |
    | --- | --- | --- |
    | Opening | the day, since when | |
-   | New songs | how many, by month, the strongest month | 1 new song; the month 2 months |
+   | New songs | how many, by month, the strongest month | 1 new song; the month 2 months with songs |
    | Hours | a clock of 24 hours, the six hours with most songs, the best hour, the longest silence of 2 to 12 hours | 5 new songs in 3 different hours |
    | Headliners | the five artists with most new songs | 2 artists, the first with 2 songs |
    | Sound | the five genres with most songs (the first genre of a file), the two commonest moods, a genre that is new | 5 songs with a genre |
    | Pulse | the **median** BPM, its spread, the fastest and the calmest song | 5 songs with a BPM |
    | Decades | songs per decade, the oldest, the share of this decade | 5 songs with a year, 2 decades |
    | Studio | improvements by kind, complete songs then and now | 1 improvement |
-   | On tour | the app's releases in the span with their catchers, the newest seven | 1 release |
+   | On tour | the app's releases in the span with their catchers, from the first day the app knows of, the newest seven | 1 release |
    | Finale | a collector's type, the numbers in short, "Share picture" | |
 
 8. **New to your ears** is a genre with 3 new songs or more of which there was no song at all in the first 30 days of the span's songs or before.
@@ -55,7 +55,7 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    commonest group of moods: dreamy, lively, sunny, tender, dark; else "open ears").
 10. **Movement:** the gradients drift, numbers count up, bars bounce at the median tempo. A page stays 8 seconds and the next one comes; the last one stays. A finger held on the page stops
     everything, a tap on the right two thirds goes on, on the left third back. With "Remove animations" on nothing moves, no text says that something does, and no page goes by itself; with TalkBack on no page goes by itself, and
-    next and previous are actions, and what only a drawing says (the songs of each month) is said. The texts have a contrast of 4.5 to 1 or more wherever the gradients drift; share and close are
+    next and previous are actions, and the songs of each month, which only a drawing shows, are said; the single hours and the spread of the tempo are not. The texts have a contrast of 4.5 to 1 or more wherever the gradients drift; share and close are
     48 dp large on every screen. The ground reaches under the camera on every side, the texts stay clear of it. The app in the background, or a release's news over the page, stops the time.
 11. The letters grow with the phone's setting up to 1.3 times: a page is one picture and does not scroll (*Claude's choice*).
 12. A tap on a release shows its news in the window that is there after an update (`SPEC-whats-new.md`). It changes nothing of what that window remembers beyond what "What is new" does.
@@ -84,7 +84,8 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
 17. **Little to say** (owner, 2026-12-31, on the interim result: "Die Verbesserungen aktuell 3 in dem Kreis sehen komisch aus"). Soon after an update every page has only a few songs, and must look finished with them:
     - **Studio:** the number and its word stand together in the ring, the number as large as the ring allows. Up to 12 improvements each one is a piece of the ring of its own, with round ends; from
       13 on a piece is a kind. A single kind is named below without its number, which is in the ring already. Where the ring has no room (a low screen), the number and its word stand without it.
-    - **New songs** within one month: a record for each song in place of the wave, up to 40.
+    - **New songs** within one month: a record for each song in place of the wave, up to 40, and no strongest month. Months without a song before or after it do not count: on 1 January
+      the songs of December are still one month.
     - **Hours:** songs of one download are no habit, so the page needs three different hours; a silence of more than 12 hours is not named.
     - **Headliners and Sound:** the same number of songs is the same size of circle; the circles stand in the middle of their field.
     - **On tour** with one or two releases: each is as large as a poster.
