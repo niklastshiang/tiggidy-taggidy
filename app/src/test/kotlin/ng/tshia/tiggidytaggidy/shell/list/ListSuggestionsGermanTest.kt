@@ -256,7 +256,7 @@ class ListSuggestionsGermanTest {
             .onNodeWithText("Letzten Lauf rückgängig machen")
             .assertHeightIsAtLeast(48.dp)
             .assertExists()
-        compose.onNodeWithText("OK").assertHeightIsAtLeast(48.dp).assertExists()
+        compose.onNodeWithText("Schließen").assertHeightIsAtLeast(48.dp).assertExists()
         for (end in SongEnd.entries.filter { it != SongEnd.WRITTEN }) {
             assertTrue(end.name, every.getValue(end) == 3)
         }

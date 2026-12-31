@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -46,9 +47,15 @@ enum class ButtonWeight {
     /** What the app cannot bring back. */
     FINAL,
 
+    /** Opens the question before something [FINAL]; nothing happens yet. */
+    ASKS,
+
     /** Leaving without a change. */
     QUIET,
 }
+
+/** The weight of a button, for the tests of the places (SPEC-buttons). */
+val ButtonWeightKey = SemanticsPropertyKey<ButtonWeight>("ButtonWeight")
 
 /** The two sizes of a button (SPEC-buttons, 4): [FOOT] ends a page or a sheet. */
 enum class ButtonSize(val height: Dp, val font: TextUnit) {
@@ -70,6 +77,7 @@ fun buttonLook(weight: ButtonWeight, colors: ColorScheme, card: CardColours? = n
             else ButtonLook(colors.primary, colors.onPrimary)
         ButtonWeight.LEVEL -> ButtonLook(colors.primaryContainer, colors.onPrimaryContainer)
         ButtonWeight.FINAL -> ButtonLook(colors.error, colors.onError)
+        ButtonWeight.ASKS -> ButtonLook(Color.Transparent, colors.error)
         ButtonWeight.QUIET -> ButtonLook(Color.Transparent, card?.ink ?: colors.primary)
     }
 
@@ -150,3 +158,19 @@ fun ButtonPair(
 
 private const val LINE = 1.35f
 private const val LARGE_LETTERS = 1.3f
+
+/**
+ * One or two buttons at the end of a card or a dialog, as wide as their words: [main] right and
+ * [other] left; with large letters one above the other, [main] on top.
+ */
+@Composable
+fun ButtonsAtEnd(
+    main: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    other: (@Composable () -> Unit)? = null,
+) {
+    Row(modifier) {
+        main()
+        other?.invoke()
+    }
+}

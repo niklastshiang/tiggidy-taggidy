@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,7 +72,11 @@ class ListGrantsCardTest {
                 "Android did not give the app write access. Open the app again, or try now.",
             )
             .assertExists()
-        compose.onNodeWithText("Try again").assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        compose
+            .onNodeWithText("Try again")
+            .assertWeight(ButtonWeight.PREFERRED)
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

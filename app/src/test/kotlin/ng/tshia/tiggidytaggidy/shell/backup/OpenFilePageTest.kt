@@ -19,6 +19,8 @@ import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestorePreview
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -143,8 +145,8 @@ class OpenFilePageTest {
         file = OpenFile.Shown(HEAD, 734, preview, mapOf("Music/Books/" to "Music/Audio/"))
         sees("Here it is Music/Audio")
         compose.onNodeWithText(note, substring = true).assertDoesNotExist()
-        button("Cancel").performClick()
-        button("Restore").performClick()
+        button("Cancel").assertWeight(ButtonWeight.QUIET).performClick()
+        button("Restore").assertWeight(ButtonWeight.PREFERRED).performClick()
         assertEquals(listOf("close", "restore"), log.drop(1))
         state = state.copy(busy = true)
         button("Cancel").assertIsNotEnabled()
@@ -199,8 +201,8 @@ class OpenFilePageTest {
             }
         }
         sees("Been here before?")
-        button("Open backup").performClick()
-        button("Begin without a backup").performClick()
+        button("Open backup").assertWeight(ButtonWeight.LEVEL).performClick()
+        button("Begin without a backup").assertWeight(ButtonWeight.LEVEL).performClick()
         assertEquals(listOf("open", "without"), log)
         state = state.copy(busy = true)
         button("Begin without a backup").assertIsNotEnabled()

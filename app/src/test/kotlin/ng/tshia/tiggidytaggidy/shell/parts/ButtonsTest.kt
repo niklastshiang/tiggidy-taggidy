@@ -3,6 +3,9 @@ package ng.tshia.tiggidytaggidy.shell.parts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -24,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
 import ng.tshia.tiggidytaggidy.shell.theme.LightTiggidyColors
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +61,10 @@ class ButtonsTest {
                 buttonLook(ButtonWeight.FINAL, scheme),
             )
             assertEquals(
+                ButtonLook(Color.Transparent, scheme.error),
+                buttonLook(ButtonWeight.ASKS, scheme),
+            )
+            assertEquals(
                 ButtonLook(Color.Transparent, scheme.primary),
                 buttonLook(ButtonWeight.QUIET, scheme),
             )
@@ -74,6 +82,12 @@ class ButtonsTest {
             ButtonLook(Color.Transparent, Color.Black),
             buttonLook(ButtonWeight.QUIET, LightColorScheme, card),
         )
+        // A level one stands out from the card it lies on, in the card's own colours.
+        val level = buttonLook(ButtonWeight.LEVEL, LightColorScheme, card)
+        assertEquals(Color.Black, level.content)
+        assertNotEquals(card.ground, level.container)
+        assertEquals(1f, level.container.alpha)
+        assertNotEquals(LightColorScheme.primaryContainer, level.container)
         // What cannot be brought back is red everywhere.
         assertEquals(
             LightColorScheme.error,
@@ -94,8 +108,10 @@ class ButtonsTest {
         }
         for (own in listOf(LightTiggidyColors, DarkTiggidyColors)) {
             val card = CardColours(own.noticeContainer, own.onNoticeContainer)
-            val look = buttonLook(ButtonWeight.PREFERRED, LightColorScheme, card)
-            assertReadable("on the notice", look.content, look.container)
+            for (weight in listOf(ButtonWeight.PREFERRED, ButtonWeight.LEVEL)) {
+                val look = buttonLook(weight, LightColorScheme, card)
+                assertReadable("$weight on the notice", look.content, look.container)
+            }
         }
     }
 
@@ -135,6 +151,32 @@ class ButtonsTest {
             }
         }
         compose.onNodeWithText("Delete").assertIsNotEnabled()
+    }
+
+    @Test
+    fun atTheEndOfACardTheMainButtonStandsRightAndWithLargeLettersOnTop() {
+        var fontScale by mutableFloatStateOf(1f)
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                TiggidyTheme(darkTheme = false) {
+                    Box(Modifier.width(380.dp)) {
+                        ButtonsAtEnd(
+                            main = { AppButton("Start", {}, ButtonWeight.PREFERRED) },
+                            other = { AppButton("Cancel", {}, ButtonWeight.QUIET) },
+                        )
+                    }
+                }
+            }
+        }
+        val main = compose.onNodeWithText("Start")
+        val other = compose.onNodeWithText("Cancel")
+        assertEquals(380f, main.getUnclippedBoundsInRoot().right.value, 1f)
+        assertTrue(other.getUnclippedBoundsInRoot().right <= main.getUnclippedBoundsInRoot().left)
+        fontScale = 2f
+        compose.waitForIdle()
+        assertEquals(380f, main.getUnclippedBoundsInRoot().right.value, 1f)
+        assertTrue(main.getUnclippedBoundsInRoot().bottom <= other.getUnclippedBoundsInRoot().top)
     }
 
     private fun pair(level: Boolean, fontScale: Float = 1f): Pair<DpRect, DpRect> {
