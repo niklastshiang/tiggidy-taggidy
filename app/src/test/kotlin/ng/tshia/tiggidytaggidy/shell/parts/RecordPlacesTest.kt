@@ -1,5 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.parts
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -115,7 +117,8 @@ class RecordPlacesTest {
         show({ MaterialTheme.colorScheme.onPrimaryContainer }) {
             val pull = rememberPullToRefreshState()
             LaunchedEffect(pulled) { pull.snapTo(pulled) }
-            PullSign(pull, pulled = false, Modifier)
+            // The sign comes down from its place: without room below it would be cut off.
+            Box(Modifier.fillMaxSize()) { PullSign(pull, pulled = false, Modifier) }
         }
         val before = pullRecord()
         before.assertRecord(RecordLook.LARGE)
