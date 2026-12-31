@@ -75,7 +75,7 @@ class WrapUpReaderTest {
     fun aSongOfTheIndexIsReadWithWhereItCameFromAndIsGoneWithItsRow() {
         val index = SongIndex(db)
         index.put(TestRows.complete(1, dateAdded = 1_800_000_000))
-        index.put(TestRows.bare(2, dateAdded = 5, origin = Origin.EXISTING))
+        index.put(TestRows.bare(2, dateAdded = 5, origin = Origin.BACKLOG))
         fun songs() = WrapUpReader(db).facts(WrapFixtures.finished).songs.sortedBy { it.title }
         assertEquals(
             listOf(
