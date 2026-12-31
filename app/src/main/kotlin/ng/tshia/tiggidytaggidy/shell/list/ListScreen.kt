@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
@@ -503,7 +504,11 @@ internal fun PullSign(pull: PullToRefreshState, pulled: Boolean, modifier: Modif
         containerColor = colors.primaryContainer,
         elevation = 0.dp,
     ) {
-        Box(Modifier.testTag(PULL_RECORD)) {
+        Box(
+            Modifier.testTag(PULL_RECORD).graphicsLayer {
+                rotationZ = pull.distanceFraction * 360
+            },
+        ) {
             if (pulled) TiggidyLoading(null, size = 40.dp, color = colors.onPrimaryContainer)
             else Record({ 0f }, 40.dp, colors.onPrimaryContainer)
         }
