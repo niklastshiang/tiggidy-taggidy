@@ -55,10 +55,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import ng.tshia.tiggidytaggidy.R
-import ng.tshia.tiggidytaggidy.library.WrapKind
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
-import ng.tshia.tiggidytaggidy.shell.parts.asLabel
-import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 
 /** What every page draws with. */
 internal class WrapScene(
@@ -88,7 +85,7 @@ internal fun PageRoom(scene: WrapScene, content: @Composable ColumnScope.() -> U
     )
 
 /** Drawn, and said elsewhere or of no use to a screen reader. */
-private fun Modifier.hidden(): Modifier = clearAndSetSemantics {}
+internal fun Modifier.hidden(): Modifier = clearAndSetSemantics {}
 
 internal val Texts = Modifier.padding(horizontal = Side)
 
@@ -193,7 +190,9 @@ internal fun NewSongsPage(new: NewSongs, scene: WrapScene) {
             )
         }
         Spacer(Modifier.height(20.dp))
-        if (new.months.size > 1) {
+        if (new.months.size == 1) {
+            Records(new.songs, clock, Modifier.weight(1f).fillMaxWidth())
+        } else {
             val spoken =
                 new.months.map {
                     val songs = pluralStringResource(R.plurals.wrap_songs, it.songs, it.songs)
@@ -376,12 +375,18 @@ private fun Circles(
 ) {
     BoxWithConstraints(modifier) {
         val scale = min(maxWidth.value / FIELD_WIDE, maxHeight.value / FIELD)
-        val left = (maxWidth.value - FIELD_WIDE * scale) / 2
-        val top = (maxHeight.value - FIELD * scale) / 2
+        // The circles that are there stand in the middle, however many the field has room for.
+        val used = spots.take(counted.size)
+        val middleX = (used.minOf { it.x - it.size / 2 } + used.maxOf { it.x + it.size / 2 }) / 2f
+        val middleY = (used.minOf { it.y - it.size / 2 } + used.maxOf { it.y + it.size / 2 }) / 2f
+        val left = maxWidth.value / 2 - middleX * scale
+        val top = maxHeight.value / 2 - middleY * scale
         val most = max(1, counted.first().songs)
         for ((i, one) in counted.withIndex()) {
             val spot = spots[i]
-            val side = spot.size * (0.78f + 0.22f * one.songs / most) * scale
+            // As many songs, as large a circle: that of the last one with this number.
+            val size = spots[counted.indexOfLast { it.songs == one.songs }].size
+            val side = size * (0.78f + 0.22f * one.songs / most) * scale
             Box(
                 Modifier.offset(
                         (left + spot.x * scale - side / 2).dp,
@@ -677,125 +682,6 @@ private fun DecadeBar(
 }
 
 @Composable
-internal fun StudioPage(studio: StudioWork, scene: WrapScene) {
-    val (clock, words, look) = Triple(scene.clock, scene.words, scene.look)
-    val phrase = pluralStringResource(R.plurals.wrap_improvements, studio.total, studio.total)
-    PageRoom(scene) {
-        Kick(stringResource(R.string.wrap_studio_kick), look, KickRoom.comesIn(clock, 0))
-        FitText(
-            asLabel(besideTheNumber(phrase), screenLocale),
-            look.ink,
-            listOf(32.sp, 26.sp, 22.sp),
-            900,
-            1,
-            Texts.comesIn(clock, 1).hidden(),
-        )
-        Box(
-            Modifier.weight(1f).fillMaxWidth().padding(vertical = 18.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Ring(studio, clock, Modifier.fillMaxSize())
-            BigNumber(
-                studio.total,
-                phrase,
-                look,
-                clock,
-                words,
-                sizes = listOf(52.sp, 40.sp, 32.sp),
-                modifier = Modifier.widthIn(max = 170.dp),
-            )
-        }
-        Column(
-            Texts.comesIn(clock, 5),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            for (row in studio.kinds.chunked(2)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    for ((kind, n) in row) {
-                        StudioKind(kind, words.number(n), look, Modifier.weight(1f))
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-        studio.complete?.let { (then, now) ->
-            Column(Texts.padding(top = 22.dp).comesIn(clock, 7)) {
-                Body(
-                    stringResource(
-                        R.string.wrap_studio_complete,
-                        words.percent(then),
-                        words.percent(now),
-                    ),
-                    look,
-                )
-                CompleteBar(then, now, clock, look)
-            }
-        }
-    }
-}
-
-@Composable
-private fun StudioKind(kind: WrapKind, n: String, look: WrapLook, modifier: Modifier) {
-    Row(
-        modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(Modifier.size(14.dp).background(kind.colour, CircleShape))
-        FitText(
-            asLabel(stringResource(kind.title), screenLocale),
-            look.ink,
-            listOf(15.sp, 13.5.sp, 12.sp, 11.sp),
-            800,
-            2,
-            Modifier.weight(1f),
-        )
-        Text(n, color = look.ink, style = wrapStyle(15.sp, 900), maxLines = 1)
-    }
-}
-
-/** The improvements by kind as a ring that closes. */
-@Composable
-private fun Ring(studio: StudioWork, clock: StoryClock, modifier: Modifier) {
-    Canvas(modifier) {
-        val wide = 34.dp.toPx()
-        val side = min(size.minDimension, 262.dp.toPx()) - wide
-        val corner = Offset((size.width - side) / 2, (size.height - side) / 2)
-        val space = if (studio.kinds.size > 1) 2f else 0f
-        var from = -90f
-        for ((i, one) in studio.kinds.withIndex()) {
-            val whole = 360f * one.second / studio.total
-            val grown = clock.since(i * 140, 1_100).let { 1 - (1 - it) * (1 - it) }
-            drawArc(
-                one.first.colour,
-                from,
-                max(0.5f, whole - space) * grown,
-                useCenter = false,
-                topLeft = corner,
-                size = Size(side, side),
-                style = Stroke(wide),
-            )
-            from += whole
-        }
-    }
-}
-
-@Composable
-private fun CompleteBar(then: Int, now: Int, clock: StoryClock, look: WrapLook) {
-    Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(26.dp)) {
-        val round = CornerRadius(size.height / 2)
-        drawRoundRect(look.ink.copy(alpha = 0.2f), cornerRadius = round)
-        val far = clock.since(500, 1_600).let { 1 - (1 - it) * (1 - it) }
-        val share = (then + (now - then) * far) / 100f
-        drawRoundRect(
-            Brush.horizontalGradient(listOf(Violet, Magenta)),
-            size = Size(max(size.height, size.width * share), size.height),
-            cornerRadius = round,
-        )
-    }
-}
-
-@Composable
 internal fun TourPage(stops: List<TourStop>, scene: WrapScene, onRelease: (ReleaseNumber) -> Unit) {
     val (clock, look) = scene.clock to scene.look
     PageRoom(scene) {
@@ -807,7 +693,49 @@ internal fun TourPage(stops: List<TourStop>, scene: WrapScene, onRelease: (Relea
             sizes = listOf(46.sp, 40.sp, 34.sp, 28.sp),
             weight = 1000,
         )
-        for ((i, stop) in stops.takeLast(TOUR_SHOWN).withIndex()) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+            if (stops.size <= POSTERS && maxHeight >= PosterRoom * stops.size) {
+                Posters(stops, scene, onRelease)
+            } else {
+                Stops(stops.takeLast(TOUR_SHOWN), scene, onRelease)
+            }
+        }
+        if (!scene.still) {
+            Body(stringResource(R.string.wrap_tour_hint), look, Texts.comesIn(clock, 10))
+        }
+    }
+}
+
+/** The tap on a release; a picture has none. */
+private fun Modifier.opens(scene: WrapScene, onClick: () -> Unit): Modifier =
+    if (scene.still) this else clickable(role = Role.Button, onClick = onClick)
+
+/** One release or two, each as large as a poster (SPEC-wrap-up 17). */
+@Composable
+private fun Posters(stops: List<TourStop>, scene: WrapScene, onRelease: (ReleaseNumber) -> Unit) =
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) {
+        for ((i, stop) in stops.withIndex()) {
+            Column(
+                Texts.fillMaxWidth().comesIn(scene.clock, i + 2).opens(scene) {
+                    onRelease(stop.release)
+                },
+            ) {
+                Text(
+                    "${stop.release}",
+                    color = Gold,
+                    style = wrapStyle(84.sp, 1000, tight = true),
+                    maxLines = 1,
+                )
+                FitText(stop.catcher, scene.look.ink, PosterSizes, 900, 3)
+            }
+        }
+    }
+
+@Composable
+private fun Stops(stops: List<TourStop>, scene: WrapScene, onRelease: (ReleaseNumber) -> Unit) {
+    val (clock, look) = scene.clock to scene.look
+    Column {
+        for ((i, stop) in stops.withIndex()) {
             Row(
                 Texts.fillMaxWidth()
                     .comesIn(clock, i + 2)
@@ -819,10 +747,7 @@ internal fun TourPage(stops: List<TourStop>, scene: WrapScene, onRelease: (Relea
                             2.dp.toPx(),
                         )
                     }
-                    .then(
-                        if (scene.still) Modifier
-                        else Modifier.clickable(role = Role.Button) { onRelease(stop.release) },
-                    )
+                    .opens(scene) { onRelease(stop.release) }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -842,10 +767,6 @@ internal fun TourPage(stops: List<TourStop>, scene: WrapScene, onRelease: (Relea
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
-        if (!scene.still) {
-            Body(stringResource(R.string.wrap_tour_hint), look, Texts.comesIn(clock, 10))
-        }
     }
 }
 
@@ -854,8 +775,8 @@ private fun diagonal(colours: List<Color>) =
 
 private fun pair(from: Long, to: Long) = listOf(Color(from), Color(to))
 
-private val Violet = Color(0xFF5B1FD1)
-private val Magenta = Color(0xFFE0106A)
+internal val Violet = Color(0xFF5B1FD1)
+internal val Magenta = Color(0xFFE0106A)
 internal val Gold = Color(0xFFFFD36B)
 internal val Pink = Color(0xFFFF7FB0)
 
@@ -887,28 +808,6 @@ private val DecadeColours =
         pair(0xFF9DFFD0, 0xFFD8FF8A),
     )
 
-private val WrapKind.colour: Color
-    get() =
-        when (this) {
-            WrapKind.LYRICS -> Violet
-            WrapKind.COVER -> Magenta
-            WrapKind.GENRE_MOOD -> Color(0xFF0B57C9)
-            WrapKind.TAGS -> Color(0xFFB23C00)
-            WrapKind.BPM -> Color(0xFF00664A)
-            WrapKind.LOUDNESS -> Color(0xFF6B5200)
-        }
-
-private val WrapKind.title: Int
-    get() =
-        when (this) {
-            WrapKind.LYRICS -> R.string.wrap_kind_lyrics
-            WrapKind.COVER -> R.string.bar_item_cover
-            WrapKind.GENRE_MOOD -> R.string.wrap_kind_genre_mood
-            WrapKind.TAGS -> R.string.wrap_kind_tags
-            WrapKind.BPM -> R.string.bar_item_bpm
-            WrapKind.LOUDNESS -> R.string.bar_item_loudness
-        }
-
 internal val DayPart.title: Int
     get() =
         when (this) {
@@ -921,3 +820,6 @@ internal val DayPart.title: Int
 
 internal const val BPM = "BPM"
 private const val TOUR_SHOWN = 7
+private const val POSTERS = 2
+private val PosterRoom = 190.dp
+private val PosterSizes = listOf(34.sp, 28.sp, 24.sp, 20.sp)

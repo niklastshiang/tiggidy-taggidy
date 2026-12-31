@@ -41,7 +41,7 @@ data class Hours(
     val percent: Int,
     val part: DayPart,
     val best: Int,
-    /** The longest stretch of two hours or more without a song: first hour and length. */
+    /** The longest stretch of two to twelve hours without a song: first hour and length. */
     val quiet: Pair<Int, Int>?,
 ) {
     fun strong(hour: Int): Boolean = Math.floorMod(hour - from, HOURS_A_DAY) < STRONG_HOURS
@@ -84,13 +84,18 @@ data class StudioWork(val kinds: List<Pair<WrapKind, Int>>, val complete: Pair<I
 /** A piece of the studio's ring in degrees, the first from the top. */
 data class RingPiece(val kind: WrapKind, val from: Float, val sweep: Float)
 
-/** The ring of the studio: a piece for each kind. */
+/** A few improvements are a piece each, more of them a piece for each kind (SPEC-wrap-up 17). */
 fun StudioWork.ring(): List<RingPiece> {
-    var from = 0f
-    return kinds.map { (kind, n) ->
-        RingPiece(kind, from, 360f * n / total).also { from += it.sweep }
+    val pieces =
+        if (total <= SINGLY) kinds.flatMap { (kind, n) -> List(n) { kind to 1 } } else kinds
+    var before = 0
+    return pieces.map { (kind, n) ->
+        RingPiece(kind, 360f * before / total, 360f * n / total).also { before += n }
     }
 }
+
+/** Up to so many improvements each one is seen in the ring. */
+internal const val SINGLY = 12
 
 /** When someone's songs come (SPEC-wrap-up 9); [ANY]: at no time more than at another. */
 enum class DayPart {
@@ -237,7 +242,7 @@ private fun newSongs(months: List<YearMonth>, since: LocalDate, last: LocalDate)
 }
 
 private fun hours(hours: List<Int>): Hours? {
-    if (hours.size < ENOUGH) return null
+    if (hours.size < ENOUGH || hours.distinct().size < HABIT_HOURS) return null
     val perHour = List(HOURS_A_DAY) { hour -> hours.count { it == hour } }
     val strong = { from: Int ->
         (0 until STRONG_HOURS).sumOf { perHour[(from + it) % HOURS_A_DAY] }
@@ -273,7 +278,7 @@ private fun quiet(perHour: List<Int>): Pair<Int, Int>? =
             from to (0 until HOURS_A_DAY).takeWhile { perHour[(from + it) % HOURS_A_DAY] == 0 }.size
         }
         .maxBy { it.second }
-        .takeIf { it.second >= 2 }
+        .takeIf { it.second in 2..LONGEST_SILENCE }
 
 /** [names] counted without regard to capitals, the commonest first, each as it is written most. */
 private fun counted(names: List<String>): List<Counted> =
@@ -391,6 +396,8 @@ private fun percent(part: Int, whole: Int): Int =
 
 internal const val HOURS_A_DAY = 24
 internal const val STRONG_HOURS = 6
+private const val HABIT_HOURS = 3
+private const val LONGEST_SILENCE = 12
 private const val STRONG_PERCENT = 40
 
 /** How many songs a page needs that speaks of what is usual. */

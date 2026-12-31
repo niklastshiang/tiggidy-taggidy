@@ -51,7 +51,7 @@ class WrapUpLittleTest {
     @Test
     fun aSmallNumberFillsTheRing() {
         studio(WrapKind.TAGS to 3)
-        val number = compose.onNodeWithContentDescription("3\u00a0improvements")
+        val number = compose.onNodeWithContentDescription("3 improvements")
         assertTrue(number.fetchSemanticsNode().size.height >= 90)
     }
 
@@ -59,6 +59,13 @@ class WrapUpLittleTest {
     fun aSingleKindIsNamedWithoutTheNumberThatIsInTheRing() {
         studio(WrapKind.COVER to 3)
         assertEquals(listOf("Cover"), textsWith("Cover"))
+    }
+
+    @Test
+    fun aSingleKindStandsInTheMiddle() {
+        studio(WrapKind.COVER to 3)
+        val name = compose.onNodeWithText("Cover").fetchSemanticsNode()
+        assertEquals(206f, name.positionInRoot.x + name.size.width / 2f, 2f)
     }
 
     @Test

@@ -19,4 +19,6 @@ Confirmed by the owner on 2026-12-31 ("So bauen, mit Zwischenstand"), with the d
   test that was red before (but the last): the contrast of the first page (2.6 to 1 at the share sign, now 4.7 or more), share and close on a low screen (22 dp, now 48), the months for a screen reader, a
   picture that is still being read is not deleted, the last page in a file of its own. Security: nothing found (the file provider shows one folder of the cache, the intent only opens
   the pages). Speed: 6,240 songs are worked out in about 40 to 115 ms on a PC, off the main thread; the phone is not measured. Known: in landscape on a phone the rows of the tour are about 22 dp high.
+- [x] **app-shell-287**: the pages with very little to say (rule 17; the owner saw the ring with 3 improvements on the phone on 2026-12-31). Tests first: 11 seen red in CI on d62c749, then
+  the pages. The studio moved into a file of its own.
 - [ ] The phone steps of `SPEC-wrap-up.md`.
