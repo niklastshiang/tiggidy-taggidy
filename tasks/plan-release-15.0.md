@@ -45,8 +45,10 @@ Found on the Pixel 6 on 2026-12-31 while PR 50 was tried. Tests first.
 
 - [x] **app-shell-293**: a password manager is not offered the AcoustID key, and saving puts the keyboard away.
 - [x] **app-shell-294**: the dialog after a pull waits until the sign is at its place.
-- [ ] On the phone: paste a wrong key with Bitwarden as the password manager, save, then cancel: it neither offers itself nor asks, and the
-      refusal and both buttons are seen. Pull far while songs wait for timing: the sign glides, then the dialog opens.
+- [x] On the Pixel 6 on 2026-12-31, together with release 15.0 (PR 55), as an update from 14.0: Bitwarden neither offered itself nor asked, after "Save", the keyboard's own key, "Cancel" and
+      leaving the page; the keyboard went and the message and both buttons were seen. After a far pull the sign glided to its place in about 145 ms, at most 47 px a picture (195 before), and the
+      dialog opened after that. Known: the record stands still for 50 to 100 ms while the dialog opens. Not checked: what TalkBack says, "does not accept this key" and "Connected" (the test
+      build has no real key of the app; the message seen was "could not be reached"), the dialog because the phone is not charging (it came because songs were being worked on).
 
 Red before the change: five of 5,815 tests, all of them new, and nothing else (CI, 2026-12-31). The dialog opened with the sign 160 px from its place; the field was
 one for autofill; the keyboard stayed after "Save"; the keyboard had no key that saves. `theKeyboardsOwnKeySendsNoEmptyKey` was red for that missing key and not because an
