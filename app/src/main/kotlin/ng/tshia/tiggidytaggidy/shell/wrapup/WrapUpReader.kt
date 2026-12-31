@@ -51,7 +51,7 @@ class WrapUpReader(
                                 if (rows.isNull(5)) null else rows.getInt(5),
                                 if (rows.isNull(6)) null else rows.getInt(6),
                                 rows.getLong(7),
-                                rows.getString(8) != "",
+                                rows.getString(8) == Origin.NEW.name,
                             ),
                         )
                     }

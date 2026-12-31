@@ -601,7 +601,7 @@ class ListController(
                     ownTexts = sources.ownTexts(),
                 ),
             )
-        guarded { sources.keepShare(state.total, state.total) }
+        guarded { sources.keepShare(state.complete, state.total) }
         // Only what the list holds: a song counts once it is read, and no more once it is gone.
         val listed = songs.mapTo(HashSet()) { it.uri }
         look.update { it.copy(visit = it.visit intersect listed) }

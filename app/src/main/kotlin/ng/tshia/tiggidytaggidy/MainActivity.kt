@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (PlatformSuggestionNotifier.opens(intent)) taps.intValue++
-        if (WrapUpNotifier.opens(intent)) wrapUpTaps.intValue = 0
+        if (WrapUpNotifier.opens(intent)) wrapUpTaps.intValue++
     }
 
     /**

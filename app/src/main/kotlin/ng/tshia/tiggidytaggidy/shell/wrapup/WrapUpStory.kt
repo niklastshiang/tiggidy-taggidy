@@ -108,7 +108,7 @@ internal fun WrapUpStory(
     val byItself = pace.byItself && at < pages.lastIndex
     LaunchedEffect(pages[at]) { now.onPage(pages[at]) }
     LaunchedEffect(clock, pace, held, at) {
-        if (!clock.moves || pace.stopped) return@LaunchedEffect
+        if (!clock.moves || pace.stopped || held) return@LaunchedEffect
         var last = -1L
         while (true) {
             withInfiniteAnimationFrameNanos { frame ->
@@ -275,11 +275,11 @@ private fun DrawScope.cross(
 private const val NANOS_A_MS = 1_000_000L
 
 /** The left part of the screen whose tap goes back. */
-private const val BACK_PART = 0.05f
+private const val BACK_PART = 0.33f
 private const val WIDE = 412f
 private const val TALL = 780f
 
 /** How much taller a page has to be for larger letters. */
 private const val TALLER = 0.7f
 private const val WIDEST = 520
-private const val LARGEST_LETTERS = 1.25f
+private const val LARGEST_LETTERS = 1.3f
