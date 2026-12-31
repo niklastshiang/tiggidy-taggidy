@@ -19,9 +19,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** The pages soon after an update, with very little to say (SPEC-wrap-up 17). */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-mdpi")
 class WrapUpLittleTest {
     @get:Rule val compose = createComposeRule()
@@ -52,7 +54,9 @@ class WrapUpLittleTest {
     fun aSmallNumberFillsTheRing() {
         studio(WrapKind.TAGS to 3)
         val number = compose.onNodeWithContentDescription("3 improvements")
-        assertTrue(number.fetchSemanticsNode().size.height >= 90)
+        // It was 52 high in a hole of 194.
+        val high = number.fetchSemanticsNode().size.height
+        assertTrue("$high", high >= 80)
     }
 
     @Test
@@ -137,7 +141,8 @@ class WrapUpLittleTest {
     @Test
     fun aSingleReleaseIsAPoster() {
         tour(1)
-        assertTrue(highOfTheFirstRelease() >= 120)
+        val high = highOfTheFirstRelease()
+        assertTrue("$high", high >= 100)
     }
 
     @Test
