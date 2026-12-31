@@ -41,7 +41,8 @@ sheets (owner, 2026-12-03; backlog).
    in its classes, seen in the artifact on 2026-12-03), not with material3's `MaterialShapes`.
    Two uses only: the "done" mark on a week card, and the placeholder of a song without a cover
    in the song view.
-6. **Loading indicator.** material3's `LoadingIndicator` (still
+6. **Loading indicator.** (Since release 15 it is a turning record, `SPEC-record.md`; what follows is how it was before.)
+   material3's `LoadingIndicator` (still
    `@ExperimentalMaterial3ExpressiveApi` in 1.5.0, seen in the artifact) behind one composable
    of our own, `TiggidyLoading`, the only place that opts in. It is shown where the app waits
    without knowing how long: the first scan before the count is known (today a wavy line
