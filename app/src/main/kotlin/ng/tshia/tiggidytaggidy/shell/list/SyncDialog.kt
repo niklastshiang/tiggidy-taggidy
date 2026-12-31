@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -16,7 +15,6 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +36,9 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.LOW_BATTERY_PERCENT
 import ng.tshia.tiggidytaggidy.pipeline.RequestReach
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonsAtEnd
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 
 /** The tag of the room around the dialog, for tests. */
@@ -105,16 +106,33 @@ internal fun SyncDialog(
                             SyncLineText(line)
                         }
                     }
-                    Row(
-                        Modifier.align(Alignment.End),
-                        Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (running) {
-                            TextButton(onDismiss) { Text(stringResource(R.string.dialog_close)) }
-                        } else {
-                            TextButton(onDismiss) { Text(stringResource(R.string.list_cancel)) }
-                            TextButton(onStart) { Text(stringResource(R.string.sync_start)) }
-                        }
+                    if (running) {
+                        ButtonsAtEnd(
+                            main = {
+                                AppButton(
+                                    stringResource(R.string.dialog_close),
+                                    onDismiss,
+                                    ButtonWeight.LEVEL,
+                                )
+                            },
+                        )
+                    } else {
+                        ButtonsAtEnd(
+                            main = {
+                                AppButton(
+                                    stringResource(R.string.sync_start),
+                                    onStart,
+                                    ButtonWeight.PREFERRED,
+                                )
+                            },
+                            other = {
+                                AppButton(
+                                    stringResource(R.string.list_cancel),
+                                    onDismiss,
+                                    ButtonWeight.QUIET,
+                                )
+                            },
+                        )
                     }
                 }
             }

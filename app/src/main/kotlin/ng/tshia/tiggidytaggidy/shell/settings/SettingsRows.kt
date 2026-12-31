@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +49,8 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
@@ -338,21 +338,7 @@ internal fun ModelRowView(
                 }
             }
             if (offersDownload) {
-                Button(
-                    onClick = onDownload,
-                    Modifier.heightIn(min = 48.dp),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = colors.primaryContainer,
-                            contentColor = colors.onPrimaryContainer,
-                        ),
-                ) {
-                    Text(
-                        stringResource(R.string.list_download),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight(650),
-                    )
-                }
+                AppButton(stringResource(R.string.list_download), onDownload, ButtonWeight.LEVEL)
             }
         }
         (row.condition as? ModelCondition.Partial)?.let {
@@ -412,21 +398,7 @@ internal fun RequirementRow(
                 )
             }
         } else {
-            Button(
-                onClick = { onFix(status) },
-                Modifier.heightIn(min = 48.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer,
-                    ),
-            ) {
-                Text(
-                    stringResource(R.string.list_fix),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            AppButton(stringResource(R.string.list_fix), { onFix(status) }, ButtonWeight.LEVEL)
         }
     }
 }

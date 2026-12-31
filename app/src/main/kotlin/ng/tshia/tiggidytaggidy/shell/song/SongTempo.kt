@@ -32,6 +32,8 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.tempoFits
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.label
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
@@ -188,19 +190,12 @@ private fun Offer(offer: Int, text: Color, onChoice: (TempoChoice) -> Unit) {
             lineHeight = 20.sp,
             fontWeight = FontWeight(600),
         )
-        Button(
-            onClick = { onChoice(TempoChoice(offer)) },
-            Modifier.widthIn(min = 134.dp).heightIn(min = 48.dp),
-            shape = RoundedCornerShape(24.dp),
-            contentPadding = PaddingValues(horizontal = 10.dp),
-        ) {
-            Text(
-                stringResource(R.string.song_tempo_use, offer),
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
+        AppButton(
+            stringResource(R.string.song_tempo_use, offer),
+            { onChoice(TempoChoice(offer)) },
+            ButtonWeight.LEVEL,
+            Modifier.widthIn(min = 134.dp),
+        )
     }
 }
 

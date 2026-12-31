@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -28,13 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.SectionHint
@@ -269,19 +268,21 @@ private fun LyricsPage(scope: SettingScope) {
         AlertDialog(
             onDismissRequest = { asking = false },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                AppButton(
+                    stringResource(R.string.list_download),
+                    {
                         asking = false
                         actions.download()
                     },
-                ) {
-                    Text(stringResource(R.string.list_download))
-                }
+                    ButtonWeight.PREFERRED,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { asking = false }) {
-                    Text(stringResource(R.string.list_cancel))
-                }
+                AppButton(
+                    stringResource(R.string.list_cancel),
+                    { asking = false },
+                    ButtonWeight.QUIET,
+                )
             },
             title = { Text(stringResource(R.string.settings_consent_title)) },
             text = {
@@ -383,14 +384,7 @@ private fun SetupPage(state: SettingsState, onFix: (StepStatus) -> Unit) {
 
 @Composable
 private fun DeleteButton(@StringRes text: Int, modifier: Modifier, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier.heightIn(min = 48.dp)) {
-        Text(
-            stringResource(text),
-            color = MaterialTheme.colorScheme.error,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+    AppButton(stringResource(text), onClick, ButtonWeight.ASKS, modifier)
 }
 
 @Composable
@@ -403,15 +397,14 @@ private fun DeleteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    stringResource(R.string.settings_delete_confirm),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            AppButton(
+                stringResource(R.string.settings_delete_confirm),
+                onConfirm,
+                ButtonWeight.FINAL,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.list_cancel)) }
+            AppButton(stringResource(R.string.list_cancel), onDismiss, ButtonWeight.QUIET)
         },
         title = { Text(title) },
         text = { Text(text) },

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +60,8 @@ import ng.tshia.tiggidytaggidy.shell.Place
 import ng.tshia.tiggidytaggidy.shell.PlacesBar
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.text
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.CardBody
 import ng.tshia.tiggidytaggidy.shell.parts.CardItem
 import ng.tshia.tiggidytaggidy.shell.parts.CardSide
@@ -243,12 +244,12 @@ private fun TrashedEntry(file: LogTrashed, shape: Shape, onBringBack: (Uri) -> U
         when (file.where) {
             Whereabouts.IN_TRASH -> {
                 val spoken = stringResource(R.string.log_trash_back_song, file.title)
-                OutlinedButton(
+                AppButton(
+                    stringResource(R.string.log_trash_back),
                     { onBringBack(file.uri) },
+                    ButtonWeight.LEVEL,
                     Modifier.semantics { contentDescription = spoken },
-                ) {
-                    Text(stringResource(R.string.log_trash_back), fontSize = 15.sp)
-                }
+                )
             }
             Whereabouts.GONE ->
                 Text(

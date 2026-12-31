@@ -5,23 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +42,9 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.identify.KeyProblem
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonsAtEnd
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 
 /** What the section "AcoustID" reports; the real ones are the [SettingsController]'s. */
@@ -149,37 +147,22 @@ private fun NotConnected(
             lineHeight = 20.sp,
         )
     }
-    FlowRow(
-        Modifier.padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Button(onClick = actions.connect, Modifier.heightIn(min = 56.dp)) {
-            Text(
+    ButtonsAtEnd(
+        main = {
+            AppButton(
                 stringResource(
                     if (problem == null) R.string.settings_acoustid_connect
                     else R.string.settings_acoustid_connect_again,
                 ),
-                fontSize = 16.sp,
-                fontWeight = FontWeight(650),
+                actions.connect,
+                ButtonWeight.PREFERRED,
             )
-        }
-        Button(
-            onClick = onPaste,
-            Modifier.heightIn(min = 56.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer,
-                ),
-        ) {
-            Text(
-                stringResource(R.string.settings_acoustid_paste),
-                fontSize = 16.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
-    }
+        },
+        Modifier.padding(top = 4.dp),
+        other = {
+            AppButton(stringResource(R.string.settings_acoustid_paste), onPaste, ButtonWeight.LEVEL)
+        },
+    )
 }
 
 @Composable
@@ -201,30 +184,23 @@ private fun Waiting(url: String, actions: AcoustIdActions) {
         fontSize = 14.sp,
         lineHeight = 20.sp,
     )
-    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = { actions.open(url) },
-            Modifier.heightIn(min = 48.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer,
-                ),
-        ) {
-            Text(
+    ButtonsAtEnd(
+        main = {
+            AppButton(
                 stringResource(R.string.settings_acoustid_open_again),
-                fontSize = 14.sp,
-                fontWeight = FontWeight(650),
+                { actions.open(url) },
+                ButtonWeight.LEVEL,
             )
-        }
-        TextButton(onClick = actions.cancel, Modifier.heightIn(min = 48.dp)) {
-            Text(
+        },
+        Modifier.padding(top = 4.dp),
+        other = {
+            AppButton(
                 stringResource(R.string.settings_acoustid_cancel),
-                fontSize = 14.sp,
-                fontWeight = FontWeight(650),
+                actions.cancel,
+                ButtonWeight.LEVEL,
             )
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -270,17 +246,12 @@ private fun ColumnScope.Connected(ending: String, newChances: Int, actions: Acou
         fontSize = 14.sp,
         lineHeight = 20.sp,
     )
-    TextButton(
-        onClick = actions.remove,
-        Modifier.align(Alignment.End).heightIn(min = 48.dp),
-    ) {
-        Text(
-            stringResource(R.string.settings_acoustid_remove),
-            color = colors.error,
-            fontSize = 14.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    AppButton(
+        stringResource(R.string.settings_acoustid_remove),
+        actions.remove,
+        ButtonWeight.FINAL,
+        Modifier.align(Alignment.End),
+    )
 }
 
 /**
@@ -342,24 +313,21 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
                 }
             },
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = save,
-            Modifier.heightIn(min = 48.dp),
-            enabled = text.isNotBlank(),
-        ) {
-            Text(
+    ButtonsAtEnd(
+        main = {
+            AppButton(
                 stringResource(R.string.settings_acoustid_paste_save),
-                fontSize = 14.sp,
-                fontWeight = FontWeight(650),
+                { onSave(text) },
+                ButtonWeight.PREFERRED,
+                enabled = text.isNotBlank(),
             )
-        }
-        TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) {
-            Text(
+        },
+        other = {
+            AppButton(
                 stringResource(R.string.settings_acoustid_cancel),
-                fontSize = 14.sp,
-                fontWeight = FontWeight(650),
+                onClose,
+                ButtonWeight.QUIET,
             )
-        }
-    }
+        },
+    )
 }

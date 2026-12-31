@@ -19,10 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +58,9 @@ import ng.tshia.tiggidytaggidy.shell.list.ProgressCard
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.changedWords
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
 import ng.tshia.tiggidytaggidy.shell.parts.asLabel
@@ -304,16 +305,13 @@ private fun InHand(work: StudioWork?, thumbnails: ThumbnailLoader, onSong: (Uri)
 /** Stops the service, as the button of its card does. */
 @Composable
 private fun CancelButton(onCancel: () -> Unit) {
-    OutlinedButton(
-        onClick = onCancel,
-        Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-        Text(
-            stringResource(R.string.list_cancel),
-            fontSize = 16.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    AppButton(
+        stringResource(R.string.list_cancel),
+        onCancel,
+        ButtonWeight.LEVEL,
+        Modifier.padding(top = 4.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
+    )
 }
 
 /** The way to the page that says all of it. */
@@ -518,27 +516,23 @@ private fun MissingLine(@DrawableRes sign: Int, name: String, line: String, shap
 /** The card's own button, with the same words. */
 @Composable
 private fun WaitButton(button: StatusButton, taps: StudioTaps) {
-    Button(
-        onClick =
+    AppButton(
+        stringResource(
             when (button) {
-                StatusButton.WORK_NOW -> taps.onWorkNow
-                StatusButton.LOOK_THROUGH -> taps.onLookThrough
-                StatusButton.TRY_AGAIN -> taps.onTryAgain
+                StatusButton.WORK_NOW -> R.string.status_work_now
+                StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
+                StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
             },
-        Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-        Text(
-            stringResource(
-                when (button) {
-                    StatusButton.WORK_NOW -> R.string.status_work_now
-                    StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
-                    StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
-                },
-            ),
-            fontSize = 16.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+        ),
+        when (button) {
+            StatusButton.WORK_NOW -> taps.onWorkNow
+            StatusButton.LOOK_THROUGH -> taps.onLookThrough
+            StatusButton.TRY_AGAIN -> taps.onTryAgain
+        },
+        ButtonWeight.PREFERRED,
+        Modifier.padding(top = 4.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
+    )
 }
 
 /** The songs that were in hand last and what became of them. */

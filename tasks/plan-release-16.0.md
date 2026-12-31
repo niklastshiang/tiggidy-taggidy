@@ -15,6 +15,13 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 - [x] Checkpoint: a review of the code and of the security, the pull request green.
 - [ ] On the phone: the five steps of the spec.
 
+## One rule for the buttons (`SPEC-buttons.md`)
+
+Asked for by the owner on 2026-12-31 ("So bauen, für v16"), with the drawing `docs/drawings/release16/buttons.png`. Goes onto `main` after the updater.
+
+- [x] **app-shell-310 to 314**: the shared button, every place, the words, and the test that no screen builds a button of its own.
+- [ ] On the phone: the two steps of the spec.
+
 | Risk | What is done about it |
 |---|---|
 | Android asks although it need not | rule 8, and rule 6 so that it asks once |

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,12 +19,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +59,10 @@ import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
@@ -157,92 +157,32 @@ internal fun SuggestionsCard(
             }
         }
         if (card.lines.isNotEmpty()) {
-            // At a large font the two buttons stand one above the other: a word is never broken.
-            val stacked = LocalDensity.current.fontScale > 1.3f
-            if (stacked) {
-                Column(
-                    Modifier.fillMaxWidth().padding(top = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    val acceptWidth = Modifier.fillMaxWidth()
-                    val buttonWidth = Modifier.fillMaxWidth()
-                    Button(
+            ButtonPair(
+                main = {
+                    AppButton(
+                        stringResource(
+                            if (card.working) R.string.song_sugg_working
+                            else R.string.song_sugg_accept,
+                        ),
                         onAccept,
-                        acceptWidth.heightIn(min = 56.dp).testTag(SUGGESTIONS_ACCEPT),
+                        ButtonWeight.PREFERRED,
+                        it.testTag(SUGGESTIONS_ACCEPT),
+                        size = ButtonSize.FOOT,
                         enabled = card.canAccept,
-                        shape = RoundedCornerShape(28.dp),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = colors.primary,
-                                contentColor = colors.onPrimary,
-                            ),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (card.working) R.string.song_sugg_working
-                                else R.string.song_sugg_accept,
-                            ),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight(650),
-                        )
-                    }
-
-                    TextButton(
+                    )
+                },
+                other = {
+                    AppButton(
+                        stringResource(R.string.song_sugg_decline_all),
                         onDeclineAll,
-                        buttonWidth.heightIn(min = 56.dp).testTag(SUGGESTIONS_DECLINE_ALL),
+                        ButtonWeight.QUIET,
+                        it.testTag(SUGGESTIONS_DECLINE_ALL),
+                        size = ButtonSize.FOOT,
                         enabled = !card.working,
-                        shape = RoundedCornerShape(28.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.song_sugg_decline_all),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight(650),
-                        )
-                    }
-                }
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val acceptWidth = Modifier.weight(1f)
-                    val buttonWidth = Modifier
-                    TextButton(
-                        onDeclineAll,
-                        buttonWidth.heightIn(min = 56.dp).testTag(SUGGESTIONS_DECLINE_ALL),
-                        enabled = !card.working,
-                        shape = RoundedCornerShape(28.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.song_sugg_decline_all),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight(650),
-                        )
-                    }
-
-                    Button(
-                        onAccept,
-                        acceptWidth.heightIn(min = 56.dp).testTag(SUGGESTIONS_ACCEPT),
-                        enabled = card.canAccept,
-                        shape = RoundedCornerShape(28.dp),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = colors.primary,
-                                contentColor = colors.onPrimary,
-                            ),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (card.working) R.string.song_sugg_working
-                                else R.string.song_sugg_accept,
-                            ),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight(650),
-                        )
-                    }
-                }
-            }
+                    )
+                },
+                Modifier.padding(top = 14.dp),
+            )
             Text(
                 stringResource(R.string.song_sugg_foot) +
                     if (card.ownChanges) " " + stringResource(R.string.song_sugg_foot_own) else "",
@@ -274,9 +214,7 @@ private fun Note(result: Accepted, undoOffered: Boolean, onAllow: () -> Unit) {
             lineHeight = 21.sp,
         )
         if (result == Accepted.Refused) {
-            Button(onAllow, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.song_sugg_allow), fontWeight = FontWeight(650))
-            }
+            AppButton(stringResource(R.string.song_sugg_allow), onAllow, ButtonWeight.PREFERRED)
         }
     }
 }
@@ -667,27 +605,15 @@ private fun Picture(
 /** The lyrics as their number of lines, with a button to read them in a dialog. */
 @Composable
 private fun ReadLyrics(lyrics: Said.Lyrics) {
-    val colors = MaterialTheme.colorScheme
     var reading by rememberSaveable { mutableStateOf(false) }
     val read = pluralStringResource(R.plurals.song_sugg_read, lyrics.lines.size, lyrics.lines.size)
-    Button(
+    AppButton(
+        read,
         { reading = true },
-        Modifier.padding(top = 6.dp).heightIn(min = 48.dp),
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer,
-            ),
-        contentPadding =
-            androidx.compose.foundation.layout.PaddingValues(start = 18.dp, end = 14.dp),
-    ) {
-        Text(read, fontSize = 15.sp, fontWeight = FontWeight(650))
-        Icon(
-            painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            Modifier.padding(start = 4.dp).size(18.dp),
-        )
-    }
+        ButtonWeight.LEVEL,
+        Modifier.padding(top = 6.dp),
+        after = painterResource(R.drawable.ic_chevron_right),
+    )
     if (reading) {
         AlertDialog(
             onDismissRequest = { reading = false },
@@ -705,9 +631,11 @@ private fun ReadLyrics(lyrics: Said.Lyrics) {
                 }
             },
             confirmButton = {
-                TextButton({ reading = false }, Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.song_sugg_lyrics_close))
-                }
+                AppButton(
+                    stringResource(R.string.dialog_close),
+                    { reading = false },
+                    ButtonWeight.LEVEL,
+                )
             },
         )
     }

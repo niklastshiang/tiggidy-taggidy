@@ -8,13 +8,14 @@ it is.
 
 ## Rules
 
-1. **The weight decides the look.** Every button has one of four weights:
+1. **The weight decides the look.** Every button has one of five weights:
 
    | Weight | Look | For |
    |---|---|---|
    | preferred | filled, `primary` | the option the app suggests; at most one in a card, a dialog or at a page's foot |
-   | level | filled, `primaryContainer` | options that weigh the same; a button alone in a row; Cancel of work that runs |
+   | level | filled, `primaryContainer` | options that weigh the same; a button alone in a row; Close; Cancel of work that runs |
    | final | filled, `error` | what the app cannot bring back |
+   | asks | text only, `error` | opens the question before something final |
    | quiet | text only, `primary` | leaving without a change: Cancel, Not now, Skip |
 
 2. **Two options of the same weight** are both level and equally wide.
@@ -26,11 +27,12 @@ it is.
 5. **Order:** the preferred or final button stands right, the other left. Above a font scale of 1.3 a pair that shares a row stands one above the other, the
    preferred or final one on top.
 6. **On a coloured card** (the amber notice, the status card, the end of a run) the preferred button takes the card's text colour as its ground and the card's
-   ground as its text; a quiet one is written in the card's text colour.
+   ground as its text; a level one lies on the card's ground with 12 % of the text colour in it, so that it can be told from a lilac card, too; a quiet one is
+   written in the card's text colour. On a lilac card the preferred button stays `primary`.
 7. **Words:** a window that only informs is closed with "Close" / "Schließen" (today also "Got it" / "Verstanden" and "OK"). A run that finishes the song in
    hand first says "Stop after this song" / "Nach diesem Song anhalten", as the clean-up does (*Claude's choice*).
 8. **Kept as they are:** the cover tiles, ÷2 and ×2, toggles, chips and icon buttons, the round button beside the bar, and the Wrap-Up, which has colours of its
-   own; order and size hold there too.
+   own; order holds there too.
 
 ## Where which weight goes
 
@@ -47,22 +49,25 @@ it is.
 | AcoustID: connect; save the key | preferred | paste a key, level; Cancel, quiet |
 | Rows: download, fix, bring back, take in, ask again, choose a folder | | level |
 | Cancel in the progress card, in the studio view and while AcoustID waits | | level |
+| Close, in a sheet, a dialog and the card of a run that ended | | level; undo the last run beside it is quiet, it only asks |
+| Setup: the step's action, Continue | preferred | Skip, quiet |
+| The owner's text did not fit: change it | preferred | save without times, level |
 
 ## Tasks
 
-The first is built on its own branch now. The others change some 25 files that pull requests 49 to 52 change as well, and wait until those are on `main`; the plan
-`tasks/plan-release-16.0.md` comes with number 52 and gets these tasks then.
+Built on `main` with release 15.0 and on the updater (pull request 52), whose buttons change as well. The tests were seen red before each step.
 
 - [x] **app-shell-310**: the shared button and the pair (rules 1, 2, 4, 5, 6). `ButtonsTest` was seen red over a skeleton first (run 52965669537).
-- [ ] **app-shell-311**: dialogs and sheets.
-- [ ] **app-shell-312**: cards, rows and page feet, the setup.
-- [ ] **app-shell-313**: the words of rule 7, in eleven languages.
-- [ ] **app-shell-314**: a test that no screen builds a Material button of its own, with the exceptions of rule 8 by name; `MainButton` is gone.
+- [x] **app-shell-311**: dialogs and sheets.
+- [x] **app-shell-312**: cards, rows and page feet, the setup.
+- [x] **app-shell-313**: the words of rule 7, in eleven languages.
+- [x] **app-shell-314**: a test that no screen builds a Material button of its own, with the exceptions of rule 8 by name; `MainButton` is gone.
 
 ## Testing Strategy
 
 - `ButtonsTest`: the colours of each weight in both themes and on a coloured card, a contrast of at least 4.5 to 1, both sizes, order and stacking of a pair.
-- The screens' own tests: which weight a button has, at the places of the table.
+- The screens' own tests: which weight a button has, at the places of the table. `OnlyTheSharedButtonTest`: no screen builds a button of its own.
+- `PagesInEveryLanguageTest` and the layout tests: no word is cut, in eleven languages and at twice the font size.
 
 ## Open phone steps
 

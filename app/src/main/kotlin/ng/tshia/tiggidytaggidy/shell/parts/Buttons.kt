@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +26,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -75,13 +78,19 @@ fun buttonLook(weight: ButtonWeight, colors: ColorScheme, card: CardColours? = n
         ButtonWeight.PREFERRED ->
             if (card != null) ButtonLook(card.ink, card.ground)
             else ButtonLook(colors.primary, colors.onPrimary)
-        ButtonWeight.LEVEL -> ButtonLook(colors.primaryContainer, colors.onPrimaryContainer)
+        ButtonWeight.LEVEL ->
+            if (card != null)
+                ButtonLook(card.ink.copy(alpha = SHADE).compositeOver(card.ground), card.ink)
+            else ButtonLook(colors.primaryContainer, colors.onPrimaryContainer)
         ButtonWeight.FINAL -> ButtonLook(colors.error, colors.onError)
         ButtonWeight.ASKS -> ButtonLook(Color.Transparent, colors.error)
         ButtonWeight.QUIET -> ButtonLook(Color.Transparent, card?.ink ?: colors.primary)
     }
 
-/** The app's button: round ends that go to 16 dp corners while pressed. */
+/**
+ * The app's button: round ends that go to 16 dp corners while pressed. An [icon] stands before the
+ * words, one [after] them says that they lead on.
+ */
 @Composable
 fun AppButton(
     text: String,
@@ -92,6 +101,7 @@ fun AppButton(
     enabled: Boolean = true,
     card: CardColours? = null,
     icon: Painter? = null,
+    after: Painter? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -103,16 +113,18 @@ fun AppButton(
             rememberUpdatedState(target)
         }
     val look = buttonLook(weight, MaterialTheme.colorScheme, card)
-    val quiet = weight == ButtonWeight.QUIET
+    val bare = look.container == Color.Transparent
+    val side = if (bare) 14.dp else if (size == ButtonSize.FOOT) 16.dp else 24.dp
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = size.height),
+        modifier =
+            modifier.semantics { this[ButtonWeightKey] = weight }.heightIn(min = size.height),
         enabled = enabled,
         shape = RoundedCornerShape(corner),
         colors =
-            if (quiet) ButtonDefaults.textButtonColors(contentColor = look.content)
+            if (bare) ButtonDefaults.textButtonColors(contentColor = look.content)
             else ButtonDefaults.buttonColors(look.container, look.content),
-        contentPadding = PaddingValues(horizontal = if (quiet) 14.dp else 24.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = side, vertical = 8.dp),
         interactionSource = interaction,
     ) {
         if (icon != null) {
@@ -125,19 +137,22 @@ fun AppButton(
             fontWeight = FontWeight(650),
             textAlign = TextAlign.Center,
         )
+        if (after != null) {
+            Icon(after, contentDescription = null, Modifier.padding(start = 4.dp).size(18.dp))
+        }
     }
 }
 
 /**
  * Two buttons that share a row (SPEC-buttons, 2 and 5): [main] right and [other] left, equally wide
- * when they are [level]; with large letters one above the other, [main] on top.
+ * when they weigh the same ([even]); with large letters one above the other, [main] on top.
  */
 @Composable
 fun ButtonPair(
     main: @Composable (Modifier) -> Unit,
     other: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
-    level: Boolean = false,
+    even: Boolean = false,
 ) {
     if (LocalDensity.current.fontScale > LARGE_LETTERS) {
         Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -150,14 +165,11 @@ fun ButtonPair(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            other(if (level) Modifier.weight(1f) else Modifier)
+            other(if (even) Modifier.weight(1f) else Modifier)
             main(Modifier.weight(1f))
         }
     }
 }
-
-private const val LINE = 1.35f
-private const val LARGE_LETTERS = 1.3f
 
 /**
  * One or two buttons at the end of a card or a dialog, as wide as their words: [main] right and
@@ -169,8 +181,29 @@ fun ButtonsAtEnd(
     modifier: Modifier = Modifier,
     other: (@Composable () -> Unit)? = null,
 ) {
-    Row(modifier) {
-        main()
-        other?.invoke()
+    if (LocalDensity.current.fontScale > LARGE_LETTERS) {
+        Column(
+            modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            main()
+            other?.invoke()
+        }
+    } else {
+        // Two long names go below each other instead of being squeezed.
+        FlowRow(
+            modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            other?.invoke()
+            main()
+        }
     }
 }
+
+/** How much of the card's ink a level button's ground has. */
+private const val SHADE = 0.12f
+private const val LINE = 1.35f
+private const val LARGE_LETTERS = 1.3f

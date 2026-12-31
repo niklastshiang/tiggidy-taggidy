@@ -22,11 +22,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +61,10 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.AssignMatch
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
@@ -188,14 +189,14 @@ private fun Fields(
             keyboardOptions = keys,
             keyboardActions = pressed,
         )
-        Button(
+        AppButton(
+            stringResource(R.string.assign_search),
             search,
-            Modifier.align(Alignment.End).heightIn(min = 48.dp),
+            ButtonWeight.PREFERRED,
+            Modifier.align(Alignment.End),
             enabled = title.isNotBlank(),
-        ) {
-            Icon(painterResource(R.drawable.ic_search), null, Modifier.size(20.dp))
-            ButtonText(stringResource(R.string.assign_search), Modifier.padding(start = 8.dp))
-        }
+            icon = painterResource(R.drawable.ic_search),
+        )
     }
 }
 
@@ -282,9 +283,12 @@ private fun OnlyTheName(works: Boolean, onUse: () -> Unit) {
             stringResource(R.string.assign_name_title),
             stringResource(R.string.assign_name_text),
         )
-        OutlinedButton(onUse, Modifier.heightIn(min = 48.dp), enabled = works) {
-            ButtonText(stringResource(R.string.assign_name_use))
-        }
+        AppButton(
+            stringResource(R.string.assign_name_use),
+            onUse,
+            ButtonWeight.LEVEL,
+            enabled = works,
+        )
     }
 }
 
@@ -389,31 +393,30 @@ private fun AssignItem.label(): Int =
     }
 
 @Composable
-private fun Foot(works: Boolean, actions: AssignActions) {
-    val room = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
-    val another: @Composable (Modifier) -> Unit = { modifier ->
-        OutlinedButton(actions.unpick, modifier.heightIn(min = 56.dp)) {
-            ButtonText(stringResource(R.string.assign_another))
-        }
-    }
-    val use: @Composable (Modifier) -> Unit = { modifier ->
-        Button(actions.use, modifier.heightIn(min = 56.dp), enabled = works) {
-            ButtonText(stringResource(R.string.assign_use))
-        }
-    }
-    // With large letters the two names no longer fit side by side.
-    if (LocalDensity.current.fontScale > 1.3f) {
-        Column(room, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            use(Modifier.fillMaxWidth())
-            another(Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(room, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            another(Modifier.weight(1f))
-            use(Modifier.weight(1f))
-        }
-    }
-}
+private fun Foot(works: Boolean, actions: AssignActions) =
+    ButtonPair(
+        main = {
+            AppButton(
+                stringResource(R.string.assign_use),
+                actions.use,
+                ButtonWeight.PREFERRED,
+                it,
+                size = ButtonSize.FOOT,
+                enabled = works,
+            )
+        },
+        other = {
+            AppButton(
+                stringResource(R.string.assign_another),
+                actions.unpick,
+                ButtonWeight.LEVEL,
+                it,
+                size = ButtonSize.FOOT,
+            )
+        },
+        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        even = true,
+    )
 
 /** One row of a group on its own surface; [modifier] is what a tap on it does. */
 @Composable
@@ -473,15 +476,4 @@ private fun Small(
     align: TextAlign = TextAlign.Start,
 ) {
     Text(text, color = color, fontSize = 13.sp, lineHeight = 18.sp, textAlign = align)
-}
-
-@Composable
-private fun ButtonText(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier,
-        fontSize = 15.sp,
-        fontWeight = FontWeight(650),
-        textAlign = TextAlign.Center,
-    )
 }

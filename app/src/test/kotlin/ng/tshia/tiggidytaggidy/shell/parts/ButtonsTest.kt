@@ -188,7 +188,7 @@ class ButtonsTest {
                         ButtonPair(
                             main = { AppButton("Only this one", {}, ButtonWeight.LEVEL, it) },
                             other = { AppButton("Both", {}, ButtonWeight.LEVEL, it) },
-                            level = level,
+                            even = level,
                         )
                     }
                 }

@@ -11,12 +11,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +35,8 @@ import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.list.OfferCard
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.update.UpdateProblem
 import ng.tshia.tiggidytaggidy.update.UpdateWork
@@ -85,20 +85,14 @@ internal fun UpdateCard(state: UpdateState, onInstall: () -> Unit, onAllow: () -
             Text(line, color = colors.onPrimaryContainer, fontSize = 14.sp, lineHeight = 20.sp)
         }
         if (state.work == null) {
-            Button(
-                onClick = if (state.allowed) onInstall else onAllow,
-                Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-            ) {
-                Text(
-                    stringResource(
-                        if (state.allowed) R.string.updates_install else R.string.updates_allow,
-                    ),
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            AppButton(
+                stringResource(
+                    if (state.allowed) R.string.updates_install else R.string.updates_allow,
+                ),
+                if (state.allowed) onInstall else onAllow,
+                ButtonWeight.PREFERRED,
+                Modifier.padding(top = 4.dp),
+            )
         }
     }
 }
