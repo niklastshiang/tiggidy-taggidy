@@ -1,0 +1,11 @@
+# Implementation Plan: release 15.0
+
+Begun on 2026-12-31. Built in a cloud container without the Android SDK: CI is the check. Nothing goes to `main` without the owner's yes. The version is not raised here.
+
+## A turning record in place of the loading circle (`SPEC-record.md`)
+
+Confirmed by the owner on 2026-12-31 ("A: Schlicht" on a card), with the drawings `docs/drawings/release15/record*.dc.html`.
+
+- [ ] **app-shell-290**: the record itself, turning and standing still, large and small (rules 1 to 4 and 8).
+- [ ] **app-shell-291**: the record at every place that waits, and under the finger that pulls (rules 5 to 7).
+- [ ] The phone steps of `SPEC-record.md`.

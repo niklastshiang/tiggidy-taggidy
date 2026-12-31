@@ -16,7 +16,7 @@ his choice of the same day, out of three. What is marked *Claude's choice* is fo
    - something works already: a run of the job, a timing, a hearing.
 4. **What it does not ask about:** a song whose lyrics are found only by the run it started is timed in that run, without the charger too, as after
    "Start". Cancel and the stop at 20 % hold as ever.
-5. **The sign** is the app's loading shape at the top of the songs; it stays for one second after the pull. What the app does then is said by the
+5. **The sign** is the app's record (`SPEC-record.md` 6; the loading shape until release 14) at the top of the songs; it stays for one second after the pull. What the app does then is said by the
    status card alone.
 6. **The button stays** as it is, dialog and Easter egg included. It is also the way for those who cannot pull (a screen reader).
 
