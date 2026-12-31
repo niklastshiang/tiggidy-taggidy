@@ -1,22 +1,33 @@
 package ng.tshia.tiggidytaggidy.shell.parts
 
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import ng.tshia.tiggidytaggidy.pipeline.StepState
 import ng.tshia.tiggidytaggidy.shell.assign.SearchRuns
 import ng.tshia.tiggidytaggidy.shell.list.ListScreen
 import ng.tshia.tiggidytaggidy.shell.list.PULLED_MS
+import ng.tshia.tiggidytaggidy.shell.list.PULL_RECORD
+import ng.tshia.tiggidytaggidy.shell.list.PullSign
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.mainState
 import ng.tshia.tiggidytaggidy.shell.song.Dots
 import ng.tshia.tiggidytaggidy.shell.song.PageSign
 import ng.tshia.tiggidytaggidy.shell.studio.StepSign
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -96,6 +107,25 @@ class RecordPlacesTest {
         compose.mainClock.advanceTimeBy(PULLED_MS * 2 / 3)
         assertRecord(40)
     }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun theFingerTurnsTheRecordOfThePull() {
+        var pulled by mutableFloatStateOf(1f)
+        show({ MaterialTheme.colorScheme.onPrimaryContainer }) {
+            val pull = rememberPullToRefreshState()
+            LaunchedEffect(pulled) { pull.snapTo(pulled) }
+            PullSign(pull, pulled = false, Modifier)
+        }
+        val before = pullRecord()
+        before.assertRecord(RecordLook.LARGE)
+        pulled += 1 / 8f
+        compose.mainClock.advanceTimeBy(FRAMES)
+        val turned = pullRecord().groove(RecordLook.LARGE) - before.groove(RecordLook.LARGE)
+        assertEquals(45f, (turned + 180) % 180, 4f)
+    }
+
+    private fun pullRecord() = compose.onNodeWithTag(PULL_RECORD).record(40 * 3f, ink)
 
     private companion object {
         const val FRAMES = 14 * 16L

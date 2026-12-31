@@ -9,3 +9,5 @@ Confirmed by the owner on 2026-12-31 ("A: Schlicht" on a card), with the drawing
 - [ ] **app-shell-290**: the record itself, turning and standing still, large and small (rules 1 to 4 and 8).
 - [ ] **app-shell-291**: the record at every place that waits, and under the finger that pulls (rules 5 to 7).
 - [ ] The phone steps of `SPEC-record.md`.
+
+Red before the record existed: all eight tests of `RecordTest` and `RecordPlacesTest`, each because the picture was no record (CI, 2026-12-31), and nothing else of 5,665.

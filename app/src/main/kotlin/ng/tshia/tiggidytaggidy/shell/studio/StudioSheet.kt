@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +60,7 @@ import ng.tshia.tiggidytaggidy.shell.list.ProgressCard
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.changedWords
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
 import ng.tshia.tiggidytaggidy.shell.parts.asLabel
 import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
@@ -361,15 +361,14 @@ private fun StepLine(step: WorkStep, state: StepState) {
 }
 
 /**
- * A tick on a disc for what was found, a turning ring for what runs, an empty ring for the rest.
+ * A tick on a disc for what was found, a turning record for what runs, an empty ring for the rest.
  */
 @Composable
 internal fun StepSign(state: StepState) {
     val colors = MaterialTheme.colorScheme
     val size = Modifier.size(20.dp)
     when (state) {
-        StepState.RUNNING ->
-            CircularProgressIndicator(size, color = colors.primary, strokeWidth = 2.5.dp)
+        StepState.RUNNING -> TiggidyLoading(null, size = 20.dp)
         StepState.FOUND ->
             Box(size.background(colors.primary, CircleShape), Alignment.Center) {
                 Icon(

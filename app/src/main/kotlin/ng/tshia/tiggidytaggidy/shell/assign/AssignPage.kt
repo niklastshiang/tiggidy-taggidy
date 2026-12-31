@@ -24,7 +24,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -67,6 +66,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.AssignMatch
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.song.formatDuration
 
@@ -202,7 +202,7 @@ private fun Fields(
 /** What stands where the matches will be while they are looked for. */
 @Composable
 internal fun SearchRuns() =
-    Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() }
+    Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { TiggidyLoading(null) }
 
 /** What the search came to: the matches, or why there are none. */
 private fun LazyListScope.found(state: AssignState, actions: AssignActions) {

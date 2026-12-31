@@ -62,7 +62,6 @@ import kotlinx.coroutines.flow.first
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
-import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
@@ -391,7 +390,7 @@ internal enum class PageSign {
     /** The page that loads, before the first swipe: a small magnifier. */
     LOOKING,
 
-    /** The page that loads while the candidates are looked for: the moving loading shape. */
+    /** The page that loads while the candidates are looked for: the turning record. */
     LOADING,
 
     /** The end with the two ways by hand: a "+", on a filled circle while it is shown. */
@@ -443,12 +442,13 @@ internal fun Dots(signs: List<PageSign>, current: Int) {
                         tint = ink,
                     )
                 PageSign.LOADING ->
-                    // With animations removed the shape stands still (SPEC-expressive-look 7).
-                    if (moving) {
-                        TiggidyLoading(null, Modifier.testTag(SIGN_LOADING), 18.dp, ink)
-                    } else {
-                        Box(Modifier.testTag(SIGN_STILL).size(14.dp).background(ink, CookieShape()))
-                    }
+                    // With animations removed the record stands still (SPEC-record 4).
+                    TiggidyLoading(
+                        null,
+                        Modifier.testTag(if (moving) SIGN_LOADING else SIGN_STILL),
+                        18.dp,
+                        ink,
+                    )
                 PageSign.END ->
                     if (shown) {
                         Box(
