@@ -195,7 +195,7 @@ class WrapUpPicturesTest {
                 val picture = runBlocking { drawn.toImageBitmap() }
                 assertEquals(shape.width to shape.height, picture.width to picture.height)
                 if (shape == PictureShape.STORY) {
-                    val clear = PictureShape.STORY.clear
+                    val clear = 310
                     val drawing = picture.asAndroidBitmap()
                     val name = "${up.pages[page]}"
                     assertTrue("$name, top", edge(drawing, 0, clear) < A_LETTERS_EDGE)

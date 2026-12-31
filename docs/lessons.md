@@ -40,7 +40,8 @@ weight a style has, not how wide it is drawn. The first tag of 12.0 stood on tha
 shape gets a test that compares two drawn results that must differ, and the picture is laid beside the drawing.
 
 Open from the same day: `SongDeclinedYearTest.aDeclinedYearOfASongThatHasOneHasACardAndAWayBack` failed once in CI and passed in every run after it;
-its cause has not been looked for.
+its cause has not been looked for. Seen a second time on 2026-12-31 in CI (`suggestionBack` was true, expected false: the year's suggestion was already there again
+when the no was taken back); the code of that pull request does not touch it.
 
 ## A squash merge takes the floor guard's reasons along
 
