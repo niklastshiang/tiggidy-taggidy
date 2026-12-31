@@ -22,17 +22,20 @@ No use here: browser-testing-with-devtools (there is no web page) and idea-refin
 
 ## Mended, test first
 
-- [ ] **lyrics-28**, **identify-24**: an answer of LRCLIB, MusicBrainz or AcoustID is read up to 16 MB. Until now a service (or whoever
+The tests were seen red on ff935dd (ten, each for its own reason) and, for lyrics-29, before the packing. Not tried on a phone: what
+TalkBack says, and which keyboard comes up for the key.
+
+- [x] **lyrics-28**, **identify-24**: an answer of LRCLIB, MusicBrainz or AcoustID is read up to 16 MB. Until now a service (or whoever
       stands in for it) could fill the memory and end the app.
-- [ ] **cover-9**: a redirect of the Cover Art Archive that is no address, or not `https`, is an error of that one picture. Until now the
+- [x] **cover-9**: a redirect of the Cover Art Archive that is no address, or not `https`, is an error of that one picture. Until now the
       first ended the song's turn with an exception, `http` counted against the archive as a network failure.
-- [ ] **app-shell-300**: "Connect AcoustID" and "Get the new version" no longer end the app on a phone without a browser.
-- [ ] **app-shell-301**: a screen reader hears how connecting AcoustID ended, and "Connected" once instead of twice; the keyboard does
+- [x] **app-shell-300**: "Connect AcoustID" and "Get the new version" no longer end the app on a phone without a browser.
+- [x] **app-shell-301**: a screen reader hears how connecting AcoustID ended, and "Connected" once instead of twice; the keyboard does
       not learn a pasted key.
-- [ ] **app-shell-302**: the line that unfolds the pairs you keep is a button for a screen reader.
-- [ ] **lyrics-29**: the alignment's back-pointers take two bits instead of a byte. 20,000 frames (about 6.7 minutes) with 10,000 characters:
+- [x] **app-shell-302**: the line that unfolds the pairs you keep is a button for a screen reader.
+- [x] **lyrics-29**: the alignment's back-pointers take two bits instead of a byte. 20,000 frames (about 6.7 minutes) with 10,000 characters:
       105 MB instead of 398 MB at the peak, 1.4 s instead of 1.2 s (measured in the cloud, not on a phone).
-- [ ] Without a caller and removed: `Suggestions.dropRows`, `JOINED` in `SongGenreMood.kt`. The scan for secrets in CI has a time limit.
+- [x] Without a caller and removed: `Suggestions.dropRows`, `JOINED` in `SongGenreMood.kt`. The scan for secrets in CI has a time limit.
 
 ## Proposed, not built
 

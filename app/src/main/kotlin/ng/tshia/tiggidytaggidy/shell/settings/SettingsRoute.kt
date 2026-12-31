@@ -1,6 +1,5 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -10,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.BarCounts
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
@@ -20,6 +18,7 @@ import ng.tshia.tiggidytaggidy.shell.backup.BackupController
 import ng.tshia.tiggidytaggidy.shell.backup.BackupRoute
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
+import ng.tshia.tiggidytaggidy.shell.parts.openPage
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
@@ -108,7 +107,9 @@ fun SettingsRoute(
     FollowWhile(onTop && waiting, ACOUSTID_EVERY_MILLIS) { controller.checkAcoustId() }
     val open =
         remember(context) {
-            { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+            { url: String ->
+                val _ = openPage(context, url)
+            }
         }
     val shown = state ?: return
     val actions =
