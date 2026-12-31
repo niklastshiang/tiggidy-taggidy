@@ -314,6 +314,22 @@ class UndoTakeBackTest {
     }
 
     @Test
+    fun theWrapUpCountsAWriteUntilItIsTakenBackAndKeepsItWhenTheFileWasChangedOutside() {
+        // SPEC-wrap-up 4 and the table of 5, over the real write and the real undo.
+        val day = java.time.LocalDate.ofEpochDay(0)
+        val counted = { WrapCounts(db).between(day.minusDays(2), day.plusDays(2)) }
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        assertEquals(mapOf(WrapKind.LYRICS to 1), counted())
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertEquals(emptyMap<WrapKind, Int>(), counted())
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        file.appendBytes(ByteArray(5) { 1 })
+        assertEquals(TakeBackResult.CHANGED_OUTSIDE, takeBack().result)
+        assertEquals(mapOf(WrapKind.LYRICS to 1), counted())
+    }
+
+    @Test
     fun aTakeBackNamesTheTimeOfTheStepItTookBack() {
         file.writeBytes(silentMp3Bytes())
         clock = 1_000

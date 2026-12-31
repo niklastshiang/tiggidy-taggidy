@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
+import ng.tshia.tiggidytaggidy.shell.wrapup.showWrapUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -136,5 +137,24 @@ class NavigationTest {
         val navigator = Navigator(listOf(Destination.List, song, Destination.Assign(song.uri)))
         val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
         assertEquals(navigator.entries, Navigator.Saver.restore(saved!!)!!.entries)
+    }
+
+    @Test
+    fun thePagesOfTheWrapUpAreSavedAndRestored() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Log, Destination.WrapUp))
+        val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
+        assertEquals(navigator.entries, Navigator.Saver.restore(saved!!)!!.entries)
+    }
+
+    @Test
+    fun theTapOnTheWrapUpsNotificationOpensItOverTheSongsOnce() {
+        val left = mutableListOf<Any>()
+        val setup = Navigator(listOf(Destination.Setup))
+        assertFalse(showWrapUp(setupFinished = false, setup) { left += it })
+        assertEquals(listOf<Destination>(Destination.Setup), setup.entries)
+        val navigator = Navigator(listOf(Destination.List, song))
+        repeat(2) { assertTrue(showWrapUp(setupFinished = true, navigator) { left += it }) }
+        assertEquals(listOf(Destination.List, Destination.WrapUp), navigator.entries)
+        assertEquals(listOf<Any>(song.uri), left)
     }
 }

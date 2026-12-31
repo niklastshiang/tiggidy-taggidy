@@ -57,6 +57,7 @@ class StringsTest {
                 "settings_gm_consent_from_value",
                 "song_sugg_source_cover_archive",
                 "song_swipe_archive",
+                "wrap_opening_day",
             )
         val word = Regex("\\p{L}{2,}")
         val english =

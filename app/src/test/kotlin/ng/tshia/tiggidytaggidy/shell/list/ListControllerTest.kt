@@ -77,6 +77,8 @@ class ListControllerTest {
     private var grantsLeft = 0
     private var grantTries = 0
 
+    private var keepShare: (Int, Int) -> Unit = { _, _ -> }
+
     private var statusReads = 0
     private var statusWorkLeft = 3
     private val status =
@@ -125,6 +127,7 @@ class ListControllerTest {
                         lateInABuild()
                         emptySet()
                     },
+                    keepShare = { done, total -> keepShare(done, total) },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -685,5 +688,18 @@ class ListControllerTest {
         controller.cameToFront()
         assertFalse(controller.state.value!!.offersSuggestions)
         assertEquals(1, controller.state.value!!.suggestionSongs)
+    }
+
+    @Test
+    fun everyBuildSaysHowManySongsAreCompleteAndGoesOnWhenThatCannotBeKept() {
+        val kept = mutableListOf<Pair<Int, Int>>()
+        keepShare = { done, total -> kept += done to total }
+        songs = listOf(TestRows.complete(1), TestRows.bare(2), TestRows.bare(3))
+        controller.cameToFront()
+        assertEquals(1 to 3, kept.last())
+        keepShare = { _, _ -> throw IllegalStateException("the disk is full") }
+        songs = songs + TestRows.bare(4)
+        controller.reload()
+        assertEquals(4, controller.state.value!!.songs.size)
     }
 }

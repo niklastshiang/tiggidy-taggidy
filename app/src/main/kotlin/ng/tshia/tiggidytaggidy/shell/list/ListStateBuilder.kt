@@ -217,6 +217,8 @@ class ListStateBuilder(
             lastRunId = input.lastRunId,
             lastRunResult = input.lastRunResult,
             grantsLeft = input.grantsLeft,
+            complete = checked.count { it.second.meets },
+            total = checked.size,
             genreMoodOffer =
                 Manifest.GENRE_MOOD.totalSize.takeIf {
                     input.genreMoodOpen && (BarItem.SUBGENRE in items || BarItem.MOOD in items)
