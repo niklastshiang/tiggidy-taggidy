@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -61,8 +64,14 @@ data class ButtonLook(val container: Color, val content: Color)
 
 /** The look of a button of this [weight], on a coloured [card] or on a plain ground (null). */
 fun buttonLook(weight: ButtonWeight, colors: ColorScheme, card: CardColours? = null): ButtonLook =
-    if (weight == ButtonWeight.QUIET && card == null) ButtonLook(Color.Transparent, colors.primary)
-    else ButtonLook(colors.primary, colors.primary)
+    when (weight) {
+        ButtonWeight.PREFERRED ->
+            if (card != null) ButtonLook(card.ink, card.ground)
+            else ButtonLook(colors.primary, colors.onPrimary)
+        ButtonWeight.LEVEL -> ButtonLook(colors.primaryContainer, colors.onPrimaryContainer)
+        ButtonWeight.FINAL -> ButtonLook(colors.error, colors.onError)
+        ButtonWeight.QUIET -> ButtonLook(Color.Transparent, card?.ink ?: colors.primary)
+    }
 
 /** The app's button: round ends that go to 16 dp corners while pressed. */
 @Composable
@@ -89,7 +98,8 @@ fun AppButton(
     val quiet = weight == ButtonWeight.QUIET
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 40.dp),
+        modifier = modifier.heightIn(min = size.height),
+        enabled = enabled,
         shape = RoundedCornerShape(corner),
         colors =
             if (quiet) ButtonDefaults.textButtonColors(contentColor = look.content)
@@ -121,10 +131,22 @@ fun ButtonPair(
     modifier: Modifier = Modifier,
     level: Boolean = false,
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        main(Modifier)
-        other(Modifier)
+    if (LocalDensity.current.fontScale > LARGE_LETTERS) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            main(Modifier.fillMaxWidth())
+            other(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            other(if (level) Modifier.weight(1f) else Modifier)
+            main(Modifier.weight(1f))
+        }
     }
 }
 
 private const val LINE = 1.35f
+private const val LARGE_LETTERS = 1.3f

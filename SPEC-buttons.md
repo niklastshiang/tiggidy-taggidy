@@ -53,7 +53,7 @@ it is.
 The first is built on its own branch now. The others change some 25 files that pull requests 49 to 52 change as well, and wait until those are on `main`; the plan
 `tasks/plan-release-16.0.md` comes with number 52 and gets these tasks then.
 
-- [ ] **app-shell-310**: the shared button and the pair (rules 1, 2, 4, 5, 6).
+- [x] **app-shell-310**: the shared button and the pair (rules 1, 2, 4, 5, 6). `ButtonsTest` was seen red over a skeleton first (run 52965669537).
 - [ ] **app-shell-311**: dialogs and sheets.
 - [ ] **app-shell-312**: cards, rows and page feet, the setup.
 - [ ] **app-shell-313**: the words of rule 7, in eleven languages.
