@@ -12,4 +12,11 @@ Confirmed by the owner on 2026-12-31 ("So bauen, mit Zwischenstand"), with the d
 - [x] **app-shell-282**: the cards in the log and above the songs, the notification (rules 13 to 15).
 - [x] **app-shell-283**: every page as a picture to share, as a story and as a post (rule 16; asked for by the owner on 2026-12-31).
 - [x] **app-shell-284**: the texts in eleven languages.
+- [x] **app-shell-285**: every rule against its test. The tests of the tasks above came after their code, so on 2026-12-31 the code was broken in 50 places, one per rule or
+  limit: 23 in the calculator (locally, one by one) and 27 in the Android parts (CI, commits "Broken on purpose"). 48 turned a test red at once; two did after the test (the free
+  edges of a story) or the break (the card among the suggestions) was mended. From here on a test comes before its fix.
+- [x] **app-shell-286**: review with the skills `code-review-and-quality`, `security-and-hardening`, `accessibility-engineering` and `performance-optimization`. Mended, each with a
+  test that was red before (but the last): the contrast of the first page (2.6 to 1 at the share sign, now 4.7 or more), share and close on a low screen (22 dp, now 48), the months for a screen reader, a
+  picture that is still being read is not deleted, the last page in a file of its own. Security: nothing found (the file provider shows one folder of the cache, the intent only opens
+  the pages). Speed: 6,240 songs are worked out in about 40 to 115 ms on a PC, off the main thread; the phone is not measured. Known: in landscape on a phone the rows of the tour are about 22 dp high.
 - [ ] The phone steps of `SPEC-wrap-up.md`.
