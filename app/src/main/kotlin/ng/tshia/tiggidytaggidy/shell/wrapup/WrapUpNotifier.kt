@@ -63,7 +63,7 @@ class WrapUpNotifier(private val context: Context) {
                 NotificationChannel(
                     CHANNEL,
                     context.getString(R.string.channel_wrap_up),
-                    NotificationManager.IMPORTANCE_LOW,
+                    NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
         }

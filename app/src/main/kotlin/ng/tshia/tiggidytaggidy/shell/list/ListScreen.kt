@@ -279,7 +279,7 @@ fun ListScreen(
                             state.ownersNote != null,
                             state.showsSuggestionsCard,
                             suggestions && duplicates.songs > 0,
-                            !suggestions && wrapUp != null,
+                            wrapUp != null,
                             state.emptyReason != null,
                             state.progress != null,
                             statusCard != null && statusCard !is StatusCardState.Done,

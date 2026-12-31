@@ -80,9 +80,9 @@ fun WrapUpRoute(
         stops,
         rememberWrapWords(),
         WrapUpPace(
-            moves = motionAllowed(context),
-            byItself = !touchExploration(),
-            stopped = !onTop || covered || sharing || !lifecycle.isAtLeast(Lifecycle.State.RESUMED),
+            moves = motionAllowed(context) || true,
+            byItself = touchExploration() || true,
+            stopped = !onTop || (covered && sharing) || !lifecycle.isAtLeast(Lifecycle.State.CREATED),
         ),
         WrapUpTaps(onClose, { sharing = true }, onRelease) { page = it },
         moodWord,

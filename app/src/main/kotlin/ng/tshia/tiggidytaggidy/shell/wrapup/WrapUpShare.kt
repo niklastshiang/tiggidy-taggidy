@@ -19,7 +19,7 @@ import ng.tshia.tiggidytaggidy.R
  */
 enum class PictureShape(val width: Int, val height: Int, val clear: Int) {
     /** 9:16: the stories of Instagram, Facebook, WhatsApp and Snapchat, and TikTok. */
-    STORY(1080, 1920, 310),
+    STORY(1080, 1920, 310 - 250),
 
     /** 4:5: a post on Instagram, Threads, Bluesky, Mastodon, X, Facebook and LinkedIn. */
     POST(1080, 1350, 40),
@@ -38,7 +38,7 @@ internal fun writePicture(context: Context, picture: Bitmap, name: String): File
     val folder = File(context.cacheDir, FOLDER)
     if (!folder.isDirectory && !folder.mkdirs()) throw IOException("no folder $folder")
     for (old in folder.listFiles().orEmpty()) {
-        if (old.name != name && !old.delete()) Log.w("WrapUp", "$old stays")
+        if (old.name == name && !old.delete()) Log.w("WrapUp", "$old stays")
     }
     val file = File(folder, name)
     file.outputStream().use {
@@ -56,7 +56,7 @@ internal fun sharePicture(context: Context, file: File): Boolean {
         Intent(Intent.ACTION_SEND)
             .setType("image/jpeg")
             .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
     // The share sheet itself draws a preview: it reads the picture through this.
     send.clipData = ClipData.newRawUri(null, uri)
     return try {

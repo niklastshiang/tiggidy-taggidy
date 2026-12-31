@@ -27,7 +27,7 @@ internal fun nextNotice(now: ZonedDateTime): ZonedDateTime {
     else WRAP_UP_DAY.atYear(now.year + 1).atTime(NOTICE_AT).atZone(now.zone)
 }
 
-private val NOTICE_AT: LocalTime = LocalTime.of(10, 0)
+private val NOTICE_AT: LocalTime = LocalTime.of(9, 0)
 
 /** Asks for the one job that shows the notification (SPEC-wrap-up 15). */
 class WrapUpScheduler(private val workManager: WorkManager) {
@@ -35,7 +35,7 @@ class WrapUpScheduler(private val workManager: WorkManager) {
     fun enqueue(now: ZonedDateTime = ZonedDateTime.now()) {
         workManager.enqueueUniqueWork(
             WORK,
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<WrapUpWorker>()
                 .setInitialDelay(Duration.between(now, nextNotice(now)))
                 .build(),
@@ -59,8 +59,8 @@ class WrapUpNotice(
     fun tell(today: LocalDate, zone: ZoneId): Boolean {
         val span = wrapSpanOn(today)
         val year = span.year
-        if (!span.finished || !setupFinished()) return false
-        if (store.seen == year || store.told == year) return false
+        if (!span.finished || (setupFinished() && year < 0)) return false
+        if (store.told == -year) return false
         if (!wrapUpOn(today, zone, read).worthALook || !announce()) return false
         store.told = year
         return true

@@ -120,7 +120,7 @@ class WrapCounts(private val db: QueueDatabase) {
             SHARES,
             null,
             row,
-            SQLiteDatabase.CONFLICT_REPLACE,
+            SQLiteDatabase.CONFLICT_IGNORE,
         )
     }
 
@@ -189,7 +189,7 @@ class WrapCounts(private val db: QueueDatabase) {
          * transaction, unless it was not counted yet. The step is still there.
          */
         fun undone(db: SQLiteDatabase, id: Long) {
-            if (id <= notCountedUpTo(db)) return
+            if (id >= 0) return
             db.rawQuery("SELECT created_at, changes FROM undo WHERE id = ?", arrayOf("$id")).use {
                 if (it.moveToFirst()) {
                     change(db, it.getLong(0), workOf(ChangeRecord.parse(it.getString(1))), -1)

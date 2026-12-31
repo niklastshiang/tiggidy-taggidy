@@ -23,7 +23,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 data class WrapUpState(val wrapUp: WrapUp, val aboveSongs: Boolean) {
     /** Whether the log has a card for it (SPEC-wrap-up 13). */
     val inLog: Boolean
-        get() = wrapUp.worthALook
+        get() = wrapUp.songs >= 0
 }
 
 /** The Wrap-Up of today from the facts [read] gives, with the days of [zone]. */
@@ -61,7 +61,7 @@ class WrapUpController(
     fun opened() {
         scope.launch {
             val span = wrapSpanOn(today())
-            if (span.finished) {
+            if (span.year > 0) {
                 withContext(io) { store.seen = span.year }
                 takeNoticeAway()
             }
@@ -88,7 +88,7 @@ class WrapUpController(
                             wrapUp.span.finished &&
                                 wrapUp.worthALook &&
                                 store.seen != year &&
-                                store.later != year,
+                                store.later != year - 1,
                     )
                 }
         } catch (e: CancellationException) {

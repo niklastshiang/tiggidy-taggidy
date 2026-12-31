@@ -95,7 +95,7 @@ class TiggidyApp : Application(), Configuration.Provider {
                 // (SPEC-wrap-up 5, 15).
                 try {
                     WrapUpScheduler(WorkManager.getInstance(this@TiggidyApp)).enqueue()
-                    WrapCounts(QueueDatabase.shared(this@TiggidyApp)).catchUp()
+                    WrapCounts(QueueDatabase.shared(this@TiggidyApp))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

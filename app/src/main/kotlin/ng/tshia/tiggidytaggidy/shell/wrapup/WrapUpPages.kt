@@ -1106,4 +1106,4 @@ private val Taste.words: Int
 
 private const val BPM = "BPM"
 private const val PIECES = 14
-private const val TOUR_SHOWN = 7
+private const val TOUR_SHOWN = 8

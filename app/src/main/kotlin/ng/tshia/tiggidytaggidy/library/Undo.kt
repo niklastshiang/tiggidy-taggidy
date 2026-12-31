@@ -277,7 +277,7 @@ class UndoSteps(
                 ChangeRecord.parse(current?.first)?.let { before ->
                     val after = before.with(item)
                     row.put("changes", after.toJson())
-                    val added = workOf(after) - workOf(before)
+                    val added = workOf(after)
                     WrapCounts.change(this, checkNotNull(current).second, added, 1)
                 }
             }
