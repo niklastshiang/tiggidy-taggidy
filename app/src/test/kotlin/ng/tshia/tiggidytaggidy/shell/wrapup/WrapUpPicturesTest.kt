@@ -54,7 +54,7 @@ import org.robolectric.annotation.GraphicsMode
 class WrapUpPicturesTest {
     @get:Rule val compose = createComposeRule()
 
-    private val up = WrapFixtures.full
+    private var up = WrapFixtures.full
     private var step by mutableIntStateOf(0)
 
     private val mood: @Composable (String) -> String = { name ->
@@ -69,7 +69,8 @@ class WrapUpPicturesTest {
 
     private fun save(name: String, picture: Bitmap = shot()) {
         val dir = File("build/pictures/wrap-up").apply { mkdirs() }
-        File(dir, "${Locale.getDefault().language}-$name.png").outputStream().use {
+        val which = if (up == WrapFixtures.little) "little-" else ""
+        File(dir, "$which${Locale.getDefault().language}-$name.png").outputStream().use {
             picture.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
@@ -132,6 +133,24 @@ class WrapUpPicturesTest {
     @Test @Config(qualifiers = "tr-w412dp-h915dp-xhdpi") fun inTurkish() = nothingIsCut()
 
     @Test @Config(qualifiers = "uk-w412dp-h915dp-xhdpi") fun inUkrainian() = nothingIsCut()
+
+    /** SPEC-wrap-up 17: soon after an update. */
+    private fun nothingIsCutWithLittle() {
+        up = WrapFixtures.little
+        nothingIsCut()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
+    fun littleInGerman() = nothingIsCutWithLittle()
+
+    @Test
+    @Config(qualifiers = "uk-w412dp-h915dp-xhdpi")
+    fun littleInUkrainian() = nothingIsCutWithLittle()
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h640dp-xhdpi")
+    fun littleOnASmallScreen() = nothingIsCutWithLittle()
 
     @Test
     @Config(qualifiers = "de-w640dp-h360dp-land-xhdpi")

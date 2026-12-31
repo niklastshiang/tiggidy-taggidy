@@ -1,0 +1,141 @@
+package ng.tshia.tiggidytaggidy.shell.wrapup
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
+import ng.tshia.tiggidytaggidy.library.WrapKind
+import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapFixtures.song
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The pages soon after an update, with very little to say (SPEC-wrap-up 17). */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h915dp-mdpi")
+class WrapUpLittleTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun show(page: WrapPage, facts: WrapFacts) {
+        val day = LocalDate.parse("2027-01-20")
+        val up = wrapUp(wrapSpanOn(day), day, ZoneOffset.UTC, facts)
+        compose.setContent {
+            WrapUpStory(
+                up,
+                up.tour.map { TourStop(it, "Catcher $it") },
+                WrapWords(Locale.US, hours24 = true, dayPattern = "MMMM d"),
+                WrapUpPace(moves = false),
+                WrapUpTaps(),
+                moodWord = { it },
+                first = up.pages.indexOf(page),
+            )
+        }
+        compose.waitForIdle()
+    }
+
+    private fun studio(vararg work: Pair<WrapKind, Int>) =
+        show(WrapPage.STUDIO, WrapFacts(emptyList(), mapOf(*work)))
+
+    private fun wide(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().size.width
+
+    @Test
+    fun aSmallNumberFillsTheRing() {
+        studio(WrapKind.TAGS to 3)
+        val number = compose.onNodeWithContentDescription("3\u00a0improvements")
+        assertTrue(number.fetchSemanticsNode().size.height >= 90)
+    }
+
+    @Test
+    fun aSingleKindIsNamedWithoutTheNumberThatIsInTheRing() {
+        studio(WrapKind.COVER to 3)
+        assertEquals(listOf("Cover"), textsWith("Cover"))
+    }
+
+    @Test
+    fun severalKindsHaveTheirNumberBeforeTheirName() {
+        studio(WrapKind.COVER to 3, WrapKind.BPM to 1)
+        assertEquals(listOf("3", "Cover"), textsWith("Cover"))
+        assertEquals(listOf("1", "BPM"), textsWith("BPM"))
+    }
+
+    private fun textsWith(text: String) =
+        compose
+            .onNodeWithText(text)
+            .fetchSemanticsNode()
+            .config
+            .getOrNull(SemanticsProperties.Text)
+            ?.map { it.text }
+
+    @Test
+    fun theSongsOfOneMonthAreRecords() {
+        show(WrapPage.NEW_SONGS, WrapFacts(List(5) { song("2027-01-10T10:00:00") }))
+        compose.onNodeWithTag(WRAP_UP_RECORDS_TAG).assertExists()
+    }
+
+    @Test
+    fun theSongsOfTwoMonthsAreAWave() {
+        val days = listOf("2026-12-10", "2027-01-10")
+        show(WrapPage.NEW_SONGS, WrapFacts(days.map { song("${it}T10:00:00") }))
+        compose.onNodeWithTag(WRAP_UP_RECORDS_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun actsWithTheSameNumberOfSongsHaveTheSameSize() {
+        val acts = listOf("Nordlauf", "Nordlauf", "Kiosk", "Kiosk", "Mara")
+        show(WrapPage.ACTS, WrapFacts(acts.map { song("2027-01-10T10:00:00", artist = it) }))
+        assertEquals(wide("Nordlauf"), wide("Kiosk"))
+        assertTrue(wide("Mara") < wide("Kiosk"))
+    }
+
+    @Test
+    fun genresWithTheSameShareHaveTheSameSize() {
+        val genres = listOf("Soul", "Soul", "House", "House", "Techno")
+        show(WrapPage.SOUND, WrapFacts(genres.map { song("2027-01-10T10:00:00", genre = it) }))
+        assertEquals(wide("House"), wide("Soul"))
+        assertTrue(wide("Techno") < wide("Soul"))
+    }
+
+    @Test
+    fun aSingleGenreStandsInTheMiddle() {
+        show(WrapPage.SOUND, WrapFacts(List(5) { song("2027-01-10T10:00:00", genre = "Soul") }))
+        val circle = compose.onNodeWithText("Soul").fetchSemanticsNode()
+        assertEquals(206f, circle.positionInRoot.x + circle.size.width / 2f, 12f)
+    }
+
+    private fun tour(releases: Int) =
+        show(
+            WrapPage.TOUR,
+            WrapFacts(
+                listOf(song("2027-01-02T10:00:00")),
+                releases =
+                    (1..releases).map {
+                        ReleaseNumber(14 + it, 0) to LocalDate.parse("2027-01-10")
+                    },
+            ),
+        )
+
+    private fun highOfTheFirstRelease() =
+        compose.onNodeWithText("Catcher 15.0").fetchSemanticsNode().size.height
+
+    @Test
+    fun aSingleReleaseIsAPoster() {
+        tour(1)
+        assertTrue(highOfTheFirstRelease() >= 120)
+    }
+
+    @Test
+    fun threeReleasesAreALine() {
+        tour(3)
+        assertTrue(highOfTheFirstRelease() < 80)
+    }
+}

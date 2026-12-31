@@ -81,6 +81,17 @@ data class StudioWork(val kinds: List<Pair<WrapKind, Int>>, val complete: Pair<I
         get() = kinds.sumOf { it.second }
 }
 
+/** A piece of the studio's ring in degrees, the first from the top. */
+data class RingPiece(val kind: WrapKind, val from: Float, val sweep: Float)
+
+/** The ring of the studio: a piece for each kind. */
+fun StudioWork.ring(): List<RingPiece> {
+    var from = 0f
+    return kinds.map { (kind, n) ->
+        RingPiece(kind, from, 360f * n / total).also { from += it.sweep }
+    }
+}
+
 /** When someone's songs come (SPEC-wrap-up 9); [ANY]: at no time more than at another. */
 enum class DayPart {
     NIGHT,

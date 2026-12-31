@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.math.hypot
 import ng.tshia.tiggidytaggidy.library.WrapKind
 import ng.tshia.tiggidytaggidy.library.WrapShare
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
@@ -88,7 +89,7 @@ class WrapUpTest {
 
     @Test
     fun theHoursAreThoseOfThePhonesZone() {
-        val songs = List(5) { song("2027-01-10T22:30:00") }
+        val songs = listOf(20, 21, 22, 22, 22).map { song("2027-01-10T$it:30:00") }
         assertEquals(23, of(songs, zone = ZoneId.of("Europe/Berlin")).hours!!.best)
     }
 
@@ -264,6 +265,55 @@ class WrapUpTest {
         assertNull(without(4))
         assertEquals(4 to 2, without(4, 5))
         assertEquals(23 to 2, without(23, 0, 12))
+    }
+
+    @Test
+    fun songsOfOneDownloadMakeNoHoursAndALongSilenceIsNotNamed() {
+        fun hours(vararg hours: Int) =
+            of(hours.map { song("2027-01-10T%02d:00:00".format(it)) }).hours
+        assertNull(hours(14, 14, 14, 14, 14))
+        assertNull(hours(14, 14, 14, 15, 15))
+        assertEquals(DayPart.DAY, hours(13, 14, 14, 15, 15)!!.part)
+        assertNull(hours(13, 14, 14, 15, 15)!!.quiet)
+        assertEquals(12 to 12, hours(*IntArray(12) { it })!!.quiet)
+        assertNull(hours(*IntArray(11) { it })!!.quiet)
+    }
+
+    @Test
+    fun upToTwelveImprovementsAreAPieceOfTheRingEach() {
+        fun ring(vararg work: Pair<WrapKind, Int>) =
+            of(emptyList(), facts = WrapFacts(emptyList(), mapOf(*work))).studio!!.ring()
+        val three = ring(WrapKind.TAGS to 3)
+        assertEquals(List(3) { WrapKind.TAGS }, three.map { it.kind })
+        assertEquals(listOf(0f, 120f, 240f), three.map { it.from })
+        assertEquals(listOf(120f, 120f, 120f), three.map { it.sweep })
+        val mixed = ring(WrapKind.COVER to 11, WrapKind.BPM to 1)
+        assertEquals(List(11) { WrapKind.COVER } + WrapKind.BPM, mixed.map { it.kind })
+        val many = ring(WrapKind.COVER to 12, WrapKind.BPM to 4)
+        assertEquals(listOf(WrapKind.COVER, WrapKind.BPM), many.map { it.kind })
+        assertEquals(listOf(270f, 90f), many.map { it.sweep })
+    }
+
+    @Test
+    fun everyRecordHasItsPlaceInTheFieldAndNoneCoversAnother() {
+        for (n in listOf(1, 2, 3, 5, 12, 40)) {
+            for ((wide, high) in listOf(412f to 500f, 412f to 90f)) {
+                val places = recordPlaces(n, wide, high)
+                assertEquals("$n", n, places.size)
+                for ((i, one) in places.withIndex()) {
+                    val r = one.side / 2
+                    assertTrue("$n: $i", one.side > 8f)
+                    assertTrue("$n: $i, across", one.x - r >= -0.1f && one.x + r <= wide + 0.1f)
+                    assertTrue("$n: $i, down", one.y - r >= -0.1f && one.y + r <= high + 0.1f)
+                    for (other in places.drop(i + 1)) {
+                        val apart = hypot(one.x - other.x, one.y - other.y)
+                        assertTrue("$n: $i", apart >= one.side - 0.1f)
+                    }
+                }
+            }
+        }
+        // More songs than records: the number above says how many.
+        assertEquals(40, recordPlaces(300, 412f, 500f).size)
     }
 
     @Test

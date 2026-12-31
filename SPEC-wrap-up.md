@@ -41,7 +41,7 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    | --- | --- | --- |
    | Opening | the day, since when | |
    | New songs | how many, by month, the strongest month | 1 new song; the month 2 months |
-   | Hours | a clock of 24 hours, the six hours with most songs, the best hour, the longest silence of 2 hours or more | 5 new songs |
+   | Hours | a clock of 24 hours, the six hours with most songs, the best hour, the longest silence of 2 to 12 hours | 5 new songs in 3 different hours |
    | Headliners | the five artists with most new songs | 2 artists, the first with 2 songs |
    | Sound | the five genres with most songs (the first genre of a file), the two commonest moods, a genre that is new | 5 songs with a genre |
    | Pulse | the **median** BPM, its spread, the fastest and the calmest song | 5 songs with a BPM |
@@ -81,6 +81,14 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
     [Buffer's list](https://buffer.com/resources/social-media-image-sizes/), read on 2026-12-31. A tap writes the picture as a JPEG into the app's cache, in place of the ones before, and hands it to
     Android's share sheet; one that is not an hour old yet stays, because the app it was shared with before may still read it. The picture is the same from every phone, carries the app's name and nothing that can be tapped. The app itself sends nothing.
 
+17. **Little to say** (owner, 2026-12-31, on the interim result: "Die Verbesserungen aktuell 3 in dem Kreis sehen komisch aus"). Soon after an update every page has only a few songs, and must look finished with them:
+    - **Studio:** the number and its word stand together in the ring, the number as large as the ring allows. Up to 12 improvements each one is a piece of the ring of its own, with round ends; from
+      13 on a piece is a kind. A single kind is named below without its number, which is in the ring already. Where the ring has no room (a low screen), the number and its word stand without it.
+    - **New songs** within one month: a record for each song in place of the wave, up to 40.
+    - **Hours:** songs of one download are no habit, so the page needs three different hours; a silence of more than 12 hours is not named.
+    - **Headliners and Sound:** the same number of songs is the same size of circle; the circles stand in the middle of their field.
+    - **On tour** with one or two releases: each is as large as a poster.
+
 ## Not in scope
 
 What was listened to; past years; the count in the backup; a switch to turn it off (the notification's channel can be).
@@ -100,8 +108,9 @@ What was listened to; past years; the count in the backup; a switch to turn it o
 | 13, 14 | `WrapUpControllerTest`, `WrapUpWaysInTest` |
 | 15 | `WrapUpWorkerTest`, `WrapUpControllerTest`, `WrapUpRouteTest`, `WrapUpTapTest` (the real activity), `NavigationTest` |
 | 16 | `WrapUpShareTest`, `WrapUpPicturesTest` |
+| 17 | `WrapUpLittleTest`, `WrapUpTest`, `WrapUpPicturesTest` |
 
-The tests came after the code; each rule was then broken on purpose to see its test fail (`tasks/plan-release-15.0.md`).
+The tests of rules 1 to 16 came after the code; each rule was then broken on purpose to see its test fail (`tasks/plan-release-15.0.md`).
 
 ## On the phone, before the release
 

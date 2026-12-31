@@ -87,4 +87,29 @@ object WrapFixtures {
         )
 
     val full: WrapUp = wrapUp(finished, LocalDate.of(2027, 6, 21), ZoneOffset.UTC, facts)
+
+    /** What there is a day after an update: five songs, three improvements, one release. */
+    val little: WrapUp =
+        wrapUp(
+            wrapSpanOn(LocalDate.of(2026, 12, 31)),
+            LocalDate.of(2026, 12, 31),
+            ZoneOffset.UTC,
+            WrapFacts(
+                listOf("Nordlauf", "Nordlauf", "Kiosk Süd", "Kiosk Süd", "Mara Feld").mapIndexed {
+                    i,
+                    artist ->
+                    song(
+                        "2026-12-31T${12 + i}:05:00",
+                        "Song $i",
+                        artist,
+                        genre = listOf("Soul", "Deep House")[i % 2],
+                        bpm = 90 + 10 * i,
+                        year = 1998 + 9 * i,
+                    )
+                },
+                mapOf(WrapKind.TAGS to 3),
+                firstWork = LocalDate.of(2026, 12, 31),
+                releases = listOf(ReleaseNumber(14, 0) to LocalDate.of(2026, 12, 31)),
+            ),
+        )
 }
