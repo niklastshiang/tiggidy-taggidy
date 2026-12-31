@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.cover
 
 import java.io.IOException
 import java.net.URI
+import java.net.URISyntaxException
 import ng.tshia.tiggidytaggidy.lyrics.lrclibUserAgent
 
 /** What fetching a front from the archive came to. */
@@ -114,7 +115,7 @@ class CoverArchiveClient(
                 }
             when {
                 reply.status in REDIRECTS && reply.location != null ->
-                    url = URI(url).resolve(reply.location).toString()
+                    url = target(url, reply.location)
                 reply.status == OK && !reply.tooLarge -> return Followed(reply.bytes, hop > 0)
                 reply.status in BUSY || reply.status >= SERVER_ERROR ->
                     throw Stop("HTTP ${reply.status}")
@@ -124,11 +125,25 @@ class CoverArchiveClient(
         throw Stop("too many redirects")
     }
 
-    private class Stop(val reason: String) : Exception(reason)
+    /** Where a redirect from [url] to [location] leads: an `https` address, or the picture ends. */
+    private fun target(url: String, location: String): String {
+        val to =
+            try {
+                URI(url).resolve(URI(location))
+            } catch (e: URISyntaxException) {
+                throw Stop(NOT_FOLLOWED, e)
+            }
+        if (to.scheme != "https" || to.host == null) throw Stop(NOT_FOLLOWED)
+        return to.toString()
+    }
+
+    private class Stop(val reason: String, cause: Throwable? = null) : Exception(reason, cause)
 
     companion object {
         /** The most a download may be: 10 MB. */
         const val MAX_BYTES = 10_000_000
+        /** An error of one picture: `ServiceBreaker` does not count it. */
+        private const val NOT_FOLLOWED = "unusable answer: redirect"
         private const val MAX_REDIRECTS = 5
         private const val OK = 200
         private const val SERVER_ERROR = 500

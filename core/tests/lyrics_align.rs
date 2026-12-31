@@ -560,6 +560,36 @@ fn text_longer_than_the_audio_can_hold_is_no_text() {
     assert_eq!(error, LyricsError::NoText);
 }
 
+/// SPEC-lyrics, *Boundaries*: the answer comes before a network runs, which would take minutes.
+#[test]
+fn a_text_too_long_for_the_memory_is_no_text_before_any_network_runs() {
+    // One sample a second: 20 minutes without the samples of 20 minutes.
+    let long = || Pcm {
+        samples: vec![0.0; 1200],
+        rate: 1,
+        channels: 1,
+    };
+    let progress = recorder(None);
+    let aligned = |text: &str| {
+        align_decoded(
+            long(),
+            0,
+            &lines(text),
+            Echo::new(),
+            never_opened,
+            &progress,
+            &progress.token,
+        )
+    };
+    assert_eq!(aligned(&"la ".repeat(4500)), Err(LyricsError::NoText));
+    assert!(progress.steps.lock().expect("lock").is_empty());
+    // Below the bound the song goes on to the separation, which refuses this one's rate.
+    assert!(matches!(
+        aligned(&"la ".repeat(4000)),
+        Err(LyricsError::Audio(_))
+    ));
+}
+
 #[test]
 fn audio_too_short_for_one_piece_is_no_text() {
     // 300 samples at 44.1 kHz are 108 at 16 kHz: no piece, no frames.

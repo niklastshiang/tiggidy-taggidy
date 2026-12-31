@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -137,5 +138,19 @@ class SettingsAcoustIdRouteTest {
             .assertExists()
         compose.mainClock.advanceTimeBy(9_000)
         assertEquals(3, asked)
+    }
+
+    @Test
+    fun aPhoneWithoutABrowserStaysOnThePageAndWaits() {
+        shadowOf(app).checkActivities(true)
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Connect AcoustID").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Open the link again").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(100)
+        assertNull(shadowOf(compose.activity).nextStartedActivity)
+        compose.onNodeWithText("Open the link again").assertExists()
     }
 }

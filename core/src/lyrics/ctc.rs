@@ -23,6 +23,9 @@ pub const FRAME_MS: u64 = 20;
 /// Milliseconds of audio in one piece the network is run on.
 pub const PIECE_MS: u64 = 10_000;
 
+/// The most the back-pointers of one alignment may take (SPEC-lyrics, *Boundaries*).
+pub const MAX_BACK_POINTER_BYTES: usize = 256_000_000;
+
 /// Why alignment was not possible.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CtcError {
@@ -39,6 +42,11 @@ pub enum CtcError {
         /// Frames there are.
         have: usize,
     },
+    /// The back-pointers would take more than [`MAX_BACK_POINTER_BYTES`].
+    TooLarge {
+        /// Bytes they would take.
+        bytes: usize,
+    },
 }
 
 impl fmt::Display for CtcError {
@@ -53,6 +61,7 @@ impl fmt::Display for CtcError {
                     "{have} frames are too few for the text, it needs {needed}"
                 )
             }
+            Self::TooLarge { bytes } => write!(f, "the alignment would take {bytes} bytes"),
         }
     }
 }
@@ -144,15 +153,76 @@ fn frames_needed(tokens: &[usize]) -> usize {
     tokens.len() + tokens.windows(2).filter(|w| w[0] == w[1]).count()
 }
 
+/// How many two-bit steps of [`BackPointers`] a byte holds.
+const STATES_PER_BYTE: usize = 4;
+
+/// Bytes the steps of one frame take.
+fn frame_bytes(states: usize) -> usize {
+    states.div_ceil(STATES_PER_BYTE)
+}
+
+/// From how many states back (0, 1 or 2) the best path came, for every frame and state: two bits
+/// each, a frame starting at a byte of its own.
+struct BackPointers {
+    /// Bytes of one frame.
+    width: usize,
+    data: Vec<u8>,
+}
+
+impl BackPointers {
+    fn new(frames: usize, states: usize) -> Self {
+        let width = frame_bytes(states);
+        Self {
+            width,
+            data: vec![0; frames * width],
+        }
+    }
+
+    /// Keeps the steps of all states of `frame`, each 0, 1 or 2.
+    fn set_frame(&mut self, frame: usize, steps: &[u8]) {
+        let row = &mut self.data[frame * self.width..][..self.width];
+        for (byte, four) in row.iter_mut().zip(steps.chunks(STATES_PER_BYTE)) {
+            *byte = four.iter().rev().fold(0, |bits, step| bits << 2 | step);
+        }
+    }
+
+    fn at(&self, frame: usize, state: usize) -> usize {
+        let byte = self.data[frame * self.width + state / STATES_PER_BYTE];
+        usize::from(byte >> (2 * (state % STATES_PER_BYTE)) & 0b11)
+    }
+}
+
+/// Whether `tokens` tokens over `frames` frames can be aligned within
+/// [`MAX_BACK_POINTER_BYTES`].
+///
+/// # Errors
+///
+/// `TooLarge` when they cannot.
+pub fn check_size(frames: usize, tokens: usize) -> Result<(), CtcError> {
+    let bytes = frames.saturating_mul(frame_bytes(2 * tokens + 1));
+    if bytes > MAX_BACK_POINTER_BYTES {
+        return Err(CtcError::TooLarge { bytes });
+    }
+    Ok(())
+}
+
+/// How many tokens [`align_lines`] makes of `lines`: their characters, and the `*` around them.
+#[must_use]
+pub fn token_count(lines: &[&str]) -> usize {
+    let own = lines.iter().map(|line| line.chars().count());
+    1 + own.filter(|&n| n > 0).map(|n| n + 1).sum::<usize>()
+}
+
 /// Viterbi alignment of `tokens` over `emissions`, as torchaudio's `forced_align` (blank 0)
 /// followed by `merge_tokens`: one span per token, in order.
 ///
-/// Memory is one byte per frame and extended state (blank, token, blank, …) for the
+/// Memory is two bits per frame and extended state (blank, token, blank, …) for the
 /// back-pointers and two rows of scores.
 ///
 /// # Errors
 ///
-/// `BadToken` for the blank or a label beyond the 29; `TooFewFrames` when the tokens do not fit.
+/// `BadToken` for the blank or a label beyond the 29; `TooFewFrames` when the tokens do not fit;
+/// `TooLarge` when they would take too much memory.
 pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>, CtcError> {
     if let Some(&bad) = tokens.iter().find(|&&t| t == BLANK || t >= EMISSION_LABELS) {
         return Err(CtcError::BadToken(bad));
@@ -164,6 +234,7 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
             have: emissions.frames,
         });
     }
+    check_size(emissions.frames, tokens.len())?;
     let states = 2 * tokens.len() + 1;
     let label_of = |i: usize| {
         if i.is_multiple_of(2) {
@@ -173,7 +244,8 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
         }
     };
 
-    let mut back = vec![0_u8; emissions.frames * states];
+    let mut back = BackPointers::new(emissions.frames, states);
+    let mut steps = vec![0_u8; states];
     let mut prev = vec![f32::NEG_INFINITY; states];
     let mut cur = vec![f32::NEG_INFINITY; states];
     prev[0] = emissions.at(0, BLANK);
@@ -199,9 +271,10 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
             } else {
                 (0, stay)
             };
-            back[t * states + i] = from;
+            steps[i] = from;
             cur[i] = best + emissions.at(t, label_of(i));
         }
+        back.set_frame(t, &steps);
         std::mem::swap(&mut prev, &mut cur);
     }
 
@@ -227,7 +300,7 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
             }
             span.score += f64::from(emissions.at(t, label_of(state)).exp());
         }
-        state -= usize::from(back[t * states + state]);
+        state -= back.at(t, state);
     }
     for span in &mut spans {
         span.score /= as_f64(span.end - span.start);
@@ -521,6 +594,57 @@ mod tests {
                 prop_assert!(pair[0].end + gap <= pair[1].start);
             }
         }
+    }
+
+    #[test]
+    fn back_pointers_take_two_bits_a_state() {
+        // SPEC-lyrics, "Alignment": a 6-minute song with 3000 tokens takes about 27 MB, not 108.
+        assert_eq!(BackPointers::new(18_000, 6001).data.len(), 18_000 * 1501);
+        for states in 1..=9 {
+            let step = |frame: usize, state: usize| (frame + state * state) % 3;
+            let mut back = BackPointers::new(5, states);
+            for frame in (0..5).rev() {
+                let steps: Vec<u8> = (0..states)
+                    .map(|state| u8::try_from(step(frame, state)).unwrap())
+                    .collect();
+                back.set_frame(frame, &steps);
+            }
+            for frame in 0..5 {
+                for state in 0..states {
+                    assert_eq!(back.at(frame, state), step(frame, state));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_text_far_too_long_for_the_memory_is_refused_before_anything_is_allocated() {
+        // 20 minutes and 20,000 characters: 600 MB of back-pointers.
+        let em = Emissions::from_rows(vec![-1.0; 60_000 * EMISSION_LABELS]).unwrap();
+        let bytes = 60_000 * 10_001;
+        assert_eq!(
+            forced_align(&em, &[A, N].repeat(10_000)),
+            Err(CtcError::TooLarge { bytes })
+        );
+        assert_eq!(
+            check_size(usize::MAX, 9),
+            Err(CtcError::TooLarge { bytes: usize::MAX })
+        );
+        // The bound itself is allowed: 1000 bytes a frame are 1999 tokens.
+        assert_eq!(check_size(256_000, 1999), Ok(()));
+        assert!(check_size(256_001, 1999).is_err());
+        assert!(check_size(256_000, 2000).is_err());
+    }
+
+    #[test]
+    fn the_tokens_counted_are_the_tokens_aligned() {
+        for (lines, tokens) in [(&["ab", "", "c"][..], 6), (&[][..], 1), (&["", ""][..], 1)] {
+            assert_eq!(token_count(lines), tokens);
+        }
+        // Six tokens fit six frames and not five.
+        let em = |frames| Emissions::from_rows(vec![-1.0; frames * EMISSION_LABELS]).unwrap();
+        assert!(align_lines(&em(6), &["ab", "", "c"]).is_ok());
+        assert!(align_lines(&em(5), &["ab", "", "c"]).is_err());
     }
 
     #[test]

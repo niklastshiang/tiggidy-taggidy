@@ -435,6 +435,39 @@ class TakeBackTest {
     }
 
     @Test
+    fun aDifferenceOfAnySongIsJudgedAtOnceAndIsBackWhetherOrNotTheViewIsBuiltMeanwhile() {
+        // Without the judging here the note depended on a build of the view that judged the song
+        // between the commit and the read (CI, 2026-12-30 and 2026-12-31).
+        ending()
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        var noesThen = -1
+        judge = {
+            noesThen = noes().size
+            keptSuggestion(SuggestionItem.YEAR)
+        }
+
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, suggestionBack = true),
+            tap(SuggestionItem.YEAR),
+        )
+
+        assertEquals("judged once the no is gone", 0, noesThen)
+        assertEquals("nothing has to be looked for", 0, followUpsStarted)
+        assertEquals(QueueState.QUEUED, queue.state(song))
+    }
+
+    @Test
+    fun aJudgingThatThrowsLeavesTheTapOfAnySongDone() {
+        ending()
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        judge = { error("cannot be judged") }
+
+        assertEquals(WayBack.Done(SuggestionItem.YEAR), tap(SuggestionItem.YEAR))
+
+        assertEquals("the run looks for it", 1, followUpsStarted)
+    }
+
+    @Test
     fun aJudgingThatThrowsLeavesTheTapDone() {
         ending()
         pipeline.rememberTakenBack(uri, shown)
