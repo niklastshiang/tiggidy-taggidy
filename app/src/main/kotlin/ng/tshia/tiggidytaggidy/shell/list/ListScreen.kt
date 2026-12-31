@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -71,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
@@ -491,12 +493,23 @@ private fun PullToStart(
 
 /**
  * The record under the finger (SPEC-record 6): the pull turns it, one round up to where letting go
- * counts, and once [pulled] it goes on from there by itself.
+ * counts. Once [pulled] it goes on by itself from the angle it has, until the sign is out of sight:
+ * the sign's own way back turns nothing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PullSign(pull: PullToRefreshState, pulled: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
+    // The rounds the record had when the finger let go; null while the finger turns it.
+    var letGoAt by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(pulled) {
+        if (pulled) {
+            if (letGoAt == null) letGoAt = pull.distanceFraction
+        } else {
+            snapshotFlow { pull.distanceFraction }.first { it <= 0f }
+            letGoAt = null
+        }
+    }
     PullToRefreshDefaults.IndicatorBox(
         state = pull,
         isRefreshing = pulled,
@@ -506,11 +519,11 @@ internal fun PullSign(pull: PullToRefreshState, pulled: Boolean, modifier: Modif
     ) {
         Box(
             Modifier.testTag(PULL_RECORD).graphicsLayer {
-                rotationZ = pull.distanceFraction * 360
+                rotationZ = (letGoAt ?: pull.distanceFraction) * 360
             },
         ) {
-            if (pulled) TiggidyLoading(null, size = 40.dp, color = colors.onPrimaryContainer)
-            else Record({ 0f }, 40.dp, colors.onPrimaryContainer)
+            if (letGoAt == null) Record({ 0f }, 40.dp, colors.onPrimaryContainer)
+            else TiggidyLoading(null, size = 40.dp, color = colors.onPrimaryContainer)
         }
     }
 }
