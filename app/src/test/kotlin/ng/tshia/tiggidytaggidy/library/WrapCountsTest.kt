@@ -1,11 +1,13 @@
 package ng.tshia.tiggidytaggidy.library
 
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,5 +138,35 @@ class WrapCountsTest {
             counts.shares(day, day.plusDays(2)),
         )
         assertEquals(1, counts.shares(day, day.plusDays(1)).size)
+    }
+
+    /** From now on the database refuses [what], as if the process ended there. */
+    private fun refuse(what: String) =
+        db.writableDatabase.execSQL(
+            "CREATE TRIGGER refused BEFORE $what BEGIN SELECT RAISE(ABORT, 'refused'); END",
+        )
+
+    @Test
+    fun aWriteAndItsCountAreOneTransaction() {
+        refuse("INSERT ON wrap_counts")
+        assertThrows(SQLiteException::class.java) { write(ChangeItem.COVER) }
+        db.writableDatabase.execSQL("DROP TRIGGER refused")
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM undo", null).use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+    }
+
+    @Test
+    fun aProcessThatEndsInTheMiddleOfCatchingUpNeitherForgetsNorRepeatsAStep() {
+        repeat(5) { write(ChangeItem.BPM) }
+        forgetTheCount()
+        // The first batch of two is through, the second ends before its note is written.
+        refuse("INSERT ON counters WHEN NEW.name = 'wrap_not_counted' AND NEW.value < 3")
+        assertThrows(SQLiteException::class.java) { counts.catchUp(batch = 2) }
+        assertEquals(mapOf(WrapKind.BPM to 2), on(day))
+        db.writableDatabase.execSQL("DROP TRIGGER refused")
+        counts.catchUp(batch = 2)
+        assertEquals(mapOf(WrapKind.BPM to 5), on(day))
     }
 }

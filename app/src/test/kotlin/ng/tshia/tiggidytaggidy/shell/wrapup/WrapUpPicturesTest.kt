@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.wrapup
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.shell.assertNothingCut
 import ng.tshia.tiggidytaggidy.shell.news.NEWS_ENTRIES
@@ -33,6 +35,7 @@ import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 import ng.tshia.tiggidytaggidy.shell.song.moodWordFor
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -148,7 +151,22 @@ class WrapUpPicturesTest {
         compose.assertNothingCut()
     }
 
-    /** SPEC-wrap-up 16: the pictures have their real size whatever the phone. */
+    /**
+     * The hardest step between two neighbours in [rows] rows: a gradient has none, a letter has.
+     */
+    private fun edge(picture: Bitmap, from: Int, rows: Int): Int {
+        val wide = picture.width
+        val pixels = IntArray(wide * rows)
+        picture.copy(Bitmap.Config.ARGB_8888, false).getPixels(pixels, 0, wide, 0, from, wide, rows)
+        return (1 until pixels.size)
+            .filter { it % wide != 0 }
+            .maxOf { abs(Color.green(pixels[it]) - Color.green(pixels[it - 1])) }
+    }
+
+    /**
+     * SPEC-wrap-up 16: the pictures have their real size whatever the phone, and a story has no
+     * text where the apps lay their signs.
+     */
     @Test
     @Config(qualifiers = "de-w360dp-h740dp-hdpi")
     fun aPictureHasTheSizeOfItsShapeOnEveryPhone() {
@@ -176,6 +194,17 @@ class WrapUpPicturesTest {
                 assertEquals(shape, which)
                 val picture = runBlocking { drawn.toImageBitmap() }
                 assertEquals(shape.width to shape.height, picture.width to picture.height)
+                if (shape == PictureShape.STORY) {
+                    val clear = PictureShape.STORY.clear
+                    val drawing = picture.asAndroidBitmap()
+                    val name = "${up.pages[page]}"
+                    assertTrue("$name, top", edge(drawing, 0, clear) < A_LETTERS_EDGE)
+                    // The record of the first page reaches to the lower edge, without a word.
+                    if (up.pages[page] != WrapPage.OPENING) {
+                        val low = shape.height - clear
+                        assertTrue("$name, bottom", edge(drawing, low, clear) < A_LETTERS_EDGE)
+                    }
+                }
                 save("${up.pages[page]}-$shape", picture.asAndroidBitmap())
             }
         }
@@ -212,3 +241,5 @@ class WrapUpPicturesTest {
         }
     }
 }
+
+private const val A_LETTERS_EDGE = 40

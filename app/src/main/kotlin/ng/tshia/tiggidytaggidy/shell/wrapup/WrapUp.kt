@@ -62,7 +62,11 @@ data class Pulse(
     val spread: List<Int>,
     val fastest: Pair<String, Int>,
     val calmest: Pair<String, Int>,
-)
+) {
+    /** How long a beat of the median is; the bars bounce with it (SPEC-wrap-up 10). */
+    val beatMs: Int
+        get() = MINUTE_MS / median
+}
 
 /** Songs per decade (1970, 1980 …), the oldest song and the share of the decade it is now. */
 data class Decades(
@@ -391,4 +395,5 @@ private const val SETTLED_SECONDS = 30L * 24 * 60 * 60
 internal const val SPREAD_FIRST = 60
 internal const val SPREAD_WIDTH = 10
 private const val SPREAD_STEPS = 14
+private const val MINUTE_MS = 60_000
 private val BPM_HEARD = 20..400

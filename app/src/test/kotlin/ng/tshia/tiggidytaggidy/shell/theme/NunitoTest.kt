@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import java.io.File
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapWeights
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -145,15 +146,21 @@ class NunitoTest {
     @Test
     fun everyWeightInTheSourcesIsInTheFamily() {
         val number = Regex("""(?:FontWeight\(|weight(?:: Int)? = )(\d{3})\b""")
-        val used =
+        // The pages of the Wrap-Up have a family of their own.
+        val (pages, app) =
             File("src/main/kotlin")
                 .walk()
                 .filter { it.extension == "kt" }
+                .partition { it.parentFile.name == "wrapup" }
+        fun used(files: List<File>) =
+            files
                 .flatMap { file ->
                     number.findAll(file.readText()).map { it.groupValues[1].toInt() }
                 }
                 .toSet()
-        assertTrue("no weight found in the sources", used.size > 5)
-        assertEquals(emptySet<Int>(), used - NunitoWeights.toSet())
+        assertTrue("no weight found in the sources", used(app).size > 5)
+        assertEquals(emptySet<Int>(), used(app) - NunitoWeights.toSet())
+        assertTrue("no weight found in the pages", used(pages).isNotEmpty())
+        assertEquals(emptySet<Int>(), used(pages) - WrapWeights.toSet())
     }
 }

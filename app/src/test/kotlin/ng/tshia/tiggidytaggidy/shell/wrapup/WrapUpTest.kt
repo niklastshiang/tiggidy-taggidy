@@ -199,4 +199,94 @@ class WrapUpTest {
         assertEquals(Taste.LIVELY, taste("energetic", "Party", "Sad"))
         assertEquals(Taste.OPEN, taste("Schön", null))
     }
+
+    @Test
+    fun theFiveCommonestActsAndGenresAndTheTwoCommonestMoodsAreNamed() {
+        fun many(prefix: String) = (1..6).flatMap { n -> List(8 - n) { "$prefix$n" } }
+        val names = many("A").zip(many("G"))
+        val songs = names.mapIndexed { i, (artist, genre) ->
+            val mood = if (i < 9) "Calm" else if (i < 17) "Party" else "Sad; Epic"
+            song("2027-01-10T10:00:00", artist = artist, genre = "$genre; Other", mood = mood)
+        }
+        val up = of(songs)
+        assertEquals(listOf("A1", "A2", "A3", "A4", "A5"), up.acts!!.acts.map { it.name })
+        assertEquals(listOf("G1", "G2", "G3", "G4", "G5"), up.sound!!.genres.map { it.name })
+        assertEquals(listOf("Epic", "Sad"), up.sound!!.moods)
+    }
+
+    @Test
+    fun fourSongsWithAGenreOrAYearAndASingleDecadeAreTooFew() {
+        fun genres(n: Int) =
+            List(9) { song("2027-01-10T10:00:00", genre = if (it < n) "Soul" else null) }
+        assertNull(of(genres(4)).sound)
+        assertEquals(1, of(genres(5)).sound!!.genres.size)
+        fun years(vararg years: Int?) =
+            of(years.map { song("2027-01-10T10:00:00", year = it) }).decades
+        assertNull(years(1998, 2024, 2024, 2024, null))
+        assertEquals(2, years(1998, 2024, 2024, 2024, 2024)!!.decades.size)
+        assertNull(years(2020, 2024, 2024, 2024, 2029))
+    }
+
+    @Test
+    fun aGenreIsNewFromTheThirtiethDayAfterTheFirstSongOn() {
+        val old = List(5) { song("2026-12-01T10:00:00", genre = "Soul") }
+        fun late(first: String) =
+            of(
+                    old +
+                        listOf(first, "2027-03-01T10:00:00", "2027-03-02T10:00:00").map {
+                            song(it, genre = "Synthwave")
+                        },
+                )
+                .sound!!
+                .new
+        assertNull(late("2026-12-31T09:59:59"))
+        assertEquals("Synthwave", late("2026-12-31T10:00:00")!!.name)
+    }
+
+    @Test
+    fun theHoursMakeATypeFromFortyPercentOn() {
+        fun hours(vararg hours: Int) =
+            of(hours.map { song("2027-01-10T%02d:00:00".format(it)) }).hours!!
+        val enough = hours(0, 0, 0, 0, 8, 10, 12, 14, 16, 18)
+        assertEquals(40, enough.percent)
+        assertEquals(DayPart.NIGHT, enough.part)
+        val fewer = hours(0, 0, 0, 0, 7, 8, 10, 12, 14, 16, 18)
+        assertEquals(36, fewer.percent)
+        assertEquals(DayPart.ANY, fewer.part)
+    }
+
+    @Test
+    fun silenceIsNamedFromTwoHoursOn() {
+        fun without(vararg quiet: Int) =
+            of((0..23).filter { it !in quiet }.map { song("2027-01-10T%02d:00:00".format(it)) })
+                .hours!!
+                .quiet
+        assertNull(without(4))
+        assertEquals(4 to 2, without(4, 5))
+        assertEquals(23 to 2, without(23, 0, 12))
+    }
+
+    @Test
+    fun everyGroupOfMoodsHasItsType() {
+        fun taste(mood: String) = of(listOf(song("2027-01-10T10:00:00", mood = mood))).taste
+        assertEquals(Taste.DREAMY, taste("Meditative"))
+        assertEquals(Taste.LIVELY, taste("Groovy"))
+        assertEquals(Taste.SUNNY, taste("Happy"))
+        assertEquals(Taste.TENDER, taste("Romantic"))
+        assertEquals(Taste.DARK, taste("Melancholic"))
+    }
+
+    @Test
+    fun fiveImprovementsAreWorthALookWithoutANewSong() {
+        fun worth(n: Int) =
+            of(emptyList(), facts = WrapFacts(emptyList(), mapOf(WrapKind.COVER to n))).worthALook
+        assertFalse(worth(4))
+        assertTrue(worth(5))
+    }
+
+    @Test
+    fun theBarsBounceOncePerBeatOfTheMedian() {
+        val songs = listOf(60, 60, 120, 380, 380).map { song("2027-01-10T10:00:00", bpm = it) }
+        assertEquals(500, of(songs).pulse!!.beatMs)
+    }
 }

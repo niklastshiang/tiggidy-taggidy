@@ -86,8 +86,21 @@ What was listened to; past years; the count in the backup; a switch to turn it o
 
 ## Tests
 
-`WrapCountsTest` (3 to 5, over the real undo store), `QueueDatabaseUpgradeTest` (5), `UndoTakeBackTest` (4), `WrapSpanTest` (1), `WrapUpTest` (2, 7 to 9), `WrapUpControllerTest` (13, 14), `WrapUpWorkerTest`
-(15), `WrapUpStoryTest` (10, 12), `WrapUpPicturesTest` (every page in every language, nothing cut, at 1.0 and the largest letters), `WrapUpShareTest` and `WrapUpPicturesTest` (16).
+| Rule | Tests |
+| --- | --- |
+| 1 | `WrapSpanTest` |
+| 2 | `WrapUpTest`, `WrapUpReaderTest` (the real index) |
+| 3 to 5 | `WrapCountsTest` (over the real undo store), `UndoTakeBackTest`, `QueueDatabaseUpgradeTest`, `TiggidyAppTest` (the start) |
+| 6 | `WrapCountsTest`, `ListControllerTest`, `WrapUpTest` |
+| 7 to 9 | `WrapUpTest`; the newest seven releases: `WrapUpStoryTest` |
+| 10 | `WrapUpClockTest`, `WrapUpStoryTest`, `WrapUpRouteTest` (TalkBack, "Remove animations", background, news over the page) |
+| 11 | `WrapUpStoryTest`; nothing cut in any language: `WrapUpPicturesTest` |
+| 12 | `WrapUpStoryTest`, `NewsControllerTest` |
+| 13, 14 | `WrapUpControllerTest`, `WrapUpWaysInTest` |
+| 15 | `WrapUpWorkerTest`, `WrapUpControllerTest`, `WrapUpRouteTest`, `WrapUpTapTest` (the real activity), `NavigationTest` |
+| 16 | `WrapUpShareTest`, `WrapUpPicturesTest` |
+
+The tests came after the code; each rule was then broken on purpose to see its test fail (`tasks/plan-release-15.0.md`).
 
 ## On the phone, before the release
 

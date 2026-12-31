@@ -576,9 +576,8 @@ private fun Equaliser(pulse: Pulse, clock: StoryClock, modifier: Modifier) {
         val most = max(1, pulse.spread.max())
         val gap = 5.dp.toPx()
         val wide = (size.width - gap * (pulse.spread.size - 1)) / pulse.spread.size
-        val beat = MINUTE_MS / pulse.median
         for ((i, songs) in pulse.spread.withIndex()) {
-            val bounce = if (clock.moves) 0.86f + 0.14f * clock.sway(beat, i * 70) else 1f
+            val bounce = if (clock.moves) 0.86f + 0.14f * clock.sway(pulse.beatMs, i * 70) else 1f
             val high =
                 max(wide, size.height * songs / most) *
                     bounce *
@@ -734,11 +733,13 @@ private fun StudioKind(kind: WrapKind, n: String, look: WrapLook, modifier: Modi
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(14.dp).background(kind.colour, CircleShape))
-        Text(
+        FitText(
             asLabel(stringResource(kind.title), screenLocale),
+            look.ink,
+            listOf(15.sp, 13.5.sp, 12.sp, 11.sp),
+            800,
+            2,
             Modifier.weight(1f),
-            color = look.ink,
-            style = wrapStyle(15.sp, 800).copy(lineHeight = 18.sp),
         )
         Text(n, color = look.ink, style = wrapStyle(15.sp, 900), maxLines = 1)
     }
@@ -1104,6 +1105,5 @@ private val Taste.words: Int
         }
 
 private const val BPM = "BPM"
-private const val MINUTE_MS = 60_000
 private const val PIECES = 14
 private const val TOUR_SHOWN = 7

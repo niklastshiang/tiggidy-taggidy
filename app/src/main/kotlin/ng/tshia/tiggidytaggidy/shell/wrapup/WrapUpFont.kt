@@ -13,13 +13,16 @@ import androidx.compose.ui.text.font.FontWeight
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 
+/** The weights the pages use (`NunitoTest` reads the sources for others). */
+internal val WrapWeights = listOf(700, 800, 900, 1000)
+
 /**
  * Nunito in the heavy weights of the pages. They are pictures: the setting for the thickness of the
  * app's texts does not change them.
  */
 internal val WrapFamily: FontFamily =
     FontFamily(
-        listOf(700, 800, 900, 1000).map {
+        WrapWeights.map {
             Font(
                 R.font.nunito,
                 FontWeight(it),

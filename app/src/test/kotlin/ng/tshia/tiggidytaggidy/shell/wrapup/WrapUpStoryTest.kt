@@ -1,9 +1,11 @@
 package ng.tshia.tiggidytaggidy.shell.wrapup
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import java.util.Locale
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
 import org.junit.Assert.assertEquals
@@ -55,6 +58,12 @@ class WrapUpStoryTest {
     }
 
     private fun pass(ms: Long) = compose.mainClock.advanceTimeBy(ms)
+
+    /** With the clock in the test's hand a page at rest draws no frame that would notice it. */
+    private fun change(to: WrapUpPace) {
+        pace = to
+        compose.waitForIdle()
+    }
 
     private fun story() = compose.onNodeWithTag(WRAP_UP_TAG)
 
@@ -106,11 +115,11 @@ class WrapUpStoryTest {
         pace = WrapUpPace(stopped = true)
         show()
         for (still in listOf(pace, WrapUpPace(byItself = false), WrapUpPace(moves = false))) {
-            pace = still
+            change(still)
             pass(20_000)
             assertEquals("$still", WrapPage.OPENING, page)
         }
-        pace = WrapUpPace()
+        change(WrapUpPace())
         pass(9_000)
         assertEquals(WrapPage.NEW_SONGS, page)
     }
@@ -157,5 +166,30 @@ class WrapUpStoryTest {
         pass(400)
         assertEquals(ReleaseNumber(14, 0), release)
         assertEquals(WrapPage.TOUR, page)
+    }
+
+    @Test
+    fun theTourNamesTheNewestSevenReleases() {
+        pace = WrapUpPace(moves = false)
+        show(up.pages.indexOf(WrapPage.TOUR))
+        assertEquals(9, stops.size)
+        for (stop in stops.takeLast(7)) compose.onNodeWithText(stop.catcher).assertExists()
+        for (stop in stops.take(2)) compose.onNodeWithText(stop.catcher).assertDoesNotExist()
+    }
+
+    @Test
+    fun theLettersGrowWithThePhonesSettingUpToAThirdMore() {
+        var letters = 0f
+        var setting by mutableStateOf(1f)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2f, setting)) {
+                PictureSize { letters = LocalDensity.current.fontScale }
+            }
+        }
+        for ((set, drawn) in listOf(0.8f to 1f, 1f to 1f, 1.2f to 1.2f, 2f to 1.3f)) {
+            setting = set
+            compose.waitForIdle()
+            assertEquals("$set", drawn, letters, 0.0001f)
+        }
     }
 }
