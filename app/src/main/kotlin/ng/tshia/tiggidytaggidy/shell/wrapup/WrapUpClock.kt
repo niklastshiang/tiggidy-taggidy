@@ -37,11 +37,11 @@ internal class StoryClock(val moves: Boolean) {
 
     /** Whether the page has been there long enough for the next one. */
     val over: Boolean
-        get() = onPage >= PAGE_MS
+        get() = onPage >= stays
 
     /** How much of the page's time is over, 0 to 1. */
     val share: Float
-        get() = (onPage.toFloat() / PAGE_MS).coerceIn(0f, 1f)
+        get() = (onPage.toFloat() / stays).coerceIn(0f, 1f)
 
     /** How far a movement of [duration] ms is that begins [delay] ms after the page came. */
     fun since(delay: Int, duration: Int): Float =

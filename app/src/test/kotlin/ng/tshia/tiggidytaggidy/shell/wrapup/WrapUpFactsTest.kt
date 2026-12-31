@@ -113,7 +113,7 @@ class WrapUpFactsTest {
         val told = WrapPage.entries.associateWith { up.factOn(it) }.filterValues { it != null }
         assertEquals(
             mapOf(
-                WrapPage.SOUND to WrapFact.GENRE_HOUSE,
+                WrapPage.SOUND to WrapFact.GENRE_POP,
                 WrapPage.PULSE to WrapFact.TEMPO_WALK,
                 WrapPage.DECADES to WrapFact.DECADE_2020,
             ),
