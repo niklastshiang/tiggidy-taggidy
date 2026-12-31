@@ -43,7 +43,11 @@ Red before the record existed: all eight tests of `RecordTest` and `RecordPlaces
 
 Found on the Pixel 6 on 2026-12-31 while PR 50 was tried. Tests first.
 
-- [ ] **app-shell-293**: a password manager is not offered the AcoustID key, and saving puts the keyboard away.
-- [ ] **app-shell-294**: the dialog after a pull waits until the sign is at its place.
+- [x] **app-shell-293**: a password manager is not offered the AcoustID key, and saving puts the keyboard away.
+- [x] **app-shell-294**: the dialog after a pull waits until the sign is at its place.
 - [ ] On the phone: paste a wrong key with Bitwarden as the password manager, save, then cancel: it neither offers itself nor asks, and the
       refusal and both buttons are seen. Pull far while songs wait for timing: the sign glides, then the dialog opens.
+
+Red before the change: five of 5,815 tests, all of them new, and nothing else (CI, 2026-12-31). The dialog opened with the sign 160 px from its place; the field was
+one for autofill; the keyboard stayed after "Save"; the keyboard had no key that saves. `theKeyboardsOwnKeySendsNoEmptyKey` was red for that missing key and not because an
+empty key was sent. That the sign jumps for the pictures a new window costs is the likely cause and not measured: the test holds only the order.
