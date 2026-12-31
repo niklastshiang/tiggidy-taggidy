@@ -245,4 +245,16 @@ class NewsControllerTest {
                 .toList()
         assertEquals(emptyList<String>(), offenders)
     }
+
+    @Test
+    fun aReleaseFromTheWrapUpIsShownAloneAndAnUnknownOneNotAtAll() {
+        start(10).close(true)
+        val news = start(10)
+        news.open(ReleaseNumber(6, 0))
+        assertNull(news.shown.value)
+        news.open(ReleaseNumber(8, 0))
+        assertEquals(listOf(8), news.releases())
+        news.close(true)
+        assertEquals(10, opened())
+    }
 }

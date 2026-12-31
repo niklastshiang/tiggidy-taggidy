@@ -6,7 +6,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::thread::Builder;
 
-use super::align::{Aligned, CancelToken, Heard, LyricsError, MAX_SONG_MS, Passes, Progress};
+use super::align::{
+    Aligned, CancelToken, Heard, LyricsError, MAX_SONG_MS, Passes, Progress, check_text,
+};
 use super::clean::{self, CleanText, CleanUp};
 use super::cores::{Kernel, Linux, hear_on_faster_cores};
 use super::text::clean_lines;
@@ -27,7 +29,8 @@ const MMS_FILE: &str = "mms.onnx";
 ///
 /// # Errors
 ///
-/// `NoText` for text without alignable lines (before anything is read); `Audio` when the
+/// `NoText` for text without alignable lines (before anything is read) or one too long for the
+/// memory (before a model runs); `Audio` when the
 /// descriptor cannot be duplicated or the song not decoded; `Model` for a missing model file, a
 /// runtime that does not load or a network that fails; `LowConfidence` when the song's mean
 /// confidence is below the floor; `TooLong` for a song longer than 20 minutes (by its properties,
@@ -62,6 +65,7 @@ pub fn align_passes_with_library(
 ) -> Result<Passes, LyricsError> {
     let lines = clean_lines(text).map_err(|_| LyricsError::NoText)?;
     let song = open_song(fd, hint)?;
+    check_text(&song.pcm, &lines)?;
     let offset = song.leading_offset_ms;
     hear_song(
         library,

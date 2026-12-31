@@ -69,6 +69,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.UndoCardTexts
 import ng.tshia.tiggidytaggidy.shell.parts.asLabel
 import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpCard
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
 /** The tag of one entry of the log, for tests. */
 const val LOG_ENTRY_TAG = "log-entry"
@@ -87,6 +89,8 @@ fun LogRoute(
     onPlace: (Place) -> Unit,
     onBringBack: (Uri) -> Unit = {},
     bringBackFailed: Boolean = false,
+    /** The card of the Wrap-Up; null: there is none. */
+    wrapUp: WrapUpOffer? = null,
 ) {
     ComesToFrontEffect(onTop) { controller.reload() }
     LaunchedEffect(controller, onTop) { if (onTop) controller.follow() }
@@ -100,6 +104,7 @@ fun LogRoute(
         onTop,
         onBringBack,
         bringBackFailed,
+        wrapUp,
     )
 }
 
@@ -117,10 +122,12 @@ fun LogScreen(
     onTop: Boolean = true,
     onBringBack: (Uri) -> Unit = {},
     bringBackFailed: Boolean = false,
+    wrapUp: WrapUpOffer? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = BarRoom)) {
             item(key = "head") { Head() }
+            wrapUp?.let { item(key = "wrap-up") { WrapUpCard(it) } }
             if (state == null) return@LazyColumn
             if (bringBackFailed) {
                 item(key = "failed") { Note(stringResource(R.string.duplicates_failed)) }

@@ -169,7 +169,7 @@ fun HeroText(
 }
 
 /** Whether a line ends inside a word. */
-private fun TextLayoutResult.breaksAWord(): Boolean {
+internal fun TextLayoutResult.breaksAWord(): Boolean {
     val text = layoutInput.text.text
     return (0 until lineCount - 1).any {
         val end = getLineEnd(it)

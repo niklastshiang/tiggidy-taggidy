@@ -29,9 +29,6 @@ data class GenreMoodView(
     val moodWhy: NoneBecause? = null,
 )
 
-/** The separator the app writes between several values of one tag (SPEC-genre-mood 7). */
-private const val JOINED = "; "
-
 /** The values of a tag as the file has them: split at ";" with or without spaces around it. */
 private val SEPARATOR = Regex("\\s*;\\s*")
 

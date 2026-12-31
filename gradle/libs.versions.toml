@@ -1,4 +1,5 @@
 # Versions from ADR 0003 (checked 2026-12-08). An update is its own commit.
+# After it, scripts/gradle_checksums.sh writes the checksums of the downloads anew.
 [versions]
 agp = "9.3.3"
 kotlin = "2.5.0"

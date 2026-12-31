@@ -205,7 +205,10 @@ private fun listed(names: List<String>): String =
 private fun KeptHead(pairs: Int, unfolded: Boolean, shape: Shape, onToggle: () -> Unit) {
     val spoken =
         stringResource(if (unfolded) R.string.duplicates_hide else R.string.duplicates_show)
-    Surfaced(shape, Modifier.clickable(onClickLabel = spoken, onClick = onToggle)) {
+    Surfaced(
+        shape,
+        Modifier.clickable(onClickLabel = spoken, role = Role.Button, onClick = onToggle),
+    ) {
         NameAndLine(
             pluralStringResource(R.plurals.duplicates_pairs, pairs, pairs),
             stringResource(R.string.duplicates_kept_line),

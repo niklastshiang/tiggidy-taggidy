@@ -59,6 +59,10 @@ Release 13.0 (owner, 2026-12-29 and 2026-12-30; in work): `SPEC-work-offline.md`
 
 Release 14.0 (owner, 2026-12-30; in work): no new module. `SPEC-lyrics-wider-search.md` (`lyrics`, `pipeline`): the text of another version of the same song, timed on the phone against a stricter floor. `SPEC-own-lyrics.md` (`lyrics`, `tags`, `pipeline`, `library`, `app-shell`): the owner pastes the lyrics, the phone sets the times. `SPEC-start-now.md` (`app-shell`): "Work on songs now" is called "Start now", and its dialog says only what holds at this moment. `SPEC-rounder-font.md` 5 and 6 (`app-shell`): each button of the text thickness shows "Aa" in its own thickness, and "Bold" is bolder. `SPEC-long-list.md` 8a and `SPEC-expressive-look.md` 14 (`app-shell`): a week opens at once. `SPEC-status.md` 8 and state 14 (`app-shell`): a wait is said in minutes, hours or days, and "Short break" stands where the card could not tell.
 
+Release 15.0 (owner, 2026-12-31; in work): no new module. `SPEC-wrap-up.md` (`library`, `app-shell`): a look back at the collection and the app's work on 21 June, with an interim result before it.
+
+Release 15.0, the record (owner, 2026-12-31; in work): `SPEC-record.md` (`app-shell`): a turning record in place of every round loading sign.
+
 Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto-update.md` (`app-shell`, ADR 0015): the app installs new releases from GitHub by itself when the owner turns that on; a build for a store leaves it out.
 
 ## V1

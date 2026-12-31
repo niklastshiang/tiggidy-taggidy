@@ -113,6 +113,13 @@ Seen on the phone (second round, "Take Off", 2026-12-23; owner's decision B4 of 
 
 Read from the code: a song that failed or whose write the owner took back stays out of the queue at the start of every run (SPEC-status, review fix F15), so after "Suggest it after all" the note "The app will look at the cover again at its next run." was false for it. **Now** `TakeBack` reads after the commit whether the song is left alone at the view's stamp (`PipelineMemory.isLeftAlone`). If so it judges at once, from what is remembered and without a request, what differs (`Differs.sync`: album, year, track number, genre, name), since no run will; a suggestion that is there then is back and the note says so (F18). Else the answer is `Done` with `leftAlone`: no follow-up run is asked for, and the note is the existing sentence of the look-up, "The app leaves this song alone for now. “Start over” in the menu brings it back." (`song_look_left_alone`). The no is gone in both cases, and the song's memory stays: the way back never undoes the owner's undo. A read that fails after the commit counts as "not left alone". Tests: `TakeBackTest` (failed, taken back, a difference that is judged at once, a judging that throws, a failure of another stamp), `SongDeclinedSentencesTest`.
 
+**Judged at once for every song** (2026-12-31, app-shell-303). The view is built again after every tap and judges what differs, so a declined
+year, album, track number, genre or name came back at once for every song, while the note promised the next run; only when another build of the view
+ran between the commit and the read did it say "The suggestion is back." (`SongDeclinedYearTest` was red in CI for it, 2026-12-30 and
+2026-12-31). `TakeBack` now judges after every commit, not only for a song that is left alone, so the note no longer depends on who
+is quicker. A removed row of F18 is therefore back at once when the file and the memory still differ, and no run is asked for unless a miss was
+forgotten; the song is queued as before. A judging that throws changes nothing: the note then promises the run.
+
 ### Fix F23 (2026-12-28): what the test on the Pixel 9 Pro XL showed
 
 1. **A note of an earlier tap goes with the next one.** Seen: "7 suggestions found." after all were declined, "Declined. …" above the suggestions that were brought back, "The app will look at the title and the artist again …" after they were accepted. "Accept", "Decline all", "Suggest it after all", "Look for suggestions", "Start over" and "Undo change" now first drop what the view said of the taps before (`SongController.dropNotes`); a look-up that still runs keeps its line. Tests: `SongNotesTest`.

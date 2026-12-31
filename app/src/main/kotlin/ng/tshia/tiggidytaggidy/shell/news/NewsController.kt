@@ -62,7 +62,12 @@ class NewsController(
 
     /** "What is new" in the settings: the newest entry, whenever; nothing without an entry. */
     fun openNewest() {
-        val entry = newestEntry(entries) ?: return
+        newestEntry(entries)?.let { open(it.release) }
+    }
+
+    /** What one [release] brought, from the Wrap-Up (SPEC-wrap-up 12). */
+    fun open(release: ReleaseNumber) {
+        val entry = entries.firstOrNull { it.release == release } ?: return
         window.value = NewsWindow(listOf(entry), wanted())
     }
 

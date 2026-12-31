@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picture of the Wrap-Up, the only file the app hands to others (SPEC-wrap-up 16). -->
+<paths>
+    <cache-path name="wrap-up" path="wrap-up/" />
+</paths>

@@ -152,6 +152,11 @@ numbers are invented.
 Drawn by Claude on 2026-12-29 (`SPEC-song-status.md`), **approved by the owner the same day** ("Ja, so bauen"). `song-status-list.png` shows the list before and
 after, `song-status-quality.png` the marks and the quality card before and after the measurement. Songs and artists are invented.
 
+## Release 15: the record (`release15/record*.dc.html`)
+
+Copied from the private design canvas (https://claude.ai/artifact/WJaMAJf5yb61u7kykn8HzG) on 2026-12-31 for app-shell-290
+(`SPEC-record.md`). `record.dc.html` holds the three proposals, of which the owner chose A; `record-places.dc.html` shows them in the app.
+
 ## Release 16: the app updates itself (`release16/`)
 
 `auto-update.png` for `SPEC-auto-update.md`: the card above the songs, the page "About" with the section "Updates", and the card of a newer version. Approved by

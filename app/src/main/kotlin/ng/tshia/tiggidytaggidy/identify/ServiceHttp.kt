@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.identify
 import java.net.HttpURLConnection
 import java.net.URL
 import ng.tshia.tiggidytaggidy.lyrics.HttpReply
+import ng.tshia.tiggidytaggidy.lyrics.readReply
 
 /** One request: a GET, or a POST of [form] (URL-encoded) when it is given. */
 data class ServiceRequest(
@@ -35,11 +36,7 @@ class HttpServiceHttp : ServiceHttp {
                 connection.setRequestProperty("Content-Type", FORM_TYPE)
                 connection.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
             }
-            val status = connection.responseCode
-            val stream =
-                if (status < ERROR_STATUS) connection.inputStream else connection.errorStream
-            val body = stream?.use { String(it.readBytes(), Charsets.UTF_8) } ?: ""
-            return HttpReply(status, body, connection.getHeaderField("Retry-After"))
+            return connection.readReply()
         } finally {
             connection.disconnect()
         }
@@ -48,7 +45,6 @@ class HttpServiceHttp : ServiceHttp {
     private companion object {
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 30_000
-        const val ERROR_STATUS = 400
         const val FORM_TYPE = "application/x-www-form-urlencoded; charset=UTF-8"
     }
 }

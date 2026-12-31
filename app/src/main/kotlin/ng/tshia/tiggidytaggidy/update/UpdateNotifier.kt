@@ -56,8 +56,8 @@ internal class UpdateNotifier(private val context: Context) {
     fun cancel() = manager.cancel(ID)
 
     companion object {
-        /** The id of the notification (1 to 8 are the others'). */
-        const val ID = 9
+        /** The id of the notification (1 to 9 are the others'). */
+        const val ID = 10
 
         /** The channel of what needs the owner, as `PermissionNotifier` makes it. */
         private const val CHANNEL = "notices"

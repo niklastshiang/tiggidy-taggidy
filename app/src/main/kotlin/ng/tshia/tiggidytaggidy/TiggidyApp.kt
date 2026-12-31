@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.library.WrapCounts
 import ng.tshia.tiggidytaggidy.library.catchUpRunAtStart
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
@@ -21,6 +22,7 @@ import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpScheduler
 import ng.tshia.tiggidytaggidy.update.followUpdates
 
 /** The application: configures WorkManager and starts the library's background jobs. */
@@ -92,6 +94,16 @@ class TiggidyApp : Application(), Configuration.Provider {
                     throw e
                 } catch (e: Exception) {
                     Log.w("TiggidyApp", "the catch-up run could not be asked for: $e", e)
+                }
+                // The one job of 21 June, and the improvements from before they were counted
+                // (SPEC-wrap-up 5, 15).
+                try {
+                    WrapUpScheduler(WorkManager.getInstance(this@TiggidyApp)).enqueue()
+                    WrapCounts(QueueDatabase.shared(this@TiggidyApp)).catchUp()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyApp", "the Wrap-Up could not be prepared: $e", e)
                 }
             }
         // The old model's file goes and a missing one is asked for (models-48, 49). It catches its
