@@ -1,23 +1,12 @@
 package ng.tshia.tiggidytaggidy.shell.parts
 
 import android.graphics.Matrix
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposePath
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
@@ -70,28 +59,4 @@ class CookieShape(private val progress: Float = 1f) : Shape {
     override fun equals(other: Any?): Boolean = other is CookieShape && other.progress == progress
 
     override fun hashCode(): Int = progress.hashCode()
-}
-
-/**
- * The app's indicator for work of unknown length (SPEC-expressive-look, 6); [description] is what a
- * screen reader says, null where what stands around it says it already. The only place that opts
- * into material3's experimental indicator.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun TiggidyLoading(
-    description: String?,
-    modifier: Modifier = Modifier,
-    size: Dp = 48.dp,
-    color: Color = MaterialTheme.colorScheme.primary,
-) {
-    LoadingIndicator(
-        modifier
-            .size(size)
-            .then(
-                if (description == null) Modifier
-                else Modifier.semantics { contentDescription = description },
-            ),
-        color = color,
-    )
 }

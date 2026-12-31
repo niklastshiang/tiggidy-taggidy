@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -36,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -48,14 +48,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -69,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.Requirement
@@ -84,6 +88,8 @@ import ng.tshia.tiggidytaggidy.shell.egg.KNOCK_PAUSE_MS
 import ng.tshia.tiggidytaggidy.shell.egg.Knocks
 import ng.tshia.tiggidytaggidy.shell.egg.LocalEgg
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.Record
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
@@ -463,7 +469,7 @@ fun ListScreen(
  * The songs, which can be pulled down at their top while [enabled]. The sign that it was felt stays
  * for [PULLED_MS] and says nothing about the work: that is the status card's.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PullToStart(
     enabled: Boolean,
@@ -486,14 +492,50 @@ private fun PullToStart(
     ) {
         content()
         if (enabled) {
-            PullToRefreshDefaults.LoadingIndicator(
-                state = pull,
-                isRefreshing = pulled,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
+            PullSign(pull, pulled, Modifier.align(Alignment.TopCenter))
         }
     }
 }
+
+/**
+ * The record under the finger (SPEC-record 6): the pull turns it, one round up to where letting go
+ * counts. Once [pulled] it goes on by itself from the angle it has, until the sign is out of sight:
+ * the sign's own way back turns nothing.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PullSign(pull: PullToRefreshState, pulled: Boolean, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    // The rounds the record had when the finger let go; null while the finger turns it.
+    var letGoAt by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(pulled) {
+        if (pulled) {
+            if (letGoAt == null) letGoAt = pull.distanceFraction
+        } else {
+            snapshotFlow { pull.distanceFraction }.first { it <= 0f }
+            letGoAt = null
+        }
+    }
+    PullToRefreshDefaults.IndicatorBox(
+        state = pull,
+        isRefreshing = pulled,
+        modifier = modifier.size(56.dp),
+        containerColor = colors.primaryContainer,
+        elevation = 0.dp,
+    ) {
+        Box(
+            Modifier.testTag(PULL_RECORD).graphicsLayer {
+                rotationZ = (letGoAt ?: pull.distanceFraction) * 360
+            },
+        ) {
+            if (letGoAt == null) Record({ 0f }, 40.dp, colors.onPrimaryContainer)
+            else TiggidyLoading(null, size = 40.dp, color = colors.onPrimaryContainer)
+        }
+    }
+}
+
+/** The record of a pull, turning or not, for the tests. */
+internal const val PULL_RECORD = "pull_record"
 
 /** How long the sign of a pull stays once the owner has let go. */
 internal const val PULLED_MS = 1_000L
