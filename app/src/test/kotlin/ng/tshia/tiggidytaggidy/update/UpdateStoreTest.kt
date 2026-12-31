@@ -57,6 +57,17 @@ class UpdateStoreTest {
     }
 
     @Test
+    fun whatWasFoundIsSettledOnceItRunsAndNothingFoundIsNot() {
+        assertFalse(store().settled)
+        store().checked(7L, releaseOf("14.1"))
+        assertFalse(store().settled)
+        assertTrue(store(14_001).settled)
+        assertTrue(store(15_000).settled)
+        store(15_000).forget()
+        assertFalse(store(15_000).settled)
+    }
+
+    @Test
     fun onceTheFoundReleaseOrANewerOneRunsItIsNoUpdateAnyMore() {
         store().checked(7L, releaseOf("14.1"))
         assertNull(store(current = 14_001).found)

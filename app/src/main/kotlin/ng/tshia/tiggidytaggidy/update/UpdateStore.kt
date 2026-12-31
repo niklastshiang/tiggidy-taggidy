@@ -66,6 +66,10 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
             return release.takeIf { it.number.versionCode > current }
         }
 
+    /** Whether what was found is installed by now, so that it can be forgotten. */
+    val settled: Boolean
+        get() = prefs.contains(NUMBER) && found == null
+
     /** What went wrong last; null after a success. */
     var problem: UpdateProblem?
         get() =

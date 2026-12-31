@@ -63,6 +63,17 @@ class UpdateRunTest {
     }
 
     @Test
+    fun anOwnersDownloadThatIsCutOffIsShownAsWaitingForTheInternet() {
+        store.checked(at, releaseOf("14.1"))
+        var pieces = 0
+        assertEquals(Step.LATER, run.byOwner(0) { ++pieces > 2 })
+        assertEquals(UpdateWork.Queued, progress.now.value)
+        github.failure = UnknownHostException("github.com")
+        assertEquals(Step.LATER, byOwner())
+        assertEquals(UpdateWork.Queued, progress.now.value)
+    }
+
+    @Test
     fun withTheSwitchOffNobodyIsAsked() {
         store.wanted = false
         assertEquals(Step.OVER, byItself())

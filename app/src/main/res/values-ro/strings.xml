@@ -1922,4 +1922,34 @@
     <string name="find_texts">traducere limbă ortografie greșeală exprimare</string>
     <string name="find_telegram">știri noutăți contact chat</string>
     <string name="find_sources">sursă bază de date mulțumesc</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Actualizări</string>
+    <string name="about_news">Noutăți</string>
+    <string name="updates_switch">Instalează singură actualizările</string>
+    <string name="updates_switch_sub">Pe Wi-Fi și la încărcat, niciodată cât folosești aplicația</string>
+    <string name="updates_look">Caută actualizări acum</string>
+    <string name="updates_looking">Se caută pe GitHub…</string>
+    <string name="updates_never">Încă nu s-a căutat</string>
+    <string name="updates_current">Versiunea %1$s este cea mai nouă. Ultima căutare: %2$s</string>
+    <string name="updates_found">A apărut versiunea %1$s</string>
+    <string name="updates_no_answer">GitHub nu a dat un răspuns utilizabil. Încearcă mai târziu.</string>
+    <string name="updates_by_itself">Vine singură imediat ce telefonul se încarcă pe Wi-Fi. Descărcarea are %1$s.</string>
+    <string name="updates_size">Descărcarea are %1$s.</string>
+    <string name="updates_install">Instalează acum</string>
+    <string name="updates_allow">Permite instalarea</string>
+    <string name="updates_allow_why">Android vrea o dată permisiunea ta pentru asta.</string>
+    <string name="updates_queued">Începe imediat ce există internet.</string>
+    <string name="updates_waits_song">Așteaptă până când piesa este scrisă.</string>
+    <string name="updates_installing">Se instalează. Android închide aplicația pentru asta; apoi o poți deschide din nou.</string>
+    <string name="updates_problem_download">Descărcarea nu a reușit.</string>
+    <string name="updates_problem_space">Pe telefon este prea puțin spațiu.</string>
+    <string name="updates_problem_not_ours">Fișierul nu aparține acestei aplicații, așa că a fost șters.</string>
+    <string name="updates_problem_install">Android nu a instalat actualizarea.</string>
+    <string name="updates_offer_title">Actualizări de la sine?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy se uită o dată pe zi pe GitHub și instalează versiunile noi când telefonul se încarcă pe Wi-Fi. Android îți cere permisiunea o dată.</string>
+    <string name="updates_offer_yes">Pornește</string>
+    <string name="updates_offer_no">Nu, mulțumesc</string>
+    <string name="updates_notice_text">Android mai vrea acordul tău. Atinge aici ca să o instalezi.</string>
+    <string name="find_updates">automat versiune nouă descărcare GitHub permisiune</string>
 </resources>

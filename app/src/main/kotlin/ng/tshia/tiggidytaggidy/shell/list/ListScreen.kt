@@ -94,6 +94,7 @@ import ng.tshia.tiggidytaggidy.shell.studio.StudioCard
 import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
 import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
 import ng.tshia.tiggidytaggidy.shell.studio.StudioView
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
@@ -147,6 +148,8 @@ fun ListScreen(
     duplicates: DuplicatesOffer = DuplicatesOffer(),
     /** The view behind the status card (SPEC-studio-view); null: the card opens nothing. */
     studio: StudioView? = null,
+    /** The card that asks once whether the app updates itself; null: it was answered. */
+    updateOffer: UpdateOffer? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -269,6 +272,7 @@ fun ListScreen(
                 state.notices.size +
                     listOf(
                             state.genreMoodOffer != null,
+                            updateOffer != null,
                             state.storageShort,
                             state.grantsLeft > 0,
                             state.lastRunResult != null,

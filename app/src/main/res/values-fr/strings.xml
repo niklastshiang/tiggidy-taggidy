@@ -1922,4 +1922,34 @@
     <string name="find_texts">traduction langue orthographe faute de frappe formulation</string>
     <string name="find_telegram">nouvelles contact chat</string>
     <string name="find_sources">source base de données merci</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Mises à jour</string>
+    <string name="about_news">Nouveautés</string>
+    <string name="updates_switch">Installer les mises à jour automatiquement</string>
+    <string name="updates_switch_sub">En Wi-Fi et en charge, jamais pendant que tu utilises l’appli</string>
+    <string name="updates_look">Chercher des mises à jour maintenant</string>
+    <string name="updates_looking">Recherche sur GitHub…</string>
+    <string name="updates_never">Pas encore cherché</string>
+    <string name="updates_current">La version %1$s est la plus récente. Dernière recherche : %2$s</string>
+    <string name="updates_found">La version %1$s est là</string>
+    <string name="updates_no_answer">GitHub n’a pas donné de réponse utilisable. Réessaie plus tard.</string>
+    <string name="updates_by_itself">Elle arrive toute seule dès que le téléphone charge en Wi-Fi. Le téléchargement fait %1$s.</string>
+    <string name="updates_size">Le téléchargement fait %1$s.</string>
+    <string name="updates_install">Installer maintenant</string>
+    <string name="updates_allow">Autoriser l’installation</string>
+    <string name="updates_allow_why">Android demande ton autorisation une fois pour cela.</string>
+    <string name="updates_queued">Commence dès qu’il y a internet.</string>
+    <string name="updates_waits_song">Attend que le morceau soit écrit.</string>
+    <string name="updates_installing">Installation en cours. Android ferme l’appli pour cela ; tu peux la rouvrir ensuite.</string>
+    <string name="updates_problem_download">Le téléchargement n’a pas marché.</string>
+    <string name="updates_problem_space">Le téléphone manque de place.</string>
+    <string name="updates_problem_not_ours">Le fichier n’appartient pas à cette appli, il a donc été supprimé.</string>
+    <string name="updates_problem_install">Android n’a pas installé la mise à jour.</string>
+    <string name="updates_offer_title">Des mises à jour automatiques ?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy regarde une fois par jour sur GitHub et installe les nouvelles versions quand le téléphone charge en Wi-Fi. Android demande ton autorisation une fois.</string>
+    <string name="updates_offer_yes">Activer</string>
+    <string name="updates_offer_no">Non merci</string>
+    <string name="updates_notice_text">Android veut encore ton accord. Touche ici pour l’installer.</string>
+    <string name="find_updates">automatique nouvelle version télécharger GitHub autorisation</string>
 </resources>

@@ -1819,4 +1819,34 @@
     <string name="find_texts">vertaling taal spelling typfout formulering</string>
     <string name="find_telegram">nieuws contact chat</string>
     <string name="find_sources">bron database gegevens dank</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Updates</string>
+    <string name="about_news">Nieuws</string>
+    <string name="updates_switch">Updates vanzelf installeren</string>
+    <string name="updates_switch_sub">Op wifi en aan de lader, nooit terwijl je de app gebruikt</string>
+    <string name="updates_look">Nu naar updates zoeken</string>
+    <string name="updates_looking">Zoekt op GitHub…</string>
+    <string name="updates_never">Nog niet gezocht</string>
+    <string name="updates_current">Versie %1$s is de nieuwste. Gezocht: %2$s</string>
+    <string name="updates_found">Versie %1$s is er</string>
+    <string name="updates_no_answer">GitHub gaf geen bruikbaar antwoord. Probeer het later nog eens.</string>
+    <string name="updates_by_itself">Hij komt vanzelf zodra de telefoon op wifi oplaadt. De download is %1$s.</string>
+    <string name="updates_size">De download is %1$s.</string>
+    <string name="updates_install">Nu installeren</string>
+    <string name="updates_allow">Installeren toestaan</string>
+    <string name="updates_allow_why">Android wil hiervoor één keer je toestemming.</string>
+    <string name="updates_queued">Begint zodra er internet is.</string>
+    <string name="updates_waits_song">Wacht tot het nummer geschreven is.</string>
+    <string name="updates_installing">Wordt geïnstalleerd. Android sluit de app daarvoor; daarna kun je hem weer openen.</string>
+    <string name="updates_problem_download">De download is niet gelukt.</string>
+    <string name="updates_problem_space">Er is te weinig ruimte op de telefoon.</string>
+    <string name="updates_problem_not_ours">Het bestand hoort niet bij deze app en is daarom verwijderd.</string>
+    <string name="updates_problem_install">Android heeft de update niet geïnstalleerd.</string>
+    <string name="updates_offer_title">Updates vanzelf?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy kijkt één keer per dag op GitHub en installeert nieuwe versies als de telefoon op wifi oplaadt. Android vraagt één keer om je toestemming.</string>
+    <string name="updates_offer_yes">Aanzetten</string>
+    <string name="updates_offer_no">Nee, bedankt</string>
+    <string name="updates_notice_text">Android wil nog je akkoord. Tik hier om hem te installeren.</string>
+    <string name="find_updates">automatisch nieuwe versie downloaden GitHub toestemming</string>
 </resources>

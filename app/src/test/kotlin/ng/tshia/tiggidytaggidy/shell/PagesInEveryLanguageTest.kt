@@ -57,6 +57,13 @@ import ng.tshia.tiggidytaggidy.shell.song.OwnLyricsCards
 import ng.tshia.tiggidytaggidy.shell.studio.studioPages
 import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.update.UpdateCard
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOfferCard
+import ng.tshia.tiggidytaggidy.shell.update.UpdateState
+import ng.tshia.tiggidytaggidy.update.UpdateProblem
+import ng.tshia.tiggidytaggidy.update.UpdateWork
+import ng.tshia.tiggidytaggidy.update.releaseOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -132,6 +139,29 @@ class PagesInEveryLanguageTest {
                 }
             },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
+            { about(UpdateState(checkedAt = 1_800_000_000_000L)) },
+            {
+                val by = UpdateState(wanted = true, checkedAt = 1L, comesByItself = true)
+                about(by.copy(found = releaseOf("15.1")))
+            },
+            { about(UpdateState(wanted = true, allowed = false, found = releaseOf("15.1"))) },
+            {
+                Column {
+                    val states =
+                        UpdateProblem.entries.map { UpdateState(problem = it) } +
+                            listOf(
+                                    UpdateWork.Queued,
+                                    UpdateWork.Downloading(12_000_000, 47_000_000),
+                                    UpdateWork.WaitsForSong,
+                                    UpdateWork.Installing,
+                                )
+                                .map { UpdateState(work = it) }
+                    for (state in states) {
+                        UpdateCard(state.copy(found = releaseOf("15.1")), {}, {})
+                    }
+                    UpdateOfferCard(UpdateOffer({}, {}))
+                }
+            },
             {
                 val pasted = OwnTextPageState("Papierboote", "Lina Falter", "la\nla", true)
                 OwnTextPage(pasted, onBack = {}, onSave = {}, clipboard = { null })
@@ -145,6 +175,15 @@ class PagesInEveryLanguageTest {
                     }
                 }
             },
+        )
+
+    @Composable
+    private fun about(updates: UpdateState) =
+        SettingsPage(
+            SettingsPlace.ABOUT,
+            everySetting().copy(updates = updates),
+            PageActions(),
+            onBack = {},
         )
 
     /** The two buttons under every step of the setup: "Download" was cut beside "Skip". */

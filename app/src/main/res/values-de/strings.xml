@@ -1805,4 +1805,34 @@
     <string name="find_texts">Übersetzung Sprache Rechtschreibung Tippfehler Formulierung</string>
     <string name="find_telegram">Neuigkeiten Kontakt Chat</string>
     <string name="find_sources">Quelle Datenbank Daten Dank</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Updates</string>
+    <string name="about_news">Neuigkeiten</string>
+    <string name="updates_switch">Updates von selbst installieren</string>
+    <string name="updates_switch_sub">Im WLAN und am Ladegerät, nie während du die App benutzt</string>
+    <string name="updates_look">Jetzt nach Updates suchen</string>
+    <string name="updates_looking">Sucht bei GitHub…</string>
+    <string name="updates_never">Noch nicht gesucht</string>
+    <string name="updates_current">Version %1$s ist aktuell. Gesucht: %2$s</string>
+    <string name="updates_found">Version %1$s ist da</string>
+    <string name="updates_no_answer">GitHub hat keine brauchbare Antwort gegeben. Versuch es später noch einmal.</string>
+    <string name="updates_by_itself">Sie kommt von selbst, sobald das Handy im WLAN lädt. Der Download ist %1$s groß.</string>
+    <string name="updates_size">Der Download ist %1$s groß.</string>
+    <string name="updates_install">Jetzt installieren</string>
+    <string name="updates_allow">Installieren erlauben</string>
+    <string name="updates_allow_why">Android will dafür einmal deine Erlaubnis.</string>
+    <string name="updates_queued">Startet, sobald Internet da ist.</string>
+    <string name="updates_waits_song">Wartet, bis der Song geschrieben ist.</string>
+    <string name="updates_installing">Wird installiert. Android schließt die App dafür, danach kannst du sie wieder öffnen.</string>
+    <string name="updates_problem_download">Der Download hat nicht geklappt.</string>
+    <string name="updates_problem_space">Auf dem Handy ist zu wenig Platz.</string>
+    <string name="updates_problem_not_ours">Die Datei gehört nicht zu dieser App und wurde deshalb gelöscht.</string>
+    <string name="updates_problem_install">Android hat das Update nicht installiert.</string>
+    <string name="updates_offer_title">Updates von selbst?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy schaut einmal am Tag bei GitHub nach und installiert neue Versionen, wenn das Handy im WLAN ist und lädt. Android fragt dafür einmal nach deiner Erlaubnis.</string>
+    <string name="updates_offer_yes">Einschalten</string>
+    <string name="updates_offer_no">Nein danke</string>
+    <string name="updates_notice_text">Android will noch dein Okay. Tippe hier, um sie zu installieren.</string>
+    <string name="find_updates">automatisch neue Version herunterladen GitHub Erlaubnis</string>
 </resources>

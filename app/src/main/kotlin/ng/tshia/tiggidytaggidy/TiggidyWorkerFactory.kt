@@ -5,12 +5,14 @@ import androidx.work.DelegatingWorkerFactory
 import ng.tshia.tiggidytaggidy.library.LibraryWorkerFactory
 import ng.tshia.tiggidytaggidy.models.ModelDownloadWorkerFactory
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllWorkerFactory
+import ng.tshia.tiggidytaggidy.update.UpdateWorkerFactory
 
-/** Every worker factory of the app: the library's and the model download's. */
+/** Every worker factory of the app: the library's, the downloads' and the updater's. */
 class TiggidyWorkerFactory(context: Context) : DelegatingWorkerFactory() {
     init {
         addFactory(LibraryWorkerFactory(context))
         addFactory(ModelDownloadWorkerFactory(context))
         addFactory(AcceptAllWorkerFactory(context))
+        addFactory(UpdateWorkerFactory(context))
     }
 }
