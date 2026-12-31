@@ -199,16 +199,16 @@ private fun Fields(
     }
 }
 
+/** What stands where the matches will be while they are looked for. */
+@Composable
+internal fun SearchRuns() =
+    Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() }
+
 /** What the search came to: the matches, or why there are none. */
 private fun LazyListScope.found(state: AssignState, actions: AssignActions) {
     when (val search = state.search) {
         AssignSearch.None -> Unit
-        AssignSearch.Running ->
-            item {
-                Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
+        AssignSearch.Running -> item { SearchRuns() }
         AssignSearch.Failed -> item { Said(stringResource(R.string.assign_failed), loud = true) }
         is AssignSearch.Answer -> {
             val matches = search.matches

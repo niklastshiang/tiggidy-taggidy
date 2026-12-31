@@ -364,7 +364,7 @@ private fun StepLine(step: WorkStep, state: StepState) {
  * A tick on a disc for what was found, a turning ring for what runs, an empty ring for the rest.
  */
 @Composable
-private fun StepSign(state: StepState) {
+internal fun StepSign(state: StepState) {
     val colors = MaterialTheme.colorScheme
     val size = Modifier.size(20.dp)
     when (state) {

@@ -415,7 +415,7 @@ internal fun SwipeView?.signs(searching: Boolean): List<PageSign> =
 
 /** The pager's signs in a row 22 dp high, which a screen reader reads as one ("2 of 5"). */
 @Composable
-private fun Dots(signs: List<PageSign>, current: Int) {
+internal fun Dots(signs: List<PageSign>, current: Int) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(R.string.song_swipe_dots, current + 1, signs.size)
     val moving = motionAllowed(LocalContext.current)
