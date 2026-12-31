@@ -197,7 +197,7 @@ class ListSuggestionsGermanTest {
         show(manual().copy(accept = AcceptAllPart(run = run(written = 3), cancelling = true)))
         compose.onNodeWithText("4/10").assertExists()
         compose.onNodeWithText("Vorschläge übernehmen").assertExists()
-        compose.onNodeWithText("Abbrechen").performClick()
+        compose.onNodeWithText("Nach diesem Song anhalten").performClick()
         compose.onNodeWithText("Das kann einen Moment dauern.", substring = true).assertExists()
         assertEquals(listOf("cancel"), taps)
     }

@@ -317,7 +317,7 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
         main = {
             AppButton(
                 stringResource(R.string.settings_acoustid_paste_save),
-                { onSave(text) },
+                save,
                 ButtonWeight.PREFERRED,
                 enabled = text.isNotBlank(),
             )

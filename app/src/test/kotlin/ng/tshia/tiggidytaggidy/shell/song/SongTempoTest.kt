@@ -88,12 +88,13 @@ class SongTempoTest {
         val layouts = mutableListOf<TextLayoutResult>()
         val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
         val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
-        // Whole: every line ends inside the text's own box, and none is left out below it. (The
-        // paragraph of a button is laid out wider than its text, which counts as overflow.)
+        // Whole: every line fits into the text's own box, and none is left out below it. (The
+        // paragraph of a button is laid out wider than its text, which counts as overflow and moves
+        // a centred line to the right, so the line's width is compared.)
         val one = layouts.single()
         assertFalse(text, one.didOverflowHeight)
         for (line in 0 until one.lineCount) {
-            assertTrue(text, one.getLineRight(line) <= one.size.width)
+            assertTrue(text, one.getLineRight(line) - one.getLineLeft(line) <= one.size.width)
         }
         return layouts.single().lineCount
     }
