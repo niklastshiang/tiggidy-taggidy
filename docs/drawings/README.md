@@ -151,3 +151,7 @@ numbers are invented.
 
 Drawn by Claude on 2026-12-29 (`SPEC-song-status.md`), **approved by the owner the same day** ("Ja, so bauen"). `song-status-list.png` shows the list before and
 after, `song-status-quality.png` the marks and the quality card before and after the measurement. Songs and artists are invented.
+
+## release16/buttons.png
+
+The three weights of a button, today and new, each with a case of the app (`SPEC-buttons.md`). Approved by the owner on 2026-12-31.
