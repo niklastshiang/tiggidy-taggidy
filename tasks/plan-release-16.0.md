@@ -1,18 +1,18 @@
 # Plan: Release 16.0
 
-Asked for by the owner on 2026-12-31 while release 15.0 was built; it goes onto `main` after 15.0. Task numbers of this plan begin at 300.
+Asked for by the owner on 2026-12-31 while release 15.0 was built; it goes onto `main` after 15.0. The tasks of the updater are app-shell-320 to 324: 300 to 303 belong to the review of the whole repository, 310 to 314 to the buttons (`SPEC-buttons.md`). The commits before 2026-12-31, 13:00 UTC, call them 300 to 304.
 
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
 
 Order: the spec, the tests seen red, the code. What stands below needs what stands above it.
 
-- [x] **app-shell-300**: GitHub's answer is read and distrusted: `readRelease`, `UpdateLook`, `UpdateStore`. Accept: every row of the spec's first source table and every check of `readRelease` has a test.
-- [x] **app-shell-301**: download, check, hand over: `UpdateRun`, `apkFault`, `PlatformInstaller`, `InstallAnswer`. Accept: nothing reaches the installer that fails one check; the gate of rule 3 and 5; rule 6.
-- [x] **app-shell-302**: the daily job, "Install now", the start of the process, and the build switch with the overlay manifest. Accept: only the owner's tap starts or ends the job; the store's build has no permission, receiver or job.
+- [x] **app-shell-320**: GitHub's answer is read and distrusted: `readRelease`, `UpdateLook`, `UpdateStore`. Accept: every row of the spec's first source table and every check of `readRelease` has a test.
+- [x] **app-shell-321**: download, check, hand over: `UpdateRun`, `apkFault`, `PlatformInstaller`, `InstallAnswer`. Accept: nothing reaches the installer that fails one check; the gate of rule 3 and 5; rule 6.
+- [x] **app-shell-322**: the daily job, "Install now", the start of the process, and the build switch with the overlay manifest. Accept: only the owner's tap starts or ends the job; the store's build has no permission, receiver or job.
 - [x] Checkpoint: the core of it green in CI.
-- [x] **app-shell-303**: the page "About", the settings' search, the card above the songs, in eleven languages. Accept: as drawn; every state of the spec has its text.
-- [x] **app-shell-304**: `scripts/release.py` and `scripts/emulator.sh` check the permissions of the two builds; the README.
-- [ ] Checkpoint: a review of the code and of the security, the pull request green.
+- [x] **app-shell-323**: the page "About", the settings' search, the card above the songs, in eleven languages. Accept: as drawn; every state of the spec has its text.
+- [x] **app-shell-324**: `scripts/release.py` and `scripts/emulator.sh` check the permissions of the two builds; the README.
+- [x] Checkpoint: a review of the code and of the security, the pull request green.
 - [ ] On the phone: the five steps of the spec.
 
 | Risk | What is done about it |
