@@ -17,8 +17,10 @@ the places in `record-places.dc.html`). What is marked *Claude's choice* is for 
 5. **Where:** everywhere the app waits without knowing how long and showed a round sign: the first scan before its count is known, a song's lyrics
    being timed, the covers being looked for (the page and the sign under it), AcoustID, "Clean up lyrics", the search of "Assign song", the running
    step in the studio view, the pull on the songs.
-6. **The pull:** the finger turns the record, one round up to the point where letting go counts; then it goes on by itself while the sign stays
-   (*Claude's choice*). It lies on a round ground in `primaryContainer`.
+6. **The pull:** the finger turns the record, one round up to the point where letting go counts, and further when it pulls further; let go, the
+   record goes on by itself from the angle it has, also while the sign goes back to its place and out of sight (*Claude's choice*). It never jumps
+   and never turns back, except under a finger that gives way or a pull that was too short. It lies on a round ground in `primaryContainer`.
+   (Found on the Pixel 6 on 2026-12-31: after a long pull the record turned back with the sign, which looked like a jump.)
 7. **What stays:** every bar. Where the app knows how far it is, the bar says it; the bar without a value on the cards belongs to the same card and
    stays too.
 8. **A screen reader** hears what it heard before: the text of the place where it has one, else that something is in progress.
@@ -42,7 +44,8 @@ Native graphics, read off the pixels, each test seen red before the record exist
 
 ## Open phone steps
 
-- [ ] Pull the songs down slowly and let go: the record follows the finger and then turns by itself, without a jump.
+- [ ] Pull the songs down, once a little and once far beyond the point that counts, and let go: the record follows the finger and then turns by
+      itself, without a jump, and none when the sign goes.
 - [ ] A song being timed, light and dark: the record is seen to turn at 32 dp.
 - [ ] Swipe to the covers while they are looked for: the small sign is a record and not a blot.
 - [ ] "Remove animations" on: the record stands still.
