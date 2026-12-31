@@ -1908,4 +1908,53 @@
         <item quantity="one">%1$d on yıl, tek kulak</item>
         <item quantity="other">%1$d on yıl, tek kulak</item>
     </plurals>
+
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">Biliyor muydun?</string>
+    <string name="wrap_fact_genre_house">House, adını bir kulüpten alır: 1977’de Chicago’da açılan Warehouse. DJ’i Frankie Knuckles’tı.</string>
+    <string name="wrap_fact_genre_techno">Techno okul arkadaşlarıyla başladı: Juan Atkins, Derrick May ve Kevin Saunderson, Detroit yakınında bir lisede tanıştı.</string>
+    <string name="wrap_fact_genre_breaks">Jungle ile drum and bass, 1969’dan birkaç saniyelik davulla yaşar: The Winstons’ın “Amen, Brother” parçasındaki break.</string>
+    <string name="wrap_fact_genre_dubstep">Dubstep bir plakçının çevresinde büyüdü: Londra’nın güneyinde, Croydon’daki Big Apple Records.</string>
+    <string name="wrap_fact_genre_disco">Disco, “discothèque” sözcüğünden gelir. Fransızcada bu önce bir kütüphaneydi, ama kitap yerine plaklarla.</string>
+    <string name="wrap_fact_genre_gabber">Gabber sert tınlar ama “arkadaş” demektir: Hollanda argosundan gelir. Müziğin kendisi Rotterdam’dan.</string>
+    <string name="wrap_fact_genre_metal">Metalin öncüsü Black Sabbath’tan Tony Iommi fabrikada iki parmak ucunu kaybetti. Plastik şişeden yenilerini yaptı ve çalmaya devam etti.</string>
+    <string name="wrap_fact_genre_shoegaze">Shoegaze, adını yere bakmaktan alır: gruplar sahnede seyirciye değil, yere bakardı.</string>
+    <string name="wrap_fact_genre_hip_hop">Hip hop’un bir doğum günü var: 11 Ağustos 1973’te DJ Kool Herc, New York’un Bronx semtinde bir partide çaldı.</string>
+    <string name="wrap_fact_genre_reggae">Reggae, adını bir şarkıdan alır: Toots and the Maytals’ın 1968 tarihli “Do the Reggay” şarkısı. O zaman y ile yazılıyordu.</string>
+    <string name="wrap_fact_genre_jazz">İlk caz plağı 1917’de çıktı: “Livery Stable Blues”. Grup adını hâlâ iki s ile, “Jass” diye yazıyordu.</string>
+    <string name="wrap_fact_genre_acid_house">Acid house bir fiyaskodan doğdu: TB-303, gitaristlere bas çalacaktı. Chicago düğmelerini çevirene dek onu neredeyse kimse istemedi.</string>
+    <string name="wrap_fact_genre_blues">Mamie Smith’in “Crazy Blues” plağı 1920’den. Blues’u plağa söyleyen ilk siyah kadın şarkıcı oydu.</string>
+    <string name="wrap_fact_genre_britpop">Britpop’un bir düellosu vardı: 14 Ağustos 1995’te Blur ile Oasis birer single çıkardı. Blur kazandı.</string>
+    <string name="wrap_fact_genre_hardstyle">Hardstyle, ilk partilerin 2000 dolaylarında yapıldığı Hollanda’dan gelir. O zamandan beri yaklaşık 140’tan 150 BPM’e çıktı.</string>
+    <string name="wrap_fact_genre_ambient">Bekleme salonundan ambient: “Music for Airports” fikri, Brian Eno Almanya’da uçağını beklerken doğdu.</string>
+    <string name="wrap_fact_genre_trip_hop">Trip hop adını, onu 1994’te basan Mixmag dergisinden alır. Sound’u ise İngiltere’den, Bristol’den gelir.</string>
+    <string name="wrap_fact_genre_tango">Tango, Buenos Aires ve Montevideo’nun yoksul mahallelerinden gelir. UNESCO onu 2009’dan beri kültürel miras olarak koruyor.</string>
+    <string name="wrap_fact_genre_fado">Fado, muhtemelen Latince “fatum”, yani kader sözcüğünden gelir. Evi Lizbon’dur, 2011’den beri de UNESCO kültürel mirasıdır.</string>
+    <string name="wrap_fact_genre_bossa_nova">Bossa nova, Portekizcede “yeni dalga” demektir. 1950’lerin sonunda Rio de Janeiro’da doğdu.</string>
+    <string name="wrap_fact_genre_dub">Dub, bir şeyi çıkararak başladı: vokali. Jamaika’da King Tubby miks masasını bir çalgıya dönüştürdü.</string>
+    <string name="wrap_fact_genre_punk">Punk sabır istemez: Ramones ilk albümünü 1976’da tek bir haftada, 6.400 dolara kaydetti.</string>
+    <string name="wrap_fact_genre_grunge">Grunge ucuza geliyordu: Nirvana’nın ilk albümü “Bleach” 606,17 dolara kaydedildi.</string>
+    <string name="wrap_fact_genre_rock">İlk büyük rock konseri sayılan gece, 21 Mart 1952’de Cleveland’daydı. Çok fazla insan geldi ve polis konseri durdurdu.</string>
+    <string name="wrap_fact_genre_reggaeton">Reggaeton’un ritmine dembow denir. Adı Jamaika’dan bir şarkıdan gelir: Shabba Ranks, “Dem Bow”, 1990.</string>
+    <string name="wrap_fact_genre_funk">Funk, hip hop’ta yaşıyor: James Brown’ın “Funky Drummer” parçasındaki davul sayısız kez sample’landı. Çalan Clyde Stubblefield’dı, 1969’da.</string>
+    <string name="wrap_fact_genre_trance">Trance’in başladığı yerlerden biri Frankfurt’tur: 1990 dolaylarında oradaki sahnede büyüdü.</string>
+    <string name="wrap_fact_genre_pop">Pop, Auto-Tune’u petrol aramaya borçlu: Andy Hildebrand önce petrol şirketleri için çalışıyordu. Cher onu 1998’de “Believe” ile ünlü yaptı.</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B, rhythm and blues demektir. Adı 1949’da gazeteci Jerry Wexler, Billboard’daki bir liste için buldu.</string>
+    <string name="wrap_fact_genre_country">Country tarihi bir şapka firmasında yazıldı: The Carter Family ile Jimmie Rodgers ilk kayıtlarını 1927’de Bristol, Tennessee’de yaptı.</string>
+    <string name="wrap_fact_genre_classical">Piyanosuz klasik müzik mi? Bartolomeo Cristofori onu 1700 dolaylarında Floransa’da yaptı. Hafif ve güçlü, “piano e forte” çalabiliyordu; adı buradan.</string>
+    <string name="wrap_fact_genre_electronic">Elektronik müzik 100 yaşını geçti: theremin o kadar eski. Ona dokunmadan, elleri havada gezdirerek çalınır.</string>
+    <string name="wrap_fact_genre_soul">Eski bir fotoğraf stüdyosundan soul: Berry Gordy, Detroit’teki evi 1959’da aldı. Motown orada neredeyse gece gündüz kayıt yaptı.</string>
+    <string name="wrap_fact_tempo_rest">Medyanın dinlenen bir kalp gibi atıyor: çoğu yetişkinde bu, dakikada 60 ile 100 arasıdır.</string>
+    <string name="wrap_fact_tempo_press">Medyanın hayat kurtarabilir: kalp masajında bu tempoda, dakikada 100 ile 120 kez bastırılır.</string>
+    <string name="wrap_fact_tempo_walk">Medyanınla yürüyebilirsin: insanlar kendiliğinden dakikada yaklaşık 120 adım atar.</string>
+    <string name="wrap_fact_tempo_run">Medyanınla koşabilirsin: en iyi koşucular yarışta dakikada yaklaşık 180 adım atar, kimi 160, kimi 210.</string>
+    <string name="wrap_fact_tempo_metronome">Dakikadaki vuruşlar 200 yılı aşkın süredir, metronomdan beri sayılıyor. Beethoven onun ilk hayranlarındandı.</string>
+    <string name="wrap_fact_decade_1950">1950’ler: 4 Ağustos 1958’de Billboard Hot 100’ün ilk bir numarası belli oldu: Ricky Nelson, “Poor Little Fool”.</string>
+    <string name="wrap_fact_decade_1960">1960’lar: müzik kaseti 1963 doğumlu. Philips onu ilk kez Berlin’deki radyo fuarında gösterdi.</string>
+    <string name="wrap_fact_decade_1970">1970’ler: 1 Temmuz 1979’dan beri müzik seninle yürüyor. O gün Japonya’da ilk Walkman satışa çıktı.</string>
+    <string name="wrap_fact_decade_1980">1980’ler: 1 Ekim 1982’de Japonya’da ilk CD çalar çıktı, yanında da Billy Joel’in “52nd Street” albümü.</string>
+    <string name="wrap_fact_decade_1990">1990’lar: MP3 bu adı 14 Temmuz 1995’ten beri taşıyor. Uzantıya Almanya’daki Fraunhofer enstitüsünde bir e-posta karar verdi.</string>
+    <string name="wrap_fact_decade_2000">2000’ler: Apple ilk iPod’u 23 Ekim 2001’de tanıttı. İçine bin şarkı sığıyordu.</string>
+    <string name="wrap_fact_decade_2010">2010’lar: Psy’ın “Gangnam Style” klibi, 21 Aralık 2012’de YouTube’da bir milyar izlenmeye ulaşan ilk video oldu.</string>
+    <string name="wrap_fact_decade_2020">2020’ler: plak geri döndü. 2022’de ABD’de CD’den çok plak satıldı, 1987’den beri ilk kez.</string>
 </resources>

@@ -2015,4 +2015,53 @@
         <item quantity="few">%1$d decenii, o singură ureche</item>
         <item quantity="other">%1$d de decenii, o singură ureche</item>
     </plurals>
+
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">Știai asta?</string>
+    <string name="wrap_fact_genre_house">Muzica house își trage numele de la un club: Warehouse din Chicago, deschis în 1977. DJ era Frankie Knuckles.</string>
+    <string name="wrap_fact_genre_techno">Techno a început între colegi de liceu: Juan Atkins, Derrick May și Kevin Saunderson s-au cunoscut lângă Detroit.</string>
+    <string name="wrap_fact_genre_breaks">Jungle și drum and bass trăiesc din câteva secunde de tobe din 1969: break-ul din „Amen, Brother” de The Winstons.</string>
+    <string name="wrap_fact_genre_dubstep">Dubstep a crescut în jurul unui magazin de discuri: Big Apple Records din Croydon, în sudul Londrei.</string>
+    <string name="wrap_fact_genre_disco">Disco vine de la „discothèque”. În franceză era la început o bibliotecă, dar cu discuri în loc de cărți.</string>
+    <string name="wrap_fact_genre_gabber">Gabber sună dur, dar înseamnă „prieten”: e argou olandez. Muzica vine din Rotterdam.</string>
+    <string name="wrap_fact_genre_metal">Tony Iommi de la Black Sabbath, pionierii metalului, și-a pierdut două vârfuri de degete în fabrică. Și-a făcut altele dintr-o sticlă de plastic.</string>
+    <string name="wrap_fact_genre_shoegaze">Shoegaze își trage numele de la privirea în jos: pe scenă, trupele se uitau la podea, nu la public.</string>
+    <string name="wrap_fact_genre_hip_hop">Hip-hop-ul are o zi de naștere: pe 11 august 1973, DJ Kool Herc a mixat la o petrecere în Bronx, la New York.</string>
+    <string name="wrap_fact_genre_reggae">Reggae își trage numele de la un cântec: „Do the Reggay” de Toots and the Maytals, din 1968. Pe atunci încă scris cu y.</string>
+    <string name="wrap_fact_genre_jazz">Primul disc de jazz a apărut în 1917: „Livery Stable Blues”. Trupa scria încă „Jass”, cu doi de s.</string>
+    <string name="wrap_fact_genre_acid_house">Acid house vine dintr-un eșec: TB-303 trebuia să cânte basul pentru chitariști. Aproape nimeni nu l-a vrut, până când Chicago i-a răsucit butoanele.</string>
+    <string name="wrap_fact_genre_blues">„Crazy Blues” de Mamie Smith e din 1920. A fost prima cântăreață neagră care a înregistrat blues pe disc.</string>
+    <string name="wrap_fact_genre_britpop">Britpop a avut un duel: pe 14 august 1995, Blur și Oasis au lansat câte un single. A câștigat Blur.</string>
+    <string name="wrap_fact_genre_hardstyle">Hardstyle vine din Țările de Jos, unde în jur de 2000 au avut loc primele petreceri. De atunci a urcat de la circa 140 la 150 BPM.</string>
+    <string name="wrap_fact_genre_ambient">Ambient din sala de așteptare: lui Brian Eno i-a venit ideea pentru „Music for Airports” așteptând un zbor în Germania.</string>
+    <string name="wrap_fact_genre_trip_hop">Trip hop își trage numele din revista Mixmag, care l-a tipărit în 1994. Sunetul vine din Bristol, din Anglia.</string>
+    <string name="wrap_fact_genre_tango">Tangoul vine din cartierele sărace din Buenos Aires și Montevideo. Din 2009, UNESCO îl protejează ca patrimoniu cultural.</string>
+    <string name="wrap_fact_genre_fado">Fado vine probabil din latinescul „fatum”, destin. E acasă la Lisabona, iar din 2011 e patrimoniu cultural UNESCO.</string>
+    <string name="wrap_fact_genre_bossa_nova">Bossa nova înseamnă în portugheză „valul nou”. A apărut la Rio de Janeiro la sfârșitul anilor 1950.</string>
+    <string name="wrap_fact_genre_dub">Dub a început prin a scoate ceva: vocea. În Jamaica, King Tubby a făcut din masa de mixaj un instrument.</string>
+    <string name="wrap_fact_genre_punk">Punkul nu are răbdare: Ramones și-au înregistrat primul album în 1976 într-o singură săptămână, cu 6.400 de dolari.</string>
+    <string name="wrap_fact_genre_grunge">Grunge-ul era ieftin: înregistrarea lui „Bleach”, primul album Nirvana, a costat 606,17 dolari.</string>
+    <string name="wrap_fact_genre_rock">Primul mare concert rock ar fi fost la Cleveland, pe 21 martie 1952. A venit mult prea multă lume, iar poliția l-a oprit.</string>
+    <string name="wrap_fact_genre_reggaeton">Ritmul din reggaeton se numește dembow, după un cântec din Jamaica: „Dem Bow” de Shabba Ranks, din 1990.</string>
+    <string name="wrap_fact_genre_funk">Funkul trăiește în hip-hop: tobele din „Funky Drummer” de James Brown au fost samplate de nenumărate ori. Le-a cântat Clyde Stubblefield, în 1969.</string>
+    <string name="wrap_fact_genre_trance">Unul dintre locurile unde a început trance-ul e Frankfurt: acolo a crescut, în jur de 1990.</string>
+    <string name="wrap_fact_genre_pop">Popul datorează Auto-Tune căutării de petrol: Andy Hildebrand lucrase pentru companii petroliere. Cher l-a făcut celebru în 1998 cu „Believe”.</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B vine de la rhythm and blues. Numele l-a găsit în 1949 jurnalistul Jerry Wexler, pentru un clasament din Billboard.</string>
+    <string name="wrap_fact_genre_country">Istoria country s-a scris la o firmă de pălării: în Bristol, Tennessee, The Carter Family și Jimmie Rodgers au înregistrat prima dată în 1927.</string>
+    <string name="wrap_fact_genre_classical">Muzică clasică fără pian? Bartolomeo Cristofori l-a construit la Florența în jur de 1700. Cânta încet și tare, „piano e forte”: de aici numele.</string>
+    <string name="wrap_fact_genre_electronic">Muzica electronică are peste 100 de ani: atât are thereminul. Se cântă fără să-l atingi, cu mâinile în aer.</string>
+    <string name="wrap_fact_genre_soul">Soul dintr-un fost studio foto: Berry Gordy a cumpărat casa din Detroit în 1959. Motown înregistra acolo aproape non-stop.</string>
+    <string name="wrap_fact_tempo_rest">Mediana ta bate ca o inimă în repaus: la cei mai mulți adulți, de 60 până la 100 de ori pe minut.</string>
+    <string name="wrap_fact_tempo_press">Mediana ta poate salva o viață: la masajul cardiac se apasă în ritmul acesta, de 100 până la 120 de ori pe minut.</string>
+    <string name="wrap_fact_tempo_walk">Poți merge în ritmul medianei tale: fără să se gândească, oamenii fac cam 120 de pași pe minut.</string>
+    <string name="wrap_fact_tempo_run">Poți alerga în ritmul medianei tale: la concurs, elita face cam 180 de pași pe minut, unii 160, alții 210.</string>
+    <string name="wrap_fact_tempo_metronome">Bătăile pe minut se numără de peste 200 de ani, de când există metronomul. Beethoven i-a fost unul dintre primii fani.</string>
+    <string name="wrap_fact_decade_1950">Anii 1950: pe 4 august 1958, Billboard Hot 100 avea primul său număr unu, „Poor Little Fool” de Ricky Nelson.</string>
+    <string name="wrap_fact_decade_1960">Anii 1960: caseta audio e din 1963. Philips a arătat-o prima dată la expoziția de radio din Berlin.</string>
+    <string name="wrap_fact_decade_1970">Anii 1970: din 1 iulie 1979 muzica merge cu tine. În ziua aceea a apărut în Japonia primul Walkman.</string>
+    <string name="wrap_fact_decade_1980">Anii 1980: pe 1 octombrie 1982 a apărut în Japonia primul CD player, împreună cu „52nd Street” de Billy Joel.</string>
+    <string name="wrap_fact_decade_1990">Anii 1990: MP3 se numește așa din 14 iulie 1995. Un e-mail de la institutul Fraunhofer, din Germania, a stabilit extensia.</string>
+    <string name="wrap_fact_decade_2000">Anii 2000: Apple a prezentat primul iPod pe 23 octombrie 2001. Încăpeau o mie de piese.</string>
+    <string name="wrap_fact_decade_2010">Anii 2010: „Gangnam Style” de Psy a fost primul videoclip de pe YouTube cu un miliard de vizualizări, pe 21 decembrie 2012.</string>
+    <string name="wrap_fact_decade_2020">Anii 2020: vinilul s-a întors. În 2022, în SUA s-au vândut mai multe viniluri decât CD-uri, prima dată din 1987.</string>
 </resources>
