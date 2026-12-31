@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WrapUpShareTest {
-    private val activity = Robolectric.setupActivity(Activity::class.java)
+    private val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     private val folder = File(activity.cacheDir, "wrap-up")
 
     private fun picture(): Bitmap = createBitmap(108, 192).apply { eraseColor(Color.MAGENTA) }
