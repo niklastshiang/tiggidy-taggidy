@@ -401,8 +401,8 @@ fun ListScreen(
                                     onTakeBack = onAskTakeBackRun,
                                 )
                             }
+                            wrapUp?.let { WrapUpCard(it) }
                             if (!suggestions) {
-                                wrapUp?.let { WrapUpCard(it) }
                                 state.emptyReason?.let { EmptyText(it, state.emptyBlockedBy) }
                             }
                             // Without a status card the progress card keeps its old place.
