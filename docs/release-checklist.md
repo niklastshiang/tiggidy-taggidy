@@ -6,7 +6,7 @@ that matters adds a line under "Tried by hand".
 ## Before the tag
 
 - [ ] `git fetch`; the checkout is current; `main` is green (`gh run list --branch main --limit 1`).
-- [ ] Security alerts of the repository read; `cargo deny check` green (part of `scripts/check.sh full`).
+- [ ] Security alerts of the repository read; `cargo deny check` and `scripts/advisories.py` green (parts of `scripts/check.sh full`).
 - [ ] Versions checked on the web with the date (ADR 0003); an update is its own commit.
 - [ ] A packaged library that was added or updated: its manifest and the merged manifest read for
       components and permissions it brings (`NoTelemetryTest` holds the known case).

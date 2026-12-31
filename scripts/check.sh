@@ -112,6 +112,7 @@ full_core() {
 }
 
 full_build() {
+  python3 scripts/advisories.py # reads the list task_app's runtimeLibraries wrote
   ./gradlew --quiet :app:assembleRelease
   # R8 must leave what the Rust core is reached through (ADR 0009).
   # The APK is app-release.apk with the owner's key and app-release-unsigned.apk without (CI).
