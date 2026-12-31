@@ -45,6 +45,7 @@ TalkBack says, and which keyboard comes up for the key.
       update. The sums were taken in CI; of the files that are also on Maven Central, 197 of a sample of 200 were downloaded again elsewhere and
       agreed, three were not on the mirror asked.
 - [x] `scripts/advisories.py` asks OSV for known vulnerabilities of the libraries in the release build, in CI. On 2026-12-31: none.
+      Both new checks were made to fail once in CI: an old log4j is reported, and a changed checksum stops the build.
 
 ## Found while at it
 
