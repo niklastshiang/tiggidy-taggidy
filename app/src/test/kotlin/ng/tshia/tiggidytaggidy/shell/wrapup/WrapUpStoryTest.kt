@@ -188,8 +188,8 @@ class WrapUpStoryTest {
         pace = WrapUpPace(moves = false)
         show(up.pages.indexOf(WrapPage.NEW_SONGS))
         compose
-            .onNodeWithContentDescription("March: 85 songs", substring = true)
-            .assertContentDescriptionContains("December: 28 songs", substring = true)
+            .onNodeWithContentDescription("March: 85\u00a0songs", substring = true)
+            .assertContentDescriptionContains("December: 28\u00a0songs", substring = true)
     }
 
     @Test
