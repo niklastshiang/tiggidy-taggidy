@@ -151,7 +151,7 @@ class NunitoTest {
             File("src/main/kotlin")
                 .walk()
                 .filter { it.extension == "kt" }
-                .partition { it.parentFile.name == "wrapup" }
+                .partition { it.parentFile?.name == "wrapup" }
         fun used(files: List<File>) =
             files
                 .flatMap { file ->

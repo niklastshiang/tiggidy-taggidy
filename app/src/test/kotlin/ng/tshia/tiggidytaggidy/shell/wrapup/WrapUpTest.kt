@@ -211,7 +211,7 @@ class WrapUpTest {
         val up = of(songs)
         assertEquals(listOf("A1", "A2", "A3", "A4", "A5"), up.acts!!.acts.map { it.name })
         assertEquals(listOf("G1", "G2", "G3", "G4", "G5"), up.sound!!.genres.map { it.name })
-        assertEquals(listOf("Epic", "Sad"), up.sound!!.moods)
+        assertEquals(listOf("Epic", "Sad"), up.sound.moods)
     }
 
     @Test
