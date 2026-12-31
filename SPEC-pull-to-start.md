@@ -14,6 +14,10 @@ his choice of the same day, out of three. What is marked *Claude's choice* is fo
    - songs wait for timing and the phone is not charging,
    - the charge is at the floor or under it and the phone is not charging (nothing but the look would run), or
    - something works already: a run of the job, a timing, a hearing.
+
+   The dialog opens once the sign has reached its place, about a quarter of a second after the finger let go: a window that opens costs the
+   phone pictures, and the sign jumped when it was still on its way (found on the Pixel 6 on 2026-12-31, app-shell-294). What is asked is
+   decided when the finger lets go; without the dialog the work starts at once as before.
 4. **What it does not ask about:** a song whose lyrics are found only by the run it started is timed in that run, without the charger too, as after
    "Start". Cancel and the stop at 20 % hold as ever.
 5. **The sign** is the app's record (`SPEC-record.md` 6; the loading shape until release 14) at the top of the songs; it stays for one second after the pull. What the app does then is said by the
