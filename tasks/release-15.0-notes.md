@@ -1,6 +1,6 @@
-<!-- DRAFT. The GitHub release notes of release 15.0.
+<!-- The GitHub release notes of release 15.0 (2026-12-31).
 Title (the catcher chosen by the owner, 2026-12-31): Release 15.0: Your year on record
-The first paragraph is proposed, his yes is open; Taaada announces those two and nothing else. "Tried" says what the round on the phone saw. -->
+The first paragraph was approved by the owner on 2026-12-31 ("passt"); Taaada announces those two and nothing else. "Tried" says what the round on the phone saw. -->
 
 On 21 June your collection gets its Wrap-Up: the songs that came, your headliners, your sound, and what the app did for them. You can peek at it in the log now, and wherever the app makes you wait, a record turns.
 
@@ -25,14 +25,18 @@ On 21 June your collection gets its Wrap-Up: the songs that came, your headliner
 
 ### Tried
 
-- On a Pixel 6 on 2026-12-31, as a second app with a debug build and 12 songs of our own: the interim result, whose numbers agreed with the list and the log; 21 June in a build of its own with a changed
-  clock, when the notification came once and quietly; 20 pictures, none of them cut; the record, turning, standing still without animations, and under the finger. No crash. About 0.15 % of the frames were late.
-- Not tried on a phone: the small record under a cover, sending a picture into another app, more than one page of the Wrap-Up with TalkBack, what TalkBack says when AcoustID is connected, very large collections.
+- On a Pixel 6 on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0 with "What is new", also with the largest letters; the interim result, whose
+  numbers agreed with the list and the log; 21 June in a build of its own with a changed clock, when the notification came once and quietly; 20 pictures, none of them cut; the record, turning,
+  standing still without animations, under the finger and small under a cover; an AcoustID key pasted with Bitwarden as the password manager, which no longer offers itself. No crash.
+  About 0.15 % of the frames of the Wrap-Up were late.
+- Not tried on a phone: sending a picture into another app, TalkBack by ear and over more than one page of the Wrap-Up, what the app says when AcoustID takes or refuses a key, pulling to start
+  away from the charger, very large collections. Whether the small record under a cover turns could not be seen.
 
 ### Known
 
 - When Android folds the Wrap-Up's notification into a group with others of the app, a tap on the group opens the app and not the Wrap-Up.
 - In landscape the lines of the page "Tiggidy Taggidy on tour" are low, about half as high as a finger needs.
+- The record stops for a moment (0.05 to 0.1 seconds) when "Start now" opens after a pull.
 - What the app improved before release 8, and in songs whose undo data was deleted before this update, is not in the count.
 - The Wrap-Up's count is not part of a backup.
 - The phone can switch its screen off while the pages go on by themselves, if it is set to do so after less than about a minute and a half.

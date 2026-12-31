@@ -196,8 +196,9 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with a debug build and 12 songs of our own: the Wrap-Up as an interim result and, in a build
-  of its own with a changed clock, on 21 June with its notification, its pictures, and the turning record. Not tried: the small record under a cover, sending a picture into another app, the whole Wrap-Up with TalkBack, and very large collections.
+- **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0, the Wrap-Up as an interim result
+  and, in a build of its own with a changed clock, on 21 June with its notification, its pictures, the turning record, and a pasted AcoustID key beside a password manager. Not tried: sending a picture into
+  another app, TalkBack by ear, what the app says when AcoustID takes or refuses a key, pulling to start away from the charger, and very large collections.
 - **Release 14.0 was tried on one phone**, a Pixel 6, on 2026-12-30, as a second app with a debug build: the update from release 13.0, pasted lyrics and their undo,
   the words of another version, "Start now", the waiting times, the text thickness, and weeks, days and months opened and folded. Not tried: TalkBack by ear, a wait of
   days on the card, the refusal of words that do not fit, languages other than German, and very large collections.
@@ -295,6 +296,7 @@ Read this before you install it.
 - When Android folds the Wrap-Up's notification into a group with others of the app, a tap on the group opens the app and not the Wrap-Up.
 - In landscape the lines of the Wrap-Up's page about the app's releases are low, about half as high as a finger needs.
 - The phone can switch its screen off while the Wrap-Up's pages go on by themselves, if it is set to do so after less than about a minute and a half.
+- The record stops for a moment (0.05 to 0.1 seconds) when "Start now" opens after a pull.
 - What the app improved before release 8, and in songs whose undo data was deleted before release 15, is not in the Wrap-Up's count, and the count is not part of a backup.
 - With the largest letters the word for the track number can break in the middle in the song view.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.

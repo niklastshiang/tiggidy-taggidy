@@ -41,11 +41,11 @@ Red before the record existed: all eight tests of `RecordTest` and `RecordPlaces
 
 ## The release
 
-- [ ] **app-shell-295**: the release number 15.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "5" put in from the badge of release 5, scaled, because the
+- [x] **app-shell-295**: the release number 15.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "5" put in from the badge of release 5, scaled, because the
   service that draws them cannot be reached from the cloud; the coverage is that of release 12.0). The tests of the news and of app-shell-296 were pushed alone first (59b7a18): eight of 5,816 red, those
   and no others, each for the entry, the texts or the empty month that was missing (CI, 2026-12-31).
 - [x] The title, the owner's choice (2026-12-31): "Your year on record" / "Dein Jahr auf Platte".
-- [ ] His yes to the notes' first paragraph (proposed 2026-12-31).
+- [x] His yes to the notes' first paragraph (2026-12-31, "passt").
 - [x] Versions (ADR 0003, 2026-12-31): nothing updated.
 - [x] **app-shell-296**: songs of a single month stay one month when the next begins (rule 17; found in the review, would have shown on 1 January). Test first.
 - [x] A review of the code since 14.0 by a fresh context (2026-12-31, read and not run on a phone): no crash, no loss of data, nothing that holds the release up. Mended: app-shell-296.
@@ -54,6 +54,9 @@ Red before the record existed: all eight tests of `RecordTest` and `RecordPlaces
   twice within a moment writes over the file the first app may still read.
 - [x] A review of the documents by a fresh context (2026-12-31): 13 findings, mended here; the dates in `CLAUDE.md` are the owner's to change.
 - [ ] The usage of 2026-12-31 on the computers that worked on it (`scripts/ai_usage.py --record`); then the figure on "About".
-- [ ] PR 54 on `main` and seen on the phone; then "Tried" in the notes and the README once more, and DRAFT out of the notes.
+- [x] On the phone (Pixel 6, 2026-12-31, PR 54 at 20ce6ef with this branch at 1014ef3, as an update of the test app from 14.0): no crash, nothing that holds the release up. "What is new" came by itself with its
+  four points, also with the largest letters, nothing cut; one month has no strongest month in the Wrap-Up, two have one; the key and the sign of the pull as PR 54 says. The small record under the cover is
+  there (278091d); whether it turns could not be seen. "Tried" in the notes and the README says the same, DRAFT is out of the notes.
+- [ ] PR 54 on `main`, and `main` taken into this branch.
 - [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2026-12-31).
 - [ ] After the owner published it: the merged branches.
