@@ -90,6 +90,15 @@ class WrapUpStoryTest {
     }
 
     @Test
+    fun theBarsAreSaidToBounceOnlyWhileTheyDo() {
+        show(first = up.pages.indexOf(WrapPage.PULSE))
+        compose.onNodeWithText("bars bounce", substring = true).assertExists()
+        change(WrapUpPace(moves = false))
+        compose.onNodeWithText("bars bounce", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Half your new songs", substring = true).assertExists()
+    }
+
+    @Test
     fun aTapOnTheRightGoesOnAndOnTheLeftBack() {
         show()
         tapAt(0.1f)

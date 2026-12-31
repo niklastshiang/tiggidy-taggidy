@@ -2,13 +2,16 @@ package ng.tshia.tiggidytaggidy.shell.wrapup
 
 import android.content.Context
 import android.provider.Settings
+import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,9 +25,11 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import ng.tshia.tiggidytaggidy.shell.cameraOnTheLeft
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +62,7 @@ class WrapUpRouteTest {
         )
     private var onTop by mutableStateOf(true)
     private var covered by mutableStateOf(false)
+    private var view: View? = null
     private val owner =
         object : LifecycleOwner {
             override val lifecycle = LifecycleRegistry(this)
@@ -73,6 +79,7 @@ class WrapUpRouteTest {
         compose.mainClock.autoAdvance = false
         compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
         compose.setContent {
+            view = LocalView.current
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                 TiggidyTheme(darkTheme = false) {
                     WrapUpRoute(controller, {}, onTop, covered, {})
@@ -104,6 +111,17 @@ class WrapUpRouteTest {
     private fun assertGoes() {
         pass(9_000)
         assertEquals("Page 2 of 10", page())
+    }
+
+    @Test
+    fun theTextsStayClearOfTheCameraAndTheGroundDoesNot() {
+        show()
+        compose.runOnUiThread { view!!.dispatchApplyWindowInsets(cameraOnTheLeft(200)) }
+        pass(200)
+        val ground = compose.onNodeWithTag(WRAP_UP_TAG).fetchSemanticsNode()
+        assertEquals(0f, ground.boundsInRoot.left)
+        val title = compose.onNode(isHeading()).fetchSemanticsNode()
+        assertTrue("${title.boundsInRoot}", title.boundsInRoot.left >= 200f)
     }
 
     @Test

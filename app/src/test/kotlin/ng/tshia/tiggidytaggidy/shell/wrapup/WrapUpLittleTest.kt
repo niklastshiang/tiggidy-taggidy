@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.wrapup
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -9,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithText
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.hypot
 import ng.tshia.tiggidytaggidy.library.WrapKind
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapFixtures.song
@@ -58,6 +61,30 @@ class WrapUpLittleTest {
         val high = number.fetchSemanticsNode().size.height
         assertTrue("$high", high >= 80)
     }
+
+    /** The word is a line below the number, where the hole is narrower than in its middle. */
+    private fun theWordStaysClearOfTheRing() {
+        studio(WrapKind.TAGS to 3, WrapKind.COVER to 1)
+        val ring = compose.onNodeWithTag(WRAP_UP_RING_TAG).fetchSemanticsNode()
+        val word = compose.onNodeWithTag(WRAP_UP_WORD_TAG).fetchSemanticsNode()
+        val r = ring.size.width / 2f
+        val middle = ring.positionInRoot + Offset(r, r)
+        val from = word.positionInRoot - middle
+        val far = maxOf(abs(from.x), abs(from.x + word.size.width))
+        val low = from.y + word.size.height
+        val hole = r - 34 * ring.size.width / 300f
+        assertTrue("$from ${word.size} in $hole", hypot(far, low) <= hole - 4)
+    }
+
+    @Test fun theEnglishWordStaysClearOfTheRing() = theWordStaysClearOfTheRing()
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-mdpi")
+    fun theGermanWordStaysClearOfTheRing() = theWordStaysClearOfTheRing()
+
+    @Test
+    @Config(qualifiers = "fr-w412dp-h915dp-mdpi")
+    fun theFrenchWordStaysClearOfTheRing() = theWordStaysClearOfTheRing()
 
     @Test
     fun aSingleKindIsNamedWithoutTheNumberThatIsInTheRing() {

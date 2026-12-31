@@ -28,9 +28,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
@@ -107,7 +110,7 @@ private fun Work(studio: StudioWork, phrase: String, scene: WrapScene, modifier:
         val hole = side - RingWidth * 2
         val word = asLabel(besideTheNumber(phrase), screenLocale)
         if (hole >= 130.dp) {
-            Ring(studio, scene.clock, Modifier.size(side))
+            Ring(studio, scene.clock, Modifier.size(side).testTag(WRAP_UP_RING_TAG))
             val high =
                 with(LocalDensity.current) { NumberInRing.filter { it.toDp() <= hole * 0.5f } }
             Column(
@@ -121,7 +124,9 @@ private fun Work(studio: StudioWork, phrase: String, scene: WrapScene, modifier:
                     listOf(24.sp, 21.sp, 18.sp, 15.sp, 12.sp),
                     900,
                     1,
-                    Modifier.comesIn(scene.clock, 1).hidden(),
+                    Modifier.comesIn(scene.clock, 1).clearAndSetSemantics {
+                        testTag = WRAP_UP_WORD_TAG
+                    },
                 )
             }
         } else {
@@ -139,6 +144,9 @@ private fun Work(studio: StudioWork, phrase: String, scene: WrapScene, modifier:
             }
         }
     }
+
+const val WRAP_UP_RING_TAG = "wrap-up-ring"
+const val WRAP_UP_WORD_TAG = "wrap-up-word"
 
 private val RingWidth = 34.dp
 private val NumberInRing = listOf(96.sp, 80.sp, 64.sp, 52.sp, 40.sp, 32.sp)

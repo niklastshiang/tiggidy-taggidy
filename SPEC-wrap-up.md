@@ -54,9 +54,9 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
 9. **The type** has two halves: when songs come (the middle of the six strongest hours, if they hold 40 % or more: night, morning, day, evening; else none of them) and how they sound (the
    commonest group of moods: dreamy, lively, sunny, tender, dark; else "open ears").
 10. **Movement:** the gradients drift, numbers count up, bars bounce at the median tempo. A page stays 8 seconds and the next one comes; the last one stays. A finger held on the page stops
-    everything, a tap on the right two thirds goes on, on the left third back. With "Remove animations" on nothing moves and no page goes by itself; with TalkBack on no page goes by itself, and
+    everything, a tap on the right two thirds goes on, on the left third back. With "Remove animations" on nothing moves, no text says that something does, and no page goes by itself; with TalkBack on no page goes by itself, and
     next and previous are actions, and what only a drawing says (the songs of each month) is said. The texts have a contrast of 4.5 to 1 or more wherever the gradients drift; share and close are
-    48 dp large on every screen. The app in the background, or a release's news over the page, stops the time.
+    48 dp large on every screen. The ground reaches under the camera on every side, the texts stay clear of it. The app in the background, or a release's news over the page, stops the time.
 11. The letters grow with the phone's setting up to 1.3 times: a page is one picture and does not scroll (*Claude's choice*).
 12. A tap on a release shows its news in the window that is there after an update (`SPEC-whats-new.md`). It changes nothing of what that window remembers beyond what "What is new" does.
 
