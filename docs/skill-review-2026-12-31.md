@@ -37,17 +37,28 @@ TalkBack says, and which keyboard comes up for the key.
       105 MB instead of 398 MB at the peak, 1.4 s instead of 1.2 s (measured in the cloud, not on a phone).
 - [x] Without a caller and removed: `Suggestions.dropRows`, `JOINED` in `SongGenreMood.kt`. The scan for secrets in CI has a time limit.
 
+## Built after the owner's yes (2026-12-31)
+
+- [x] **lyrics-30**: a text for which the alignment would need more than 256 MB is not timed, known before the models run (SPEC-lyrics, "Boundaries").
+      The owner's own text is offered "Save without times", as every text that cannot be timed.
+- [x] Every file Gradle downloads has its SHA-256 in `gradle/verification-metadata.xml`; `scripts/gradle_checksums.sh` writes it anew after an
+      update. The sums were taken in CI; of the files that are also on Maven Central, 197 of a sample of 200 were downloaded again elsewhere and
+      agreed, three were not on the mirror asked.
+- [x] `scripts/advisories.py` asks OSV for known vulnerabilities of the libraries in the release build, in CI. On 2026-12-31: none.
+
+## Found while at it
+
+- [x] **app-shell-303**: `SongDeclinedYearTest` was red in CI now and then. The fault was the app's: the note after "Suggest it after all"
+      depended on whether a build of the view came between the commit and the read (SPEC-standings, "Judged at once for every song").
+
 ## Proposed, not built
 
-1. **Check the Gradle dependencies** as the Rust ones are: checksums (`gradle/verification-metadata.xml`) and a regular look for known
-   vulnerabilities. Recommended; an update of a library then also updates the checksums.
-2. **A limit for very long lyrics** in the alignment. 20 minutes with 20,000 characters still need about 600 MB for the back-pointers.
-   Recommended: the plain text stays, only the timing is left out, with a sentence of its own.
-3. **Share a report of a problem**: the details page and the run's journal as a file the owner sends himself, without titles and keys.
+1. **Share a report of a problem**: the details page and the run's journal as a file the owner sends himself, without titles and keys.
    Recommended once other people use the app.
-4. **Code only the tests call**: `NamesKept`, `stillToWrite`, `rewriteFirstByte`, `markDone`, `markSkipped`, `queuedCount`, `keptStamp`,
+2. **Code only the tests call**: `NamesKept`, `stillToWrite`, `rewriteFirstByte`, `markDone`, `markSkipped`, `queuedCount`, `keptStamp`,
    `songsOfLastRunList`, `barNumbers`, `readVersionOf`, `dismissModeNote`, `colourChoice`; and the core's exports `parse_listing`, `is_better`
    (cover) and `hear_styles`. Recommended as a small pull request of its own, because tests move with it.
-5. **Split the long screens** (`ListScreen` 343 lines, `SongScreen` 236). Not recommended now: no fault comes from it, and the branches in
+3. **Split the long screens** (`ListScreen` 343 lines, `SongScreen` 236). Not recommended now: no fault comes from it, and the branches in
    work touch the same files.
-6. `CONSTRAINTS.md` names Gradle 9.7.1, in use is 9.8.2. The file is the owner's; it needs his yes.
+4. `CONSTRAINTS.md` names Gradle 9.7.1 in a remark, in use is 9.8.2. The owner said yes to the change (2026-12-31), but the floor guard refuses
+   every changed number in that file and has no way to approve one. Left as it is: the remark steers nothing, and the guard stays as strict as it was.

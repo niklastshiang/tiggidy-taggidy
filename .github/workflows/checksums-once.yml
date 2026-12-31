@@ -21,13 +21,16 @@ jobs:
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "platforms;android-37.1" "build-tools;36.0.0" "ndk;30.0.16248370" > /dev/null
-      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-      - run: scripts/gradle_checksums.sh
-      - name: The advisories of today
-        if: always()
-        run: python3 scripts/advisories.py || true
-      - name: The file, packed into the log
+      - name: A known vulnerability is found
         run: |
-          echo "PACKED-BEGIN"
-          xz -9e -c gradle/verification-metadata.xml | base64 -w 200
-          echo "PACKED-END"
+          mkdir -p app/build/licences
+          echo "org.apache.logging.log4j:log4j-core:2.14.1" > app/build/licences/android.txt
+          code=0; python3 scripts/advisories.py || code=$?
+          echo "PROBE advisories exit $code"
+      - name: A file with another checksum stops the build
+        run: |
+          ./gradlew --quiet help && echo "PROBE untouched exit 0"
+          sed -i '/name="gradle-9.3.3.jar"/,/<\/artifact>/ s/value="..../value="0000/' gradle/verification-metadata.xml
+          git diff --stat
+          code=0; ./gradlew --quiet help 2>&1 | head -20 || code=$?
+          echo "PROBE tampered exit ${PIPESTATUS[0]} $code"
