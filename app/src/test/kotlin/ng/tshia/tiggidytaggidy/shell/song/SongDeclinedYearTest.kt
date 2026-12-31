@@ -188,13 +188,16 @@ class SongDeclinedYearTest {
         assertEquals(MarkState.MET, state.marks.single { it.item == BarItem.YEAR }.state)
         assertTrue("the year is no gap", state.gaps.none { it == BarItem.YEAR })
 
-        // The tap on "Suggest it after all": that no is gone, the song is queued ...
+        // The tap on "Suggest it after all": that no is gone, the song is queued, and the year is
+        // suggested again at once, as the note says ...
         tapBack(controller, state.declined.single())
-        assertEquals(WayBack.Done(SuggestionItem.YEAR), controller.wayBackNote.value)
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, suggestionBack = true),
+            controller.wayBackNote.value,
+        )
         assertEquals(emptyList<Any>(), Declined(db).of(row.uri))
         assertTrue(entry.uri in SongQueue(db).queuedUris())
-        // ... and the next real read of the song (the run's judging, as the view does it) suggests
-        // the year again.
+        // ... and the view shows it.
         controller.show(1080)
         eventually { controller.suggestions.value?.lines?.isNotEmpty() == true }
         assertEquals(

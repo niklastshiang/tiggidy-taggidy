@@ -26,11 +26,7 @@ class HttpLrclibHttp : LrclibHttp {
             connection.readTimeout = READ_TIMEOUT_MS
             connection.setRequestProperty("User-Agent", userAgent)
             connection.setRequestProperty("Accept", "application/json")
-            val status = connection.responseCode
-            val stream =
-                if (status < ERROR_STATUS) connection.inputStream else connection.errorStream
-            val body = stream?.use { String(it.readBytes(), Charsets.UTF_8) } ?: ""
-            return HttpReply(status, body, connection.getHeaderField("Retry-After"))
+            return connection.readReply()
         } finally {
             connection.disconnect()
         }
@@ -39,6 +35,5 @@ class HttpLrclibHttp : LrclibHttp {
     private companion object {
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 30_000
-        const val ERROR_STATUS = 400
     }
 }

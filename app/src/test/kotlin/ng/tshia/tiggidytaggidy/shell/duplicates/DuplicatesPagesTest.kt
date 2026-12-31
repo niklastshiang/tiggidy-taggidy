@@ -2,6 +2,10 @@ package ng.tshia.tiggidytaggidy.shell.duplicates
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -132,7 +136,10 @@ class DuplicatesPagesTest {
         val pair = KeptPair("a", "b")
         showPage(DuplicatesState(kept = listOf(KeptSongs(pair, flac.song, mp3.song))))
         compose.onNodeWithText("Ask again").assertDoesNotExist()
-        compose.onNodeWithText("1 pair").performClick()
+        compose
+            .onNodeWithText("1 pair")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performClick()
         compose.onNodeWithContentDescription("Ask about Paper boats again").performClick()
         assertEquals(listOf("ask a"), taps)
     }

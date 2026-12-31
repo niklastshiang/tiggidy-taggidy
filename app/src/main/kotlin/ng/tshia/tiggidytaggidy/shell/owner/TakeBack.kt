@@ -120,8 +120,9 @@ class TakeBack(
     /** Whether the job leaves the song alone at this stamp: no run looks at it then (F22). */
     private val leftAlone: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /**
-     * Judges at once, from what is remembered and without a request, what differs for a song that
-     * is left alone: no run comes that would do it (F22).
+     * Judges at once, from what is remembered and without a request, what differs for the song. The
+     * view is built again after the tap and would do it a moment later; judged here, the answer
+     * does not depend on whether a build came between the commit and the read (SPEC-standings).
      */
     private val judge: (Uri) -> Unit = {},
     /** Where the file and database work runs. */
@@ -209,6 +210,7 @@ class TakeBack(
                 }
             if (deleted > 0) {
                 val alone = isLeftAlone(song.uri, shown)
+                judgeNow(song.uri)
                 // Read after the commit, under the claim: a kept row of the item that no other no
                 // of it hides is the suggestion the view shows again at once.
                 val back = suggestionShows(song, shown, item, fileSaid)
@@ -227,26 +229,24 @@ class TakeBack(
     }
 
     /**
-     * Whether the song is left alone, and then what differs is judged now. It runs after the
-     * commit, so nothing may throw: a read that fails is "no", as if the song were any other.
+     * Whether the song is left alone. It runs after the commit, so nothing may throw: a read that
+     * fails is "no", as if the song were any other.
      */
-    private fun isLeftAlone(uri: Uri, shown: FileStamp): Boolean {
-        val alone =
-            try {
-                leftAlone(uri, shown)
-            } catch (e: Exception) {
-                Log.w(TAG, "whether $uri is left alone could not be read: $e", e)
-                false
-            }
-        if (alone) {
-            try {
-                judge(uri)
-            } catch (e: Exception) {
-                Log.w(TAG, "what differs for $uri could not be judged: $e", e)
-            }
+    private fun isLeftAlone(uri: Uri, shown: FileStamp): Boolean =
+        try {
+            leftAlone(uri, shown)
+        } catch (e: Exception) {
+            Log.w(TAG, "whether $uri is left alone could not be read: $e", e)
+            false
         }
-        return alone
-    }
+
+    /** [judge], after the commit: a failure is logged, and the run looks for the item instead. */
+    private fun judgeNow(uri: Uri) =
+        try {
+            judge(uri)
+        } catch (e: Exception) {
+            Log.w(TAG, "what differs for $uri could not be judged: $e", e)
+        }
 
     /**
      * Whether the suggestion of [item] waits for the file as the view showed it ([shown]) and no no

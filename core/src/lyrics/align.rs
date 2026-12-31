@@ -52,7 +52,7 @@ pub enum LyricsError {
     Audio(String),
     /// ONNX Runtime or one of the networks failed, or a model file is missing.
     Model(String),
-    /// The text has nothing to align, or is too long for the song.
+    /// The text has nothing to align, is too long for the song, or too long for the memory.
     NoText,
     /// The mean confidence over the aligned lines is below `CONFIDENCE_FLOOR`: no timestamps.
     LowConfidence,
@@ -100,7 +100,7 @@ impl From<ModelError> for LyricsError {
 impl From<CtcError> for LyricsError {
     fn from(error: CtcError) -> Self {
         match error {
-            CtcError::TooFewFrames { .. } => Self::NoText,
+            CtcError::TooFewFrames { .. } | CtcError::TooLarge { .. } => Self::NoText,
             _ => Self::Model(error.to_string()),
         }
     }
@@ -307,6 +307,24 @@ pub fn frame_count(samples: usize) -> usize {
     samples.saturating_sub(FRAME_SAMPLES) / FRAME_HOP + 1
 }
 
+/// Whether `lines` can be aligned with the song `decoded` within the memory there is for it; asked
+/// before the networks run, which take minutes (SPEC-lyrics, *Boundaries*).
+///
+/// # Errors
+///
+/// `NoText` when they cannot.
+pub fn check_text(decoded: &Pcm, lines: &[Line]) -> Result<(), LyricsError> {
+    let frames = decoded.samples.len() / usize::from(decoded.channels.max(1));
+    let texts: Vec<&str> = lines.iter().map(|l| l.normalised.as_str()).collect();
+    let samples = output_frames(
+        u64::try_from(frames).unwrap_or(u64::MAX),
+        decoded.rate,
+        SPEECH_RATE,
+    );
+    let heard = frame_count(usize::try_from(samples).unwrap_or(usize::MAX));
+    Ok(ctc::check_size(heard, ctc::token_count(&texts))?)
+}
+
 /// What stands for MMS's answer on a piece of `samples` samples nobody sings in: blank in every
 /// frame, and as many frames as the network would have given, so later lines keep their times.
 fn blank(samples: usize) -> Logits {
@@ -428,6 +446,7 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
     progress: &dyn Progress,
     cancel: &CancelToken,
 ) -> Result<Passes, LyricsError> {
+    check_text(&decoded, lines)?;
     hear(decoded, separator, open_speech, progress, cancel)?.align(lines, leading_offset_ms)
 }
 

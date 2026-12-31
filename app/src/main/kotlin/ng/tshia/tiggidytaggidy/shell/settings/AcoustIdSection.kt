@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -31,9 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
@@ -126,6 +129,7 @@ private fun NotConnected(
         }
     Text(
         stringResource(reason),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = if (problem == null) colors.onSurfaceVariant else colors.error,
         fontSize = 12.sp,
         lineHeight = 16.sp,
@@ -134,6 +138,7 @@ private fun NotConnected(
     if (unreachable) {
         Text(
             stringResource(R.string.settings_acoustid_unreachable),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = colors.error,
             fontSize = 14.sp,
             lineHeight = 20.sp,
@@ -221,13 +226,11 @@ private fun Waiting(url: String, actions: AcoustIdActions) {
 private fun ColumnScope.Connected(ending: String, newChances: Int, actions: AcoustIdActions) {
     val colors = MaterialTheme.colorScheme
     val connected = stringResource(R.string.settings_acoustid_connected)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(36.dp).background(colors.primary, CircleShape).semantics {
-                contentDescription = connected
-            },
-            Alignment.Center,
-        ) {
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(36.dp).background(colors.primary, CircleShape), Alignment.Center) {
             Icon(
                 painterResource(R.drawable.ic_check),
                 contentDescription = null,
@@ -300,6 +303,9 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
         Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.settings_acoustid_paste_label)) },
         singleLine = true,
+        // A password's keyboard neither learns nor corrects the key; it stays readable here.
+        keyboardOptions =
+            KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
         isError = problem != null,
         supportingText =
             problem?.let {
@@ -312,6 +318,7 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
                                 PasteProblem.NO_ANSWER -> R.string.settings_acoustid_unreachable
                             },
                         ),
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             },
