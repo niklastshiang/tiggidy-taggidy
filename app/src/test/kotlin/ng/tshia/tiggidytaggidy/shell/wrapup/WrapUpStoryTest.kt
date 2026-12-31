@@ -9,6 +9,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import java.util.Locale
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
 import org.junit.Assert.assertEquals
@@ -166,6 +170,27 @@ class WrapUpStoryTest {
         pass(400)
         assertEquals(ReleaseNumber(14, 0), release)
         assertEquals(WrapPage.TOUR, page)
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
+    fun theSignsAreLargeEnoughForAFingerOnALowScreenToo() {
+        show()
+        for (sign in listOf("Close", "Share picture")) {
+            compose
+                .onNodeWithContentDescription(sign)
+                .assertWidthIsAtLeast(48.dp)
+                .assertHeightIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun aScreenReaderHearsTheSongsOfEveryMonthOfTheWave() {
+        pace = WrapUpPace(moves = false)
+        show(up.pages.indexOf(WrapPage.NEW_SONGS))
+        compose
+            .onNodeWithContentDescription("March: 85 songs", substring = true)
+            .assertContentDescriptionContains("December: 28 songs", substring = true)
     }
 
     @Test

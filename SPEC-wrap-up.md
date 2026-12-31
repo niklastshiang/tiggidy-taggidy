@@ -55,7 +55,8 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    commonest group of moods: dreamy, lively, sunny, tender, dark; else "open ears").
 10. **Movement:** the gradients drift, numbers count up, bars bounce at the median tempo. A page stays 8 seconds and the next one comes; the last one stays. A finger held on the page stops
     everything, a tap on the right two thirds goes on, on the left third back. With "Remove animations" on nothing moves and no page goes by itself; with TalkBack on no page goes by itself, and
-    next and previous are actions. The app in the background, or a release's news over the page, stops the time.
+    next and previous are actions, and what only a drawing says (the songs of each month) is said. The texts have a contrast of 4.5 to 1 or more wherever the gradients drift; share and close are
+    48 dp large on every screen. The app in the background, or a release's news over the page, stops the time.
 11. The letters grow with the phone's setting up to 1.3 times: a page is one picture and does not scroll (*Claude's choice*).
 12. A tap on a release shows its news in the window that is there after an update (`SPEC-whats-new.md`). It changes nothing of what that window remembers beyond what "What is new" does.
 
@@ -77,8 +78,8 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
 
 16. **Sharing** (owner, 2026-12-31: "Das wrap up sollte auch gut teilbar sein für alle wichtigen Social Media"): every page has a share sign, the last one a button. A sheet shows the page as a picture in two shapes: **story**
     (1080 × 1920, 9:16, 310 pixels without text at the top and the bottom, where the apps lay their signs) and **post** (1080 × 1350, 4:5). The sizes are those of
-    [Buffer's list](https://buffer.com/resources/social-media-image-sizes/), read on 2026-12-31. A tap writes the picture as a JPEG into the app's cache, in place of the one before, and hands it to
-    Android's share sheet. The picture is the same from every phone, carries the app's name and nothing that can be tapped. The app itself sends nothing.
+    [Buffer's list](https://buffer.com/resources/social-media-image-sizes/), read on 2026-12-31. A tap writes the picture as a JPEG into the app's cache, in place of the ones before, and hands it to
+    Android's share sheet; one that is not an hour old yet stays, because the app it was shared with before may still read it. The picture is the same from every phone, carries the app's name and nothing that can be tapped. The app itself sends nothing.
 
 ## Not in scope
 
@@ -93,7 +94,7 @@ What was listened to; past years; the count in the backup; a switch to turn it o
 | 3 to 5 | `WrapCountsTest` (over the real undo store), `UndoTakeBackTest`, `QueueDatabaseUpgradeTest`, `TiggidyAppTest` (the start) |
 | 6 | `WrapCountsTest`, `ListControllerTest`, `WrapUpTest` |
 | 7 to 9 | `WrapUpTest`; the newest seven releases: `WrapUpStoryTest` |
-| 10 | `WrapUpClockTest`, `WrapUpStoryTest`, `WrapUpRouteTest` (TalkBack, "Remove animations", background, news over the page) |
+| 10 | `WrapUpClockTest`, `WrapUpStoryTest`, `WrapUpRouteTest` (TalkBack, "Remove animations", background, news over the page), `WrapUpGroundTest` (contrast) |
 | 11 | `WrapUpStoryTest`; nothing cut in any language: `WrapUpPicturesTest` |
 | 12 | `WrapUpStoryTest`, `NewsControllerTest` |
 | 13, 14 | `WrapUpControllerTest`, `WrapUpWaysInTest` |

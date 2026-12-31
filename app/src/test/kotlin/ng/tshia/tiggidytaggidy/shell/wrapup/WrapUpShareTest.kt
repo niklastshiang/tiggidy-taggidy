@@ -30,8 +30,9 @@ class WrapUpShareTest {
     private fun picture(): Bitmap = createBitmap(108, 192).apply { eraseColor(Color.MAGENTA) }
 
     @Test
-    fun theFileIsAJpegInTheCacheAndTheOneBeforeIsGone() {
-        writePicture(activity, picture(), "old.jpg")
+    fun theFileIsAJpegInTheCacheAndTheOldOnesAreGone() {
+        val old = writePicture(activity, picture(), "old.jpg")
+        assertTrue(old.setLastModified(System.currentTimeMillis() - 61 * 60_000))
         val name = pictureName(2027, WrapPage.NEW_SONGS, PictureShape.STORY)
         assertEquals("wrap-up-2027-new_songs-story.jpg", name)
         val file = writePicture(activity, picture(), name)
@@ -41,6 +42,13 @@ class WrapUpShareTest {
         BitmapFactory.decodeFile(file.path, size)
         assertEquals("image/jpeg", size.outMimeType)
         assertEquals(108 to 192, size.outWidth to size.outHeight)
+    }
+
+    @Test
+    fun aPictureThatWasJustSharedStaysForTheAppThatStillReadsIt() {
+        val first = writePicture(activity, picture(), "first.jpg")
+        writePicture(activity, picture(), "second.jpg")
+        assertTrue(first.isFile)
     }
 
     @Test

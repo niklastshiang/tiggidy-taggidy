@@ -19,7 +19,7 @@ import ng.tshia.tiggidytaggidy.R
  */
 enum class PictureShape(val width: Int, val height: Int, val clear: Int) {
     /** 9:16: the stories of Instagram, Facebook, WhatsApp and Snapchat, and TikTok. */
-    STORY(1080, 1920, 60),
+    STORY(1080, 1920, 310),
 
     /** 4:5: a post on Instagram, Threads, Bluesky, Mastodon, X, Facebook and LinkedIn. */
     POST(1080, 1350, 40),
