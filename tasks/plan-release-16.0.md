@@ -1,6 +1,6 @@
 # Plan: Release 16.0
 
-Asked for by the owner on 2026-12-31 while release 15.0 was built; it goes onto `main` after 15.0. The tasks of the updater are app-shell-320 to 324: 300 to 303 belong to the review of the whole repository, 310 to 314 to the buttons (`SPEC-buttons.md`). The commits before 2026-12-31, 13:00 UTC, call them 300 to 304.
+Asked for by the owner on 2026-12-31 while release 15.0 was built; it goes onto `main` after 15.0. The tasks of the updater are app-shell-320 to 324: 300 to 303 belong to the review of the whole repository, 310 to 314 to the buttons (`SPEC-buttons.md`).
 
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
 
