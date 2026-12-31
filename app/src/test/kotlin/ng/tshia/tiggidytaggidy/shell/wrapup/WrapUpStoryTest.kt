@@ -94,6 +94,7 @@ class WrapUpStoryTest {
         show(first = up.pages.indexOf(WrapPage.PULSE))
         compose.onNodeWithText("bars bounce", substring = true).assertExists()
         change(WrapUpPace(moves = false))
+        pass(100)
         compose.onNodeWithText("bars bounce", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Half your new songs", substring = true).assertExists()
     }
