@@ -199,7 +199,10 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
   length comes from the file's properties before anything is decoded; the outcome is
   `LyricsError::TooLong`, which `pipeline` treats as `Audio` (failed until the file changes; no
   retry). LRCLIB's synced lyrics are still written for such a song, only the timing on the phone
-  is left out. Silence the decoder inserts for gaps in a file's timestamps is limited to 60 s in
+  is left out. A text for which the back-pointers would take more than 256 MB (about 8,500 letters in a
+  20-minute song, 28,000 in one of 6 minutes) is not aligned either (owner, 2026-12-31, lyrics-30): `NoText`, known before the
+  models run. LRCLIB's text of that length counts as not found; the owner's own is offered "Save without times"
+  (SPEC-own-lyrics 9). Silence the decoder inserts for gaps in a file's timestamps is limited to 60 s in
   total for the same reason.
 - **Always:** a song whose passes agree on fewer than 0.4 of its lines gets no timestamps (until
   2026-12-02: a line not agreed on stayed without a timestamp); no request without title and artist;
