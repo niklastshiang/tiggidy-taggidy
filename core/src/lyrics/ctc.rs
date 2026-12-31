@@ -144,10 +144,44 @@ fn frames_needed(tokens: &[usize]) -> usize {
     tokens.len() + tokens.windows(2).filter(|w| w[0] == w[1]).count()
 }
 
+/// How many two-bit steps of [`BackPointers`] a byte holds.
+const STATES_PER_BYTE: usize = 4;
+
+/// From how many states back (0, 1 or 2) the best path came, for every frame and state: two bits
+/// each, a frame starting at a byte of its own.
+struct BackPointers {
+    /// Bytes of one frame.
+    width: usize,
+    data: Vec<u8>,
+}
+
+impl BackPointers {
+    fn new(frames: usize, states: usize) -> Self {
+        let width = states.div_ceil(STATES_PER_BYTE);
+        Self {
+            width,
+            data: vec![0; frames * width],
+        }
+    }
+
+    /// Keeps the steps of all states of `frame`, each 0, 1 or 2.
+    fn set_frame(&mut self, frame: usize, steps: &[u8]) {
+        let row = &mut self.data[frame * self.width..][..self.width];
+        for (byte, four) in row.iter_mut().zip(steps.chunks(STATES_PER_BYTE)) {
+            *byte = four.iter().rev().fold(0, |bits, step| bits << 2 | step);
+        }
+    }
+
+    fn at(&self, frame: usize, state: usize) -> usize {
+        let byte = self.data[frame * self.width + state / STATES_PER_BYTE];
+        usize::from(byte >> (2 * (state % STATES_PER_BYTE)) & 0b11)
+    }
+}
+
 /// Viterbi alignment of `tokens` over `emissions`, as torchaudio's `forced_align` (blank 0)
 /// followed by `merge_tokens`: one span per token, in order.
 ///
-/// Memory is one byte per frame and extended state (blank, token, blank, …) for the
+/// Memory is two bits per frame and extended state (blank, token, blank, …) for the
 /// back-pointers and two rows of scores.
 ///
 /// # Errors
@@ -173,7 +207,8 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
         }
     };
 
-    let mut back = vec![0_u8; emissions.frames * states];
+    let mut back = BackPointers::new(emissions.frames, states);
+    let mut steps = vec![0_u8; states];
     let mut prev = vec![f32::NEG_INFINITY; states];
     let mut cur = vec![f32::NEG_INFINITY; states];
     prev[0] = emissions.at(0, BLANK);
@@ -199,9 +234,10 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
             } else {
                 (0, stay)
             };
-            back[t * states + i] = from;
+            steps[i] = from;
             cur[i] = best + emissions.at(t, label_of(i));
         }
+        back.set_frame(t, &steps);
         std::mem::swap(&mut prev, &mut cur);
     }
 
@@ -227,7 +263,7 @@ pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>
             }
             span.score += f64::from(emissions.at(t, label_of(state)).exp());
         }
-        state -= usize::from(back[t * states + state]);
+        state -= back.at(t, state);
     }
     for span in &mut spans {
         span.score /= as_f64(span.end - span.start);
@@ -519,6 +555,27 @@ mod tests {
             for (pair, tokens) in spans.windows(2).zip(tokens.windows(2)) {
                 let gap = usize::from(tokens[0] == tokens[1]);
                 prop_assert!(pair[0].end + gap <= pair[1].start);
+            }
+        }
+    }
+
+    #[test]
+    fn back_pointers_take_two_bits_a_state() {
+        // SPEC-lyrics, "Alignment": a 6-minute song with 3000 tokens takes about 27 MB, not 108.
+        assert_eq!(BackPointers::new(18_000, 6001).data.len(), 18_000 * 1501);
+        for states in 1..=9 {
+            let step = |frame: usize, state: usize| (frame + state * state) % 3;
+            let mut back = BackPointers::new(5, states);
+            for frame in (0..5).rev() {
+                let steps: Vec<u8> = (0..states)
+                    .map(|state| u8::try_from(step(frame, state)).unwrap())
+                    .collect();
+                back.set_frame(frame, &steps);
+            }
+            for frame in 0..5 {
+                for state in 0..states {
+                    assert_eq!(back.at(frame, state), step(frame, state));
+                }
             }
         }
     }
