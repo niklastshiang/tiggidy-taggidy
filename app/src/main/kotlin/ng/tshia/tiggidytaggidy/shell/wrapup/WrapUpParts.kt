@@ -44,7 +44,7 @@ internal class WrapLook(
 
 internal fun lookOf(page: WrapPage): WrapLook =
     when (page) {
-        WrapPage.OPENING -> look(0xFF12063B, 0xFFFF3D81, 0xFF6A2BFF, 0xFFFF8A3C, 0xFFFFFFFF)
+        WrapPage.OPENING -> look(0xFF12063B, 0xFFD81B7A, 0xFF6A2BFF, 0xFFC94A17, 0xFFFFFFFF)
         WrapPage.NEW_SONGS -> look(0xFFFF7A45, 0xFFFFC24D, 0xFFFF4F86, 0xFFFF9A3C, 0xFF2B0018)
         WrapPage.HOURS -> look(0xFF0B1042, 0xFF4A1F9E, 0xFF0B1042, 0xFF8A1F8F, 0xFFFFFFFF)
         WrapPage.ACTS -> look(0xFFFFB4D2, 0xFFFFD36B, 0xFFFF9EC7, 0xFFFFC38A, 0xFF45002B)

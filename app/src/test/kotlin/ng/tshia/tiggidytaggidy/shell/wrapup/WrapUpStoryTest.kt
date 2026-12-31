@@ -10,8 +10,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertContentDescriptionContains
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,6 +23,7 @@ import java.util.Locale
 import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -176,11 +175,11 @@ class WrapUpStoryTest {
     @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
     fun theSignsAreLargeEnoughForAFingerOnALowScreenToo() {
         show()
+        // In pixels: a node's own dp are those of the picture, which is smaller here.
+        val finger = with(compose.density) { 48.dp.roundToPx() }
         for (sign in listOf("Close", "Share picture")) {
-            compose
-                .onNodeWithContentDescription(sign)
-                .assertWidthIsAtLeast(48.dp)
-                .assertHeightIsAtLeast(48.dp)
+            val size = compose.onNodeWithContentDescription(sign).fetchSemanticsNode().size
+            assertTrue("$sign is $size", size.width >= finger && size.height >= finger)
         }
     }
 

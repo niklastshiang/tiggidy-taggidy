@@ -30,7 +30,7 @@ internal fun pictureName(year: Int, page: WrapPage, shape: PictureShape): String
     "wrap-up-$year-${page.name}-${shape.name}.jpg".lowercase(Locale.ROOT)
 
 /**
- * Writes [picture] as [name] into the app's cache in place of the one of the time before. A JPEG: a
+ * Writes [picture] as [name] into the app's cache in place of those of the times before. A JPEG: a
  * gradient as PNG can be larger than the 1 MB Bluesky takes.
  */
 @Throws(IOException::class)
@@ -38,7 +38,9 @@ internal fun writePicture(context: Context, picture: Bitmap, name: String): File
     val folder = File(context.cacheDir, FOLDER)
     if (!folder.isDirectory && !folder.mkdirs()) throw IOException("no folder $folder")
     for (old in folder.listFiles().orEmpty()) {
-        if (old.name != name && !old.delete()) Log.w("WrapUp", "$old stays")
+        // The app the last one was shared with may read it only now.
+        val inUse = System.currentTimeMillis() - old.lastModified() < IN_USE_MS
+        if (old.name != name && !inUse && !old.delete()) Log.w("WrapUp", "$old stays")
     }
     val file = File(folder, name)
     file.outputStream().use {
@@ -72,3 +74,4 @@ internal fun sharePicture(context: Context, file: File): Boolean {
 
 private const val FOLDER = "wrap-up"
 private const val QUALITY = 94
+private const val IN_USE_MS = 60 * 60_000L
