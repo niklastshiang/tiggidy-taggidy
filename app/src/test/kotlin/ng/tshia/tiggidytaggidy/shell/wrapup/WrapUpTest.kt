@@ -1,0 +1,202 @@
+package ng.tshia.tiggidytaggidy.shell.wrapup
+
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.ZoneOffset
+import ng.tshia.tiggidytaggidy.library.WrapKind
+import ng.tshia.tiggidytaggidy.library.WrapShare
+import ng.tshia.tiggidytaggidy.shell.news.ReleaseNumber
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapFixtures.song
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** What the pages say (SPEC-wrap-up 2, 7 to 9). */
+class WrapUpTest {
+    private val span = WrapFixtures.finished
+
+    private fun of(
+        songs: List<WrapSong>,
+        today: String = "2027-06-21",
+        zone: ZoneId = ZoneOffset.UTC,
+        facts: WrapFacts = WrapFacts(songs),
+    ) = LocalDate.parse(today).let { wrapUp(wrapSpanOn(it), it, zone, facts) }
+
+    @Test
+    fun onlySongsThatCameInTheSpanAndWereNotThereBeforeAreCounted() {
+        val songs =
+            listOf(
+                song("2026-06-20T23:59:59"),
+                song("2026-06-21T00:00:00"),
+                song("2027-06-20T23:59:59"),
+                song("2027-06-21T00:00:00"),
+                song("2027-01-01T10:00:00", new = false),
+            )
+        assertEquals(2, of(songs).songs)
+        assertEquals(LocalDate.parse("2026-06-21"), of(songs).since)
+        // An hour further east the first two are of the 21st, and so are the last two; an
+        // hour further west the first two are of the 20th.
+        val east = of(songs, zone = ZoneOffset.ofHours(1))
+        assertEquals(2, east.songs)
+        assertEquals(LocalDate.parse("2026-06-21"), east.since)
+        val west = of(songs, zone = ZoneOffset.ofHours(-1))
+        assertEquals(2, west.songs)
+        assertEquals(LocalDate.parse("2027-06-20"), west.since)
+    }
+
+    @Test
+    fun theInterimResultGoesUpToToday() {
+        val songs = listOf(song("2027-01-10T10:00:00"), song("2027-02-10T10:00:00"))
+        val now = of(songs, today = "2027-02-10")
+        assertFalse(now.span.finished)
+        assertEquals(2, now.songs)
+        assertEquals(listOf(1, 2), now.newSongs!!.months.map { it.month.monthValue })
+        assertEquals(1, of(songs, today = "2027-02-09").songs)
+    }
+
+    @Test
+    fun theMonthsHaveNoGapAndTheStrongestIsNamedFromTwoMonthsOn() {
+        val songs = listOf("2026-12-05", "2027-02-01", "2027-02-02").map { song("${it}T10:00:00") }
+        val new = of(songs, today = "2027-03-15").newSongs!!
+        assertEquals(listOf(1, 0, 2, 0), new.months.map { it.songs })
+        assertEquals(MonthCount(YearMonth.of(2027, 2), 2), new.best)
+        assertNull(of(songs.take(1), today = "2026-12-20").newSongs!!.best)
+    }
+
+    @Test
+    fun aNightOwlIsToldApartFromAnEarlyBirdAndFromSomeoneWithoutAnHour() {
+        fun hours(vararg hours: Int) =
+            of(hours.map { song("2027-01-10T%02d:00:00".format(it)) }).hours!!
+        val night = hours(21, 22, 22, 23, 0, 1, 12)
+        assertEquals(DayPart.NIGHT, night.part)
+        assertEquals(86, night.percent)
+        assertEquals(22, night.best)
+        assertTrue(night.strong(1) && night.strong(21) && !night.strong(12))
+        // From 2 to 11: ten hours; from 13 to 20 there are only eight.
+        assertEquals(2 to 10, night.quiet)
+        assertEquals(DayPart.MORNING, hours(6, 7, 7, 8, 9).part)
+        assertEquals(DayPart.DAY, hours(12, 13, 13, 14, 11).part)
+        assertEquals(DayPart.EVENING, hours(18, 17, 19, 18, 18).part)
+        val any = hours(*IntArray(24) { it })
+        assertEquals(DayPart.ANY, any.part)
+        assertNull(any.quiet)
+        assertNull(of(List(4) { song("2027-01-10T10:00:00") }).hours)
+    }
+
+    @Test
+    fun theHoursAreThoseOfThePhonesZone() {
+        val songs = List(5) { song("2027-01-10T22:30:00") }
+        assertEquals(23, of(songs, zone = ZoneId.of("Europe/Berlin")).hours!!.best)
+    }
+
+    @Test
+    fun theHeadlinersAreCountedWithoutRegardToCapitals() {
+        val names = listOf("Nordlauf", "NORDLAUF", "Nordlauf", "Mara Feld", null, " ")
+        val acts = of(names.map { song("2027-01-10T10:00:00", artist = it) }).acts!!
+        assertEquals(listOf(Counted("Nordlauf", 3), Counted("Mara Feld", 1)), acts.acts)
+        assertEquals(67, acts.percent)
+        assertNull(of(listOf("A", "B").map { song("2027-01-10T10:00:00", artist = it) }).acts)
+        assertNull(of(List(9) { song("2027-01-10T10:00:00", artist = "A") }).acts)
+    }
+
+    @Test
+    fun theTempoIsTheMedianAndNotTheMean() {
+        fun pulse(vararg bpm: Int?) =
+            of(bpm.mapIndexed { i, it -> song("2027-01-10T10:00:00", "S$i", bpm = it) }).pulse
+        val odd = pulse(60, 62, 100, 190, 380, null, 0)!!
+        assertEquals(100, odd.median)
+        assertEquals("S4" to 380, odd.fastest)
+        assertEquals("S0" to 60, odd.calmest)
+        // 60 and 62 are around 60, 380 is in the last step.
+        assertEquals(2, odd.spread.first())
+        assertEquals(2, odd.spread.last())
+        assertEquals(1, odd.spread[4])
+        assertEquals(5, odd.spread.sum())
+        assertEquals(101, pulse(60, 62, 100, 101, 190, 300)!!.median)
+        assertNull(pulse(60, 62, 100, 101))
+    }
+
+    @Test
+    fun theDecadesLeaveOutYearsThatCannotBe() {
+        val years = listOf(1973, 1979, 1998, 2024, 2025, 2026, 0, 3000, null)
+        val decades = of(years.map { song("2027-01-10T10:00:00", "S$it", year = it) }).decades!!
+        assertEquals(listOf(1970 to 2, 1990 to 1, 2020 to 3), decades.decades)
+        assertEquals("S1973" to 1973, decades.oldest)
+        assertEquals(50, decades.percentNow)
+        assertNull(of(List(9) { song("2027-01-10T10:00:00") }).decades)
+    }
+
+    @Test
+    fun aGenreIsNewOnlyWhenNothingOfItWasThereInTheFirstMonth() {
+        val old = List(5) { song("2026-12-01T10:00:00", genre = "Soul; Funk") }
+        val late = List(3) { song("2027-03-0${it + 1}T10:00:00", genre = "Synthwave", mood = null) }
+        val sound = of(old + late).sound!!
+        assertEquals(listOf(Counted("Soul", 63), Counted("Synthwave", 38)), sound.genres)
+        assertEquals(listOf("Dream"), sound.moods)
+        assertEquals(NewGenre("Synthwave", YearMonth.of(2027, 3), 3), sound.new)
+        val known = song("2020-01-01T10:00:00", genre = "synthwave", new = false)
+        assertNull(of(old + late + known).sound!!.new)
+        assertNull(of(old + late.take(2)).sound!!.new)
+        assertNull(of(late.take(2)).sound)
+    }
+
+    @Test
+    fun theStudioSaysThenAndNowOnlyWithTwoDays() {
+        val day = LocalDate.parse("2027-01-01")
+        val one =
+            WrapFacts(emptyList(), mapOf(WrapKind.BPM to 7), day, listOf(WrapShare(day, 1, 2)))
+        val studio = of(emptyList(), facts = one).studio!!
+        assertEquals(7, studio.total)
+        assertNull(studio.complete)
+        val two = one.copy(shares = one.shares + WrapShare(day.plusDays(1), 9, 10))
+        assertEquals(50 to 90, of(emptyList(), facts = two).studio!!.complete)
+        assertNull(of(emptyList()).studio)
+    }
+
+    @Test
+    fun theTourHasTheReleasesSinceTheAppKnowsSomething() {
+        val facts =
+            WrapFacts(
+                emptyList(),
+                mapOf(WrapKind.BPM to 7),
+                LocalDate.parse("2026-12-25"),
+                releases = WrapFixtures.facts.releases,
+            )
+        val tour = of(emptyList(), facts = facts).tour
+        assertEquals(ReleaseNumber(8, 0), tour.first())
+        assertEquals(8, tour.size)
+        assertEquals(
+            1,
+            of(emptyList(), today = "2026-12-28", facts = facts).tour.count {
+                it.major == 9
+            },
+        )
+        assertEquals(0, of(emptyList(), today = "2026-12-27", facts = facts).tour.size)
+    }
+
+    @Test
+    fun aPageWithoutEnoughToSayIsLeftOutAndTheFirstAndTheLastStay() {
+        val nothing = of(emptyList())
+        assertEquals(listOf(WrapPage.OPENING, WrapPage.FINALE), nothing.pages)
+        assertFalse(nothing.worthALook)
+        assertEquals(Taste.OPEN, nothing.taste)
+        assertEquals(DayPart.ANY, nothing.dayPart)
+        val few = of(List(4) { song("2027-01-10T10:00:00") })
+        assertEquals(listOf(WrapPage.OPENING, WrapPage.NEW_SONGS, WrapPage.FINALE), few.pages)
+        assertFalse(few.worthALook)
+        assertTrue(of(List(5) { song("2027-01-10T10:00:00") }).worthALook)
+        assertEquals(WrapPage.entries, WrapFixtures.full.pages)
+    }
+
+    @Test
+    fun theTypeFollowsTheCommonestMoods() {
+        fun taste(vararg moods: String?) =
+            of(moods.map { song("2027-01-10T10:00:00", mood = it) }).taste
+        assertEquals(Taste.DREAMY, taste("Dream; Calm", "Energetic", null))
+        assertEquals(Taste.LIVELY, taste("energetic", "Party", "Sad"))
+        assertEquals(Taste.OPEN, taste("Schön", null))
+    }
+}

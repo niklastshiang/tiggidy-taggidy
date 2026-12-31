@@ -75,8 +75,10 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
     | the owner opens the pages in the window | seen: no card above the songs, no notification |
     | the owner opens the interim result | nothing is remembered |
 
-16. **Sharing:** "Share picture" draws the card of the last page as a PNG into the app's cache and hands it to Android's share sheet. The app itself sends nothing. The picture of the
-    time before is overwritten.
+16. **Sharing** (owner, 2026-12-31: "Das wrap up sollte auch gut teilbar sein für alle wichtigen Social Media"): every page has a share sign, the last one a button. A sheet shows the page as a picture in two shapes: **story**
+    (1080 × 1920, 9:16, 310 pixels without text at the top and the bottom, where the apps lay their signs) and **post** (1080 × 1350, 4:5). The sizes are those of
+    [Buffer's list](https://buffer.com/resources/social-media-image-sizes/), read on 2026-12-31. A tap writes the picture as a JPEG into the app's cache, in place of the one before, and hands it to
+    Android's share sheet. The picture is the same from every phone, carries the app's name and nothing that can be tapped. The app itself sends nothing.
 
 ## Not in scope
 
@@ -85,11 +87,11 @@ What was listened to; past years; the count in the backup; a switch to turn it o
 ## Tests
 
 `WrapCountsTest` (3 to 5, over the real undo store), `QueueDatabaseUpgradeTest` (5), `UndoTakeBackTest` (4), `WrapSpanTest` (1), `WrapUpTest` (2, 7 to 9), `WrapUpControllerTest` (13, 14), `WrapUpWorkerTest`
-(15), `WrapUpStoryTest` (10, 12), `WrapUpPicturesTest` (every page in every language, nothing cut, at 1.0 and the largest letters), `WrapUpShareTest` (16).
+(15), `WrapUpStoryTest` (10, 12), `WrapUpPicturesTest` (every page in every language, nothing cut, at 1.0 and the largest letters), `WrapUpShareTest` and `WrapUpPicturesTest` (16).
 
 ## On the phone, before the release
 
 1. The interim result with the owner's songs: the numbers agree with the list and the log; the pages run smoothly.
 2. The date set to 21 June: the notification and the card come once, "Later" takes the card away.
-3. "Share picture" into another app.
+3. "Share picture" as a story and as a post into two other apps.
 4. TalkBack through three pages; "Remove animations" on.

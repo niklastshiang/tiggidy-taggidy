@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.RunProgress
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.WrapCounts
 import ng.tshia.tiggidytaggidy.library.storageShort
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.models.ModelGroup
@@ -128,6 +130,9 @@ fun listController(
                 grantsLeft = GrantPassOutcome::songsLeft,
                 unseen = queue::unseen,
                 ownTexts = OwnersLyrics(database)::states,
+                keepShare = { done, total ->
+                    WrapCounts(database).keepShare(LocalDate.now(), done, total)
+                },
             ),
         builder =
             ListStateBuilder(

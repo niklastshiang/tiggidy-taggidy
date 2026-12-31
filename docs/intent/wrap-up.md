@@ -19,7 +19,8 @@ The wish is his of 2026-12-28, for release 15 on 2026-12-31 ("Und für v15 bau d
   - From 21 June on: one notification that day, and a card above the songs until 5 July or until it was seen or put off.
   - Before that: a card in the log says the day, what was counted so far, and opens the pages as they stand ("Zwischenstand").
   - The span is from one 21 June to the next; the first one begins with what the app still knows from December 2026.
-  - Everything is counted and kept on the phone. Only the shared picture leaves it, by the owner's own tap.
+  - Everything is counted and kept on the phone. Only a shared picture leaves it, by the owner's own tap.
+  - Every page can be shared well on all important social media (owner, 2026-12-31): as a picture for a story and one for a post.
 - **Counting:** the new songs, their hours, artists, genres, decades and tempo come from the index. The improvements come from the undo data today, and those go
   with "Delete undo data", with a song that leaves the phone and with a file changed outside. So release 15 keeps a count of its own, filled
   once from the undo data there is, and counts from then on, and it keeps the share of complete songs month by month. This is why it has to ship long before June.

@@ -110,6 +110,8 @@ fun TiggidyShell(
     /** The songs that are there twice, and the files of one of them (SPEC-duplicates 13, 14). */
     duplicates: @Composable (onTop: Boolean) -> Unit = {},
     whichStays: @Composable (Destination.WhichStays, onTop: Boolean) -> Unit = { _, _ -> },
+    /** The pages of the Wrap-Up, over the whole screen (SPEC-wrap-up). */
+    wrapUp: @Composable (onTop: Boolean) -> Unit = {},
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -199,6 +201,7 @@ fun TiggidyShell(
                         Destination.CleanUp -> cleanUp(onTop)
                         Destination.Duplicates -> duplicates(onTop)
                         is Destination.WhichStays -> whichStays(destination, onTop)
+                        Destination.WrapUp -> wrapUp(onTop)
                         Destination.Licences -> licences()
                         is Destination.Licence -> licence(destination)
                     }
@@ -223,7 +226,9 @@ private fun Screens(
         for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
             key(keys[index]) {
                 val onTop = index == entries.lastIndex
-                Layer(motion, flights, onTop, underStatusBar = entries[index] is Destination.Song) {
+                val whole =
+                    entries[index] is Destination.Song || entries[index] == Destination.WrapUp
+                Layer(motion, flights, onTop, underStatusBar = whole) {
                     states.SaveableStateProvider(keys[index]) {
                         screen(entries[index], onTop)
                     }
@@ -256,7 +261,8 @@ private fun Layer(
     content: @Composable () -> Unit,
 ) {
     // A song's cover reaches under the status bar, and its own colours down to the screen's edge:
-    // that screen gets the top and bottom insets to deal with itself, every other screen stays
+    // that screen gets the top and bottom insets to deal with itself, and so do the pages of the
+    // Wrap-Up, which have grounds of their own; every other screen stays
     // inside the safe area.
     val safe =
         if (underStatusBar) {
