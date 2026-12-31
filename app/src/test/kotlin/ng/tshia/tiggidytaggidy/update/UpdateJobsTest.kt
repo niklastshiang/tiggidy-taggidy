@@ -35,7 +35,9 @@ class UpdateJobsTest {
     private val app = RuntimeEnvironment.getApplication()
     private val github = FakeGitHub()
     private val installer = FakeInstaller()
-    private val store = updateStore(app)
+
+    /** The app's own store, but read by 14.0: with every release the app itself would be newer. */
+    private val store = UpdateStore(updateStore(app).prefs, INSTALLED)
     private lateinit var manager: WorkManager
     private lateinit var jobs: UpdateScheduler
 
