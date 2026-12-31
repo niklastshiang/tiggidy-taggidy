@@ -146,12 +146,12 @@ class NunitoTest {
     @Test
     fun everyWeightInTheSourcesIsInTheFamily() {
         val number = Regex("""(?:FontWeight\(|weight(?:: Int)? = )(\d{3})\b""")
-        // The pages of the Wrap-Up have a family of their own.
+        // The pages of the Wrap-Up have a family of their own, its cards have the app's.
         val (pages, app) =
             File("src/main/kotlin")
                 .walk()
                 .filter { it.extension == "kt" }
-                .partition { it.parentFile?.name == "wrapup" }
+                .partition { "WrapFamily" in it.readText() }
         fun used(files: List<File>) =
             files
                 .flatMap { file ->
