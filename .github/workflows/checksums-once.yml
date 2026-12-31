@@ -1,0 +1,33 @@
+# Only for this branch, removed again before the merge: writes the first
+# gradle/verification-metadata.xml where Google's Maven repository can be reached.
+name: checksums-once
+on:
+  push:
+    branches: [claude/project-thread-342tgs]
+permissions:
+  contents: read
+jobs:
+  write:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Android SDK packages (ADR 0003)
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-37.1" "build-tools;36.0.0" "ndk;30.0.16248370" > /dev/null
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - run: scripts/gradle_checksums.sh
+      - name: The advisories of today
+        if: always()
+        run: python3 scripts/advisories.py || true
+      - name: The file, packed into the log
+        run: |
+          echo "PACKED-BEGIN"
+          xz -9e -c gradle/verification-metadata.xml | base64 -w 200
+          echo "PACKED-END"
