@@ -33,7 +33,7 @@ key and its password) follow his addition of the same day and he has not seen th
 ## Reading a file
 
 6. **In this order:** larger than 64 MB, no JSON object or without the app's name in it: "not a backup" (a text that has the name but is cut off:
-   "damaged"). A `format` above the app's: "newer than your app", with both releases named and a link to the releases. The checksum does not fit, a
+   "damaged"). A `format` above the app's: "newer than your app", with both releases named and a link to the releases (a phone without a browser stays on the page, app-shell-300). The checksum does not fit, a
    field is missing or of the wrong kind: "damaged". Encrypted: the password is asked for; a wrong one says so and may be tried again. None
    of these changes anything.
 7. **Other releases:** every release reads all formats before its own. A new field or setting does not raise `format`; an app that does not

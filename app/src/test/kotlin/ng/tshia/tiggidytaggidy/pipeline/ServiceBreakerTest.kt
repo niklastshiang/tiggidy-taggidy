@@ -102,8 +102,10 @@ class ServiceBreakerTest {
         val reasons =
             listOf(
                 "unusable answer: bad json",
+                "unusable answer: redirect",
                 "HTTP 400",
                 "HTTP 403",
+                "HTTP 413",
                 "HTTP 414",
                 "too many redirects",
                 "AcoustID error 3 (HTTP 400)",

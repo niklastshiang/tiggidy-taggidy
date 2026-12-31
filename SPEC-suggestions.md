@@ -460,7 +460,7 @@ album again. A plan kept as suggestions had lost all three, so a later "Accept" 
   stand-in, genres, moods), so "Accept" can call `extras.written` with it. A plan without a cover gives none of the three.
 - **The row's paths.** The notes belong to the row, so they live and die with it: `moveRows` changes only the stamp columns and the notes
   stay; a later `put()` of the cover replaces the whole row, notes included (a new plan has its own, even none); `remove`, `removeAll`,
-  `forget`, `dropRows` and `endItems` delete the row. Nothing else holds a copy that could be behind. A no on the cover (9) is for the
+  `forget` and `endItems` delete the row (`dropRows`, which nothing called any more, is gone since 2026-12-31). Nothing else holds a copy that could be behind. A no on the cover (9) is for the
   picture's checksum and has no notes.
 - **Schema.** Version 17 is not released and on no phone, so the column is in version 17's `CREATE TABLE` and in the 16 to 17 step; there
   is no version 18.

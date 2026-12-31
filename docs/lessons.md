@@ -39,8 +39,9 @@ speaks for is away.
 weight a style has, not how wide it is drawn. The first tag of 12.0 stood on that commit, and the release was built twice (ecc4e7df). A new font, colour or
 shape gets a test that compares two drawn results that must differ, and the picture is laid beside the drawing.
 
-Open from the same day: `SongDeclinedYearTest.aDeclinedYearOfASongThatHasOneHasACardAndAWayBack` failed once in CI and passed in every run after it;
-its cause has not been looked for.
+Settled on 2026-12-31: `SongDeclinedYearTest.aDeclinedYearOfASongThatHasOneHasACardAndAWayBack`, red in CI twice, was no fault of the test. The
+note after "Suggest it after all" depended on whether another build of the view judged the song between the commit and the read; the tap judges
+itself now (SPEC-standings, "Judged at once for every song").
 
 ## A squash merge takes the floor guard's reasons along
 

@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy.shell.backup
 
 import android.Manifest
 import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,10 +14,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.backup.backupName
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
+import ng.tshia.tiggidytaggidy.shell.parts.openPage
 
 /**
  * The page "Backup" on [controller], read again each time it comes to the front; a file that is
@@ -109,7 +108,7 @@ private fun OpenFileScreen(
             close = controller::close,
             openOther = open,
             getNewVersion = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, RELEASES.toUri()))
+                val _ = openPage(context, RELEASES)
             },
             unlock = controller::unlock,
             choose = controller::choose,

@@ -169,7 +169,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download and per picture from a file (a larger one is not taken, without a word), one
     download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure is "no answer now": nothing is remembered, the archive is not
     asked again in this run, and the song's other finds are written (SPEC-pipeline, "A service that does not
-    answer"; before 2026-12-16 it ended the run, `NOT_READY`).
+    answer"; before 2026-12-16 it ended the run, `NOT_READY`). A redirect is followed only to an `https` address (since 2026-12-31,
+    cover-9); one that is no address, or another scheme, is an error of this one picture and closes no door.
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
     cover is good and right, or was written; since release 10 with the owner's step it was done for,
     so that a larger step makes it work again, `SPEC-cover-steps.md` 3), a stand-in (4, with its release), no cover found (with its date), from another

@@ -125,7 +125,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     - **Closes after three in a row** for a timeout, a dropped connection, a 408 or another 5xx of that service.
       Any proper answer, "not found" too, sets the count to zero.
     - **Never counted:** an answer that cannot be used for one query (parse error), a 4xx for one query, an
-      error of one item (one release at the archive, too many redirects), a cancelled job (also as an
+      error of one item (one release at the archive, too many redirects, a redirect to no `https` address), a cancelled job (also as an
       `IOException`: the thread's flag, "interrupted", "canceled"), and no network at all (below).
     - **Half open:** 10 minutes after it closed (longer when the service said so: `Retry-After` up to an hour,
       read from the reason), the next song that needs the service makes ONE probe request, without the long waits
