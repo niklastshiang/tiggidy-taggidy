@@ -42,11 +42,12 @@ Red before the record existed: all eight tests of `RecordTest` and `RecordPlaces
 ## The release
 
 - [ ] **app-shell-295**: the release number 15.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "5" put in from the badge of release 5, scaled, because the
-  service that draws them cannot be reached from the cloud; the coverage is that of release 12.0). The tests of the news were pushed alone first, to be seen red.
+  service that draws them cannot be reached from the cloud; the coverage is that of release 12.0). The tests of the news and of app-shell-296 were pushed alone first (59b7a18): eight of 5,816 red, those
+  and no others, each for the entry, the texts or the empty month that was missing (CI, 2026-12-31).
 - [x] The title, the owner's choice (2026-12-31): "Your year on record" / "Dein Jahr auf Platte".
 - [ ] His yes to the notes' first paragraph (proposed 2026-12-31).
 - [x] Versions (ADR 0003, 2026-12-31): nothing updated.
-- [ ] **app-shell-296**: songs of a single month stay one month when the next begins (rule 17; found in the review, would have shown on 1 January). Test first.
+- [x] **app-shell-296**: songs of a single month stay one month when the next begins (rule 17; found in the review, would have shown on 1 January). Test first.
 - [x] A review of the code since 14.0 by a fresh context (2026-12-31, read and not run on a phone): no crash, no loss of data, nothing that holds the release up. Mended: app-shell-296.
 - [ ] Found there and left for later: the screen can switch off while the pages go on by themselves; an undo that was finished by the repair after a killed process stays in the count, and
   one made after travelling to another time zone can be taken off the wrong day; a failed read on 21 June costs that year's notification (the cards still come); sharing the same picture
