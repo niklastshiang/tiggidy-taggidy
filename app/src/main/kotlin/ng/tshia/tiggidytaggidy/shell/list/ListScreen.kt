@@ -115,6 +115,7 @@ import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
  * is kept. Pulling the songs down at their top is told to [onPulled] and starts the work, or asks
  * first where it costs battery (SPEC-pull-to-start).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListScreen(
     state: ListState,
@@ -333,13 +334,18 @@ fun ListScreen(
                 )
                 return@Column
             }
+            val pull = rememberPullToRefreshState()
             PullToStart(
+                pull,
                 enabled = !suggestions,
                 onPull = {
                     onPulled()
                     val working = statusCard is StatusCardState.Working
                     if (pullAsksFirst(state, working, lowWithoutCharger(), pluggedIn())) {
-                        knocks.first()
+                        scope.launch {
+                            pull.atItsPlace()
+                            knocks.first()
+                        }
                     } else {
                         onStartSync()
                     }
@@ -472,12 +478,12 @@ fun ListScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PullToStart(
+    pull: PullToRefreshState,
     enabled: Boolean,
     onPull: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
     var pulled by remember { mutableStateOf(false) }
-    val pull = rememberPullToRefreshState()
     LaunchedEffect(pulled) {
         if (pulled) {
             delay(PULLED_MS)
@@ -495,6 +501,15 @@ private fun PullToStart(
             PullSign(pull, pulled, Modifier.align(Alignment.TopCenter))
         }
     }
+}
+
+/**
+ * Waits until the sign of a pull that counts is back at its place. A window that opens before costs
+ * the phone the pictures of that way, and the sign jumps.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private suspend fun PullToRefreshState.atItsPlace() {
+    snapshotFlow { distanceFraction }.first { it <= AT_ITS_PLACE }
 }
 
 /**
@@ -533,6 +548,9 @@ internal fun PullSign(pull: PullToRefreshState, pulled: Boolean, modifier: Modif
         }
     }
 }
+
+/** The sign's place is 1; closer than this no eye sees it move. */
+private const val AT_ITS_PLACE = 1.01f
 
 /** The record of a pull, turning or not, for the tests. */
 internal const val PULL_RECORD = "pull_record"

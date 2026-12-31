@@ -298,6 +298,10 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
   says by itself (politely) when the section comes to another outcome: why it is not connected, that AcoustID could not be
   reached, that a pasted key is refused, "Connected" (once, not for the tick as well); and the keyboard is asked for a
   password's field for the pasted key, so that it neither learns nor corrects it (the key stays readable on the screen).
+  Found on the Pixel 6 the same day (app-shell-293): to Android the field is none that is filled in or saved by another app
+  (`ContentDataType.None`), so a password manager neither offers itself nor asks to save the key, whether it is saved or cancelled.
+  Saving, by the button or by the keyboard's own key, puts the keyboard away, so that the answer and both buttons are seen; an empty
+  field saves nothing.
 
 ## Tech Stack
 
