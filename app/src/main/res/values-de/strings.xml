@@ -1842,7 +1842,8 @@
     <string name="wrap_sound_new">Neu im Ohr: %1$s</string>
     <string name="wrap_sound_new_text">Zum ersten Mal da: %1$s. Seitdem: %2$s.</string>
     <string name="wrap_pulse_kick">Dein Puls</string>
-    <string name="wrap_pulse_text">Die Hälfte deiner neuen Songs ist schneller, die andere langsamer. Die Balken wippen genau in diesem Takt.</string>
+    <string name="wrap_pulse_text">Die Hälfte deiner neuen Songs ist schneller, die andere langsamer.</string>
+    <string name="wrap_pulse_bars">Die Balken wippen genau in diesem Takt.</string>
     <string name="wrap_pulse_fastest">Am schnellsten: „%1$s“ mit %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Zum Runterkommen: „%1$s“ mit %2$s.</string>
     <string name="wrap_decades_kick">Deine Zeitreise</string>

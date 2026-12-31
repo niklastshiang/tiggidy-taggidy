@@ -1856,7 +1856,8 @@
     <string name="wrap_sound_new">New to your ears: %1$s</string>
     <string name="wrap_sound_new_text">First heard of in: %1$s. Since then: %2$s.</string>
     <string name="wrap_pulse_kick">Your pulse</string>
-    <string name="wrap_pulse_text">Half your new songs are faster, half are slower. The bars bounce to exactly this beat.</string>
+    <string name="wrap_pulse_text">Half your new songs are faster, half are slower.</string>
+    <string name="wrap_pulse_bars">The bars bounce to exactly this beat.</string>
     <string name="wrap_pulse_fastest">Fastest: “%1$s” with %2$s BPM.</string>
     <string name="wrap_pulse_calmest">To wind down: “%1$s” with %2$s.</string>
     <string name="wrap_decades_kick">Your time travel</string>

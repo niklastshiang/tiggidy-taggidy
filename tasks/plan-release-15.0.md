@@ -21,4 +21,7 @@ Confirmed by the owner on 2026-12-31 ("So bauen, mit Zwischenstand"), with the d
   the pages). Speed: 6,240 songs are worked out in about 40 to 115 ms on a PC, off the main thread; the phone is not measured. Known: in landscape on a phone the rows of the tour are about 22 dp high.
 - [x] **app-shell-287**: the pages with very little to say (rule 17; the owner saw the ring with 3 improvements on the phone on 2026-12-31). Tests first: 11 seen red in CI on d62c749, then
   the pages. The studio moved into a file of its own.
-- [ ] The phone steps of `SPEC-wrap-up.md`.
+- [x] **app-shell-288**: what the phone showed: the word stays clear of the ring, the ground reaches under the camera, the bars are said to bounce only while they do (rules 10, 17).
+- [x] The phone steps of `SPEC-wrap-up.md`, on the Pixel 6 on 2026-12-31 together with PR 50, 12 songs of our own, 21 June by a changed clock in a build of its own. The numbers agree with the
+  list and the log, about 0.15 % of the frames were late, the notification came once and quietly, 20 pictures had their size and nothing was cut. Not done: sending a picture into another app, more than
+  one page with TalkBack. Known: when Android folds the notification into a group with another one of the app, a tap on the group opens the app and not the pages.

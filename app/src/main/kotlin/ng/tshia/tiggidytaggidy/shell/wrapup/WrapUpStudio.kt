@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,9 +125,11 @@ private fun Work(studio: StudioWork, phrase: String, scene: WrapScene, modifier:
                     listOf(24.sp, 21.sp, 18.sp, 15.sp, 12.sp),
                     900,
                     1,
-                    Modifier.comesIn(scene.clock, 1).clearAndSetSemantics {
-                        testTag = WRAP_UP_WORD_TAG
-                    },
+                    Modifier.widthIn(max = hole * 0.64f)
+                        .comesIn(scene.clock, 1)
+                        .clearAndSetSemantics {
+                            testTag = WRAP_UP_WORD_TAG
+                        },
                 )
             }
         } else {

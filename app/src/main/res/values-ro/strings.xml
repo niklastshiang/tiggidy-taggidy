@@ -1959,7 +1959,8 @@
     <string name="wrap_sound_new">Nou pentru urechile tale: %1$s</string>
     <string name="wrap_sound_new_text">Prima dată: %1$s. De atunci: %2$s.</string>
     <string name="wrap_pulse_kick">Pulsul tău</string>
-    <string name="wrap_pulse_text">Jumătate din piesele tale noi sunt mai rapide, jumătate mai lente. Barele saltă exact în ritmul acesta.</string>
+    <string name="wrap_pulse_text">Jumătate din piesele tale noi sunt mai rapide, jumătate mai lente.</string>
+    <string name="wrap_pulse_bars">Barele saltă exact în ritmul acesta.</string>
     <string name="wrap_pulse_fastest">Cea mai rapidă: „%1$s”, %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Pentru liniștire: „%1$s”, %2$s.</string>
     <string name="wrap_decades_kick">Călătoria ta în timp</string>

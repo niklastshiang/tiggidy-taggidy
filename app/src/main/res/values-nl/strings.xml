@@ -1856,7 +1856,8 @@
     <string name="wrap_sound_new">Nieuw in je oren: %1$s</string>
     <string name="wrap_sound_new_text">Voor het eerst: %1$s. Sindsdien: %2$s.</string>
     <string name="wrap_pulse_kick">Je hartslag</string>
-    <string name="wrap_pulse_text">De helft van je nieuwe nummers is sneller, de andere helft langzamer. De balken wippen precies op deze maat.</string>
+    <string name="wrap_pulse_text">De helft van je nieuwe nummers is sneller, de andere helft langzamer.</string>
+    <string name="wrap_pulse_bars">De balken wippen precies op deze maat.</string>
     <string name="wrap_pulse_fastest">Het snelst: ‘%1$s’ met %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Om bij te komen: ‘%1$s’ met %2$s.</string>
     <string name="wrap_decades_kick">Je tijdreis</string>

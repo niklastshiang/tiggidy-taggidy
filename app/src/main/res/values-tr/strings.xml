@@ -1856,7 +1856,8 @@
     <string name="wrap_sound_new">Kulağına yeni: %1$s</string>
     <string name="wrap_sound_new_text">İlk kez: %1$s. O zamandan beri: %2$s.</string>
     <string name="wrap_pulse_kick">Nabzın</string>
-    <string name="wrap_pulse_text">Yeni şarkılarının yarısı daha hızlı, yarısı daha yavaş. Çubuklar tam bu tempoda zıplıyor.</string>
+    <string name="wrap_pulse_text">Yeni şarkılarının yarısı daha hızlı, yarısı daha yavaş.</string>
+    <string name="wrap_pulse_bars">Çubuklar tam bu tempoda zıplıyor.</string>
     <string name="wrap_pulse_fastest">En hızlısı: “%1$s”, %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Sakinleşmek için: “%1$s”, %2$s.</string>
     <string name="wrap_decades_kick">Zaman yolculuğun</string>

@@ -2062,7 +2062,8 @@
     <string name="wrap_sound_new">Nowość dla uszu: %1$s</string>
     <string name="wrap_sound_new_text">Pierwszy raz: %1$s. Od tego czasu: %2$s.</string>
     <string name="wrap_pulse_kick">Twój puls</string>
-    <string name="wrap_pulse_text">Połowa twoich nowych utworów jest szybsza, połowa wolniejsza. Słupki skaczą dokładnie w tym rytmie.</string>
+    <string name="wrap_pulse_text">Połowa twoich nowych utworów jest szybsza, połowa wolniejsza.</string>
+    <string name="wrap_pulse_bars">Słupki skaczą dokładnie w tym rytmie.</string>
     <string name="wrap_pulse_fastest">Najszybszy: „%1$s”, %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Na wyciszenie: „%1$s”, %2$s.</string>
     <string name="wrap_decades_kick">Twoja podróż w czasie</string>

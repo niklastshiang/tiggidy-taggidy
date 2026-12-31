@@ -1959,7 +1959,8 @@
     <string name="wrap_sound_new">Nuovo per le tue orecchie: %1$s</string>
     <string name="wrap_sound_new_text">Prima volta: %1$s. Da allora: %2$s.</string>
     <string name="wrap_pulse_kick">Il tuo battito</string>
-    <string name="wrap_pulse_text">Metà delle tue canzoni nuove è più veloce, metà più lenta. Le barre si muovono proprio a questo ritmo.</string>
+    <string name="wrap_pulse_text">Metà delle tue canzoni nuove è più veloce, metà più lenta.</string>
+    <string name="wrap_pulse_bars">Le barre si muovono proprio a questo ritmo.</string>
     <string name="wrap_pulse_fastest">La più veloce: «%1$s», %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Per rilassarsi: «%1$s», %2$s.</string>
     <string name="wrap_decades_kick">Il tuo viaggio nel tempo</string>

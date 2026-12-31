@@ -2062,7 +2062,8 @@
     <string name="wrap_sound_new">Нове для вух: %1$s</string>
     <string name="wrap_sound_new_text">Уперше: %1$s. Відтоді: %2$s.</string>
     <string name="wrap_pulse_kick">Твій пульс</string>
-    <string name="wrap_pulse_text">Половина твоїх нових пісень швидша, половина повільніша. Стовпчики стрибають точно в цьому ритмі.</string>
+    <string name="wrap_pulse_text">Половина твоїх нових пісень швидша, половина повільніша.</string>
+    <string name="wrap_pulse_bars">Стовпчики стрибають точно в цьому ритмі.</string>
     <string name="wrap_pulse_fastest">Найшвидша: «%1$s», %2$s BPM.</string>
     <string name="wrap_pulse_calmest">Щоб заспокоїтися: «%1$s», %2$s.</string>
     <string name="wrap_decades_kick">Твоя подорож у часі</string>

@@ -554,7 +554,11 @@ internal fun PulsePage(pulse: Pulse, scene: WrapScene) {
             )
         }
         Body(
-            stringResource(R.string.wrap_pulse_text),
+            listOfNotNull(
+                    stringResource(R.string.wrap_pulse_text),
+                    if (clock.moves) stringResource(R.string.wrap_pulse_bars) else null,
+                )
+                .joinToString(" "),
             look,
             Texts.padding(top = 4.dp).comesIn(clock, 2),
         )
