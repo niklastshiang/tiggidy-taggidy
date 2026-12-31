@@ -2,11 +2,25 @@ package ng.tshia.tiggidytaggidy.update
 
 import android.content.Context
 import android.util.Log
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.BuildConfig
 
 /** What the switch and "Install now" ask of the background. */
@@ -21,11 +35,39 @@ interface UpdateJobs {
 /** [UpdateJobs] on WorkManager (SPEC-auto-update 3 and 5). */
 class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
     override fun follow(wanted: Boolean) {
-        Log.i(TAG, "$workManager $wanted")
+        if (!wanted) {
+            workManager.cancelUniqueWork(DAILY)
+            return
+        }
+        val request =
+            PeriodicWorkRequestBuilder<UpdateWorker>(1, TimeUnit.DAYS)
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.UNMETERED)
+                        .setRequiresCharging(true)
+                        .build(),
+                )
+                // Time enough for a run over the songs, or for the owner, to come to an end.
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
+                .build()
+        workManager.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
     override fun now() {
-        Log.i(TAG, "$workManager")
+        val request =
+            OneTimeWorkRequestBuilder<UpdateWorker>()
+                .setInputData(workDataOf(UpdateWorker.BY_OWNER to true))
+                .setConstraints(
+                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
+                )
+                // A song that is being written is done in seconds.
+                .setBackoffCriteria(
+                    BackoffPolicy.LINEAR,
+                    WorkRequest.MIN_BACKOFF_MILLIS,
+                    TimeUnit.MILLISECONDS,
+                )
+                .build()
+        workManager.enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, request)
     }
 
     companion object {
@@ -37,6 +79,9 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
     }
 }
 
+/** One download writes into the files at a time, and the start clears up between two of them. */
+private val oneAtATime = Mutex()
+
 /** One [UpdateRun] as a background job, by itself or, with [BY_OWNER], on the owner's word. */
 class UpdateWorker(
     context: Context,
@@ -45,7 +90,17 @@ class UpdateWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        return Result.failure().also { Log.i(TAG, "$run") }
+        val stopped = { isStopped }
+        val step = oneAtATime.withLock {
+            withContext(Dispatchers.IO) {
+                if (inputData.getBoolean(BY_OWNER, false)) run.byOwner(runAttemptCount, stopped)
+                else run.byItself(runAttemptCount, stopped)
+            }
+        }
+        return when (step) {
+            Step.OVER -> Result.success()
+            Step.LATER -> Result.retry()
+        }
     }
 
     companion object {
@@ -61,7 +116,8 @@ class UpdateWorkerFactory(private val context: Context) : WorkerFactory() {
         workerClassName: String,
         workerParameters: WorkerParameters,
     ): ListenableWorker? {
-        return null.also { Log.i(TAG, "$context $appContext $workerClassName $workerParameters") }
+        if (workerClassName != UpdateWorker::class.java.name) return null
+        return UpdateWorker(appContext, workerParameters, updateRun(context))
     }
 }
 
@@ -76,5 +132,18 @@ suspend fun followUpdates(
     jobs: UpdateJobs = UpdateScheduler(WorkManager.getInstance(context)),
     on: Boolean = BuildConfig.UPDATES,
 ) {
-    Log.i(TAG, "$context $jobs $on")
+    if (!on) {
+        jobs.follow(false)
+        return
+    }
+    val store = updateStore(context)
+    oneAtATime.withLock {
+        if (store.settled) {
+            Log.i(TAG, "what was found before is installed")
+            store.forget()
+            clear(updateFolder(context), store)
+            UpdateNotifier(context).cancel()
+        }
+    }
+    jobs.follow(store.wanted)
 }

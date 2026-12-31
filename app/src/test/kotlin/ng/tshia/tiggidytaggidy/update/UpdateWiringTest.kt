@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
@@ -90,7 +90,7 @@ class UpdateWiringTest {
         AlignmentProgress.set(AligningNow("a", 1, 1, 0, 100))
         assertTrue(updateBusy(app))
         AlignmentProgress.set(null)
-        val song = Uri.parse("content://media/external/audio/media/1")
+        val song = "content://media/external/audio/media/1".toUri()
         assertTrue(ActiveWrites.PROCESS.claimWrite(song))
         assertTrue(updateBusy(app))
         ActiveWrites.PROCESS.releaseWrite(song)

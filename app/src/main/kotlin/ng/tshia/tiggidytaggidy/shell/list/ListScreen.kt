@@ -95,6 +95,7 @@ import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
 import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
 import ng.tshia.tiggidytaggidy.shell.studio.StudioView
 import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOfferCard
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
@@ -374,6 +375,7 @@ fun ListScreen(
                                         onDownloadGenreMood,
                                     )
                                 }
+                                updateOffer?.let { UpdateOfferCard(it) }
                                 for (notice in state.notices) {
                                     key(notice.step) {
                                         Notice(notice, state.waitingForAlignment, onFix)

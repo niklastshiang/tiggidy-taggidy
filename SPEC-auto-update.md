@@ -73,7 +73,7 @@ repository gets nothing installed, because the certificate is not theirs.
 - **The switch:** only the owner, by the page, its search or the card. The start of the process, a job and a restore never write it.
 - **What reacts:** the daily job begins or ends. At the start of the process the job is compared with the switch once more (kept when it is there).
 - **The app's own installation** starts the new version: that start clears up, asks for no run and finds no update by itself; the daily job goes on.
-- **Two at once** (the daily job and "Install now") wait for each other: one download writes into the file at a time.
+- **Two at once** (the daily job and "Install now") wait for each other: one download writes into the file at a time. "Install now" then goes on with what the daily job has downloaded.
 - **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare.
 
 ## Facts (read on 2026-12-31)

@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.models.ModelFile
 import ng.tshia.tiggidytaggidy.models.ModelSource
 import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.NO_SPACE_REASON
+import ng.tshia.tiggidytaggidy.models.ProgressThrottle
 
 /** What an update is at now, for the page. */
 sealed interface UpdateWork {
@@ -134,6 +135,10 @@ class UpdateRun(
                         if (it == Step.LATER) progress.set(UpdateWork.WaitsForSong)
                     }
             }
+        // It goes on once there is internet again: no number that stands still.
+        if (step == Step.LATER && progress.now.value is UpdateWork.Downloading) {
+            progress.set(UpdateWork.Queued)
+        }
         // While Android has it, its answer ends the progress ([InstallAnswer]).
         if (step == Step.OVER && store.problem != null) progress.set(null)
         return step
@@ -162,11 +167,12 @@ class UpdateRun(
         folder.listFiles().orEmpty().filter { it != own }.forEach { it.deleteRecursively() }
         val files = filesOf(own, store, release)
         files.consent()
+        val throttle = ProgressThrottle(TOLD_EVERY)
         val state =
             try {
                 files.download(source) { done, total ->
                     if (stopped()) throw DownloadStopped()
-                    tell(UpdateWork.Downloading(done, total))
+                    if (throttle.due(done, total)) tell(UpdateWork.Downloading(done, total))
                 }
                 files.state().getValue(release.file)
             } catch (e: DownloadStopped) {
@@ -241,6 +247,9 @@ class UpdateRun(
     private companion object {
         /** How many tries follow the first one before the next day. */
         const val MORE_TRIES = 3
+
+        /** How many bytes lie between two numbers the page shows. */
+        const val TOLD_EVERY = 1L shl 20
 
         /** How long an answer of GitHub's counts for the tries that follow. */
         const val FRESH_MS = 12 * 60 * 60 * 1000L

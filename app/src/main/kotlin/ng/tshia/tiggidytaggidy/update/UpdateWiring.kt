@@ -5,12 +5,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
-import android.util.Log
 import java.io.File
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
+import ng.tshia.tiggidytaggidy.library.RunProgress
 import ng.tshia.tiggidytaggidy.models.HttpModelSource
 import ng.tshia.tiggidytaggidy.models.userAgent
+import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 
@@ -37,7 +38,12 @@ fun updateLook(context: Context) =
 fun mayInstall(context: Context): Boolean = context.packageManager.canRequestPackageInstalls()
 
 /** Whether the app is open or works on songs: then nothing is installed by itself (rule 3). */
-internal fun updateBusy(context: Context): Boolean = AppOpen.isOpen && acceptAllAtWork(context)
+internal fun updateBusy(context: Context): Boolean =
+    AppOpen.isOpen ||
+        AlignmentProgress.now.value != null ||
+        RunProgress.shared.state.value.phase != null ||
+        ActiveWrites.PROCESS.anyGoingOn() ||
+        acceptAllAtWork(context)
 
 /** The updater's run on the real app. */
 fun updateRun(context: Context): UpdateRun {
@@ -76,7 +82,21 @@ private fun answerSender(context: Context): IntentSender =
 /** Gets Android's answer about an installation; only a build that updates itself registers it. */
 class InstallAnswerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Log.i(TAG, "$context $intent")
+        if (intent.action != ACTION) return
+        val app = context.applicationContext
+        val store = updateStore(app)
+        val notifier = UpdateNotifier(app)
+        // Whatever Android says now, an older question is over.
+        notifier.cancel()
+        InstallAnswer(
+                store,
+                UpdateProgress.shared,
+                open = { AppOpen.isOpen },
+                ask = { app.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                tell = notifier::show,
+                clear = { clear(updateFolder(app), store) },
+            )
+            .came(intent)
     }
 
     companion object {

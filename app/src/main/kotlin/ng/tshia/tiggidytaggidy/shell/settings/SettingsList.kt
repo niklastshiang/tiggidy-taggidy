@@ -33,6 +33,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
+import ng.tshia.tiggidytaggidy.shell.update.lookLine
 
 /** What a setting is drawn from and reports to, on its page and in the search. */
 internal class SettingScope(
@@ -436,6 +437,25 @@ private fun requirement(step: SetupStep) =
 private val aboutSettings: List<Setting>
     get() =
         listOf(
+            Setting(
+                SettingsPlace.ABOUT,
+                R.string.updates_switch,
+                Control.Toggle({ it.updates?.wanted == true }, { it.updatesWanted }) {
+                    R.string.updates_switch_sub
+                },
+                R.string.find_updates,
+                listOf(R.string.updates_switch_sub),
+                offered = { it.updates != null },
+            ),
+            Setting(
+                SettingsPlace.ABOUT,
+                R.string.updates_look,
+                Control.Way { scope -> scope.state.updates?.let { lookLine(it) }.orEmpty() },
+                R.string.find_updates,
+                // The buttons that only some states have.
+                listOf(R.string.updates_install, R.string.updates_allow),
+                offered = { it.updates != null },
+            ),
             Setting(
                 SettingsPlace.ABOUT,
                 R.string.news_settings_open,

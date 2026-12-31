@@ -22,6 +22,9 @@ import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutController
 import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutRoute
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
+import ng.tshia.tiggidytaggidy.shell.update.UpdateController
+import ng.tshia.tiggidytaggidy.shell.update.openInstallPermission
+import ng.tshia.tiggidytaggidy.shell.update.updateSwitch
 
 /**
  * The settings as the app shows them: [controller]'s state drawn as [SettingsTiles] or, with a
@@ -34,7 +37,7 @@ import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
  * doing" (SPEC-status 14): read when the tiles or its page come to the front and every second while
  * they are on top; without it the section is not shown. [onOpen] opens a tile's page; [counts] and
  * [onPlace] are the bar's. [leaveOut] is the state holder of the page "Folders", [backup] the one
- * of the page "Backup".
+ * of the page "Backup", [updates] the one of the app's own updates (none when a store does it).
  */
 @Composable
 fun SettingsRoute(
@@ -52,6 +55,7 @@ fun SettingsRoute(
     onPlace: (Place) -> Unit = {},
     leaveOut: LeaveOutController? = null,
     backup: BackupController? = null,
+    updates: UpdateController? = null,
 ) {
     if (place == SettingsPlace.LEAVE_OUT && leaveOut != null) {
         LeaveOutRoute(leaveOut, onBack, onTop, modifier)
@@ -84,6 +88,8 @@ fun SettingsRoute(
         controller.reload()
         // The owner may come back from approving the key in the browser.
         controller.checkAcoustId()
+        // The owner may come back from Android's page for the permission.
+        updates?.reload()
         // The tile's line needs no counts, and counting takes long in a large library.
         if (place == null) shownDetails?.reloadTile() else shownDetails?.reload()
     }
@@ -110,7 +116,8 @@ fun SettingsRoute(
         remember(context) {
             { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         }
-    val shown = state ?: return
+    val updateState = updates?.state?.collectAsState()?.value
+    val shown = state?.copy(updates = updateState) ?: return
     val actions =
         PageActions(
             bar = controller::setOnBar,
@@ -151,6 +158,11 @@ fun SettingsRoute(
             cleanUp = onCleanUp,
             newsWanted = controller::setNewsWanted,
             whatIsNew = onWhatIsNew,
+            updatesWanted =
+                updateSwitch(context, updateState?.allowed != false) { updates?.setWanted(it) },
+            lookForUpdates = { updates?.look() },
+            installUpdate = { updates?.install() },
+            allowUpdates = { openInstallPermission(context) },
         )
     val search = controller.search
     if (place == null) {

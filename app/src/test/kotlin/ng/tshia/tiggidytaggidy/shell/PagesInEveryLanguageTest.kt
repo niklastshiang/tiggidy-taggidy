@@ -139,12 +139,12 @@ class PagesInEveryLanguageTest {
                 }
             },
             { SettingsPage(SettingsPlace.ABOUT, everySetting(), PageActions(), onBack = {}) },
-            { about(UpdateState(checkedAt = 1_800_000_000_000L)) },
+            { About(UpdateState(checkedAt = 1_800_000_000_000L)) },
             {
                 val by = UpdateState(wanted = true, checkedAt = 1L, comesByItself = true)
-                about(by.copy(found = releaseOf("15.1")))
+                About(by.copy(found = releaseOf("15.1")))
             },
-            { about(UpdateState(wanted = true, allowed = false, found = releaseOf("15.1"))) },
+            { About(UpdateState(wanted = true, allowed = false, found = releaseOf("15.1"))) },
             {
                 Column {
                     val states =
@@ -178,7 +178,7 @@ class PagesInEveryLanguageTest {
         )
 
     @Composable
-    private fun about(updates: UpdateState) =
+    private fun About(updates: UpdateState) =
         SettingsPage(
             SettingsPlace.ABOUT,
             everySetting().copy(updates = updates),
