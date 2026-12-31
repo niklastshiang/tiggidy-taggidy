@@ -74,6 +74,8 @@ class ListSources(
     val unseen: () -> Set<Uri> = { emptySet() },
     /** Where the texts the owner pasted stand; none by default (SPEC-own-lyrics 12). */
     val ownTexts: () -> Map<Uri, OwnTextState> = { emptyMap() },
+    /** Is told how many songs meet the bar, of how many (SPEC-wrap-up 6). */
+    val keepShare: (done: Int, total: Int) -> Unit = { _, _ -> },
 )
 
 /**
@@ -599,6 +601,7 @@ class ListController(
                     ownTexts = sources.ownTexts(),
                 ),
             )
+        guarded { sources.keepShare(state.complete, state.total) }
         // Only what the list holds: a song counts once it is read, and no more once it is gone.
         val listed = songs.mapTo(HashSet()) { it.uri }
         look.update { it.copy(visit = it.visit intersect listed) }

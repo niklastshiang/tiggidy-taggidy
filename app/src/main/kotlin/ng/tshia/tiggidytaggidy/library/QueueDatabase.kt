@@ -42,7 +42,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * (duplicates-2) the tables `sound_print`, `kept_duplicates` and `trashed` (SPEC-duplicates),
  * version 28 (lyrics-25, lyrics-27) the `owners_lyrics` table: the texts the owner pasted
  * (SPEC-own-lyrics); the songs LRCLIB had nothing for are due once more, for it is asked more
- * broadly now (SPEC-lyrics-wider-search 7).
+ * broadly now (SPEC-lyrics-wider-search 7), version 29 (library-100) the `wrap_counts` and
+ * `wrap_share` tables: what the app improved per day, and how many songs met the bar on a day
+ * ([WrapCounts], SPEC-wrap-up 3 to 6).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -92,6 +94,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createRestore(db)
         createDuplicates(db)
         createOwnersLyrics(db)
+        WrapCounts.create(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -182,6 +185,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             createOwnersLyrics(db)
             askOnceMore(db)
         }
+        if (oldVersion < 29) WrapCounts.create(db)
     }
 
     /**
@@ -746,7 +750,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 28
+        private const val VERSION = 29
 
         @Volatile private var shared: QueueDatabase? = null
 

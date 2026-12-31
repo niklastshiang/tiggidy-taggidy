@@ -94,6 +94,8 @@ import ng.tshia.tiggidytaggidy.shell.studio.StudioCard
 import ng.tshia.tiggidytaggidy.shell.studio.StudioSheet
 import ng.tshia.tiggidytaggidy.shell.studio.StudioTaps
 import ng.tshia.tiggidytaggidy.shell.studio.StudioView
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpCard
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the title, the
@@ -147,6 +149,8 @@ fun ListScreen(
     duplicates: DuplicatesOffer = DuplicatesOffer(),
     /** The view behind the status card (SPEC-studio-view); null: the card opens nothing. */
     studio: StudioView? = null,
+    /** The card of the Wrap-Up, from 21 June to 5 July (SPEC-wrap-up 14). */
+    wrapUp: WrapUpOffer? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     // The dialog is open while there is a tap; five of them on its button wake the Easter egg.
@@ -275,6 +279,7 @@ fun ListScreen(
                             state.ownersNote != null,
                             state.showsSuggestionsCard,
                             suggestions && duplicates.songs > 0,
+                            !suggestions && wrapUp != null,
                             state.emptyReason != null,
                             state.progress != null,
                             statusCard != null && statusCard !is StatusCardState.Done,
@@ -397,6 +402,7 @@ fun ListScreen(
                                 )
                             }
                             if (!suggestions) {
+                                wrapUp?.let { WrapUpCard(it) }
                                 state.emptyReason?.let { EmptyText(it, state.emptyBlockedBy) }
                             }
                             // Without a status card the progress card keeps its old place.

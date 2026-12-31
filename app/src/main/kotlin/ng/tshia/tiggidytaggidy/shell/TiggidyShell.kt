@@ -110,6 +110,8 @@ fun TiggidyShell(
     /** The songs that are there twice, and the files of one of them (SPEC-duplicates 13, 14). */
     duplicates: @Composable (onTop: Boolean) -> Unit = {},
     whichStays: @Composable (Destination.WhichStays, onTop: Boolean) -> Unit = { _, _ -> },
+    /** The pages of the Wrap-Up, over the whole screen (SPEC-wrap-up). */
+    wrapUp: @Composable (onTop: Boolean) -> Unit = {},
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -199,6 +201,7 @@ fun TiggidyShell(
                         Destination.CleanUp -> cleanUp(onTop)
                         Destination.Duplicates -> duplicates(onTop)
                         is Destination.WhichStays -> whichStays(destination, onTop)
+                        Destination.WrapUp -> wrapUp(onTop)
                         Destination.Licences -> licences()
                         is Destination.Licence -> licence(destination)
                     }
@@ -223,7 +226,13 @@ private fun Screens(
         for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
             key(keys[index]) {
                 val onTop = index == entries.lastIndex
-                Layer(motion, flights, onTop, underStatusBar = entries[index] is Destination.Song) {
+                val room =
+                    when (entries[index]) {
+                        is Destination.Song -> LayerRoom.BETWEEN_THE_SIDES
+                        Destination.WrapUp -> LayerRoom.WHOLE_SCREEN
+                        else -> LayerRoom.SAFE_AREA
+                    }
+                Layer(motion, flights, onTop, room) {
                     states.SaveableStateProvider(keys[index]) {
                         screen(entries[index], onTop)
                     }
@@ -239,32 +248,41 @@ private fun Screens(
     }
 }
 
+/** How far a screen reaches; what it does not keep clear of here it deals with itself. */
+private enum class LayerRoom {
+    SAFE_AREA,
+
+    /** A song's cover reaches under the status bar, and its colours down to the screen's edge. */
+    BETWEEN_THE_SIDES,
+
+    /** The pages of the Wrap-Up have grounds of their own on every side. */
+    WHOLE_SCREEN,
+}
+
 /**
- * One screen of the stack inside the safe area. The modifier chain is the same for the screen on
- * top and the one below it, except for the semantics of the one below (it is swapped when the
- * screens change roles, never during a gesture): the layer ([onTop] picks its motion), the draw
- * that skips a hidden screen and paints the scrim over a previous one, the background and the input
- * block. The screen below is never interactive and cleared from the semantics tree; the one on top
- * gets no input while a back is running.
+ * One screen of the stack in its [room]. The modifier chain is the same for the screen on top and
+ * the one below it, except for the semantics of the one below (it is swapped when the screens
+ * change roles, never during a gesture): the layer ([onTop] picks its motion), the draw that skips
+ * a hidden screen and paints the scrim over a previous one, the background and the input block. The
+ * screen below is never interactive and cleared from the semantics tree; the one on top gets no
+ * input while a back is running.
  */
 @Composable
 private fun Layer(
     motion: BackMotion,
     flights: List<Flight<*, *>>,
     onTop: Boolean,
-    underStatusBar: Boolean,
+    room: LayerRoom,
     content: @Composable () -> Unit,
 ) {
-    // A song's cover reaches under the status bar, and its own colours down to the screen's edge:
-    // that screen gets the top and bottom insets to deal with itself, every other screen stays
-    // inside the safe area.
     val safe =
-        if (underStatusBar) {
-            Modifier.windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-            )
-        } else {
-            Modifier.safeDrawingPadding()
+        when (room) {
+            LayerRoom.WHOLE_SCREEN -> Modifier
+            LayerRoom.BETWEEN_THE_SIDES ->
+                Modifier.windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                )
+            LayerRoom.SAFE_AREA -> Modifier.safeDrawingPadding()
         }
     val running by remember(motion) { derivedStateOf { motion.running } }
     Box(

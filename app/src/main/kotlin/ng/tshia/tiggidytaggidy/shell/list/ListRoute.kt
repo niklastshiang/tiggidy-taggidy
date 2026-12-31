@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.shell.status.WatchPlugAndNetwork
 import ng.tshia.tiggidytaggidy.shell.status.WatchWhileStarted
 import ng.tshia.tiggidytaggidy.shell.studio.StudioController
 import ng.tshia.tiggidytaggidy.shell.studio.rememberStudioView
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
 /**
  * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
@@ -44,6 +45,8 @@ fun ListRoute(
     /** Reads the view behind the status card; null: there is none. */
     studio: StudioController? = null,
     onOpenRunning: () -> Unit = {},
+    /** The card of the Wrap-Up above the songs; null: there is none. */
+    wrapUp: WrapUpOffer? = null,
 ) {
     val context = LocalContext.current
     val dialog =
@@ -110,6 +113,7 @@ fun ListRoute(
             statusCard = statusCard,
             duplicates = duplicates,
             studio = studioView,
+            wrapUp = wrapUp,
         )
     }
 }

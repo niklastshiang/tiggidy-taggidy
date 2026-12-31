@@ -377,7 +377,8 @@ class UndoTaker(
         } catch (e: Exception) {
             Log.w(TAG, "the .lrc of ${song.uri} could not be taken back: $e")
         }
-        drop(step)
+        steps.deleteUndone(step.id)
+        step.part?.let(parts::delete)
     }
 
     /**

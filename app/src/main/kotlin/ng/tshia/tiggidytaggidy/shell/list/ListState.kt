@@ -181,6 +181,9 @@ data class ListState(
     val arrived: Set<Uri> = emptySet(),
     /** The songs with a suggestion, newest first, whatever the filter and the folds say. */
     val suggested: List<SongRow> = emptyList(),
+    /** How many songs meet the bar, of how many (SPEC-wrap-up 6). */
+    val complete: Int = 0,
+    val total: Int = 0,
     /** The place Suggestions is shown instead of the songs (SPEC-settings-tiles 12). */
     val onlySuggestions: Boolean = false,
     /** "Accept all": the run, its question and what the last tap came to (SPEC-suggestions 10). */

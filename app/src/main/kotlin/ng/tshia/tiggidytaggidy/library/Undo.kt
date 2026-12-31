@@ -243,6 +243,12 @@ class UndoSteps(
         return db.writableDatabase.transaction {
             insertOrThrow(TABLE, null, row).also {
                 alongside?.invoke(this)
+                WrapCounts.change(
+                    this,
+                    row.getAsLong("created_at"),
+                    workOf(ChangeRecord.parse(changes)),
+                    1,
+                )
                 // The highest run a step ever carried, not the latest step's: a run that keeps
                 // its own number is not made the older one by a write of the job that was at work
                 // before it began.
@@ -263,9 +269,17 @@ class UndoSteps(
         db.writableDatabase.transaction {
             if (item != null) {
                 val current =
-                    rawQuery("SELECT changes FROM $TABLE WHERE id = ?", arrayOf(id.toString()))
-                        .use { if (it.moveToFirst()) it.getString(0) else null }
-                ChangeRecord.parse(current)?.let { row.put("changes", it.with(item).toJson()) }
+                    rawQuery(
+                            "SELECT changes, created_at FROM $TABLE WHERE id = ?",
+                            arrayOf(id.toString()),
+                        )
+                        .use { if (it.moveToFirst()) it.getString(0) to it.getLong(1) else null }
+                ChangeRecord.parse(current?.first)?.let { before ->
+                    val after = before.with(item)
+                    row.put("changes", after.toJson())
+                    val added = workOf(after) - workOf(before)
+                    WrapCounts.change(this, checkNotNull(current).second, added, 1)
+                }
             }
             update(TABLE, row, "id = ?", arrayOf(id.toString()))
         }
@@ -327,6 +341,14 @@ class UndoSteps(
     /** Deletes the step [id]. */
     fun delete(id: Long) {
         db.writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
+    }
+
+    /** Deletes the step [id], whose undo went through: the Wrap-Up counts it no more. */
+    fun deleteUndone(id: Long) {
+        db.writableDatabase.transaction {
+            WrapCounts.undone(this, id)
+            delete(TABLE, "id = ?", arrayOf(id.toString()))
+        }
     }
 
     /**

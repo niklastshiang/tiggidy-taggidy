@@ -3,19 +3,28 @@ package ng.tshia.tiggidytaggidy
 import android.net.Uri
 import androidx.work.WorkManager
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.backup.RestoreStep
 import ng.tshia.tiggidytaggidy.backup.RestoreSteps
 import ng.tshia.tiggidytaggidy.backup.StepKind
+import ng.tshia.tiggidytaggidy.library.ChangeItem
+import ng.tshia.tiggidytaggidy.library.ChangeRecord
+import ng.tshia.tiggidytaggidy.library.ChangeValue
+import ng.tshia.tiggidytaggidy.library.ChangedItem
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.WrapCounts
+import ng.tshia.tiggidytaggidy.library.WrapKind
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -173,5 +182,38 @@ class TiggidyAppTest {
         assertEquals(emptyList<String>(), folder.list().orEmpty().toList())
         // And again: nothing to do.
         runBlocking { restoreInterruptedWrites(app) }
+    }
+
+    @Test
+    fun theStartAsksForTheJobOfTheWrapUpAndCountsWhatWasImprovedBefore() {
+        // SPEC-wrap-up 5 and 15.
+        runBlocking { app.catchUpJob.join() }
+        val db = QueueDatabase.shared(app)
+        val cover = ChangedItem(ChangeItem.COVER, null, ChangeValue.Text("x"))
+        UndoSteps(db)
+            .add(
+                Uri.parse("content://media/external/audio/media/1"),
+                null,
+                null,
+                changes = ChangeRecord(listOf(cover)).toJson(),
+            )
+        db.writableDatabase.apply {
+            execSQL("DROP TABLE wrap_counts")
+            execSQL("DROP TABLE wrap_share")
+            WrapCounts.create(this)
+        }
+        app.onCreate()
+        runBlocking {
+            app.catchUpJob.join()
+            app.modelsJob.join()
+        }
+        val today = LocalDate.now()
+        assertEquals(
+            mapOf(WrapKind.COVER to 1),
+            WrapCounts(db).between(today.minusDays(1), today.plusDays(2)),
+        )
+        val jobs =
+            WorkManager.getInstance(app).getWorkInfosForUniqueWork(WrapUpScheduler.WORK).get()
+        assertEquals(1, jobs.size)
     }
 }

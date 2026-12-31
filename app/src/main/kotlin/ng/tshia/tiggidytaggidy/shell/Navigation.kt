@@ -41,6 +41,9 @@ sealed interface Destination {
     /** Which file of a song stays: the group the file at [uri] is in (SPEC-duplicates 14). */
     data class WhichStays(val uri: Uri) : Destination
 
+    /** The pages of the Wrap-Up (SPEC-wrap-up). */
+    data object WrapUp : Destination
+
     /** The clean-up of every song's lyrics (SPEC-lyrics-cleanup 12). */
     data object CleanUp : Destination
 
@@ -123,6 +126,7 @@ class Navigator(start: List<Destination>) {
         private const val CLEAN_UP = "clean-up"
         private const val DUPLICATES = "duplicates"
         private const val WHICH_STAYS = "which-stays:"
+        private const val WRAP_UP = "wrap-up"
         private const val LICENCES = "licences"
         private const val LICENCE = "licence:"
 
@@ -136,6 +140,7 @@ class Navigator(start: List<Destination>) {
                 is Destination.Song -> SONG + destination.uri
                 is Destination.Assign -> ASSIGN + destination.uri
                 is Destination.OwnText -> OWN_TEXT + destination.uri
+                Destination.WrapUp -> WRAP_UP
                 Destination.CleanUp -> CLEAN_UP
                 Destination.Duplicates -> DUPLICATES
                 is Destination.WhichStays -> WHICH_STAYS + destination.uri
@@ -153,6 +158,7 @@ class Navigator(start: List<Destination>) {
                 text.startsWith(ASSIGN) -> Destination.Assign(text.removePrefix(ASSIGN).toUri())
                 text.startsWith(OWN_TEXT) ->
                     Destination.OwnText(text.removePrefix(OWN_TEXT).toUri())
+                text == WRAP_UP -> Destination.WrapUp
                 text == CLEAN_UP -> Destination.CleanUp
                 text == DUPLICATES -> Destination.Duplicates
                 text.startsWith(WHICH_STAYS) ->
