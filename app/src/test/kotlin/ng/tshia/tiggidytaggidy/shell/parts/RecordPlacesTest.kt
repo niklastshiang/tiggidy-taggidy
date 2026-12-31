@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,8 +115,9 @@ class RecordPlacesTest {
     @Test
     fun theFingerTurnsTheRecordOfThePull() {
         var pulled by mutableFloatStateOf(1f)
+        lateinit var pull: PullToRefreshState
         show({ MaterialTheme.colorScheme.onPrimaryContainer }) {
-            val pull = rememberPullToRefreshState()
+            pull = rememberPullToRefreshState()
             LaunchedEffect(pulled) { pull.snapTo(pulled) }
             // The sign comes down from its place: without room below it would be cut off.
             Box(Modifier.fillMaxSize()) { PullSign(pull, pulled = false, Modifier) }
@@ -123,7 +125,10 @@ class RecordPlacesTest {
         val before = pullRecord()
         before.assertRecord(RecordLook.LARGE)
         pulled += 1 / 8f
+        // With the clock in the test's hands the new value reaches the screen only after this.
+        compose.waitForIdle()
         compose.mainClock.advanceTimeBy(FRAMES)
+        assertEquals("the pull went on", pulled, pull.distanceFraction, 0.001f)
         val turned = pullRecord().groove(RecordLook.LARGE) - before.groove(RecordLook.LARGE)
         assertEquals(45f, (turned + 180) % 180, 4f)
     }
