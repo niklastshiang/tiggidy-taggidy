@@ -38,3 +38,21 @@ Confirmed by the owner on 2026-12-31 ("A: Schlicht" on a card), with the drawing
 Red before the record existed: all eight tests of `RecordTest` and `RecordPlacesTest`, each because the picture was no record (CI, 2026-12-31), and nothing else of 5,665.
 `theFingerTurnsTheRecordOfThePull` came with rule 6. It was red without the turn, but not only for the missing turn: the test had not let the longer pull reach the screen (found when it stayed red with the turn, 2026-12-31). It now checks first that the pull went on; the repaired test was not seen red without the turn.
 `letGoFarBeyondThePointTheRecordGoesOnWithoutAJump` was red for the jump itself: after a pull of 1.6 the record turned back by up to 45 degrees a picture, 185 in all, within ten pictures (CI, 2026-12-31).
+
+## The release
+
+- [ ] **app-shell-295**: the release number 15.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "5" put in from the badge of release 5, scaled, because the
+  service that draws them cannot be reached from the cloud; the coverage is that of release 12.0). The tests of the news were pushed alone first, to be seen red.
+- [x] The title, the owner's choice (2026-12-31): "Your year on record" / "Dein Jahr auf Platte".
+- [ ] His yes to the notes' first paragraph (proposed 2026-12-31).
+- [x] Versions (ADR 0003, 2026-12-31): nothing updated.
+- [ ] **app-shell-296**: songs of a single month stay one month when the next begins (rule 17; found in the review, would have shown on 1 January). Test first.
+- [x] A review of the code since 14.0 by a fresh context (2026-12-31, read and not run on a phone): no crash, no loss of data, nothing that holds the release up. Mended: app-shell-296.
+- [ ] Found there and left for later: the screen can switch off while the pages go on by themselves; an undo that was finished by the repair after a killed process stays in the count, and
+  one made after travelling to another time zone can be taken off the wrong day; a failed read on 21 June costs that year's notification (the cards still come); sharing the same picture
+  twice within a moment writes over the file the first app may still read.
+- [x] A review of the documents by a fresh context (2026-12-31): 13 findings, mended here; the dates in `CLAUDE.md` are the owner's to change.
+- [ ] The usage of 2026-12-31 on the computers that worked on it (`scripts/ai_usage.py --record`); then the figure on "About".
+- [ ] PR 54 on `main` and seen on the phone; then "Tried" in the notes and the README once more, and DRAFT out of the notes.
+- [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2026-12-31).
+- [ ] After the owner published it: the merged branches.

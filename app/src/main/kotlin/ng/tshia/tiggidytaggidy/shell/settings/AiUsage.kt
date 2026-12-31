@@ -17,5 +17,5 @@ internal object AiUsage {
     val UNTIL: LocalDate = LocalDate.of(2026, 12, 30)
 
     /** The release this figure is brought up to date for; its work is counted up to [UNTIL]. */
-    const val LAST_RELEASE = 14
+    const val LAST_RELEASE = 15
 }

@@ -1834,6 +1834,15 @@
     <string name="news_14_0_4_text">Ogni spessore del testo ora mostra il suo aspetto, e “Spesso” è più spesso.</string>
     <string name="news_14_0_5_title">Basta indovinelli</string>
     <string name="news_14_0_5_text">Le attese ora sono in ore o giorni, non in mille minuti. E durante una breve pausa l’app dice quando riprende.</string>
+    <string name="news_15_0_catcher">Il tuo anno su disco</string>
+    <string name="news_15_0_1_title">La tua raccolta ha il suo Wrap-Up</string>
+    <string name="news_15_0_1_text">Il 21 giugno l’app guarda indietro: i tuoi brani nuovi, i tuoi headliner, il tuo sound e il tuo tempo, pagina per pagina.</string>
+    <string name="news_15_0_2_title">Dai subito un’occhiata</string>
+    <string name="news_15_0_2_text">Il risultato provvisorio è in “Registro”, appena c’è abbastanza da raccontare. Tocca “Guarda a che punto è”.</string>
+    <string name="news_15_0_3_title">Fatto per vantarsi</string>
+    <string name="news_15_0_3_text">Ogni pagina può diventare un’immagine per la tua storia o il tuo feed: tocca “Condividi immagine”. L’app da sola non invia nulla.</string>
+    <string name="news_15_0_4_title">Gira che è un piacere</string>
+    <string name="news_15_0_4_text">Quando l’app deve pensare un attimo, ora gira un disco. Se trascini i brani verso il basso, lo giri tu.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>
