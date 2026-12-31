@@ -151,3 +151,8 @@ numbers are invented.
 
 Drawn by Claude on 2026-12-29 (`SPEC-song-status.md`), **approved by the owner the same day** ("Ja, so bauen"). `song-status-list.png` shows the list before and
 after, `song-status-quality.png` the marks and the quality card before and after the measurement. Songs and artists are invented.
+
+## Release 16: the app updates itself (`release16/`)
+
+`auto-update.png` for `SPEC-auto-update.md`: the card above the songs, the page "About" with the section "Updates", and the card of a newer version. Approved by
+the owner on 2026-12-31 ("So bauen, für v16"). Every text is a first wording.
