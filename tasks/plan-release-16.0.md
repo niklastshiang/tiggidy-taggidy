@@ -9,7 +9,7 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 - [x] **app-shell-300**: GitHub's answer is read and distrusted: `readRelease`, `UpdateLook`, `UpdateStore`. Accept: every row of the spec's first source table and every check of `readRelease` has a test.
 - [x] **app-shell-301**: download, check, hand over: `UpdateRun`, `apkFault`, `PlatformInstaller`, `InstallAnswer`. Accept: nothing reaches the installer that fails one check; the gate of rule 3 and 5; rule 6.
 - [x] **app-shell-302**: the daily job, "Install now", the start of the process, and the build switch with the overlay manifest. Accept: only the owner's tap starts or ends the job; the store's build has no permission, receiver or job.
-- [ ] Checkpoint: the core of it green in CI.
+- [x] Checkpoint: the core of it green in CI.
 - [x] **app-shell-303**: the page "About", the settings' search, the card above the songs, in eleven languages. Accept: as drawn; every state of the spec has its text.
 - [x] **app-shell-304**: `scripts/release.py` and `scripts/emulator.sh` check the permissions of the two builds; the README.
 - [ ] Checkpoint: a review of the code and of the security, the pull request green.
