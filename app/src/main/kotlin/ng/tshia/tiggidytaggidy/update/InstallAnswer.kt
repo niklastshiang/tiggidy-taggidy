@@ -59,4 +59,9 @@ class InstallAnswer(
     private fun leaveAlone() {
         store.leftAlone = store.found?.number?.versionCode ?: return
     }
+
+    companion object {
+        /** The extra that names the version code an answer is about. */
+        const val VERSION = "ng.tshia.tiggidytaggidy.update.VERSION"
+    }
 }

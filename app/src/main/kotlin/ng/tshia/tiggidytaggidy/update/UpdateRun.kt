@@ -71,6 +71,8 @@ class UpdateWorld(
     val writing: () -> Boolean,
     /** Why an APK is not the announced one of this app; null: it is. */
     val fault: (File, Release) -> String?,
+    /** Whether Android has no room for this many bytes. */
+    val full: (Long) -> Boolean,
 )
 
 /** How a run ended for the job around it. */

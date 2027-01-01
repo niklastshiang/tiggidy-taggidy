@@ -51,6 +51,7 @@ class UpdateWiringTest {
             .setAction(InstallAnswerReceiver.ACTION)
             .putExtra(PackageInstaller.EXTRA_STATUS, status)
             .putExtra(Intent.EXTRA_INTENT, question)
+            .putExtra(InstallAnswer.VERSION, 999_000)
 
     private fun shown(): Notification? =
         manager.activeNotifications.singleOrNull { it.id == UpdateNotifier.ID }?.notification
@@ -130,6 +131,18 @@ class UpdateWiringTest {
         InstallAnswerReceiver().onReceive(app, answer(PackageInstaller.STATUS_PENDING_USER_ACTION))
         assertNull(shown())
         assertEquals(999_000, store.leftAlone)
+    }
+
+    @Test
+    fun everyVersionHasAnAnswerOfItsOwnThatNamesIt() {
+        val first = answerSender(app, releaseOf("998.0"))
+        val second = answerSender(app, releaseOf("999.0"))
+        for ((sender, code) in listOf(first to 998_000, second to 999_000)) {
+            sender.sendIntent(app, 0, null, null, null)
+            shadowOf(app.mainLooper).idle()
+            val sent = shadowOf(app).broadcastIntents.last()
+            assertEquals(code, sent.getIntExtra(InstallAnswer.VERSION, 0))
+        }
     }
 
     @Test

@@ -5,7 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
+import android.os.storage.StorageManager
+import android.util.Log
 import java.io.File
+import java.io.IOException
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.RunProgress
@@ -45,6 +48,16 @@ internal fun updateBusy(context: Context): Boolean =
         ActiveWrites.PROCESS.anyGoingOn() ||
         acceptAllAtWork(context)
 
+/** Whether Android could not make room for [bytes], caches it may delete counted in. */
+internal fun noRoomFor(context: Context, bytes: Long): Boolean =
+    try {
+        val storage = context.getSystemService(StorageManager::class.java)
+        storage.getAllocatableBytes(StorageManager.UUID_DEFAULT) < bytes
+    } catch (e: IOException) {
+        Log.w(TAG, "the free space cannot be read: $e")
+        false
+    }
+
 /** The updater's run on the real app. */
 fun updateRun(context: Context): UpdateRun {
     val app = context.applicationContext
@@ -53,12 +66,13 @@ fun updateRun(context: Context): UpdateRun {
         updateLook(app),
         updateFolder(app),
         HttpModelSource(userAgent()),
-        PlatformInstaller(app) { answerSender(app) },
+        PlatformInstaller(app) { release -> answerSender(app, release) },
         UpdateWorld(
             allowed = { mayInstall(app) },
             busy = { updateBusy(app) },
             writing = { ActiveWrites.PROCESS.anyGoingOn() },
             fault = { file, release -> apkFault(app, file, release) },
+            full = { bytes -> noRoomFor(app, bytes) },
         ),
         UpdateProgress.shared,
         System::currentTimeMillis,
@@ -69,7 +83,7 @@ fun updateRun(context: Context): UpdateRun {
  * Where Android's answer goes. It is mutable because the installer writes the answer into it, and
  * names the receiver, which no other app can reach.
  */
-private fun answerSender(context: Context): IntentSender =
+internal fun answerSender(context: Context, release: Release): IntentSender =
     PendingIntent.getBroadcast(
             context,
             0,
