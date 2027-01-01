@@ -26,7 +26,7 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 
 Reported by the owner on 2027-01-01. Goes into 16.0 if it is on `main` in time, else into 16.1.
 
-- [x] **app-shell-360**: the sheet opens to its place and stays there, the song in hand keeps its height, a gap between two songs lasts up to five seconds. Accept: the first reading and the next song move nothing; opening shows no old song.
+- [x] **app-shell-362**: the sheet opens to its place and stays there, the song in hand keeps its height, a gap between two songs lasts up to five seconds. Accept: the first reading and the next song move nothing; opening shows no old song.
 - [ ] On the phone: step 7 of the spec.
 
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
