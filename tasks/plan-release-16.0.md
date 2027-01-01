@@ -70,4 +70,4 @@ spec, the tests seen red, the code.
 
 - [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
 - [x] **pipeline-62**: the timing and the hearing stood back (rule 4); taken out again before the release, because a song then took about twice as long on the phone.
-- [ ] On the phone: what the spec lists.
+- [x] On the phone: measured on the Pixel 6 with short lists; a large list is open (the spec's last section).

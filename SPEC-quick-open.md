@@ -4,11 +4,11 @@ Status: reported by the owner on 2027-01-01: "Manchmal, wenn die App einen Song 
 lang zum Laden und dann ist der Bildschirm weiß, bitte beheben". Changes `app-shell` (`SPEC-app-shell.md`, *The list*) and `pipeline`
 (`SPEC-pipeline.md`, *The service's loop*). No new text, no new setting, no new dependency. What is marked *Claude's choice* is for his eyes.
 
-## What was wrong (read in the code; the times are not measured on a phone)
+## What was wrong (read in the code; the times on a phone are at the end)
 
 - **White:** `ListRoute` drew nothing until the first state of the list was built. Until then only the ground was there, which is nearly white in the
   light colours.
-- **Slow (not solved):** the two networks of the timing run one thread on each of the faster cores (`SPEC-lyrics-speed.md` 7 and 8), with the same priority as
+- **Slow (the likely cause, not solved):** the two networks of the timing run one thread on each of the faster cores (`SPEC-lyrics-speed.md` 7 and 8), with the same priority as
   everything else in the app. Building the list reads every song and its memories, on threads of that same priority and, with the app open, on the
   same cores.
 
@@ -22,10 +22,9 @@ lang zum Laden und dann ist der Bildschirm weiß, bitte beheben". Changes `app-s
    branches the same day: most likely the frames took the cores from the list (CI, 2027-01-01; the phone is not measured).
 3. **"Start now" is a picture until then:** its question needs the list. It is seen in its place, is not enabled and is hidden from a screen reader.
 4. **Taken out again before 16.0: the timing does not stand back.** While a song was timed or heard, its threads had Android's background priority
-   (niceness 10). On the Pixel 6, left alone, a step of the timing then took 8.3 to 8.9 s against 3.6 to 4.2 s with 15.0, and CPU 4 ran at 910 of
-   2253 MHz (2027-01-01; two different songs). Why is not known: Android 17's own `androidSetThreadPriority` sets only the niceness and moves the
-   thread to no other group (`libutils/Threads.cpp`, `android17-release`, read 2027-01-01). Whoever tries it again measures the time of one song with
-   the phone left alone first.
+   (niceness 10). On the Pixel 6, left alone, one song then took more than twice as long (below): the cores stayed at a low clock. The thread's
+   groups were the same with and without it (`cpuset:/foreground`, `cpu:/`), so the clock most likely follows the niceness. Without the rule the
+   notification opens the app no more slowly. Whoever tries it again measures the time of one song with the phone left alone first.
 
 ## Who can start it (CLAUDE.md, "Triggers")
 
@@ -35,8 +34,26 @@ Nothing new reacts to a change of state: rule 1 is what is drawn while the list 
 
 - `ListRouteTest`: 1 to 3, with a list whose first build is held back. `RecordPlacesTest`: the record of 2 stands still (not seen red).
 
-## On the phone (open)
+## On the phone (Pixel 6, debug builds, 2027-01-01)
 
-- [ ] While a song is timed, with the app swiped away: tap the notification. The title and the bar are there at once; how long until the songs are
-      there, before and after the change.
-- [ ] The time of one song with the phone left alone, before and after: no longer than before.
+One song of 203 s, screen off, on the cable, battery full, one run each:
+
+| Build | Time | Niceness | CPU 4, mostly |
+|---|---|---|---|
+| 15.0 | 5:03 min | not noted | not noted |
+| 16.0 with rule 4 | 11:13 min | 10 | 910 to 1024 MHz |
+| 16.0 without rule 4 | 5:12 min | 0 | 2253 MHz |
+
+Both runs of 16.0 began at 33 to 34 °C and were not throttled (thermal status 0).
+
+The notification tapped while a song is timed, three tries each, seconds until the title / the songs:
+
+| Build | 1 | 2 | 3 |
+|---|---|---|---|
+| 15.0 (nearly white before) | 0.99 / 0.99 | 0.87 / 0.87 | 0.86 / 0.86 |
+| 16.0 with rule 4 | 0.31 / 0.66 | 0.71 / 0.98 | 0.33 / 0.57 |
+| 16.0 without rule 4 | 0.58 / 0.58 | 0.39 / 0.60 | 0.33 / 0.58 |
+
+The lists were short (at most 11 songs) and not equally long.
+
+- [ ] The same with a large list: not measured.
