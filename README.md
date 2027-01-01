@@ -289,7 +289,7 @@ Read this before you install it.
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Covers on COV (browser)" |
 | Hugging Face | the download of the lyrics' alignment model (MMS) | once, after you agree |
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
-| GitHub (this repository) | which release is the newest, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Install now" (from release 16.0 on) |
+| GitHub (this repository) | which release is the newest, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Install now" (from release 16.0 on; from 16.1 on "Download", and a small file with what the release brings) |
 
 <details>
 <summary><b>Known in release 15.0</b>: smaller things that are not fixed yet</summary>

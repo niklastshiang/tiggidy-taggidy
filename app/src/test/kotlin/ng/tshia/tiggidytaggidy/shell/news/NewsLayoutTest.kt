@@ -82,7 +82,7 @@ class NewsLayoutTest {
         assertTrue("tick above the button: $tick, $button", tick.bottom <= button.top)
         // The tabs scroll too, sideways.
         compose.onNode(hasScrollAction() and scrollsDown).performSemanticsAction(
-            SemanticsActions.ScrollBy
+            SemanticsActions.ScrollBy,
         ) {
             assertTrue(it(0f, 1_000_000f))
         }
