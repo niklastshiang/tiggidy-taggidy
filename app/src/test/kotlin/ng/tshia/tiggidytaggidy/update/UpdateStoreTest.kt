@@ -47,6 +47,17 @@ class UpdateStoreTest {
     }
 
     @Test
+    fun aMissedRunIsNotedUntilTheSwitchIsTurnedEitherWay() {
+        assertFalse(store().missed)
+        for (on in listOf(true, false)) {
+            store().missed = true
+            assertTrue(store().missed)
+            store().wanted = on
+            assertFalse("$on", store().missed)
+        }
+    }
+
+    @Test
     fun aFoundReleaseIsKeptWithTheTimeOfTheAnswer() {
         store().checked(7L, releaseOf("14.1"))
         assertEquals(releaseOf("14.1"), store().found)

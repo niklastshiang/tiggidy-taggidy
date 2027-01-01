@@ -28,6 +28,9 @@ interface UpdateJobs {
     /** The daily job is there exactly while the switch is on ([wanted]). */
     fun follow(wanted: Boolean)
 
+    /** The daily job begins anew and runs as soon as it may, whenever its last run was. */
+    fun again()
+
     /** "Install now" was tapped. */
     fun now()
 }
@@ -52,6 +55,8 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
                 .build()
         workManager.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
     }
+
+    override fun again() = follow(true)
 
     override fun now() {
         val request =

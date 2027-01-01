@@ -85,6 +85,11 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         get() = prefs.getInt(LEFT_ALONE, 0)
         set(value) = prefs.edit { putInt(LEFT_ALONE, value) }
 
+    /** A run by itself found something newer and ended because Android's permission was missing. */
+    var missed: Boolean
+        get() = false
+        set(_) = Unit
+
     /** GitHub answered at [at]: [release] is newer than the app, null: nothing is. */
     fun checked(at: Long, release: Release?) = prefs.edit {
         putLong(CHECKED, at)

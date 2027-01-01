@@ -41,6 +41,10 @@ class UpdateControllerTest {
                 asked += "follow $wanted"
             }
 
+            override fun again() {
+                asked += "again"
+            }
+
             override fun now() {
                 asked += "now"
             }
@@ -135,6 +139,33 @@ class UpdateControllerTest {
         store.leftAlone = 14_001
         controller.reload()
         assertFalse(state.comesByItself)
+    }
+
+    @Test
+    fun theDailyJobBeginsAnewOnceWhenThePermissionItMissedIsThere() {
+        allowed = false
+        controller.setWanted(true)
+        store.missed = true
+        controller.reload()
+        assertEquals("still not allowed", listOf("follow true"), asked)
+        allowed = true
+        controller.reload()
+        assertEquals(listOf("follow true", "again"), asked)
+        controller.reload()
+        assertEquals("once", listOf("follow true", "again"), asked)
+    }
+
+    @Test
+    fun thePermissionAloneBeginsNoJob() {
+        allowed = false
+        controller.setWanted(true)
+        allowed = true
+        controller.reload()
+        assertEquals("no run missed it", listOf("follow true"), asked)
+        controller.setWanted(false)
+        store.missed = true
+        controller.reload()
+        assertEquals("the switch is off", listOf("follow true", "follow false"), asked)
     }
 
     @Test
