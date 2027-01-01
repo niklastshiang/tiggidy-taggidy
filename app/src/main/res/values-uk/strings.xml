@@ -1948,7 +1948,7 @@
     <string name="news_15_0_4_text">Коли застосунку треба трохи подумати, тепер крутиться платівка. Потягни пісні вниз, і крутитимеш її ти.</string>
     <string name="news_16_0_catcher">Останнє оновлення вручну</string>
     <string name="news_16_0_1_title">Оновлення без твоєї участі</string>
-    <string name="news_16_0_1_text">Увімкни «Установлювати оновлення самостійно» у налаштуваннях, у розділі «Про застосунок». Тоді нові версії надходитимуть через Wi-Fi під час заряджання, ніколи, поки ти користуєшся застосунком.</string>
+    <string name="news_16_0_1_text">Увімкни «Установлювати оновлення самостійно» у налаштуваннях, у розділі «Про застосунок». Тоді нові версії надходитимуть через Wi-Fi під час заряджання, але не тоді, коли ти користуєшся застосунком.</string>
     <string name="news_16_0_2_title">Не хочеш чекати?</string>
     <string name="news_16_0_2_text">«Шукати оновлення зараз» покаже, чи є щось нове, а «Установити зараз» одразу його завантажить.</string>
     <string name="news_16_0_3_title">А ти знаєш?</string>
@@ -2195,7 +2195,7 @@
     <string name="updates_section">Оновлення</string>
     <string name="about_news">Новини</string>
     <string name="updates_switch">Установлювати оновлення самостійно</string>
-    <string name="updates_switch_sub">Через Wi-Fi та під час заряджання, ніколи, поки ти користуєшся застосунком</string>
+    <string name="updates_switch_sub">Через Wi-Fi та під час заряджання, але не тоді, коли ти користуєшся застосунком</string>
     <string name="updates_look">Шукати оновлення зараз</string>
     <string name="updates_looking">Пошук на GitHub…</string>
     <string name="updates_never">Ще не шукали</string>

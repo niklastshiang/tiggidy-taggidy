@@ -1948,7 +1948,7 @@
     <string name="news_15_0_4_text">Gdy aplikacja musi chwilę pomyśleć, kręci się teraz płyta. Pociągnij utwory w dół, a zakręcisz nią samodzielnie.</string>
     <string name="news_16_0_catcher">Ostatnia ręczna aktualizacja</string>
     <string name="news_16_0_1_title">Aktualizacje bez twojego udziału</string>
-    <string name="news_16_0_1_text">Włącz „Instaluj aktualizacje samodzielnie” w ustawieniach, w części „O aplikacji”. Nowe wersje pojawią się wtedy przez Wi-Fi podczas ładowania, nigdy gdy używasz aplikacji.</string>
+    <string name="news_16_0_1_text">Włącz „Instaluj aktualizacje samodzielnie” w ustawieniach, w części „O aplikacji”. Nowe wersje pojawią się wtedy przez Wi-Fi podczas ładowania, nigdy, gdy używasz aplikacji.</string>
     <string name="news_16_0_2_title">Nie chcesz czekać?</string>
     <string name="news_16_0_2_text">„Szukaj aktualizacji teraz” pokaże, czy jest coś nowego, a „Zainstaluj teraz” od razu to pobierze.</string>
     <string name="news_16_0_3_title">Czy wiesz?</string>
@@ -2195,7 +2195,7 @@
     <string name="updates_section">Aktualizacje</string>
     <string name="about_news">Nowości</string>
     <string name="updates_switch">Instaluj aktualizacje samodzielnie</string>
-    <string name="updates_switch_sub">Przez Wi-Fi i podczas ładowania, nigdy gdy używasz aplikacji</string>
+    <string name="updates_switch_sub">Przez Wi-Fi i podczas ładowania, nigdy, gdy używasz aplikacji</string>
     <string name="updates_look">Szukaj aktualizacji teraz</string>
     <string name="updates_looking">Szukanie na GitHubie…</string>
     <string name="updates_never">Jeszcze nie szukano</string>

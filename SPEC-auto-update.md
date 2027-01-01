@@ -1,6 +1,6 @@
 # Spec: the app updates itself
 
-Delta spec to `SPEC-app-shell.md` (*Settings*, *About*, the list's cards) and to ADR 0002 (distribution). Release 16. Status: proposed.
+Delta spec to `SPEC-app-shell.md` (*Settings*, *About*, the list's cards) and to ADR 0002 (distribution). Release 16. Status: approved by the owner on 2026-12-31, built, tried in part on the Pixel 6 on 2027-01-01.
 The owner, 2026-12-31: "Bis die App im App-Store ist ein Auto-Updater"; to the drawing (`docs/drawings/release16/auto-update.png`) and the rules below: "So bauen, für v16".
 
 ## Objective
@@ -42,14 +42,14 @@ GitHub's answer and the file are untrusted until all of this holds; otherwise th
 | Only https, also after a redirect | `HttpModelSource` |
 | The number is higher than the installed one | `UpdateLook` |
 | The APK has the app's package name, the announced version code, and the certificate of the installed app | `apkFault` |
-| The bytes given to Android have the SHA-256 again | `PlatformInstaller` |
+| The bytes given to Android have the SHA-256 again (if not, the version is left alone; the file stays until the next look) | `PlatformInstaller` |
 
 Android itself refuses an APK with another certificate or a lower version code; the checks above come before, so that a wrong file never opens a question.
 
 **What this does not protect against:** someone who can publish a release of this repository *and* has the signing key (ADR 0013). Someone with only the
 repository gets nothing installed, because the certificate is not theirs.
 
-**What GitHub learns:** the phone's IP address and `TiggidyTaggidy/<version>`, at most once a day and per tap. Nothing about the owner, the phone or the songs.
+**What GitHub learns:** the phone's IP address and `TiggidyTaggidy/<version>`, about once a day (up to three more tries without an answer) and per tap. Nothing about the owner, the phone or the songs.
 
 ## What each source can answer
 
@@ -105,7 +105,7 @@ Giving the permission did not end the app's process (Pixel 6, 2027-01-01); no do
 ## Tests
 
 `ReadReleaseTest`, `UpdateLookTest`, `UpdateRunTest` (the tables above), `UpdateStoreTest`, `ApkFaultTest`, `PlatformInstallerTest`, `InstallAnswerTest`, `UpdateJobsTest` (triggers),
-`UpdateControllerTest`, `UpdatesOnAboutTest`, `UpdateOfferTest`, `UpdatesManifestTest`; `scripts/release.py` refuses a release without the two permissions, and
+`UpdateControllerTest`, `UpdatesOnAboutTest`, `UpdateOfferTest`, `UpdateWiringTest`; `scripts/release.py` refuses a release without the two permissions, and
 `scripts/emulator.sh` builds without the updater and checks that the APK has neither.
 
 ## On the phone (Pixel 6, 2027-01-01)

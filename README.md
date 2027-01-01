@@ -198,8 +198,8 @@ Read this before you install it.
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
 - **Release 16.0 was tried on one phone**, a Pixel 6, on 2027-01-01, in its parts: a build with the updater that called itself 14.9 updated itself to release 15.0 without a question, and songs,
-  settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Not tried: "Install now" with the app open, and the
-  later try after the app was in use.
+  settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Not tried: the update right after the
+  permission is given, "Install now" with the app open, the later try after the app was in use, the run of the next day, TalkBack on "Did you know?", and some of the buttons.
 - **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0, the Wrap-Up as an interim result
   and, in a build of its own with a changed clock, on 21 June with its notification, its pictures, the turning record, and a pasted AcoustID key beside a password manager. Not tried: sending a picture into
   another app, TalkBack by ear, what the app says when AcoustID takes or refuses a key, pulling to start away from the charger, and very large collections.
@@ -368,7 +368,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | What | How much |
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
-| The app | 44 MB |
+| The app | 47 MB |
 | Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; on a network without a data limit, or on mobile data too if you switch that on |
 | Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |

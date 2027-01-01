@@ -1,7 +1,7 @@
 # Plan: Release 16.0
 
 Asked for by the owner on 2026-12-31. Each part goes onto `main` by a pull request of its own, after 15.0 and only with the owner's yes. Task numbers: 300 to 303 are
-the review of the whole repository, 310 to 314 the buttons (`SPEC-buttons.md`, planned on their own branch), 320 to 325 the updater, 330 to 335 "Did you know?".
+the review of the whole repository, 310 to 316 the buttons (`SPEC-buttons.md`, planned on their own branch), 320 to 327 the updater, 328 the release, 330 to 335 "Did you know?".
 
 ## "Did you know?" in the Wrap-Up (`SPEC-did-you-know.md`)
 
@@ -45,9 +45,9 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 
 ## The release
 
-- [ ] **app-shell-326**: a full phone is a full phone whatever Android's installer calls it, so the next day tries again (found in the review). Test first.
-- [ ] **app-shell-327**: an answer of Android's names its version, and one about an older version than the one found changes nothing (found in the review). Test first.
-- [ ] **app-shell-328**: the release number 16.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "6" put in from the badge of release 6, scaled; the coverage is
+- [x] **app-shell-326**: a full phone is a full phone whatever Android's installer calls it, so the next day tries again (found in the review). Test first.
+- [x] **app-shell-327**: an answer of Android's names its version, and one about an older version than the one found changes nothing (found in the review). Test first.
+- [x] **app-shell-328**: the release number 16.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "6" put in from the badge of release 6, scaled; the coverage is
   that of release 12.0).
 - [x] The title, the owner's choice (2027-01-01): "The last update by hand" / "Das letzte Update von Hand".
 - [ ] His yes to the notes' first paragraph.
@@ -56,7 +56,7 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
   Mended: app-shell-326 and 327.
 - [ ] Found there and left for later: "Install now" can be followed by the next write of a run (the song is put back at the next start); "Install now" says it waits for internet while it waits for
   the daily job's download; a later release with a higher `minSdk` would be said not to belong to the app (suspected).
-- [ ] A review of the documents by a fresh context.
+- [x] A review of the documents by a fresh context (2027-01-01): 14 findings, mended here.
 - [ ] The buttons (pull request 56) on `main`, and `main` taken into this branch.
 - [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
 - [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325).

@@ -67,6 +67,8 @@ Release 16.0, a part of it (owner, 2026-12-31; in work): no new module. `SPEC-di
 
 Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto-update.md` (`app-shell`, ADR 0015): the app installs new releases from GitHub by itself when the owner turns that on; a build for a store leaves it out.
 
+Release 16.0, the buttons (owner, 2026-12-31; in work): no new module. `SPEC-buttons.md` (`app-shell`): the weight of a button decides its look.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

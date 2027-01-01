@@ -25,7 +25,7 @@ Release 16. Changes `app-shell` (three pages of `SPEC-wrap-up.md`). Everything m
    | 160 to 210 | how fast runners step |
    | every other | the metronome |
 
-6. **Decade:** the one with most songs, the earlier one if two have as many; from the 1950s to the 2020s.
+6. **Decade:** the one with most songs among those the page shows (the last seven), the earlier one if two have as many; from the 1950s to the 2020s.
 7. The same songs give the same text: it is chosen, not drawn by lot (*Claude's choice*, so that the interim result and the picture agree).
 
 ## How it is shown
