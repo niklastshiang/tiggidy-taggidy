@@ -22,11 +22,13 @@ it is.
 3. **Final** is: delete undo data, delete models, take back a change or a run, remove the AcoustID key, start a song over. The button that opens such a question
    in the settings stays red text, since nothing happens yet. "Move to trash" is preferred, not final: the log brings the file back. Removing the AcoustID key
    asks nothing today and gets no question here; its button is final (*Claude's choice*).
-4. **Two sizes:** 56 dp with 16 sp at the foot of a page or sheet and in the setup, 48 dp with 15 sp everywhere else; weight 650. The ends are round and go to
+4. **Two sizes:** 56 dp with 16 sp at the foot of a page or sheet, in the setup and for what the song view's cards are about (accept the suggestions, paste the
+   lyrics, take the change back; *Claude's choice*, they are the page's main actions), 48 dp with 15 sp everywhere else; weight 650. The ends are round and go to
    16 dp corners while pressed, unless the system removes animations: then they change at once.
 5. **Order:** the preferred or final button stands right, the other left. Above a font scale of 1.3 a pair that shares a row stands one above the other, the
-   preferred or final one on top.
-6. **On a coloured card** (the amber notice, the status card, the end of a run) the preferred button takes the card's text colour as its ground and the card's
+   preferred or final one on top; so do two at the end of a card whose names do not fit side by side, 8 dp apart. A button beside the words of a row goes under
+   them above that font scale, because beside it a long word was broken in two (seen on the phone, 2027-01-01).
+6. **On a coloured card** (the amber notice, the amber row of a gap, the status card, the end of a run) the preferred button takes the card's text colour as its ground and the card's
    ground as its text; a level one lies on the card's ground with 12 % of the text colour in it, so that it can be told from a lilac card, too; a quiet one is
    written in the card's text colour. On a lilac card the preferred button stays `primary`.
 7. **Words:** a window that only informs is closed with "Close" / "Schließen" (today also "Got it" / "Verstanden" and "OK"). A run that finishes the song in
@@ -62,6 +64,8 @@ Built on `main` with release 15.0 and on the updater (pull request 52), whose bu
 - [x] **app-shell-312**: cards, rows and page feet, the setup.
 - [x] **app-shell-313**: the words of rule 7, in eleven languages.
 - [x] **app-shell-314**: a test that no screen builds a Material button of its own, with the exceptions of rule 8 by name; `MainButton` is gone.
+- [x] **app-shell-315**: what the phone showed: `ButtonsAtEnd` keeps 8 dp and the order when two names do not fit, the offer of a tempo takes the colours of the
+      amber row, and `WordsAndButton` puts a row's button under its words in large letters.
 
 ## Testing Strategy
 
@@ -69,7 +73,12 @@ Built on `main` with release 15.0 and on the updater (pull request 52), whose bu
 - The screens' own tests: which weight a button has, at the places of the table. `OnlyTheSharedButtonTest`: no screen builds a button of its own.
 - `PagesInEveryLanguageTest` and the layout tests: no word is cut, in eleven languages and at twice the font size.
 
-## Open phone steps
+## Phone steps
 
-- [ ] A dialog of each weight, light and dark, and at the largest font size.
-- [ ] The corners while pressed, with and without animations.
+On the Pixel 6, in German, 2027-01-01, at a081146:
+
+- [x] Dialogs of each weight, light and dark, and at the largest font size. Found and mended as app-shell-315: two long names at the end of a card touched, the
+      offer on the amber BPM row was lilac, and buttons broke the words beside them in large letters.
+- [x] The corners while pressed, with and without animations.
+- [ ] The three mended places again.
+- [ ] Not seen yet: AcoustID connected or waiting, deleting models, the studio view, the card of an update, opening a backup, assigning a song, starting over.

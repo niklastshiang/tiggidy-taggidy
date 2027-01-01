@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsPropertyKey
@@ -173,7 +173,8 @@ fun ButtonPair(
 
 /**
  * One or two buttons at the end of a card or a dialog, as wide as their words: [main] right and
- * [other] left; with large letters one above the other, [main] on top.
+ * [other] left; with large letters, or when two long names do not fit side by side, one above the
+ * other, [main] on top.
  */
 @Composable
 fun ButtonsAtEnd(
@@ -181,24 +182,64 @@ fun ButtonsAtEnd(
     modifier: Modifier = Modifier,
     other: (@Composable () -> Unit)? = null,
 ) {
-    if (LocalDensity.current.fontScale > LARGE_LETTERS) {
-        Column(
-            modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
+    val large = LocalDensity.current.fontScale > LARGE_LETTERS
+    Layout(
+        content = {
             main()
             other?.invoke()
+        },
+        modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val gap = 8.dp.roundToPx()
+        val buttons = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val gaps = gap * (buttons.size - 1)
+        val width = constraints.maxWidth
+        if (large || buttons.sumOf { it.width } + gaps > width) {
+            layout(width, buttons.sumOf { it.height } + gaps) {
+                var top = 0
+                for (button in buttons) {
+                    button.placeRelative(width - button.width, top)
+                    top += button.height + gap
+                }
+            }
+        } else {
+            val height = buttons.maxOf { it.height }
+            layout(width, height) {
+                var end = width
+                for (button in buttons) {
+                    button.placeRelative(end - button.width, (height - button.height) / 2)
+                    end -= button.width + gap
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The [words] of a row with a [button] at their end; with large letters the button goes under them,
+ * because beside it a long word is broken in two. What is no button, like a tick, stays beside them
+ * ([under] is false).
+ */
+@Composable
+fun WordsAndButton(
+    words: @Composable (Modifier) -> Unit,
+    button: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    under: Boolean = true,
+) {
+    if (under && LocalDensity.current.fontScale > LARGE_LETTERS) {
+        Column(modifier, Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.End) {
+            words(Modifier.fillMaxWidth())
+            button()
         }
     } else {
-        // Two long names go below each other instead of being squeezed.
-        FlowRow(
-            modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            itemVerticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            other?.invoke()
-            main()
+            words(Modifier.weight(1f))
+            button()
         }
     }
 }
