@@ -2131,4 +2131,53 @@
         <item quantity="many">%1$d десятиліть, одне вухо</item>
         <item quantity="other">%1$d десятиліття, одне вухо</item>
     </plurals>
+
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">А ти знаєш?</string>
+    <string name="wrap_fact_genre_house">Хаус названо на честь клубу: це Warehouse у Чикаго, відкритий 1977 року. Діджеєм там був Frankie Knuckles.</string>
+    <string name="wrap_fact_genre_techno">Техно почалося зі шкільних друзів: Juan Atkins, Derrick May і Kevin Saunderson познайомилися у школі біля Детройта.</string>
+    <string name="wrap_fact_genre_breaks">Джангл і драм-н-бейс живуть кількома секундами барабанів 1969 року: це брейк із «Amen, Brother» гурту The Winstons.</string>
+    <string name="wrap_fact_genre_dubstep">Дабстеп виріс навколо крамниці платівок: Big Apple Records у Кройдоні, на півдні Лондона.</string>
+    <string name="wrap_fact_genre_disco">Диско походить від «discothèque». У французькій це спершу була бібліотека, тільки з платівками замість книжок.</string>
+    <string name="wrap_fact_genre_gabber">Габер звучить жорстко, але означає «друг»: це нідерландський сленг. Музика родом із Роттердама.</string>
+    <string name="wrap_fact_genre_metal">Tony Iommi з Black Sabbath, піонерів металу, втратив на заводі два кінчики пальців. Він зробив собі нові з пластикової пляшки і грав далі.</string>
+    <string name="wrap_fact_genre_shoegaze">Шугейз названо за погляд униз: на сцені гурти дивилися в підлогу, а не на публіку.</string>
+    <string name="wrap_fact_genre_hip_hop">Гіп-гоп має день народження: 11 серпня 1973 року DJ Kool Herc грав на вечірці у Бронксі в Нью-Йорку.</string>
+    <string name="wrap_fact_genre_reggae">Реґі отримало назву від пісні: «Do the Reggay» гурту Toots and the Maytals, 1968 рік. Тоді ще з літерою y.</string>
+    <string name="wrap_fact_genre_jazz">Перша джазова платівка вийшла 1917 року: «Livery Stable Blues». Гурт іще писав «Jass», з двома s.</string>
+    <string name="wrap_fact_genre_acid_house">Ейсид-хаус народився з провалу: TB-303 мала грати бас для гітаристів. Її майже ніхто не хотів, доки в Чикаго не покрутили ручки.</string>
+    <string name="wrap_fact_genre_blues">«Crazy Blues», який співає Mamie Smith, вийшов 1920 року. Вона першою з темношкірих співачок записала блюз на платівку.</string>
+    <string name="wrap_fact_genre_britpop">Бритпоп мав дуель: 14 серпня 1995 року Blur і Oasis випустили по синглу. Перемогли Blur.</string>
+    <string name="wrap_fact_genre_hardstyle">Хардстайл родом із Нідерландів, де близько 2000 року відбулися перші вечірки. Відтоді він прискорився приблизно зі 140 до 150 BPM.</string>
+    <string name="wrap_fact_genre_ambient">Ембієнт із зали очікування: ідея «Music for Airports» з’явилася, коли Brian Eno чекав на рейс у Німеччині.</string>
+    <string name="wrap_fact_genre_trip_hop">Трип-хоп отримав назву від журналу Mixmag, який надрукував її 1994 року. Саме звучання родом із Бристоля в Англії.</string>
+    <string name="wrap_fact_genre_tango">Танго родом із бідніших кварталів Буенос-Айреса та Монтевідео. З 2009 року ЮНЕСКО охороняє його як культурну спадщину.</string>
+    <string name="wrap_fact_genre_fado">Фаду походить, імовірно, від латинського «fatum», доля. Його дім — Лісабон, а з 2011 року це культурна спадщина ЮНЕСКО.</string>
+    <string name="wrap_fact_genre_bossa_nova">Боса-нова португальською означає «нова хвиля». Вона з’явилася в Ріо-де-Жанейро наприкінці 1950-х.</string>
+    <string name="wrap_fact_genre_dub">Даб почався з того, що прибрали спів. На Ямайці King Tubby зробив мікшерний пульт інструментом.</string>
+    <string name="wrap_fact_genre_punk">Панку терпіння не потрібне: Ramones записали перший альбом 1976 року за один тиждень і 6 400 доларів.</string>
+    <string name="wrap_fact_genre_grunge">Ґрандж був дешевим: запис «Bleach», першого альбому Nirvana, коштував 606,17 долара.</string>
+    <string name="wrap_fact_genre_rock">Першим великим рок-концертом вважають вечір 21 березня 1952 року в Клівленді. Прийшло забагато людей, і поліція його зупинила.</string>
+    <string name="wrap_fact_genre_reggaeton">Ритм реґетону зветься дембоу, за піснею з Ямайки: «Dem Bow», Shabba Ranks, 1990 рік.</string>
+    <string name="wrap_fact_genre_funk">Фанк живе в гіп-гопі: барабани з «Funky Drummer» (James Brown) семплювали безліч разів. Їх зіграв Clyde Stubblefield 1969 року.</string>
+    <string name="wrap_fact_genre_trance">Одне з місць, де почався транс, — Франкфурт: там він виріс близько 1990 року.</string>
+    <string name="wrap_fact_genre_pop">Auto-Tune, звук попмузики, вигадав той, хто раніше шукав нафту: Andy Hildebrand. Прославила його Cher 1998 року піснею «Believe».</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B означає rhythm and blues. Назву вигадав 1949 року журналіст Jerry Wexler для чарту в Billboard.</string>
+    <string name="wrap_fact_genre_country">Історія кантрі творилася в капелюшній фірмі: у Бристолі, Теннессі, The Carter Family і Jimmie Rodgers уперше записалися 1927 року.</string>
+    <string name="wrap_fact_genre_classical">Класика без фортепіано? Bartolomeo Cristofori збудував його у Флоренції близько 1700 року. Воно грало тихо й гучно, «piano e forte»: звідси назва.</string>
+    <string name="wrap_fact_genre_electronic">Електронній музиці понад 100 років: стільки має терменвокс. На ньому грають без дотику, руками в повітрі.</string>
+    <string name="wrap_fact_genre_soul">Соул із колишньої фотостудії: Berry Gordy купив будинок у Детройті 1959 року. Motown записувала там майже цілодобово.</string>
+    <string name="wrap_fact_tempo_rest">Твоя медіана б’ється, як серце у спокої: у більшості дорослих це від 60 до 100 разів на хвилину.</string>
+    <string name="wrap_fact_tempo_press">Твоя медіана може врятувати життя: під час масажу серця натискають у цьому ритмі, від 100 до 120 разів на хвилину.</string>
+    <string name="wrap_fact_tempo_walk">Під твою медіану можна йти: самі собою люди роблять близько 120 кроків на хвилину.</string>
+    <string name="wrap_fact_tempo_run">Під твою медіану можна бігти: на змаганнях найкращі роблять близько 180 кроків на хвилину, хтось 160, хтось 210.</string>
+    <string name="wrap_fact_tempo_metronome">Удари на хвилину рахують понад 200 років, відколи є метроном. Бетховен був одним із перших його прихильників.</string>
+    <string name="wrap_fact_decade_1950">1950-ті: 4 серпня 1958 року Billboard Hot 100 отримав першого лідера: «Poor Little Fool», Ricky Nelson.</string>
+    <string name="wrap_fact_decade_1960">1960-ті: аудіокасета родом із 1963 року. Philips уперше показала її на радіовиставці в Берліні.</string>
+    <string name="wrap_fact_decade_1970">1970-ті: від 1 липня 1979 року музика ходить із тобою. Того дня в Японії з’явився перший Walkman.</string>
+    <string name="wrap_fact_decade_1980">1980-ті: 1 жовтня 1982 року в Японії вийшов перший CD-програвач, а з ним «52nd Street» (Billy Joel).</string>
+    <string name="wrap_fact_decade_1990">1990-ті: MP3 зветься так від 14 липня 1995 року. Розширення визначив лист в інституті Fraunhofer у Німеччині.</string>
+    <string name="wrap_fact_decade_2000">2000-ні: Apple показала перший iPod 23 жовтня 2001 року. У нього вміщалася тисяча пісень.</string>
+    <string name="wrap_fact_decade_2010">2010-ті: «Gangnam Style» (Psy) стало першим відео на YouTube з мільярдом переглядів, 21 грудня 2012 року.</string>
+    <string name="wrap_fact_decade_2020">2020-ті: вініл повернувся. 2022 року у США продали більше платівок, ніж CD, уперше з 1987 року.</string>
 </resources>

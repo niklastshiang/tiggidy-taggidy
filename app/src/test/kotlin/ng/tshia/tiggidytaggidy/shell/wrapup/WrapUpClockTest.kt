@@ -22,6 +22,19 @@ class WrapUpClockTest {
         assertEquals(0f, clock.share, 0f)
     }
 
+    /** SPEC-did-you-know 9. */
+    @Test
+    fun aPageWithMoreToReadStaysLonger() {
+        val clock = StoryClock(moves = true)
+        clock.stays = StoryClock.FACT_PAGE_MS
+        clock.run(11_980)
+        assertFalse(clock.over)
+        assertTrue(clock.share < 1f)
+        clock.run(20)
+        assertTrue(clock.over)
+        assertEquals(1f, clock.share, 0f)
+    }
+
     @Test
     fun aLongGapIsNotMadeUpFor() {
         val clock = StoryClock(moves = true)

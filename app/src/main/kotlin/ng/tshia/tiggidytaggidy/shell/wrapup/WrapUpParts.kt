@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.wrapup
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -11,7 +13,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -27,6 +31,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.breaksAWord
 
 /** A page's colours: the ground, three lights that drift over it, and the text's. */
@@ -123,6 +128,29 @@ internal fun Kick(text: String, look: WrapLook, modifier: Modifier = Modifier) =
 @Composable
 internal fun Body(text: String, look: WrapLook, modifier: Modifier = Modifier) =
     Text(text, modifier, color = look.ink, style = wrapStyle(17.sp, 700))
+
+/** "Did you know?" under a page's numbers, or nothing (SPEC-did-you-know 3, 8). */
+@Composable
+internal fun Fact(fact: WrapFact?, scene: WrapScene) {
+    if (fact == null) return
+    val ink = scene.look.ink
+    Column(
+        Texts.padding(top = 16.dp)
+            .comesIn(scene.clock, LAST_IN)
+            .drawBehind {
+                val x = 2.dp.toPx()
+                drawLine(ink, Offset(x, x), Offset(x, size.height - x), 2 * x, StrokeCap.Round)
+            }
+            .padding(start = 16.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Text(stringResource(R.string.wrap_fact_title), color = ink, style = wrapStyle(15.sp, 1000))
+        Text(stringResource(fact.text), color = ink, style = wrapStyle(15.sp, 700))
+    }
+}
+
+/** After everything else on its page. */
+private const val LAST_IN = 12
 
 /** A page's title: the largest of [sizes] in which no word breaks and [lines] are enough. */
 @Composable

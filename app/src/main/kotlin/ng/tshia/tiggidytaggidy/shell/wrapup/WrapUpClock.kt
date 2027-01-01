@@ -18,6 +18,9 @@ internal class StoryClock(val moves: Boolean) {
     var onPage by mutableLongStateOf(0L)
         private set
 
+    /** How long the page on screen stays (SPEC-did-you-know 9). */
+    var stays by mutableLongStateOf(PAGE_MS)
+
     private var ever by mutableLongStateOf(0L)
 
     /** [ms] have gone by; a long gap (the app was away) is not made up for. */
@@ -34,11 +37,11 @@ internal class StoryClock(val moves: Boolean) {
 
     /** Whether the page has been there long enough for the next one. */
     val over: Boolean
-        get() = onPage >= PAGE_MS
+        get() = onPage >= stays
 
     /** How much of the page's time is over, 0 to 1. */
     val share: Float
-        get() = (onPage.toFloat() / PAGE_MS).coerceIn(0f, 1f)
+        get() = (onPage.toFloat() / stays).coerceIn(0f, 1f)
 
     /** How far a movement of [duration] ms is that begins [delay] ms after the page came. */
     fun since(delay: Int, duration: Int): Float =
@@ -65,6 +68,9 @@ internal class StoryClock(val moves: Boolean) {
     companion object {
         /** How long a page stays. */
         const val PAGE_MS = 8_000L
+
+        /** The same with a fact to read. */
+        const val FACT_PAGE_MS = 12_000L
         private const val LONGEST_FRAME_MS = 100L
         private const val STEP_MS = 90
         private const val ENTER_MS = 700

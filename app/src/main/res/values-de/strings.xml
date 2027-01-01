@@ -1903,4 +1903,53 @@
         <item quantity="one">%1$d Jahrzehnt, ein Ohr</item>
         <item quantity="other">%1$d Jahrzehnte, ein Ohr</item>
     </plurals>
+
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">Schon gewusst?</string>
+    <string name="wrap_fact_genre_house">House heißt nach einem Club: dem Warehouse in Chicago, eröffnet 1977. Dort legte Frankie Knuckles auf.</string>
+    <string name="wrap_fact_genre_techno">Techno begann unter Schulfreunden: Juan Atkins, Derrick May und Kevin Saunderson lernten sich an einer Highschool bei Detroit kennen.</string>
+    <string name="wrap_fact_genre_breaks">Jungle und Drum and Bass leben von ein paar Sekunden Schlagzeug aus dem Jahr 1969: dem Break in „Amen, Brother“ von The Winstons.</string>
+    <string name="wrap_fact_genre_dubstep">Dubstep ist rund um einen Plattenladen groß geworden: Big Apple Records in Croydon, im Süden von London.</string>
+    <string name="wrap_fact_genre_disco">Disco kommt von „discothèque“. Das war im Französischen zuerst eine Bibliothek, nur mit Platten statt Büchern.</string>
+    <string name="wrap_fact_genre_gabber">Gabber klingt hart, heißt aber „Kumpel“: Es ist niederländischer Slang. Die Musik kommt aus Rotterdam.</string>
+    <string name="wrap_fact_genre_metal">Tony Iommi von den Metal-Pionieren Black Sabbath verlor in der Fabrik zwei Fingerkuppen. Er baute sich neue aus einer Plastikflasche und spielte weiter.</string>
+    <string name="wrap_fact_genre_shoegaze">Shoegaze heißt nach dem Blick nach unten: Die Bands schauten auf der Bühne auf den Boden statt ins Publikum.</string>
+    <string name="wrap_fact_genre_hip_hop">Hip-Hop hat einen Geburtstag: Am 11. August 1973 legte DJ Kool Herc auf einer Party in der Bronx in New York auf.</string>
+    <string name="wrap_fact_genre_reggae">Reggae hat seinen Namen von einem Song: „Do the Reggay“ von Toots and the Maytals, 1968. Damals noch mit y.</string>
+    <string name="wrap_fact_genre_jazz">Die erste Jazzplatte erschien 1917: „Livery Stable Blues“. Die Band schrieb sich noch „Jass“, mit zwei s.</string>
+    <string name="wrap_fact_genre_acid_house">Acid House kommt von einem Flop: Die TB-303 sollte Gitarristen den Bass ersetzen. Kaum jemand wollte sie, bis man in Chicago an den Reglern drehte.</string>
+    <string name="wrap_fact_genre_blues">„Crazy Blues“ von Mamie Smith ist von 1920. Sie war die erste Schwarze Sängerin, die Blues auf Platte brachte.</string>
+    <string name="wrap_fact_genre_britpop">Britpop hatte ein Duell: Am 14. August 1995 brachten Blur und Oasis je eine Single heraus. Blur gewann.</string>
+    <string name="wrap_fact_genre_hardstyle">Hardstyle kommt aus den Niederlanden, wo um 2000 die ersten Partys liefen. Seitdem ist es von etwa 140 auf 150 BPM gestiegen.</string>
+    <string name="wrap_fact_genre_ambient">Ambient aus der Wartehalle: Die Idee zu „Music for Airports“ kam Brian Eno, als er in Deutschland auf einen Flug wartete.</string>
+    <string name="wrap_fact_genre_trip_hop">Trip-Hop hat seinen Namen aus der Zeitschrift Mixmag, die ihn 1994 druckte. Der Sound kommt aus Bristol in England.</string>
+    <string name="wrap_fact_genre_tango">Tango kommt aus den ärmeren Vierteln von Buenos Aires und Montevideo. Seit 2009 schützt ihn die UNESCO als Kulturerbe.</string>
+    <string name="wrap_fact_genre_fado">Fado kommt wohl vom lateinischen „fatum“, Schicksal. Zu Hause ist er in Lissabon, und seit 2011 gehört er zum Kulturerbe der UNESCO.</string>
+    <string name="wrap_fact_genre_bossa_nova">Bossa Nova ist Portugiesisch für „neue Welle“. Sie kam Ende der 1950er in Rio de Janeiro auf.</string>
+    <string name="wrap_fact_genre_dub">Dub begann mit dem Weglassen: Der Gesang flog raus. King Tubby machte in Jamaika das Mischpult zum Instrument.</string>
+    <string name="wrap_fact_genre_punk">Punk braucht keine Geduld: Die Ramones nahmen ihr erstes Album 1976 in einer einzigen Woche auf, für 6.400 Dollar.</string>
+    <string name="wrap_fact_genre_grunge">Grunge ging günstig: Nirvana zahlten für die Aufnahmen ihres ersten Albums „Bleach“ 606,17 Dollar.</string>
+    <string name="wrap_fact_genre_rock">Das erste große Rockkonzert war wohl am 21. März 1952 in Cleveland. Es kamen viel zu viele Leute, und die Polizei brach es ab.</string>
+    <string name="wrap_fact_genre_reggaeton">Der Beat im Reggaeton heißt Dembow, nach einem Song aus Jamaika: „Dem Bow“ von Shabba Ranks aus dem Jahr 1990.</string>
+    <string name="wrap_fact_genre_funk">Funk lebt im Hip-Hop weiter: Das Schlagzeug aus „Funky Drummer“ von James Brown wurde unzählige Male gesampelt. Gespielt hat es Clyde Stubblefield, 1969.</string>
+    <string name="wrap_fact_genre_trance">Einer der Orte, an denen Trance begann, ist Frankfurt: Dort wuchs er um 1990 in der Szene heran.</string>
+    <string name="wrap_fact_genre_pop">Auto-Tune, der Klang des Pop, kommt von einem früheren Ölsucher: Andy Hildebrand. Berühmt machte es Cher 1998 mit „Believe“.</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B steht für Rhythm and Blues. Den Namen dachte sich 1949 der Journalist Jerry Wexler aus, für eine Hitliste in Billboard.</string>
+    <string name="wrap_fact_genre_country">Country-Geschichte entstand bei einer Hutfirma: In Bristol, Tennessee, machten die Carter Family und Jimmie Rodgers 1927 ihre ersten Aufnahmen.</string>
+    <string name="wrap_fact_genre_classical">Klassik ohne Klavier? Bartolomeo Cristofori baute es um 1700 in Florenz. Es konnte leise und laut, „piano e forte“, daher sein Name.</string>
+    <string name="wrap_fact_genre_electronic">Elektronische Musik ist über 100 Jahre alt: So alt ist das Theremin. Man spielt es, ohne es zu berühren, mit den Händen in der Luft.</string>
+    <string name="wrap_fact_genre_soul">Soul aus dem ehemaligen Fotostudio: 1959 kaufte Berry Gordy das Haus in Detroit. Motown nahm dort fast rund um die Uhr auf.</string>
+    <string name="wrap_fact_tempo_rest">Dein Median schlägt wie ein Herz in Ruhe: Bei den meisten Erwachsenen sind das 60 bis 100 Schläge pro Minute.</string>
+    <string name="wrap_fact_tempo_press">Dein Median kann Leben retten: Bei der Herzdruckmassage drückt man in diesem Takt, 100 bis 120 Mal pro Minute.</string>
+    <string name="wrap_fact_tempo_walk">Zu deinem Median kannst du gehen: Von ganz allein machen Menschen etwa 120 Schritte pro Minute.</string>
+    <string name="wrap_fact_tempo_run">Zu deinem Median kannst du rennen: Spitzenläufer machen im Rennen rund 180 Schritte pro Minute, manche 160, andere 210.</string>
+    <string name="wrap_fact_tempo_metronome">Schläge pro Minute zählt man seit über 200 Jahren, seit es das Metronom gibt. Beethoven war einer seiner ersten Fans.</string>
+    <string name="wrap_fact_decade_1950">1950er: Am 4. August 1958 hatten die Billboard Hot 100 ihre erste Nummer eins, „Poor Little Fool“ von Ricky Nelson.</string>
+    <string name="wrap_fact_decade_1960">1960er: Die Musikkassette ist ein Kind des Jahres 1963. Philips zeigte sie zum ersten Mal auf der Funkausstellung in Berlin.</string>
+    <string name="wrap_fact_decade_1970">1970er: Musik läuft mit, seit es den Walkman gibt. Der erste kam am 1. Juli 1979 in Japan in den Handel.</string>
+    <string name="wrap_fact_decade_1980">1980er: Am 1. Oktober 1982 kam in Japan der erste CD-Spieler heraus, zusammen mit „52nd Street“ von Billy Joel.</string>
+    <string name="wrap_fact_decade_1990">1990er: Am 14. Juli 1995 bekam MP3 seinen Namen. Eine E-Mail am Fraunhofer-Institut in Deutschland legte die Endung fest.</string>
+    <string name="wrap_fact_decade_2000">2000er: Am 23. Oktober 2001 stellte Apple den ersten iPod vor. Tausend Songs passten darauf.</string>
+    <string name="wrap_fact_decade_2010">2010er: „Gangnam Style“ von Psy war das erste Video auf YouTube mit einer Milliarde Aufrufen, am 21. Dezember 2012.</string>
+    <string name="wrap_fact_decade_2020">2020er: Die Schallplatte ist zurück. 2022 wurden in den USA mehr Vinyl-Alben als CDs verkauft, zum ersten Mal seit 1987.</string>
 </resources>
