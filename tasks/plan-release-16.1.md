@@ -7,11 +7,11 @@ onto `main` after 16.0. Task numbers from 340 on: 330 to 333 belong to "Did you 
 
 Order: the spec, the tests seen red, the code.
 
-- [ ] **app-shell-340**: the news file: `scripts/release.py news`, the release workflow, `ReleaseNews`. Accept: every row of the source table has a test; Kotlin reads the file Python writes.
-- [ ] **app-shell-341**: download and install as two steps, cancel, skip, shown once. Accept: every row of the state table has a test.
-- [ ] **app-shell-342**: the sheet with its picture and the page of all changes. Accept: as drawn; every state has its words; still without animations.
-- [ ] **app-shell-343**: the news window with a tab per version, the overview in the settings.
-- [ ] **app-shell-344**: the texts in eleven languages.
+- [x] **app-shell-340**: the news file: `scripts/release.py news`, the release workflow, `ReleaseNews`. Accept: every row of the source table has a test; Kotlin reads the file Python writes.
+- [x] **app-shell-341**: download and install as two steps, cancel, skip, shown once. Accept: every row of the state table has a test.
+- [x] **app-shell-342**: the sheet with its picture and the page of all changes. Accept: as drawn; every state has its words; still without animations.
+- [x] **app-shell-343**: the news window with a tab per version, the overview in the settings.
+- [x] **app-shell-344**: the texts in eleven languages.
 - [ ] Checkpoint: a review of the code and its security, the pull request green.
 - [ ] On the phone: the three steps of the spec.
 
