@@ -69,8 +69,8 @@ Reported by the owner on 2027-01-01. For 16.0 if it is ready in time, else for 1
 spec, the tests seen red, the code.
 
 - [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
-- [x] **pipeline-62**: the timing and the hearing stand back (rule 4). Accept: the priority comes back after a result and after a failure.
-- [ ] On the phone: what the spec lists.
+- [x] **pipeline-62**: the timing and the hearing stood back (rule 4); taken out again before the release, because a song then took about twice as long on the phone.
+- [x] On the phone: measured on the Pixel 6 with short lists; a large list is open (the spec's last section).
 
 ## The release
 
@@ -90,6 +90,8 @@ spec, the tests seen red, the code.
 - [x] A review of the documents by a fresh context (2027-01-01): 14 findings, mended here.
 - [x] The buttons (pull request 56) on `main` (5abea32f), and `main` taken into this branch.
 - [x] The studio view that stands still (pull request 62, e3795082) and the app that opens at once (pull request 59, f317fb29) on `main`, and `main` taken into this branch. Both were read before.
+- [x] What the phone showed before the release: timing a song took 11:13 instead of 5:03 minutes with the background priority of pull request 59. Pull request 63 (5f63a243) takes it out; on `main`, and
+  `main` taken into this branch.
 - [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
 - [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325); the studio view and the quick start compared with 15.0.
 - [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).

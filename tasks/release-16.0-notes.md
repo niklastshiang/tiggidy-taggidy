@@ -16,8 +16,7 @@ Flip one switch, and Tiggidy Taggidy gets its new versions from GitHub by itself
 ### Changed
 
 - **Buttons look like what they do:** what the app suggests is filled, two equal choices look equal, and what cannot be brought back is red.
-- **The app opens at once:** while it gathers your songs you see its title and the bar at the bottom instead of a white screen. Timing lyrics now leaves the phone's cores to what you are doing; while you
-  use the app, a song can take a little longer.
+- **The app opens at once:** while it gathers your songs you see its title and the bar at the bottom instead of a white screen.
 - **The view behind "Songs in the studio"** opens in one movement and stands still while songs come and go.
 - **A backup that fails** because the app may not read your songs now says so, and no longer asks for another place.
 - **The Wrap-Up counts every decade** in its title when your new songs come from eight or more.

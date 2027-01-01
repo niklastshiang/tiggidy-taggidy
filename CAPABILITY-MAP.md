@@ -69,7 +69,7 @@ Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto
 
 Release 16.0, the buttons (owner, 2026-12-31; in work): no new module. `SPEC-buttons.md` (`app-shell`): the weight of a button decides its look.
 
-The app opens at once (owner, 2027-01-01; in work, for 16.0): no new module. `SPEC-quick-open.md` (`app-shell`, `pipeline`): the list's place shows its title and its bar until the songs are there, and the timing of lyrics stands back while the app is used.
+The app opens at once (owner, 2027-01-01; in work, for 16.0): no new module. `SPEC-quick-open.md` (`app-shell`): the list's place shows its title and its bar until the songs are there.
 
 ## V1
 
