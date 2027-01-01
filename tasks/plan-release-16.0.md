@@ -42,3 +42,12 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 | Android asks although it need not | rule 8, and rule 6 so that it asks once |
 | A new release breaks the updater itself | the next one must be installed by hand; phone step 1 before every release that changes `update/` |
 | Conflicts with 15.0 (strings, `MainActivity`, `TiggidyApp`) | `main` is merged in after 15.0, before the review by the owner |
+
+## The app opens at once (`SPEC-quick-open.md`)
+
+Reported by the owner on 2027-01-01. For 16.0 if it is ready in time, else for 16.1. Built in a cloud container without the Android SDK: CI is the check. Order: the
+spec, the tests seen red, the code.
+
+- [ ] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start.
+- [ ] **pipeline-62**: the timing and the hearing stand back (rule 4). Accept: the priority comes back after a result and after a failure.
+- [ ] On the phone: what the spec lists.
