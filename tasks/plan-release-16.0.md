@@ -72,7 +72,8 @@ Left for later, not caused by the buttons: in the largest letters the titles "So
 - [ ] Found there and left for later: "Install now" can be followed by the next write of a run (the song is put back at the next start); "Install now" says it waits for internet while it waits for
   the daily job's download; a later release with a higher `minSdk` would be said not to belong to the app (suspected).
 - [x] A review of the documents by a fresh context (2027-01-01): 14 findings, mended here.
-- [ ] The buttons (pull request 56) on `main`, and `main` taken into this branch.
+- [x] The buttons (pull request 56) on `main` (5abea32f), and `main` taken into this branch.
+- [ ] The app opens at once (pull request 59, `SPEC-quick-open.md`) on `main`, and `main` taken into this branch.
 - [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
 - [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325).
 - [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).
