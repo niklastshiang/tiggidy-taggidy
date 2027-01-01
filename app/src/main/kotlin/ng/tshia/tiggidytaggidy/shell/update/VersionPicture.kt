@@ -160,15 +160,16 @@ private fun OneVersion(scene: VersionScene, moves: Boolean) {
 }
 
 /** Keeps the outer [share] of what is drawn; the rest stays as pale as it is beneath. */
-private fun Modifier.fromTheRim(share: Float): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithCache {
-            val hole = size.minDimension / 2 * (1 - share.coerceIn(0f, 1f))
-            onDrawWithContent {
-                drawContent()
-                drawCircle(Color.Black, hole, blendMode = BlendMode.Clear)
-            }
+private fun Modifier.fromTheRim(share: Float): Modifier = graphicsLayer {
+    compositingStrategy = CompositingStrategy.Offscreen
+}
+    .drawWithCache {
+        val hole = size.minDimension / 2 * (1 - share.coerceIn(0f, 1f))
+        onDrawWithContent {
+            drawContent()
+            drawCircle(Color.Black, hole, blendMode = BlendMode.Clear)
         }
+    }
 
 /** A number under a record. Its letters keep their size: the words below say the same. */
 @Composable

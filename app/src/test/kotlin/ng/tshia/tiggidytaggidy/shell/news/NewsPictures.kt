@@ -31,7 +31,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Draws the news window's panel (the sheet at its full height, on a scrim) in native graphics,
- * light and dark, at font scale 1.0 and 2.0, with one entry, with all of them (a tab each) and with the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
+ * light and dark, at font scale 1.0 and 2.0, with one entry, with all of them (a tab each) and with
+ * the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
  * `docs/drawings/release7/whats-new.html`). The asserts are only that something was drawn.
  */
 abstract class NewsPictures(private val lang: String) {
@@ -100,8 +101,7 @@ abstract class NewsPictures(private val lang: String) {
     @Test fun oneRelease() = every("one", listOf(seven))
 
     @Test
-    fun severalReleasesEachWithATab() =
-        every("all", NEWS_ENTRIES.sortedByDescending { it.release })
+    fun severalReleasesEachWithATab() = every("all", NEWS_ENTRIES.sortedByDescending { it.release })
 
     @Test
     fun releaseEight() =

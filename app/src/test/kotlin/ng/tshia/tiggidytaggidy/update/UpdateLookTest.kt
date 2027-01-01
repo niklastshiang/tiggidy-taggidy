@@ -31,8 +31,7 @@ class UpdateLookTest {
 
     private fun withNews(number: String, text: String = newsOf(number)) {
         github.newest = releaseOf(number)
-        github.answer =
-            { answerOf(github.newest, more = newsAsset(number, text)).toByteArray() }
+        github.answer = { answerOf(github.newest, more = newsAsset(number, text)).toByteArray() }
         github.news = { text.toByteArray() }
     }
 

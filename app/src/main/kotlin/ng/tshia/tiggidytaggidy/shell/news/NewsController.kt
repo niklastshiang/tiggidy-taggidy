@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the news window shows: the [entries], newest first, and the tick as it stands. [missed]: they
- * are what came since the last time, not the overview of every version.
+ * What the news window shows: the [entries], newest first, and the tick as it stands. [missed]:
+ * they are what came since the last time, not the overview of every version.
  */
 data class NewsWindow(
     val entries: List<NewsEntry>,

@@ -165,8 +165,7 @@ class UpdateRun(
             return Step.OVER
         }
         store.problem = null
-        val step =
-            bring(release, attempt, stopped, progress::set) { file -> then(release, file) }
+        val step = bring(release, attempt, stopped, progress::set) { file -> then(release, file) }
         // It goes on once there is internet again: no number that stands still.
         if (step == Step.LATER && progress.now.value is UpdateWork.Downloading) {
             progress.set(UpdateWork.Queued)

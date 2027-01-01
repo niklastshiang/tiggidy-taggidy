@@ -26,7 +26,8 @@ enum class UpdateProblem {
 /**
  * What the app remembers of its updates, in preferences of its own (SPEC-auto-update 1, 2, 6, 11):
  * they are in no backup. What is kept about one version ([news], [ready], [shown], [skipped],
- * [waited]) goes with it (SPEC-update-sheet, "State"). [current] is the version code of the app that runs.
+ * [waited]) goes with it (SPEC-update-sheet, "State"). [current] is the version code of the app
+ * that runs.
  */
 class UpdateStore(internal val prefs: SharedPreferences, private val current: Int) {
     /** The switch "Install updates by themselves"; turning it is an answer to the card too. */

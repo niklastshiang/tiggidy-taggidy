@@ -30,9 +30,9 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The window in German on a small screen (320 dp wide, 568 dp high) at font scale 2.0, with a tab
  * for each of two releases: whatever the font size, no word is cut at the side, the last point of
- * the newest entry can be scrolled to and lays out whole, and the tick and the button stay on the screen (they
- * sit under the scroll). Native graphics, because the default mode measures text without real glyph
- * widths (lesson, 2026-12-03).
+ * the newest entry can be scrolled to and lays out whole, and the tick and the button stay on the
+ * screen (they sit under the scroll). Native graphics, because the default mode measures text
+ * without real glyph widths (lesson, 2026-12-03).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -81,7 +81,9 @@ class NewsLayoutTest {
         )
         assertTrue("tick above the button: $tick, $button", tick.bottom <= button.top)
         // The tabs scroll too, sideways.
-        compose.onNode(hasScrollAction() and scrollsDown).performSemanticsAction(SemanticsActions.ScrollBy) {
+        compose.onNode(hasScrollAction() and scrollsDown).performSemanticsAction(
+            SemanticsActions.ScrollBy
+        ) {
             assertTrue(it(0f, 1_000_000f))
         }
         compose.waitForIdle()

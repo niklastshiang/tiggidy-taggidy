@@ -59,8 +59,7 @@ internal fun newsAsset(
     url: String = "${DOWNLOADS}v$number/news-$number.json",
     size: Int = text.toByteArray().size,
     digest: String = "\"sha256:${shaOf(text.toByteArray())}\"",
-) =
-    """{"name":"news-$number.json","size":$size,"digest":$digest,"browser_download_url":"$url"},"""
+) = """{"name":"news-$number.json","size":$size,"digest":$digest,"browser_download_url":"$url"},"""
 
 /** Plays GitHub: the newest release, its APK and its news. */
 internal class FakeGitHub(var newest: Release = releaseOf("14.1")) : ModelSource {

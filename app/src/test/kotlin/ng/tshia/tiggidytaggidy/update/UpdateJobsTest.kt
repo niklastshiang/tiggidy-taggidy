@@ -70,7 +70,9 @@ class UpdateJobsTest {
         installs: Boolean = true,
     ) =
         TestListenableWorkerBuilder<UpdateWorker>(app)
-            .setInputData(workDataOf(UpdateWorker.BY_OWNER to byOwner, UpdateWorker.INSTALLS to installs))
+            .setInputData(
+                workDataOf(UpdateWorker.BY_OWNER to byOwner, UpdateWorker.INSTALLS to installs)
+            )
             .setRunAttemptCount(attempt)
             .setWorkerFactory(
                 object : WorkerFactory() {
