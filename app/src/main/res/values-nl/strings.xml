@@ -1918,6 +1918,55 @@
         <item quantity="other">%1$d decennia, één oor</item>
     </plurals>
 
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">Wist je dat?</string>
+    <string name="wrap_fact_genre_house">House is genoemd naar een club: de Warehouse in Chicago, geopend in 1977. Frankie Knuckles draaide er.</string>
+    <string name="wrap_fact_genre_techno">Techno begon onder schoolvrienden: Juan Atkins, Derrick May en Kevin Saunderson leerden elkaar kennen bij Detroit.</string>
+    <string name="wrap_fact_genre_breaks">Jungle en drum and bass leven van een paar seconden drums uit 1969: de break in ‘Amen, Brother’ van The Winstons.</string>
+    <string name="wrap_fact_genre_dubstep">Dubstep groeide op rond een platenzaak: Big Apple Records in Croydon, in het zuiden van Londen.</string>
+    <string name="wrap_fact_genre_disco">Disco komt van ‘discothèque’. In het Frans was dat eerst een bibliotheek, met platen in plaats van boeken.</string>
+    <string name="wrap_fact_genre_gabber">Gabber klinkt hard, maar betekent gewoon ‘vriend’. De muziek komt uit Rotterdam.</string>
+    <string name="wrap_fact_genre_metal">Tony Iommi van metalpioniers Black Sabbath verloor in de fabriek twee vingertoppen. Hij maakte nieuwe van een plastic fles en speelde door.</string>
+    <string name="wrap_fact_genre_shoegaze">Shoegaze dankt zijn naam aan de blik omlaag: op het podium keken de bands naar de vloer, niet naar het publiek.</string>
+    <string name="wrap_fact_genre_hip_hop">Hiphop heeft een verjaardag: op 11 augustus 1973 draaide DJ Kool Herc op een feest in de Bronx in New York.</string>
+    <string name="wrap_fact_genre_reggae">Reggae dankt zijn naam aan een nummer: ‘Do the Reggay’ van Toots and the Maytals, uit 1968. Toen nog met een y.</string>
+    <string name="wrap_fact_genre_jazz">De eerste jazzplaat kwam uit in 1917: ‘Livery Stable Blues’. De band schreef nog ‘Jass’, met dubbel s.</string>
+    <string name="wrap_fact_genre_acid_house">Acid house komt van een flop: de TB-303 moest voor gitaristen de bas spelen. Bijna niemand wilde hem, tot Chicago aan de knoppen draaide.</string>
+    <string name="wrap_fact_genre_blues">‘Crazy Blues’ van Mamie Smith is uit 1920. Zij was de eerste zwarte zangeres die blues op plaat zette.</string>
+    <string name="wrap_fact_genre_britpop">Britpop had een duel: op 14 augustus 1995 brachten Blur en Oasis elk een single uit. Blur won.</string>
+    <string name="wrap_fact_genre_hardstyle">Hardstyle komt uit Nederland, waar rond 2000 de eerste feesten waren. Sindsdien ging het van zo’n 140 naar 150 BPM.</string>
+    <string name="wrap_fact_genre_ambient">Ambient uit de wachtruimte: Brian Eno kreeg het idee voor ‘Music for Airports’ toen hij in Duitsland op een vlucht wachtte.</string>
+    <string name="wrap_fact_genre_trip_hop">Triphop dankt zijn naam aan het blad Mixmag, dat hem in 1994 afdrukte. Het geluid komt uit Bristol in Engeland.</string>
+    <string name="wrap_fact_genre_tango">Tango komt uit de armere wijken van Buenos Aires en Montevideo. Sinds 2009 beschermt UNESCO hem als cultureel erfgoed.</string>
+    <string name="wrap_fact_genre_fado">Fado komt waarschijnlijk van het Latijnse ‘fatum’, noodlot. Het is thuis in Lissabon en sinds 2011 cultureel erfgoed van UNESCO.</string>
+    <string name="wrap_fact_genre_bossa_nova">Bossa nova is Portugees voor ‘nieuwe golf’. Ze ontstond eind jaren 1950 in Rio de Janeiro.</string>
+    <string name="wrap_fact_genre_dub">Dub begon met weglaten: de zang ging eruit. Op Jamaica maakte King Tubby van het mengpaneel een instrument.</string>
+    <string name="wrap_fact_genre_punk">Punk heeft geen geduld nodig: de Ramones namen hun eerste album in 1976 in één week op, voor 6.400 dollar.</string>
+    <string name="wrap_fact_genre_grunge">Grunge was goedkoop: de opnamen van ‘Bleach’, het eerste album van Nirvana, kostten 606,17 dollar.</string>
+    <string name="wrap_fact_genre_rock">Het eerste grote rockconcert was, zo heet het, in Cleveland op 21 maart 1952. Er kwamen veel te veel mensen en de politie brak het af.</string>
+    <string name="wrap_fact_genre_reggaeton">De beat van reggaeton heet dembow, naar een nummer uit Jamaica: ‘Dem Bow’ van Shabba Ranks, uit 1990.</string>
+    <string name="wrap_fact_genre_funk">Funk leeft voort in hiphop: de drums van ‘Funky Drummer’ van James Brown zijn eindeloos gesampled. Clyde Stubblefield speelde ze in 1969.</string>
+    <string name="wrap_fact_genre_trance">Een van de plekken waar trance begon, is Frankfurt: daar groeide het rond 1990 op in de scene.</string>
+    <string name="wrap_fact_genre_pop">Auto-Tune, de klank van pop, komt van iemand die eerst naar olie zocht: Andy Hildebrand. Cher maakte het in 1998 beroemd met ‘Believe’.</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B staat voor rhythm and blues. Journalist Jerry Wexler bedacht de naam in 1949, voor een hitlijst in Billboard.</string>
+    <string name="wrap_fact_genre_country">Countrygeschiedenis ontstond bij een hoedenfirma: in Bristol, Tennessee, maakten de Carter Family en Jimmie Rodgers in 1927 hun eerste opnamen.</string>
+    <string name="wrap_fact_genre_classical">Klassiek zonder piano? Bartolomeo Cristofori bouwde hem rond 1700 in Florence. Hij kon zacht en hard, ‘piano e forte’, vandaar de naam.</string>
+    <string name="wrap_fact_genre_electronic">Elektronische muziek is meer dan 100 jaar oud: zo oud is de theremin. Je bespeelt hem zonder aanraken, met je handen in de lucht.</string>
+    <string name="wrap_fact_genre_soul">Soul uit een oude fotostudio: Berry Gordy kocht het huis in Detroit in 1959. Motown nam er bijna dag en nacht op.</string>
+    <string name="wrap_fact_tempo_rest">Jouw mediaan klopt als een hart in rust: bij de meeste volwassenen 60 tot 100 keer per minuut.</string>
+    <string name="wrap_fact_tempo_press">Jouw mediaan kan een leven redden: bij een hartmassage druk je op deze maat, 100 tot 120 keer per minuut.</string>
+    <string name="wrap_fact_tempo_walk">Op jouw mediaan kun je lopen: vanzelf zetten mensen zo’n 120 stappen per minuut.</string>
+    <string name="wrap_fact_tempo_run">Op jouw mediaan kun je rennen: toplopers zetten in een wedstrijd zo’n 180 stappen per minuut, de een 160, de ander 210.</string>
+    <string name="wrap_fact_tempo_metronome">Slagen per minuut tellen we al meer dan 200 jaar, sinds de metronoom. Beethoven was een van de eerste fans.</string>
+    <string name="wrap_fact_decade_1950">Jaren 1950: op 4 augustus 1958 had de Billboard Hot 100 zijn eerste nummer één, ‘Poor Little Fool’ van Ricky Nelson.</string>
+    <string name="wrap_fact_decade_1960">Jaren 1960: het cassettebandje is van 1963. Philips toonde het voor het eerst op de radiobeurs in Berlijn.</string>
+    <string name="wrap_fact_decade_1970">Jaren 1970: sinds 1 juli 1979 loopt muziek mee. Die dag kwam in Japan de eerste Walkman in de winkel.</string>
+    <string name="wrap_fact_decade_1980">Jaren 1980: op 1 oktober 1982 kwam in Japan de eerste cd-speler uit, samen met ‘52nd Street’ van Billy Joel.</string>
+    <string name="wrap_fact_decade_1990">Jaren 1990: mp3 heet zo sinds 14 juli 1995. Een e-mail bij het Fraunhofer-instituut in Duitsland legde de extensie vast.</string>
+    <string name="wrap_fact_decade_2000">Jaren 2000: Apple presenteerde de eerste iPod op 23 oktober 2001. Er pasten duizend nummers op.</string>
+    <string name="wrap_fact_decade_2010">Jaren 2010: ‘Gangnam Style’ van Psy was de eerste video op YouTube met een miljard weergaven, op 21 december 2012.</string>
+    <string name="wrap_fact_decade_2020">Jaren 2020: de plaat is terug. In 2022 werden in de VS meer lp’s dan cd’s verkocht, voor het eerst sinds 1987.</string>
+
     <!-- The app updates itself (SPEC-auto-update). -->
     <string name="updates_section">Updates</string>
     <string name="about_news">Nieuws</string>

@@ -2025,6 +2025,55 @@
         <item quantity="other">%1$d décadas, um só ouvido</item>
     </plurals>
 
+    <!-- "Did you know?" in the Wrap-Up (SPEC-did-you-know); sources: docs/wrap-up-facts.md. -->
+    <string name="wrap_fact_title">Já sabias?</string>
+    <string name="wrap_fact_genre_house">O house deve o nome a um clube: o Warehouse, em Chicago, aberto em 1977. O DJ era Frankie Knuckles.</string>
+    <string name="wrap_fact_genre_techno">O techno começou entre amigos de escola: Juan Atkins, Derrick May e Kevin Saunderson conheceram-se perto de Detroit.</string>
+    <string name="wrap_fact_genre_breaks">O jungle e o drum and bass vivem de uns segundos de bateria de 1969: o break de “Amen, Brother”, dos The Winstons.</string>
+    <string name="wrap_fact_genre_dubstep">O dubstep cresceu à volta de uma loja de discos: a Big Apple Records, em Croydon, no sul de Londres.</string>
+    <string name="wrap_fact_genre_disco">Disco vem de “discothèque”. Em francês era primeiro uma biblioteca, mas com discos em vez de livros.</string>
+    <string name="wrap_fact_genre_gabber">O gabber soa duro, mas quer dizer “amigo”: é calão neerlandês. A música vem de Roterdão.</string>
+    <string name="wrap_fact_genre_metal">Tony Iommi, dos pioneiros do metal Black Sabbath, perdeu duas pontas dos dedos na fábrica. Fez outras de uma garrafa de plástico e continuou a tocar.</string>
+    <string name="wrap_fact_genre_shoegaze">O shoegaze deve o nome ao olhar para baixo: em palco, as bandas fitavam o chão e não o público.</string>
+    <string name="wrap_fact_genre_hip_hop">O hip hop faz anos: a 11 de agosto de 1973, DJ Kool Herc tocou numa festa no Bronx, em Nova Iorque.</string>
+    <string name="wrap_fact_genre_reggae">O reggae deve o nome a uma música: “Do the Reggay”, de Toots and the Maytals, de 1968. Na altura ainda com y.</string>
+    <string name="wrap_fact_genre_jazz">O primeiro disco de jazz saiu em 1917: “Livery Stable Blues”. A banda ainda escrevia “Jass”, com dois s.</string>
+    <string name="wrap_fact_genre_acid_house">O acid house nasceu de um fracasso: a TB-303 devia tocar o baixo para guitarristas. Quase ninguém a quis, até Chicago lhe rodar os botões.</string>
+    <string name="wrap_fact_genre_blues">“Crazy Blues”, de Mamie Smith, é de 1920. Foi a primeira cantora negra a gravar blues em disco.</string>
+    <string name="wrap_fact_genre_britpop">O britpop teve um duelo: a 14 de agosto de 1995, Blur e Oasis lançaram um single cada. Ganharam os Blur.</string>
+    <string name="wrap_fact_genre_hardstyle">O hardstyle vem dos Países Baixos, onde houve as primeiras festas por volta de 2000. Desde então passou de cerca de 140 para 150 BPM.</string>
+    <string name="wrap_fact_genre_ambient">Ambient da sala de espera: Brian Eno teve a ideia de “Music for Airports” enquanto esperava um voo na Alemanha.</string>
+    <string name="wrap_fact_genre_trip_hop">O trip hop deve o nome à revista Mixmag, que o publicou em 1994. O som vem de Bristol, em Inglaterra.</string>
+    <string name="wrap_fact_genre_tango">O tango vem dos bairros pobres de Buenos Aires e Montevideu. Desde 2009, a UNESCO protege-o como património cultural.</string>
+    <string name="wrap_fact_genre_fado">Fado vem provavelmente do latim “fatum”, destino. A sua casa é Lisboa, e desde 2011 é património cultural da UNESCO.</string>
+    <string name="wrap_fact_genre_bossa_nova">Bossa nova quer dizer “nova onda”. Nasceu no Rio de Janeiro no fim dos anos 1950.</string>
+    <string name="wrap_fact_genre_dub">O dub começou por tirar algo: a voz. Na Jamaica, King Tubby fez da mesa de mistura um instrumento.</string>
+    <string name="wrap_fact_genre_punk">O punk não precisa de paciência: os Ramones gravaram o primeiro álbum em 1976 numa só semana, por 6 400 dólares.</string>
+    <string name="wrap_fact_genre_grunge">O grunge saía barato: gravar “Bleach”, o primeiro álbum dos Nirvana, custou 606,17 dólares.</string>
+    <string name="wrap_fact_genre_rock">O que se considera o primeiro grande concerto de rock foi em Cleveland, a 21 de março de 1952. Veio gente a mais e a polícia acabou com ele.</string>
+    <string name="wrap_fact_genre_reggaeton">O ritmo do reggaeton chama-se dembow, por causa de uma música da Jamaica: “Dem Bow”, de Shabba Ranks, de 1990.</string>
+    <string name="wrap_fact_genre_funk">O funk vive no hip hop: a bateria de “Funky Drummer”, de James Brown, foi samplada vezes sem conta. Tocou-a Clyde Stubblefield, em 1969.</string>
+    <string name="wrap_fact_genre_trance">Um dos lugares onde o trance começou é Frankfurt: foi lá que cresceu, por volta de 1990.</string>
+    <string name="wrap_fact_genre_pop">O Auto-Tune, o som da pop, vem de alguém que antes procurava petróleo: Andy Hildebrand. Cher tornou-o famoso em 1998 com “Believe”.</string>
+    <string name="wrap_fact_genre_rnb">R&amp;B quer dizer rhythm and blues. O nome foi ideia do jornalista Jerry Wexler, em 1949, para uma tabela da Billboard.</string>
+    <string name="wrap_fact_genre_country">A história do country fez-se numa casa de chapéus: em Bristol, no Tennessee, The Carter Family e Jimmie Rodgers gravaram pela primeira vez em 1927.</string>
+    <string name="wrap_fact_genre_classical">Clássica sem piano? Bartolomeo Cristofori construiu-o em Florença por volta de 1700. Tocava suave e forte, “piano e forte”: daí o nome.</string>
+    <string name="wrap_fact_genre_electronic">A música feita com eletricidade tem mais de 100 anos: é a idade do teremim. Toca-se sem lhe tocar, com as mãos no ar.</string>
+    <string name="wrap_fact_genre_soul">Soul de um antigo estúdio de fotografia: Berry Gordy comprou a casa de Detroit em 1959. A Motown gravava lá quase dia e noite.</string>
+    <string name="wrap_fact_tempo_rest">A tua mediana bate como um coração em repouso: na maioria dos adultos, 60 a 100 vezes por minuto.</string>
+    <string name="wrap_fact_tempo_press">A tua mediana pode salvar uma vida: nas compressões torácicas pressiona-se a este ritmo, 100 a 120 vezes por minuto.</string>
+    <string name="wrap_fact_tempo_walk">Podes andar ao ritmo da tua mediana: sem pensar, as pessoas dão cerca de 120 passos por minuto.</string>
+    <string name="wrap_fact_tempo_run">Podes correr ao ritmo da tua mediana: em prova, a elite dá cerca de 180 passos por minuto, uns 160, outros 210.</string>
+    <string name="wrap_fact_tempo_metronome">As batidas por minuto contam-se há mais de 200 anos, desde o metrónomo. Beethoven foi um dos primeiros fãs.</string>
+    <string name="wrap_fact_decade_1950">Anos 1950: a 4 de agosto de 1958, a Billboard Hot 100 teve o seu primeiro número um, “Poor Little Fool”, de Ricky Nelson.</string>
+    <string name="wrap_fact_decade_1960">Anos 1960: a cassete é de 1963. A Philips mostrou-a pela primeira vez na feira da rádio de Berlim.</string>
+    <string name="wrap_fact_decade_1970">Anos 1970: desde 1 de julho de 1979 a música anda contigo. Nesse dia saiu no Japão o primeiro Walkman.</string>
+    <string name="wrap_fact_decade_1980">Anos 1980: a 1 de outubro de 1982 saiu no Japão o primeiro leitor de CD, com “52nd Street”, de Billy Joel.</string>
+    <string name="wrap_fact_decade_1990">Anos 1990: o MP3 chama-se assim desde 14 de julho de 1995. Um e-mail do instituto Fraunhofer, na Alemanha, fixou a extensão.</string>
+    <string name="wrap_fact_decade_2000">Anos 2000: a Apple apresentou o primeiro iPod a 23 de outubro de 2001. Cabiam lá mil músicas.</string>
+    <string name="wrap_fact_decade_2010">Anos 2010: “Gangnam Style”, de Psy, foi o primeiro vídeo do YouTube com mil milhões de visualizações, a 21 de dezembro de 2012.</string>
+    <string name="wrap_fact_decade_2020">Anos 2020: o vinil voltou. Em 2022 venderam-se nos EUA mais vinis do que CD, pela primeira vez desde 1987.</string>
+
     <!-- The app updates itself (SPEC-auto-update). -->
     <string name="updates_section">Atualizações</string>
     <string name="about_news">Novidades</string>
