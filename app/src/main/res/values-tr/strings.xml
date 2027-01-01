@@ -170,6 +170,7 @@
     <string name="backup_save">Yedeği kaydet</string>
     <string name="backup_saved">Yedek kaydedildi.</string>
     <string name="backup_not_saved">Yedek kaydedilemedi. Onun için başka bir yer seç.</string>
+    <string name="backup_not_saved_no_songs">Uygulama şarkılarını göremiyor, bu yüzden yedek kaydedilmedi. Müziğine erişmesi gerekiyor. Buna Android ayarlarından izin verirsin.</string>
     <string name="backup_restore">Geri yükle</string>
     <string name="backup_restore_text">Önce dosyada ne olduğunu gösterir. Müzik dosyaların değişmez.</string>
     <string name="backup_open">Yedeği aç</string>

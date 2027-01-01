@@ -61,6 +61,9 @@ sealed interface OpenFile {
 enum class BackupNote {
     SAVED,
     NOT_SAVED,
+
+    /** The songs of this phone cannot be read, so there was nothing to save of them. */
+    NOT_SAVED_NO_SONGS,
     NOT_RESTORED,
     UNDONE,
 

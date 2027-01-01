@@ -185,6 +185,7 @@
     <string name="backup_save">Enregistrer la sauvegarde</string>
     <string name="backup_saved">La sauvegarde est enregistrée.</string>
     <string name="backup_not_saved">Impossible d’enregistrer la sauvegarde. Choisis un autre emplacement.</string>
+    <string name="backup_not_saved_no_songs">L’appli ne voit pas tes morceaux, la sauvegarde n’a donc pas été enregistrée. Elle a besoin d’accéder à ta musique. Tu l’autorises dans les paramètres d’Android.</string>
     <string name="backup_restore">Restaurer</string>
     <string name="backup_restore_text">Montre d’abord ce que contient le fichier. Tes fichiers de musique ne changent pas.</string>
     <string name="backup_open">Ouvrir une sauvegarde</string>

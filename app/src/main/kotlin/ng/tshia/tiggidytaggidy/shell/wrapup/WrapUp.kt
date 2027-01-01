@@ -70,7 +70,10 @@ data class Pulse(
 
 /** Songs per decade (1970, 1980 …), the oldest song and the share of the decade it is now. */
 data class Decades(
+    /** The last ones, as many as the page has room for. */
     val decades: List<Pair<Int, Int>>,
+    /** How many there are, those without room included. */
+    val count: Int,
     val oldest: Pair<String, Int>,
     val percentNow: Int?,
 )
@@ -367,6 +370,7 @@ private fun decades(songs: List<WrapSong>, thisYear: Int): Decades? {
     val now = decades.firstOrNull { it.first == thisYear / 10 * 10 }
     return Decades(
         decades.takeLast(DECADES_SHOWN),
+        minOf(decades.size, DECADES_SHOWN),
         dated.minBy { it.second },
         now?.let { percent(it.second, dated.size) },
     )

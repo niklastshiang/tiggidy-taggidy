@@ -185,6 +185,7 @@
     <string name="backup_save">Guardar cópia</string>
     <string name="backup_saved">A cópia está guardada.</string>
     <string name="backup_not_saved">Não foi possível guardar a cópia. Escolhe outro local.</string>
+    <string name="backup_not_saved_no_songs">A app não vê as tuas músicas, por isso a cópia não foi guardada. Precisa de acesso à tua música. Permites isso nas definições do Android.</string>
     <string name="backup_restore">Restaurar</string>
     <string name="backup_restore_text">Mostra primeiro o que está no ficheiro. Os teus ficheiros de música não mudam.</string>
     <string name="backup_open">Abrir cópia</string>

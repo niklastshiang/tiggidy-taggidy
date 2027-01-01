@@ -45,7 +45,7 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
    | Headliners | the five artists with most new songs | 2 artists, the first with 2 songs |
    | Sound | the five genres with most songs (the first genre of a file), the two commonest moods, a genre that is new | 5 songs with a genre |
    | Pulse | the **median** BPM, its spread, the fastest and the calmest song | 5 songs with a BPM |
-   | Decades | songs per decade, the oldest, the share of this decade | 5 songs with a year, 2 decades |
+   | Decades | songs per decade (the last seven; the title counts them all), the oldest, the share of this decade | 5 songs with a year, 2 decades |
    | Studio | improvements by kind, complete songs then and now | 1 improvement |
    | On tour | the app's releases in the span with their catchers, from the first day the app knows of, the newest seven | 1 release |
    | Finale | a collector's type, the numbers in short, "Share picture" | |

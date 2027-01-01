@@ -620,7 +620,7 @@ private fun Equaliser(pulse: Pulse, clock: StoryClock, modifier: Modifier) {
 @Composable
 internal fun DecadesPage(decades: Decades, fact: WrapFact?, scene: WrapScene) {
     val (clock, words, look) = Triple(scene.clock, scene.words, scene.look)
-    val count = decades.decades.size
+    val count = decades.count
     PageRoom(scene) {
         Kick(stringResource(R.string.wrap_decades_kick), look, KickRoom.comesIn(clock, 0))
         Title(

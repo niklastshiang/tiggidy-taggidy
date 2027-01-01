@@ -197,6 +197,9 @@ class BackupPageTest {
                 BackupNote.SAVED to "The backup is saved.",
                 BackupNote.NOT_SAVED to
                     "The backup could not be saved. Choose another place for it.",
+                BackupNote.NOT_SAVED_NO_SONGS to
+                    "The app cannot see your songs, so the backup was not saved. " +
+                        "It needs access to your music, which you allow in the Android settings.",
                 BackupNote.NOT_RESTORED to
                     "The backup could not be restored. Everything is as before.",
                 BackupNote.UNDONE to "Everything is as it was before you restored.",
