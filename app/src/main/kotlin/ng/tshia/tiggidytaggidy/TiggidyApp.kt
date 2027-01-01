@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.pipeline.followNetworkRule
 import ng.tshia.tiggidytaggidy.shell.backup.restoreOn
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpScheduler
+import ng.tshia.tiggidytaggidy.update.followUpdates
 
 /** The application: configures WorkManager and starts the library's background jobs. */
 class TiggidyApp : Application(), Configuration.Provider {
@@ -32,6 +33,9 @@ class TiggidyApp : Application(), Configuration.Provider {
 
     /** The coroutine that looks after the lyrics' models (models-49); a test waits for its end. */
     internal lateinit var modelsJob: Job
+
+    /** The coroutine that compares the updates with their switch; a test waits for its end. */
+    internal lateinit var updatesJob: Job
 
     /** What the start calls to go on with an unfinished "Accept all" run; a test puts its own. */
     internal var resumeRun: (Application) -> Unit = ::resumeAcceptAll
@@ -108,6 +112,18 @@ class TiggidyApp : Application(), Configuration.Provider {
             CoroutineScope(Dispatchers.IO).launch {
                 followModelSwitch(this@TiggidyApp)
                 lyricsModelUpkeep(this@TiggidyApp).run()
+            }
+        // An update that is installed by now is forgotten, and its daily job follows the switch
+        // (SPEC-auto-update); the next start tries again.
+        updatesJob =
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    followUpdates(this@TiggidyApp)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyApp", "the updates could not be looked after: $e", e)
+                }
             }
         // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
         // Like every call above, it may not take the start of the process down: the run waits for

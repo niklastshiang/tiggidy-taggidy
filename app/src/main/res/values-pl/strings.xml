@@ -2211,4 +2211,34 @@
     <string name="wrap_fact_decade_2000">Lata 2000: Apple pokazało pierwszego iPoda 23 października 2001 roku. Mieścił tysiąc utworów.</string>
     <string name="wrap_fact_decade_2010">Lata 2010: „Gangnam Style” (Psy) to pierwszy film na YouTube z miliardem wyświetleń, 21 grudnia 2012 roku.</string>
     <string name="wrap_fact_decade_2020">Lata 2020: winyl wrócił. W 2022 roku w USA sprzedano więcej winyli niż płyt CD, pierwszy raz od 1987 roku.</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Aktualizacje</string>
+    <string name="about_news">Nowości</string>
+    <string name="updates_switch">Instaluj aktualizacje samodzielnie</string>
+    <string name="updates_switch_sub">Przez Wi-Fi i podczas ładowania, nigdy gdy używasz aplikacji</string>
+    <string name="updates_look">Szukaj aktualizacji teraz</string>
+    <string name="updates_looking">Szukanie na GitHubie…</string>
+    <string name="updates_never">Jeszcze nie szukano</string>
+    <string name="updates_current">Wersja %1$s jest najnowsza. Ostatnie szukanie: %2$s</string>
+    <string name="updates_found">Jest już wersja %1$s</string>
+    <string name="updates_no_answer">GitHub nie dał użytecznej odpowiedzi. Spróbuj później.</string>
+    <string name="updates_by_itself">Zainstaluje się sama, gdy telefon będzie się ładował i miał Wi-Fi. Rozmiar pobierania: %1$s.</string>
+    <string name="updates_size">Rozmiar pobierania: %1$s.</string>
+    <string name="updates_install">Zainstaluj teraz</string>
+    <string name="updates_allow">Zezwól na instalowanie</string>
+    <string name="updates_allow_why">Android chce na to raz twojej zgody.</string>
+    <string name="updates_queued">Zacznie się, gdy będzie internet.</string>
+    <string name="updates_waits_song">Czeka, aż utwór zostanie zapisany.</string>
+    <string name="updates_installing">Trwa instalowanie. Android zamyka w tym celu aplikację; potem możesz ją znów otworzyć.</string>
+    <string name="updates_problem_download">Pobieranie się nie udało.</string>
+    <string name="updates_problem_space">Na telefonie jest za mało miejsca.</string>
+    <string name="updates_problem_not_ours">Plik nie należy do tej aplikacji, dlatego został usunięty.</string>
+    <string name="updates_problem_install">Android nie zainstalował aktualizacji.</string>
+    <string name="updates_offer_title">Aktualizacje same z siebie?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy raz dziennie zagląda na GitHuba i instaluje nowe wersje, gdy telefon się ładuje i ma Wi-Fi. Android raz poprosi o twoją zgodę.</string>
+    <string name="updates_offer_yes">Włącz</string>
+    <string name="updates_offer_no">Nie, dziękuję</string>
+    <string name="updates_notice_text">Android chce jeszcze twojej zgody. Dotknij tutaj, aby ją zainstalować.</string>
+    <string name="find_updates">automatycznie nowa wersja pobierz GitHub zgoda</string>
 </resources>

@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpScheduler
+import ng.tshia.tiggidytaggidy.update.UpdateScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -88,9 +89,34 @@ class TiggidyAppTest {
             assertEquals(emptyList<String>(), models.list().orEmpty().toList())
             assertEquals(1, jobs().size)
         } finally {
-            runBlocking { app.catchUpJob.join() }
+            runBlocking {
+                app.catchUpJob.join()
+                app.updatesJob.join()
+            }
             store.delete()
         }
+    }
+
+    @Test
+    fun theStartOfTheAppEndsADailyUpdateJobTheSwitchDoesNotWant() {
+        runBlocking { app.updatesJob.join() }
+        val scheduler = UpdateScheduler(WorkManager.getInstance(app))
+        val states = {
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(UpdateScheduler.DAILY)
+                .get()
+                .map { it.state.isFinished }
+        }
+        assertEquals(emptyList<Boolean>(), states())
+        scheduler.follow(true)
+        assertEquals(listOf(false), states())
+        app.onCreate()
+        runBlocking {
+            app.catchUpJob.join()
+            app.modelsJob.join()
+            app.updatesJob.join()
+        }
+        assertEquals(listOf(true), states())
     }
 
     @Test
@@ -108,6 +134,7 @@ class TiggidyAppTest {
             runBlocking {
                 app.catchUpJob.join()
                 app.modelsJob.join()
+                app.updatesJob.join()
             }
         }
         assertEquals(1, asked)
@@ -123,6 +150,7 @@ class TiggidyAppTest {
         runBlocking {
             app.catchUpJob.join()
             app.modelsJob.join()
+            app.updatesJob.join()
         }
         assertEquals(Grouping.MONTH, settingsStore(app).grouping)
         assertEquals(emptyList<RestoreStep>(), steps.all(StepKind.PENDING))

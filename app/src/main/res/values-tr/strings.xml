@@ -1987,4 +1987,34 @@
     <string name="wrap_fact_decade_2000">2000’ler: Apple ilk iPod’u 23 Ekim 2001’de tanıttı. İçine bin şarkı sığıyordu.</string>
     <string name="wrap_fact_decade_2010">2010’lar: Psy’ın “Gangnam Style” klibi, 21 Aralık 2012’de YouTube’da bir milyar izlenmeye ulaşan ilk video oldu.</string>
     <string name="wrap_fact_decade_2020">2020’ler: plak geri döndü. 2022’de ABD’de CD’den çok plak satıldı, 1987’den beri ilk kez.</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Güncellemeler</string>
+    <string name="about_news">Yenilikler</string>
+    <string name="updates_switch">Güncellemeleri kendiliğinden yükle</string>
+    <string name="updates_switch_sub">Wi-Fi’da ve şarjdayken, sen uygulamayı kullanırken asla</string>
+    <string name="updates_look">Güncellemeleri şimdi ara</string>
+    <string name="updates_looking">GitHub’da aranıyor…</string>
+    <string name="updates_never">Henüz aranmadı</string>
+    <string name="updates_current">%1$s sürümü en yenisi. Son arama: %2$s</string>
+    <string name="updates_found">%1$s sürümü geldi</string>
+    <string name="updates_no_answer">GitHub kullanılabilir bir yanıt vermedi. Daha sonra yeniden dene.</string>
+    <string name="updates_by_itself">Telefon Wi-Fi’da şarj olunca kendiliğinden gelir. İndirme boyutu: %1$s.</string>
+    <string name="updates_size">İndirme boyutu: %1$s.</string>
+    <string name="updates_install">Şimdi yükle</string>
+    <string name="updates_allow">Yüklemeye izin ver</string>
+    <string name="updates_allow_why">Android bunun için bir kez iznini ister.</string>
+    <string name="updates_queued">İnternet olunca başlar.</string>
+    <string name="updates_waits_song">Şarkının yazılmasını bekliyor.</string>
+    <string name="updates_installing">Yükleniyor. Android bunun için uygulamayı kapatır; sonra yeniden açabilirsin.</string>
+    <string name="updates_problem_download">İndirme başarısız oldu.</string>
+    <string name="updates_problem_space">Telefonda çok az yer var.</string>
+    <string name="updates_problem_not_ours">Dosya bu uygulamaya ait değil, bu yüzden silindi.</string>
+    <string name="updates_problem_install">Android güncellemeyi yüklemedi.</string>
+    <string name="updates_offer_title">Güncellemeler kendiliğinden mi?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy günde bir kez GitHub’a bakar ve telefon Wi-Fi’da şarj olurken yeni sürümleri yükler. Android bir kez iznini ister.</string>
+    <string name="updates_offer_yes">Aç</string>
+    <string name="updates_offer_no">Hayır, teşekkürler</string>
+    <string name="updates_notice_text">Android hâlâ onayını istiyor. Yüklemek için buraya dokun.</string>
+    <string name="find_updates">otomatik yeni sürüm indir GitHub izin</string>
 </resources>
