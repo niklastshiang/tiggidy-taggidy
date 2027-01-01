@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -177,6 +178,20 @@ private fun Words(state: UpdateState) {
         lineHeight = 32.sp,
         fontWeight = FontWeight(800),
     )
+    // While something is at work, an older problem is being dealt with.
+    state.problem
+        ?.text
+        ?.takeIf { state.work == null }
+        ?.let {
+            Text(
+                stringResource(it),
+                Modifier.padding(top = 4.dp),
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight(650),
+            )
+        }
     for (line in lines(state)) {
         Text(
             line,
@@ -191,7 +206,6 @@ private fun Words(state: UpdateState) {
 @Composable
 private fun lines(state: UpdateState): List<String> {
     val size = Formatter.formatShortFileSize(LocalContext.current, state.found?.bytes ?: 0L)
-    val problem = state.problem?.text?.let { stringResource(it) }
     val own =
         when (state.step) {
             SheetStep.OFFER,
@@ -209,8 +223,7 @@ private fun lines(state: UpdateState): List<String> {
         }
     val permission =
         stringResource(R.string.updates_allow_why).takeIf { state.work == null && !state.allowed }
-    // While something is at work, an older problem is being dealt with.
-    return listOfNotNull(problem.takeIf { state.work == null }) + own + listOfNotNull(permission)
+    return own + listOfNotNull(permission)
 }
 
 /** Where a download stood when the sheet saw it first. */
@@ -399,7 +412,10 @@ private fun Change(change: NewsText) {
                 more,
                 { whole = true },
                 ButtonWeight.QUIET,
-                Modifier.semantics { contentDescription = "$more: ${change.title}" },
+                // Its word stands under the text's edge; the room around it is for the finger.
+                Modifier.offset(x = (-14).dp).semantics {
+                    contentDescription = "$more: ${change.title}"
+                },
             )
         }
     }

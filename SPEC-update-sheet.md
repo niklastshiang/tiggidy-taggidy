@@ -22,7 +22,8 @@ Mornye (5.6.7, read on 2027-01-01) is LGPL-3.0 and written in Flutter: the idea 
 7. **All changes** is a page in the same sheet: a tab each for "New", "Changed" and "Fixed" with their numbers (one that is empty is left out), each change with the
    beginning of its text and the rest after a tap on "More". Back leads to the sheet's first page.
 8. **The picture** is the app's record (`SPEC-record.md`): the installed version's behind, the new one in front of it, each with its number. During the download the new
-   one fills from the rim inwards and turns at 33⅓ rounds a minute, with the percentage below; done, it gets a tick. With Android's animations off it stands still
+   one fills from the rim inwards, by its face and not by its radius, and turns at 33⅓ rounds a minute, with the percentage below; done, it gets a tick.
+   While Android installs it, it turns again, whole and without the tick. With Android's animations off it stands still
    and shows each state at once. A screen reader hears the words, not the picture.
 9. **The news window after an update** looks the same way: with several versions missed it is called "What you missed" and has a tab per version, newest first,
    in place of one long scroll. The icons of its points stay.

@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.Density
 import java.io.File
 import ng.tshia.tiggidytaggidy.shell.assertNothingCut
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.update.ChangeKind
+import ng.tshia.tiggidytaggidy.update.NewsText
+import ng.tshia.tiggidytaggidy.update.ReleaseNews
 import ng.tshia.tiggidytaggidy.update.UpdateProblem
 import ng.tshia.tiggidytaggidy.update.UpdateWork
 import ng.tshia.tiggidytaggidy.update.releaseOf
@@ -51,8 +54,40 @@ class UpdateSheetPictures {
         val scale: Float = 1f,
     )
 
-    private val offer =
-        UpdateState(found = releaseOf("99.1").copy(bytes = 47_000_000), news = SHEET_NEWS)
+    /** As long as the texts of a real release. */
+    private val news =
+        ReleaseNews(
+            listOf(
+                NewsText(
+                    "Deine Sammlung bekommt ein Wrap-Up",
+                    "Am 21. Juni blickt die App zurück: deine neuen Songs, deine Hauptacts, dein Sound und dein Tempo, Seite für Seite.",
+                ),
+                NewsText(
+                    "Schon mal reinschauen",
+                    "Dein Zwischenstand steht im „Log“, sobald es genug zu erzählen gibt.",
+                ),
+                NewsText(
+                    "Läuft rund",
+                    "Muss die App kurz überlegen, dreht sich jetzt eine Schallplatte.",
+                ),
+            ),
+            mapOf(
+                ChangeKind.NEW to
+                    listOf(
+                        NewsText(
+                            "Das Wrap-Up",
+                            "Bis zu zehn bewegte Seiten über das Jahr von einem 21. Juni zum nächsten. Was zu wenig hergibt, fällt weg. Jede Seite gibt es als Bild zum Teilen, und verschickt wird nichts von selbst.",
+                        ),
+                        NewsText("Eine drehende Schallplatte", "Sie ersetzt jeden Ladekreis."),
+                    ),
+                ChangeKind.CHANGED to
+                    listOf(NewsText("Die Benachrichtigungen", "Sie öffnen den passenden Ort.")),
+                ChangeKind.FIXED to
+                    listOf(NewsText("Die Tastatur", "Sie verdeckt keinen Knopf mehr.")),
+            ),
+        )
+
+    private val offer = UpdateState(found = releaseOf("99.1").copy(bytes = 47_000_000), news = news)
 
     private val states =
         listOf(
@@ -72,7 +107,10 @@ class UpdateSheetPictures {
                     Look("$name-dark", state, dark = true),
                     Look("$name-large", state, scale = 2f),
                 )
-            } + Look("all", offer, all = true) + Look("all-large", offer, all = true, scale = 2f)
+            } +
+                Look("all", offer, all = true) +
+                Look("all-dark", offer, all = true, dark = true) +
+                Look("all-large", offer, all = true, scale = 2f)
         var look by mutableStateOf(looks.first())
         compose.setContent {
             val density = LocalDensity.current

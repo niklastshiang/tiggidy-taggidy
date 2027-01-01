@@ -46,6 +46,7 @@ import java.text.NumberFormat
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.ROUND_MS
 import ng.tshia.tiggidytaggidy.shell.parts.Record
@@ -114,17 +115,18 @@ private fun TwoVersions(scene: VersionScene, moves: Boolean) {
     }
 }
 
-/** The new record alone: filling and turning while it comes, whole and with a tick after. */
+/** The new record alone: filling while it comes, with a tick when it is here, turning at work. */
 @Composable
 private fun OneVersion(scene: VersionScene, moves: Boolean) {
     val colors = MaterialTheme.colorScheme
     val loading = scene.step == SheetStep.LOADING
-    val turn = turning(moves && loading, ROUND_MS)
-    val done = arrival(moves && !loading, again = loading)
-    if (!loading && moves) Sparks(colors.primary, done)
+    val ready = scene.step == SheetStep.READY
+    val turn = turning(moves && !ready, ROUND_MS)
+    val done = arrival(moves && ready, again = ready)
+    if (ready && moves) Sparks(colors.primary, done)
     Box(
         Modifier.graphicsLayer {
-            val hop = if (loading) 1f else 0.9f + 0.1f * done()
+            val hop = if (ready) 0.9f + 0.1f * done() else 1f
             scaleX = hop
             scaleY = hop
         },
@@ -139,7 +141,7 @@ private fun OneVersion(scene: VersionScene, moves: Boolean) {
         if (loading) {
             val percent = NumberFormat.getPercentInstance(screenLocale)
             Tag(percent.format(scene.share), Modifier.align(Alignment.BottomCenter))
-        } else {
+        } else if (ready) {
             Box(
                 Modifier.align(Alignment.BottomCenter)
                     .size(44.dp)
@@ -164,12 +166,18 @@ private fun Modifier.fromTheRim(share: Float): Modifier = graphicsLayer {
     compositingStrategy = CompositingStrategy.Offscreen
 }
     .drawWithCache {
-        val hole = size.minDimension / 2 * (1 - share.coerceIn(0f, 1f))
+        val hole = size.minDimension / 2 * holeAt(share)
         onDrawWithContent {
             drawContent()
             drawCircle(Color.Black, hole, blendMode = BlendMode.Clear)
         }
     }
+
+/**
+ * How much of the radius is still empty when [share] is here: the filled part is that share of the
+ * record's face, or half a download would look nearly done.
+ */
+internal fun holeAt(share: Float): Float = sqrt(1 - share.coerceIn(0f, 1f))
 
 /** A number under a record. Its letters keep their size: the words below say the same. */
 @Composable

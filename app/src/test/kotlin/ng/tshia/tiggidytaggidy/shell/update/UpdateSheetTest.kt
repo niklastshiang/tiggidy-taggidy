@@ -117,6 +117,14 @@ class UpdateSheetTest {
     }
 
     @Test
+    fun theFilledPartOfTheRecordIsTheShareOfItsFace() {
+        assertEquals(1f, holeAt(0f), 0f)
+        assertEquals(0.5f, holeAt(0.75f), 0.001f)
+        assertEquals(0f, holeAt(1f), 0f)
+        assertEquals("more than announced", 0f, holeAt(1.2f), 0f)
+    }
+
+    @Test
     fun withoutNewsThereIsTheVersionAndNoWayToAList() {
         state = offered.copy(news = null)
         show()
