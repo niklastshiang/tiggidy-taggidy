@@ -370,7 +370,7 @@ private fun decades(songs: List<WrapSong>, thisYear: Int): Decades? {
     val now = decades.firstOrNull { it.first == thisYear / 10 * 10 }
     return Decades(
         decades.takeLast(DECADES_SHOWN),
-        minOf(decades.size, DECADES_SHOWN),
+        decades.size,
         dated.minBy { it.second },
         now?.let { percent(it.second, dated.size) },
     )
