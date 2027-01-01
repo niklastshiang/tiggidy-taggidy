@@ -34,6 +34,8 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.parts.AppButton
 import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
+import ng.tshia.tiggidytaggidy.shell.parts.WordsAndButton
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
@@ -171,32 +173,42 @@ internal fun TempoRow(
             }
         }
         val offer = state.tempo.offer
-        if (offer != null && !changed && state.writable) Offer(offer, text, onChoice)
+        if (offer != null && !changed && state.writable) {
+            val card = CardColours(own.gapContainer, own.onGapContainer).takeIf { gap }
+            Offer(offer, text, card, onChoice)
+        }
     }
 }
 
-/** "Measured: 98" with "Use 98". */
+/** "Measured: 98" with "Use 98", in the colours of the [card] when the row is a gap. */
 @Composable
-private fun Offer(offer: Int, text: Color, onChoice: (TempoChoice) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            stringResource(R.string.song_tempo_measured, offer),
-            Modifier.weight(1f),
-            color = text,
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-            fontWeight = FontWeight(600),
-        )
-        AppButton(
-            stringResource(R.string.song_tempo_use, offer),
-            { onChoice(TempoChoice(offer)) },
-            ButtonWeight.LEVEL,
-            Modifier.widthIn(min = 134.dp),
-        )
-    }
+private fun Offer(
+    offer: Int,
+    text: Color,
+    card: CardColours?,
+    onChoice: (TempoChoice) -> Unit,
+) {
+    WordsAndButton(
+        words = {
+            Text(
+                stringResource(R.string.song_tempo_measured, offer),
+                it,
+                color = text,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight(600),
+            )
+        },
+        button = {
+            AppButton(
+                stringResource(R.string.song_tempo_use, offer),
+                { onChoice(TempoChoice(offer)) },
+                ButtonWeight.LEVEL,
+                Modifier.widthIn(min = 134.dp),
+                card = card,
+            )
+        },
+    )
 }
 
 /** ÷2 or ×2 ([sign]); off when [to] is null. A screen reader hears the [result] too. */

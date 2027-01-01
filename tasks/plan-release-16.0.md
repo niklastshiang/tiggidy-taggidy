@@ -20,7 +20,12 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 Asked for by the owner on 2026-12-31 ("So bauen, für v16"), with the drawing `docs/drawings/release16/buttons.png`. Goes onto `main` after the updater.
 
 - [x] **app-shell-310 to 314**: the shared button, every place, the words, and the test that no screen builds a button of its own.
-- [ ] On the phone: the two steps of the spec.
+- [x] On the phone: the two steps of the spec (2027-01-01).
+- [x] **app-shell-315**: what the phone showed: the distance and order of two long names, the colour of the tempo's offer, a row's button in large letters.
+- [ ] On the phone: the mended places.
+
+Left for later, not caused by the buttons: in the largest letters the titles "Songtext-Modelle" and "Rückgängig-Daten" of two dialogs, and "Titelnummer" and
+"Fehlt" beside the mark "Lücke", are broken in the middle of the word.
 
 | Risk | What is done about it |
 |---|---|

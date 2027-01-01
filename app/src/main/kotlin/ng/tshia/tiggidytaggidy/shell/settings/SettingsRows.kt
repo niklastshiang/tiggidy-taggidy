@@ -52,8 +52,8 @@ import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.parts.AppButton
 import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
+import ng.tshia.tiggidytaggidy.shell.parts.WordsAndButton
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
-import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** The surface that holds rows without one of their own. */
@@ -314,38 +314,48 @@ internal fun ModelRowView(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(if (shape == null) Modifier else Modifier.background(colors.surfaceContainer, shape)) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(row.group.nameRes), fontSize = 16.sp, lineHeight = 22.sp)
-                Text(
-                    row.line(),
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                )
-                row.nextStep()?.let {
-                    Text(
-                        it,
-                        Modifier.padding(top = 2.dp),
-                        color = colors.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
+        WordsAndButton(
+            words = { ModelWords(row, it) },
+            button = {
+                if (offersDownload) {
+                    AppButton(
+                        stringResource(R.string.list_download),
+                        onDownload,
+                        ButtonWeight.LEVEL,
                     )
                 }
-            }
-            if (offersDownload) {
-                AppButton(stringResource(R.string.list_download), onDownload, ButtonWeight.LEVEL)
-            }
-        }
+            },
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            under = offersDownload,
+        )
         (row.condition as? ModelCondition.Partial)?.let {
             DownloadBar(
                 it.done,
                 it.total,
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModelWords(row: ModelRow, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier) {
+        Text(stringResource(row.group.nameRes), fontSize = 16.sp, lineHeight = 22.sp)
+        Text(
+            row.line(),
+            color = colors.onSurfaceVariant,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+        )
+        row.nextStep()?.let {
+            Text(
+                it,
+                Modifier.padding(top = 2.dp),
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
             )
         }
     }
@@ -360,45 +370,53 @@ internal fun RequirementRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val texts = status.step.texts
-    Row(
+    WordsAndButton(
+        words = { RequirementWords(status, it) },
+        button = {
+            if (status.met) RequirementTick()
+            else AppButton(stringResource(R.string.list_fix), { onFix(status) }, ButtonWeight.LEVEL)
+        },
         modifier
             .fillMaxWidth()
             .testTag("requirement")
             .background(colors.surfaceContainer, shape)
             .heightIn(min = 60.dp)
             .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        under = !status.met,
+    )
+}
+
+@Composable
+private fun RequirementWords(status: StepStatus, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier) {
+        Text(stringResource(status.step.requirementName), fontSize = 16.sp, lineHeight = 22.sp)
+        Text(
+            stringResource(status.step.requirementState(status.met)),
+            color = if (status.met) colors.onSurfaceVariant else colors.error,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = if (status.met) FontWeight.Normal else FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun RequirementTick() {
+    val colors = MaterialTheme.colorScheme
+    val done = stringResource(R.string.settings_requirement_done)
+    Box(
+        Modifier.padding(end = 10.dp)
+            .size(22.dp)
+            .background(colors.primary, CircleShape)
+            .semantics { contentDescription = done },
+        Alignment.Center,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(status.step.requirementName), fontSize = 16.sp, lineHeight = 22.sp)
-            Text(
-                stringResource(status.step.requirementState(status.met)),
-                color = if (status.met) colors.onSurfaceVariant else colors.error,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                fontWeight = if (status.met) FontWeight.Normal else FontWeight.SemiBold,
-            )
-        }
-        if (status.met) {
-            val done = stringResource(R.string.settings_requirement_done)
-            Box(
-                Modifier.padding(end = 10.dp)
-                    .size(22.dp)
-                    .background(colors.primary, CircleShape)
-                    .semantics { contentDescription = done },
-                Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    Modifier.size(14.dp),
-                    tint = colors.onPrimary,
-                )
-            }
-        } else {
-            AppButton(stringResource(R.string.list_fix), { onFix(status) }, ButtonWeight.LEVEL)
-        }
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            Modifier.size(14.dp),
+            tint = colors.onPrimary,
+        )
     }
 }
