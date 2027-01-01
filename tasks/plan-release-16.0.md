@@ -92,7 +92,7 @@ spec, the tests seen red, the code.
 - [x] The studio view that stands still (pull request 62, e3795082) and the app that opens at once (pull request 59, f317fb29) on `main`, and `main` taken into this branch. Both were read before.
 - [x] What the phone showed before the release: timing a song took 11:13 instead of 5:03 minutes with the background priority of pull request 59. Pull request 63 (5f63a243) takes it out; on `main`, and
   `main` taken into this branch.
-- [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
+- [x] The usage of 2027-01-01 recorded, up to the afternoon, and the figure on "About" counted up to that day.
 - [x] On the phone (Pixel 6, 2027-01-01, debug builds as a second app; the later part with 8521c3e0 without the background priority, the code of pull request 63): the update from 15.0 kept settings and songs and
   showed "What is new" once; app-shell-334 and 335; the first run right after the permission (app-shell-325), up to the installation; the buttons; the studio view; the quick start. No crash.
 - [ ] Found there and left for later: at twice the font size the question "Songtext-Modelle löschen?" breaks inside the word; with the card "Updates by themselves?" on top, the card of a song being timed
