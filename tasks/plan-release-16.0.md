@@ -81,7 +81,7 @@ spec, the tests seen red, the code.
 - [x] The tests of 326 to 328 were pushed alone first (6667f43): ten of 5,961 red, those and no others. Seven for the entry or the texts that were missing, one each for the full phone, the older version
   and the version an answer names (CI, 2027-01-01).
 - [x] The title, the owner's choice (2027-01-01): "The last update by hand" / "Das letzte Update von Hand".
-- [ ] His yes to the notes' first paragraph.
+- [x] His yes to the notes' first paragraph (2027-01-01, "absatz passt").
 - [x] Versions (ADR 0003, 2027-01-01): nothing updated.
 - [x] A review of the code since 15.0 with the buttons (17c6276) by a fresh context (2027-01-01, read and not run): no crash, no loss of data, no wrong installation, nothing that holds the release up.
   Mended: app-shell-326 and 327.

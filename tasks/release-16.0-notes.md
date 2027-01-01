@@ -1,6 +1,6 @@
 <!-- DRAFT: the GitHub release notes of release 16.0 (2027-01-01).
 Title (the catcher chosen by the owner, 2027-01-01): Release 16.0: The last update by hand
-The first paragraph waits for the owner's yes; Taaada announces those two and nothing else. -->
+The first paragraph was approved by the owner on 2027-01-01 ("absatz passt"); Taaada announces those two and nothing else. -->
 
 Flip one switch, and Tiggidy Taggidy gets its new versions from GitHub by itself: on Wi-Fi, at the charger, and never while you are using it. And your Wrap-Up now has something to teach you about your own genres, tempo and decades.
 
