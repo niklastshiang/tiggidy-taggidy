@@ -32,7 +32,12 @@ class GenreHearing(
     /** Whether [song], read from the list earlier, still qualifies: its row and memory as now. */
     fun stillToHear(song: SongToHear): Boolean = stillDue(song)
 
-    /** The genres of the song open as [fd], best first; throws [GenreException]. */
-    fun hear(fd: Int): List<String> =
-        listen(fd, modelPath() ?: throw GenreException.Model("the genre model is not ready"))
+    /**
+     * The genres of the song open as [fd], best first; throws [GenreException]. It stands back
+     * behind the app (SPEC-quick-open 4).
+     */
+    fun hear(fd: Int): List<String> {
+        val model = modelPath() ?: throw GenreException.Model("the genre model is not ready")
+        return behindTheApp { listen(fd, model) }
+    }
 }
