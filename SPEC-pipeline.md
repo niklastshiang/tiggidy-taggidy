@@ -260,9 +260,6 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.
 
-- **The long work stands back** (pipeline-62; owner, 2027-01-01: the app opened slowly while a song was timed): while a song is timed or heard for its genre, its thread and every
-  thread started from it have Android's background priority (SPEC-quick-open 4).
-
 ### Checking LRCLIB's synced lyrics on the phone (owner, 2026-12-02)
 
 Found with the spike's songs: for one of twelve ("Run This Town") LRCLIB's synced lyrics run up

@@ -69,5 +69,5 @@ Reported by the owner on 2027-01-01. For 16.0 if it is ready in time, else for 1
 spec, the tests seen red, the code.
 
 - [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
-- [x] **pipeline-62**: the timing and the hearing stand back (rule 4). Accept: the priority comes back after a result and after a failure.
-- [ ] On the phone: what the spec lists.
+- [x] **pipeline-62**: the timing and the hearing stood back (rule 4); taken out again before the release, because a song then took about twice as long on the phone.
+- [x] On the phone: measured on the Pixel 6 with short lists; a large list is open (the spec's last section).
