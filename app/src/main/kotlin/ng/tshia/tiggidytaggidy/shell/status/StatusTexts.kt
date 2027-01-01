@@ -152,7 +152,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
 private fun workingSentence(resources: Resources, state: StatusCardState.Working): String {
     val total = state.total ?: return resources.getString(R.string.progress_looking)
     val count = resources.getQuantityString(R.plurals.status_working_text, total, state.done, total)
-    return listOfNotNull(count, reasonsText(resources, emptyMap())).joinToString("\n")
+    return listOfNotNull(count, reasonsText(resources, state.reasons)).joinToString("\n")
 }
 
 /**

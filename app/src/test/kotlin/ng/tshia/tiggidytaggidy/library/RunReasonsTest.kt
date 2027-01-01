@@ -65,7 +65,9 @@ class RunReasonsTest {
             ),
             sets.count(uris(1, 2, 3, 4, 5, 6)),
         )
+        assertEquals(mapOf(RunReason.FIRST_TIME to 1), sets.count(uris(1)))
         assertEquals(mapOf(RunReason.MEASURE to 1), sets.count(uris(3)))
+        assertEquals(mapOf(RunReason.AGAIN to 1), sets.count(uris(6)))
     }
 
     @Test

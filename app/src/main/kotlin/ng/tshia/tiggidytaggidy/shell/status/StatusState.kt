@@ -324,7 +324,7 @@ object StatusResolver {
         return StatusCardState.Working(
             progress.done,
             total?.coerceAtLeast(progress.done),
-            emptyMap(),
+            if (total == null) emptyMap() else progress.reasons,
         )
     }
 

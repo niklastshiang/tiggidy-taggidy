@@ -201,13 +201,13 @@ class LibraryRun(
                     emptyMap()
                 } else {
                     val due = before?.due ?: moreToDo().toSet()
-                    reasons(Waiting(songs, emptySet(), due))
+                    reasons(Waiting(songs, before?.ended.orEmpty(), due))
                 }
             } catch (e: Exception) {
                 Log.w("TiggidyLibrary", "why the songs are queued could not be read: $e", e)
                 emptyMap()
             }
-        progress.because(why.filterValues { it < 0 })
+        progress.because(why)
     }
 
     /**

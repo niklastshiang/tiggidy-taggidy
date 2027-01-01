@@ -88,7 +88,7 @@ class ProgressNotifier(
         val why = reasonsText(context.resources, reasons)
         post(text) {
             setProgress(total, done, false)
-            if (why == null) {
+            if (why != null) {
                 setStyle(NotificationCompat.BigTextStyle().bigText("$text\n$why"))
             }
         }

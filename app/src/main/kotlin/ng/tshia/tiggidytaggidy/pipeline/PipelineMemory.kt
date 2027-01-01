@@ -84,13 +84,14 @@ class PipelineMemory(private val db: QueueDatabase) {
      * caller sets it against its own list.
      */
     fun notDue(today: Long, lyricsWanted: Boolean = true): Set<Uri> = buildSet {
-        current(FAILED, TAKEN_BACK).mapTo(this) { it.uri }
+        current(FAILED, TAKEN_BACK, WAITING, WAITING_OTHER, ALIGNED).mapTo(this) { it.uri }
         current(NO_LYRICS).filterNot { it.asksOn(today) }.mapTo(this) { it.uri }
+        if (!lyricsWanted) addAll(indexedWithoutAttempts())
     }
 
     /** The songs LRCLIB had nothing for and is to be asked for again on [today] (epoch day). */
     fun missesDue(today: Long): Set<Uri> =
-        current(NO_LYRICS).filter { it.asksOn(today) && it.misses == 0u }.mapTo(HashSet()) { it.uri }
+        current(NO_LYRICS).filter { it.asksOn(today) }.mapTo(HashSet()) { it.uri }
 
     private class Remembered(val uri: Uri, val misses: UInt, val lastDay: Long) {
         fun asksOn(today: Long): Boolean =

@@ -36,11 +36,11 @@ class RunReasonSets(
 
     private fun reasonOf(song: Uri): RunReason =
         when (song) {
-            in firstTime -> RunReason.AGAIN
+            in firstTime -> RunReason.FIRST_TIME
             in lyricsAgain -> RunReason.LYRICS_AGAIN
             in measure -> RunReason.MEASURE
             in lookUp -> RunReason.LOOK_UP
-            else -> RunReason.FIRST_TIME
+            else -> RunReason.AGAIN
         }
 }
 
