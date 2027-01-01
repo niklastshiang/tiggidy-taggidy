@@ -120,6 +120,20 @@ class StudioControllerTest {
     }
 
     @Test
+    fun openingForgetsWhatAnEarlierOpeningRead() {
+        hand = SongInHand(song(1), 0)
+        controller.follow()
+        broken = true
+        controller.open()
+        assertNull("no old song that is replaced at once", controller.state.value)
+        broken = false
+        hand = null
+        controller.open()
+        assertNotNull("opening reads at once", controller.state.value)
+        assertNull(shown())
+    }
+
+    @Test
     fun theRealSourcesReadAnEmptyAppWithoutAFault() {
         val reader = StudioReader(realStudioSources(RuntimeEnvironment.getApplication()))
         assertEquals(StudioWork(), reader.work())

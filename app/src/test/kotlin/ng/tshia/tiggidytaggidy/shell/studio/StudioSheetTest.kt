@@ -254,7 +254,9 @@ class StudioSheetTest {
         assertEquals(before, heightOf("In the studio"), 0.5f)
     }
 
+    /** At a phone's height, where the sheet is higher than half the window. */
     @Test
+    @Config(qualifiers = "w412dp-h900dp-xhdpi")
     fun theNextSongDoesNotMoveWhatStandsBelowIt() {
         card = StatusCardState.Working(7, 40)
         studio = workingOn(WorkStep.entries.associateWith { StepState.FOUND })

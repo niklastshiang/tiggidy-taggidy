@@ -22,6 +22,13 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 | A page gets too full | it is drawn in every language and size; the picture of the page gives way, its numbers do not |
 | A translation reads oddly | nobody who grew up with the nine younger languages has read them; corrections come as issues, as for release 11 |
 
+## The studio's view stands still (`SPEC-studio-view.md` 8, 9)
+
+Reported by the owner on 2027-01-01. Goes into 16.0 if it is on `main` in time, else into 16.1.
+
+- [x] **app-shell-360**: the sheet opens to its place and stays there, the song in hand keeps its height, a gap between two songs lasts up to five seconds. Accept: the first reading and the next song move nothing; opening shows no old song.
+- [ ] On the phone: step 7 of the spec.
+
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
 
 Order: the spec, the tests seen red, the code. What stands below needs what stands above it.
