@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 5abea32f (2027-01-01, before release 16.0, by the subjects of the commits of its pull requests; before that d52e20db, 2026-12-31, before release 15.0, in the same way, 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: f317fb29 (2027-01-01, before release 16.0, by the subjects of the commits of its pull requests; before that d52e20db, 2026-12-31, before release 15.0, in the same way, 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -15,6 +15,13 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   ended for want of it, and the next one was a day away.
 - **What happened:** the spec had a rule for the switch and one for the permission, and no test ran the two in the order a person does.
 - **Next time:** a switch that leads to one of Android's pages has a test in that order: the switch on, the work begins, the permission comes.
+- **Became a rule:** not yet.
+
+## The sign for waiting made the wait longer
+
+- **Seen:** 2027-01-01 (#59): a turning record was put where the list loads, and in the emulator the cold start went from 8 to 10 seconds to 12 and more than 30.
+- **What happened:** every frame of an animation costs work, and at a cold start it takes the cores from the very thing it waits for. The emulator draws with the CPU, so it showed what a phone may hide.
+- **Next time:** what is shown during a start is drawn once; a change to the start has its time compared before and after.
 - **Became a rule:** not yet.
 
 ## The error of a full phone was made up in a test

@@ -510,7 +510,7 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 **Done**
 
 - [x] **Release 16.0:** the app installs its own updates if you turn that on; something worth knowing on three pages of the Wrap-Up; buttons
-  whose look says what they do
+  whose look says what they do; the app opens without a white screen while it times lyrics
 - [x] **Release 15.0:** the Wrap-Up, a look back at your collection on 21 June with pictures to share, and an interim result until then; a
   turning record in place of the loading sign
 - [x] **Release 14.0:** lyrics you paste yourself, timed on the phone; a wider search for lyrics; "Start now" with a short dialog; the text

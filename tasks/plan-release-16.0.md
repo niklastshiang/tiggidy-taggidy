@@ -63,6 +63,15 @@ Left for later, not caused by the buttons: in the largest letters the titles "So
 | A new release breaks the updater itself | the next one must be installed by hand; phone step 1 before every release that changes `update/` |
 | Conflicts with 15.0 (strings, `MainActivity`, `TiggidyApp`) | `main` is merged in after 15.0, before the review by the owner |
 
+## The app opens at once (`SPEC-quick-open.md`)
+
+Reported by the owner on 2027-01-01. For 16.0 if it is ready in time, else for 16.1. Built in a cloud container without the Android SDK: CI is the check. Order: the
+spec, the tests seen red, the code.
+
+- [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
+- [x] **pipeline-62**: the timing and the hearing stand back (rule 4). Accept: the priority comes back after a result and after a failure.
+- [ ] On the phone: what the spec lists.
+
 ## The release
 
 - [x] **app-shell-326**: a full phone is a full phone whatever Android's installer calls it, so the next day tries again (found in the review). Test first.
@@ -80,8 +89,8 @@ Left for later, not caused by the buttons: in the largest letters the titles "So
   the daily job's download; a later release with a higher `minSdk` would be said not to belong to the app (suspected).
 - [x] A review of the documents by a fresh context (2027-01-01): 14 findings, mended here.
 - [x] The buttons (pull request 56) on `main` (5abea32f), and `main` taken into this branch.
-- [ ] The app opens at once (pull request 59, `SPEC-quick-open.md`) on `main`, and `main` taken into this branch.
+- [x] The studio view that stands still (pull request 62, e3795082) and the app that opens at once (pull request 59, f317fb29) on `main`, and `main` taken into this branch. Both were read before.
 - [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
-- [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325).
+- [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325); the studio view and the quick start compared with 15.0.
 - [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).
 - [ ] After the owner published it: the merged branches.
