@@ -179,6 +179,25 @@ class ButtonsTest {
         assertTrue(main.getUnclippedBoundsInRoot().bottom <= other.getUnclippedBoundsInRoot().top)
     }
 
+    @Test
+    fun twoLongNamesAtTheEndOfACardStandApartAndTheMainOneOnTop() {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                Box(Modifier.width(300.dp)) {
+                    ButtonsAtEnd(
+                        main = { AppButton("AcoustID verbinden", {}, ButtonWeight.PREFERRED) },
+                        other = { AppButton("Schlüssel einfügen", {}, ButtonWeight.LEVEL) },
+                    )
+                }
+            }
+        }
+        val main = compose.onNodeWithText("AcoustID verbinden").getUnclippedBoundsInRoot()
+        val other = compose.onNodeWithText("Schlüssel einfügen").getUnclippedBoundsInRoot()
+        assertEquals("$main, $other", 8f, (other.top - main.bottom).value, 0.5f)
+        assertEquals(300f, main.right.value, 1f)
+        assertEquals(300f, other.right.value, 1f)
+    }
+
     private fun pair(level: Boolean, fontScale: Float = 1f): Pair<DpRect, DpRect> {
         compose.setContent {
             val density = LocalDensity.current.density
