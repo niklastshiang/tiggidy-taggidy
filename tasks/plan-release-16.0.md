@@ -49,6 +49,8 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 - [x] **app-shell-327**: an answer of Android's names its version, and one about an older version than the one found changes nothing (found in the review). Test first.
 - [x] **app-shell-328**: the release number 16.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "6" put in from the badge of release 6, scaled; the coverage is
   that of release 12.0).
+- [x] The tests of 326 to 328 were pushed alone first (6667f43): ten of 5,961 red, those and no others. Seven for the entry or the texts that were missing, one each for the full phone, the older version
+  and the version an answer names (CI, 2027-01-01).
 - [x] The title, the owner's choice (2027-01-01): "The last update by hand" / "Das letzte Update von Hand".
 - [ ] His yes to the notes' first paragraph.
 - [x] Versions (ADR 0003, 2027-01-01): nothing updated.
