@@ -96,7 +96,7 @@ class AboutPageTest {
         show()
         compose.onNodeWithText("4.23 billion tokens").assertExists()
         compose.onNode(hasText("versions 1 to 16", true) and hasText("97 %", true)).assertExists()
-        compose.onNode(hasText("December 31, 2026", true)).assertExists()
+        compose.onNode(hasText("January 1, 2027", true)).assertExists()
     }
 
     /** The figure is what the records say: never more, and as good as all of it (11). */
