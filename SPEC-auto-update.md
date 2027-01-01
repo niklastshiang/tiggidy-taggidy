@@ -117,5 +117,7 @@ A build of this branch as 14.9, signed like the releases, over 14.0; the release
 - [x] "Look for updates now" found 15.0 and its size; in airplane mode it said that GitHub gave no usable answer.
 - [x] Without the permission Android's page opens, and the way back shows the right state both ways.
 - [x] The card with "No thanks", and the page: light, dark and at the largest font size, nothing cut or broken inside a word. The card stays away.
-- [ ] "Install now" with the app open; the later try after a run found the app open; the run of the next day; rule 7 as mended. Each needs an older version to start
-  from: with the first release after 16.0.
+- [x] Rule 7 as mended (a debug build of 16.0 beside the real app, calling itself 14.9): the switch on, the first run ended for want of the permission; once it was given, a second run began
+  by itself and downloaded 15.0. It then refused it, rightly, because the test app has another application id: "is not installed: it is ng.tshia.tiggidytaggidy". So the start is seen, the
+  installation after it is not.
+- [ ] "Install now" with the app open; the later try after a run found the app open; the run of the next day. Each needs an older version to start from: with the first release after 16.0.

@@ -1,4 +1,4 @@
-<!-- DRAFT: the GitHub release notes of release 16.0 (2027-01-01).
+<!-- The GitHub release notes of release 16.0 (2027-01-01).
 Title (the catcher chosen by the owner, 2027-01-01): Release 16.0: The last update by hand
 The first paragraph was approved by the owner on 2027-01-01 ("absatz passt"); Taaada announces those two and nothing else. -->
 
@@ -30,8 +30,10 @@ Flip one switch, and Tiggidy Taggidy gets its new versions from GitHub by itself
 
 - On a Pixel 6 on 2027-01-01, in parts: a build with the updater that called itself 14.9 replaced itself with release 15.0 without a question, with songs, settings, log and undo data as before; the
   three pages with "Did you know?" and their pictures; the buttons in light, dark and with the largest letters.
-- Not tried on a phone: the update that starts right after you give the permission, "Install now" with the app open, the later try after the app was in use and the run of the next day; they need a
-  newer release than this one. Nor TalkBack on "Did you know?", and some of the new buttons: deleting models, starting a song over, assigning a song, opening a backup, AcoustID.
+- Then the whole on the same phone, as a second app with a debug build: the update from release 15.0 kept settings and songs; the app looked for an update as soon as it had the permission; the view into the
+  studio stood still; tapped from a notification while lyrics were timed, the app showed its title within 0.6 seconds (release 15.0: about 0.9, and a white screen before); timing a song took as long as before.
+- Not tried on a phone: "Install now" with the app open, the later try after the app was in use and the run of the next day; they need a newer release than this one. Nor TalkBack on "Did you know?" by
+  ear, the buttons of AcoustID, and how quickly the app opens with a large collection.
 
 ### Known
 

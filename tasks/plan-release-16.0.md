@@ -27,7 +27,7 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 Reported by the owner on 2027-01-01. Goes into 16.0 if it is on `main` in time, else into 16.1.
 
 - [x] **app-shell-362**: the sheet opens to its place and stays there, the song in hand keeps its height, a gap between two songs lasts up to five seconds. Accept: the first reading and the next song move nothing; opening shows no old song.
-- [ ] On the phone: step 7 of the spec.
+- [x] On the phone: step 7 of the spec (Pixel 6, 2027-01-01).
 
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
 
@@ -93,6 +93,9 @@ spec, the tests seen red, the code.
 - [x] What the phone showed before the release: timing a song took 11:13 instead of 5:03 minutes with the background priority of pull request 59. Pull request 63 (5f63a243) takes it out; on `main`, and
   `main` taken into this branch.
 - [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
-- [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325); the studio view and the quick start compared with 15.0.
+- [x] On the phone (Pixel 6, 2027-01-01, debug builds as a second app; the later part with 8521c3e0 without the background priority, the code of pull request 63): the update from 15.0 kept settings and songs and
+  showed "What is new" once; app-shell-334 and 335; the first run right after the permission (app-shell-325), up to the installation; the buttons; the studio view; the quick start. No crash.
+- [ ] Found there and left for later: at twice the font size the question "Songtext-Modelle löschen?" breaks inside the word; with the card "Updates by themselves?" on top, the card of a song being timed
+  comes up below it and the two change places (about 0.07 s); much empty room in the studio view's card when a song has one step or none.
 - [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).
 - [ ] After the owner published it: the merged branches.

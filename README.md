@@ -198,8 +198,9 @@ Read this before you install it.
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
 - **Release 16.0 was tried on one phone**, a Pixel 6, on 2027-01-01, in its parts: a build with the updater that called itself 14.9 updated itself to release 15.0 without a question, and songs,
-  settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Not tried: the update right after the
-  permission is given, "Install now" with the app open, the later try after the app was in use, the run of the next day, TalkBack on "Did you know?", and some of the buttons.
+  settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Then the whole as a second app with a debug build: the update from release 15.0
+  with "What is new", the look for an update right after the permission is given, the view into the studio, the start from a notification while lyrics are timed, and a backup without access to the music. Not tried:
+  "Install now" with the app open, the later try after the app was in use, the run of the next day, TalkBack on "Did you know?" by ear, the buttons of AcoustID, and the start with a large collection.
 - **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0, the Wrap-Up as an interim result
   and, in a build of its own with a changed clock, on 21 June with its notification, its pictures, the turning record, and a pasted AcoustID key beside a password manager. Not tried: sending a picture into
   another app, TalkBack by ear, what the app says when AcoustID takes or refuses a key, pulling to start away from the charger, and very large collections.
@@ -306,9 +307,10 @@ Read this before you install it.
 - The phone can switch its screen off while the Wrap-Up's pages go on by themselves, if it is set to do so after less than about a minute and a half.
 - The record stops for a moment (0.05 to 0.1 seconds) when "Start now" opens after a pull.
 - What the app improved before release 8, and in songs whose undo data was deleted before release 15, is not in the Wrap-Up's count, and the count is not part of a backup.
-- With the largest letters the word for the track number can break in the middle in the song view.
+- With the largest letters the word for the track number can break in the middle in the song view, and so can a long word in the title of a question.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
 - On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
+- In the look into the studio, a song with only one step or none leaves much of its card empty.
 - For a file whose format cannot be measured, Opus say, the look into the studio says "nothing found".
 - "What the marks mean" closes when the look is changed between light and dark, or the size of the letters, while it is open.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.

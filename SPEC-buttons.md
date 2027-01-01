@@ -83,4 +83,6 @@ On the Pixel 6, in German, 2027-01-01, at a081146:
       offer on the amber BPM row was lilac, and buttons broke the words beside them in large letters.
 - [x] The corners while pressed, with and without animations.
 - [x] The three mended places again (680b942): right, in light, dark and at twice the font size. A held "Cancel" did not change by a pixel: app-shell-316.
-- [ ] Not seen yet: AcoustID connected or waiting, deleting models, the studio view, the card of an update, opening a backup, assigning a song, starting over.
+- [x] With the state of 16.0, in light, dark and at twice the font size: the questions before deleting models and before starting over (red), opening a backup, assigning a song, the studio view
+      while a song is timed. A held "Cancel" shows its ground. Only looked at: nothing was deleted, started over, restored or assigned.
+- [ ] Not seen yet: AcoustID connected or waiting, the card of an update that was found.
