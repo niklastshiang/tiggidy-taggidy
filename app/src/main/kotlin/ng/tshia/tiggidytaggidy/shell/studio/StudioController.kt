@@ -47,10 +47,11 @@ class StudioController(
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val current = MutableStateFlow<StudioState?>(null)
     private var last: Read? = null
-    private var gap = false
+    private var gapSince: Long? = null
 
     /**
-     * What the view shows; null before the first reading, and what was read stays after a fault.
+     * What the view shows; null before the first reading since [open], and what was read stays
+     * after a fault.
      */
     val state: StateFlow<StudioState?> = current.asStateFlow()
 
@@ -79,14 +80,28 @@ class StudioController(
     }
 
     /**
-     * What is in hand now. Between two songs nothing is for a moment: one reading of that kind
-     * keeps what was shown, or the view would blink from song to song.
+     * What is in hand now. Between two songs nothing is for a moment: for [GAP_MS] what was shown
+     * stays, or the view would blink from song to song.
      */
     private fun work(): StudioWork {
         val read = reader.work()
         val shown = current.value?.work
-        gap = read.current == null && shown?.current != null && !gap
-        return if (gap && shown != null) shown else read
+        if (read.current != null || shown?.current == null) {
+            gapSince = null
+            return read
+        }
+        val now = clock()
+        val since = gapSince ?: now.also { gapSince = it }
+        return if (now - since < GAP_MS) shown else read
+    }
+
+    /**
+     * The view opens: what an earlier opening read is forgotten, or the view would show an old song
+     * and replace it at once (SPEC-studio-view 8).
+     */
+    fun open() {
+        current.value = null
+        follow()
     }
 
     /** Reads what is in hand again, soon. */
@@ -97,6 +112,9 @@ class StudioController(
 
 /** How long the last songs and the counts stand while no song ends. */
 internal const val RECENT_EVERY_MS = 15_000L
+
+/** How long the last song in hand stays while no next one is. */
+internal const val GAP_MS = 5_000L
 
 /** The view's state holder on the real queue, index, undo data and progress. */
 fun realStudioController(

@@ -102,6 +102,10 @@ class StudioSheetTest {
         compose.waitForIdle()
     }
 
+    /** How far below the window's upper edge [text] stands in the sheet. */
+    private fun heightOf(text: String): Float =
+        inSheet(text).fetchSemanticsNode().positionInWindow.y
+
     private fun sheets() = compose.onAllNodesWithText("All the details")
 
     @Test
@@ -238,5 +242,32 @@ class StudioSheetTest {
         inSheet("In the studio").assertExists()
         inSheet("Checking which songs need studio time.").assertExists()
         compose.onAllNodesWithText("Up next").assertCountEquals(0)
+    }
+
+    @Test
+    fun theFirstReadingDoesNotMoveTheSheet() {
+        card = StatusCardState.Working(7, 40)
+        open = true
+        show()
+        val before = heightOf("In the studio")
+        compose.runOnIdle { studio = workingOn(mapOf(WorkStep.LYRICS to StepState.RUNNING)) }
+        compose.waitForIdle()
+        inSheet("Looking for lyrics").assertExists()
+        assertEquals(before, heightOf("In the studio"), 0.5f)
+    }
+
+    /** At a phone's height, where the sheet is higher than half the window. */
+    @Test
+    @Config(qualifiers = "w412dp-h900dp-xhdpi")
+    fun theNextSongDoesNotMoveWhatStandsBelowIt() {
+        card = StatusCardState.Working(7, 40)
+        studio = workingOn(WorkStep.entries.associateWith { StepState.FOUND })
+        open = true
+        show()
+        val before = heightOf("Up next")
+        compose.runOnIdle { studio = workingOn(emptyMap()) }
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Lyrics found").assertCountEquals(0)
+        assertEquals(before, heightOf("Up next"), 0.5f)
     }
 }
