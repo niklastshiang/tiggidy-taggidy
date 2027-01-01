@@ -8,7 +8,7 @@ lang zum Laden und dann ist der Bildschirm weiß, bitte beheben". Changes `app-s
 
 - **White:** `ListRoute` drew nothing until the first state of the list was built. Until then only the ground was there, which is nearly white in the
   light colours.
-- **Slow:** the two networks of the timing run one thread on each of the faster cores (`SPEC-lyrics-speed.md` 7 and 8), with the same priority as
+- **Slow (not solved):** the two networks of the timing run one thread on each of the faster cores (`SPEC-lyrics-speed.md` 7 and 8), with the same priority as
   everything else in the app. Building the list reads every song and its memories, on threads of that same priority and, with the app open, on the
   same cores.
 
@@ -21,22 +21,19 @@ lang zum Laden und dann ist der Bildschirm weiß, bitte beheben". Changes `app-s
    It turned at first. In the emulator, which draws with the CPU, the cold start then took 12, 17 and more than 30 s, against 8 to 10 s on the other
    branches the same day: most likely the frames took the cores from the list (CI, 2027-01-01; the phone is not measured).
 3. **"Start now" is a picture until then:** its question needs the list. It is seen in its place, is not enabled and is hidden from a screen reader.
-4. **The timing stands back.** While a song is timed, or heard for its genre, the thread that does it has Android's background priority
-   (`THREAD_PRIORITY_BACKGROUND`, niceness 10) and has its own again afterwards, however the work ends. Threads started meanwhile inherit it: the song's
-   own thread of `SPEC-lyrics-speed.md` 7 and ONNX Runtime's.
-5. **What that costs:** nothing while nobody else wants the cores. Niceness only says who goes first when there are more threads than cores; since
-   Android 13 it changes no cpuset (<https://android.googlesource.com/platform/art/+/android17-release/runtime/thread_priorities.md>, read 2027-01-01;
-   the app needs Android 16). While the app is used, a song takes longer.
+4. **Taken out again before 16.0: the timing does not stand back.** While a song was timed or heard, its threads had Android's background priority
+   (niceness 10). On the Pixel 6, left alone, a step of the timing then took 8.3 to 8.9 s against 3.6 to 4.2 s with 15.0, and CPU 4 ran at 910 of
+   2253 MHz (2027-01-01; two different songs). Why is not known: Android 17's own `androidSetThreadPriority` sets only the niceness and moves the
+   thread to no other group (`libutils/Threads.cpp`, `android17-release`, read 2027-01-01). Whoever tries it again measures the time of one song with
+   the phone left alone first.
 
 ## Who can start it (CLAUDE.md, "Triggers")
 
-Nothing new reacts to a change of state: rule 1 is what is drawn while the list has no state yet, rule 4 wraps one call.
+Nothing new reacts to a change of state: rule 1 is what is drawn while the list has no state yet.
 
 ## Testing Strategy
 
 - `ListRouteTest`: 1 to 3, with a list whose first build is held back. `RecordPlacesTest`: the record of 2 stands still (not seen red).
-- `BehindTheAppTest`: 4, for the aligner and the genre's hearing of the app, with a result and with a failure.
-- That started threads inherit the niceness is Linux's rule; it was tried once on a PC (2027-01-01), no test holds it.
 
 ## On the phone (open)
 

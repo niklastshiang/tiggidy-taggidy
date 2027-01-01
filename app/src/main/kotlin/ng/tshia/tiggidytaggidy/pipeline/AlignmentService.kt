@@ -19,8 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import ng.tshia.tiggidytaggidy.core.Aligned
-import ng.tshia.tiggidytaggidy.core.Progress
 import ng.tshia.tiggidytaggidy.core.alignLyrics
 import ng.tshia.tiggidytaggidy.library.JournalCounts
 import ng.tshia.tiggidytaggidy.library.JournalFollowUp
@@ -50,18 +48,9 @@ import ng.tshia.tiggidytaggidy.shell.owner.noticeRunEnded
 import ng.tshia.tiggidytaggidy.shell.owner.ownTexts
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
-/**
- * [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]; it stands back behind
- * the app (SPEC-quick-open 4). [align] is the core's call, which tests replace.
- */
-internal fun coreAligner(
-    modelsDir: File,
-    align: (Int, String?, String, String, Progress, CancelHandle) -> Aligned =
-        { fd, hint, text, models, progress, cancel ->
-            alignLyrics(fd, hint, text, models, progress, cancel.token())
-        },
-) = Aligner { fd, hint, text, progress, cancel ->
-    behindTheApp { align(fd, hint, text, modelsDir.path, progress, cancel) }
+/** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
+fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
+    alignLyrics(fd, hint, text, modelsDir.path, progress, cancel.token())
 }
 
 /**
