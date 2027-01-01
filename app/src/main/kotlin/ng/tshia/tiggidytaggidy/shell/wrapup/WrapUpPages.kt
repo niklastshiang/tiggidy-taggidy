@@ -487,7 +487,12 @@ internal fun ActsPage(acts: Acts, scene: WrapScene) {
 }
 
 @Composable
-internal fun SoundPage(sound: Sound, scene: WrapScene, moodWord: @Composable (String) -> String) {
+internal fun SoundPage(
+    sound: Sound,
+    fact: WrapFact?,
+    scene: WrapScene,
+    moodWord: @Composable (String) -> String,
+) {
     val (clock, words, look) = Triple(scene.clock, scene.words, scene.look)
     val moods = sound.moods.map { moodWord(it) }
     PageRoom(scene) {
@@ -527,11 +532,12 @@ internal fun SoundPage(sound: Sound, scene: WrapScene, moodWord: @Composable (St
                 )
             }
         }
+        Fact(fact, scene)
     }
 }
 
 @Composable
-internal fun PulsePage(pulse: Pulse, scene: WrapScene) {
+internal fun PulsePage(pulse: Pulse, fact: WrapFact?, scene: WrapScene) {
     val (clock, words, look) = Triple(scene.clock, scene.words, scene.look)
     PageRoom(scene) {
         Kick(stringResource(R.string.wrap_pulse_kick), look, KickRoom.comesIn(clock, 0))
@@ -584,6 +590,7 @@ internal fun PulsePage(pulse: Pulse, scene: WrapScene) {
             Body(stringResource(R.string.wrap_pulse_fastest, fast, "$fastest"), look)
             Body(stringResource(R.string.wrap_pulse_calmest, calm, "$calmest"), look)
         }
+        Fact(fact, scene)
     }
 }
 
@@ -611,9 +618,9 @@ private fun Equaliser(pulse: Pulse, clock: StoryClock, modifier: Modifier) {
 }
 
 @Composable
-internal fun DecadesPage(decades: Decades, scene: WrapScene) {
+internal fun DecadesPage(decades: Decades, fact: WrapFact?, scene: WrapScene) {
     val (clock, words, look) = Triple(scene.clock, scene.words, scene.look)
-    val count = decades.decades.size
+    val count = decades.count
     PageRoom(scene) {
         Kick(stringResource(R.string.wrap_decades_kick), look, KickRoom.comesIn(clock, 0))
         Title(
@@ -637,6 +644,7 @@ internal fun DecadesPage(decades: Decades, scene: WrapScene) {
                 Body(stringResource(R.string.wrap_decades_now, words.percent(it)), look)
             }
         }
+        Fact(fact, scene)
     }
 }
 

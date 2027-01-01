@@ -25,6 +25,7 @@ it is.
 4. **Two sizes:** 56 dp with 16 sp at the foot of a page or sheet, in the setup and for what the song view's cards are about (accept the suggestions, paste the
    lyrics, take the change back; *Claude's choice*, they are the page's main actions), 48 dp with 15 sp everywhere else; weight 650. The ends are round and go to
    16 dp corners while pressed, unless the system removes animations: then they change at once.
+   A button that is text only has no corners to see, so it gets a ground of 12 % of its text colour while pressed (*Claude's choice*).
 5. **Order:** the preferred or final button stands right, the other left. Above a font scale of 1.3 a pair that shares a row stands one above the other, the
    preferred or final one on top; so do two at the end of a card whose names do not fit side by side, 8 dp apart. A button beside the words of a row goes under
    them above that font scale, because beside it a long word was broken in two (seen on the phone, 2027-01-01).
@@ -66,6 +67,7 @@ Built on `main` with release 15.0 and on the updater (pull request 52), whose bu
 - [x] **app-shell-314**: a test that no screen builds a Material button of its own, with the exceptions of rule 8 by name; `MainButton` is gone.
 - [x] **app-shell-315**: what the phone showed: `ButtonsAtEnd` keeps 8 dp and the order when two names do not fit, the offer of a tempo takes the colours of the
       amber row, and `WordsAndButton` puts a row's button under its words in large letters.
+- [x] **app-shell-316**: a held text button shows its ground.
 
 ## Testing Strategy
 
@@ -80,5 +82,5 @@ On the Pixel 6, in German, 2027-01-01, at a081146:
 - [x] Dialogs of each weight, light and dark, and at the largest font size. Found and mended as app-shell-315: two long names at the end of a card touched, the
       offer on the amber BPM row was lilac, and buttons broke the words beside them in large letters.
 - [x] The corners while pressed, with and without animations.
-- [ ] The three mended places again.
+- [x] The three mended places again (680b942): right, in light, dark and at twice the font size. A held "Cancel" did not change by a pixel: app-shell-316.
 - [ ] Not seen yet: AcoustID connected or waiting, deleting models, the studio view, the card of an update, opening a backup, assigning a song, starting over.

@@ -9,14 +9,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -141,6 +144,23 @@ class ButtonsTest {
             .performClick()
         compose.onNodeWithText("Cancel").assertHeightIsEqualTo(56.dp)
         assertEquals(1, clicks)
+    }
+
+    /** Its corners cannot be seen, and a held "Cancel" did not change by a pixel on the phone. */
+    @Test
+    fun aHeldTextButtonShowsItsGround() {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) { AppButton("Cancel", {}, ButtonWeight.QUIET) }
+        }
+        val cancel = compose.onNodeWithText("Cancel")
+        fun ground() = cancel.captureToImage().toPixelMap().let { it[it.width / 2, 8] }
+        val before = ground()
+        cancel.performTouchInput { down(center) }
+        compose.waitForIdle()
+        assertNotEquals(before, ground())
+        cancel.performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(before, ground())
     }
 
     @Test

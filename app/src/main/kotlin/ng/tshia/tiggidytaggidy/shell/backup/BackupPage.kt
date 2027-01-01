@@ -166,6 +166,7 @@ internal fun Said(state: BackupState) {
             BackupNote.SAVED -> R.string.backup_saved to false
             BackupNote.UNDONE -> R.string.backup_undone to false
             BackupNote.NOT_SAVED -> R.string.backup_not_saved to true
+            BackupNote.NOT_SAVED_NO_SONGS -> R.string.backup_not_saved_no_songs to true
             BackupNote.NOT_RESTORED -> R.string.backup_not_restored to true
             BackupNote.FAILED -> R.string.backup_failed to true
             null -> return

@@ -24,7 +24,9 @@ Who installed the APK from GitHub by hand gets new releases without looking for 
 6. **A version is installed by itself at most once.** What Android did with the first try (asked and was declined, refused) is not repeated every night; the
    card and "Install now" stay. A newer version is a new try. Too little room is the exception: the next day tries again.
 7. **Android's permission** ("Install unknown apps") is asked for when the switch is turned on or "Install now" is wanted: the app opens Android's page for it. Without it
-   the app still looks for updates, downloads nothing by itself and shows "Allow installing".
+   the app still looks for updates, downloads nothing by itself and shows "Allow installing". A daily run that found something newer and ended for want of the
+   permission **begins anew once it is given**, and does not wait for the next day (found on the Pixel 6, 2027-01-01: the job runs the moment the switch is
+   turned on, before anyone can give the permission on Android's page).
 8. **When Android asks after all** (it may at any time), its question opens at once if the app is open, else a notification leads to it.
 9. **With the switch off nothing is asked of anyone** except by the owner's tap on 4.
 10. **A build for a store** (`-Ptiggidy.updates=false`) has no switch, no card, no job, no receiver, and neither of the two permissions.
@@ -74,6 +76,8 @@ repository gets nothing installed, because the certificate is not theirs.
 
 - **The switch:** only the owner, by the page, its search or the card. The start of the process, a job and a restore never write it.
 - **What reacts:** the daily job begins or ends. At the start of the process the job is compared with the switch once more (kept when it is there).
+- **Android's permission:** only the owner gives it, and Android sends no signal. It is read when the app's screen comes to the front and at the start of the process. Only a
+  run that ended without it leaves the note ("missed") that makes the daily job begin anew, once; turning the switch takes the note away.
 - **The app's own installation** starts the new version: that start clears up, asks for no run and finds no update by itself; the daily job goes on.
 - **Two at once** (the daily job and "Install now") wait for each other: one download writes into the file at a time. "Install now" then goes on with what the daily job has downloaded.
 - **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare.
@@ -88,7 +92,7 @@ repository gets nothing installed, because the certificate is not theirs.
 - From 2027 Google wants developers of apps on certified phones to be registered, whatever way the app is installed: <https://developer.android.com/developer-verification/guides/faq>.
   It concerns every way of installing this app; the owner decides about it separately.
 
-Not found in a document and not tried: whether giving the permission ends the app's process on Android 16 and 17. Nothing depends on it: the switch is stored before.
+Giving the permission did not end the app's process (Pixel 6, 2027-01-01); no document says so. Nothing depends on it: the switch and the note of 7 are stored.
 
 ## What it does not do
 
@@ -103,10 +107,14 @@ Not found in a document and not tried: whether giving the permission ends the ap
 `UpdateControllerTest`, `UpdatesOnAboutTest`, `UpdateOfferTest`, `UpdatesManifestTest`; `scripts/release.py` refuses a release without the two permissions, and
 `scripts/emulator.sh` builds without the updater and checks that the APK has neither.
 
-## On the phone (open)
+## On the phone (Pixel 6, 2027-01-01)
 
-1. An older signed version, the switch on, permission given, at the charger on Wi-Fi with the app closed: the new version is there without a question. The songs, settings and undo data are.
-2. "Look for updates now" and "Install now" with the app open: Android asks or not; the app closes and opens again with the news.
-3. Without the permission: Android's page opens and the way back shows the right state.
-4. The card above the songs, both answers. The page light, dark and at the largest font size.
-5. Airplane mode: the search says that GitHub did not answer.
+A build of this branch as 14.9, signed like the releases, over 14.0; the release it found was 15.0.
+
+- [x] The switch on, permission given, charging on Wi-Fi, the app left: 15.0 was there some 10 seconds later, without a question or a notification. Songs, settings, log
+  and undo data as before; the app itself is now the installer on record. (The switch had to be turned off and on for it: rule 7 was mended afterwards.)
+- [x] "Look for updates now" found 15.0 and its size; in airplane mode it said that GitHub gave no usable answer.
+- [x] Without the permission Android's page opens, and the way back shows the right state both ways.
+- [x] The card with "No thanks", and the page: light, dark and at the largest font size, nothing cut or broken inside a word. The card stays away.
+- [ ] "Install now" with the app open; the later try after a run found the app open; the run of the next day; rule 7 as mended. Each needs an older version to start
+  from: with the first release after 16.0.

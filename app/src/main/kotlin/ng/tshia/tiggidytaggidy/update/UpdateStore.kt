@@ -36,6 +36,7 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         set(value) = prefs.edit {
             putBoolean(WANTED, value)
             putBoolean(ANSWERED, true)
+            remove(MISSED)
         }
 
     /** Whether the owner answered the card above the songs. */
@@ -86,6 +87,11 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
     var leftAlone: Int
         get() = prefs.getInt(LEFT_ALONE, 0)
         set(value) = prefs.edit { putInt(LEFT_ALONE, value) }
+
+    /** A run by itself found something newer and ended because Android's permission was missing. */
+    var missed: Boolean
+        get() = prefs.getBoolean(MISSED, false)
+        set(value) = prefs.edit { putBoolean(MISSED, value) }
 
     /** The text of the news file of [found]; null: there is none, or it did not come yet. */
     var news: String?
@@ -156,6 +162,7 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         val OF_FOUND = listOf(NEWS, READY, SHOWN, SKIPPED, WAITED)
         const val PROBLEM = "problem"
         const val LEFT_ALONE = "left_alone"
+        const val MISSED = "missed"
     }
 }
 

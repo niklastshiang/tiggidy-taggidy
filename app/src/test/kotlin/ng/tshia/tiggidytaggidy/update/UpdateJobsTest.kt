@@ -28,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** The updater's jobs and who starts or ends them (SPEC-auto-update, "Who can change it"). */
 @RunWith(RobolectricTestRunner::class)
@@ -105,6 +106,17 @@ class UpdateJobsTest {
         assertEquals(emptyList<WorkInfo>(), daily())
         jobs.follow(true)
         assertNotEquals(first, daily().single().id)
+    }
+
+    @Test
+    fun theDailyJobThatBeginsAnewIsAnotherOneWithTheSameConditions() {
+        jobs.follow(true)
+        val first = daily().single()
+        jobs.again()
+        val second = daily().single()
+        assertNotEquals(first.id, second.id)
+        assertEquals(first.constraints, second.constraints)
+        assertEquals(first.periodicityInfo, second.periodicityInfo)
     }
 
     @Test
@@ -206,6 +218,25 @@ class UpdateJobsTest {
         followUpdates(app, jobs, on = true)
         assertEquals(job, daily().single().id)
         assertEquals(emptyList<WorkInfo>(), jobsOf(UpdateScheduler.NOW))
+    }
+
+    @Test
+    fun theStartOfTheProcessBeginsAMissedRunAnewOnceThePermissionIsThere() = runBlocking {
+        store.wanted = true
+        jobs.follow(true)
+        val first = daily().single().id
+        store.missed = true
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(false)
+        followUpdates(app, jobs, on = true)
+        assertEquals("not allowed yet", first, daily().single().id)
+        assertTrue(store.missed)
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
+        followUpdates(app, jobs, on = true)
+        val second = daily().single().id
+        assertNotEquals(first, second)
+        assertFalse(store.missed)
+        followUpdates(app, jobs, on = true)
+        assertEquals("once", second, daily().single().id)
     }
 
     @Test

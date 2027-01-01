@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.update.UpdateProgress
 import ng.tshia.tiggidytaggidy.update.UpdateScheduler
 import ng.tshia.tiggidytaggidy.update.UpdateStore
 import ng.tshia.tiggidytaggidy.update.UpdateWork
+import ng.tshia.tiggidytaggidy.update.catchUpMissed
 import ng.tshia.tiggidytaggidy.update.mayInstall
 import ng.tshia.tiggidytaggidy.update.readNews
 import ng.tshia.tiggidytaggidy.update.updateLook
@@ -216,6 +217,7 @@ class UpdateController(
         built.value =
             withContext(io) {
                 what()
+                catchUpMissed(store, jobs, allowed)
                 read()
             }
     }
