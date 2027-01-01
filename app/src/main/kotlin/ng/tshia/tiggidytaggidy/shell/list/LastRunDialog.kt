@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -31,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.CardBody
 import ng.tshia.tiggidytaggidy.shell.parts.inSentence
 import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
@@ -54,16 +55,15 @@ internal fun LastRunDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = rows != null) {
-                Text(
-                    stringResource(R.string.last_run_confirm),
-                    color =
-                        if (rows != null) MaterialTheme.colorScheme.error else Color.Unspecified,
-                )
-            }
+            AppButton(
+                stringResource(R.string.last_run_confirm),
+                onConfirm,
+                ButtonWeight.FINAL,
+                enabled = rows != null,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.list_cancel)) }
+            AppButton(stringResource(R.string.list_cancel), onDismiss, ButtonWeight.QUIET)
         },
         title = { Text(stringResource(R.string.last_run_title)) },
         text = {

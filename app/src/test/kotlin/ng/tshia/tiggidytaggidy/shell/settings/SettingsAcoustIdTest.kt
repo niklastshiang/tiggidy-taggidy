@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -40,10 +41,13 @@ import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -260,6 +264,8 @@ class SettingsAcoustIdTest {
         compose
             .onNodeWithText("Not connected · songs are recognised by their tags or file name only")
             .assertExists()
+        compose.onNodeWithText("Connect AcoustID").assertWeight(ButtonWeight.PREFERRED)
+        compose.onNodeWithText("Paste a key").assertWeight(ButtonWeight.LEVEL)
         compose.onNodeWithText("Connect AcoustID").performScrollTo().performClick()
         assertEquals(1, connects)
     }
@@ -279,6 +285,7 @@ class SettingsAcoustIdTest {
         compose.onNodeWithText("Open the link again").performScrollTo().performClick()
         step()
         assertEquals(listOf("https://acoustid.org/link/abc"), opened)
+        compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.LEVEL)
         compose.onNodeWithText("Cancel").performScrollTo().performClick()
         step()
         assertEquals(1, cancels)
@@ -295,6 +302,7 @@ class SettingsAcoustIdTest {
                 substring = true,
             )
             .assertExists()
+        compose.onNodeWithText("Remove key").assertWeight(ButtonWeight.FINAL)
         compose.onNodeWithText("Remove key").performScrollTo().performClick()
         assertEquals(1, removes)
     }
@@ -337,7 +345,11 @@ class SettingsAcoustIdTest {
             .assertExists()
         compose.onNodeWithText("Your key").performTextInput("real-key-Q2f")
         step()
-        compose.onNodeWithText("Save").performClick()
+        val save = compose.onNodeWithText("Save").assertWeight(ButtonWeight.PREFERRED)
+        val cancel = compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.QUIET)
+        // The preferred button stands right, as everywhere (SPEC-buttons 5).
+        assertTrue(cancel.getUnclippedBoundsInRoot().right <= save.getUnclippedBoundsInRoot().left)
+        save.performClick()
         step()
         assertEquals(listOf("real-key-Q2f"), pasted)
         compose.onNodeWithText("Cancel").performClick()

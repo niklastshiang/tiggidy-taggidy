@@ -64,7 +64,7 @@ class NewsLayoutTest {
     ) {
         show(fontScale, entries)
         val screen = RuntimeEnvironment.getApplication().resources.displayMetrics
-        val button = compose.onNodeWithText("Verstanden").fetchSemanticsNode().boundsInWindow
+        val button = compose.onNodeWithText("Schließen").fetchSemanticsNode().boundsInWindow
         val tick =
             compose
                 .onNodeWithText("Nach dem nächsten Update wieder Bescheid sagen")
@@ -111,7 +111,7 @@ class NewsLayoutTest {
                 }
             }
         }
-        assertEquals(1, compose.onAllNodesWithText("Verstanden").fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithText("Schließen").fetchSemanticsNodes().size)
     }
 
     @Test fun wholeAtTheNormalFontSize() = assertWholeAt(1.0f)

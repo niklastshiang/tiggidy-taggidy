@@ -13,6 +13,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,6 +75,8 @@ class ListGenreMoodNoticeTest {
                     "${size()}, only without a data limit.",
             )
             .assertExists()
+        compose.onNodeWithText("Not now").assertWeight(ButtonWeight.QUIET)
+        compose.onNodeWithText("Download").assertWeight(ButtonWeight.PREFERRED)
         compose.onNodeWithText("Not now").assertHasClickAction().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText("Download").assertHasClickAction().assertHeightIsAtLeast(48.dp)
     }

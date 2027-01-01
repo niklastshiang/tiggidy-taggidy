@@ -4,19 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,11 +19,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
@@ -204,27 +199,11 @@ private fun cardPart(index: Int, count: Int): Shape {
 
 @Composable
 private fun PageButton(onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        Modifier.padding(top = 4.dp, bottom = 8.dp).heightIn(min = 48.dp),
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-    ) {
-        Text(
-            stringResource(R.string.licences_page),
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-            fontWeight = FontWeight(650),
-        )
-        Spacer(Modifier.width(8.dp))
-        Icon(
-            painterResource(R.drawable.ic_open_page),
-            contentDescription = null,
-            Modifier.size(18.dp),
-        )
-    }
+    AppButton(
+        stringResource(R.string.licences_page),
+        onClick,
+        ButtonWeight.LEVEL,
+        Modifier.padding(top = 4.dp, bottom = 8.dp),
+        after = painterResource(R.drawable.ic_open_page),
+    )
 }

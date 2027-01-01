@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +60,9 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
-import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.MeasuringMark
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
@@ -599,7 +600,7 @@ internal fun LyricsCard(
         }
         LyricsToClean(state.toClean, cleanedUp, onCleanUp)
         if (lines.size > FOLDED_LINES) {
-            MainButton(
+            AppButton(
                 if (open) stringResource(R.string.song_lyrics_show_fewer)
                 else
                     pluralStringResource(
@@ -607,7 +608,9 @@ internal fun LyricsCard(
                         lines.size,
                         lines.size,
                     ),
-                onClick = { open = !open },
+                { open = !open },
+                ButtonWeight.PREFERRED,
+                size = ButtonSize.FOOT,
             )
         }
     }
@@ -790,19 +793,21 @@ internal fun UndoCard(
         AlertDialog(
             onDismissRequest = { asking = false },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                AppButton(
+                    stringResource(R.string.song_undo_confirm),
+                    {
                         asking = false
                         onTakeBack()
                     },
-                ) {
-                    Text(stringResource(R.string.song_undo_confirm), color = colors.error)
-                }
+                    ButtonWeight.FINAL,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { asking = false }) {
-                    Text(stringResource(R.string.song_undo_cancel))
-                }
+                AppButton(
+                    stringResource(R.string.song_undo_cancel),
+                    { asking = false },
+                    ButtonWeight.QUIET,
+                )
             },
             title = { Text(stringResource(R.string.song_undo_title)) },
             text = { Text(stringResource(R.string.song_undo_text, date)) },
@@ -840,11 +845,11 @@ internal fun UndoCard(
                 lineHeight = 22.sp,
             )
             card?.let { UndoCardBody(it) }
-            MainButton(
+            AppButton(
                 stringResource(R.string.song_undo_action),
-                onClick = { asking = true },
-                container = colors.secondaryContainer,
-                content = colors.onSecondaryContainer,
+                { asking = true },
+                ButtonWeight.LEVEL,
+                size = ButtonSize.FOOT,
             )
         }
     }

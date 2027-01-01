@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -23,13 +21,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +50,8 @@ import ng.tshia.tiggidytaggidy.backup.BackupCodec
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.shell.leaveout.Note
 import ng.tshia.tiggidytaggidy.shell.leaveout.Surfaced
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.TextAndButton
@@ -132,17 +129,23 @@ fun BackupPage(
             item { SaveCard(state, typed, actions.save) }
             item {
                 Card(R.string.backup_restore, stringResource(R.string.backup_restore_text)) {
-                    OutlinedButton(actions.open, Tall, enabled = !state.busy) {
-                        ButtonText(R.string.backup_open)
-                    }
+                    AppButton(
+                        stringResource(R.string.backup_open),
+                        actions.open,
+                        ButtonWeight.LEVEL,
+                        enabled = !state.busy,
+                    )
                 }
             }
             if (state.left != null) {
                 item {
                     Card(R.string.backup_undo_title, stringResource(R.string.backup_undo_text)) {
-                        OutlinedButton(actions.undo, Tall, enabled = !state.busy) {
-                            ButtonText(R.string.backup_undo)
-                        }
+                        AppButton(
+                            stringResource(R.string.backup_undo),
+                            actions.undo,
+                            ButtonWeight.LEVEL,
+                            enabled = !state.busy,
+                        )
                     }
                 }
             }
@@ -225,18 +228,16 @@ private fun SaveCard(state: BackupState, typed: TypedPassword, onSave: (String?)
             )
             CardText(stringResource(R.string.backup_password_hint))
         }
-        Button(
-            onClick = {
+        AppButton(
+            stringResource(R.string.backup_save),
+            {
                 onSave(typed.first.text.toString().takeIf { withKey })
                 typed.forget()
             },
-            Tall,
+            ButtonWeight.PREFERRED,
             enabled = !state.busy && (!withKey || !typed.short && !typed.differs),
-        ) {
-            Icon(painterResource(R.drawable.ic_file), null, Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            ButtonText(R.string.backup_save)
-        }
+            icon = painterResource(R.drawable.ic_file),
+        )
     }
 }
 
@@ -288,7 +289,7 @@ private fun Back(
                 segmentedShape(index++, rows),
                 button = true,
             ) {
-                SmallButton(R.string.backup_connect, it)
+                AppButton(stringResource(R.string.backup_connect), it, ButtonWeight.LEVEL)
             }
         }
         for (folder in left.openFolders) {
@@ -311,9 +312,12 @@ private fun Back(
                 segmentedShape(index, rows),
                 button = true,
             ) {
-                SmallButton(
-                    if (showing) R.string.backup_waiting_hide else R.string.backup_waiting_show,
+                AppButton(
+                    stringResource(
+                        if (showing) R.string.backup_waiting_hide else R.string.backup_waiting_show,
+                    ),
                     onShow,
+                    ButtonWeight.LEVEL,
                 )
             }
         }
@@ -416,16 +420,6 @@ internal fun Card(
 internal fun CardText(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(text, color = color, fontSize = 14.sp, lineHeight = 20.sp)
 
-@Composable
-internal fun ButtonText(@StringRes text: Int) =
-    Text(stringResource(text), fontSize = 15.sp, fontWeight = FontWeight(650))
-
-internal val Tall = Modifier.heightIn(min = 48.dp)
-
-@Composable
-private fun SmallButton(@StringRes text: Int, onClick: () -> Unit) =
-    OutlinedButton(onClick, Tall) { ButtonText(text) }
-
 /**
  * "Choose folder" for the [folder] of the backup that is not here: its dialog lists the [folders]
  * with songs and, where it [canBeGone], that there is no such folder any more (null).
@@ -440,9 +434,12 @@ internal fun ChooseFolder(
     var choosing by rememberSaveable(folder) { mutableStateOf(false) }
     val name = folder.removeSuffix("/")
     val spoken = stringResource(R.string.backup_choose_folder_for, name)
-    OutlinedButton({ choosing = true }, Tall.semantics { contentDescription = spoken }) {
-        ButtonText(R.string.backup_choose_folder)
-    }
+    AppButton(
+        stringResource(R.string.backup_choose_folder),
+        { choosing = true },
+        ButtonWeight.LEVEL,
+        Modifier.semantics { contentDescription = spoken },
+    )
     if (!choosing) return
     fun chosen(now: String?) {
         choosing = false
@@ -451,7 +448,11 @@ internal fun ChooseFolder(
     AlertDialog(
         onDismissRequest = { choosing = false },
         confirmButton = {
-            TextButton({ choosing = false }) { Text(stringResource(R.string.backup_cancel)) }
+            AppButton(
+                stringResource(R.string.backup_cancel),
+                { choosing = false },
+                ButtonWeight.QUIET,
+            )
         },
         title = { Text(stringResource(R.string.backup_choose_title, name)) },
         text = {

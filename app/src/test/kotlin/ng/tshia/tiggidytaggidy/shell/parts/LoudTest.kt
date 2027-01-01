@@ -6,11 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,19 +114,5 @@ class LoudTest {
         assertEquals(34.sp, layout.layoutInput.style.fontSize)
         assertEquals(2, layout.lineCount)
         assertTrue(layout.isLineEllipsized(1))
-    }
-
-    @Test
-    fun theMainButtonIs56HighAndClicks() {
-        var clicks = 0
-        compose.setContent {
-            TiggidyTheme(darkTheme = false) { MainButton("Show all 31 lines", { clicks++ }) }
-        }
-        compose
-            .onNodeWithText("Show all 31 lines")
-            .assertHasClickAction()
-            .assertHeightIsAtLeast(56.dp)
-            .performClick()
-        assertEquals(1, clicks)
     }
 }
