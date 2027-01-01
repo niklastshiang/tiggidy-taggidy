@@ -133,7 +133,18 @@ class LibraryCallersTest {
         val primitives =
             "openWrite|createWriteRequest|requestWriteAccess|createLrc|updateLrc|SafetyCopies|" +
                 "(resolver|contentResolver)\\.insert"
-        val outside = filesWith(primitives).filterNot { it.startsWith("library/") }
+        // The updater's one `openWrite` is the method of Android's installer session with the same
+        // name: it takes the app's own APK (SPEC-auto-update) and reaches no song.
+        val updater = "update/PlatformInstaller.kt"
+        assertEquals(
+            listOf("session.openWrite"),
+            Regex("\\w*\\.?($primitives)")
+                .findAll(code(source.resolve(updater)))
+                .map { it.value }
+                .toList(),
+        )
+        val all = filesWith(primitives) - updater
+        val outside = all.filterNot { it.startsWith("library/") }
         assertEquals(emptyList<String>(), outside)
         // And inside it, only the files that make a write what it is.
         assertEquals(
@@ -145,7 +156,7 @@ class LibraryCallersTest {
                 "library/UndoTaker.kt",
                 "library/WriteGuard.kt",
             ),
-            filesWith(primitives),
+            all,
         )
     }
 

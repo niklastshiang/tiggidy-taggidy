@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
+import ng.tshia.tiggidytaggidy.shell.update.UpdateState
 
 /** One switch of the bar: whether [item] belongs to it. */
 data class BarSwitch(val item: BarItem, val on: Boolean)
@@ -148,6 +149,8 @@ data class SettingsState(
     val lookupsMetered: Boolean = false,
     /** The switch "Download models on mobile data too"; it holds for both groups. */
     val modelsMetered: Boolean = false,
+    /** The app's own updates; null in a build that a store updates (SPEC-auto-update 10). */
+    val updates: UpdateState? = null,
 ) {
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean

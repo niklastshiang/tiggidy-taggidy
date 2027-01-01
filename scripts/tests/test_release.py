@@ -143,8 +143,9 @@ class VersionCodeTest(unittest.TestCase):
 
 
 def badging(number: str, code: int) -> str:
-    """The measured output with another number and code."""
-    return BADGING.replace("versionCode='8'", f"versionCode='{code}'").replace(
+    """The measured output with another number and code, and what a build that updates itself has."""
+    updates = "".join(f"uses-permission: name='{name}'\n" for name in release.UPDATE_PERMISSIONS)
+    return updates + BADGING.replace("versionCode='8'", f"versionCode='{code}'").replace(
         "versionName='7'", f"versionName='{number}'"
     )
 
@@ -170,6 +171,15 @@ class ApkTest(unittest.TestCase):
         self.assertIn("versionCode", self.faults(badging("12", 12001)))
         self.assertIn("versionCode", self.faults(fits.replace("taggidy' ", "taggidy.bench' ")))
         self.assertIn("nothing", self.faults(""))
+
+    def test_a_build_for_a_store_is_no_release(self):
+        """Whoever has it would never get another version by itself (ADR 0015)."""
+        fits = badging("12.1", 12001)
+        for permission in release.UPDATE_PERMISSIONS:
+            with self.subTest(permission):
+                line = f"uses-permission: name='{permission}'\n"
+                self.assertIn(line, fits)
+                self.assertIn(permission, self.faults(fits.replace(line, "")))
 
     def test_a_debug_build(self):
         self.assertIn("debug build", self.faults(badging("12.1", 12001) + "application-debuggable\n"))

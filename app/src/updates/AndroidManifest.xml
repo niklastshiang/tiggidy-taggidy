@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in a build that updates itself (ADR 0015): `-Ptiggidy.updates=false` leaves this file
+     out, because a store updates its apps and does not allow them to do it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <application>
+        <receiver
+            android:name="ng.tshia.tiggidytaggidy.update.InstallAnswerReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>

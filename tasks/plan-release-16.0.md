@@ -1,6 +1,7 @@
 # Plan: Release 16.0
 
-The part of the Wrap-Up. The updater, the review and the buttons plan theirs on branches of their own (app-shell-300 to 324); the thread that brings the branches together joins the files. It goes onto `main` after 15.0 and only with the owner's yes.
+Asked for by the owner on 2026-12-31. Each part goes onto `main` by a pull request of its own, after 15.0 and only with the owner's yes. Task numbers: 300 to 303 are
+the review of the whole repository, 310 to 314 the buttons (`SPEC-buttons.md`, planned on their own branch), 320 to 325 the updater, 330 to 335 "Did you know?".
 
 ## "Did you know?" in the Wrap-Up (`SPEC-did-you-know.md`)
 
@@ -20,3 +21,24 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 | A fact is wrong | two sources, their differences written down, the text says only what both carry |
 | A page gets too full | it is drawn in every language and size; the picture of the page gives way, its numbers do not |
 | A translation reads oddly | nobody who grew up with the nine younger languages has read them; corrections come as issues, as for release 11 |
+
+## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
+
+Order: the spec, the tests seen red, the code. What stands below needs what stands above it.
+
+- [x] **app-shell-320**: GitHub's answer is read and distrusted: `readRelease`, `UpdateLook`, `UpdateStore`. Accept: every row of the spec's first source table and every check of `readRelease` has a test.
+- [x] **app-shell-321**: download, check, hand over: `UpdateRun`, `apkFault`, `PlatformInstaller`, `InstallAnswer`. Accept: nothing reaches the installer that fails one check; the gate of rule 3 and 5; rule 6.
+- [x] **app-shell-322**: the daily job, "Install now", the start of the process, and the build switch with the overlay manifest. Accept: only the owner's tap starts or ends the job; the store's build has no permission, receiver or job.
+- [x] Checkpoint: the core of it green in CI.
+- [x] **app-shell-323**: the page "About", the settings' search, the card above the songs, in eleven languages. Accept: as drawn; every state of the spec has its text.
+- [x] **app-shell-324**: `scripts/release.py` and `scripts/emulator.sh` check the permissions of the two builds; the README.
+- [x] Checkpoint: a review of the code and of the security, the pull request green.
+- [x] **app-shell-325**: a daily run that missed Android's permission begins anew once it is given (found on the phone; rule 7). Seen red on d6b5605: five tests.
+- [x] On the phone (Pixel 6, 2027-01-01): what the spec lists; 15.0 came by itself and without a question.
+- [ ] On the phone with the first release after 16.0: what the spec leaves open.
+
+| Risk | What is done about it |
+|---|---|
+| Android asks although it need not | rule 8, and rule 6 so that it asks once |
+| A new release breaks the updater itself | the next one must be installed by hand; phone step 1 before every release that changes `update/` |
+| Conflicts with 15.0 (strings, `MainActivity`, `TiggidyApp`) | `main` is merged in after 15.0, before the review by the owner |

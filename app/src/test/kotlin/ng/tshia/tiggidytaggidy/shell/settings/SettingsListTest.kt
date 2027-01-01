@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.backup.HEAD
 import ng.tshia.tiggidytaggidy.backup.RestoreLeft
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
@@ -22,6 +23,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.update.UpdateState
+import ng.tshia.tiggidytaggidy.update.releaseOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,10 +86,15 @@ class SettingsListTest {
                     genreMood = ModelSection(rows = lyricsModels(ModelCondition.Missing)),
                     acoustId = AcoustIdView(KeyStanding.Connected("Q2f")),
                     colours = ColourSource.OWN,
+                    updates = UpdateState(wanted = true, allowed = false),
                     requirements = SetupStep.entries.map { StepStatus(it, false, Fix.AppSettings) },
                 )
         var seen = 0
-        for (shown in listOf(everySetting(), open)) {
+        val found = UpdateState(found = releaseOf("15.1"))
+        val states =
+            listOf(everySetting(), open) +
+                listOf(found, found.copy(allowed = false)).map { everySetting().copy(updates = it) }
+        for (shown in states) {
             state = shown
             // "Folders" is a page of folders, whose names are not searched (10).
             for (page in SettingsPlace.entries - SettingsPlace.LEAVE_OUT) {
@@ -150,6 +158,15 @@ class SettingsListTest {
     fun noSettingIsThereTwiceAndEveryPageHasOne() {
         assertEquals(settingsList.size, settingsList.map { it.place to it.name }.toSet().size)
         assertEquals(SettingsPlace.entries.toList(), settingsList.map { it.place }.distinct())
+    }
+
+    @Test
+    fun aBuildForAStoreOffersNoUpdates() {
+        val names = listOf(R.string.updates_switch, R.string.updates_look)
+        val updates = settingsOn(SettingsPlace.ABOUT).filter { it.name in names }
+        assertEquals(2, updates.size)
+        assertEquals(0, updates.count { it.offered(everySetting()) })
+        assertEquals(2, updates.count { it.offered(everySetting().copy(updates = UpdateState())) })
     }
 
     @Test

@@ -78,6 +78,11 @@ class PageActions(
     val cleanUp: () -> Unit = {},
     val newsWanted: (Boolean) -> Unit = {},
     val whatIsNew: () -> Unit = {},
+    val updatesWanted: (Boolean) -> Unit = {},
+    val lookForUpdates: () -> Unit = {},
+    val installUpdate: () -> Unit = {},
+    /** Opens Android's page "Install unknown apps" for this app. */
+    val allowUpdates: () -> Unit = {},
 )
 
 /**

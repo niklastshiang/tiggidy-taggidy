@@ -2181,4 +2181,34 @@
     <string name="wrap_fact_decade_2000">2000-ні: Apple показала перший iPod 23 жовтня 2001 року. У нього вміщалася тисяча пісень.</string>
     <string name="wrap_fact_decade_2010">2010-ті: «Gangnam Style» (Psy) стало першим відео на YouTube з мільярдом переглядів, 21 грудня 2012 року.</string>
     <string name="wrap_fact_decade_2020">2020-ті: вініл повернувся. 2022 року у США продали більше платівок, ніж CD, уперше з 1987 року.</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Оновлення</string>
+    <string name="about_news">Новини</string>
+    <string name="updates_switch">Установлювати оновлення самостійно</string>
+    <string name="updates_switch_sub">Через Wi-Fi та під час заряджання, ніколи, поки ти користуєшся застосунком</string>
+    <string name="updates_look">Шукати оновлення зараз</string>
+    <string name="updates_looking">Пошук на GitHub…</string>
+    <string name="updates_never">Ще не шукали</string>
+    <string name="updates_current">Версія %1$s найновіша. Останній пошук: %2$s</string>
+    <string name="updates_found">Є версія %1$s</string>
+    <string name="updates_no_answer">GitHub не дав придатної відповіді. Спробуй пізніше.</string>
+    <string name="updates_by_itself">Вона встановиться сама, щойно телефон заряджатиметься й матиме Wi-Fi. Розмір завантаження: %1$s.</string>
+    <string name="updates_size">Розмір завантаження: %1$s.</string>
+    <string name="updates_install">Установити зараз</string>
+    <string name="updates_allow">Дозволити встановлення</string>
+    <string name="updates_allow_why">Android один раз попросить на це твій дозвіл.</string>
+    <string name="updates_queued">Почнеться, щойно з’явиться інтернет.</string>
+    <string name="updates_waits_song">Чекає, доки пісню буде записано.</string>
+    <string name="updates_installing">Установлюється. Android для цього закриває застосунок; потім його можна відкрити знову.</string>
+    <string name="updates_problem_download">Завантаження не вдалося.</string>
+    <string name="updates_problem_space">На телефоні замало місця.</string>
+    <string name="updates_problem_not_ours">Файл не належить цьому застосунку, тому його видалено.</string>
+    <string name="updates_problem_install">Android не встановив оновлення.</string>
+    <string name="updates_offer_title">Оновлення самі собою?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy раз на день заглядає на GitHub і встановлює нові версії, коли телефон заряджається й має Wi-Fi. Android один раз попросить твій дозвіл.</string>
+    <string name="updates_offer_yes">Увімкнути</string>
+    <string name="updates_offer_no">Ні, дякую</string>
+    <string name="updates_notice_text">Android ще чекає на твою згоду. Торкнися тут, щоб установити її.</string>
+    <string name="find_updates">автоматично нова версія завантажити GitHub дозвіл</string>
 </resources>

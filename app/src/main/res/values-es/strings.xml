@@ -2074,4 +2074,34 @@
     <string name="wrap_fact_decade_2000">Años 2000: Apple presentó el primer iPod el 23 de octubre de 2001. Cabían mil canciones.</string>
     <string name="wrap_fact_decade_2010">Años 2010: «Gangnam Style», de Psy, fue el primer vídeo de YouTube con mil millones de visitas, el 21 de diciembre de 2012.</string>
     <string name="wrap_fact_decade_2020">Años 2020: el vinilo ha vuelto. En 2022 se vendieron en EE. UU. más vinilos que CD, por primera vez desde 1987.</string>
+
+    <!-- The app updates itself (SPEC-auto-update). -->
+    <string name="updates_section">Actualizaciones</string>
+    <string name="about_news">Novedades</string>
+    <string name="updates_switch">Instalar las actualizaciones automáticamente</string>
+    <string name="updates_switch_sub">Con wifi y cargando, nunca mientras usas la app</string>
+    <string name="updates_look">Buscar actualizaciones ahora</string>
+    <string name="updates_looking">Buscando en GitHub…</string>
+    <string name="updates_never">Aún no se ha buscado</string>
+    <string name="updates_current">La versión %1$s es la más reciente. Última búsqueda: %2$s</string>
+    <string name="updates_found">La versión %1$s ya está aquí</string>
+    <string name="updates_no_answer">GitHub no ha dado una respuesta útil. Inténtalo más tarde.</string>
+    <string name="updates_by_itself">Llega sola en cuanto el teléfono se cargue con wifi. La descarga ocupa %1$s.</string>
+    <string name="updates_size">La descarga ocupa %1$s.</string>
+    <string name="updates_install">Instalar ahora</string>
+    <string name="updates_allow">Permitir la instalación</string>
+    <string name="updates_allow_why">Android pide tu permiso para esto una vez.</string>
+    <string name="updates_queued">Empieza en cuanto haya internet.</string>
+    <string name="updates_waits_song">Espera a que se escriba la canción.</string>
+    <string name="updates_installing">Se está instalando. Android cierra la app para ello; después puedes volver a abrirla.</string>
+    <string name="updates_problem_download">La descarga no ha funcionado.</string>
+    <string name="updates_problem_space">El teléfono tiene muy poco espacio.</string>
+    <string name="updates_problem_not_ours">El archivo no pertenece a esta app, así que se ha eliminado.</string>
+    <string name="updates_problem_install">Android no ha instalado la actualización.</string>
+    <string name="updates_offer_title">¿Actualizaciones automáticas?</string>
+    <string name="updates_offer_text">Tiggidy Taggidy mira en GitHub una vez al día e instala las versiones nuevas cuando el teléfono se está cargando con wifi. Android te pide permiso una vez.</string>
+    <string name="updates_offer_yes">Activar</string>
+    <string name="updates_offer_no">No, gracias</string>
+    <string name="updates_notice_text">Android aún quiere tu visto bueno. Toca aquí para instalarla.</string>
+    <string name="find_updates">automático nueva versión descargar GitHub permiso</string>
 </resources>

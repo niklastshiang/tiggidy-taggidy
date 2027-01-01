@@ -21,6 +21,9 @@ import ng.tshia.tiggidytaggidy.shell.status.WatchPlugAndNetwork
 import ng.tshia.tiggidytaggidy.shell.status.WatchWhileStarted
 import ng.tshia.tiggidytaggidy.shell.studio.StudioController
 import ng.tshia.tiggidytaggidy.shell.studio.rememberStudioView
+import ng.tshia.tiggidytaggidy.shell.update.UpdateController
+import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
+import ng.tshia.tiggidytaggidy.shell.update.updateSwitch
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
 /**
@@ -47,6 +50,8 @@ fun ListRoute(
     onOpenRunning: () -> Unit = {},
     /** The card of the Wrap-Up above the songs; null: there is none. */
     wrapUp: WrapUpOffer? = null,
+    /** The app's own updates, for the card that asks once; null: a store updates the app. */
+    updates: UpdateController? = null,
 ) {
     val context = LocalContext.current
     val dialog =
@@ -60,7 +65,10 @@ fun ListRoute(
                 controller.fixReturned()
             }
         }
-    ComesToFrontEffect(onTop) { controller.cameToFront() }
+    ComesToFrontEffect(onTop) {
+        controller.cameToFront()
+        updates?.reload()
+    }
 
     val state by controller.state.collectAsState()
     val downloading =
@@ -75,6 +83,7 @@ fun ListRoute(
     // place again, but nobody sees them (SPEC-new-songs-badge 2).
     WatchWhileStarted(onTop && state?.onlySuggestions == false, controller::watchSongs)
     val studioView = studio?.let { rememberStudioView(it, onTop, onOpenRunning) }
+    val updateState = updates?.state?.collectAsState()?.value
     state?.let { shown ->
         ListScreen(
             shown,
@@ -114,6 +123,15 @@ fun ListRoute(
             duplicates = duplicates,
             studio = studioView,
             wrapUp = wrapUp,
+            updateOffer =
+                if (updates == null || updateState?.asks != true) null
+                else
+                    UpdateOffer(
+                        onYes = {
+                            updateSwitch(context, updateState.allowed, updates::setWanted)(true)
+                        },
+                        onNo = { updates.decline() },
+                    ),
         )
     }
 }

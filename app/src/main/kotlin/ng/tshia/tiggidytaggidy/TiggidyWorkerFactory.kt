@@ -6,10 +6,11 @@ import ng.tshia.tiggidytaggidy.library.LibraryWorkerFactory
 import ng.tshia.tiggidytaggidy.models.ModelDownloadWorkerFactory
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllWorkerFactory
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpWorkerFactory
+import ng.tshia.tiggidytaggidy.update.UpdateWorkerFactory
 
 /**
- * Every worker factory of the app: the library's, the model download's, the owner's and the
- * Wrap-Up's.
+ * Every worker factory of the app: the library's, the model download's, the owner's, the Wrap-Up's
+ * and the updater's.
  */
 class TiggidyWorkerFactory(context: Context) : DelegatingWorkerFactory() {
     init {
@@ -17,5 +18,6 @@ class TiggidyWorkerFactory(context: Context) : DelegatingWorkerFactory() {
         addFactory(ModelDownloadWorkerFactory(context))
         addFactory(AcceptAllWorkerFactory(context))
         addFactory(WrapUpWorkerFactory(context))
+        addFactory(UpdateWorkerFactory(context))
     }
 }

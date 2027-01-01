@@ -30,6 +30,10 @@ import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.openPage
 import ng.tshia.tiggidytaggidy.shell.parts.screenLocale
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
+import ng.tshia.tiggidytaggidy.shell.update.ActionRow
+import ng.tshia.tiggidytaggidy.shell.update.UpdateCard
+import ng.tshia.tiggidytaggidy.shell.update.UpdateState
+import ng.tshia.tiggidytaggidy.shell.update.lookLine
 
 private const val SOURCE = "https://github.com/niklastshiang/tiggidy-taggidy"
 
@@ -54,14 +58,22 @@ private val JoinIn = listOf(AboutLink.REPORT, AboutLink.TEXTS, AboutLink.CODE, A
 private val Thanks = AboutLink.entries - JoinIn.toSet()
 
 /**
- * The page "About" (SPEC-lively-look 8 to 11): the news, the ways to join in, the sources the app
- * thanks, what the AI used, and the licences.
+ * The page "About" (SPEC-lively-look 8 to 11): the app's own updates, the news, the ways to join
+ * in, the sources the app thanks, what the AI used, and the licences.
  */
 @Composable
 internal fun AboutPage(scope: SettingScope) {
     val actions = scope.actions
     val context = LocalContext.current
-    Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(3.dp)) {
+    val updates = scope.state.updates
+    if (updates != null) {
+        Updates(updates, scope)
+        Section(R.string.about_news, SectionRoom)
+    }
+    Column(
+        Modifier.padding(top = if (updates == null) 14.dp else 0.dp),
+        Arrangement.spacedBy(3.dp),
+    ) {
         LinkRow(
             stringResource(R.string.news_settings_open),
             stringResource(R.string.news_settings_open_sub),
@@ -69,9 +81,7 @@ internal fun AboutPage(scope: SettingScope) {
             actions.whatIsNew,
             Modifier.ringedAs(R.string.news_settings_open, segmentedShape(0, 2)),
         )
-        for (setting in settingsOn(SettingsPlace.ABOUT)) {
-            PageSwitch(setting, scope, shape = segmentedShape(1, 2))
-        }
+        PageSwitch(aboutSetting(R.string.news_settings_switch), scope, shape = segmentedShape(1, 2))
     }
     Section(R.string.about_join, SectionRoom)
     Links(JoinIn, context)
@@ -86,6 +96,42 @@ internal fun AboutPage(scope: SettingScope) {
         actions.licences,
         Modifier.padding(top = 24.dp).ringedAs(R.string.licences_title, segmentedShape(0, 1)),
     )
+}
+
+private fun aboutSetting(@StringRes name: Int) =
+    settingsOn(SettingsPlace.ABOUT).first { it.name == name }
+
+/**
+ * The app's own updates (SPEC-auto-update): the version that was found, the switch, the look at
+ * GitHub, and the way to Android's permission where the switch is on without it.
+ */
+@Composable
+private fun Updates(updates: UpdateState, scope: SettingScope) {
+    val actions = scope.actions
+    UpdateCard(updates, actions.installUpdate, actions.allowUpdates)
+    Section(R.string.updates_section, SectionRoom)
+    // The card has the same button when there is one.
+    val allow = updates.wanted && !updates.allowed && updates.found == null
+    val rows = if (allow) 3 else 2
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        PageSwitch(aboutSetting(R.string.updates_switch), scope, shape = segmentedShape(0, rows))
+        if (allow) {
+            LinkRow(
+                stringResource(R.string.updates_allow),
+                stringResource(R.string.updates_allow_why),
+                segmentedShape(1, rows),
+                actions.allowUpdates,
+                outside = true,
+            )
+        }
+        ActionRow(
+            stringResource(R.string.updates_look),
+            lookLine(updates),
+            segmentedShape(rows - 1, rows),
+            actions.lookForUpdates,
+            Modifier.ringedAs(R.string.updates_look, segmentedShape(rows - 1, rows)),
+        )
+    }
 }
 
 private val SectionRoom = Modifier.padding(top = 24.dp, bottom = 8.dp)
