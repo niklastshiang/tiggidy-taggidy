@@ -326,13 +326,15 @@ private const val LATE_MS = 300L
 @Composable
 private fun InHand(work: StudioWork, thumbnails: ThumbnailLoader, onSong: (Uri) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val kept = remember { KeptHeight() }
     work.current?.let { now ->
         Column(
             Modifier.padding(top = 6.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
                 .background(colors.primaryContainer)
-                .animateContentSize(),
+                .animateContentSize()
+                .keeps(kept),
         ) {
             SongLine(
                 now.song,

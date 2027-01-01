@@ -100,6 +100,7 @@ class StudioController(
      * and replace it at once (SPEC-studio-view 8).
      */
     fun open() {
+        current.value = null
         follow()
     }
 
