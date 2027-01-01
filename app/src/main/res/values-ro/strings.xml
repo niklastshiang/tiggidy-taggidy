@@ -1463,7 +1463,6 @@
         <item quantity="other">Citește %1$d de versuri</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Versurile sugerate</string>
-    <string name="song_sugg_lyrics_close">Închide</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titlul și artistul par inversate</string>
@@ -1605,7 +1604,6 @@
     <string name="list_accept_progress_title">Se scriu sugestiile · piesa %1$d din %2$d</string>
     <string name="list_accept_idle">Pornim: un, doi, trei…</string>
     <string name="list_accept_cancelling">Aplicația termină piesa pe care o scrie acum, apoi se oprește. Poate dura puțin.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Sugestii acceptate</string>
     <string name="list_accept_end_done_none">Nu s-a scris nimic</string>
     <string name="list_accept_end_cancelled">Oprită</string>
@@ -1764,7 +1762,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Noutăți în versiunea %1$s</string>
     <string name="news_tick">Anunță-mă din nou după următoarea actualizare</string>
-    <string name="news_close">Am înțeles</string>
     <string name="news_settings_switch">Noutăți după o actualizare</string>
     <string name="news_settings_switch_sub">O fereastră spune ce e nou într-o versiune, la prima ei deschidere</string>
     <string name="news_settings_open">Ce e nou</string>

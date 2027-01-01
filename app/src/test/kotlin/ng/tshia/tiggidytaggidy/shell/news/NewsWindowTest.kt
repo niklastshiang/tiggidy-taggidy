@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -27,6 +26,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsStore
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -71,7 +72,7 @@ class NewsWindowTest {
             .onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
             .performSemanticsAction(SemanticsActions.Expand)
         compose.waitForIdle()
-        compose.onNodeWithText("Got it").assertIsDisplayed()
+        compose.onNodeWithText("Close").assertIsDisplayed()
     }
 
     private fun pullHandleDown(by: Dp, millis: Long) {
@@ -94,12 +95,12 @@ class NewsWindowTest {
     fun itOpensHalfWayAndASwipeUpShowsAllOfIt() {
         show()
         compose.onNodeWithText("New in version 7.0").assertIsDisplayed()
-        compose.onNodeWithText("Got it").assertIsNotDisplayed()
+        compose.onNodeWithText("Close").assertIsNotDisplayed()
         compose.onNodeWithText("New in version 7.0").performTouchInput {
             swipe(center, center - Offset(0f, 200.dp.toPx()), 200)
         }
         compose.waitForIdle()
-        compose.onNodeWithText("Got it").assertIsDisplayed()
+        compose.onNodeWithText("Close").assertIsDisplayed()
         compose.onNodeWithText("Tell me again after the next update").assertIsDisplayed()
         assertEquals(emptyList<Boolean>(), closed)
     }
@@ -126,7 +127,7 @@ class NewsWindowTest {
         expand()
         pullHandleDown(30.dp, millis = 1_000)
         assertEquals(emptyList<Boolean>(), closed)
-        compose.onNodeWithText("Got it").assertIsDisplayed()
+        compose.onNodeWithText("Close").assertIsDisplayed()
     }
 
     @Test
@@ -182,7 +183,7 @@ class NewsWindowTest {
     fun theButtonClosesWithTheTickSetByDefault() {
         show()
         expand()
-        compose.onNodeWithText("Got it").assertHasClickAction().performClick()
+        compose.onNodeWithText("Close").assertWeight(ButtonWeight.LEVEL).performClick()
         compose.waitForIdle()
         assertEquals(listOf(true), closed)
     }
@@ -193,7 +194,7 @@ class NewsWindowTest {
         expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
         compose.onNodeWithText("Tell me again after the next update").assertIsOff()
-        compose.onNodeWithText("Got it").performClick()
+        compose.onNodeWithText("Close").performClick()
         compose.waitForIdle()
         assertEquals(listOf(false), closed)
     }
@@ -240,7 +241,7 @@ class NewsWindowTest {
         compose.onNodeWithText("New in version 7.0").assertExists()
         expand()
         compose.onNodeWithText("Tell me again after the next update").performClick()
-        compose.onNodeWithText("Got it").performClick()
+        compose.onNodeWithText("Close").performClick()
         compose.waitForIdle()
         assertNull(news.shown.value)
         assertFalse(settings.newsWanted)

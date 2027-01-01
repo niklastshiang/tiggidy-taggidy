@@ -28,6 +28,8 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllNumbers
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -164,6 +166,8 @@ class SettingsModeScreenTest {
             )
             .assertExists()
         compose.onNodeWithText("“Undo the last run” undoes everything at once.").assertExists()
+        compose.onNodeWithText("Switch").assertWeight(ButtonWeight.PREFERRED)
+        compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.QUIET)
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Switch").performClick()
         assertEquals(1, cancels)

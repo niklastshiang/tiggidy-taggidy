@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,9 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.label
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.settings.subLineText
 
 /**
@@ -119,17 +121,13 @@ internal fun BarStep(
             }
         }
         Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = onContinue,
-            Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(32.dp),
-        ) {
-            Text(
-                stringResource(R.string.setup_continue),
-                fontSize = 17.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
+        AppButton(
+            stringResource(R.string.setup_continue),
+            onContinue,
+            ButtonWeight.PREFERRED,
+            Modifier.fillMaxWidth(),
+            size = ButtonSize.FOOT,
+        )
     }
 }
 

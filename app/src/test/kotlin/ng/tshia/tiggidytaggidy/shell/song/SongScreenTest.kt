@@ -51,7 +51,9 @@ import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.StripFill
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -268,7 +270,10 @@ class SongScreenTest {
         assertEquals(0, retries)
         compose.onNodeWithText("Start over with this song?").assertExists()
         compose.onNodeWithText("What you declined stays declined.", substring = true).assertExists()
-        compose.onNodeWithTag(SONG_START_OVER_CONFIRM).performClick()
+        compose
+            .onNodeWithTag(SONG_START_OVER_CONFIRM)
+            .assertWeight(ButtonWeight.FINAL)
+            .performClick()
         assertEquals(1, retries)
         compose.onAllNodesWithText("Start over with this song?").assertCountEquals(0)
     }
@@ -494,7 +499,11 @@ class SongScreenTest {
         // 3 December 2026, noon UTC.
         show(songState(teardrop(), undoWrittenAt = 1_796_299_200_000))
         compose.onNodeWithText("The app changed this file on Dec 3, 2026.").assertExists()
-        compose.onNodeWithText("Undo change").assertHeightIsAtLeast(48.dp).performClick()
+        compose
+            .onNodeWithText("Undo change")
+            .assertWeight(ButtonWeight.LEVEL)
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
         compose.onNodeWithText("Undo the change?").assertExists()
         compose.onNodeWithText("The file becomes what it was before Dec 3, 2026.").assertExists()
         assertEquals(0, takeBacks)
@@ -502,7 +511,10 @@ class SongScreenTest {
         compose.onAllNodesWithText("Undo the change?").assertCountEquals(0)
         assertEquals(0, takeBacks)
         compose.onNodeWithText("Undo change").performClick()
-        compose.onNode(hasText("Undo") and hasAnyAncestor(isDialog())).performClick()
+        compose
+            .onNode(hasText("Undo") and hasAnyAncestor(isDialog()))
+            .assertWeight(ButtonWeight.FINAL)
+            .performClick()
         assertEquals(1, takeBacks)
         compose.onAllNodesWithText("Undo the change?").assertCountEquals(0)
     }

@@ -16,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.LookedUp
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.status.serviceName
 
 /** The test tags of the menu button, its entry and the note under the bar. */
@@ -213,14 +214,20 @@ internal fun StartOverDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onConfirm, Modifier.testTag(SONG_START_OVER_CONFIRM)) {
-                Text(stringResource(R.string.song_retry_confirm))
-            }
+            AppButton(
+                stringResource(R.string.song_retry_confirm),
+                onConfirm,
+                ButtonWeight.FINAL,
+                Modifier.testTag(SONG_START_OVER_CONFIRM),
+            )
         },
         dismissButton = {
-            TextButton(onDismiss, Modifier.testTag(SONG_START_OVER_CANCEL)) {
-                Text(stringResource(R.string.song_undo_cancel))
-            }
+            AppButton(
+                stringResource(R.string.song_undo_cancel),
+                onDismiss,
+                ButtonWeight.QUIET,
+                Modifier.testTag(SONG_START_OVER_CANCEL),
+            )
         },
         title = { Text(stringResource(R.string.song_retry_title)) },
         text = { Text(stringResource(R.string.song_retry_text)) },

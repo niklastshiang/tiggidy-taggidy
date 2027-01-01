@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.list.MarkSegment
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 
@@ -109,18 +111,13 @@ private fun ColumnScope.MarksContent(songTitle: String, marks: List<Mark>, onClo
             MarkLine(state, null, stringResource(state.words))
         }
     }
-    Button(
-        onClick = onClose,
-        Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 24.dp)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
-    ) {
-        Text(
-            stringResource(R.string.dialog_close),
-            fontSize = 17.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    AppButton(
+        stringResource(R.string.dialog_close),
+        onClose,
+        ButtonWeight.LEVEL,
+        Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 24.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
+    )
 }
 
 /** One line: the mark, then the item's [name] (null in the legend) over what the state says. */

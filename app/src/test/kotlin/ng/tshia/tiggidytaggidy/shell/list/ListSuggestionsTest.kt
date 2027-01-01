@@ -17,6 +17,8 @@ import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllEnd
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllNumbers
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
 import ng.tshia.tiggidytaggidy.shell.owner.SongEnd
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -231,7 +233,7 @@ class ListSuggestionsTest {
             )
             .assertExists()
         compose.onNodeWithText("“Undo the last run” undoes everything at once.").assertExists()
-        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.QUIET).performClick()
         assertEquals(listOf("no"), taps)
     }
 
@@ -260,7 +262,10 @@ class ListSuggestionsTest {
     fun confirmingTheQuestionStartsTheRun() {
         // Nothing to write for the card, so its own button does not hide the dialog's.
         show(manual(writable = 0).copy(accept = AcceptAllPart(question = AcceptAllNumbers(9, 0))))
-        compose.onNodeWithText("Accept fills and repairs").performClick()
+        compose
+            .onNodeWithText("Accept fills and repairs")
+            .assertWeight(ButtonWeight.PREFERRED)
+            .performClick()
         assertEquals(listOf("confirm"), taps)
     }
 
@@ -271,7 +276,8 @@ class ListSuggestionsTest {
         compose.onNodeWithText("Nachtschicht").assertExists()
         compose.onNodeWithText("Accepting suggestions").assertExists()
         compose
-            .onNodeWithText("Cancel")
+            .onNodeWithText("Stop after this song")
+            .assertWeight(ButtonWeight.LEVEL)
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
@@ -306,7 +312,11 @@ class ListSuggestionsTest {
             .assertExists()
         compose.onNodeWithText("1 song was changed by another app", substring = true).assertExists()
         compose.onNodeWithText("Undo the last run").assertHasClickAction()
-        compose.onNodeWithText("OK").assertHeightIsAtLeast(48.dp).performClick()
+        compose
+            .onNodeWithText("Close")
+            .assertWeight(ButtonWeight.LEVEL)
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
         assertEquals(listOf("dismiss"), taps)
     }
 

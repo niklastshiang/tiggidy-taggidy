@@ -5,19 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +22,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonsAtEnd
 
 /**
  * A card above the songs that offers something, as drawn in `release5/List.dc.html` (state
@@ -80,37 +78,10 @@ internal fun OfferCard(
             fontSize = 14.sp,
             lineHeight = 20.sp,
         )
-        // In large letters the second button goes below the first instead of being squeezed.
-        FlowRow(
-            Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = onNo,
-                Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-            ) {
-                Text(
-                    no,
-                    color = colors.onPrimaryContainer,
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
-            Button(
-                onClick = onYes,
-                Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-            ) {
-                Text(
-                    yes,
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
-        }
+        ButtonsAtEnd(
+            main = { AppButton(yes, onYes, ButtonWeight.PREFERRED) },
+            Modifier.padding(top = 4.dp),
+            other = { AppButton(no, onNo, ButtonWeight.QUIET) },
+        )
     }
 }

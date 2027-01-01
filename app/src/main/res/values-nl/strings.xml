@@ -1388,7 +1388,6 @@
         <item quantity="other">%1$d regels lezen</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Voorgestelde songtekst</string>
-    <string name="song_sugg_lyrics_close">Sluiten</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titel en artiest lijken verwisseld</string>
@@ -1522,7 +1521,6 @@
     <string name="list_accept_progress_title">Suggesties schrijven · nummer %1$d van %2$d</string>
     <string name="list_accept_idle">We beginnen zo: een, twee, drie…</string>
     <string name="list_accept_cancelling">De app maakt het nummer af dat hij nu schrijft en stopt dan. Dat kan even duren.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggesties geaccepteerd</string>
     <string name="list_accept_end_done_none">Niets geschreven</string>
     <string name="list_accept_end_cancelled">Gestopt</string>
@@ -1662,7 +1660,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Nieuw in versie %1$s</string>
     <string name="news_tick">Laat het me weer weten na de volgende update</string>
-    <string name="news_close">Begrepen</string>
     <string name="news_settings_switch">Nieuws na een update</string>
     <string name="news_settings_switch_sub">Een venster vertelt wat er nieuw is als je een versie voor het eerst opent</string>
     <string name="news_settings_open">Wat is er nieuw</string>

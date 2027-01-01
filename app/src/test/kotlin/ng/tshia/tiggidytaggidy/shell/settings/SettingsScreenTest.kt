@@ -35,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.DOWNLOAD_BAR
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadShare
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -625,11 +627,13 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theDialogsDeleteIsInTheErrorColourAndCancelIsNot() {
+    fun whatCannotBeTakenBackStandsOutFromCancel() {
         show(state())
         val error = colourOf("Delete models")
+        compose.onNodeWithText("Delete models").assertWeight(ButtonWeight.ASKS)
         compose.onNodeWithText("Delete models").performClick()
-        assertEquals(error, colourOf("Delete"))
+        compose.onNodeWithText("Delete").assertWeight(ButtonWeight.FINAL)
+        compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.QUIET)
         assertNotEquals(error, colourOf("Cancel"))
     }
 
@@ -903,6 +907,7 @@ class SettingsScreenTest {
                     "undone, and the covers found for songs are forgotten.",
             )
             .assertExists()
+        compose.onNodeWithText("Delete").assertWeight(ButtonWeight.FINAL)
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, undoDeletes)
         compose.onNodeWithText("Delete undo data").performClick()

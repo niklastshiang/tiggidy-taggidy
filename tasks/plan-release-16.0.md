@@ -37,6 +37,19 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 - [x] On the phone (Pixel 6, 2027-01-01): what the spec lists; 15.0 came by itself and without a question.
 - [ ] On the phone with the first release after 16.0: what the spec leaves open.
 
+## One rule for the buttons (`SPEC-buttons.md`)
+
+Asked for by the owner on 2026-12-31 ("So bauen, für v16"), with the drawing `docs/drawings/release16/buttons.png`. Goes onto `main` after the updater.
+
+- [x] **app-shell-310 to 314**: the shared button, every place, the words, and the test that no screen builds a button of its own.
+- [x] On the phone: the two steps of the spec (2027-01-01).
+- [x] **app-shell-315**: what the phone showed: the distance and order of two long names, the colour of the tempo's offer, a row's button in large letters.
+- [x] On the phone: the mended places (2027-01-01).
+- [x] **app-shell-316**: a held text button shows its ground (the phone showed no change at all). Checked by a test, not on the phone.
+
+Left for later, not caused by the buttons: in the largest letters the titles "Songtext-Modelle" and "Rückgängig-Daten" of two dialogs, and "Titelnummer" and
+"Fehlt" beside the mark "Lücke", are broken in the middle of the word.
+
 | Risk | What is done about it |
 |---|---|
 | Android asks although it need not | rule 8, and rule 6 so that it asks once |

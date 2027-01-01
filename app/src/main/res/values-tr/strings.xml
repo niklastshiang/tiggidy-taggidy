@@ -1388,7 +1388,6 @@
         <item quantity="other">%1$d satırı oku</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Önerilen sözler</string>
-    <string name="song_sugg_lyrics_close">Kapat</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">başlık ile sanatçı yer değiştirmiş görünüyor</string>
@@ -1522,7 +1521,6 @@
     <string name="list_accept_progress_title">Öneriler yazılıyor · şarkı %1$d/%2$d</string>
     <string name="list_accept_idle">Başlıyoruz: bir, iki, üç…</string>
     <string name="list_accept_cancelling">Uygulama şu anda yazdığı şarkıyı bitirip duracak. Bu biraz sürebilir.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Öneriler kabul edildi</string>
     <string name="list_accept_end_done_none">Hiçbir şey yazılmadı</string>
     <string name="list_accept_end_cancelled">Durduruldu</string>
@@ -1662,7 +1660,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Sürüm %1$s yenilikleri</string>
     <string name="news_tick">Sonraki güncellemeden sonra yine haber ver</string>
-    <string name="news_close">Anladım</string>
     <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
     <string name="news_settings_switch_sub">Bir sürümü ilk açtığında bir pencere yenilikleri anlatır</string>
     <string name="news_settings_open">Neler yeni</string>

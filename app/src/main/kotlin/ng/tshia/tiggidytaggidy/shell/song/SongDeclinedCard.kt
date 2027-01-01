@@ -4,10 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +25,8 @@ import ng.tshia.tiggidytaggidy.loudness.gainText
 import ng.tshia.tiggidytaggidy.loudness.suggestedGain
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 
 /** The test tag of the card "Declined by you". */
 const val DECLINED_CARD = "declined-card"
@@ -94,21 +94,15 @@ internal fun DeclinedCard(
                     fontWeight = FontWeight(550),
                 )
                 val spoken = stringResource(R.string.song_declined_back_for, sentence)
-                FilledTonalButton(
-                    onClick = { onBack(declined) },
-                    modifier =
-                        Modifier.heightIn(min = 48.dp)
-                            .testTag(declinedBackTag(declined.item, declined.value))
-                            .semantics { contentDescription = spoken },
+                AppButton(
+                    stringResource(R.string.song_declined_back),
+                    { onBack(declined) },
+                    ButtonWeight.LEVEL,
+                    Modifier.testTag(declinedBackTag(declined.item, declined.value)).semantics {
+                        contentDescription = spoken
+                    },
                     enabled = !working,
-                ) {
-                    Text(
-                        stringResource(R.string.song_declined_back),
-                        fontSize = 15.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight(650),
-                    )
-                }
+                )
             }
         }
         if (note != null) {

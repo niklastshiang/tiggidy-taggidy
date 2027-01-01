@@ -1538,7 +1538,6 @@
         <item quantity="other">Прочитати %1$d рядків</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Запропонований текст</string>
-    <string name="song_sugg_lyrics_close">Закрити</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">схоже, назву й виконавця переплутано</string>
@@ -1688,7 +1687,6 @@
     <string name="list_accept_progress_title">Запис пропозицій · пісня %1$d з %2$d</string>
     <string name="list_accept_idle">Зараз почнемо: раз, два, три…</string>
     <string name="list_accept_cancelling">Застосунок закінчить пісню, яку саме записує, і зупиниться. Це може трохи тривати.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Пропозиції прийнято</string>
     <string name="list_accept_end_done_none">Нічого не записано</string>
     <string name="list_accept_end_cancelled">Зупинено</string>
@@ -1866,7 +1864,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Нове у версії %1$s</string>
     <string name="news_tick">Повідомити знову після наступного оновлення</string>
-    <string name="news_close">Зрозуміло</string>
     <string name="news_settings_switch">Новини після оновлення</string>
     <string name="news_settings_switch_sub">Під час першого відкриття версії вікно розповідає, що в ній нового</string>
     <string name="news_settings_open">Що нового</string>

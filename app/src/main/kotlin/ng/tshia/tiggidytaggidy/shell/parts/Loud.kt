@@ -2,31 +2,17 @@ package ng.tshia.tiggidytaggidy.shell.parts
 
 import android.content.Context
 import android.provider.Settings
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -207,40 +193,3 @@ private const val MARK_SIZE = 0.67f
 
 private const val HERO_LINES = 2
 private const val HERO_LINE = 1.12f
-
-/**
- * A card's main action (SPEC-expressive-look, 4): 56 dp high with 28 dp corners that go to 16 dp
- * while pressed.
- */
-@Composable
-fun MainButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.primary,
-    content: Color = MaterialTheme.colorScheme.onPrimary,
-    icon: Painter? = null,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val target = if (pressed) 16.dp else 28.dp
-    val corner by
-        if (motionAllowed(LocalContext.current)) {
-            animateDpAsState(target, MaterialTheme.motionScheme.fastSpatialSpec(), label = "corner")
-        } else {
-            rememberUpdatedState(target)
-        }
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
-        shape = RoundedCornerShape(corner),
-        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
-        contentPadding = PaddingValues(horizontal = 26.dp),
-        interactionSource = interaction,
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, Modifier.padding(end = 8.dp).size(20.dp))
-        }
-        Text(text, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight(650))
-    }
-}
