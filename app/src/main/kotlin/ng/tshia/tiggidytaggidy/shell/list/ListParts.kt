@@ -14,7 +14,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LocalTextStyle
@@ -85,6 +82,9 @@ import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
 import ng.tshia.tiggidytaggidy.shell.parts.CoverDeparture
 import ng.tshia.tiggidytaggidy.shell.parts.DoneMark
 import ng.tshia.tiggidytaggidy.shell.parts.ExplicitMark
@@ -176,24 +176,15 @@ private fun NoticeButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTiggidyColors.current
-    Button(
-        onClick = { onFix(status) },
-        modifier.heightIn(min = 44.dp),
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = colors.onNoticeContainer,
-                contentColor = colors.noticeContainer,
-            ),
-        contentPadding = PaddingValues(horizontal = 18.dp),
-    ) {
-        Text(
-            stringResource(
-                if (status.step == SetupStep.MODELS) R.string.list_download else R.string.list_fix,
-            ),
-            fontSize = 14.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    AppButton(
+        stringResource(
+            if (status.step == SetupStep.MODELS) R.string.list_download else R.string.list_fix,
+        ),
+        { onFix(status) },
+        ButtonWeight.PREFERRED,
+        modifier,
+        card = CardColours(colors.noticeContainer, colors.onNoticeContainer),
+    )
 }
 
 /** The amber card for a write refused for lack of room: a sentence, no button to press. */
@@ -246,22 +237,13 @@ internal fun GrantsLeftNotice(songs: Int, onTryAgain: () -> Unit) {
                 lineHeight = 18.sp,
             )
         }
-        Button(
-            onClick = onTryAgain,
-            Modifier.heightIn(min = 48.dp).align(Alignment.End),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.onNoticeContainer,
-                    contentColor = colors.noticeContainer,
-                ),
-            contentPadding = PaddingValues(horizontal = 18.dp),
-        ) {
-            Text(
-                stringResource(R.string.list_grants_try_again),
-                fontSize = 14.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
+        AppButton(
+            stringResource(R.string.list_grants_try_again),
+            onTryAgain,
+            ButtonWeight.PREFERRED,
+            Modifier.align(Alignment.End),
+            card = CardColours(colors.noticeContainer, colors.onNoticeContainer),
+        )
     }
 }
 
@@ -382,18 +364,7 @@ internal fun ProgressFace(
                 trackStroke = stroke,
             )
         }
-        Button(
-            onClick = onCancel,
-            Modifier.heightIn(min = 48.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer,
-                ),
-            contentPadding = PaddingValues(horizontal = 24.dp),
-        ) {
-            Text(cancelLabel, fontSize = 15.sp, fontWeight = FontWeight(650))
-        }
+        AppButton(cancelLabel, onCancel, ButtonWeight.LEVEL)
         note?.let {
             Text(
                 it,

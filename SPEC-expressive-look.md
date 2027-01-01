@@ -33,7 +33,7 @@ sheets (owner, 2026-12-03; backlog).
    songs, the song's tags, the settings' bar switches and requirements. Built by hand, not with
    `SegmentedListItem`: the rows hold the bar's segments and switches, which the ready-made item
    has no slot for. (Claude's choice 1.)
-4. **Buttons.** The main action of a card is 56 dp high with 28 dp corners ("Show all lines",
+4. **Buttons.** *(Replaced by `SPEC-buttons.md`, release 16.)* The main action of a card is 56 dp high with 28 dp corners ("Show all lines",
    "Retry", "Take back change"); secondary ones 48 dp. On press the corners go to 16 dp and back
    with the fast spatial spring.
 5. **Special shapes.** A nine-lobed cookie, built with `androidx.graphics.shapes`

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,12 +21,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +52,10 @@ import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 import ng.tshia.tiggidytaggidy.shell.list.formatter
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.settings.LARGE
 import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
@@ -99,26 +99,31 @@ fun WhichStaysPage(
             }
             item { Hint(set.hint()) }
         }
-        FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val big = Modifier.weight(1f).heightIn(min = 56.dp)
-            val all =
-                if (set.files.size == 2) R.string.duplicates_keep_both
-                else R.string.duplicates_keep_all
-            OutlinedButton(onKeepAll, big) {
-                Text(stringResource(all), fontSize = 15.sp, fontWeight = FontWeight(650))
-            }
-            Button({ chosen?.let(onKeep) }, big, enabled = chosen != null) {
-                Text(
+        val all =
+            if (set.files.size == 2) R.string.duplicates_keep_both else R.string.duplicates_keep_all
+        ButtonPair(
+            main = {
+                AppButton(
                     stringResource(R.string.duplicates_keep_one),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
+                    { chosen?.let(onKeep) },
+                    ButtonWeight.LEVEL,
+                    it,
+                    size = ButtonSize.FOOT,
+                    enabled = chosen != null,
                 )
-            }
-        }
+            },
+            other = {
+                AppButton(
+                    stringResource(all),
+                    onKeepAll,
+                    ButtonWeight.LEVEL,
+                    it,
+                    size = ButtonSize.FOOT,
+                )
+            },
+            Modifier.padding(12.dp),
+            even = true,
+        )
     }
 }
 
@@ -311,14 +316,10 @@ internal fun TrashDialog(question: TrashQuestion, onConfirm: () -> Unit, onDismi
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(onConfirm, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.duplicates_trash), fontWeight = FontWeight(650))
-            }
+            AppButton(stringResource(R.string.duplicates_trash), onConfirm, ButtonWeight.PREFERRED)
         },
         dismissButton = {
-            TextButton(onDismiss, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.list_cancel))
-            }
+            AppButton(stringResource(R.string.list_cancel), onDismiss, ButtonWeight.QUIET)
         },
         title = {
             val one = question.go.singleOrNull()

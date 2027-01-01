@@ -4,14 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,14 +28,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.owner.OWN_TEXT_MAX
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 
 /** The page "Paste lyrics" on [controller]; [onSaved] closes it once the text is kept. */
@@ -125,35 +123,33 @@ fun OwnTextPage(
                         maxLines = 14,
                     )
                     AboutTheText(state, facts, nothingToPaste)
-                    OutlinedButton(
-                        onClick = {
+                    AppButton(
+                        stringResource(R.string.own_text_clipboard),
+                        {
                             scope.launch {
                                 val found = clipboard()?.takeIf { it.isNotBlank() }
                                 if (found == null) nothingToPaste = true else typed(found)
                             }
                         },
-                        Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) {
-                        ButtonText(stringResource(R.string.own_text_clipboard))
-                    }
+                        ButtonWeight.LEVEL,
+                        Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
         if (state != null) {
-            Button(
-                onClick = { onSave(text) },
+            AppButton(
+                stringResource(
+                    if (facts.timed) R.string.own_text_save_timed else R.string.own_text_save,
+                ),
+                { onSave(text) },
+                ButtonWeight.PREFERRED,
                 Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .heightIn(min = 56.dp)
                     .testTag(OWN_TEXT_SAVE),
+                size = ButtonSize.FOOT,
                 enabled = facts.canSave && !state.saving,
-            ) {
-                ButtonText(
-                    stringResource(
-                        if (facts.timed) R.string.own_text_save_timed else R.string.own_text_save,
-                    ),
-                )
-            }
+            )
         }
     }
 }
@@ -195,13 +191,3 @@ private fun AboutTheText(state: OwnTextPageState, facts: OwnTextFacts, nothingTo
         lineHeight = 20.sp,
     )
 }
-
-@Composable
-private fun ButtonText(text: String) =
-    Text(
-        text,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight(650),
-        textAlign = TextAlign.Center,
-    )

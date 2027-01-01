@@ -5,11 +5,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -17,12 +15,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +43,10 @@ import ng.tshia.tiggidytaggidy.core.LineChange
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.cleanup.why
-import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 
 /**
@@ -91,24 +89,13 @@ internal fun LyricsToClean(
             fontSize = 14.sp,
             lineHeight = 19.sp,
         )
-        Button(
-            onClick = { open = true },
+        AppButton(
+            stringResource(R.string.clean_up_song),
+            { open = true },
+            ButtonWeight.LEVEL,
             // As wide as its text, but with a large font the sentence beside it keeps its room.
-            Modifier.widthIn(max = 204.dp).heightIn(min = 48.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.primaryContainer,
-                    contentColor = colors.onPrimaryContainer,
-                ),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
-        ) {
-            Text(
-                stringResource(R.string.clean_up_song),
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
+            Modifier.widthIn(max = 204.dp),
+        )
     }
     if (open) {
         CleanUpSheet(toClean.changes, onDismiss = { open = false }) {
@@ -180,24 +167,27 @@ private fun CleanUpSheet(
                         lineHeight = 20.sp,
                     )
                 }
-                Row(
-                    Modifier.padding(top = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(onDismiss, Modifier.heightIn(min = 56.dp)) {
-                        Text(
-                            stringResource(R.string.list_cancel),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight(650),
+                ButtonPair(
+                    main = {
+                        AppButton(
+                            stringResource(R.string.clean_up_confirm),
+                            onConfirm,
+                            ButtonWeight.PREFERRED,
+                            it,
+                            size = ButtonSize.FOOT,
                         )
-                    }
-                    MainButton(
-                        stringResource(R.string.clean_up_confirm),
-                        onConfirm,
-                        Modifier.weight(1f),
-                    )
-                }
+                    },
+                    other = {
+                        AppButton(
+                            stringResource(R.string.list_cancel),
+                            onDismiss,
+                            ButtonWeight.QUIET,
+                            it,
+                            size = ButtonSize.FOOT,
+                        )
+                    },
+                    Modifier.padding(top = 18.dp),
+                )
             }
         }
     }

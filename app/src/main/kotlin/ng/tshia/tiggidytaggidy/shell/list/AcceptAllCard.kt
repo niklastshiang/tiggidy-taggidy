@@ -4,23 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +34,10 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllEnd
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllNumbers
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonsAtEnd
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
@@ -137,18 +135,12 @@ private fun OfferCard(songs: Int, writable: Int, onAcceptAll: () -> Unit) {
         }
         // With nothing to write (only differences wait) the button is not offered.
         if (writable > 0) {
-            Button(
-                onClick = onAcceptAll,
-                Modifier.align(Alignment.End).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 22.dp),
-            ) {
-                Text(
-                    stringResource(R.string.list_sugg_accept_all),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
-                    maxLines = 1,
-                )
-            }
+            AppButton(
+                stringResource(R.string.list_sugg_accept_all),
+                onAcceptAll,
+                ButtonWeight.PREFERRED,
+                Modifier.align(Alignment.End),
+            )
         }
     }
 }
@@ -165,7 +157,7 @@ private fun RunCard(run: AcceptAllState, cancelling: Boolean, onCancel: () -> Un
         title = run.title ?: stringResource(R.string.list_accept_idle),
         done = run.done,
         total = total,
-        cancelLabel = stringResource(R.string.list_cancel),
+        cancelLabel = stringResource(R.string.clean_up_stop),
         onCancel = onCancel,
         note = if (cancelling) stringResource(R.string.list_accept_cancelling) else null,
     )
@@ -240,37 +232,26 @@ private fun EndCard(
                 lineHeight = 20.sp,
             )
         }
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        ) {
-            if (canTakeBack) {
-                TextButton(
-                    onClick = onTakeBack,
-                    Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 18.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.last_run_button),
-                        color = on,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight(650),
-                    )
-                }
-            }
-            Button(
-                onClick = onDismiss,
-                Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = on, contentColor = container),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-            ) {
-                Text(
-                    stringResource(R.string.list_accept_dismiss),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+        val card = CardColours(container, on)
+        val takeBack: @Composable () -> Unit = {
+            AppButton(
+                stringResource(R.string.last_run_button),
+                onTakeBack,
+                ButtonWeight.QUIET,
+                card = card,
+            )
         }
+        ButtonsAtEnd(
+            main = {
+                AppButton(
+                    stringResource(R.string.dialog_close),
+                    onDismiss,
+                    ButtonWeight.LEVEL,
+                    card = card,
+                )
+            },
+            other = takeBack.takeIf { canTakeBack },
+        )
     }
 }
 
@@ -319,14 +300,14 @@ internal fun AcceptAllDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(onClick = onConfirm, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.list_accept_confirm), fontWeight = FontWeight(650))
-            }
+            AppButton(
+                stringResource(R.string.list_accept_confirm),
+                onConfirm,
+                ButtonWeight.PREFERRED,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.list_cancel))
-            }
+            AppButton(stringResource(R.string.list_cancel), onDismiss, ButtonWeight.QUIET)
         },
         title = { Text(stringResource(R.string.list_accept_title)) },
         text = {

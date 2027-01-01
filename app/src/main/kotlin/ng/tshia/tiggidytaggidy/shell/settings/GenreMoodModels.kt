@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 
@@ -67,17 +67,12 @@ internal fun GenreMoodModels(
     )
     if (section.onDisk) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(
-                onClick = { deleting = true },
-                Modifier.padding(end = 4.dp).heightIn(min = 48.dp),
-            ) {
-                Text(
-                    stringResource(R.string.settings_model_delete),
-                    color = MaterialTheme.colorScheme.error,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            AppButton(
+                stringResource(R.string.settings_model_delete),
+                { deleting = true },
+                ButtonWeight.ASKS,
+                Modifier.padding(end = 4.dp),
+            )
         }
     }
     val size = Formatter.formatShortFileSize(LocalContext.current, section.bytes)
@@ -96,22 +91,21 @@ internal fun GenreMoodModels(
         AlertDialog(
             onDismissRequest = { deleting = false },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                AppButton(
+                    stringResource(R.string.settings_delete_confirm),
+                    {
                         deleting = false
                         onDelete()
                     },
-                ) {
-                    Text(
-                        stringResource(R.string.settings_delete_confirm),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+                    ButtonWeight.FINAL,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { deleting = false }) {
-                    Text(stringResource(R.string.list_cancel))
-                }
+                AppButton(
+                    stringResource(R.string.list_cancel),
+                    { deleting = false },
+                    ButtonWeight.QUIET,
+                )
             },
             title = { Text(stringResource(R.string.settings_gm_delete_title)) },
             text = { Text(stringResource(R.string.settings_gm_delete_text, size)) },
@@ -134,10 +128,10 @@ private fun ConsentDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.list_download)) }
+            AppButton(stringResource(R.string.list_download), onConfirm, ButtonWeight.PREFERRED)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.list_cancel)) }
+            AppButton(stringResource(R.string.list_cancel), onDismiss, ButtonWeight.QUIET)
         },
         title = { Text(stringResource(R.string.settings_gm_consent_title)) },
         text = {

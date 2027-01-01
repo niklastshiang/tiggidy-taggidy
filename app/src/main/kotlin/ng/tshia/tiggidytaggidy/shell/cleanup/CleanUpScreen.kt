@@ -17,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.LineChange
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
-import ng.tshia.tiggidytaggidy.shell.parts.MainButton
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
@@ -116,7 +116,13 @@ private fun StartButton(count: Int, onStart: () -> Unit) {
             textAlign = TextAlign.Center,
         )
     } else {
-        MainButton(pluralStringResource(R.plurals.clean_up_songs, count, count), onStart, padding)
+        AppButton(
+            pluralStringResource(R.plurals.clean_up_songs, count, count),
+            onStart,
+            ButtonWeight.PREFERRED,
+            padding,
+            size = ButtonSize.FOOT,
+        )
     }
 }
 
@@ -290,22 +296,7 @@ private fun Progress(run: CleanUpState.Running, onStop: () -> Unit) {
                 fontWeight = FontWeight(650),
             )
         } else {
-            Button(
-                onClick = onStop,
-                Modifier.heightIn(min = 48.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer,
-                    ),
-                contentPadding = PaddingValues(horizontal = 24.dp),
-            ) {
-                Text(
-                    stringResource(R.string.clean_up_stop),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            AppButton(stringResource(R.string.clean_up_stop), onStop, ButtonWeight.LEVEL)
         }
     }
     Text(

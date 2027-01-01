@@ -27,6 +27,8 @@ import ng.tshia.tiggidytaggidy.shell.list.ListScreen
 import ng.tshia.tiggidytaggidy.shell.list.ProgressCard
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.mainState
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -154,7 +156,7 @@ class StudioSheetTest {
         compose.onNode(hasClickLabel("Show what is happening")).clickTopLeft()
         compose.waitForIdle()
         inSheet("In the studio").assertExists()
-        inSheet("Cancel").tap()
+        inSheet("Cancel").assertWeight(ButtonWeight.LEVEL).tap()
         assertEquals(2, cancels)
         assertTrue("the view stays and shows what comes next", open)
     }

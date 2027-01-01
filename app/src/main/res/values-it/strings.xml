@@ -1463,7 +1463,6 @@
         <item quantity="other">Leggi %1$d righe</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Testo suggerito</string>
-    <string name="song_sugg_lyrics_close">Chiudi</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titolo e artista sembrano scambiati</string>
@@ -1605,7 +1604,6 @@
     <string name="list_accept_progress_title">Scrittura dei suggerimenti · brano %1$d di %2$d</string>
     <string name="list_accept_idle">Si comincia: uno, due, tre…</string>
     <string name="list_accept_cancelling">L’app finisce il brano che sta scrivendo, poi si ferma. Può volerci un momento.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggerimenti accettati</string>
     <string name="list_accept_end_done_none">Non è stato scritto nulla</string>
     <string name="list_accept_end_cancelled">Fermato</string>
@@ -1764,7 +1762,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Novità della versione %1$s</string>
     <string name="news_tick">Avvisami di nuovo dopo il prossimo aggiornamento</string>
-    <string name="news_close">Capito</string>
     <string name="news_settings_switch">Novità dopo un aggiornamento</string>
     <string name="news_settings_switch_sub">Una finestra mostra le novità di una versione alla prima apertura</string>
     <string name="news_settings_open">Cosa c’è di nuovo</string>

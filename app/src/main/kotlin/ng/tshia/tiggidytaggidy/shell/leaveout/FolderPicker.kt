@@ -3,18 +3,15 @@ package ng.tshia.tiggidytaggidy.shell.leaveout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,10 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
@@ -73,24 +71,22 @@ fun ColumnScope.FolderPicker(
             )
         }
     }
-    Button(
-        onClick = { onDone(picked.toList()) },
-        Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 24.dp)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
+    AppButton(
+        when (val count = picked.size) {
+            0 -> stringResource(title)
+            else ->
+                pluralStringResource(
+                    if (takeIn) R.plurals.folders_take_in else R.plurals.folders_leave_out_count,
+                    count,
+                    count,
+                )
+        },
+        { onDone(picked.toList()) },
+        ButtonWeight.PREFERRED,
+        Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 24.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
         enabled = picked.isNotEmpty(),
-    ) {
-        val count = picked.size
-        Text(
-            when {
-                count == 0 -> stringResource(title)
-                takeIn -> pluralStringResource(R.plurals.folders_take_in, count, count)
-                else -> pluralStringResource(R.plurals.folders_leave_out_count, count, count)
-            },
-            fontSize = 17.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    )
 }
 
 /** One folder: a tap ticks it, the arrow shows the folders in it. */
