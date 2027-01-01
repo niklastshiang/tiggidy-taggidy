@@ -66,8 +66,9 @@ repository gets nothing installed, because the certificate is not theirs.
 | The installer | `STATUS_SUCCESS` | what was remembered goes |
 | | `STATUS_PENDING_USER_ACTION` | 8 |
 | | `STATUS_FAILURE_ABORTED` (the owner said no) | nothing is told, the version is left alone |
-| | `STATUS_FAILURE_STORAGE` | told, the next day tries again |
-| | any other failure, a throw while the file is handed over | told, the version is left alone |
+| | `STATUS_FAILURE_STORAGE`, or a throw while Android has no room for the file, whatever its words | told, the next day tries again |
+| | any other failure or throw while the file is handed over | told, the version is left alone |
+| | any of these but a success, about an older version than the one found (an old question declined, an old session dropped) | nothing: every answer names its version |
 | | nothing, because the process ended (the usual end of a success) | the next start sees its own version code and clears up |
 
 ## Who can change it, and what reacts
@@ -78,7 +79,9 @@ repository gets nothing installed, because the certificate is not theirs.
   run that ended without it leaves the note ("missed") that makes the daily job begin anew, once; turning the switch takes the note away.
 - **The app's own installation** starts the new version: that start clears up, asks for no run and finds no update by itself; the daily job goes on.
 - **Two at once** (the daily job and "Install now") wait for each other: one download writes into the file at a time. "Install now" then goes on with what the daily job has downloaded.
-- **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare.
+- **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare
+  for the daily job, which waits for a whole run. "Install now" waits only for the song in hand: in a run that writes one song after another, the next write can begin
+  in the moment before Android ends the process (found in the review before release 16.0, known).
 
 ## Facts (read on 2026-12-31)
 

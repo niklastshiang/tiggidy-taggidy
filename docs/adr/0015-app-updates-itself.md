@@ -35,4 +35,5 @@ Who installs the APK by hand hears of no update. Obtainium does it, but asks for
 - Every published release reaches phones within about a day without anyone looking at it first. The draft is tried on the phone before it is published (ADR 0013);
   that try matters more now. A bad release is followed by the next number, which arrives the same way.
 - The names of the asset (`tiggidy-taggidy-<number>.apk`) and the tag are read by installed apps and cannot change any more; `scripts/release.py` makes both.
+  The same holds for the repository's owner and name: installed apps take a download only from `github.com/niklastshiang/tiggidy-taggidy`.
 - Before the app goes into a store: build with `-Ptiggidy.updates=false`.

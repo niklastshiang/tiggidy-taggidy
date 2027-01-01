@@ -21,6 +21,14 @@ class InstallAnswer(
     fun came(intent: Intent) {
         if (!intent.hasExtra(PackageInstaller.EXTRA_STATUS)) return
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, 0)
+        val about = intent.getIntExtra(VERSION, 0)
+        // A success is the end of whatever was found; the new version may not know it any more.
+        if (
+            status != PackageInstaller.STATUS_SUCCESS && about != store.found?.number?.versionCode
+        ) {
+            Log.i(TAG, "an answer about version code $about, which is not the one found: $status")
+            return
+        }
         progress.set(null)
         when (status) {
             PackageInstaller.STATUS_SUCCESS -> {

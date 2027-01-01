@@ -245,7 +245,10 @@ class UpdateRun(
 
     private fun notTaken(release: Release, e: Exception) {
         Log.w(TAG, "Android did not take release ${release.number}: $e", e)
-        val full = e.message?.let { "ENOSPC" in it || "No space left" in it } == true
+        // Android's installer has words of its own for a full phone, so the room is read too.
+        val full =
+            e.message?.let { "ENOSPC" in it || "No space left" in it } == true ||
+                world.full(release.bytes)
         store.problem = if (full) UpdateProblem.NO_SPACE else UpdateProblem.INSTALL
         store.leftAlone = if (full) 0 else release.number.versionCode
     }

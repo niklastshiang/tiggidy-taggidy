@@ -80,15 +80,17 @@ fun updateRun(context: Context): UpdateRun {
 }
 
 /**
- * Where Android's answer goes. It is mutable because the installer writes the answer into it, and
- * names the receiver, which no other app can reach.
+ * Where Android's answer about [release] goes. It is mutable because the installer writes the
+ * answer into it, and names the receiver, which no other app can reach. Each version has one of its
+ * own, so that a late answer about an older version is not taken for one about this.
  */
 internal fun answerSender(context: Context, release: Release): IntentSender =
     PendingIntent.getBroadcast(
             context,
-            0,
+            release.number.versionCode,
             Intent(context, InstallAnswerReceiver::class.java)
-                .setAction(InstallAnswerReceiver.ACTION),
+                .setAction(InstallAnswerReceiver.ACTION)
+                .putExtra(InstallAnswer.VERSION, release.number.versionCode),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         .intentSender
