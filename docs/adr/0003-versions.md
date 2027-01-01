@@ -199,6 +199,9 @@ CI, for the scaffold:
   Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons. New since the day before: `serde_json` 1.0.158 (pinned 1.0.157), held because the release was tried on the phone with
   the pinned version. The other crates, JNA and Spotless are the newest. Release 15 adds no library. **Not checked:** Kotlin, Robolectric and Kover, for which Maven
   Central gave no answer, what lies on Google's hosts, ktfmt and the GitHub Actions. No open Dependabot alert. Checked again if it is released on a later day.
+- **2027-01-01, for release 16** (crates.io, the Rust release channel, services.gradle.org and Maven Central). Nothing is updated, and nothing came out since the day before; Rust 1.101.0,
+  `rubato` 5.2.0, `serde_json` 1.0.158, Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons, because the parts of the release were tried on the phone with the pinned versions. Kotlin
+  2.5.20 and Robolectric 4.19 are betas. Release 16 adds no library. **Not checked:** what lies on Google's hosts and the GitHub Actions. No open Dependabot alert.
 
 ## Consequences
 

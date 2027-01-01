@@ -42,3 +42,23 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 | Android asks although it need not | rule 8, and rule 6 so that it asks once |
 | A new release breaks the updater itself | the next one must be installed by hand; phone step 1 before every release that changes `update/` |
 | Conflicts with 15.0 (strings, `MainActivity`, `TiggidyApp`) | `main` is merged in after 15.0, before the review by the owner |
+
+## The release
+
+- [ ] **app-shell-326**: a full phone is a full phone whatever Android's installer calls it, so the next day tries again (found in the review). Test first.
+- [ ] **app-shell-327**: an answer of Android's names its version, and one about an older version than the one found changes nothing (found in the review). Test first.
+- [ ] **app-shell-328**: the release number 16.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "6" put in from the badge of release 6, scaled; the coverage is
+  that of release 12.0).
+- [x] The title, the owner's choice (2027-01-01): "The last update by hand" / "Das letzte Update von Hand".
+- [ ] His yes to the notes' first paragraph.
+- [x] Versions (ADR 0003, 2027-01-01): nothing updated.
+- [x] A review of the code since 15.0 with the buttons (17c6276) by a fresh context (2027-01-01, read and not run): no crash, no loss of data, no wrong installation, nothing that holds the release up.
+  Mended: app-shell-326 and 327.
+- [ ] Found there and left for later: "Install now" can be followed by the next write of a run (the song is put back at the next start); "Install now" says it waits for internet while it waits for
+  the daily job's download; a later release with a higher `minSdk` would be said not to belong to the app (suspected).
+- [ ] A review of the documents by a fresh context.
+- [ ] The buttons (pull request 56) on `main`, and `main` taken into this branch.
+- [ ] The usage of 2027-01-01 recorded, and the figure on "About" counted up to that day.
+- [ ] On the phone: the update from 15.0 with "What is new", TalkBack on a page of the Wrap-Up with "Did you know?", app-shell-334 and 335, and that the first update comes right after the permission (app-shell-325).
+- [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).
+- [ ] After the owner published it: the merged branches.
