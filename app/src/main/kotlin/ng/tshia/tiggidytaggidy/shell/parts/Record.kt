@@ -46,8 +46,9 @@ private val BroadGroove = listOf(Groove(14.5f, -80f, 75f))
 
 /**
  * The app's sign for work of unknown length: a record that turns, or stands still when the system
- * removes animations (SPEC-record). [description] is what a screen reader says, null where what
- * stands around it says it already.
+ * removes animations (SPEC-record), or where [turns] is false: each frame costs work that the place
+ * may be waiting for. [description] is what a screen reader says, null where what stands around it
+ * says it already.
  */
 @Composable
 fun TiggidyLoading(
@@ -55,12 +56,13 @@ fun TiggidyLoading(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     color: Color = MaterialTheme.colorScheme.primary,
+    turns: Boolean = true,
 ) {
     val said =
         if (description == null) Modifier
         else Modifier.semantics { contentDescription = description }
     val waiting = modifier.then(said).progressSemantics()
-    if (motionAllowed(LocalContext.current)) {
+    if (turns && motionAllowed(LocalContext.current)) {
         val turn by
             rememberInfiniteTransition(label = "record")
                 .animateFloat(

@@ -57,7 +57,8 @@ internal fun ListWaiting(
             // The room of the list's buttons, so that the title does not break differently.
             Spacer(Modifier.width(if (suggestions) 48.dp else 96.dp))
         }
-        if (long) TiggidyLoading(null, Modifier.align(Alignment.Center))
+        // Drawn once and left alone: the cores are for the list (SPEC-quick-open 2).
+        if (long) TiggidyLoading(null, Modifier.align(Alignment.Center), turns = false)
         PlacesBar(
             if (suggestions) Place.SUGGESTIONS else Place.SONGS,
             BarCounts(),

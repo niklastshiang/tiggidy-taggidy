@@ -48,6 +48,6 @@ Order: the spec, the tests seen red, the code. What stands below needs what stan
 Reported by the owner on 2027-01-01. For 16.0 if it is ready in time, else for 16.1. Built in a cloud container without the Android SDK: CI is the check. Order: the
 spec, the tests seen red, the code.
 
-- [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start.
+- [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
 - [x] **pipeline-62**: the timing and the hearing stand back (rule 4). Accept: the priority comes back after a result and after a failure.
 - [ ] On the phone: what the spec lists.

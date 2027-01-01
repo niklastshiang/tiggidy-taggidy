@@ -17,7 +17,9 @@ lang zum Laden und dann ist der Bildschirm weiß, bitte beheben". Changes `app-s
 1. **The list's place is never empty.** Until the first state is there it shows its title and the bar at the bottom, each where the finished list has
    it, so that nothing jumps. The places in the bar can be tapped. Opened from the notification about suggestions, title and bar are those of
    "Suggestions".
-2. **After 0.3 seconds the record turns** in the middle (`SPEC-record.md`); a start that is quicker shows none (*Claude's choice*).
+2. **After 0.3 seconds the record is there** in the middle (`SPEC-record.md`), standing still; a start that is quicker shows none (*Claude's choice*).
+   It turned at first. In the emulator, which draws with the CPU, the cold start then took 12, 17 and more than 30 s, against 8 to 10 s on the other
+   branches the same day: most likely the frames took the cores from the list (CI, 2027-01-01; the phone is not measured).
 3. **"Start now" is a picture until then:** its question needs the list. It is seen in its place, is not enabled and is hidden from a screen reader.
 4. **The timing stands back.** While a song is timed, or heard for its genre, the thread that does it has Android's background priority
    (`THREAD_PRIORITY_BACKGROUND`, niceness 10) and has its own again afterwards, however the work ends. Threads started meanwhile inherit it: the song's
@@ -32,7 +34,7 @@ Nothing new reacts to a change of state: rule 1 is what is drawn while the list 
 
 ## Testing Strategy
 
-- `ListRouteTest`: 1 to 3, with a list whose first build is held back.
+- `ListRouteTest`: 1 to 3, with a list whose first build is held back. `RecordPlacesTest`: the record of 2 stands still (not seen red).
 - `BehindTheAppTest`: 4, for the aligner and the genre's hearing of the app, with a result and with a failure.
 - That started threads inherit the niceness is Linux's rule; it was tried once on a PC (2027-01-01), no test holds it.
 
