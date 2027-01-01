@@ -127,7 +127,7 @@ private fun ColumnScope.UpdateContent(
     if (all && news != null) {
         BackHandler { all = false }
         AllChanges(state, news, onBack = { all = false }) {
-            MainButton(state, actions) { all = false }
+            LeadingButton(state, actions) { all = false }
         }
     } else {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
@@ -405,7 +405,7 @@ private fun Change(change: NewsText) {
 
 /** What the sheet is for right now: fetch it, install it, or allow that first. */
 @Composable
-private fun MainButton(state: UpdateState, actions: UpdateActions, also: () -> Unit = {}) {
+private fun LeadingButton(state: UpdateState, actions: UpdateActions, also: () -> Unit = {}) {
     val (text, tap) =
         when {
             !state.allowed -> R.string.updates_allow to actions.allow
@@ -432,7 +432,7 @@ private fun Buttons(state: UpdateState, actions: UpdateActions, close: () -> Uni
     }
     when (state.step) {
         SheetStep.OFFER -> {
-            MainButton(state, actions)
+            LeadingButton(state, actions)
             ButtonPair(
                 main = { modifier ->
                     AppButton(
@@ -452,7 +452,7 @@ private fun Buttons(state: UpdateState, actions: UpdateActions, close: () -> Uni
         }
         SheetStep.STOPPED,
         SheetStep.READY -> {
-            MainButton(state, actions)
+            LeadingButton(state, actions)
             later(Modifier.padding(top = 4.dp).fillMaxWidth())
         }
         SheetStep.LOADING -> {

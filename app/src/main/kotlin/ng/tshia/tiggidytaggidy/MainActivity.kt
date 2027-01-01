@@ -365,8 +365,11 @@ class MainActivity : ComponentActivity() {
                     TrashRequests(duplicates.controller)
                 }
                 NewsRoute(newsController)
-                val newsOpen by newsController.shown.collectAsState()
-                UpdateRoute(updates.controller, covered = newsOpen != null)
+                // Its state holder is not built during the setup either.
+                if (navigator.current != Destination.Setup) {
+                    val newsOpen by newsController.shown.collectAsState()
+                    UpdateRoute(updates.controller, covered = newsOpen != null)
+                }
             }
         }
     }
