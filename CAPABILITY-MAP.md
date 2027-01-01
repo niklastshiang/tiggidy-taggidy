@@ -65,6 +65,8 @@ Release 15.0, the record (owner, 2026-12-31; in work): `SPEC-record.md` (`app-sh
 
 Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto-update.md` (`app-shell`, ADR 0015): the app installs new releases from GitHub by itself when the owner turns that on; a build for a store leaves it out.
 
+Release 16.1 (owner, 2027-01-01; in work): no new module. `SPEC-update-sheet.md` (`app-shell`, ADR 0016): a sheet says what a new version brings, downloads and installs it; the news have a tab per version.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

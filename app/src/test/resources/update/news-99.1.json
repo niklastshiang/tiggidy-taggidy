@@ -1,0 +1,66 @@
+{
+ "format": 1,
+ "number": "99.1",
+ "points": {
+  "en": [
+   {
+    "title": "A sheet",
+    "text": "It's new."
+   },
+   {
+    "title": "A record",
+    "text": "It turns."
+   }
+  ],
+  "de": [
+   {
+    "title": "Eine Leiste",
+    "text": "Sie ist neu."
+   },
+   {
+    "title": "Eine Platte",
+    "text": "Sie dreht sich."
+   }
+  ]
+ },
+ "changes": {
+  "en": {
+   "new": [
+    {
+     "title": "The sheet",
+     "text": "says what a version brings, in two lines. See the page."
+    },
+    {
+     "title": "A record",
+     "text": "in place of an icon."
+    }
+   ],
+   "changed": [],
+   "fixed": [
+    {
+     "title": "A tap",
+     "text": "counts once."
+    }
+   ]
+  },
+  "de": {
+   "new": [
+    {
+     "title": "Die Leiste",
+     "text": "sagt, was eine Version bringt."
+    },
+    {
+     "title": "Eine Schallplatte",
+     "text": "statt eines Symbols."
+    }
+   ],
+   "changed": [],
+   "fixed": [
+    {
+     "title": "Ein Tipp",
+     "text": "zählt einmal."
+    }
+   ]
+  }
+ }
+}

@@ -35,6 +35,89 @@ def without_git_variables() -> dict[str, str]:
     return {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
 
+def write_strings(root: Path, folder: str, number: str, *points: tuple[str, str]) -> None:
+    """A string resource with the news of a release, and a text that is none of them."""
+    lines = ['<string name="app_name">Tiggidy Taggidy</string>']
+    for index, (title, text) in enumerate(points, 1):
+        lines.append(f'<string name="news_{number}_{index}_title">{title}</string>')
+        lines.append(f'<string name="news_{number}_{index}_text">{text}</string>')
+    file = root / "app/src/main/res" / folder / "strings.xml"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text("<resources>" + "\n".join(lines) + "</resources>", encoding="utf-8")
+
+
+ENGLISH = """\
+<!-- As published. -->
+
+First paragraph.
+
+### New
+
+- **The sheet:** says what a version brings,
+  in `two` lines. See [the page](https://example.org).
+- **A record** in place of an icon.
+
+### Fixed
+
+- **A tap:** counts once.
+
+### Tried
+
+- On a phone.
+"""
+GERMAN = """\
+### Neu
+
+- **Die Leiste:** sagt, was eine Version bringt.
+- **Eine Schallplatte** statt eines Symbols.
+
+### Behoben
+
+- **Ein Tipp:** zählt einmal.
+"""
+
+
+class NewsTest(unittest.TestCase):
+    """The file the installed app reads (ADR 0016)."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        (self.root / "tasks").mkdir()
+        self.write(ENGLISH, GERMAN)
+        write_strings(self.root, "values", "99_1", ("A sheet", "It\\'s new."), ("A record", "It turns."))
+        write_strings(self.root, "values-de", "99_1", ("Eine Leiste", "Sie ist neu."), ("Eine Platte", "Sie dreht sich."))
+
+    def write(self, english: str, german: str) -> None:
+        (self.root / "tasks/release-99.1-notes.md").write_text(english, encoding="utf-8")
+        (self.root / "tasks/release-99.1-notes.de.md").write_text(german, encoding="utf-8")
+
+    def refused(self, reason: str) -> None:
+        with self.assertRaisesRegex(release.Refused, reason):
+            release.news("v99.1", self.root)
+
+    def test_it_is_the_file_the_apps_own_tests_read(self):
+        fixture = ROOT / "app/src/test/resources/update/news-99.1.json"
+        self.assertEqual(fixture.read_text(encoding="utf-8"), release.news("v99.1", self.root))
+
+    def test_notes_that_differ_in_number_or_have_no_points(self):
+        self.write(ENGLISH, GERMAN.replace("- **Ein Tipp:** zählt einmal.", ""))
+        self.refused("the German ones")
+        self.write("Text.\n", "Text.\n")
+        self.refused("no point under New")
+
+    def test_a_point_without_a_title(self):
+        self.write(ENGLISH.replace("**A tap:**", "A tap"), GERMAN)
+        self.refused("no title in bold")
+
+    def test_missing_parts(self):
+        write_strings(self.root, "values-de", "99_0", ("Alt", "Alt."))
+        self.refused("values-de/strings.xml has no news")
+        (self.root / "tasks/release-99.1-notes.de.md").unlink()
+        self.refused("notes.de.md is missing")
+
+
 class TagTest(unittest.TestCase):
     def setUp(self):
         self.config = (ROOT / ".git").is_dir() and (ROOT / ".git" / "config").read_bytes()
@@ -47,7 +130,9 @@ class TagTest(unittest.TestCase):
         self.git("init", "--quiet", "--initial-branch=main")
         (self.repo / "tasks").mkdir()
         (self.repo / "gradle.properties").write_text("# number\ntiggidy.version=12.1\nother=1\n")
-        self.write_notes("<!-- As published. -->\n\nFirst paragraph.\n\n### New\n")
+        self.write_notes("<!-- As published. -->\n\nFirst paragraph.\n\n### New\n\n- **One:** a point.\n")
+        (self.repo / "tasks" / "release-12.1-notes.de.md").write_text("### Neu\n\n- **Eins:** ein Punkt.\n")
+        write_strings(self.repo, "values", "12_1", ("One", "a point"))
         self.commit()
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
 
@@ -77,7 +162,7 @@ class TagTest(unittest.TestCase):
         self.tag()
         release.check_tag("v12.1", self.repo)
         self.assertEqual("Release 12.1: A catcher", release.title("v12.1", self.repo))
-        self.assertEqual("First paragraph.\n\n### New\n", release.notes("v12.1", self.repo))
+        self.assertEqual("First paragraph.\n\n### New\n\n- **One:** a point.\n", release.notes("v12.1", self.repo))
 
     def test_names_that_are_no_release_tag(self):
         names = ("12.1", "v9", "v10", "v9.1.0", "v9.01", "v09.1", "v0.1", "v12.1-rc1", "version12.1", "v")
@@ -114,7 +199,7 @@ class TagTest(unittest.TestCase):
         self.refused("is missing")
 
     def test_a_commit_that_is_not_on_main(self):
-        self.write_notes("Changed beside main.\n")
+        self.write_notes("Changed beside main.\n\n### New\n\n- **One:** a point.\n")
         self.commit()
         self.tag()
         self.refused("is not on main")

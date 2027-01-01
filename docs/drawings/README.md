@@ -165,3 +165,7 @@ the owner on 2026-12-31 ("So bauen, für v16"). Every text is a first wording.
 ## release16/buttons.png
 
 The three weights of a button, today and new, each with a case of the app (`SPEC-buttons.md`). Approved by the owner on 2026-12-31.
+
+## release16/update-sheet.png
+
+The sheet of a new version, all its changes, the download, the end of it, and the news after an update (`SPEC-update-sheet.md`). Approved by the owner on 2027-01-01. Texts of release 15.0.
