@@ -87,12 +87,15 @@ class StudioControllerTest {
     }
 
     @Test
-    fun theGapBetweenTwoSongsKeepsTheLastOneForOneReading() {
+    fun theGapBetweenTwoSongsKeepsTheLastOneForFiveSeconds() {
         hand = SongInHand(song(1), 0)
         controller.follow()
         hand = null
-        controller.follow()
-        assertEquals("1.mp3", shown())
+        for (second in 1..5) {
+            controller.follow()
+            assertEquals("after reading $second", "1.mp3", shown())
+            now += 1_000
+        }
         controller.follow()
         assertNull(shown())
         // The next song after a gap gets a gap of its own.
