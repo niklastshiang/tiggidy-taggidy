@@ -352,6 +352,31 @@
         <item quantity="other">%1$d de %2$d músicas tratadas</item>
     </plurals>
     <string name="progress_looking">A app verifica que músicas têm de ir ao estúdio.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d música pela primeira vez</item>
+        <item quantity="many">%1$d músicas pela primeira vez</item>
+        <item quantity="other">%1$d músicas pela primeira vez</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">%1$d letra a procurar de novo</item>
+        <item quantity="many">%1$d letras a procurar de novo</item>
+        <item quantity="other">%1$d letras a procurar de novo</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d música por medir</item>
+        <item quantity="many">%1$d músicas por medir</item>
+        <item quantity="other">%1$d músicas por medir</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">etiquetas ou capa a procurar para %1$d música</item>
+        <item quantity="many">etiquetas ou capa a procurar para %1$d músicas</item>
+        <item quantity="other">etiquetas ou capa a procurar para %1$d músicas</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d música a rever</item>
+        <item quantity="many">%1$d músicas a rever</item>
+        <item quantity="other">%1$d músicas a rever</item>
+    </plurals>
     <string name="status_paused_title">Em pausa</string>
     <string name="status_paused_text">Até serem dadas as permissões acima, a app não faz nada, nem sequer procura músicas novas.</string>
     <string name="status_working_title">As músicas estão no estúdio</string>

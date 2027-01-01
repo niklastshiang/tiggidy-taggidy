@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import ng.tshia.tiggidytaggidy.library.RunPhase
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.library.RunReason
 import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
@@ -154,6 +155,22 @@ class StatusResolverTest {
                 progress = RunProgressNow(RunPhase.HANDING_OVER, 0, 0),
             )
         assertEquals(StatusCardState.Working(0, null), resolve(empty))
+    }
+
+    @Test
+    fun theReasonsAreSaidWithATotalAndNotWithout() {
+        val why = mapOf(RunReason.MEASURE to 4)
+        val run = { phase: RunPhase, total: Int? ->
+            quiet.copy(
+                runLock = Value(true),
+                progress = RunProgressNow(phase, 1, total, why),
+            )
+        }
+        assertEquals(
+            StatusCardState.Working(1, 4, why),
+            resolve(run(RunPhase.HANDING_OVER, 4)),
+        )
+        assertEquals(StatusCardState.Working(1, null), resolve(run(RunPhase.LOOKING, null)))
     }
 
     @Test

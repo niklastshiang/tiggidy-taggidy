@@ -374,6 +374,36 @@
         <item quantity="other">Оброблено пісень: %1$d з %2$d</item>
     </plurals>
     <string name="progress_looking">Застосунок перевіряє, яким пісням треба до студії.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">уперше: %1$d</item>
+        <item quantity="few">уперше: %1$d</item>
+        <item quantity="many">уперше: %1$d</item>
+        <item quantity="other">уперше: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">шукати текст ще раз: %1$d</item>
+        <item quantity="few">шукати текст ще раз: %1$d</item>
+        <item quantity="many">шукати текст ще раз: %1$d</item>
+        <item quantity="other">шукати текст ще раз: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">виміряти: %1$d</item>
+        <item quantity="few">виміряти: %1$d</item>
+        <item quantity="many">виміряти: %1$d</item>
+        <item quantity="other">виміряти: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">шукати теги або обкладинку: %1$d</item>
+        <item quantity="few">шукати теги або обкладинку: %1$d</item>
+        <item quantity="many">шукати теги або обкладинку: %1$d</item>
+        <item quantity="other">шукати теги або обкладинку: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">переглянути ще раз: %1$d</item>
+        <item quantity="few">переглянути ще раз: %1$d</item>
+        <item quantity="many">переглянути ще раз: %1$d</item>
+        <item quantity="other">переглянути ще раз: %1$d</item>
+    </plurals>
     <string name="status_paused_title">Призупинено</string>
     <string name="status_paused_text">Поки не надано дозволів, указаних вище, застосунок зовсім не працює, навіть не шукає нових пісень.</string>
     <string name="status_working_title">Пісні в студії</string>

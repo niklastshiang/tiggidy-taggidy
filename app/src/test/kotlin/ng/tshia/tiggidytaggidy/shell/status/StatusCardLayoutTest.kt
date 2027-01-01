@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import java.io.File
+import ng.tshia.tiggidytaggidy.library.RunReason
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +45,8 @@ abstract class StatusCardLayoutBase(private val lang: String) {
         listOf(
             "paused" to StatusCardState.Paused,
             "working" to StatusCardState.Working(7, 40),
+            "working-reasons" to
+                StatusCardState.Working(7, 740, RunReason.entries.associateWith { 148 }),
             "working-looking" to StatusCardState.Working(0, null),
             "charger" to StatusCardState.WaitingForCharger(729, alsoNetwork = false),
             "charger-network" to StatusCardState.WaitingForCharger(729, alsoNetwork = true),

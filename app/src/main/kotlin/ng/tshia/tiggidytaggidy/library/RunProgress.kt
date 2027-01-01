@@ -15,9 +15,15 @@ enum class RunPhase {
 
 /**
  * The run's progress as the status card reads it: the [phase] (null: no run now), the songs [done]
- * in this stretch and the [total] (null: not known).
+ * in this stretch, the [total] (null: not known) and why the stretch's songs are in it ([reasons],
+ * SPEC-why-again).
  */
-data class RunProgressNow(val phase: RunPhase?, val done: Int, val total: Int?)
+data class RunProgressNow(
+    val phase: RunPhase?,
+    val done: Int,
+    val total: Int?,
+    val reasons: Map<RunReason, Int> = emptyMap(),
+)
 
 /**
  * The progress of the job inside the process, for the status card (SPEC-status 2a to 2d): one
@@ -33,12 +39,19 @@ class RunProgress : Progress {
     /** The songs done in the stretch so far. */
     fun stretchDone(): Int = flow.value.done
 
+    /** Why the songs of the stretch are in it; empty when that was not said. */
+    fun stretchReasons(): Map<RunReason, Int> = flow.value.reasons
+
     override fun looking(done: Int, handsOver: Boolean) {
-        flow.value = RunProgressNow(RunPhase.LOOKING, done, null)
+        flow.value = flow.value.copy(phase = RunPhase.LOOKING, done = done, total = null)
+    }
+
+    override fun because(reasons: Map<RunReason, Int>) {
+        flow.value = flow.value.copy(reasons = reasons)
     }
 
     override fun update(done: Int, total: Int) {
-        flow.value = RunProgressNow(RunPhase.HANDING_OVER, done, total)
+        flow.value = flow.value.copy(phase = RunPhase.HANDING_OVER, done = done, total = total)
     }
 
     /** The run is over: no phase, the last numbers stay for the gap before a continuation. */
@@ -57,6 +70,11 @@ class ProgressToAll(private val first: Progress, private val second: Progress) :
     override fun looking(done: Int, handsOver: Boolean) {
         first.looking(done, handsOver)
         second.looking(done, handsOver)
+    }
+
+    override fun because(reasons: Map<RunReason, Int>) {
+        first.because(reasons)
+        second.because(reasons)
     }
 
     override fun update(done: Int, total: Int) {

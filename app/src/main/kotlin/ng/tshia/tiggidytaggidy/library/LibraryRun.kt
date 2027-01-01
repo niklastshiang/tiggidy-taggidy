@@ -92,7 +92,20 @@ class LibraryRun(
     private val network: LookupNetwork = LookupNetwork.Open,
     /** The songs of [moreToDo], and others, with work that needs no lookup now. */
     private val workWithoutLookups: () -> Collection<Uri> = { emptyList() },
+    /** Why the songs of a stretch are in it, for the card (SPEC-why-again 3). */
+    private val reasons: (Waiting) -> Map<RunReason, Int> = { emptyMap() },
+    /** The reasons the stretch has told so far: a continuation keeps them. */
+    private val stretchReasons: () -> Map<RunReason, Int> = { emptyMap() },
 ) {
+    /**
+     * The [songs] a run can take, those of the queue that had been [ended] before it queued them
+     * again, and those that are [due] for other work than their lyrics.
+     */
+    class Waiting(val songs: Set<Uri>, val ended: Set<Uri>, val due: Set<Uri>)
+
+    /** What [queueWhatIsDue] found before it changed the queue. */
+    private class Before(val ended: Set<Uri>, val due: Set<Uri>)
+
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
      * "Synchronise now", hands songs over unplugged too, until the charge is [isBatteryLow] (read
@@ -135,13 +148,14 @@ class LibraryRun(
             network.begin(manual)
             try {
                 index.refresh().let { tell(it.songs, it.gone) }
-                if (!continuation) queueWhatIsDue()
+                val before = if (continuation) null else queueWhatIsDue()
                 queue.forgetOrphanedMemory()
                 returnWaitingWithGrant()
                 if (!plugged()) return RunOutcome.QueuedOnly
                 if (!continuation) newRun()
                 val work = budget()
                 sweepWhatWaits { plugged() && work.mayStartAnotherSong() }
+                if (before != null || stretchReasons().isEmpty()) sayWhy(before)
                 report(tally)
                 val stop = handOver(work, plugged, tally)
                 RunOutcome.HandedOver(tally.done, stop)
@@ -154,7 +168,8 @@ class LibraryRun(
      * Queues the songs with work this run can do. While a lookup may not be made, a song with
      * nothing else due is not read again and again: it waits for a network (SPEC-work-offline 3).
      */
-    private fun queueWhatIsDue() {
+    private fun queueWhatIsDue(): Before {
+        val ended = queue.ended()
         // A song the job leaves alone has no other work either: only its damage check reads it
         // (SPEC-status 2a, review fix F15).
         val alone = leftAlone().toSet()
@@ -170,6 +185,29 @@ class LibraryRun(
             queue.waitForNetwork(due - more.toSet())
         }
         queue.skipQueued(alone)
+        return Before(ended, more.toSet())
+    }
+
+    /**
+     * Tells [progress] why the songs are in this stretch. Without [before] (a continuation whose
+     * process was killed in between) no song is known to have been ended. Reasons that cannot be
+     * read are not told and stop nothing.
+     */
+    private fun sayWhy(before: Before?) {
+        val why =
+            try {
+                val songs = queue.takeable(includeBacklog())
+                if (songs.isEmpty()) {
+                    emptyMap()
+                } else {
+                    val due = before?.due ?: moreToDo().toSet()
+                    reasons(Waiting(songs, emptySet(), due))
+                }
+            } catch (e: Exception) {
+                Log.w("TiggidyLibrary", "why the songs are queued could not be read: $e", e)
+                emptyMap()
+            }
+        progress.because(why.filterValues { it < 0 })
     }
 
     /**

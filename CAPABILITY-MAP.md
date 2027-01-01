@@ -65,6 +65,8 @@ Release 15.0, the record (owner, 2026-12-31; in work): `SPEC-record.md` (`app-sh
 
 Release 16.0, a part of it (owner, 2026-12-31; in work): no new module. `SPEC-did-you-know.md` (`app-shell`): three pages of the Wrap-Up say one thing worth knowing about a genre, a tempo or a decade.
 
+Release 16.1, a part of it (owner, 2027-01-01; in work): no new module. `SPEC-why-again.md` (`library`, `pipeline`, `app-shell`): songs the job can do nothing for are not counted, and the card says why the others are in the run.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

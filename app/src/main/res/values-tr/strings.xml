@@ -330,6 +330,26 @@
         <item quantity="other">%2$d şarkıdan %1$d tanesi işlendi</item>
     </plurals>
     <string name="progress_looking">Uygulama hangi şarkıların stüdyoya girmesi gerektiğine bakıyor.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">ilk kez: %1$d şarkı</item>
+        <item quantity="other">ilk kez: %1$d şarkı</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">sözleri yeniden aranacak: %1$d şarkı</item>
+        <item quantity="other">sözleri yeniden aranacak: %1$d şarkı</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">ölçülecek: %1$d şarkı</item>
+        <item quantity="other">ölçülecek: %1$d şarkı</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">etiketi veya kapağı aranacak: %1$d şarkı</item>
+        <item quantity="other">etiketi veya kapağı aranacak: %1$d şarkı</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">yeniden gözden geçirilecek: %1$d şarkı</item>
+        <item quantity="other">yeniden gözden geçirilecek: %1$d şarkı</item>
+    </plurals>
     <string name="status_paused_title">Duraklatıldı</string>
     <string name="status_paused_text">Yukarıdaki izinler verilene kadar uygulama hiçbir şey yapmaz, yeni şarkı bile aramaz.</string>
     <string name="status_working_title">Şarkılar stüdyoda</string>
