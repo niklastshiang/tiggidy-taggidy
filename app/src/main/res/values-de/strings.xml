@@ -1718,6 +1718,15 @@
     <string name="news_14_0_4_text">Jede Schriftstärke zeigt jetzt, wie sie aussieht. Und „Kräftig“ ist kräftiger.</string>
     <string name="news_14_0_5_title">Schluss mit Rätseln</string>
     <string name="news_14_0_5_text">Wartezeiten stehen jetzt in Stunden oder Tagen da, nicht in tausend Minuten. Und bei einer kurzen Pause sagt die App, wann es weitergeht.</string>
+    <string name="news_15_0_catcher">Dein Jahr auf Platte</string>
+    <string name="news_15_0_1_title">Deine Sammlung bekommt ein Wrap-Up</string>
+    <string name="news_15_0_1_text">Am 21. Juni blickt die App zurück: deine neuen Songs, deine Hauptacts, dein Sound und dein Tempo, Seite für Seite.</string>
+    <string name="news_15_0_2_title">Schon mal reinschauen</string>
+    <string name="news_15_0_2_text">Dein Zwischenstand steht im „Log“, sobald es genug zu erzählen gibt. Tippe auf „Zwischenstand ansehen“.</string>
+    <string name="news_15_0_3_title">Zum Angeben gemacht</string>
+    <string name="news_15_0_3_text">Jede Seite gibt es als Bild für deine Story oder deinen Feed: Tippe auf „Bild teilen“. Die App selbst verschickt nichts.</string>
+    <string name="news_15_0_4_title">Läuft rund</string>
+    <string name="news_15_0_4_text">Muss die App kurz überlegen, dreht sich jetzt eine Schallplatte. Ziehst du die Songs nach unten, drehst du sie selbst.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

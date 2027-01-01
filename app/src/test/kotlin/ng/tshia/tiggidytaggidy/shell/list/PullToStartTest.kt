@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.swipeDown
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -111,6 +113,39 @@ class PullToStartTest {
         assertDialog(true)
     }
 
+    /**
+     * Opening a window costs the phone pictures; the sign must not be on its way then, or it jumps.
+     */
+    @Test
+    fun theDialogWaitsUntilTheSignIsAtItsPlace() {
+        show(idle(waiting = 3))
+        compose.mainClock.autoAdvance = false
+        compose.onNode(hasScrollToIndexAction()).performTouchInput { swipeDown() }
+        val way = mutableListOf(signAt())
+        while (!dialogIsOpen() && way.size < MOST_PICTURES) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+            way += signAt()
+        }
+        assertDialog(true)
+        val opened = way.last()
+        compose.mainClock.advanceTimeBy(PULLED_MS / 3)
+        compose.waitForIdle()
+        val place = signAt()
+        assertTrue("a long pull: $way, place $place", way.max() > place + 20)
+        assertEquals("where the sign was as the dialog opened: $way", place, opened, 2f)
+    }
+
+    private fun signAt() =
+        compose
+            .onNodeWithTag(PULL_RECORD, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .positionInRoot
+            .y
+
+    private fun dialogIsOpen() =
+        compose.onAllNodesWithText("Start").fetchSemanticsNodes().isNotEmpty()
+
     @Test
     fun aSwipeFromFurtherDownOnlyScrolls() {
         val many = List(60) { row(it + 1, "Song $it") }
@@ -128,5 +163,10 @@ class PullToStartTest {
         assertEquals(0, syncs)
         assertEquals(0, looks)
         assertDialog(false)
+    }
+
+    private companion object {
+        /** One second: far longer than the sign's way back to its place. */
+        const val MOST_PICTURES = 60
     }
 }

@@ -68,6 +68,14 @@ class WrapUpTest {
     }
 
     @Test
+    fun theSongsOfOneMonthStayOneMonthWhenTheNextOneBegins() {
+        val songs = List(3) { song("2026-12-2${it}T10:00:00") }
+        val new = of(songs, today = "2027-01-01").newSongs!!
+        assertEquals(listOf(MonthCount(YearMonth.of(2026, 12), 3)), new.months)
+        assertNull(new.best)
+    }
+
+    @Test
     fun aNightOwlIsToldApartFromAnEarlyBirdAndFromSomeoneWithoutAnHour() {
         fun hours(vararg hours: Int) =
             of(hours.map { song("2027-01-10T%02d:00:00".format(it)) }).hours!!

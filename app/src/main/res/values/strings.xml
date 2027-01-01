@@ -1732,6 +1732,15 @@
     <string name="news_14_0_4_text">Each text thickness now shows how it looks, and “Bold” is bolder.</string>
     <string name="news_14_0_5_title">No more riddles</string>
     <string name="news_14_0_5_text">Waiting times are now in hours or days, not in a thousand minutes. And during a short break the app says when it goes on.</string>
+    <string name="news_15_0_catcher">Your year on record</string>
+    <string name="news_15_0_1_title">Your collection gets a Wrap-Up</string>
+    <string name="news_15_0_1_text">On 21 June the app looks back: your new songs, your headliners, your sound and your tempo, page by page.</string>
+    <string name="news_15_0_2_title">Take a peek now</string>
+    <string name="news_15_0_2_text">Your interim result is in the “Log”, as soon as there is enough to tell. Tap “See it so far”.</string>
+    <string name="news_15_0_3_title">Made for showing off</string>
+    <string name="news_15_0_3_text">Every page can be a picture for your story or your feed: tap “Share picture”. The app itself sends nothing.</string>
+    <string name="news_15_0_4_title">Round and round</string>
+    <string name="news_15_0_4_text">When the app has to think for a moment, a record now turns. Pull your songs down, and you turn it yourself.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

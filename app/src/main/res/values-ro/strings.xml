@@ -1834,6 +1834,15 @@
     <string name="news_14_0_4_text">Fiecare grosime a textului arată acum cum va fi, iar „Gros” este mai gros.</string>
     <string name="news_14_0_5_title">Fără ghicitori</string>
     <string name="news_14_0_5_text">Timpii de așteptare sunt acum în ore sau zile, nu într-o mie de minute. Iar la o scurtă pauză aplicația spune când continuă.</string>
+    <string name="news_15_0_catcher">Anul tău pe disc</string>
+    <string name="news_15_0_1_title">Colecția ta are un Wrap-Up</string>
+    <string name="news_15_0_1_text">Pe 21 iunie aplicația privește înapoi: piesele tale noi, capetele tale de afiș, sunetul tău și tempoul tău, pagină cu pagină.</string>
+    <string name="news_15_0_2_title">Aruncă deja o privire</string>
+    <string name="news_15_0_2_text">Rezultatul de până acum este în „Jurnal”, imediat ce sunt destule de povestit. Atinge „Vezi cum stă”.</string>
+    <string name="news_15_0_3_title">Făcut ca să te lauzi</string>
+    <string name="news_15_0_3_text">Fiecare pagină poate fi o imagine pentru story-ul sau fluxul tău: atinge „Distribuie imaginea”. Aplicația nu trimite nimic singură.</string>
+    <string name="news_15_0_4_title">Se tot învârte</string>
+    <string name="news_15_0_4_text">Când aplicația trebuie să se gândească puțin, se învârte acum un disc. Dacă tragi piesele în jos, îl învârți chiar tu.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

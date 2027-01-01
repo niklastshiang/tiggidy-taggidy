@@ -7,12 +7,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -20,6 +23,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import kotlinx.coroutines.CoroutineScope
@@ -404,6 +408,59 @@ class SettingsAcoustIdTest {
             type and InputType.TYPE_MASK_VARIATION,
         )
         assertEquals(0, type and InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+    }
+
+    /** The paste form with the field in use and [typed] in it, after a refusal. */
+    private fun typeAKey(typed: String) {
+        compose.mainClock.autoAdvance = false
+        show(AcoustIdView(KeyStanding.None, paste = PasteProblem.NOT_ACCEPTED))
+        step()
+        compose.onNodeWithText("Paste a key").performScrollTo().performClick()
+        step()
+        compose.onNodeWithText("Your key").performClick()
+        step()
+        compose.onNodeWithText("Your key").performTextInput(typed)
+        step()
+        compose.onNodeWithText("Your key").assertIsFocused()
+    }
+
+    @Test
+    fun aPasswordManagerIsNotOfferedThePastedKey() {
+        typeAKey("real-key-Q2f")
+        compose
+            .onNodeWithText("Your key")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ContentDataType,
+                    ContentDataType.None,
+                ),
+            )
+    }
+
+    @Test
+    fun savingPutsTheKeyboardAwaySoThatTheAnswerAndTheButtonsAreSeen() {
+        typeAKey("real-key-Q2f")
+        compose.onNodeWithText("Save").performClick()
+        step()
+        compose.onNodeWithText("Your key").assertIsNotFocused()
+        assertEquals(listOf("real-key-Q2f"), pasted)
+    }
+
+    @Test
+    fun theKeyboardsOwnKeySavesAsWell() {
+        typeAKey("real-key-Q2f")
+        compose.onNodeWithText("Your key").performImeAction()
+        step()
+        compose.onNodeWithText("Your key").assertIsNotFocused()
+        assertEquals(listOf("real-key-Q2f"), pasted)
+    }
+
+    @Test
+    fun theKeyboardsOwnKeySendsNoEmptyKey() {
+        typeAKey(" ")
+        compose.onNodeWithText("Your key").performImeAction()
+        step()
+        assertEquals(emptyList<String>(), pasted)
     }
 
     @Test

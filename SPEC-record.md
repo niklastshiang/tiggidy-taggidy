@@ -37,18 +37,19 @@ The record reacts to nothing: it is there while its place waits, and only the pu
 
 ## Testing Strategy
 
-Native graphics, read off the pixels, each test seen red before the record exists.
+Native graphics, read off the pixels, each test seen red first, but for the repaired
+`theFingerTurnsTheRecordOfThePull` (`tasks/plan-release-15.0.md`).
 
 - `RecordTest`: rules 1 to 4 and 8.
 - `RecordPlacesTest`: rules 5 and 6 for the places that did not use `TiggidyLoading` before, and the sign under the cover.
 
 ## Open phone steps
 
-- [ ] Pull the songs down, once a little and once far beyond the point that counts, and let go: the record follows the finger and then turns by
+- [x] Pull the songs down, once a little and once far beyond the point that counts, and let go: the record follows the finger and then turns by
       itself, without a jump, and none when the sign goes.
 - [x] A song being timed, light and dark: the record is seen to turn at 32 dp.
 - [ ] Swipe to the covers while they are looked for: the small sign is a record and not a blot.
 - [x] "Remove animations" on: the record stands still.
 
-Ticked on the Pixel 6 on 2026-12-31, together with the Wrap-Up. The pull was seen there before its jump was mended (rule 6); the sign under the
-cover was not looked at.
+Ticked on the Pixel 6 on 2026-12-31, together with the Wrap-Up. The pull was seen again after its jump was mended (rule 6);
+the sign under the cover was seen to be a record, but not whether it turns.

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v14.0"><strong>Got the words?</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v15.0"><strong>Your year on record</strong></a>
 </p>
 
 <p align="center">
@@ -56,6 +56,9 @@ release it is on, and the app says so. A song it does not recognise for sure get
 from there.
 
 It measures the tempo on the phone and writes the BPM where the file has none.
+
+On 21 June it looks back: the Wrap-Up shows what came to your collection in a year and what the app did for it, page by page, and each
+page can be shared as a picture. The log has an interim result until then. All of it is worked out on the phone.
 
 If you switch them on, it also fills the album artist and the disc number, and measures how loud a song is and writes that
 as ReplayGain, so that players that know it play all songs equally loud. The music itself is not changed. All three are off
@@ -193,6 +196,9 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0, the Wrap-Up as an interim result
+  and, in a build of its own with a changed clock, on 21 June with its notification, its pictures, the turning record, and a pasted AcoustID key beside a password manager. Not tried: sending a picture into
+  another app, TalkBack by ear, what the app says when AcoustID takes or refuses a key, pulling to start away from the charger, and very large collections.
 - **Release 14.0 was tried on one phone**, a Pixel 6, on 2026-12-30, as a second app with a debug build: the update from release 13.0, pasted lyrics and their undo,
   the words of another version, "Start now", the waiting times, the text thickness, and weeks, days and months opened and folded. Not tried: TalkBack by ear, a wait of
   days on the card, the refusal of words that do not fit, languages other than German, and very large collections.
@@ -250,7 +256,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 14.0" below).
+  limits of the check were measured on a PC (see "Known in release 15.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -285,8 +291,13 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
 
 <details>
-<summary><b>Known in release 14.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 15.0</b>: smaller things that are not fixed yet</summary>
 
+- When Android folds the Wrap-Up's notification into a group with others of the app, a tap on the group opens the app and not the Wrap-Up.
+- In landscape the lines of the Wrap-Up's page about the app's releases are low, about half as high as a finger needs.
+- The phone can switch its screen off while the Wrap-Up's pages go on by themselves, if it is set to do so after less than about a minute and a half.
+- The record stops for a moment (0.05 to 0.1 seconds) when "Start now" opens after a pull.
+- What the app improved before release 8, and in songs whose undo data was deleted before release 15, is not in the Wrap-Up's count, and the count is not part of a backup.
 - With the largest letters the word for the track number can break in the middle in the song view.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
 - On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
@@ -487,6 +498,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 15.0:** the Wrap-Up, a look back at your collection on 21 June with pictures to share, and an interim result until then; a
+  turning record in place of the loading sign
 - [x] **Release 14.0:** lyrics you paste yourself, timed on the phone; a wider search for lyrics; "Start now" with a short dialog; the text
   thickness shows how it looks; a week opens at once; waiting times in hours or days
 - [x] **Release 13.0:** what needs no internet works without Wi-Fi; pulling the songs down starts the work; a view of what the app is doing;

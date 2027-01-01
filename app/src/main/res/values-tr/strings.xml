@@ -1732,6 +1732,15 @@
     <string name="news_14_0_4_text">Her yazı kalınlığı artık nasıl göründüğünü gösteriyor ve “Kalın” daha kalın.</string>
     <string name="news_14_0_5_title">Bilmece bitti</string>
     <string name="news_14_0_5_text">Bekleme süreleri artık saat veya gün olarak yazıyor, bin dakika olarak değil. Kısa bir arada uygulama ne zaman devam edeceğini söylüyor.</string>
+    <string name="news_15_0_catcher">Yılın plakta</string>
+    <string name="news_15_0_1_title">Koleksiyonunun bir Wrap-Up\'ı var</string>
+    <string name="news_15_0_1_text">21 Haziran\'da uygulama geriye bakıyor: yeni şarkıların, yıldızların, sound\'un ve tempon, her sayfada bir konu.</string>
+    <string name="news_15_0_2_title">Şimdiden göz at</string>
+    <string name="news_15_0_2_text">Anlatacak yeterince şey olduğunda ara sonuç “Günlük” bölümünde. “Şimdiye kadarkine bak” düğmesine dokun.</string>
+    <string name="news_15_0_3_title">Hava atmak için</string>
+    <string name="news_15_0_3_text">Her sayfa, hikâyen veya akışın için bir resim olabilir: “Resmi paylaş” düğmesine dokun. Uygulama kendisi hiçbir şey göndermez.</string>
+    <string name="news_15_0_4_title">Dönüp duruyor</string>
+    <string name="news_15_0_4_text">Uygulamanın biraz düşünmesi gerektiğinde artık bir plak dönüyor. Şarkılarını aşağı çekersen onu sen döndürürsün.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

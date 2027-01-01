@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,13 +30,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -285,6 +290,14 @@ private fun ColumnScope.Connected(ending: String, newChances: Int, actions: Acou
 @Composable
 private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    // The keyboard goes, or the answer and the buttons are behind it.
+    val save = {
+        if (text.isNotBlank()) {
+            focus.clearFocus()
+            onSave(text)
+        }
+    }
     val colors = MaterialTheme.colorScheme
     Text(
         stringResource(R.string.settings_acoustid_paste_title),
@@ -300,12 +313,18 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
     OutlinedTextField(
         text,
         onValueChange = { text = it },
-        Modifier.fillMaxWidth(),
+        // Not for a password manager, which would ask to save the key like a password.
+        Modifier.fillMaxWidth().semantics { contentDataType = ContentDataType.None },
         label = { Text(stringResource(R.string.settings_acoustid_paste_label)) },
         singleLine = true,
         // A password's keyboard neither learns nor corrects the key; it stays readable here.
         keyboardOptions =
-            KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+            KeyboardOptions(
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+            ),
+        keyboardActions = KeyboardActions(onDone = { save() }),
         isError = problem != null,
         supportingText =
             problem?.let {
@@ -325,7 +344,7 @@ private fun PasteForm(problem: PasteProblem?, onSave: (String) -> Unit, onClose:
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = { onSave(text) },
+            onClick = save,
             Modifier.heightIn(min = 48.dp),
             enabled = text.isNotBlank(),
         ) {

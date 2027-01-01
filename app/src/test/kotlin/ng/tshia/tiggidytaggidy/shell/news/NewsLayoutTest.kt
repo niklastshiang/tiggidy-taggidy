@@ -200,4 +200,14 @@ class NewsLayoutTest {
     fun release14WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(fourteen), fourteenLast)
 
     @Test fun release14WholeAtFontScale2() = assertWholeAt(2.0f, listOf(fourteen), fourteenLast)
+
+    private val fifteen by lazy { NEWS_ENTRIES.single { it.release == ReleaseNumber(15, 0) } }
+
+    private val fifteenLast =
+        "Muss die App kurz überlegen, dreht sich jetzt eine Schallplatte. Ziehst du die Songs nach unten, drehst du sie selbst."
+
+    @Test
+    fun release15WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(fifteen), fifteenLast)
+
+    @Test fun release15WholeAtFontScale2() = assertWholeAt(2.0f, listOf(fifteen), fifteenLast)
 }

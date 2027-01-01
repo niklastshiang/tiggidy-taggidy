@@ -38,3 +38,41 @@ Confirmed by the owner on 2026-12-31 ("A: Schlicht" on a card), with the drawing
 Red before the record existed: all eight tests of `RecordTest` and `RecordPlacesTest`, each because the picture was no record (CI, 2026-12-31), and nothing else of 5,665.
 `theFingerTurnsTheRecordOfThePull` came with rule 6. It was red without the turn, but not only for the missing turn: the test had not let the longer pull reach the screen (found when it stayed red with the turn, 2026-12-31). It now checks first that the pull went on; the repaired test was not seen red without the turn.
 `letGoFarBeyondThePointTheRecordGoesOnWithoutAJump` was red for the jump itself: after a pull of 1.6 the record turned back by up to 45 degrees a picture, 185 in all, within ten pictures (CI, 2026-12-31).
+
+## What the phone showed (`SPEC-identify.md`, `SPEC-pull-to-start.md` 3)
+
+Found on the Pixel 6 on 2026-12-31 while PR 50 was tried. Tests first.
+
+- [x] **app-shell-293**: a password manager is not offered the AcoustID key, and saving puts the keyboard away.
+- [x] **app-shell-294**: the dialog after a pull waits until the sign is at its place.
+- [x] On the Pixel 6 on 2026-12-31, together with release 15.0 (PR 55), as an update from 14.0: Bitwarden neither offered itself nor asked, after "Save", the keyboard's own key, "Cancel" and
+      leaving the page; the keyboard went and the message and both buttons were seen. After a far pull the sign glided to its place in about 145 ms, at most 47 px a picture (195 before), and the
+      dialog opened after that. Known: the record stands still for 50 to 100 ms while the dialog opens. Not checked: what TalkBack says, "does not accept this key" and "Connected" (the test
+      build has no real key of the app; the message seen was "could not be reached"), the dialog because the phone is not charging (it came because songs were being worked on).
+
+Red before the change: five of 5,815 tests, all of them new, and nothing else (CI, 2026-12-31). The dialog opened with the sign 160 px from its place; the field was
+one for autofill; the keyboard stayed after "Save"; the keyboard had no key that saves. `theKeyboardsOwnKeySendsNoEmptyKey` was red for that missing key and not because an
+empty key was sent. That the sign jumps for the pictures a new window costs is the likely cause and not measured: the test holds only the order.
+
+## The release
+
+- [x] **app-shell-295**: the release number 15.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "5" put in from the badge of release 5, scaled, because the
+  service that draws them cannot be reached from the cloud; the coverage is that of release 12.0). The tests of the news and of app-shell-296 were pushed alone first (59b7a18): eight of 5,816 red, those
+  and no others, each for the entry, the texts or the empty month that was missing (CI, 2026-12-31).
+- [x] The title, the owner's choice (2026-12-31): "Your year on record" / "Dein Jahr auf Platte".
+- [x] His yes to the notes' first paragraph (2026-12-31, "passt").
+- [x] Versions (ADR 0003, 2026-12-31): nothing updated.
+- [x] **app-shell-296**: songs of a single month stay one month when the next begins (rule 17; found in the review, would have shown on 1 January). Test first.
+- [x] A review of the code since 14.0 by a fresh context (2026-12-31, read and not run on a phone): no crash, no loss of data, nothing that holds the release up. Mended: app-shell-296.
+- [ ] Found there and left for later: the screen can switch off while the pages go on by themselves; an undo that was finished by the repair after a killed process stays in the count, and
+  one made after travelling to another time zone can be taken off the wrong day; a failed read on 21 June costs that year's notification (the cards still come); sharing the same picture
+  twice within a moment writes over the file the first app may still read.
+- [x] A review of the documents by a fresh context (2026-12-31): 13 findings, mended here; the dates in `CLAUDE.md` are the owner's to change.
+- [x] The usage of 2026-12-31 is recorded and the figure on "About" is counted up to that day; the work in cloud containers is not in it. `claude-sonnet-5-6` has no price in
+  `scripts/ai_usage.py`: that lowers only the cost in its summary, which is shown nowhere; the tokens count.
+- [x] On the phone (Pixel 6, 2026-12-31, PR 54 at 20ce6ef with this branch at 1014ef3, as an update of the test app from 14.0): no crash, nothing that holds the release up. "What is new" came by itself with its
+  four points, also with the largest letters, nothing cut; one month has no strongest month in the Wrap-Up, two have one; the key and the sign of the pull as PR 54 says. The small record under the cover is
+  there (278091d); whether it turns could not be seen. "Tried" in the notes and the README says the same, DRAFT is out of the notes.
+- [x] PR 54 on `main` (b54e2b2), and `main` taken into this branch.
+- [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2026-12-31).
+- [ ] After the owner published it: the merged branches.
