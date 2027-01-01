@@ -129,6 +129,15 @@ class WrapUpTest {
     }
 
     @Test
+    fun decadesWithoutRoomOnThePageAreCountedToo() {
+        val years = List(8) { 1955 + 10 * it }
+        val decades = of(years.map { song("2027-01-10T10:00:00", "S$it", year = it) }).decades!!
+        assertEquals(8, decades.count)
+        assertEquals((1960..2020 step 10).map { it to 1 }, decades.decades)
+        assertEquals("S1955" to 1955, decades.oldest)
+    }
+
+    @Test
     fun theDecadesLeaveOutYearsThatCannotBe() {
         val years = listOf(1973, 1979, 1998, 2024, 2025, 2026, 0, 3000, null)
         val decades = of(years.map { song("2027-01-10T10:00:00", "S$it", year = it) }).decades!!

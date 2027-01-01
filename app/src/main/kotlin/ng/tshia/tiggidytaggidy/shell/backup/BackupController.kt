@@ -61,6 +61,9 @@ sealed interface OpenFile {
 enum class BackupNote {
     SAVED,
     NOT_SAVED,
+
+    /** The songs of this phone cannot be read, so there was nothing to save of them. */
+    NOT_SAVED_NO_SONGS,
     NOT_RESTORED,
     UNDONE,
 
@@ -168,21 +171,23 @@ class BackupController(
         busy(BackupNote.NOT_SAVED) {
             // Without a request the process died behind the picker: whether a password was wanted
             // is not known any more, so nothing is written.
-            val saved = asked != null && write(uri, asked.password)
-            if (!saved) sources.files.delete(uri)
+            val note = if (asked == null) BackupNote.NOT_SAVED else write(uri, asked.password)
+            if (note != BackupNote.SAVED) sources.files.delete(uri)
             look()
-            shown.update {
-                it.copy(note = if (saved) BackupNote.SAVED else BackupNote.NOT_SAVED)
-            }
+            shown.update { it.copy(note = note) }
         }
     }
 
-    private fun write(uri: Uri, password: CharArray?): Boolean {
-        val content = sources.restore.contents(withKey = password != null) ?: return false
+    private fun write(uri: Uri, password: CharArray?): BackupNote {
+        val content =
+            sources.restore.contents(withKey = password != null)
+                ?: return BackupNote.NOT_SAVED_NO_SONGS
         val now = sources.now()
         val bytes = BackupCodec.write(content, BackupHead(sources.version, now), password)
         password?.fill(' ')
-        return sources.files.write(uri, bytes).also { if (it) sources.keepSaved(now) }
+        if (!sources.files.write(uri, bytes)) return BackupNote.NOT_SAVED
+        sources.keepSaved(now)
+        return BackupNote.SAVED
     }
 
     /** The owner chose [uri] to restore; null: the picker was closed. */

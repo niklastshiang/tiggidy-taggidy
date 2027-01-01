@@ -167,6 +167,7 @@
     <string name="backup_save">Sicherung speichern</string>
     <string name="backup_saved">Die Sicherung ist gespeichert.</string>
     <string name="backup_not_saved">Die Sicherung ließ sich nicht speichern. Such einen anderen Ort dafür aus.</string>
+    <string name="backup_not_saved_no_songs">Die App sieht deine Songs nicht, deshalb ist die Sicherung nicht gespeichert. Sie braucht Zugriff auf deine Musik, den erlaubst du in den Android-Einstellungen.</string>
     <string name="backup_restore">Wiederherstellen</string>
     <string name="backup_restore_text">Zeigt erst, was in der Datei steckt. Deine Musikdateien ändern sich dabei nicht.</string>
     <string name="backup_open">Sicherung öffnen</string>
