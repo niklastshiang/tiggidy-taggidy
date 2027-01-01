@@ -127,16 +127,6 @@ jobs:
             git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --quiet origin "$BASE"
           fi
           scripts/check.sh full "${{ matrix.part }}"
-      - name: Pictures of the new sheet, for the eye (taken out again before the merge)
-        if: always() && matrix.part == 'tests'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pictures
-          path: |
-            app/build/pictures/update-sheet/
-            app/build/pictures/app-shell-79/de-all*
-          if-no-files-found: ignore
-          retention-days: 3
       # A failed test's report holds what the log does not, such as an exception an earlier test
       # left behind (UncaughtExceptionsBeforeTest) and the standard error of every test.
       - name: Test reports, when the checks failed

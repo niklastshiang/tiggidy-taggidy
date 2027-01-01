@@ -12,7 +12,7 @@ Order: the spec, the tests seen red, the code.
 - [x] **app-shell-342**: the sheet with its picture and the page of all changes. Accept: as drawn; every state has its words; still without animations.
 - [x] **app-shell-343**: the news window with a tab per version, the overview in the settings.
 - [x] **app-shell-344**: the texts in eleven languages.
-- [ ] Checkpoint: a review of the code and its security, the pull request green.
+- [x] Checkpoint: a review of the code and its security, the pull request green.
 - [ ] On the phone: the three steps of the spec.
 
 | Risk | What is done about it |
