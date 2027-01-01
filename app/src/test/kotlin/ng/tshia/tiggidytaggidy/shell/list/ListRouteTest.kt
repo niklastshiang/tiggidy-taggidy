@@ -15,11 +15,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -27,11 +35,15 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.PLACES_BAR_TAG
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.clickTopLeft
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -42,6 +54,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -92,10 +105,25 @@ class ListRouteTest {
             }
         }
 
+    /** Keeps what it is given until [open]: a phone whose cores are busy. */
+    private class Busy : CoroutineDispatcher() {
+        private val kept = ArrayDeque<Runnable>()
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            kept += block
+        }
+
+        fun open() {
+            while (true) (kept.removeFirstOrNull() ?: return).run()
+        }
+    }
+
+    private var io: CoroutineDispatcher = Dispatchers.Unconfined
+
     private val controller by lazy {
         ListController(
             scope = CoroutineScope(Dispatchers.Unconfined),
-            io = Dispatchers.Unconfined,
+            io = io,
             sources =
                 ListSources(
                     songs = {
@@ -164,6 +192,56 @@ class ListRouteTest {
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithText("Title 1").assertExists()
         assertEquals(1, scans)
+    }
+
+    private val records =
+        SemanticsMatcher.expectValue(
+            SemanticsProperties.ProgressBarRangeInfo,
+            ProgressBarRangeInfo.Indeterminate,
+        )
+
+    @Test
+    fun untilTheFirstBuildTheTitleAndTheBarAreThereAndSoonTheRecord() {
+        val busy = Busy()
+        io = busy
+        compose.mainClock.autoAdvance = false
+        show()
+        compose.mainClock.advanceTimeBy(100)
+        assertNull(controller.state.value)
+        compose.onNodeWithText("Your songs").assertIsDisplayed()
+        compose.onAllNodes(records).assertCountEquals(0)
+        val title = compose.onNodeWithText("Your songs").getBoundsInRoot()
+        val bar = compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot()
+        // Its question needs the list: until then the button is only a picture.
+        compose.onAllNodesWithContentDescription("Start now").assertCountEquals(0)
+        compose.mainClock.advanceTimeBy(400)
+        compose.onNode(records).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        assertEquals(1, settings)
+
+        compose.runOnUiThread { busy.open() }
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Title 1").assertExists()
+        compose.onAllNodes(records).assertCountEquals(0)
+        compose.onNodeWithContentDescription("Start now").assertExists()
+        // Nothing jumps when the songs come.
+        assertEquals(title.left, compose.onNodeWithText("Your songs").getBoundsInRoot().left)
+        assertEquals(title.top, compose.onNodeWithText("Your songs").getBoundsInRoot().top)
+        assertEquals(bar, compose.onNodeWithTag(PLACES_BAR_TAG).getBoundsInRoot())
+    }
+
+    @Test
+    fun untilTheFirstBuildTheSuggestionsAreTheirOwnPlaceAndBackLeadsToTheSongs() {
+        io = Busy()
+        compose.mainClock.autoAdvance = false
+        controller.lookThrough()
+        show()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onAllNodesWithText("Your songs").assertCountEquals(0)
+        compose.onAllNodesWithText("Suggestions").onFirst().assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Your songs").assertIsDisplayed()
     }
 
     @Test

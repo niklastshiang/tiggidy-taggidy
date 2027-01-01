@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -210,6 +211,10 @@ class ListController(
     private val onlyMissing = MutableStateFlow(false)
     /** The place Suggestions is shown; what is built does not depend on it. */
     private val onlySuggestions = MutableStateFlow(false)
+
+    /** Whether the place Suggestions is shown, also while there is no [state] yet. */
+    val showsSuggestions: StateFlow<Boolean> = onlySuggestions.asStateFlow()
+
     /** What the owner has seen of the new songs since the process began. */
     private val look = MutableStateFlow(NewSongsLook())
     /** The next build is the first since the list came to the front, as the very first one is. */

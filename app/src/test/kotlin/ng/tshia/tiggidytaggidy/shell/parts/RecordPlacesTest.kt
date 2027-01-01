@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import ng.tshia.tiggidytaggidy.pipeline.StepState
 import ng.tshia.tiggidytaggidy.shell.assign.SearchRuns
 import ng.tshia.tiggidytaggidy.shell.list.ListScreen
+import ng.tshia.tiggidytaggidy.shell.list.ListWaiting
 import ng.tshia.tiggidytaggidy.shell.list.PULLED_MS
 import ng.tshia.tiggidytaggidy.shell.list.PULL_RECORD
 import ng.tshia.tiggidytaggidy.shell.list.PullSign
@@ -93,6 +94,21 @@ class RecordPlacesTest {
     fun theSearchOfAssignSong() {
         show({ MaterialTheme.colorScheme.primary }) { SearchRuns() }
         assertRecord(48)
+    }
+
+    @Test
+    fun theListThatIsStillBuiltShowsOneThatStandsStill() {
+        show({ MaterialTheme.colorScheme.primary }) {
+            ListWaiting(false, {}, {}, {}, {}, onTop = true)
+        }
+        compose.mainClock.advanceTimeBy(400)
+        val sign = { compose.onNode(isWaiting, useUnmergedTree = true).record(48 * 3f, ink) }
+        val before = sign()
+        before.assertRecord(RecordLook.LARGE)
+        // A quarter of a round for a record that turns.
+        compose.mainClock.advanceTimeBy(450)
+        val turned = sign().groove(RecordLook.LARGE) - before.groove(RecordLook.LARGE)
+        assertEquals(0f, turned, 1f)
     }
 
     @Test
