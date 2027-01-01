@@ -96,8 +96,33 @@ class UpdateRunTest {
         assertEquals(Step.OVER, byItself())
         assertEquals(releaseOf("14.1"), store.found)
         assertEquals(0, github.downloads)
+        assertTrue("it begins anew once the permission is there", store.missed)
+        store.missed = false
         assertEquals(Step.OVER, byOwner())
         assertEquals(0, github.downloads)
+        assertFalse("the owner's tap is no run by itself", store.missed)
+    }
+
+    @Test
+    fun withoutThePermissionNothingIsMissedWhereNothingWouldHaveBeenInstalled() {
+        allowed = false
+        github.newest = releaseOf("14.0")
+        byItself()
+        assertFalse("up to date", store.missed)
+        github.newest = releaseOf("14.1")
+        store.leftAlone = 14_001
+        byItself()
+        assertFalse("left alone", store.missed)
+        store.leftAlone = 0
+        store.wanted = false
+        byItself()
+        assertFalse("switched off", store.missed)
+    }
+
+    @Test
+    fun withThePermissionNothingIsMissed() {
+        byItself()
+        assertFalse(store.missed)
     }
 
     @Test

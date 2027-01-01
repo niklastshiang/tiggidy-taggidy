@@ -107,7 +107,9 @@ internal fun WrapUpStory(
     val goBack by rememberUpdatedState { go(at - 1) }
     val byItself = pace.byItself && at < pages.lastIndex
     LaunchedEffect(pages[at]) { now.onPage(pages[at]) }
+    val stays = if (up.factOn(pages[at]) == null) StoryClock.PAGE_MS else StoryClock.FACT_PAGE_MS
     LaunchedEffect(clock, pace, held, at) {
+        clock.stays = stays
         if (!clock.moves || pace.stopped || held) return@LaunchedEffect
         var last = -1L
         while (true) {
@@ -202,9 +204,9 @@ internal fun Page(
         WrapPage.NEW_SONGS -> up.newSongs?.let { NewSongsPage(it, scene) }
         WrapPage.HOURS -> up.hours?.let { HoursPage(it, scene) }
         WrapPage.ACTS -> up.acts?.let { ActsPage(it, scene) }
-        WrapPage.SOUND -> up.sound?.let { SoundPage(it, scene, moodWord) }
-        WrapPage.PULSE -> up.pulse?.let { PulsePage(it, scene) }
-        WrapPage.DECADES -> up.decades?.let { DecadesPage(it, scene) }
+        WrapPage.SOUND -> up.sound?.let { SoundPage(it, up.factOn(page), scene, moodWord) }
+        WrapPage.PULSE -> up.pulse?.let { PulsePage(it, up.factOn(page), scene) }
+        WrapPage.DECADES -> up.decades?.let { DecadesPage(it, up.factOn(page), scene) }
         WrapPage.STUDIO -> up.studio?.let { StudioPage(it, scene) }
         WrapPage.TOUR -> TourPage(stops, scene, taps.onRelease)
         WrapPage.FINALE -> FinalePage(up, scene, taps.onClose, taps.onShare)
