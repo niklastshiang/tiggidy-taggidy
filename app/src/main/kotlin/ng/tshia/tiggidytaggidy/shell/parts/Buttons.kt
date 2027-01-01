@@ -122,8 +122,13 @@ fun AppButton(
         enabled = enabled,
         shape = RoundedCornerShape(corner),
         colors =
-            if (bare) ButtonDefaults.textButtonColors(contentColor = look.content)
-            else ButtonDefaults.buttonColors(look.container, look.content),
+            if (bare) {
+                // No corners to see: the ground says that it is held.
+                val ground = if (pressed) look.content.copy(alpha = SHADE) else Color.Transparent
+                ButtonDefaults.textButtonColors(ground, look.content)
+            } else {
+                ButtonDefaults.buttonColors(look.container, look.content)
+            },
         contentPadding = PaddingValues(horizontal = side, vertical = 8.dp),
         interactionSource = interaction,
     ) {
@@ -244,7 +249,7 @@ fun WordsAndButton(
     }
 }
 
-/** How much of the card's ink a level button's ground has. */
+/** How much of the ink a level button's ground on a card has, and a held text button's. */
 private const val SHADE = 0.12f
 private const val LINE = 1.35f
 private const val LARGE_LETTERS = 1.3f
