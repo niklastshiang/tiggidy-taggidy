@@ -185,6 +185,7 @@
     <string name="backup_save">Salva backup</string>
     <string name="backup_saved">Il backup è salvato.</string>
     <string name="backup_not_saved">Impossibile salvare il backup. Scegli un altro posto.</string>
+    <string name="backup_not_saved_no_songs">L’app non vede i tuoi brani, quindi il backup non è stato salvato. Le serve l’accesso alla tua musica. Lo consenti nelle impostazioni di Android.</string>
     <string name="backup_restore">Recupera</string>
     <string name="backup_restore_text">Mostra prima cosa c’è nel file. I tuoi file musicali non cambiano.</string>
     <string name="backup_open">Apri backup</string>

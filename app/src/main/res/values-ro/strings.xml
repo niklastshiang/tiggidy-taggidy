@@ -185,6 +185,7 @@
     <string name="backup_save">Salvează copia</string>
     <string name="backup_saved">Copia este salvată.</string>
     <string name="backup_not_saved">Copia nu a putut fi salvată. Alege alt loc pentru ea.</string>
+    <string name="backup_not_saved_no_songs">Aplicația nu îți vede piesele, de aceea copia nu a fost salvată. Are nevoie de acces la muzica ta. Îl permiți din setările Android.</string>
     <string name="backup_restore">Restaurează</string>
     <string name="backup_restore_text">Arată întâi ce este în fișier. Fișierele tale muzicale nu se schimbă.</string>
     <string name="backup_open">Deschide copia</string>

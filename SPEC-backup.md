@@ -96,6 +96,7 @@ key and its password) follow his addition of the same day and he has not seen th
     - "Ask first" that only holds for an open folder, tapped by the owner, becomes his choice and stays.
     - An answer of the file picker after the app's process died writes nothing: whether a password was wanted is not known any more. The empty
       file is deleted and the page says that nothing was saved.
+    - When the songs of the phone cannot be read, nothing is saved either, and the page says that it is for the access to the music and not for the place (2027-01-01).
     - A typed password is not in the state the system keeps of a screen; turning the phone empties the fields.
 
 ## Who can cause a change (CLAUDE.md, "Triggers")

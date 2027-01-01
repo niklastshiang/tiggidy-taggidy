@@ -200,6 +200,7 @@
     <string name="backup_save">Zapisz kopię</string>
     <string name="backup_saved">Kopia jest zapisana.</string>
     <string name="backup_not_saved">Nie udało się zapisać kopii. Wybierz dla niej inne miejsce.</string>
+    <string name="backup_not_saved_no_songs">Aplikacja nie widzi twoich utworów, dlatego kopia nie została zapisana. Potrzebuje dostępu do muzyki. Zezwolisz na to w ustawieniach Androida.</string>
     <string name="backup_restore">Przywróć</string>
     <string name="backup_restore_text">Najpierw pokazuje, co jest w pliku. Twoje pliki muzyczne się nie zmienią.</string>
     <string name="backup_open">Otwórz kopię</string>

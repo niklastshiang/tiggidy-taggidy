@@ -200,6 +200,7 @@
     <string name="backup_save">Зберегти копію</string>
     <string name="backup_saved">Копію збережено.</string>
     <string name="backup_not_saved">Не вдалося зберегти копію. Обери для неї інше місце.</string>
+    <string name="backup_not_saved_no_songs">Застосунок не бачить твоїх пісень, тому копію не збережено. Йому потрібен доступ до музики. Дозволь це в налаштуваннях Android.</string>
     <string name="backup_restore">Відновити</string>
     <string name="backup_restore_text">Спершу показує, що є у файлі. Твої музичні файли не зміняться.</string>
     <string name="backup_open">Відкрити копію</string>

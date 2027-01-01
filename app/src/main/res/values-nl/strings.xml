@@ -170,6 +170,7 @@
     <string name="backup_save">Back-up opslaan</string>
     <string name="backup_saved">De back-up is opgeslagen.</string>
     <string name="backup_not_saved">De back-up kon niet worden opgeslagen. Kies er een andere plek voor.</string>
+    <string name="backup_not_saved_no_songs">De app ziet je nummers niet, daarom is de back-up niet opgeslagen. Hij heeft toegang tot je muziek nodig. Dat sta je toe in de Android-instellingen.</string>
     <string name="backup_restore">Herstellen</string>
     <string name="backup_restore_text">Toont eerst wat er in het bestand zit. Je muziekbestanden veranderen niet.</string>
     <string name="backup_open">Back-up openen</string>

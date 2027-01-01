@@ -13,7 +13,8 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 - [x] **app-shell-333**: a review with the skills `code-review-and-quality` and `accessibility-engineering`.
 - [x] On the phone (Pixel 6, 2027-01-01, 3b3040a as a test app beside the real one): the three pages say the fact of their numbers, a page without one has no line; nothing cut with normal and the largest letters and lying on its side, nor in the six pictures to share; 12 seconds with a fact, 8 without, a held finger stops them; no crash.
 - [ ] TalkBack on one of them: heading and text are one element in the accessibility tree, but nobody has heard it yet.
-- [ ] Seen there, from release 15 and not mended: with songs of eight decades or more the page shows the last seven and its title counts only those, while the oldest song below can be from an earlier one.
+- [x] **app-shell-334**: seen there, from release 15: with songs of eight decades or more the page shows the last seven and its title counts only those, while the oldest song below can be from an earlier one. The title counts them all now.
+- [x] **app-shell-335**: a backup that is not saved because the app may not read the songs says so, and no longer blames the place (found in the phone test of the updater).
 
 | Risk | What is done about it |
 |---|---|

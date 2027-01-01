@@ -173,6 +173,15 @@ class BackupControllerTest {
         controller.save(uri)
         assertFalse(target.exists())
         assertEquals(listOf(uri), place.deleted)
+        assertEquals(BackupNote.NOT_SAVED_NO_SONGS, state.note)
+    }
+
+    @Test
+    fun aPlaceThatRefusesTheFileIsNamedAsTheReason() {
+        phone.media.put("a.mp3")
+        controller.prepare(null)
+        place.refuses = SecurityException("not here")
+        controller.save(uri)
         assertEquals(BackupNote.NOT_SAVED, state.note)
     }
 
