@@ -95,7 +95,9 @@ private fun ColumnScope.NewsContent(
  */
 @Composable
 private fun NewsBody(window: NewsWindow, tick: Boolean, onTick: (Boolean) -> Unit) {
-    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // The tab is saved with the screen and may come back over a window with fewer versions.
+    val chosen = tab.coerceAtMost(window.entries.lastIndex)
     Column {
         if (window.entries.size > 1) {
             Text(
@@ -110,7 +112,7 @@ private fun NewsBody(window: NewsWindow, tick: Boolean, onTick: (Boolean) -> Uni
             TextTabs(
                 window.entries.map { "${it.release}" },
                 chosen,
-                onChoose = { chosen = it },
+                onChoose = { tab = it },
                 Modifier.padding(top = 12.dp, bottom = 16.dp),
             )
         }

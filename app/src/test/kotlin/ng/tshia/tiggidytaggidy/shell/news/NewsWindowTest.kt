@@ -2,6 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.news
 
 import android.app.Dialog
 import androidx.activity.ComponentDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -194,6 +197,18 @@ class NewsWindowTest {
         }
         compose.onNodeWithText("What is new").assertExists()
         compose.onNodeWithText("What you missed").assertDoesNotExist()
+    }
+
+    /** What was chosen is saved with the screen and can come back over another window. */
+    @Test
+    fun aTabChosenBeforeDoesNotOutliveItsVersions() {
+        var window by mutableStateOf(NewsWindow(three, tick = true, missed = false))
+        compose.setContent { TiggidyTheme(darkTheme = false) { NewsPanel(window) } }
+        compose.onNodeWithText("13.0").performClick()
+        window = NewsWindow(three.take(1), tick = true)
+        compose.onNodeWithText(text(three[0].catcher)).assertExists()
+        window = NewsWindow(three.take(2), tick = true)
+        compose.onNodeWithText("14.0").assertIsSelected()
     }
 
     @Test

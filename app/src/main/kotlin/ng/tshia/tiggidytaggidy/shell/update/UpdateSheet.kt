@@ -330,7 +330,9 @@ private fun ColumnScope.AllChanges(
     button: @Composable () -> Unit,
 ) {
     val kinds = news.changes.keys.toList()
-    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // The tab is saved with the screen and may come back over another version's lists.
+    val chosen = tab.coerceIn(0, maxOf(0, kinds.lastIndex))
     Row(
         Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.primaryContainer)
@@ -359,7 +361,7 @@ private fun ColumnScope.AllChanges(
     TextTabs(
         names,
         chosen,
-        onChoose = { chosen = it },
+        onChoose = { tab = it },
         Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp),
     )
     key(chosen) {
