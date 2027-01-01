@@ -23,13 +23,19 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.BuildConfig
 
-/** What the switch and "Install now" ask of the background. */
+/** What the switch and the sheet of a new version ask of the background. */
 interface UpdateJobs {
     /** The daily job is there exactly while the switch is on ([wanted]). */
     fun follow(wanted: Boolean)
 
-    /** "Install now" was tapped. */
-    fun now()
+    /** "Download" was tapped. */
+    fun download()
+
+    /** "Install" was tapped; [here]: the file is, so no network is needed. */
+    fun install(here: Boolean)
+
+    /** "Cancel" was tapped: the job of the owner ends. */
+    fun stop()
 }
 
 /** [UpdateJobs] on WorkManager (SPEC-auto-update 3 and 5). */
@@ -53,13 +59,25 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
         workManager.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    override fun now() {
+    override fun download() = onTheOwnersWord(NetworkType.CONNECTED, install = false)
+
+    override fun install(here: Boolean) =
+        onTheOwnersWord(
+            if (here) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED,
+            install = true,
+        )
+
+    override fun stop() {
+        workManager.cancelUniqueWork(NOW)
+    }
+
+    private fun onTheOwnersWord(network: NetworkType, install: Boolean) {
         val request =
             OneTimeWorkRequestBuilder<UpdateWorker>()
-                .setInputData(workDataOf(UpdateWorker.BY_OWNER to true))
-                .setConstraints(
-                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
+                .setInputData(
+                    workDataOf(UpdateWorker.BY_OWNER to true, UpdateWorker.INSTALLS to install),
                 )
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
                 // A song that is being written is done in seconds.
                 .setBackoffCriteria(
                     BackoffPolicy.LINEAR,
@@ -93,8 +111,11 @@ class UpdateWorker(
         val stopped = { isStopped }
         val step = oneAtATime.withLock {
             withContext(Dispatchers.IO) {
-                if (inputData.getBoolean(BY_OWNER, false)) run.byOwner(runAttemptCount, stopped)
-                else run.byItself(runAttemptCount, stopped)
+                when {
+                    !inputData.getBoolean(BY_OWNER, false) -> run.byItself(runAttemptCount, stopped)
+                    inputData.getBoolean(INSTALLS, false) -> run.byOwner(runAttemptCount, stopped)
+                    else -> run.download(runAttemptCount, stopped)
+                }
             }
         }
         return when (step) {
@@ -106,6 +127,9 @@ class UpdateWorker(
     companion object {
         /** The input key of a job the owner asked for. */
         const val BY_OWNER = "by-owner"
+
+        /** The input key of a job of the owner that installs as well. */
+        const val INSTALLS = "installs"
     }
 }
 

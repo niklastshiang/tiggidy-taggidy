@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** One round of a long-playing record: 33⅓ of them a minute (SPEC-record 3). */
-private const val ROUND_MS = 1_800
+internal const val ROUND_MS = 1_800
 
 /** Up to here the fine grooves would run together (SPEC-record 2). */
 private val Small = 20.dp

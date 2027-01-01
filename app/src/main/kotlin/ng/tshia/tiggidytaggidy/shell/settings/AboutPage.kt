@@ -108,9 +108,9 @@ private fun aboutSetting(@StringRes name: Int) =
 @Composable
 private fun Updates(updates: UpdateState, scope: SettingScope) {
     val actions = scope.actions
-    UpdateCard(updates, actions.installUpdate, actions.allowUpdates)
+    UpdateCard(updates, actions.viewUpdate)
     Section(R.string.updates_section, SectionRoom)
-    // The card has the same button when there is one.
+    // The sheet of a version that was found has the same button.
     val allow = updates.wanted && !updates.allowed && updates.found == null
     val rows = if (allow) 3 else 2
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

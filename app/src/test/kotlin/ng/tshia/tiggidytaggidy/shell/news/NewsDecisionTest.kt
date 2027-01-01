@@ -128,10 +128,4 @@ class NewsDecisionTest {
         val shown = decideNews(current = 13000, opened = 12, true, true, with).show
         assertEquals(listOf("13.0", "12.1"), shown.map { it.release.toString() })
     }
-
-    @Test
-    fun theNewestEntryIsFoundAndNoEntryIsNull() {
-        assertEquals(9, newestEntry(entries)?.release?.major)
-        assertEquals(null, newestEntry(emptyList()))
-    }
 }

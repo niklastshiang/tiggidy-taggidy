@@ -1649,7 +1649,7 @@
     <string name="news_settings_switch">Neuigkeiten nach einem Update</string>
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
-    <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
+    <string name="news_settings_open_sub">Zeigt, was jede Version gebracht hat</string>
     <string name="news_9_catcher">Einstellungen, frisch gefliest.</string>
     <string name="news_9_1_title">Einstellungen als Kacheln</string>
     <string name="news_9_1_text">Jede Kachel zeigt mit einem Bild und einer Zeile, wie dieser Teil eingestellt ist. Ein Tipp öffnet sie.</string>
@@ -1914,7 +1914,7 @@
     <string name="updates_no_answer">GitHub hat keine brauchbare Antwort gegeben. Versuch es später noch einmal.</string>
     <string name="updates_by_itself">Sie kommt von selbst, sobald das Handy im WLAN lädt. Der Download ist %1$s groß.</string>
     <string name="updates_size">Der Download ist %1$s groß.</string>
-    <string name="updates_install">Jetzt installieren</string>
+    <string name="updates_install">Installieren</string>
     <string name="updates_allow">Installieren erlauben</string>
     <string name="updates_allow_why">Android will dafür einmal deine Erlaubnis.</string>
     <string name="updates_queued">Startet, sobald Internet da ist.</string>
@@ -1930,4 +1930,29 @@
     <string name="updates_offer_no">Nein danke</string>
     <string name="updates_notice_text">Android will noch dein Okay. Tippe hier, um sie zu installieren.</string>
     <string name="find_updates">automatisch neue Version herunterladen GitHub Erlaubnis</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Du hast %1$s. Der Download ist %2$s groß.</string>
+    <string name="updates_loading">Version %1$s wird heruntergeladen</string>
+    <string name="updates_ready">Bereit zum Installieren</string>
+    <string name="updates_ready_text">Android schließt die App dafür, danach kannst du sie wieder öffnen. Deine Songs bleiben, wie sie sind.</string>
+    <string name="updates_installs">Version %1$s wird installiert</string>
+    <string name="updates_background">Im Hintergrund weiter</string>
+    <string name="updates_view">Ansehen</string>
+    <string name="updates_tab_new">Neu</string>
+    <string name="updates_tab_changed">Geändert</string>
+    <string name="updates_tab_fixed">Behoben</string>
+    <string name="news_missed">Was du verpasst hast</string>
+    <plurals name="updates_all">
+        <item quantity="one">%1$d Änderung ansehen</item>
+        <item quantity="other">Alle %1$d Änderungen ansehen</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">noch etwa %1$d Sekunde</item>
+        <item quantity="other">noch etwa %1$d Sekunden</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">noch etwa %1$d Minute</item>
+        <item quantity="other">noch etwa %1$d Minuten</item>
+    </plurals>
 </resources>

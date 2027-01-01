@@ -109,6 +109,7 @@ class NewsControllerTest {
     fun overTwoVersionsOneWindowNewestFirst() {
         start(8).close(true)
         assertEquals(listOf(9, 8), start(10).releases())
+        assertTrue(start(10).shown.value!!.missed)
     }
 
     @Test
@@ -149,7 +150,7 @@ class NewsControllerTest {
         assertFalse(settings().newsWanted)
         val again = start(8)
         assertNull(again.shown.value)
-        again.openNewest()
+        again.openAll()
         assertFalse(again.shown.value!!.tick)
         again.close(true)
         assertTrue(settings().newsWanted)
@@ -168,7 +169,7 @@ class NewsControllerTest {
     fun whatIsNewAfterADowngradeDoesNotLowerTheVersionEither() {
         start(9).close(true)
         val news = start(8)
-        news.openNewest()
+        news.openAll()
         news.close(true)
         assertEquals(9, opened())
         assertNull(start(9).shown.value)
@@ -183,12 +184,13 @@ class NewsControllerTest {
     }
 
     @Test
-    fun whatIsNewInTheSettingsOpensTheNewestEntryWheneverAndLeavesTheVersionAlone() {
+    fun whatIsNewInTheSettingsOpensEveryVersionWheneverAndLeavesTheVersionAlone() {
         start(9).close(true)
         val news = start(9)
         assertNull(news.shown.value)
-        news.openNewest()
-        assertEquals(listOf(9), news.releases())
+        news.openAll()
+        assertEquals("newest first", listOf(9, 8, 7), news.releases())
+        assertFalse("an overview, nothing was missed", news.shown.value!!.missed)
         news.close(true)
         assertEquals(9, opened())
         assertNull(news.shown.value)
@@ -206,7 +208,7 @@ class NewsControllerTest {
                 { settings.newsWanted = it },
                 entries = emptyList(),
             )
-        news.openNewest()
+        news.openAll()
         assertNull(news.shown.value)
     }
 

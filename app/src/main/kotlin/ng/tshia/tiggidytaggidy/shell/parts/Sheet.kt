@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.parts
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,8 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -32,12 +35,17 @@ import kotlinx.coroutines.launch
  * with. [onClosed] is called once, when the sheet is gone, whichever way it went (SPEC-whats-new
  * 9).
  *
+ * With [full] it opens at its whole height (SPEC-update-sheet 1). [ground] is the colour behind the
+ * handle, for a sheet that begins with a coloured picture.
+ *
  * With [TiggidySheetSurface] the only place that opts into material3's experimental sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TiggidySheet(
     onClosed: () -> Unit,
+    full: Boolean = false,
+    ground: Color = Color.Transparent,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val state = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -52,6 +60,14 @@ fun TiggidySheet(
         }
     }
     val close: () -> Unit = { scope.launch { state.hide() }.invokeOnCompletion { finish() } }
+
+    if (full) {
+        LaunchedEffect(state) {
+            // material3 shows half of a high sheet first: on from there as soon as it has begun.
+            snapshotFlow { state.currentValue }.first { it != SheetValue.Hidden }
+            state.expand()
+        }
+    }
 
     // On its way from the full height to the half one with no finger on it: let go downwards, or
     // Back. Either way it is meant to go.
@@ -83,7 +99,7 @@ fun TiggidySheet(
     ModalBottomSheet(
         onDismissRequest = finish,
         sheetState = state,
-        dragHandle = { SheetHandle(watch) },
+        dragHandle = { SheetHandle(watch.background(ground)) },
     ) {
         Column(watch) { content(close) }
     }
@@ -101,14 +117,17 @@ private fun SheetHandle(modifier: Modifier = Modifier) {
 /** The sheet's own surface at its full height without a window, for the picture tests. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TiggidySheetSurface(content: @Composable ColumnScope.() -> Unit) {
+fun TiggidySheetSurface(
+    ground: Color = Color.Transparent,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(
         Modifier.fillMaxWidth(),
         shape = BottomSheetDefaults.ExpandedShape,
         color = BottomSheetDefaults.ContainerColor,
     ) {
         Column {
-            SheetHandle()
+            SheetHandle(Modifier.background(ground))
             content()
         }
     }

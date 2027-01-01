@@ -61,6 +61,7 @@ import ng.tshia.tiggidytaggidy.shell.song.SongRoute
 import ng.tshia.tiggidytaggidy.shell.song.SongViewModel
 import ng.tshia.tiggidytaggidy.shell.startDestination
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.update.UpdateRoute
 import ng.tshia.tiggidytaggidy.shell.update.UpdateViewModel
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpNotifier
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
@@ -290,7 +291,7 @@ class MainActivity : ComponentActivity() {
                                 cleanUp.controller.open()
                                 navigator.open(Destination.CleanUp)
                             },
-                            onWhatIsNew = newsController::openNewest,
+                            onWhatIsNew = newsController::openAll,
                             details = settings.details,
                             place = page.place,
                             onOpen = { navigator.open(Destination.SettingsPage(it)) },
@@ -364,6 +365,8 @@ class MainActivity : ComponentActivity() {
                     TrashRequests(duplicates.controller)
                 }
                 NewsRoute(newsController)
+                val newsOpen by newsController.shown.collectAsState()
+                UpdateRoute(updates.controller, covered = newsOpen != null)
             }
         }
     }

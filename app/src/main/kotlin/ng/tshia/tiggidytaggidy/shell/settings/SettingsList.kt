@@ -453,7 +453,7 @@ private val aboutSettings: List<Setting>
                 Control.Way { scope -> scope.state.updates?.let { lookLine(it) }.orEmpty() },
                 R.string.find_updates,
                 // The buttons that only some states have.
-                listOf(R.string.updates_install, R.string.updates_allow),
+                listOf(R.string.updates_view, R.string.updates_allow),
                 offered = { it.updates != null },
             ),
             Setting(

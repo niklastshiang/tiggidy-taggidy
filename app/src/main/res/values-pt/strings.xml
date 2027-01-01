@@ -1764,7 +1764,7 @@
     <string name="news_settings_switch">Novidades após uma atualização</string>
     <string name="news_settings_switch_sub">Uma janela conta as novidades de uma versão quando a abres pela primeira vez</string>
     <string name="news_settings_open">O que há de novo</string>
-    <string name="news_settings_open_sub">Mostra outra vez as novidades desta versão</string>
+    <string name="news_settings_open_sub">Mostra o que cada versão trouxe</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Definições, com azulejos novos.</string>
     <string name="news_9_1_title">Definições em mosaicos</string>
@@ -2035,7 +2035,7 @@
     <string name="updates_no_answer">O GitHub não deu uma resposta utilizável. Tenta mais tarde.</string>
     <string name="updates_by_itself">Chega sozinha assim que o telemóvel estiver a carregar com Wi-Fi. A transferência tem %1$s.</string>
     <string name="updates_size">A transferência tem %1$s.</string>
-    <string name="updates_install">Instalar agora</string>
+    <string name="updates_install">Instalar</string>
     <string name="updates_allow">Permitir a instalação</string>
     <string name="updates_allow_why">O Android quer a tua autorização para isto uma vez.</string>
     <string name="updates_queued">Começa assim que houver internet.</string>
@@ -2051,4 +2051,32 @@
     <string name="updates_offer_no">Não, obrigado</string>
     <string name="updates_notice_text">O Android ainda quer o teu ok. Toca aqui para a instalar.</string>
     <string name="find_updates">automático nova versão transferir GitHub autorização</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Tens a %1$s. A transferência tem %2$s.</string>
+    <string name="updates_loading">A transferir a versão %1$s</string>
+    <string name="updates_ready">Pronta a instalar</string>
+    <string name="updates_ready_text">O Android fecha a app para isso; depois podes voltar a abri-la. As tuas músicas ficam como estão.</string>
+    <string name="updates_installs">A instalar a versão %1$s</string>
+    <string name="updates_background">Continuar em segundo plano</string>
+    <string name="updates_view">Ver</string>
+    <string name="updates_tab_new">Novo</string>
+    <string name="updates_tab_changed">Alterado</string>
+    <string name="updates_tab_fixed">Corrigido</string>
+    <string name="news_missed">O que perdeste</string>
+    <plurals name="updates_all">
+        <item quantity="one">Ver %1$d alteração</item>
+        <item quantity="many">Ver os %1$d de alterações</item>
+        <item quantity="other">Ver as %1$d alterações</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">falta cerca de %1$d segundo</item>
+        <item quantity="many">faltam cerca de %1$d de segundos</item>
+        <item quantity="other">faltam cerca de %1$d segundos</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">falta cerca de %1$d minuto</item>
+        <item quantity="many">faltam cerca de %1$d de minutos</item>
+        <item quantity="other">faltam cerca de %1$d minutos</item>
+    </plurals>
 </resources>

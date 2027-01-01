@@ -1662,7 +1662,7 @@
     <string name="news_settings_switch">Nieuws na een update</string>
     <string name="news_settings_switch_sub">Een venster vertelt wat er nieuw is als je een versie voor het eerst opent</string>
     <string name="news_settings_open">Wat is er nieuw</string>
-    <string name="news_settings_open_sub">Toont het nieuws van deze versie nog eens</string>
+    <string name="news_settings_open_sub">Toont wat elke versie heeft gebracht</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Instellingen, vers betegeld.</string>
     <string name="news_9_1_title">Instellingen als tegels</string>
@@ -1928,7 +1928,7 @@
     <string name="updates_no_answer">GitHub gaf geen bruikbaar antwoord. Probeer het later nog eens.</string>
     <string name="updates_by_itself">Hij komt vanzelf zodra de telefoon op wifi oplaadt. De download is %1$s.</string>
     <string name="updates_size">De download is %1$s.</string>
-    <string name="updates_install">Nu installeren</string>
+    <string name="updates_install">Installeren</string>
     <string name="updates_allow">Installeren toestaan</string>
     <string name="updates_allow_why">Android wil hiervoor één keer je toestemming.</string>
     <string name="updates_queued">Begint zodra er internet is.</string>
@@ -1944,4 +1944,29 @@
     <string name="updates_offer_no">Nee, bedankt</string>
     <string name="updates_notice_text">Android wil nog je akkoord. Tik hier om hem te installeren.</string>
     <string name="find_updates">automatisch nieuwe versie downloaden GitHub toestemming</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Je hebt %1$s. De download is %2$s.</string>
+    <string name="updates_loading">Versie %1$s wordt gedownload</string>
+    <string name="updates_ready">Klaar om te installeren</string>
+    <string name="updates_ready_text">Android sluit de app daarvoor; daarna kun je hem weer openen. Je nummers blijven zoals ze zijn.</string>
+    <string name="updates_installs">Versie %1$s wordt geïnstalleerd</string>
+    <string name="updates_background">Verder op de achtergrond</string>
+    <string name="updates_view">Bekijken</string>
+    <string name="updates_tab_new">Nieuw</string>
+    <string name="updates_tab_changed">Veranderd</string>
+    <string name="updates_tab_fixed">Opgelost</string>
+    <string name="news_missed">Wat je hebt gemist</string>
+    <plurals name="updates_all">
+        <item quantity="one">%1$d verandering bekijken</item>
+        <item quantity="other">Alle %1$d veranderingen bekijken</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">nog ongeveer %1$d seconde</item>
+        <item quantity="other">nog ongeveer %1$d seconden</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">nog ongeveer %1$d minuut</item>
+        <item quantity="other">nog ongeveer %1$d minuten</item>
+    </plurals>
 </resources>

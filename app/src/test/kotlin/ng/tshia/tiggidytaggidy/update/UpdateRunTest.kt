@@ -307,6 +307,110 @@ class UpdateRunTest {
         assertNull(progress.now.value)
     }
 
+    private fun download(attempt: Int = 0) = run.download(attempt) { false }
+
+    @Test
+    fun aDownloadEndsWithTheFileReadyAndInstallsNothing() {
+        store.checked(at, releaseOf("14.1"))
+        assertFalse(store.ready)
+        assertEquals(Step.OVER, download())
+        assertTrue(store.ready)
+        assertNull(progress.now.value)
+        assertEquals(0, installer.prepared.size)
+        // The installation takes what is here.
+        assertEquals(Step.OVER, byOwner())
+        assertEquals(1, installer.committed)
+        assertEquals(1, github.downloads)
+    }
+
+    @Test
+    fun theRunByItselfLeavesTheFileReadyForTheOwner() {
+        busy = true
+        byItself()
+        assertTrue(store.ready)
+        assertEquals(0, installer.committed)
+    }
+
+    @Test
+    fun aFileThatIsNotOursIsNeverReady() {
+        store.checked(at, releaseOf("14.1"))
+        fault = "another certificate"
+        download()
+        assertFalse(store.ready)
+        assertEquals(UpdateProblem.NOT_OURS, store.problem)
+        assertNull(progress.now.value)
+        // Ready before, and then it is not ours after all.
+        fault = null
+        download()
+        assertTrue(store.ready)
+        fault = "another certificate"
+        byOwner()
+        assertFalse(store.ready)
+    }
+
+    @Test
+    fun aReadyFileThatWentMissingIsFetchedAgain() {
+        store.checked(at, releaseOf("14.1"))
+        download()
+        folder.deleteRecursively()
+        assertEquals(Step.OVER, byOwner())
+        assertEquals(2, github.downloads)
+        assertEquals(1, installer.committed)
+    }
+
+    @Test
+    fun aSkippedVersionComesOnTheOwnersWordOnly() {
+        store.checked(at, releaseOf("14.1"))
+        store.skipped = true
+        assertEquals(Step.OVER, byItself())
+        assertEquals(0, github.downloads)
+        byOwner()
+        assertEquals(1, installer.committed)
+        github.newest = releaseOf("14.2")
+        byItself()
+        assertEquals("a newer version is a new question", 2, installer.committed)
+    }
+
+    @Test
+    fun skippingAVersionStopsTheRunThatBringsIt() {
+        val step =
+            run.byItself(0) {
+                store.skipped = store.found != null
+                false
+            }
+        assertEquals(Step.LATER, step)
+        assertEquals(0, installer.committed)
+        assertEquals(Step.OVER, byItself(attempt = 1))
+        assertEquals(0, installer.committed)
+    }
+
+    @Test
+    fun whatACancelledJobStillSaysIsNotShownUntilTheNextBegins() {
+        store.checked(at, releaseOf("14.1"))
+        progress.begin()
+        var pieces = 0
+        val step =
+            run.download(0) {
+                if (++pieces > 2) progress.cancel()
+                pieces > 2
+            }
+        assertEquals(Step.LATER, step)
+        assertNull(progress.now.value)
+        assertTrue("what is here stays", files().single().length() > 0)
+        progress.begin()
+        assertEquals(UpdateWork.Queued, progress.now.value)
+        download()
+        assertTrue(store.ready)
+    }
+
+    @Test
+    fun anInstallationThatWasStoppedGivesAndroidNothing() {
+        store.checked(at, releaseOf("14.1"))
+        download()
+        assertEquals(Step.LATER, run.byOwner(0) { true })
+        assertEquals(0, installer.prepared.size)
+    }
+
     @Test
     fun theRunByItselfShowsNoProgressThatWouldHideTheButton() {
         busy = true

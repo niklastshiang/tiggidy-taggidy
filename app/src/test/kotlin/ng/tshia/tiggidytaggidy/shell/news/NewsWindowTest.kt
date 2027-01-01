@@ -11,7 +11,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.isRoot
@@ -160,6 +162,45 @@ class NewsWindowTest {
                 .onNodeWithText(RuntimeEnvironment.getApplication().getString(point.text))
                 .assertExists()
         }
+    }
+
+    private val three =
+        listOf(15, 14, 13).map { major ->
+            NEWS_ENTRIES.single { it.release == ReleaseNumber(major, 0) }
+        }
+
+    private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
+
+    @Test
+    fun severalVersionsHaveATabEachAndTheNewestIsOpen() {
+        show(entries = three)
+        compose.onNodeWithText("What you missed").assertExists()
+        compose.onNodeWithText("15.0").assertIsSelected()
+        compose.onNodeWithText(text(three[0].catcher)).assertExists()
+        compose.onNodeWithText(text(three[2].catcher)).assertDoesNotExist()
+        compose.onNodeWithText("13.0").assertIsNotSelected().performClick()
+        compose.onNodeWithText("13.0").assertIsSelected()
+        compose.onNodeWithText(text(three[2].catcher)).assertExists()
+        compose.onNodeWithText(text(three[0].catcher)).assertDoesNotExist()
+        assertEquals(emptyList<Boolean>(), closed)
+    }
+
+    @Test
+    fun theOverviewOfTheSettingsSaysNothingWasMissed() {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                NewsSheet(NewsWindow(three, tick = true, missed = false)) { closed += it }
+            }
+        }
+        compose.onNodeWithText("What is new").assertExists()
+        compose.onNodeWithText("What you missed").assertDoesNotExist()
+    }
+
+    @Test
+    fun oneVersionHasNoTabs() {
+        show()
+        compose.onNodeWithText("What you missed").assertDoesNotExist()
+        compose.onNodeWithText("7.0").assertDoesNotExist()
     }
 
     @Test

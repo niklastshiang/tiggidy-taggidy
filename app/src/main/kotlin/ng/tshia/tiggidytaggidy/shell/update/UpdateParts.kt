@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,11 +59,11 @@ internal fun UpdateOfferCard(offer: UpdateOffer) =
     )
 
 /**
- * The version that was found, at the top of the page "About": what becomes of it and the button for
- * who does not want to wait, or the one that leads to Android's permission. Nothing without one.
+ * The version that was found, at the top of the page "About": what becomes of it and the button
+ * that opens its sheet (SPEC-update-sheet). Nothing without one.
  */
 @Composable
-internal fun UpdateCard(state: UpdateState, onInstall: () -> Unit, onAllow: () -> Unit) {
+internal fun UpdateCard(state: UpdateState, onView: () -> Unit) {
     val found = state.found ?: return
     val colors = MaterialTheme.colorScheme
     val lines = cardLines(state)
@@ -84,16 +85,12 @@ internal fun UpdateCard(state: UpdateState, onInstall: () -> Unit, onAllow: () -
         for (line in lines) {
             Text(line, color = colors.onPrimaryContainer, fontSize = 14.sp, lineHeight = 20.sp)
         }
-        if (state.work == null) {
-            AppButton(
-                stringResource(
-                    if (state.allowed) R.string.updates_install else R.string.updates_allow,
-                ),
-                if (state.allowed) onInstall else onAllow,
-                ButtonWeight.PREFERRED,
-                Modifier.padding(top = 4.dp),
-            )
-        }
+        AppButton(
+            stringResource(R.string.updates_view),
+            onView,
+            ButtonWeight.PREFERRED,
+            Modifier.padding(top = 4.dp),
+        )
     }
 }
 
@@ -117,25 +114,29 @@ private fun cardLines(state: UpdateState): List<String> {
             UpdateWork.Installing -> stringResource(R.string.updates_installing)
         }
     if (work != null) return listOf(work)
-    val problem =
-        when (state.problem) {
-            // The row below says it: this version was found before.
-            null,
+    return listOfNotNull(
+        state.problem?.text?.let { stringResource(it) },
+        if (state.ready && !state.comesByItself) stringResource(R.string.updates_ready)
+        else
+            stringResource(
+                if (state.comesByItself) R.string.updates_by_itself else R.string.updates_size,
+                size,
+            ),
+        if (state.allowed) null else stringResource(R.string.updates_allow_why),
+    )
+}
+
+/** What is said of a problem with the version; GitHub's silence stands in the row of the look. */
+internal val UpdateProblem.text: Int?
+    @StringRes
+    get() =
+        when (this) {
             UpdateProblem.NO_ANSWER -> null
             UpdateProblem.DOWNLOAD -> R.string.updates_problem_download
             UpdateProblem.NO_SPACE -> R.string.updates_problem_space
             UpdateProblem.NOT_OURS -> R.string.updates_problem_not_ours
             UpdateProblem.INSTALL -> R.string.updates_problem_install
         }
-    return listOfNotNull(
-        problem?.let { stringResource(it) },
-        stringResource(
-            if (state.comesByItself) R.string.updates_by_itself else R.string.updates_size,
-            size,
-        ),
-        if (state.allowed) null else stringResource(R.string.updates_allow_why),
-    )
-}
 
 /** How the last look at GitHub ended, under "Look for updates now". */
 @Composable

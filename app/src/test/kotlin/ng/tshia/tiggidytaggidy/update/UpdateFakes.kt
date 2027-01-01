@@ -44,12 +44,32 @@ internal fun answerOf(
     "content_type":"application/vnd.android.package-archive","state":"uploaded","size":$size,
     "digest":$digest,"download_count":3,"browser_download_url":"$url"}],"body":"Notes"}"""
 
-/** Plays GitHub: the newest release and its APK. */
+/** The news file of release 99.1 as `scripts/release.py` writes it (`test_release.py` compares). */
+internal val NEWS_991 = File("src/test/resources/update/news-99.1.json").readText()
+
+/** The news file of [number] with one point and one change. */
+internal fun newsOf(number: String) =
+    """{"format":1,"number":"$number","points":{"en":[{"title":"P","text":"p"}]},
+    "changes":{"en":{"new":[{"title":"N","text":"n"}],"changed":[],"fixed":[]}}}"""
+
+/** The news file [text] as an asset in GitHub's answer, for `more` of [answerOf]. */
+internal fun newsAsset(
+    number: String,
+    text: String,
+    url: String = "${DOWNLOADS}v$number/news-$number.json",
+    size: Int = text.toByteArray().size,
+    digest: String = "\"sha256:${shaOf(text.toByteArray())}\"",
+) =
+    """{"name":"news-$number.json","size":$size,"digest":$digest,"browser_download_url":"$url"},"""
+
+/** Plays GitHub: the newest release, its APK and its news. */
 internal class FakeGitHub(var newest: Release = releaseOf("14.1")) : ModelSource {
     var answer: () -> ByteArray = { answerOf(newest).toByteArray() }
     var answerStatus = 200
     var apk = APK
     var apkStatus = 200
+    var news: () -> ByteArray = { ByteArray(0) }
+    var newsStatus = 200
     var failure: IOException? = null
     val asked = mutableListOf<Pair<String, Long>>()
 
@@ -57,7 +77,7 @@ internal class FakeGitHub(var newest: Release = releaseOf("14.1")) : ModelSource
         get() = asked.count { it.first == NEWEST_RELEASE }
 
     val downloads
-        get() = asked.count { it.first != NEWEST_RELEASE }
+        get() = asked.count { it.first.endsWith(".apk") }
 
     override fun open(url: String, fromByte: Long): Download {
         asked += url to fromByte
@@ -65,6 +85,7 @@ internal class FakeGitHub(var newest: Release = releaseOf("14.1")) : ModelSource
         if (url == NEWEST_RELEASE) {
             return Download(ByteArrayInputStream(answer()), answerStatus)
         }
+        if (url.endsWith(".json")) return Download(ByteArrayInputStream(news()), newsStatus)
         if (apkStatus != 200) return Download(ByteArrayInputStream(ByteArray(0)), apkStatus)
         val rest = apk.copyOfRange(fromByte.toInt(), apk.size)
         return Download(

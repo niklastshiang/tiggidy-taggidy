@@ -1866,7 +1866,7 @@
     <string name="news_settings_switch">Новини після оновлення</string>
     <string name="news_settings_switch_sub">Під час першого відкриття версії вікно розповідає, що в ній нового</string>
     <string name="news_settings_open">Що нового</string>
-    <string name="news_settings_open_sub">Знову показує новини цієї версії</string>
+    <string name="news_settings_open_sub">Показує, що принесла кожна версія</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Налаштування, щойно викладені плиткою.</string>
     <string name="news_9_1_title">Налаштування плитками</string>
@@ -2142,7 +2142,7 @@
     <string name="updates_no_answer">GitHub не дав придатної відповіді. Спробуй пізніше.</string>
     <string name="updates_by_itself">Вона встановиться сама, щойно телефон заряджатиметься й матиме Wi-Fi. Розмір завантаження: %1$s.</string>
     <string name="updates_size">Розмір завантаження: %1$s.</string>
-    <string name="updates_install">Установити зараз</string>
+    <string name="updates_install">Установити</string>
     <string name="updates_allow">Дозволити встановлення</string>
     <string name="updates_allow_why">Android один раз попросить на це твій дозвіл.</string>
     <string name="updates_queued">Почнеться, щойно з’явиться інтернет.</string>
@@ -2158,4 +2158,35 @@
     <string name="updates_offer_no">Ні, дякую</string>
     <string name="updates_notice_text">Android ще чекає на твою згоду. Торкнися тут, щоб установити її.</string>
     <string name="find_updates">автоматично нова версія завантажити GitHub дозвіл</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">У тебе %1$s. Розмір завантаження: %2$s.</string>
+    <string name="updates_loading">Завантажується версія %1$s</string>
+    <string name="updates_ready">Готово до встановлення</string>
+    <string name="updates_ready_text">Android для цього закриває застосунок; потім його можна відкрити знову. Твої пісні залишаться такими, як є.</string>
+    <string name="updates_installs">Установлюється версія %1$s</string>
+    <string name="updates_background">Продовжити у фоні</string>
+    <string name="updates_view">Переглянути</string>
+    <string name="updates_tab_new">Нове</string>
+    <string name="updates_tab_changed">Змінено</string>
+    <string name="updates_tab_fixed">Виправлено</string>
+    <string name="news_missed">Що нового за цей час</string>
+    <plurals name="updates_all">
+        <item quantity="one">Переглянути %1$d зміну</item>
+        <item quantity="few">Переглянути всі %1$d зміни</item>
+        <item quantity="many">Переглянути всі %1$d змін</item>
+        <item quantity="other">Переглянути всі %1$d зміни</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">ще приблизно %1$d секунда</item>
+        <item quantity="few">ще приблизно %1$d секунди</item>
+        <item quantity="many">ще приблизно %1$d секунд</item>
+        <item quantity="other">ще приблизно %1$d секунди</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">ще приблизно %1$d хвилина</item>
+        <item quantity="few">ще приблизно %1$d хвилини</item>
+        <item quantity="many">ще приблизно %1$d хвилин</item>
+        <item quantity="other">ще приблизно %1$d хвилини</item>
+    </plurals>
 </resources>

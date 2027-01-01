@@ -41,6 +41,9 @@ import ng.tshia.tiggidytaggidy.shell.leaveout.LeaveOutPage
 import ng.tshia.tiggidytaggidy.shell.leaveout.leaveOutState
 import ng.tshia.tiggidytaggidy.shell.list.Notice
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.news.NEWS_ENTRIES
+import ng.tshia.tiggidytaggidy.shell.news.NewsPanel
+import ng.tshia.tiggidytaggidy.shell.news.NewsWindow
 import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextPage
 import ng.tshia.tiggidytaggidy.shell.owntext.OwnTextPageState
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
@@ -57,9 +60,11 @@ import ng.tshia.tiggidytaggidy.shell.song.OwnLyricsCards
 import ng.tshia.tiggidytaggidy.shell.studio.studioPages
 import ng.tshia.tiggidytaggidy.shell.theme.TextThickness
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import ng.tshia.tiggidytaggidy.shell.update.SHEET_NEWS
 import ng.tshia.tiggidytaggidy.shell.update.UpdateCard
 import ng.tshia.tiggidytaggidy.shell.update.UpdateOffer
 import ng.tshia.tiggidytaggidy.shell.update.UpdateOfferCard
+import ng.tshia.tiggidytaggidy.shell.update.UpdatePanel
 import ng.tshia.tiggidytaggidy.shell.update.UpdateState
 import ng.tshia.tiggidytaggidy.update.UpdateProblem
 import ng.tshia.tiggidytaggidy.update.UpdateWork
@@ -157,11 +162,22 @@ class PagesInEveryLanguageTest {
                                 )
                                 .map { UpdateState(work = it) }
                     for (state in states) {
-                        UpdateCard(state.copy(found = releaseOf("15.1")), {}, {})
+                        UpdateCard(state.copy(found = releaseOf("15.1"))) {}
                     }
                     UpdateOfferCard(UpdateOffer({}, {}))
                 }
             },
+            {
+                Column {
+                    val sheet = UpdateState(found = releaseOf("15.1"), news = SHEET_NEWS)
+                    UpdatePanel(sheet)
+                    UpdatePanel(sheet, all = true)
+                    UpdatePanel(sheet.copy(problem = UpdateProblem.DOWNLOAD, allowed = false))
+                    UpdatePanel(sheet.copy(work = UpdateWork.Downloading(12_000_000, 47_000_000)))
+                    UpdatePanel(sheet.copy(ready = true))
+                }
+            },
+            { NewsPanel(NewsWindow(NEWS_ENTRIES.takeLast(3).reversed(), tick = true)) },
             {
                 val pasted = OwnTextPageState("Papierboote", "Lina Falter", "la\nla", true)
                 OwnTextPage(pasted, onBack = {}, onSave = {}, clipboard = { null })

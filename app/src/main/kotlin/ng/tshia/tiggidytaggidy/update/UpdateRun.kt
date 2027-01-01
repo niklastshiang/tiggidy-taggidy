@@ -17,7 +17,7 @@ import ng.tshia.tiggidytaggidy.models.ProgressThrottle
 
 /** What an update is at now, for the page. */
 sealed interface UpdateWork {
-    /** "Install now" was tapped; the job has not begun (it waits for a network). */
+    /** "Download" or "Install" was tapped; the job has not begun (it waits for a network). */
     data object Queued : UpdateWork
 
     /** [done] of [total] bytes are there. */
@@ -33,11 +33,27 @@ sealed interface UpdateWork {
 /** The update's progress inside the process; null while nothing is at work. */
 class UpdateProgress {
     private val flow = MutableStateFlow<UpdateWork?>(null)
+    private var cancelled = false
 
     val now: StateFlow<UpdateWork?> = flow.asStateFlow()
 
+    /** The owner asked for a job: it is queued from now on. */
+    @Synchronized
+    internal fun begin() {
+        cancelled = false
+        flow.value = UpdateWork.Queued
+    }
+
+    /** "Cancel": nothing is at work, and what the job says while it ends is not shown. */
+    @Synchronized
+    internal fun cancel() {
+        cancelled = true
+        flow.value = null
+    }
+
+    @Synchronized
     internal fun set(work: UpdateWork?) {
-        flow.value = work
+        if (!cancelled) flow.value = work
     }
 
     companion object {
@@ -108,9 +124,10 @@ class UpdateRun(
                     }
                     Looked.NoAnswer -> return laterUnless(attempt)
                 }
-        if (release.number.versionCode == store.leftAlone || !world.allowed()) return Step.OVER
-        // The switch counts to the end: a run the owner turned off installs nothing.
-        val halted = { stopped() || !store.wanted }
+        val alone = release.number.versionCode == store.leftAlone || store.skipped
+        if (alone || !world.allowed()) return Step.OVER
+        // The switch and "Skip" count to the end: a run the owner ended installs nothing.
+        val halted = { stopped() || !store.wanted || store.skipped }
         return bring(release, attempt, halted, {}) { file ->
             handOver(file, release, { halted() || world.busy() }) {
                 // Before the commit: it may end the process, and then nobody notes it any more.
@@ -119,8 +136,29 @@ class UpdateRun(
         }
     }
 
-    /** "Install now": the release that was found, on the owner's word. */
-    fun byOwner(attempt: Int, stopped: () -> Boolean): Step {
+    /** "Download": the release that was found is fetched and checked, and nothing more. */
+    fun download(attempt: Int, stopped: () -> Boolean): Step =
+        onTheOwnersWord(attempt, stopped) { _, _ ->
+            progress.set(null)
+            Step.OVER
+        }
+
+    /** "Install": the release that was found; it is fetched first when it is not here. */
+    fun byOwner(attempt: Int, stopped: () -> Boolean): Step =
+        onTheOwnersWord(attempt, stopped) { release, file ->
+            if (stopped()) return@onTheOwnersWord Step.LATER
+            progress.set(UpdateWork.Installing)
+            handOver(file, release, world.writing) {}
+                .also {
+                    if (it == Step.LATER) progress.set(UpdateWork.WaitsForSong)
+                }
+        }
+
+    private fun onTheOwnersWord(
+        attempt: Int,
+        stopped: () -> Boolean,
+        then: (Release, File) -> Step,
+    ): Step {
         val release = store.found
         if (release == null || !world.allowed()) {
             progress.set(null)
@@ -128,13 +166,7 @@ class UpdateRun(
         }
         store.problem = null
         val step =
-            bring(release, attempt, stopped, progress::set) { file ->
-                progress.set(UpdateWork.Installing)
-                handOver(file, release, world.writing) {}
-                    .also {
-                        if (it == Step.LATER) progress.set(UpdateWork.WaitsForSong)
-                    }
-            }
+            bring(release, attempt, stopped, progress::set) { file -> then(release, file) }
         // It goes on once there is internet again: no number that stands still.
         if (step == Step.LATER && progress.now.value is UpdateWork.Downloading) {
             progress.set(UpdateWork.Queued)
@@ -186,6 +218,7 @@ class UpdateRun(
             return notOurs(release)
         }
         store.problem = null
+        store.ready = true
         return then(file)
     }
 

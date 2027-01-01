@@ -29,6 +29,53 @@ class UpdateLookTest {
         assertEquals(listOf(NEWEST_RELEASE to 0L), github.asked)
     }
 
+    private fun withNews(number: String, text: String = newsOf(number)) {
+        github.newest = releaseOf(number)
+        github.answer =
+            { answerOf(github.newest, more = newsAsset(number, text)).toByteArray() }
+        github.news = { text.toByteArray() }
+    }
+
+    @Test
+    fun theNewsOfANewerReleaseComeAlongOnce() {
+        withNews("14.1")
+        look()
+        assertEquals(newsOf("14.1"), store.news)
+        look()
+        assertEquals("asked for once", 3, github.asked.size)
+        withNews("14.2")
+        look()
+        assertEquals(newsOf("14.2"), store.news)
+        // The installed release tells its news itself.
+        withNews("14.0")
+        look()
+        assertNull(store.news)
+        assertEquals(6, github.asked.size)
+    }
+
+    @Test
+    fun withoutItsNewsTheReleaseIsStillFoundAndTheNextLookAsksAgain() {
+        val cases =
+            mapOf<String, () -> Unit>(
+                "another status" to { github.newsStatus = 404 },
+                "a break" to { github.news = { throw IOException("reset") } },
+                "other bytes" to { github.news = { newsOf("14.9").toByteArray() } },
+                "more bytes" to { github.news = { (newsOf("14.1") + " ").toByteArray() } },
+            )
+        for ((what, set) in cases) {
+            store.forget()
+            withNews("14.1")
+            set()
+            assertEquals(what, Looked.Newer(releaseOf("14.1")), look())
+            assertNull(what, store.news)
+            assertNull(what, store.problem)
+            github.newsStatus = 200
+            withNews("14.1")
+            look()
+            assertEquals(what, newsOf("14.1"), store.news)
+        }
+    }
+
     @Test
     fun theInstalledReleaseAndAnOlderOneAreNoUpdateAndAnEarlierFindGoes() {
         for (number in listOf("14.0", "13.0", "11.0")) {

@@ -72,4 +72,5 @@ private const val MAX_BYTES = 200_000_000L
 /** Above it the version code would pass what Android takes (2,100,000,000). */
 private const val MAX_MAJOR = 2_000_000
 
-private val DIGEST = Regex("sha256:([0-9a-fA-F]{64})")
+/** A SHA-256 as GitHub writes it. */
+internal val DIGEST = Regex("sha256:([0-9a-fA-F]{64})")

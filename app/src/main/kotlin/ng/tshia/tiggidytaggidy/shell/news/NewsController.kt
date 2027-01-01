@@ -6,8 +6,15 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** What the news window shows: the [entries], newest first, and the tick as it stands. */
-data class NewsWindow(val entries: List<NewsEntry>, val tick: Boolean)
+/**
+ * What the news window shows: the [entries], newest first, and the tick as it stands. [missed]: they
+ * are what came since the last time, not the overview of every version.
+ */
+data class NewsWindow(
+    val entries: List<NewsEntry>,
+    val tick: Boolean,
+    val missed: Boolean = true,
+)
 
 /**
  * The highest version code the app was opened with, kept in its own preferences ("news"). Only the
@@ -60,9 +67,11 @@ class NewsController(
         if (decision.show.isNotEmpty()) window.value = NewsWindow(decision.show, wanted())
     }
 
-    /** "What is new" in the settings: the newest entry, whenever; nothing without an entry. */
-    fun openNewest() {
-        newestEntry(entries)?.let { open(it.release) }
+    /** "What is new" in the settings: every version (SPEC-update-sheet 10), whenever. */
+    fun openAll() {
+        if (entries.isEmpty()) return
+        val all = entries.sortedByDescending { it.release }
+        window.value = NewsWindow(all, wanted(), missed = false)
     }
 
     /** What one [release] brought, from the Wrap-Up (SPEC-wrap-up 12). */

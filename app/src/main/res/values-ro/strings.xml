@@ -1764,7 +1764,7 @@
     <string name="news_settings_switch">Noutăți după o actualizare</string>
     <string name="news_settings_switch_sub">O fereastră spune ce e nou într-o versiune, la prima ei deschidere</string>
     <string name="news_settings_open">Ce e nou</string>
-    <string name="news_settings_open_sub">Arată din nou noutățile acestei versiuni</string>
+    <string name="news_settings_open_sub">Arată ce a adus fiecare versiune</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Setări, proaspăt placate.</string>
     <string name="news_9_1_title">Setările ca plăci</string>
@@ -2035,7 +2035,7 @@
     <string name="updates_no_answer">GitHub nu a dat un răspuns utilizabil. Încearcă mai târziu.</string>
     <string name="updates_by_itself">Vine singură imediat ce telefonul se încarcă pe Wi-Fi. Descărcarea are %1$s.</string>
     <string name="updates_size">Descărcarea are %1$s.</string>
-    <string name="updates_install">Instalează acum</string>
+    <string name="updates_install">Instalează</string>
     <string name="updates_allow">Permite instalarea</string>
     <string name="updates_allow_why">Android vrea o dată permisiunea ta pentru asta.</string>
     <string name="updates_queued">Începe imediat ce există internet.</string>
@@ -2051,4 +2051,32 @@
     <string name="updates_offer_no">Nu, mulțumesc</string>
     <string name="updates_notice_text">Android mai vrea acordul tău. Atinge aici ca să o instalezi.</string>
     <string name="find_updates">automat versiune nouă descărcare GitHub permisiune</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Ai %1$s. Descărcarea are %2$s.</string>
+    <string name="updates_loading">Se descarcă versiunea %1$s</string>
+    <string name="updates_ready">Gata de instalare</string>
+    <string name="updates_ready_text">Android închide aplicația pentru asta; apoi o poți deschide din nou. Piesele tale rămân cum sunt.</string>
+    <string name="updates_installs">Se instalează versiunea %1$s</string>
+    <string name="updates_background">Continuă în fundal</string>
+    <string name="updates_view">Vezi</string>
+    <string name="updates_tab_new">Nou</string>
+    <string name="updates_tab_changed">Schimbat</string>
+    <string name="updates_tab_fixed">Reparat</string>
+    <string name="news_missed">Ce ai ratat</string>
+    <plurals name="updates_all">
+        <item quantity="one">Vezi %1$d schimbare</item>
+        <item quantity="few">Vezi toate cele %1$d schimbări</item>
+        <item quantity="other">Vezi toate cele %1$d de schimbări</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">încă aproximativ %1$d secundă</item>
+        <item quantity="few">încă aproximativ %1$d secunde</item>
+        <item quantity="other">încă aproximativ %1$d de secunde</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">încă aproximativ %1$d minut</item>
+        <item quantity="few">încă aproximativ %1$d minute</item>
+        <item quantity="other">încă aproximativ %1$d de minute</item>
+    </plurals>
 </resources>

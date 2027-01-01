@@ -45,7 +45,7 @@ class UpdatesOnAboutTest {
             PageActions(
                 updatesWanted = { done += "wanted $it" },
                 lookForUpdates = { done += "look" },
-                installUpdate = { done += "install" },
+                viewUpdate = { done += "view" },
                 allowUpdates = { done += "allow" },
             )
         compose.setContent {
@@ -68,7 +68,7 @@ class UpdatesOnAboutTest {
         updates = null
         show()
         saysNot("pdates")
-        saysNot("Install now")
+        saysNot("View")
         says("What is new")
     }
 
@@ -99,20 +99,22 @@ class UpdatesOnAboutTest {
     }
 
     @Test
-    fun aFoundVersionHasItsSizeAndIsInstalledOnATap() {
+    fun aFoundVersionHasItsSizeAndOpensItsSheetOnATap() {
         updates = UpdateState(found = found, checkedAt = 1L)
         show()
         says("The download is $size.")
         saysNot("It comes by itself")
-        tap("Install now")
-        assertEquals(listOf("install"), done)
+        tap("View")
+        assertEquals(listOf("view"), done)
         updates = UpdateState(wanted = true, found = found, comesByItself = true)
         says("It comes by itself")
         says(size)
+        updates = UpdateState(found = found, ready = true)
+        says("Ready to install")
     }
 
     @Test
-    fun whileItIsAtWorkThereIsNoSecondButton() {
+    fun whileItIsAtWorkTheCardSaysSoAndStillLeadsToTheSheet() {
         show()
         for ((work, text) in
             listOf(
@@ -123,7 +125,7 @@ class UpdatesOnAboutTest {
             )) {
             updates = UpdateState(found = found, work = work)
             says(text)
-            saysNot("Install now")
+            compose.onNodeWithText("View").assertExists()
         }
     }
 
@@ -139,7 +141,7 @@ class UpdatesOnAboutTest {
             )) {
             updates = UpdateState(found = found, problem = problem)
             says(text)
-            compose.onNodeWithText("Install now").assertExists()
+            compose.onNodeWithText("View").assertExists()
         }
         // An older find stays although GitHub was silent now.
         updates = UpdateState(found = found, problem = UpdateProblem.NO_ANSWER)
@@ -154,9 +156,9 @@ class UpdatesOnAboutTest {
         tap("Allow installing")
         updates = UpdateState(allowed = false, found = found)
         says("Android wants your permission")
-        saysNot("Install now")
-        tap("Allow installing")
-        assertEquals(listOf("allow", "allow"), done)
+        // The sheet has the button then.
+        saysNot("Allow installing")
+        assertEquals(listOf("allow"), done)
         // Nobody wants an update: nothing to allow.
         updates = UpdateState(allowed = false)
         saysNot("Allow installing")
