@@ -34,6 +34,7 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         set(value) = prefs.edit {
             putBoolean(WANTED, value)
             putBoolean(ANSWERED, true)
+            remove(MISSED)
         }
 
     /** Whether the owner answered the card above the songs. */
@@ -87,8 +88,8 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
 
     /** A run by itself found something newer and ended because Android's permission was missing. */
     var missed: Boolean
-        get() = false
-        set(_) = Unit
+        get() = prefs.getBoolean(MISSED, false)
+        set(value) = prefs.edit { putBoolean(MISSED, value) }
 
     /** GitHub answered at [at]: [release] is newer than the app, null: nothing is. */
     fun checked(at: Long, release: Release?) = prefs.edit {
@@ -126,6 +127,7 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         val FOUND = listOf(NUMBER, URL, BYTES, SHA256)
         const val PROBLEM = "problem"
         const val LEFT_ALONE = "left_alone"
+        const val MISSED = "missed"
     }
 }
 

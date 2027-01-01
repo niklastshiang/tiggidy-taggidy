@@ -42,6 +42,12 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
             workManager.cancelUniqueWork(DAILY)
             return
         }
+        daily(ExistingPeriodicWorkPolicy.KEEP)
+    }
+
+    override fun again() = daily(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE)
+
+    private fun daily(whenThere: ExistingPeriodicWorkPolicy) {
         val request =
             PeriodicWorkRequestBuilder<UpdateWorker>(1, TimeUnit.DAYS)
                 .setConstraints(
@@ -53,10 +59,8 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
                 // Time enough for a run over the songs, or for the owner, to come to an end.
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
                 .build()
-        workManager.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
+        workManager.enqueueUniquePeriodicWork(DAILY, whenThere, request)
     }
-
-    override fun again() = follow(true)
 
     override fun now() {
         val request =
@@ -82,6 +86,16 @@ class UpdateScheduler(private val workManager: WorkManager) : UpdateJobs {
         /** The unique name of the owner's job. */
         const val NOW = "updates-now"
     }
+}
+
+/**
+ * A run that ended for want of Android's permission begins anew once the permission is there
+ * (SPEC-auto-update 7). Called wherever the permission is read, because Android does not tell.
+ */
+internal fun catchUpMissed(store: UpdateStore, jobs: UpdateJobs, allowed: () -> Boolean) {
+    if (!store.missed || !store.wanted || !allowed()) return
+    jobs.again()
+    store.missed = false
 }
 
 /** One download writes into the files at a time, and the start clears up between two of them. */
@@ -151,4 +165,5 @@ suspend fun followUpdates(
         }
     }
     jobs.follow(store.wanted)
+    catchUpMissed(store, jobs) { mayInstall(context) }
 }

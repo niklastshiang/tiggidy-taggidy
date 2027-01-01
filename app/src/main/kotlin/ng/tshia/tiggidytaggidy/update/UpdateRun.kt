@@ -108,7 +108,11 @@ class UpdateRun(
                     }
                     Looked.NoAnswer -> return laterUnless(attempt)
                 }
-        if (release.number.versionCode == store.leftAlone || !world.allowed()) return Step.OVER
+        if (release.number.versionCode == store.leftAlone) return Step.OVER
+        if (!world.allowed()) {
+            store.missed = true
+            return Step.OVER
+        }
         // The switch counts to the end: a run the owner turned off installs nothing.
         val halted = { stopped() || !store.wanted }
         return bring(release, attempt, halted, {}) { file ->
