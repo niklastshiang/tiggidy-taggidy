@@ -1488,7 +1488,6 @@
         <item quantity="other">Leggi %1$d righe</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Testo suggerito</string>
-    <string name="song_sugg_lyrics_close">Chiudi</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titolo e artista sembrano scambiati</string>
@@ -1630,7 +1629,6 @@
     <string name="list_accept_progress_title">Scrittura dei suggerimenti · brano %1$d di %2$d</string>
     <string name="list_accept_idle">Si comincia: uno, due, tre…</string>
     <string name="list_accept_cancelling">L’app finisce il brano che sta scrivendo, poi si ferma. Può volerci un momento.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggerimenti accettati</string>
     <string name="list_accept_end_done_none">Non è stato scritto nulla</string>
     <string name="list_accept_end_cancelled">Fermato</string>
@@ -1789,7 +1787,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Novità della versione %1$s</string>
     <string name="news_tick">Avvisami di nuovo dopo il prossimo aggiornamento</string>
-    <string name="news_close">Capito</string>
     <string name="news_settings_switch">Novità dopo un aggiornamento</string>
     <string name="news_settings_switch_sub">Una finestra mostra le novità di una versione alla prima apertura</string>
     <string name="news_settings_open">Cosa c’è di nuovo</string>
@@ -1869,6 +1866,15 @@
     <string name="news_15_0_3_text">Ogni pagina può diventare un’immagine per la tua storia o il tuo feed: tocca “Condividi immagine”. L’app da sola non invia nulla.</string>
     <string name="news_15_0_4_title">Gira che è un piacere</string>
     <string name="news_15_0_4_text">Quando l’app deve pensare un attimo, ora gira un disco. Se trascini i brani verso il basso, lo giri tu.</string>
+    <string name="news_16_0_catcher">L’ultimo aggiornamento a mano</string>
+    <string name="news_16_0_1_title">Aggiornamenti senza toccare nulla</string>
+    <string name="news_16_0_1_text">Attiva “Installa gli aggiornamenti da soli” nelle impostazioni, in “Informazioni”. Le nuove versioni arrivano allora con il Wi-Fi mentre il telefono è in carica, mai mentre usi l’app.</string>
+    <string name="news_16_0_2_title">Non vuoi aspettare?</string>
+    <string name="news_16_0_2_text">“Cerca aggiornamenti ora” ti dice se c’è qualcosa di nuovo, e “Installa ora” lo prende subito.</string>
+    <string name="news_16_0_3_title">Lo sapevi?</string>
+    <string name="news_16_0_3_text">Il tuo Wrap-Up ora ha qualcosa da raccontare sui tuoi generi, sui tuoi BPM e sui tuoi decenni.</string>
+    <string name="news_16_0_4_title">Pulsanti che parlano chiaro</string>
+    <string name="news_16_0_4_text">Ciò che non si può recuperare ora è rosso. E ciò che l’app ti propone risalta.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

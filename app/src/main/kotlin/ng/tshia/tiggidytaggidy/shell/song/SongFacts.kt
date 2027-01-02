@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
@@ -46,17 +46,12 @@ internal fun FactsCard(facts: List<SongFact>, onAssign: (() -> Unit)? = null) {
         for (fact in facts) {
             FactRow(fact)
             if (fact.isOpen && onAssign != null) {
-                Button(
+                AppButton(
+                    stringResource(R.string.assign_title),
                     onAssign,
-                    Modifier.padding(start = 68.dp, end = 18.dp, bottom = 10.dp)
-                        .heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.assign_title),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight(650),
-                    )
-                }
+                    ButtonWeight.LEVEL,
+                    Modifier.padding(start = 68.dp, end = 18.dp, bottom = 10.dp),
+                )
             }
         }
     }

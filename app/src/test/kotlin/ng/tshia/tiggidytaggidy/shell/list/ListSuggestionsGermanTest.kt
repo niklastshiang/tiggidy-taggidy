@@ -197,7 +197,7 @@ class ListSuggestionsGermanTest {
         show(manual().copy(accept = AcceptAllPart(run = run(written = 3), cancelling = true)))
         compose.onNodeWithText("4/10").assertExists()
         compose.onNodeWithText("Vorschläge übernehmen").assertExists()
-        compose.onNodeWithText("Abbrechen").performClick()
+        compose.onNodeWithText("Nach diesem Song anhalten").performClick()
         compose.onNodeWithText("Das kann einen Moment dauern.", substring = true).assertExists()
         assertEquals(listOf("cancel"), taps)
     }
@@ -256,7 +256,7 @@ class ListSuggestionsGermanTest {
             .onNodeWithText("Letzten Lauf rückgängig machen")
             .assertHeightIsAtLeast(48.dp)
             .assertExists()
-        compose.onNodeWithText("OK").assertHeightIsAtLeast(48.dp).assertExists()
+        compose.onNodeWithText("Schließen").assertHeightIsAtLeast(48.dp).assertExists()
         for (end in SongEnd.entries.filter { it != SongEnd.WRITTEN }) {
             assertTrue(end.name, every.getValue(end) == 3)
         }

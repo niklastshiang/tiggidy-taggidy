@@ -1488,7 +1488,6 @@
         <item quantity="other">Citește %1$d de versuri</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Versurile sugerate</string>
-    <string name="song_sugg_lyrics_close">Închide</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titlul și artistul par inversate</string>
@@ -1630,7 +1629,6 @@
     <string name="list_accept_progress_title">Se scriu sugestiile · piesa %1$d din %2$d</string>
     <string name="list_accept_idle">Pornim: un, doi, trei…</string>
     <string name="list_accept_cancelling">Aplicația termină piesa pe care o scrie acum, apoi se oprește. Poate dura puțin.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Sugestii acceptate</string>
     <string name="list_accept_end_done_none">Nu s-a scris nimic</string>
     <string name="list_accept_end_cancelled">Oprită</string>
@@ -1789,7 +1787,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Noutăți în versiunea %1$s</string>
     <string name="news_tick">Anunță-mă din nou după următoarea actualizare</string>
-    <string name="news_close">Am înțeles</string>
     <string name="news_settings_switch">Noutăți după o actualizare</string>
     <string name="news_settings_switch_sub">O fereastră spune ce e nou într-o versiune, la prima ei deschidere</string>
     <string name="news_settings_open">Ce e nou</string>
@@ -1869,6 +1866,15 @@
     <string name="news_15_0_3_text">Fiecare pagină poate fi o imagine pentru story-ul sau fluxul tău: atinge „Distribuie imaginea”. Aplicația nu trimite nimic singură.</string>
     <string name="news_15_0_4_title">Se tot învârte</string>
     <string name="news_15_0_4_text">Când aplicația trebuie să se gândească puțin, se învârte acum un disc. Dacă tragi piesele în jos, îl învârți chiar tu.</string>
+    <string name="news_16_0_catcher">Ultima actualizare făcută de mână</string>
+    <string name="news_16_0_1_title">Actualizări fără să faci nimic</string>
+    <string name="news_16_0_1_text">Pornește „Instalează singură actualizările” în setări, la „Despre aplicație”. Versiunile noi vin atunci pe Wi-Fi cât telefonul se încarcă, niciodată cât folosești aplicația.</string>
+    <string name="news_16_0_2_title">Nu ai răbdare?</string>
+    <string name="news_16_0_2_text">„Caută actualizări acum” îți arată dacă e ceva nou, iar „Instalează acum” îl aduce imediat.</string>
+    <string name="news_16_0_3_title">Știai asta?</string>
+    <string name="news_16_0_3_text">Wrap-Up-ul tău are acum ceva de povestit despre genurile tale, tempoul tău și deceniile tale.</string>
+    <string name="news_16_0_4_title">Butoane care vorbesc clar</string>
+    <string name="news_16_0_4_text">Ce nu se mai poate recupera este acum roșu. Iar ce îți propune aplicația iese în evidență.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

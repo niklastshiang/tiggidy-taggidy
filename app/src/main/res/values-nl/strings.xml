@@ -1408,7 +1408,6 @@
         <item quantity="other">%1$d regels lezen</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Voorgestelde songtekst</string>
-    <string name="song_sugg_lyrics_close">Sluiten</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">titel en artiest lijken verwisseld</string>
@@ -1542,7 +1541,6 @@
     <string name="list_accept_progress_title">Suggesties schrijven · nummer %1$d van %2$d</string>
     <string name="list_accept_idle">We beginnen zo: een, twee, drie…</string>
     <string name="list_accept_cancelling">De app maakt het nummer af dat hij nu schrijft en stopt dan. Dat kan even duren.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggesties geaccepteerd</string>
     <string name="list_accept_end_done_none">Niets geschreven</string>
     <string name="list_accept_end_cancelled">Gestopt</string>
@@ -1682,7 +1680,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Nieuw in versie %1$s</string>
     <string name="news_tick">Laat het me weer weten na de volgende update</string>
-    <string name="news_close">Begrepen</string>
     <string name="news_settings_switch">Nieuws na een update</string>
     <string name="news_settings_switch_sub">Een venster vertelt wat er nieuw is als je een versie voor het eerst opent</string>
     <string name="news_settings_open">Wat is er nieuw</string>
@@ -1762,6 +1759,15 @@
     <string name="news_15_0_3_text">Elke pagina kan een afbeelding worden voor je verhaal of je feed: tik op ‘Afbeelding delen’. De app zelf verstuurt niets.</string>
     <string name="news_15_0_4_title">Lekker rond</string>
     <string name="news_15_0_4_text">Moet de app even nadenken, dan draait er nu een plaat. Trek je je nummers omlaag, dan draai je hem zelf.</string>
+    <string name="news_16_0_catcher">De laatste update met de hand</string>
+    <string name="news_16_0_1_title">Updates zonder jou</string>
+    <string name="news_16_0_1_text">Zet ‘Updates vanzelf installeren’ aan in de instellingen, onder ‘Over’. Nieuwe versies komen dan op wifi terwijl de telefoon oplaadt, nooit terwijl je de app gebruikt.</string>
+    <string name="news_16_0_2_title">Geen geduld?</string>
+    <string name="news_16_0_2_text">‘Nu naar updates zoeken’ laat zien of er iets nieuws is, en ‘Nu installeren’ haalt het meteen.</string>
+    <string name="news_16_0_3_title">Wist je dat?</string>
+    <string name="news_16_0_3_text">Je Wrap-Up heeft nu iets te vertellen over je genres, je tempo en je decennia.</string>
+    <string name="news_16_0_4_title">Knoppen die duidelijk zijn</string>
+    <string name="news_16_0_4_text">Wat je niet terug kunt halen, is nu rood. En wat de app je voorstelt, valt op.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

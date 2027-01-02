@@ -1,13 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,8 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
@@ -26,7 +20,10 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.cleanup.why
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
-import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
 
 /** What the song view offers for a text of the owner's own (SPEC-own-lyrics 1 and 9). */
 class OwnTextOffer(
@@ -78,10 +75,12 @@ internal fun OwnTextPart(state: SongState, offer: OwnTextOffer, beingAligned: Bo
     val line = state.lyrics.line
     if (state.offersPasting) {
         Said(stringResource(R.string.own_text_offer), colors.onPrimaryContainer)
-        MainButton(
+        AppButton(
             stringResource(R.string.own_text_title),
             offer.open,
+            ButtonWeight.PREFERRED,
             Modifier.testTag(SONG_OWN_TEXT),
+            size = ButtonSize.FOOT,
         )
     } else if (line == LyricsLine.OwnWaiting && !beingAligned) {
         Said(stringResource(R.string.own_text_waiting_hint), colors.onPrimaryContainer)
@@ -101,27 +100,22 @@ internal fun OwnTextPart(state: SongState, offer: OwnTextOffer, beingAligned: Bo
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MainButton(
+            AppButton(
                 stringResource(R.string.own_text_change),
                 offer.open,
+                ButtonWeight.PREFERRED,
                 Modifier.fillMaxWidth(),
+                size = ButtonSize.FOOT,
             )
-            OutlinedButton(
+            AppButton(
+                stringResource(R.string.own_text_keep),
                 offer.keep,
-                Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ButtonWeight.LEVEL,
+                Modifier.fillMaxWidth(),
+                size = ButtonSize.FOOT,
                 enabled = !offer.keeping,
-                colors =
-                    ButtonDefaults.outlinedButtonColors(contentColor = colors.onPrimaryContainer),
-                border = BorderStroke(1.dp, colors.onPrimaryContainer),
-            ) {
-                Text(
-                    stringResource(R.string.own_text_keep),
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
-                    fontWeight = FontWeight(650),
-                    textAlign = TextAlign.Center,
-                )
-            }
+                card = CardColours(colors.primaryContainer, colors.onPrimaryContainer),
+            )
         }
     }
 }

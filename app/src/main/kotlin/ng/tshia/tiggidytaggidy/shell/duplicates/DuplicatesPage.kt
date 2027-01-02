@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +47,8 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.KeptPair
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
@@ -230,9 +231,12 @@ private fun KeptRow(kept: KeptSongs, shape: Shape, onAskAgain: () -> Unit) {
         val formats = listed(listOf(kept.a.file.codec.label(), kept.b.file.codec.label()))
         val spoken = stringResource(R.string.duplicates_ask_again_song, title)
         TextAndButton(title, formats) {
-            OutlinedButton(onAskAgain, Modifier.semantics { contentDescription = spoken }) {
-                Text(stringResource(R.string.duplicates_ask_again), fontSize = 15.sp)
-            }
+            AppButton(
+                stringResource(R.string.duplicates_ask_again),
+                onAskAgain,
+                ButtonWeight.LEVEL,
+                Modifier.semantics { contentDescription = spoken },
+            )
         }
     }
 }

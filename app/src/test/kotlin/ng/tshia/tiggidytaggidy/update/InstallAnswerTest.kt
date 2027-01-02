@@ -35,8 +35,13 @@ class InstallAnswerTest {
             { done += "clears" },
         )
 
-    private fun came(status: Int, extra: Intent.() -> Unit = {}) =
-        answer.came(Intent().putExtra(PackageInstaller.EXTRA_STATUS, status).apply(extra))
+    private fun came(status: Int, about: Int = 14_001, extra: Intent.() -> Unit = {}) =
+        answer.came(
+            Intent()
+                .putExtra(PackageInstaller.EXTRA_STATUS, status)
+                .putExtra(InstallAnswer.VERSION, about)
+                .apply(extra),
+        )
 
     @Before
     fun anUpdateWasHandedOver() {
@@ -57,10 +62,10 @@ class InstallAnswerTest {
     fun aQuestionOpensInTheOpenAppAndIsANotificationOtherwise() {
         val asks: Intent.() -> Unit = { putExtra(Intent.EXTRA_INTENT, question) }
         open = true
-        came(PackageInstaller.STATUS_PENDING_USER_ACTION, asks)
+        came(PackageInstaller.STATUS_PENDING_USER_ACTION, extra = asks)
         open = false
         progress.set(UpdateWork.Installing)
-        came(PackageInstaller.STATUS_PENDING_USER_ACTION, asks)
+        came(PackageInstaller.STATUS_PENDING_USER_ACTION, extra = asks)
         assertEquals(listOf("asks ${question.action}", "tells 14.1 ${question.action}"), done)
         assertNull("the button comes back", progress.now.value)
         assertNull(store.problem)
@@ -111,6 +116,26 @@ class InstallAnswerTest {
             assertEquals("$status", 14_001, store.leftAlone)
             assertNull("$status", progress.now.value)
         }
+    }
+
+    /** An old question declined, or an old session dropped, while a newer version is at work. */
+    @Test
+    fun anAnswerAboutAnOlderVersionChangesNothing() {
+        store.checked(2L, releaseOf("14.2"))
+        store.leftAlone = 0
+        for (status in
+            listOf(
+                PackageInstaller.STATUS_PENDING_USER_ACTION,
+                PackageInstaller.STATUS_FAILURE_ABORTED,
+                PackageInstaller.STATUS_FAILURE_STORAGE,
+                PackageInstaller.STATUS_FAILURE,
+            )) {
+            came(status) { putExtra(Intent.EXTRA_INTENT, question) }
+            assertEquals("$status", UpdateWork.Installing, progress.now.value)
+            assertEquals("$status", 0, store.leftAlone)
+            assertNull("$status", store.problem)
+        }
+        assertEquals(emptyList<String>(), done)
     }
 
     @Test

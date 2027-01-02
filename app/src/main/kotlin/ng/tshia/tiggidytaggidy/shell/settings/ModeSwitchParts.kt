@@ -2,15 +2,12 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -25,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllNumbers
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 
 /**
  * The question when the owner switches back to "Just do it" with suggestions waiting
@@ -48,14 +47,14 @@ internal fun ModeQuestionDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         confirmButton = {
-            Button(onClick = onConfirm, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.settings_mode_q_confirm), fontWeight = FontWeight(650))
-            }
+            AppButton(
+                stringResource(R.string.settings_mode_q_confirm),
+                onConfirm,
+                ButtonWeight.PREFERRED,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onCancel, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.list_cancel))
-            }
+            AppButton(stringResource(R.string.list_cancel), onCancel, ButtonWeight.QUIET)
         },
         title = { Text(stringResource(R.string.settings_mode_q_title)) },
         text = {

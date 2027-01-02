@@ -1568,7 +1568,6 @@
         <item quantity="other">Прочитати %1$d рядків</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Запропонований текст</string>
-    <string name="song_sugg_lyrics_close">Закрити</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">схоже, назву й виконавця переплутано</string>
@@ -1718,7 +1717,6 @@
     <string name="list_accept_progress_title">Запис пропозицій · пісня %1$d з %2$d</string>
     <string name="list_accept_idle">Зараз почнемо: раз, два, три…</string>
     <string name="list_accept_cancelling">Застосунок закінчить пісню, яку саме записує, і зупиниться. Це може трохи тривати.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Пропозиції прийнято</string>
     <string name="list_accept_end_done_none">Нічого не записано</string>
     <string name="list_accept_end_cancelled">Зупинено</string>
@@ -1896,7 +1894,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Нове у версії %1$s</string>
     <string name="news_tick">Повідомити знову після наступного оновлення</string>
-    <string name="news_close">Зрозуміло</string>
     <string name="news_settings_switch">Новини після оновлення</string>
     <string name="news_settings_switch_sub">Під час першого відкриття версії вікно розповідає, що в ній нового</string>
     <string name="news_settings_open">Що нового</string>
@@ -1976,6 +1973,15 @@
     <string name="news_15_0_3_text">Кожна сторінка може стати зображенням для твоєї історії чи стрічки: торкнися «Поділитися зображенням». Сам застосунок нічого не надсилає.</string>
     <string name="news_15_0_4_title">Крутиться</string>
     <string name="news_15_0_4_text">Коли застосунку треба трохи подумати, тепер крутиться платівка. Потягни пісні вниз, і крутитимеш її ти.</string>
+    <string name="news_16_0_catcher">Останнє оновлення вручну</string>
+    <string name="news_16_0_1_title">Оновлення без твоєї участі</string>
+    <string name="news_16_0_1_text">Увімкни «Установлювати оновлення самостійно» у налаштуваннях, у розділі «Про застосунок». Тоді нові версії надходитимуть через Wi-Fi під час заряджання, але не тоді, коли ти користуєшся застосунком.</string>
+    <string name="news_16_0_2_title">Не хочеш чекати?</string>
+    <string name="news_16_0_2_text">«Шукати оновлення зараз» покаже, чи є щось нове, а «Установити зараз» одразу його завантажить.</string>
+    <string name="news_16_0_3_title">А ти знаєш?</string>
+    <string name="news_16_0_3_text">Твій Wrap-Up тепер має що розповісти про твої жанри, твій темп і твої десятиліття.</string>
+    <string name="news_16_0_4_title">Кнопки, що говорять прямо</string>
+    <string name="news_16_0_4_text">Те, чого не можна повернути, тепер червоне. А те, що пропонує застосунок, впадає в око.</string>
     <string name="news_8_catcher">Тепер застосунок каже, що робить і що змінив.</string>
     <string name="news_8_1_title">Що робить застосунок</string>
     <string name="news_8_1_text">Картка вгорі списку каже, що робить застосунок і на що чекає, з «оброблено пісень: x з y».</string>
@@ -2216,7 +2222,7 @@
     <string name="updates_section">Оновлення</string>
     <string name="about_news">Новини</string>
     <string name="updates_switch">Установлювати оновлення самостійно</string>
-    <string name="updates_switch_sub">Через Wi-Fi та під час заряджання, ніколи, поки ти користуєшся застосунком</string>
+    <string name="updates_switch_sub">Через Wi-Fi та під час заряджання, але не тоді, коли ти користуєшся застосунком</string>
     <string name="updates_look">Шукати оновлення зараз</string>
     <string name="updates_looking">Пошук на GitHub…</string>
     <string name="updates_never">Ще не шукали</string>

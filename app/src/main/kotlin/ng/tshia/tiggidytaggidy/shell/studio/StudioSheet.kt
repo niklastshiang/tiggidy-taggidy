@@ -4,6 +4,7 @@ import android.net.Uri
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,10 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,9 +51,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
+import kotlinx.coroutines.delay
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.StepState
@@ -60,6 +65,9 @@ import ng.tshia.tiggidytaggidy.shell.list.ProgressCard
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.list.changedWords
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
 import ng.tshia.tiggidytaggidy.shell.parts.asLabel
@@ -99,7 +107,10 @@ fun rememberStudioView(
     return StudioView(
         open && onTop,
         state,
-        onOpen = { open = true },
+        onOpen = {
+            controller.open()
+            open = true
+        },
         onClosed = { open = false },
         onDetails,
     )
@@ -128,6 +139,9 @@ fun StudioSheet(
     taps: StudioTaps,
 ) {
     var then by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val window = LocalWindowInfo.current.containerSize.height
+    val lowest = with(LocalDensity.current) { (window * LOWEST_SHARE).toDp() }
+    val kept = remember { KeptHeight() }
     TiggidySheet(
         onClosed = {
             taps.onClosed()
@@ -139,7 +153,9 @@ fun StudioSheet(
             close()
         }
         Column(
-            Modifier.verticalScroll(rememberScrollState())
+            Modifier.heightIn(min = lowest)
+                .verticalScroll(rememberScrollState())
+                .keeps(kept)
                 .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         ) {
             StudioBody(
@@ -158,6 +174,33 @@ fun StudioSheet(
             )
         }
     }
+}
+
+/**
+ * The sheet's least share of the window: more than the half it opens to, so that a reading that
+ * makes it higher does not send it to another place (SPEC-studio-view 8).
+ */
+private const val LOWEST_SHARE = 0.6f
+
+/**
+ * The greatest height a place has had at its width: with [keeps], what stands below it does not
+ * move when there is less to show (SPEC-studio-view 9).
+ */
+private class KeptHeight {
+    private var width = 0
+    private var height = 0
+
+    fun with(width: Int, height: Int): Int {
+        this.height = if (width == this.width) maxOf(this.height, height) else height
+        this.width = width
+        return this.height
+    }
+}
+
+private fun Modifier.keeps(kept: KeptHeight): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val height = kept.with(constraints.maxWidth, placeable.height)
+    layout(placeable.width, constraints.constrainHeight(height)) { placeable.place(0, 0) }
 }
 
 /** What stands in the view, by the state the card has now (SPEC-studio-view 2 to 6). */
@@ -200,12 +243,15 @@ fun StudioBody(
             val share = StatusCardState.Working(service.done, service.total)
             WorkingBar(share, MaterialTheme.colorScheme.primary)
         }
-        if (atWork) InHand(studio?.work, thumbnails, taps.onSong)
+        if (atWork) {
+            if (studio == null) Reading() else InHand(studio.work, thumbnails, taps.onSong)
+        }
         if (service != null) CancelButton(taps.onCancel)
         if (waits) {
             Missing(waitsForNetwork, waitsForCharger)
         }
         words?.button?.let { WaitButton(it, taps) }
+        if (studio == null && !atWork) Reading()
         Recent(studio?.recent, thumbnails, taps.onSong)
         Details(taps.onDetails)
     }
@@ -263,17 +309,33 @@ private fun Heading(@StringRes text: Int) {
     )
 }
 
+/** The place of what is still read; a reading that takes long shows the record. */
+@Composable
+private fun Reading() {
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LATE_MS)
+        late = true
+    }
+    Box(Modifier.fillMaxWidth().height(320.dp), Alignment.Center) { if (late) TiggidyLoading(null) }
+}
+
+/** From here on a reading is long: a record that only flashes up would be a jump of its own. */
+private const val LATE_MS = 300L
+
 /** The song in hand with its steps, and what comes next. */
 @Composable
-private fun InHand(work: StudioWork?, thumbnails: ThumbnailLoader, onSong: (Uri) -> Unit) {
-    if (work == null) return
+private fun InHand(work: StudioWork, thumbnails: ThumbnailLoader, onSong: (Uri) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val kept = remember { KeptHeight() }
     work.current?.let { now ->
         Column(
             Modifier.padding(top = 6.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(colors.primaryContainer),
+                .background(colors.primaryContainer)
+                .animateContentSize()
+                .keeps(kept),
         ) {
             SongLine(
                 now.song,
@@ -304,16 +366,13 @@ private fun InHand(work: StudioWork?, thumbnails: ThumbnailLoader, onSong: (Uri)
 /** Stops the service, as the button of its card does. */
 @Composable
 private fun CancelButton(onCancel: () -> Unit) {
-    OutlinedButton(
-        onClick = onCancel,
-        Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-        Text(
-            stringResource(R.string.list_cancel),
-            fontSize = 16.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+    AppButton(
+        stringResource(R.string.list_cancel),
+        onCancel,
+        ButtonWeight.LEVEL,
+        Modifier.padding(top = 4.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
+    )
 }
 
 /** The way to the page that says all of it. */
@@ -518,27 +577,23 @@ private fun MissingLine(@DrawableRes sign: Int, name: String, line: String, shap
 /** The card's own button, with the same words. */
 @Composable
 private fun WaitButton(button: StatusButton, taps: StudioTaps) {
-    Button(
-        onClick =
+    AppButton(
+        stringResource(
             when (button) {
-                StatusButton.WORK_NOW -> taps.onWorkNow
-                StatusButton.LOOK_THROUGH -> taps.onLookThrough
-                StatusButton.TRY_AGAIN -> taps.onTryAgain
+                StatusButton.WORK_NOW -> R.string.status_work_now
+                StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
+                StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
             },
-        Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-        Text(
-            stringResource(
-                when (button) {
-                    StatusButton.WORK_NOW -> R.string.status_work_now
-                    StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
-                    StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
-                },
-            ),
-            fontSize = 16.sp,
-            fontWeight = FontWeight(650),
-        )
-    }
+        ),
+        when (button) {
+            StatusButton.WORK_NOW -> taps.onWorkNow
+            StatusButton.LOOK_THROUGH -> taps.onLookThrough
+            StatusButton.TRY_AGAIN -> taps.onTryAgain
+        },
+        ButtonWeight.PREFERRED,
+        Modifier.padding(top = 4.dp).fillMaxWidth(),
+        size = ButtonSize.FOOT,
+    )
 }
 
 /** The songs that were in hand last and what became of them. */
@@ -573,7 +628,7 @@ private fun SongList(
             .clip(segmentedShape(index, rows, outer = 24.dp))
             .background(colors.surfaceContainerHigh)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         songs.forEachIndexed { index, (song, line) ->
             Box(row(index)) {
                 SongLine(song, line, thumbnails, onClick = { onSong(song.uri) }, arrow = arrow)

@@ -4,29 +4,24 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,11 +35,14 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.backup.BackupHead
 import ng.tshia.tiggidytaggidy.backup.RestorePreview
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.parts.title
-import ng.tshia.tiggidytaggidy.shell.settings.LARGE
 import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.StandingHead
@@ -144,13 +142,12 @@ private fun PasswordCard(wrong: Boolean, busy: Boolean, onUnlock: (String) -> Un
             stringResource(R.string.backup_wrong).takeIf { wrong },
             wrong,
         )
-        Button(
+        AppButton(
+            stringResource(R.string.backup_unlock),
             { onUnlock(password.text.toString()) },
-            Tall,
+            ButtonWeight.PREFERRED,
             enabled = !busy && password.text.isNotEmpty(),
-        ) {
-            ButtonText(R.string.backup_unlock)
-        }
+        )
     }
 }
 
@@ -173,7 +170,11 @@ private fun RefusalCard(why: Refusal, busy: Boolean, actions: OpenFileActions) {
     Card(why.title, text) {
         when (why) {
             is Refusal.Newer ->
-                Button(actions.getNewVersion, Tall) { ButtonText(R.string.backup_newer_get) }
+                AppButton(
+                    stringResource(R.string.backup_newer_get),
+                    actions.getNewVersion,
+                    ButtonWeight.PREFERRED,
+                )
             // Android asks again, or the owner has allowed it in the system settings by now.
             Refusal.NoSongs -> OpenButton(R.string.backup_open, busy, actions)
             else -> OpenButton(R.string.backup_open_other, busy, actions)
@@ -183,7 +184,7 @@ private fun RefusalCard(why: Refusal, busy: Boolean, actions: OpenFileActions) {
 
 @Composable
 private fun OpenButton(@StringRes text: Int, busy: Boolean, actions: OpenFileActions) =
-    OutlinedButton(actions.openOther, Tall, enabled = !busy) { ButtonText(text) }
+    AppButton(stringResource(text), actions.openOther, ButtonWeight.LEVEL, enabled = !busy)
 
 @get:StringRes
 private val Refusal.title: Int
@@ -344,40 +345,30 @@ private fun SongRows(file: OpenFile.Shown) {
 }
 
 @Composable
-private fun Feet(busy: Boolean, actions: OpenFileActions) {
-    val cancel =
-        @Composable { foot: Modifier ->
-            OutlinedButton(actions.close, foot, enabled = !busy, contentPadding = Narrow) {
-                ButtonText(R.string.backup_cancel)
-            }
-        }
-    val restore =
-        @Composable { foot: Modifier ->
-            Button(actions.restore, foot, enabled = !busy, contentPadding = Narrow) {
-                ButtonText(R.string.backup_restore)
-            }
-        }
-    // Half the width breaks "Wiederherstellen" in large letters.
-    if (LocalDensity.current.fontScale > LARGE) {
-        Column(
-            Modifier.padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            restore(Modifier.fillMaxWidth().heightIn(min = 48.dp))
-            cancel(Modifier.fillMaxWidth().heightIn(min = 48.dp))
-        }
-    } else {
-        Row(
-            Modifier.padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            cancel(Modifier.weight(1f).heightIn(min = 56.dp))
-            restore(Modifier.weight(1f).heightIn(min = 56.dp))
-        }
-    }
-}
-
-private val Narrow = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+private fun Feet(busy: Boolean, actions: OpenFileActions) =
+    ButtonPair(
+        main = {
+            AppButton(
+                stringResource(R.string.backup_restore),
+                actions.restore,
+                ButtonWeight.PREFERRED,
+                it,
+                size = ButtonSize.FOOT,
+                enabled = !busy,
+            )
+        },
+        other = {
+            AppButton(
+                stringResource(R.string.backup_cancel),
+                actions.close,
+                ButtonWeight.QUIET,
+                it,
+                size = ButtonSize.FOOT,
+                enabled = !busy,
+            )
+        },
+        Modifier.padding(vertical = 12.dp),
+    )
 
 /** The setup's first question: "Been here before?" (picture 3). */
 @Composable
@@ -412,11 +403,22 @@ fun BackupWelcome(
             Said(state)
             Spacer(Modifier.height(16.dp))
         }
-        val wide = Modifier.fillMaxWidth().heightIn(min = 60.dp)
-        Button(onOpen, wide, enabled = !state.busy) { ButtonText(R.string.backup_open) }
+        AppButton(
+            stringResource(R.string.backup_open),
+            onOpen,
+            ButtonWeight.LEVEL,
+            Modifier.fillMaxWidth(),
+            size = ButtonSize.FOOT,
+            enabled = !state.busy,
+        )
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onWithout, wide, enabled = !state.busy) {
-            ButtonText(R.string.backup_welcome_without)
-        }
+        AppButton(
+            stringResource(R.string.backup_welcome_without),
+            onWithout,
+            ButtonWeight.LEVEL,
+            Modifier.fillMaxWidth(),
+            size = ButtonSize.FOOT,
+            enabled = !state.busy,
+        )
     }
 }

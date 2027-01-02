@@ -40,6 +40,8 @@ import ng.tshia.tiggidytaggidy.shell.owner.NotWritten
 import ng.tshia.tiggidytaggidy.shell.owner.NotWrittenWhy
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersResult
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -249,7 +251,11 @@ class ListScreenTest {
         compose.onNodeWithText("Timing lyrics").assertExists()
         compose.onNodeWithText("Angel").assertExists()
         compose.onNodeWithContentDescription("Progress: 33%").assertExists()
-        compose.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).performClick()
+        compose
+            .onNodeWithText("Cancel")
+            .assertWeight(ButtonWeight.LEVEL)
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
         assertEquals(1, cancelled)
     }
 
@@ -940,7 +946,8 @@ class ListScreenTest {
     @Test
     fun startStartsTheRunAndClosesTheDialog() {
         openSync()
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Cancel").assertWeight(ButtonWeight.QUIET)
+        compose.onNodeWithText("Start").assertWeight(ButtonWeight.PREFERRED).performClick()
         assertEquals(1, syncs)
         compose.onAllNodesWithText("Each song takes", substring = true).assertCountEquals(0)
     }
@@ -1044,7 +1051,7 @@ class ListScreenTest {
         assertEquals(0, lastRuns)
         compose.onNodeWithContentDescription("Undo the last run").performClick()
         assertEquals(2, asks)
-        compose.onNodeWithText("Undo").performClick()
+        compose.onNodeWithText("Undo").assertWeight(ButtonWeight.FINAL).performClick()
         assertEquals(1, lastRuns)
         compose.onAllNodesWithText("Undo the last run?").assertCountEquals(0)
     }

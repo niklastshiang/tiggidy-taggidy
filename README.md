@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v15.0"><strong>Your year on record</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v16.0"><strong>The last update by hand</strong></a>
 </p>
 
 <p align="center">
@@ -58,7 +58,8 @@ from there.
 It measures the tempo on the phone and writes the BPM where the file has none.
 
 On 21 June it looks back: the Wrap-Up shows what came to your collection in a year and what the app did for it, page by page, and each
-page can be shared as a picture. The log has an interim result until then. All of it is worked out on the phone.
+page can be shared as a picture. Three of the pages also tell something worth knowing about your genres, your tempo and your decades. The log has
+an interim result until then. All of it is worked out on the phone.
 
 If you switch them on, it also fills the album artist and the disc number, and measures how loud a song is and writes that
 as ReplayGain, so that players that know it play all songs equally loud. The music itself is not changed. All three are off
@@ -196,6 +197,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 16.0 was tried on one phone**, a Pixel 6, on 2027-01-01, in its parts: a build with the updater that called itself 14.9 updated itself to release 15.0 without a question, and songs,
+  settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Then the whole as a second app with a debug build: the update from release 15.0
+  with "What is new", the look for an update right after the permission is given, the view into the studio, the start from a notification while lyrics are timed, and a backup without access to the music. Not tried:
+  "Install now" with the app open, the later try after the app was in use, the run of the next day, TalkBack on "Did you know?" by ear, the buttons of AcoustID, and the start with a large collection.
 - **Release 15.0 was tried on one phone**, a Pixel 6, on 2026-12-31, as a second app with debug builds and songs of our own: the update from release 14.0, the Wrap-Up as an interim result
   and, in a build of its own with a changed clock, on 21 June with its notification, its pictures, the turning record, and a pasted AcoustID key beside a password manager. Not tried: sending a picture into
   another app, TalkBack by ear, what the app says when AcoustID takes or refuses a key, pulling to start away from the charger, and very large collections.
@@ -256,7 +261,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 15.0" below).
+  limits of the check were measured on a PC (see "Known in release 16.0" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -289,19 +294,23 @@ Read this before you install it.
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Covers on COV (browser)" |
 | Hugging Face | the download of the lyrics' alignment model (MMS) | once, after you agree |
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
-| GitHub (this repository) | which release is the newest, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Install now" (from release 16.0 on) |
+| GitHub (this repository) | which release is the newest, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Install now" |
 
 <details>
-<summary><b>Known in release 15.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 16.0</b>: smaller things that are not fixed yet</summary>
 
+- "Install now" waits only for the song that is being written. In a run that writes one song after another Android can end the app in the middle of the next one;
+  that song is put back when the app is opened again.
+- "Install now" says "Starts as soon as there is internet" while it waits for a download the app has begun by itself.
 - When Android folds the Wrap-Up's notification into a group with others of the app, a tap on the group opens the app and not the Wrap-Up.
 - In landscape the lines of the Wrap-Up's page about the app's releases are low, about half as high as a finger needs.
 - The phone can switch its screen off while the Wrap-Up's pages go on by themselves, if it is set to do so after less than about a minute and a half.
 - The record stops for a moment (0.05 to 0.1 seconds) when "Start now" opens after a pull.
 - What the app improved before release 8, and in songs whose undo data was deleted before release 15, is not in the Wrap-Up's count, and the count is not part of a backup.
-- With the largest letters the word for the track number can break in the middle in the song view.
+- With the largest letters the word for the track number can break in the middle in the song view, and so can a long word in the title of a question.
 - On the page "Lyrics" the lines move up when the models' download starts, so "Delete models" can come to lie where the switch was. It asks before it deletes.
 - On a Wi-Fi with a data limit the app says that it looks things up "when Wi-Fi is there"; it means a network without a data limit.
+- In the look into the studio, a song with only one step or none leaves much of its card empty.
 - For a file whose format cannot be measured, Opus say, the look into the studio says "nothing found".
 - "What the marks mean" closes when the look is changed between light and dark, or the size of the letters, while it is open.
 - With the text thickness "Bold" every text is wider: where there is little room, a line can wrap earlier or be cut off.
@@ -361,7 +370,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | What | How much |
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
-| The app | 44 MB |
+| The app | 47 MB |
 | Download on first start | 382 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; on a network without a data limit, or on mobile data too if you switch that on |
 | Memory | 1.2 GB at the most while a song was timed on a Pixel 9 Pro XL (release 10, one song; 2.6 GB with release 9) |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; about 5 minutes for one timed on the phone (4 minutes measured for a song of 3:37 on a Pixel 9 Pro XL; not measured on a Pixel 6) |
@@ -502,6 +511,8 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 16.0:** the app installs its own updates if you turn that on; something worth knowing on three pages of the Wrap-Up; buttons
+  whose look says what they do; the app opens without a white screen while it times lyrics
 - [x] **Release 15.0:** the Wrap-Up, a look back at your collection on 21 June with pictures to share, and an interim result until then; a
   turning record in place of the loading sign
 - [x] **Release 14.0:** lyrics you paste yourself, timed on the phone; a wider search for lyrics; "Start now" with a short dialog; the text

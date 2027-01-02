@@ -4,12 +4,14 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -26,7 +28,12 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
+import ng.tshia.tiggidytaggidy.shell.parts.buttonLook
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
+import ng.tshia.tiggidytaggidy.shell.theme.LightTiggidyColors
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
@@ -88,12 +95,13 @@ class SongTempoTest {
         val layouts = mutableListOf<TextLayoutResult>()
         val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
         val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
-        // Whole: every line ends inside the text's own box, and none is left out below it. (The
-        // paragraph of a button is laid out wider than its text, which counts as overflow.)
+        // Whole: every line fits into the text's own box, and none is left out below it. (The
+        // paragraph of a button is laid out wider than its text, which counts as overflow and moves
+        // a centred line to the right, so the line's width is compared.)
         val one = layouts.single()
         assertFalse(text, one.didOverflowHeight)
         for (line in 0 until one.lineCount) {
-            assertTrue(text, one.getLineRight(line) <= one.size.width)
+            assertTrue(text, one.getLineRight(line) - one.getLineLeft(line) <= one.size.width)
         }
         return layouts.single().lineCount
     }
@@ -219,6 +227,33 @@ class SongTempoTest {
         text("98").assertExists()
         leave()
         assertEquals(listOf(OwnersChoice(bpm = 98u)), kept)
+    }
+
+    @Test
+    fun onTheAmberRowOfAGapTheOfferTakesTheRowsColours() {
+        row = row.copy(bpm = null)
+        recalled = TempoRecalled(Heard.Measured(98.0))
+        show()
+        val amber = CardColours(LightTiggidyColors.gapContainer, LightTiggidyColors.onGapContainer)
+        val expected = buttonLook(ButtonWeight.LEVEL, LightColorScheme, amber).container
+        val pixels = text("Use 98").captureToImage().toPixelMap()
+        // Above the words, inside the round ends.
+        val drawn = pixels[pixels.width / 2, 8]
+        assertEquals(expected.red, drawn.red, 0.01f)
+        assertEquals(expected.green, drawn.green, 0.01f)
+        assertEquals(expected.blue, drawn.blue, 0.01f)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun withLargeLettersTheOfferStandsUnderTheMeasurement() {
+        RuntimeEnvironment.setFontScale(2f)
+        recalled = TempoRecalled(Heard.Measured(198.0))
+        show()
+        assertEquals(1, lines("Gemessen: 198"))
+        val measured = text("Gemessen: 198").getUnclippedBoundsInRoot()
+        val use = text("198 verwenden").getUnclippedBoundsInRoot()
+        assertTrue("$measured, $use", use.top >= measured.bottom)
     }
 
     @Test

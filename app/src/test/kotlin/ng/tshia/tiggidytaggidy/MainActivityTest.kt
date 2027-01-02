@@ -59,7 +59,7 @@ class MainActivityTest {
         // run gets the first one's application in its view models, so preferences cannot be read
         // back here.)
         compose.onNodeWithText("Been here before?").assertExists()
-        compose.onAllNodesWithText("Got it").assertCountEquals(0)
+        compose.onAllNodesWithText("Close").assertCountEquals(0)
         compose.onAllNodesWithText("New in version", substring = true).assertCountEquals(0)
     }
 }

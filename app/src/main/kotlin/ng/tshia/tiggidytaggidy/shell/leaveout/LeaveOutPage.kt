@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.LeftOutSong
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.TextAndButton
@@ -256,9 +257,7 @@ private fun BringBack(spoken: String, onClick: () -> Unit) =
 
 @Composable
 private fun RowButton(text: String, spoken: String, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.semantics { contentDescription = spoken }) {
-        Text(text, fontSize = 15.sp)
-    }
+    AppButton(text, onClick, ButtonWeight.LEVEL, Modifier.semantics { contentDescription = spoken })
 }
 
 /** "Leave out a folder", or "Take in a folder". */

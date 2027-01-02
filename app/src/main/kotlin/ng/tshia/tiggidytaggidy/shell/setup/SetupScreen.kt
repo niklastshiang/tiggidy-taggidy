@@ -14,24 +14,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,7 +37,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +44,10 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.GrantPath
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonPair
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
 import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
@@ -212,45 +211,23 @@ fun SetupStepScreen(
  */
 @Composable
 internal fun StepButtons(action: String, onAction: () -> Unit, onSkip: (() -> Unit)?) {
-    if (LocalDensity.current.fontScale > 1.3f) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            ActionButton(action, onAction, Modifier.fillMaxWidth())
-            onSkip?.let { SkipButton(it) }
-        }
+    val main: @Composable (Modifier) -> Unit = {
+        AppButton(action, onAction, ButtonWeight.PREFERRED, it, size = ButtonSize.FOOT)
+    }
+    if (onSkip == null) {
+        main(Modifier.fillMaxWidth())
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            onSkip?.let {
-                SkipButton(it)
-                Spacer(Modifier.width(8.dp))
-            }
-            ActionButton(action, onAction, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun SkipButton(onSkip: () -> Unit) {
-    TextButton(onClick = onSkip, Modifier.heightIn(min = 56.dp)) {
-        Text(
-            stringResource(R.string.setup_skip),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-@Composable
-private fun ActionButton(action: String, onAction: () -> Unit, modifier: Modifier) {
-    Button(
-        onClick = onAction,
-        modifier.heightIn(min = 64.dp),
-        shape = RoundedCornerShape(32.dp),
-    ) {
-        Text(
-            action,
-            fontSize = 17.sp,
-            fontWeight = FontWeight(650),
-            textAlign = TextAlign.Center,
+        ButtonPair(
+            main,
+            {
+                AppButton(
+                    stringResource(R.string.setup_skip),
+                    onSkip,
+                    ButtonWeight.QUIET,
+                    it,
+                    size = ButtonSize.FOOT,
+                )
+            },
         )
     }
 }
@@ -308,17 +285,13 @@ private fun WriteModeStep(
             }
         }
         Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = onContinue,
-            Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(32.dp),
-        ) {
-            Text(
-                stringResource(R.string.setup_continue),
-                fontSize = 17.sp,
-                fontWeight = FontWeight(650),
-            )
-        }
+        AppButton(
+            stringResource(R.string.setup_continue),
+            onContinue,
+            ButtonWeight.PREFERRED,
+            Modifier.fillMaxWidth(),
+            size = ButtonSize.FOOT,
+        )
     }
 }
 

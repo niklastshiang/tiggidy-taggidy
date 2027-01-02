@@ -161,3 +161,7 @@ Copied from the private design canvas (https://claude.ai/artifact/WJaMAJf5yb61u7
 
 `auto-update.png` for `SPEC-auto-update.md`: the card above the songs, the page "About" with the section "Updates", and the card of a newer version. Approved by
 the owner on 2026-12-31 ("So bauen, für v16"). Every text is a first wording.
+
+## release16/buttons.png
+
+The three weights of a button, today and new, each with a case of the app (`SPEC-buttons.md`). Approved by the owner on 2026-12-31.

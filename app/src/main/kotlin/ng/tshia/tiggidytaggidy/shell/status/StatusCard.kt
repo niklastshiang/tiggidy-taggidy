@@ -5,15 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -37,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.AppButton
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.CardColours
 
 /**
  * The status card's place at the top of the list (SPEC-status 1): [timingCard], the list's progress
@@ -110,33 +109,23 @@ fun StatusCard(
         }
         if (state is StatusCardState.Working) WorkingBar(state, colors.onSecondaryContainer)
         text.button?.let { button ->
-            Button(
-                onClick =
+            AppButton(
+                stringResource(
                     when (button) {
-                        StatusButton.WORK_NOW -> onWorkNow
-                        StatusButton.LOOK_THROUGH -> onLookThrough
-                        StatusButton.TRY_AGAIN -> onTryAgain
+                        StatusButton.WORK_NOW -> R.string.status_work_now
+                        StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
+                        StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
                     },
-                Modifier.heightIn(min = 48.dp).align(Alignment.End),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.onSecondaryContainer,
-                        contentColor = colors.secondaryContainer,
-                    ),
-                contentPadding = PaddingValues(horizontal = 18.dp),
-            ) {
-                Text(
-                    stringResource(
-                        when (button) {
-                            StatusButton.WORK_NOW -> R.string.status_work_now
-                            StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
-                            StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
-                        },
-                    ),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+                ),
+                when (button) {
+                    StatusButton.WORK_NOW -> onWorkNow
+                    StatusButton.LOOK_THROUGH -> onLookThrough
+                    StatusButton.TRY_AGAIN -> onTryAgain
+                },
+                ButtonWeight.PREFERRED,
+                Modifier.align(Alignment.End),
+                card = CardColours(colors.secondaryContainer, colors.onSecondaryContainer),
+            )
         }
     }
 }

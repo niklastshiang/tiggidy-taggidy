@@ -183,9 +183,10 @@ internal fun badgeText(count: Int): String? =
 /**
  * The bar at the bottom of the screens it leads to, drawn over their content (SPEC-settings-tiles 6
  * to 11): [selected] is the place shown, [counts] the numbers on the badges, [onPlace] a tap on
- * another place. [onWork], where given, is the button "Start now" beside it. Only the bar of the
- * screen [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for each tap
- * that is counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
+ * another place. [onWork], where given, is the button "Start now" beside it; with [workToCome] it
+ * is only a picture in its place as long as there is no [onWork]. Only the bar of the screen
+ * [onTop] moves the shared pill. [taps] turns the button's arrows on by a step for each tap that is
+ * counted, [onWorkPlaced] says where it lies (SPEC-lively-look 12).
  */
 @Composable
 fun BoxScope.PlacesBar(
@@ -196,6 +197,7 @@ fun BoxScope.PlacesBar(
     onWork: (() -> Unit)? = null,
     taps: Int = 0,
     onWorkPlaced: (LayoutCoordinates) -> Unit = {},
+    workToCome: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val background = colors.background
@@ -210,7 +212,7 @@ fun BoxScope.PlacesBar(
         },
     )
     val glide = LocalBarGlide.current
-    val works = onWork != null
+    val works = onWork != null || workToCome
     val button = remember(glide) { glide.work(works) }
     val motion = motionAllowed(LocalContext.current)
     LaunchedEffect(works, onTop, motion) {

@@ -1408,7 +1408,6 @@
         <item quantity="other">Read %1$d lines</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Suggested lyrics</string>
-    <string name="song_sugg_lyrics_close">Close</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">title and artist look swapped</string>
@@ -1542,7 +1541,6 @@
     <string name="list_accept_progress_title">Accepting suggestions · song %1$d of %2$d</string>
     <string name="list_accept_idle">Getting ready: one, two, three…</string>
     <string name="list_accept_cancelling">The app finishes the song it is writing, then it stops. That can take a moment.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Suggestions accepted</string>
     <string name="list_accept_end_done_none">Nothing was written</string>
     <string name="list_accept_end_cancelled">Stopped</string>
@@ -1682,7 +1680,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">New in version %1$s</string>
     <string name="news_tick">Tell me again after the next update</string>
-    <string name="news_close">Got it</string>
     <string name="news_settings_switch">News after an update</string>
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
@@ -1762,6 +1759,15 @@
     <string name="news_15_0_3_text">Every page can be a picture for your story or your feed: tap “Share picture”. The app itself sends nothing.</string>
     <string name="news_15_0_4_title">Round and round</string>
     <string name="news_15_0_4_text">When the app has to think for a moment, a record now turns. Pull your songs down, and you turn it yourself.</string>
+    <string name="news_16_0_catcher">The last update by hand</string>
+    <string name="news_16_0_1_title">Updates, hands off</string>
+    <string name="news_16_0_1_text">Turn on “Install updates by themselves” under “About” in the settings. New versions then come on Wi-Fi while the phone charges, never while you use the app.</string>
+    <string name="news_16_0_2_title">Too curious to wait?</string>
+    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and “Install now” gets it at once.</string>
+    <string name="news_16_0_3_title">Did you know?</string>
+    <string name="news_16_0_3_text">Your Wrap-Up now has something to tell about your genres, your tempo and your decades.</string>
+    <string name="news_16_0_4_title">Buttons that speak plainly</string>
+    <string name="news_16_0_4_text">What cannot be brought back is now red. And what the app suggests to you stands out.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

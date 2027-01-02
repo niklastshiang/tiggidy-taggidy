@@ -1488,7 +1488,6 @@
         <item quantity="other">Ler %1$d linhas</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Letra sugerida</string>
-    <string name="song_sugg_lyrics_close">Fechar</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">título e artista parecem trocados</string>
@@ -1630,7 +1629,6 @@
     <string name="list_accept_progress_title">A escrever sugestões · música %1$d de %2$d</string>
     <string name="list_accept_idle">Vai começar: um, dois, três…</string>
     <string name="list_accept_cancelling">A app termina a música que está a escrever e depois para. Pode demorar um pouco.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Sugestões aceites</string>
     <string name="list_accept_end_done_none">Nada escrito</string>
     <string name="list_accept_end_cancelled">Parada</string>
@@ -1789,7 +1787,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Novidades da versão %1$s</string>
     <string name="news_tick">Avisar-me outra vez após a próxima atualização</string>
-    <string name="news_close">Percebido</string>
     <string name="news_settings_switch">Novidades após uma atualização</string>
     <string name="news_settings_switch_sub">Uma janela conta as novidades de uma versão quando a abres pela primeira vez</string>
     <string name="news_settings_open">O que há de novo</string>
@@ -1869,6 +1866,15 @@
     <string name="news_15_0_3_text">Cada página pode ser uma imagem para a tua story ou o teu feed: toca em “Partilhar imagem”. A app, por si, não envia nada.</string>
     <string name="news_15_0_4_title">Sempre a girar</string>
     <string name="news_15_0_4_text">Quando a app tem de pensar um pouco, agora gira um disco. Se puxares as músicas para baixo, és tu que o giras.</string>
+    <string name="news_16_0_catcher">A última atualização à mão</string>
+    <string name="news_16_0_1_title">Atualizações sem mexeres em nada</string>
+    <string name="news_16_0_1_text">Ativa “Instalar as atualizações sozinhas” nas definições, em “Acerca de”. As novas versões chegam então com Wi-Fi enquanto o telemóvel carrega, nunca enquanto usas a app.</string>
+    <string name="news_16_0_2_title">Não queres esperar?</string>
+    <string name="news_16_0_2_text">“Procurar atualizações agora” mostra se há algo novo, e “Instalar agora” vai buscá-lo logo.</string>
+    <string name="news_16_0_3_title">Já sabias?</string>
+    <string name="news_16_0_3_text">O teu Wrap-Up tem agora algo para contar sobre os teus géneros, os teus BPM e as tuas décadas.</string>
+    <string name="news_16_0_4_title">Botões que falam claro</string>
+    <string name="news_16_0_4_text">O que não se pode recuperar é agora vermelho. E o que a app te propõe destaca-se.</string>
     <string name="news_8_catcher">Agora a app diz o que está a fazer e o que alterou.</string>
     <string name="news_8_1_title">O que a app está a fazer</string>
     <string name="news_8_1_text">Um cartão no topo da lista diz o que a app faz e do que está à espera, com “x de y músicas tratadas”.</string>

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.width
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.KeptPair
@@ -25,6 +27,8 @@ import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.list.ThumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -152,7 +156,15 @@ class DuplicatesPagesTest {
         compose.onNodeWithText("Keep only this").performClick()
         compose.onNode(isSelectable() and hasText("Download/file2.mp3")).performClick()
         compose.onNodeWithText("Keep only this").performClick()
-        compose.onNodeWithText("Keep both").performClick()
+        // Both weigh the same: one look, one width (SPEC-buttons 2).
+        val only = compose.onNodeWithText("Keep only this").assertWeight(ButtonWeight.LEVEL)
+        val both = compose.onNodeWithText("Keep both").assertWeight(ButtonWeight.LEVEL)
+        assertEquals(
+            only.getUnclippedBoundsInRoot().width.value,
+            both.getUnclippedBoundsInRoot().width.value,
+            1f,
+        )
+        both.performClick()
         assertEquals(listOf("only 1", "only 2", "all"), taps)
     }
 
@@ -183,7 +195,7 @@ class DuplicatesPagesTest {
         compose.onNodeWithText("Move the MP3 to the trash?").assertExists()
         compose.onNodeWithText("Download/file2.mp3 goes", substring = true).assertExists()
         compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithText("Move to trash").performClick()
+        compose.onNodeWithText("Move to trash").assertWeight(ButtonWeight.PREFERRED).performClick()
         assertEquals(listOf("no", "yes"), taps)
     }
 

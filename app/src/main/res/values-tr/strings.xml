@@ -1408,7 +1408,6 @@
         <item quantity="other">%1$d satırı oku</item>
     </plurals>
     <string name="song_sugg_lyrics_title">Önerilen sözler</string>
-    <string name="song_sugg_lyrics_close">Kapat</string>
     <string name="song_sugg_px">%1$d × %2$d px</string>
     <string name="song_sugg_source_reason">%1$s · %2$s</string>
     <string name="song_sugg_reason_swapped">başlık ile sanatçı yer değiştirmiş görünüyor</string>
@@ -1542,7 +1541,6 @@
     <string name="list_accept_progress_title">Öneriler yazılıyor · şarkı %1$d/%2$d</string>
     <string name="list_accept_idle">Başlıyoruz: bir, iki, üç…</string>
     <string name="list_accept_cancelling">Uygulama şu anda yazdığı şarkıyı bitirip duracak. Bu biraz sürebilir.</string>
-    <string name="list_accept_dismiss">OK</string>
     <string name="list_accept_end_done">Öneriler kabul edildi</string>
     <string name="list_accept_end_done_none">Hiçbir şey yazılmadı</string>
     <string name="list_accept_end_cancelled">Durduruldu</string>
@@ -1682,7 +1680,6 @@
     <!-- What is new, after an update (SPEC-whats-new). Release 7's entry is a DRAFT. -->
     <string name="news_label">Sürüm %1$s yenilikleri</string>
     <string name="news_tick">Sonraki güncellemeden sonra yine haber ver</string>
-    <string name="news_close">Anladım</string>
     <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
     <string name="news_settings_switch_sub">Bir sürümü ilk açtığında bir pencere yenilikleri anlatır</string>
     <string name="news_settings_open">Neler yeni</string>
@@ -1762,6 +1759,15 @@
     <string name="news_15_0_3_text">Her sayfa, hikâyen veya akışın için bir resim olabilir: “Resmi paylaş” düğmesine dokun. Uygulama kendisi hiçbir şey göndermez.</string>
     <string name="news_15_0_4_title">Dönüp duruyor</string>
     <string name="news_15_0_4_text">Uygulamanın biraz düşünmesi gerektiğinde artık bir plak dönüyor. Şarkılarını aşağı çekersen onu sen döndürürsün.</string>
+    <string name="news_16_0_catcher">Elle yapılan son güncelleme</string>
+    <string name="news_16_0_1_title">Sen uğraşmadan güncelleme</string>
+    <string name="news_16_0_1_text">Ayarlarda “Hakkında” altında “Güncellemeleri kendiliğinden yükle” seçeneğini aç. Yeni sürümler o zaman telefon Wi-Fi’da şarj olurken gelir, sen uygulamayı kullanırken asla.</string>
+    <string name="news_16_0_2_title">Beklemek istemiyor musun?</string>
+    <string name="news_16_0_2_text">“Güncellemeleri şimdi ara” yeni bir şey olup olmadığını gösterir, “Şimdi yükle” ise onu hemen getirir.</string>
+    <string name="news_16_0_3_title">Biliyor muydun?</string>
+    <string name="news_16_0_3_text">Wrap-Up’ının artık türlerin, tempon ve on yılların hakkında anlatacak bir şeyi var.</string>
+    <string name="news_16_0_4_title">Açık konuşan düğmeler</string>
+    <string name="news_16_0_4_text">Geri getirilemeyecek olan artık kırmızı. Uygulamanın sana önerdiği ise öne çıkıyor.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>
