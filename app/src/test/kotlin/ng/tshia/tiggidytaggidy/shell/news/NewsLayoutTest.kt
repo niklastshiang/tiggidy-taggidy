@@ -228,4 +228,16 @@ class NewsLayoutTest {
     fun release16WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(sixteen), sixteenLast)
 
     @Test fun release16WholeAtFontScale2() = assertWholeAt(2.0f, listOf(sixteen), sixteenLast)
+
+    private val sixteenOne by lazy { NEWS_ENTRIES.single { it.release == ReleaseNumber(16, 1) } }
+
+    private val sixteenOneLast =
+        "Deinen Zwischenstand gibt es jetzt ab dem 14. Juni, eine Woche vor dem großen Tag. Bis dahin zählt die App still mit."
+
+    @Test
+    fun release16Point1WholeAtTheNormalFontSize() =
+        assertWholeAt(1.0f, listOf(sixteenOne), sixteenOneLast)
+
+    @Test
+    fun release16Point1WholeAtFontScale2() = assertWholeAt(2.0f, listOf(sixteenOne), sixteenOneLast)
 }
