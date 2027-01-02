@@ -31,8 +31,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Draws the news window's panel (the sheet at its full height, on a scrim) in native graphics,
- * light and dark, at font scale 1.0 and 2.0, with one entry, with two (the skipped release below
- * the newest) and with the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
+ * light and dark, at font scale 1.0 and 2.0, with one entry, with all of them (a tab each) and with
+ * the tick out, into `app/build/pictures/app-shell-79/` for the eye (drawing:
  * `docs/drawings/release7/whats-new.html`). The asserts are only that something was drawn.
  */
 abstract class NewsPictures(private val lang: String) {
@@ -73,7 +73,7 @@ abstract class NewsPictures(private val lang: String) {
                                 Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
                                 contentAlignment = Alignment.BottomCenter,
                             ) {
-                                NewsPanel(now.entries, now.tick, onTick = {}, onClose = {})
+                                NewsPanel(NewsWindow(now.entries, now.tick))
                             }
                         }
                     }
@@ -101,8 +101,7 @@ abstract class NewsPictures(private val lang: String) {
     @Test fun oneRelease() = every("one", listOf(seven))
 
     @Test
-    fun twoReleasesTheSkippedOneBelow() =
-        every("two", listOf(seven.copy(release = ReleaseNumber(8, 0)), seven))
+    fun severalReleasesEachWithATab() = every("all", NEWS_ENTRIES.sortedByDescending { it.release })
 
     @Test
     fun releaseEight() =

@@ -3,6 +3,8 @@
 Delta spec to `SPEC-app-shell.md` (*Settings*, *About*, the list's cards) and to ADR 0002 (distribution). Release 16. Status: approved by the owner on 2026-12-31, built, tried in part on the Pixel 6 on 2027-01-01.
 The owner, 2026-12-31: "Bis die App im App-Store ist ein Auto-Updater"; to the drawing (`docs/drawings/release16/auto-update.png`) and the rules below: "So bauen, für v16".
 
+Changed by `SPEC-update-sheet.md` (release 16.1): "Install now" on the card is a sheet with "Download" and "Install" as two steps; a version can be skipped.
+
 ## Objective
 
 Who installed the APK from GitHub by hand gets new releases without looking for them. A store updates its apps itself and forbids or restricts this

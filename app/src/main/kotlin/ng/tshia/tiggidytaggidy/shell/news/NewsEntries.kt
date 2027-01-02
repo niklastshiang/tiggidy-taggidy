@@ -370,11 +370,3 @@ val NEWS_ENTRIES: List<NewsEntry> =
                 ),
         ),
     )
-
-/**
- * The newest of [entries], or null: what "What is new" in the settings shows. A build that is still
- * on its way to a release (its number is bumped at the release) shows that release's entry too.
- */
-fun newestEntry(entries: List<NewsEntry> = NEWS_ENTRIES): NewsEntry? = entries.maxByOrNull {
-    it.release
-}

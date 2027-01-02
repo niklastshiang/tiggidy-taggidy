@@ -1897,7 +1897,7 @@
     <string name="news_settings_switch">Nowości po aktualizacji</string>
     <string name="news_settings_switch_sub">Przy pierwszym otwarciu okno pokazuje, co nowego w danej wersji</string>
     <string name="news_settings_open">Co nowego</string>
-    <string name="news_settings_open_sub">Pokazuje ponownie nowości tej wersji</string>
+    <string name="news_settings_open_sub">Pokazuje, co przyniosła każda wersja</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Ustawienia świeżo wyłożone kafelkami.</string>
     <string name="news_9_1_title">Ustawienia jako kafelki</string>
@@ -1977,7 +1977,7 @@
     <string name="news_16_0_1_title">Aktualizacje bez twojego udziału</string>
     <string name="news_16_0_1_text">Włącz „Instaluj aktualizacje samodzielnie” w ustawieniach, w części „O aplikacji”. Nowe wersje pojawią się wtedy przez Wi-Fi podczas ładowania, nigdy, gdy używasz aplikacji.</string>
     <string name="news_16_0_2_title">Nie chcesz czekać?</string>
-    <string name="news_16_0_2_text">„Szukaj aktualizacji teraz” pokaże, czy jest coś nowego, a „Zainstaluj teraz” od razu to pobierze.</string>
+    <string name="news_16_0_2_text">„Szukaj aktualizacji teraz” pokaże, czy jest coś nowego, i jeśli chcesz, od razu to pobierze.</string>
     <string name="news_16_0_3_title">Czy wiesz?</string>
     <string name="news_16_0_3_text">Twój Wrap-Up ma teraz coś do opowiedzenia o twoich gatunkach, tempie i dekadach.</string>
     <string name="news_16_0_4_title">Przyciski, które mówią wprost</string>
@@ -2231,7 +2231,7 @@
     <string name="updates_no_answer">GitHub nie dał użytecznej odpowiedzi. Spróbuj później.</string>
     <string name="updates_by_itself">Zainstaluje się sama, gdy telefon będzie się ładował i miał Wi-Fi. Rozmiar pobierania: %1$s.</string>
     <string name="updates_size">Rozmiar pobierania: %1$s.</string>
-    <string name="updates_install">Zainstaluj teraz</string>
+    <string name="updates_install">Zainstaluj</string>
     <string name="updates_allow">Zezwól na instalowanie</string>
     <string name="updates_allow_why">Android chce na to raz twojej zgody.</string>
     <string name="updates_queued">Zacznie się, gdy będzie internet.</string>
@@ -2247,4 +2247,35 @@
     <string name="updates_offer_no">Nie, dziękuję</string>
     <string name="updates_notice_text">Android chce jeszcze twojej zgody. Dotknij tutaj, aby ją zainstalować.</string>
     <string name="find_updates">automatycznie nowa wersja pobierz GitHub zgoda</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Masz wersję %1$s. Rozmiar pobierania: %2$s.</string>
+    <string name="updates_loading">Trwa pobieranie wersji %1$s</string>
+    <string name="updates_ready">Gotowa do zainstalowania</string>
+    <string name="updates_ready_text">Android zamyka w tym celu aplikację; potem możesz ją znów otworzyć. Twoje utwory pozostaną bez zmian.</string>
+    <string name="updates_installs">Trwa instalowanie wersji %1$s</string>
+    <string name="updates_background">Kontynuuj w tle</string>
+    <string name="updates_view">Zobacz</string>
+    <string name="updates_tab_new">Nowe</string>
+    <string name="updates_tab_changed">Zmienione</string>
+    <string name="updates_tab_fixed">Naprawione</string>
+    <string name="news_missed">Co cię ominęło</string>
+    <plurals name="updates_all">
+        <item quantity="one">Zobacz %1$d zmianę</item>
+        <item quantity="few">Zobacz wszystkie %1$d zmiany</item>
+        <item quantity="many">Zobacz wszystkie %1$d zmian</item>
+        <item quantity="other">Zobacz wszystkie %1$d zmiany</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">jeszcze około %1$d sekundy</item>
+        <item quantity="few">jeszcze około %1$d sekund</item>
+        <item quantity="many">jeszcze około %1$d sekund</item>
+        <item quantity="other">jeszcze około %1$d sekundy</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">jeszcze około %1$d minuty</item>
+        <item quantity="few">jeszcze około %1$d minut</item>
+        <item quantity="many">jeszcze około %1$d minut</item>
+        <item quantity="other">jeszcze około %1$d minuty</item>
+    </plurals>
 </resources>

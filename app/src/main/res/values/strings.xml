@@ -1683,7 +1683,7 @@
     <string name="news_settings_switch">News after an update</string>
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
-    <string name="news_settings_open_sub">Shows the news of this version again</string>
+    <string name="news_settings_open_sub">Shows what each version brought</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Settings, freshly tiled.</string>
     <string name="news_9_1_title">Settings as tiles</string>
@@ -1763,7 +1763,7 @@
     <string name="news_16_0_1_title">Updates, hands off</string>
     <string name="news_16_0_1_text">Turn on “Install updates by themselves” under “About” in the settings. New versions then come on Wi-Fi while the phone charges, never while you use the app.</string>
     <string name="news_16_0_2_title">Too curious to wait?</string>
-    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and “Install now” gets it at once.</string>
+    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and gets it at once if you like.</string>
     <string name="news_16_0_3_title">Did you know?</string>
     <string name="news_16_0_3_text">Your Wrap-Up now has something to tell about your genres, your tempo and your decades.</string>
     <string name="news_16_0_4_title">Buttons that speak plainly</string>
@@ -2007,7 +2007,7 @@
     <string name="updates_no_answer">GitHub gave no usable answer. Try again later.</string>
     <string name="updates_by_itself">It comes by itself as soon as the phone charges on Wi-Fi. The download is %1$s.</string>
     <string name="updates_size">The download is %1$s.</string>
-    <string name="updates_install">Install now</string>
+    <string name="updates_install">Install</string>
     <string name="updates_allow">Allow installing</string>
     <string name="updates_allow_why">Android wants your permission for this once.</string>
     <string name="updates_queued">Starts as soon as there is internet.</string>
@@ -2023,4 +2023,29 @@
     <string name="updates_offer_no">No thanks</string>
     <string name="updates_notice_text">Android still wants your okay. Tap here to install it.</string>
     <string name="find_updates">automatic new version download GitHub permission</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">You have %1$s. The download is %2$s.</string>
+    <string name="updates_loading">Version %1$s is downloading</string>
+    <string name="updates_ready">Ready to install</string>
+    <string name="updates_ready_text">Android closes the app for this; you can open it again afterwards. Your songs stay as they are.</string>
+    <string name="updates_installs">Version %1$s is being installed</string>
+    <string name="updates_background">Keep going in the background</string>
+    <string name="updates_view">View</string>
+    <string name="updates_tab_new">New</string>
+    <string name="updates_tab_changed">Changed</string>
+    <string name="updates_tab_fixed">Fixed</string>
+    <string name="news_missed">What you missed</string>
+    <plurals name="updates_all">
+        <item quantity="one">View %1$d change</item>
+        <item quantity="other">View all %1$d changes</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">about %1$d second left</item>
+        <item quantity="other">about %1$d seconds left</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">about %1$d minute left</item>
+        <item quantity="other">about %1$d minutes left</item>
+    </plurals>
 </resources>

@@ -25,7 +25,9 @@ enum class UpdateProblem {
 
 /**
  * What the app remembers of its updates, in preferences of its own (SPEC-auto-update 1, 2, 6, 11):
- * they are in no backup. [current] is the version code of the app that runs.
+ * they are in no backup. What is kept about one version ([news], [ready], [shown], [skipped],
+ * [waited]) goes with it (SPEC-update-sheet, "State"). [current] is the version code of the app
+ * that runs.
  */
 class UpdateStore(internal val prefs: SharedPreferences, private val current: Int) {
     /** The switch "Install updates by themselves"; turning it is an answer to the card too. */
@@ -91,9 +93,35 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         get() = prefs.getBoolean(MISSED, false)
         set(value) = prefs.edit { putBoolean(MISSED, value) }
 
+    /** The text of the news file of [found]; null: there is none, or it did not come yet. */
+    var news: String?
+        get() = prefs.getString(NEWS, null)
+        set(value) = prefs.edit { putString(NEWS, value) }
+
+    /** The APK of [found] lies here and has passed every check. */
+    var ready: Boolean
+        get() = prefs.getBoolean(READY, false)
+        set(value) = prefs.edit { putBoolean(READY, value) }
+
+    /** The sheet of [found] was open once, so it does not open by itself any more. */
+    var shown: Boolean
+        get() = prefs.getBoolean(SHOWN, false)
+        set(value) = prefs.edit { putBoolean(SHOWN, value) }
+
+    /** "Skip": [found] is not installed by itself and its sheet does not open by itself. */
+    var skipped: Boolean
+        get() = prefs.getBoolean(SKIPPED, false)
+        set(value) = prefs.edit { putBoolean(SKIPPED, value) }
+
+    /** The owner's download was begun, and the sheet has not said yet how it ended. */
+    var waited: Boolean
+        get() = prefs.getBoolean(WAITED, false)
+        set(value) = prefs.edit { putBoolean(WAITED, value) }
+
     /** GitHub answered at [at]: [release] is newer than the app, null: nothing is. */
     fun checked(at: Long, release: Release?) = prefs.edit {
         putLong(CHECKED, at)
+        if (release != found) OF_FOUND.forEach(::remove)
         if (release == null) {
             FOUND.forEach(::remove)
         } else {
@@ -106,13 +134,14 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
 
     /** An update is installed or gone: what was found and what went wrong with it is forgotten. */
     fun forget() = prefs.edit {
-        FOUND.forEach(::remove)
+        (FOUND + OF_FOUND).forEach(::remove)
         remove(PROBLEM)
         remove(LEFT_ALONE)
     }
 
     /** What the downloads left here (`ModelStore`'s failures) goes with their files. */
     internal fun forgetDownloads() = prefs.edit {
+        remove(READY)
         prefs.all.keys.filter { it.startsWith("failure.") }.forEach(::remove)
     }
 
@@ -125,6 +154,12 @@ class UpdateStore(internal val prefs: SharedPreferences, private val current: In
         const val BYTES = "found.bytes"
         const val SHA256 = "found.sha256"
         val FOUND = listOf(NUMBER, URL, BYTES, SHA256)
+        const val NEWS = "found.news"
+        const val READY = "found.ready"
+        const val SHOWN = "found.shown"
+        const val SKIPPED = "found.skipped"
+        const val WAITED = "found.waited"
+        val OF_FOUND = listOf(NEWS, READY, SHOWN, SKIPPED, WAITED)
         const val PROBLEM = "problem"
         const val LEFT_ALONE = "left_alone"
         const val MISSED = "missed"

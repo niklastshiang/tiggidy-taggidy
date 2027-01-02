@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -26,11 +28,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The window in German on a small screen (320 dp wide, 568 dp high) at font scale 2.0, with two
- * releases in it: whatever the font size, no word is cut at the side, the last point of the last
- * entry can be scrolled to and lays out whole, and the tick and the button stay on the screen (they
- * sit under the scroll). Native graphics, because the default mode measures text without real glyph
- * widths (lesson, 2026-12-03).
+ * The window in German on a small screen (320 dp wide, 568 dp high) at font scale 2.0, with a tab
+ * for each of two releases: whatever the font size, no word is cut at the side, the last point of
+ * the newest entry can be scrolled to and lays out whole, and the tick and the button stay on the
+ * screen (they sit under the scroll). Native graphics, because the default mode measures text
+ * without real glyph widths (lesson, 2026-12-03).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -42,6 +44,9 @@ class NewsLayoutTest {
     private val lastText =
         "GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich."
 
+    private val scrollsDown =
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
     private fun show(
         fontScale: Float,
         entries: List<NewsEntry> = listOf(seven.copy(release = ReleaseNumber(8, 0)), seven),
@@ -50,7 +55,7 @@ class NewsLayoutTest {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                    NewsPanel(entries, tick = true, onTick = {}, onClose = {})
+                    NewsPanel(NewsWindow(entries, tick = true))
                 }
             }
         }
@@ -75,7 +80,10 @@ class NewsLayoutTest {
             button.bottom <= screen.heightPixels && button.top >= 0f,
         )
         assertTrue("tick above the button: $tick, $button", tick.bottom <= button.top)
-        compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) {
+        // The tabs scroll too, sideways.
+        compose.onNode(hasScrollAction() and scrollsDown).performSemanticsAction(
+            SemanticsActions.ScrollBy,
+        ) {
             assertTrue(it(0f, 1_000_000f))
         }
         compose.waitForIdle()
@@ -129,8 +137,8 @@ class NewsLayoutTest {
     @Test fun release8WholeAtFontScale2() = assertWholeAt(2.0f, listOf(eight), eightLast)
 
     @Test
-    fun release8WithRelease7BelowItWholeAtFontScale2() =
-        assertWholeAt(2.0f, listOf(eight, seven), lastText)
+    fun release8WithATabForRelease7WholeAtFontScale2() =
+        assertWholeAt(2.0f, listOf(eight, seven), eightLast)
 
     private val nine = NEWS_ENTRIES.single { it.release == ReleaseNumber(9, 0) }
 

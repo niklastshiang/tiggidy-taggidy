@@ -5,6 +5,7 @@
     python3 scripts/release.py sign <unsigned> <signed>     signs with the key from the environment
     python3 scripts/release.py apk <apk> <number>           is this the owner's release <number>?
     python3 scripts/release.py notes <tag> <file>           prints the title, writes the notes
+    python3 scripts/release.py news <tag> <file>            writes the news the app reads (ADR 0016)
 
 `sign` reads SIGNING_KEYSTORE (the PKCS12 file in base64) and SIGNING_PASSWORD. `apk` compares with
 the owner's certificate, or with `--certificate <sha-256>` in the workflow's trial on a pull request.
@@ -14,11 +15,13 @@ Exit 0: yes, done. 1: no, with the reasons. 2: called wrongly.
 import argparse
 import base64
 import binascii
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,9 +83,9 @@ def title(tag: str, root: Path = ROOT) -> str:
     return subject
 
 
-def notes(tag: str, root: Path = ROOT) -> str:
-    """The release notes without the comment at the top of their file."""
-    path = f"tasks/release-{release_number(tag)}-notes.md"
+def notes(tag: str, root: Path = ROOT, language: str = "") -> str:
+    """The release notes without the comment at the top of their file; [language] is ".de" or none."""
+    path = f"tasks/release-{release_number(tag)}-notes{language}.md"
     file = root / path
     if not file.is_file():
         raise Refused(f"{path} is missing")
@@ -96,15 +99,81 @@ def notes(tag: str, root: Path = ROOT) -> str:
     return body.strip() + "\n"
 
 
+# The sections of the notes that the app shows, by their heading in each language.
+SECTIONS = {
+    "en": {"New": "new", "Changed": "changed", "Fixed": "fixed"},
+    "de": {"Neu": "new", "Geändert": "changed", "Behoben": "fixed"},
+}
+_POINT = re.compile(r"\*\*(.+?)\*\*\s*(.*)", re.DOTALL)
+_MARKS = re.compile(r"\[([^\]]+)\]\([^)]*\)|\*\*([^*]+)\*\*|`([^`]+)`")
+
+
+def plain(text: str) -> str:
+    """Markdown as the app shows it: links, bold and code without their marks, in one line."""
+    return " ".join(_MARKS.sub(lambda m: m[1] or m[2] or m[3], text).split())
+
+
+def changes(text: str, language: str, path: str) -> dict[str, list[dict[str, str]]]:
+    """The points of New, Changed and Fixed in the notes [text]: a title in bold and what follows."""
+    found: dict[str, list[dict[str, str]]] = {"new": [], "changed": [], "fixed": []}
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        heading, _, body = part.partition("\n")
+        kind = SECTIONS[language].get(heading.strip())
+        if kind is None:
+            continue
+        for item in re.split(r"^- ", body, flags=re.MULTILINE)[1:]:
+            match = _POINT.match(item)
+            if not match:
+                raise Refused(f"{path}: a point of '{heading}' has no title in bold: {item[:60]!r}")
+            found[kind].append({"title": plain(match[1]).rstrip(":,"), "text": plain(match[2])})
+    return found
+
+
+def points(number: str, root: Path) -> dict[str, list[dict[str, str]]]:
+    """The points of the news window in every language the app has."""
+    name = re.compile(rf"news_{number.replace('.', '_')}_(\d+)_(title|text)")
+    found = {}
+    for file in sorted((root / "app/src/main/res").glob("values*/strings.xml")):
+        language = file.parent.name.removeprefix("values").removeprefix("-") or "en"
+        texts: dict[int, dict[str, str]] = {}
+        for string in ElementTree.parse(file).getroot().iter("string"):
+            if match := name.fullmatch(string.get("name", "")):
+                # The escapes of a string resource: \' \" \n \@ \?
+                text = re.sub(r"\\(.)", lambda m: " " if m[1] == "n" else m[1], "".join(string.itertext()))
+                texts.setdefault(int(match[1]), {})[match[2]] = " ".join(text.split())
+        found[language] = [{"title": p["title"], "text": p["text"]} for _, p in sorted(texts.items())]
+        if not found[language]:
+            raise Refused(f"{file.relative_to(root)} has no news of release {number}")
+    if "en" not in found:
+        raise Refused("the app has no English texts")
+    return found
+
+
+def news(tag: str, root: Path = ROOT) -> str:
+    """What the installed app shows of this release before it is installed (SPEC-update-sheet)."""
+    number = release_number(tag)
+    lists = {}
+    for language, suffix in (("en", ""), ("de", ".de")):
+        path = f"tasks/release-{number}-notes{suffix}.md"
+        lists[language] = changes(notes(tag, root, suffix), language, path)
+    counts = [[len(of) for of in lists[language].values()] for language in ("en", "de")]
+    if counts[0] != counts[1]:
+        raise Refused(f"the notes have {counts[0]} new, changed and fixed points, the German ones {counts[1]}")
+    if not any(counts[0]):
+        raise Refused(f"the notes of {number} have no point under New, Changed or Fixed")
+    content = {"format": 1, "number": number, "points": points(number, root), "changes": lists}
+    return json.dumps(content, ensure_ascii=False, indent=1) + "\n"
+
+
 def check_tag(tag: str, root: Path = ROOT) -> None:
-    """The tag, the number in the code, the title and the notes fit, and the commit is on main."""
+    """The tag, the number in the code, the title, the notes and the news fit, and it is on main."""
     number = release_number(tag)
     version = _VERSION.search((root / "gradle.properties").read_text(encoding="utf-8"))
     if not version or version[1] != number:
         found = version[1] if version else "missing"
         raise Refused(f"the tag is {tag}, but tiggidy.version is {found}")
     title(tag, root)
-    notes(tag, root)
+    news(tag, root)
     commit = run("git", "rev-parse", f"refs/tags/{tag}^{{commit}}", cwd=root).strip()
     on_main = run("git", "rev-list", "origin/main", cwd=root).split()
     if commit not in on_main:
@@ -193,6 +262,9 @@ def main(arguments: list[str]) -> int:
     step = steps.add_parser("notes")
     step.add_argument("tag")
     step.add_argument("file", type=Path)
+    step = steps.add_parser("news")
+    step.add_argument("tag")
+    step.add_argument("file", type=Path)
     given = parser.parse_args(arguments)
     try:
         if given.step == "tag":
@@ -201,6 +273,8 @@ def main(arguments: list[str]) -> int:
             sign(given.unsigned, given.signed)
         elif given.step == "apk":
             check_apk(given.apk, given.number, given.certificate)
+        elif given.step == "news":
+            given.file.write_text(news(given.tag), encoding="utf-8")
         else:
             given.file.write_text(notes(given.tag), encoding="utf-8")
             print(title(given.tag))

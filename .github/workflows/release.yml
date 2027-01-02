@@ -133,13 +133,15 @@ jobs:
         run: |
           apk="tiggidy-taggidy-${GITHUB_REF_NAME#v}.apk"
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          news="news-${GITHUB_REF_NAME#v}.json" # the app reads it under this name (ADR 0016)
+          python3 scripts/release.py news "$GITHUB_REF_NAME" "$news"
           title=$(python3 scripts/release.py notes "$GITHUB_REF_NAME" "$RUNNER_TEMP/notes.md")
           draft=$(gh release list --limit 100 --json tagName,isDraft \
             --jq ".[] | select(.tagName == \"$GITHUB_REF_NAME\") | .isDraft")
           case "$draft" in
-            "") gh release create "$GITHUB_REF_NAME" "$apk" --draft --verify-tag \
+            "") gh release create "$GITHUB_REF_NAME" "$apk" "$news" --draft --verify-tag \
                   --title "$title" --notes-file "$RUNNER_TEMP/notes.md" ;;
-            true) gh release upload "$GITHUB_REF_NAME" "$apk" --clobber ;; # run again: the text stays
+            true) gh release upload "$GITHUB_REF_NAME" "$apk" "$news" --clobber ;; # run again: the text stays
             *) echo "::error::$GITHUB_REF_NAME is already published"; exit 1 ;;
           esac
           echo "The draft of **$title** waits: https://github.com/$GITHUB_REPOSITORY/releases" \

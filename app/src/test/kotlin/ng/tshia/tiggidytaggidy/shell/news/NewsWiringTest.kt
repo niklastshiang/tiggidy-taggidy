@@ -68,11 +68,11 @@ class NewsWiringTest {
         setupStore(context).finished = true
         settingsStore(context).newsWanted = false
         val news = newsController(context)
-        news.openNewest()
+        news.openAll()
         assertFalse(news.shown.value!!.tick)
         news.close(true)
         assertTrue(settingsStore(context).newsWanted)
-        news.openNewest()
+        news.openAll()
         assertTrue(news.shown.value!!.tick)
         news.close(false)
         assertFalse(settingsStore(context).newsWanted)

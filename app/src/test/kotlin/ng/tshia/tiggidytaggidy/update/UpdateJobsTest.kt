@@ -64,9 +64,16 @@ class UpdateJobsTest {
             { 1L },
         )
 
-    private fun worker(byOwner: Boolean, run: UpdateRun = run(), attempt: Int = 0) =
+    private fun worker(
+        byOwner: Boolean,
+        run: UpdateRun = run(),
+        attempt: Int = 0,
+        installs: Boolean = true,
+    ) =
         TestListenableWorkerBuilder<UpdateWorker>(app)
-            .setInputData(workDataOf(UpdateWorker.BY_OWNER to byOwner))
+            .setInputData(
+                workDataOf(UpdateWorker.BY_OWNER to byOwner, UpdateWorker.INSTALLS to installs),
+            )
             .setRunAttemptCount(attempt)
             .setWorkerFactory(
                 object : WorkerFactory() {
@@ -113,8 +120,8 @@ class UpdateJobsTest {
     }
 
     @Test
-    fun installNowTakesAnyNetworkAndNeedsNoCharger() {
-        jobs.now()
+    fun aDownloadTakesAnyNetworkAndNeedsNoCharger() {
+        jobs.download()
         val job = jobsOf(UpdateScheduler.NOW).single()
         assertEquals(NetworkType.CONNECTED, job.constraints.requiredNetworkType)
         assertFalse(job.constraints.requiresCharging())
@@ -122,10 +129,41 @@ class UpdateJobsTest {
     }
 
     @Test
+    fun aFileThatIsHereIsInstalledWithoutANetwork() {
+        fun network() =
+            jobsOf(UpdateScheduler.NOW)
+                .single { !it.state.isFinished }
+                .constraints
+                .requiredNetworkType
+        jobs.install(here = true)
+        assertEquals(NetworkType.NOT_REQUIRED, network())
+        jobs.install(here = false)
+        assertEquals(NetworkType.CONNECTED, network())
+    }
+
+    @Test
     fun aSecondTapBeginsAnewAndNoSecondJobStays() {
-        jobs.now()
-        jobs.now()
+        jobs.download()
+        jobs.download()
         assertEquals(1, jobsOf(UpdateScheduler.NOW).count { !it.state.isFinished })
+    }
+
+    @Test
+    fun cancelEndsTheJobOfTheOwnerAndNotTheDailyOne() {
+        jobs.follow(true)
+        jobs.download()
+        jobs.stop()
+        assertEquals(0, jobsOf(UpdateScheduler.NOW).count { !it.state.isFinished })
+        assertEquals(1, daily().size)
+    }
+
+    @Test
+    fun theDownloadOfTheOwnerInstallsNothing() = runBlocking {
+        store.checked(1L, releaseOf("14.1"))
+        val job = worker(byOwner = true, installs = false)
+        assertEquals(ListenableWorker.Result.success(), job.doWork())
+        assertTrue(store.ready)
+        assertEquals(0, installer.committed)
     }
 
     @Test

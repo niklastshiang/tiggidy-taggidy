@@ -162,7 +162,7 @@ fun SettingsRoute(
             updatesWanted =
                 updateSwitch(context, updateState?.allowed != false) { updates?.setWanted(it) },
             lookForUpdates = { updates?.look() },
-            installUpdate = { updates?.install() },
+            viewUpdate = { updates?.open() },
             allowUpdates = { openInstallPermission(context) },
         )
     val search = controller.search

@@ -1790,7 +1790,7 @@
     <string name="news_settings_switch">Novedades tras una actualización</string>
     <string name="news_settings_switch_sub">Una ventana cuenta las novedades de una versión la primera vez que la abres</string>
     <string name="news_settings_open">Qué hay de nuevo</string>
-    <string name="news_settings_open_sub">Muestra otra vez las novedades de esta versión</string>
+    <string name="news_settings_open_sub">Muestra lo que trajo cada versión</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Los ajustes, recién alicatados.</string>
     <string name="news_9_1_title">Ajustes en mosaicos</string>
@@ -1870,7 +1870,7 @@
     <string name="news_16_0_1_title">Actualizaciones sin tocar nada</string>
     <string name="news_16_0_1_text">Activa «Instalar las actualizaciones automáticamente» en los ajustes, en «Acerca de». Las versiones nuevas llegan entonces con wifi mientras el teléfono se carga, nunca mientras usas la app.</string>
     <string name="news_16_0_2_title">¿No puedes esperar?</string>
-    <string name="news_16_0_2_text">«Buscar actualizaciones ahora» te dice si hay algo nuevo, e «Instalar ahora» lo trae enseguida.</string>
+    <string name="news_16_0_2_text">«Buscar actualizaciones ahora» te dice si hay algo nuevo y, si quieres, lo trae enseguida.</string>
     <string name="news_16_0_3_title">¿Lo sabías?</string>
     <string name="news_16_0_3_text">Tu Wrap-Up ahora tiene algo que contarte sobre tus géneros, tu tempo y tus décadas.</string>
     <string name="news_16_0_4_title">Botones que hablan claro</string>
@@ -2119,7 +2119,7 @@
     <string name="updates_no_answer">GitHub no ha dado una respuesta útil. Inténtalo más tarde.</string>
     <string name="updates_by_itself">Llega sola en cuanto el teléfono se cargue con wifi. La descarga ocupa %1$s.</string>
     <string name="updates_size">La descarga ocupa %1$s.</string>
-    <string name="updates_install">Instalar ahora</string>
+    <string name="updates_install">Instalar</string>
     <string name="updates_allow">Permitir la instalación</string>
     <string name="updates_allow_why">Android pide tu permiso para esto una vez.</string>
     <string name="updates_queued">Empieza en cuanto haya internet.</string>
@@ -2135,4 +2135,32 @@
     <string name="updates_offer_no">No, gracias</string>
     <string name="updates_notice_text">Android aún quiere tu visto bueno. Toca aquí para instalarla.</string>
     <string name="find_updates">automático nueva versión descargar GitHub permiso</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Tienes la %1$s. La descarga ocupa %2$s.</string>
+    <string name="updates_loading">Se está descargando la versión %1$s</string>
+    <string name="updates_ready">Lista para instalar</string>
+    <string name="updates_ready_text">Android cierra la app para ello; después puedes volver a abrirla. Tus canciones se quedan como están.</string>
+    <string name="updates_installs">Se está instalando la versión %1$s</string>
+    <string name="updates_background">Seguir en segundo plano</string>
+    <string name="updates_view">Ver</string>
+    <string name="updates_tab_new">Nuevo</string>
+    <string name="updates_tab_changed">Cambios</string>
+    <string name="updates_tab_fixed">Arreglos</string>
+    <string name="news_missed">Lo que te has perdido</string>
+    <plurals name="updates_all">
+        <item quantity="one">Ver %1$d cambio</item>
+        <item quantity="many">Ver los %1$d de cambios</item>
+        <item quantity="other">Ver los %1$d cambios</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">queda %1$d segundo más o menos</item>
+        <item quantity="many">quedan unos %1$d de segundos</item>
+        <item quantity="other">quedan unos %1$d segundos</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">queda %1$d minuto más o menos</item>
+        <item quantity="many">quedan unos %1$d de minutos</item>
+        <item quantity="other">quedan unos %1$d minutos</item>
+    </plurals>
 </resources>

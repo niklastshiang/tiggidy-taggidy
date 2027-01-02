@@ -21,6 +21,8 @@ that matters adds a line under "Tried by hand".
       next major and `.0`; minor: the minor plus one) in `gradle.properties` as `<major>.<minor>` and in `core/Cargo.toml`
       and `core/fd/Cargo.toml` as `<major>.<minor>.0`; the tests that hold `versionName` and `versionCode` pass.
 - [ ] `tasks/release-<major>.<minor>-notes.md` is final: the comment at its top no longer says DRAFT.
+- [ ] `tasks/release-<major>.<minor>-notes.de.md` has New, Changed and Fixed in German, point for point, each with a title in bold;
+      `python3 scripts/release.py news v<major>.<minor> /tmp/news.json` passes (ADR 0016).
 - [ ] Once, before the first release by tag: the owner ran `python3 scripts/release_setup.py` where the key is (ADR 0013).
 
 ## The tag and the draft (ADR 0013)

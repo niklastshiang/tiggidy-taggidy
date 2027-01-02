@@ -1683,7 +1683,7 @@
     <string name="news_settings_switch">Güncellemeden sonra yenilikler</string>
     <string name="news_settings_switch_sub">Bir sürümü ilk açtığında bir pencere yenilikleri anlatır</string>
     <string name="news_settings_open">Neler yeni</string>
-    <string name="news_settings_open_sub">Bu sürümün yeniliklerini yeniden gösterir</string>
+    <string name="news_settings_open_sub">Her sürümün ne getirdiğini gösterir</string>
     <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
     <string name="news_9_catcher">Ayarlar, taptaze döşendi.</string>
     <string name="news_9_1_title">Karolar hâlinde ayarlar</string>
@@ -1763,7 +1763,7 @@
     <string name="news_16_0_1_title">Sen uğraşmadan güncelleme</string>
     <string name="news_16_0_1_text">Ayarlarda “Hakkında” altında “Güncellemeleri kendiliğinden yükle” seçeneğini aç. Yeni sürümler o zaman telefon Wi-Fi’da şarj olurken gelir, sen uygulamayı kullanırken asla.</string>
     <string name="news_16_0_2_title">Beklemek istemiyor musun?</string>
-    <string name="news_16_0_2_text">“Güncellemeleri şimdi ara” yeni bir şey olup olmadığını gösterir, “Şimdi yükle” ise onu hemen getirir.</string>
+    <string name="news_16_0_2_text">“Güncellemeleri şimdi ara” yeni bir şey olup olmadığını gösterir ve istersen onu hemen getirir.</string>
     <string name="news_16_0_3_title">Biliyor muydun?</string>
     <string name="news_16_0_3_text">Wrap-Up’ının artık türlerin, tempon ve on yılların hakkında anlatacak bir şeyi var.</string>
     <string name="news_16_0_4_title">Açık konuşan düğmeler</string>
@@ -2007,7 +2007,7 @@
     <string name="updates_no_answer">GitHub kullanılabilir bir yanıt vermedi. Daha sonra yeniden dene.</string>
     <string name="updates_by_itself">Telefon Wi-Fi’da şarj olunca kendiliğinden gelir. İndirme boyutu: %1$s.</string>
     <string name="updates_size">İndirme boyutu: %1$s.</string>
-    <string name="updates_install">Şimdi yükle</string>
+    <string name="updates_install">Yükle</string>
     <string name="updates_allow">Yüklemeye izin ver</string>
     <string name="updates_allow_why">Android bunun için bir kez iznini ister.</string>
     <string name="updates_queued">İnternet olunca başlar.</string>
@@ -2023,4 +2023,29 @@
     <string name="updates_offer_no">Hayır, teşekkürler</string>
     <string name="updates_notice_text">Android hâlâ onayını istiyor. Yüklemek için buraya dokun.</string>
     <string name="find_updates">otomatik yeni sürüm indir GitHub izin</string>
+
+    <!-- The sheet of a new version, and the news by version (SPEC-update-sheet). -->
+    <string name="updates_have">Sende %1$s var. İndirme boyutu: %2$s.</string>
+    <string name="updates_loading">%1$s sürümü indiriliyor</string>
+    <string name="updates_ready">Yüklenmeye hazır</string>
+    <string name="updates_ready_text">Android bunun için uygulamayı kapatır; sonra yeniden açabilirsin. Şarkıların olduğu gibi kalır.</string>
+    <string name="updates_installs">%1$s sürümü yükleniyor</string>
+    <string name="updates_background">Arka planda sürdür</string>
+    <string name="updates_view">Göster</string>
+    <string name="updates_tab_new">Yeni</string>
+    <string name="updates_tab_changed">Değişen</string>
+    <string name="updates_tab_fixed">Düzeltilen</string>
+    <string name="news_missed">Kaçırdıkların</string>
+    <plurals name="updates_all">
+        <item quantity="one">%1$d değişikliği göster</item>
+        <item quantity="other">%1$d değişikliğin hepsini göster</item>
+    </plurals>
+    <plurals name="updates_left_seconds">
+        <item quantity="one">yaklaşık %1$d saniye kaldı</item>
+        <item quantity="other">yaklaşık %1$d saniye kaldı</item>
+    </plurals>
+    <plurals name="updates_left_minutes">
+        <item quantity="one">yaklaşık %1$d dakika kaldı</item>
+        <item quantity="other">yaklaşık %1$d dakika kaldı</item>
+    </plurals>
 </resources>

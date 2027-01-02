@@ -144,7 +144,6 @@ class WordingTest {
             "news_16_0_1_text" to "settings_about_title",
             "news_16_0_1_text" to "updates_switch",
             "news_16_0_2_text" to "updates_look",
-            "news_16_0_2_text" to "updates_install",
             "news_16_0_3_title" to "wrap_fact_title",
             "settings_cover_limit_note" to "settings_cover_shrink",
             "settings_search_none_songs" to "place_songs",

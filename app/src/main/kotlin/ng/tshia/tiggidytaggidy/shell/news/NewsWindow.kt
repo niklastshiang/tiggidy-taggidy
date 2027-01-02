@@ -21,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,6 +41,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.AppButton
 import ng.tshia.tiggidytaggidy.shell.parts.ButtonSize
 import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
+import ng.tshia.tiggidytaggidy.shell.parts.TextTabs
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheet
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidySheetSurface
 
@@ -61,20 +64,20 @@ fun NewsRoute(controller: NewsController) {
 fun NewsSheet(window: NewsWindow, onClose: (tick: Boolean) -> Unit) {
     var tick by rememberSaveable { mutableStateOf(window.tick) }
     TiggidySheet(onClosed = { onClose(tick) }) { close ->
-        NewsContent(window.entries, tick, onTick = { tick = it }, onClose = close)
+        NewsContent(window, tick, onTick = { tick = it }, onClose = close)
     }
 }
 
 /** What stands in the sheet: the entries and the tick, and under them the button. */
 @Composable
 private fun ColumnScope.NewsContent(
-    entries: List<NewsEntry>,
+    window: NewsWindow,
     tick: Boolean,
     onTick: (Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
     Box(Modifier.weight(1f, fill = false).padding(horizontal = 24.dp)) {
-        NewsBody(entries, tick, onTick)
+        NewsBody(window, tick, onTick)
     }
     AppButton(
         stringResource(R.string.dialog_close),
@@ -86,17 +89,38 @@ private fun ColumnScope.NewsContent(
 }
 
 /**
- * What the window holds: the entries, newest first, in one scroll, and under the scroll the tick,
- * so that it is in reach however long the news are.
+ * What the window holds: one entry in a scroll, over it a tab for each when there are several
+ * (SPEC-update-sheet 9), and under the scroll the tick, so that it is in reach however long the
+ * news are.
  */
 @Composable
-fun NewsBody(entries: List<NewsEntry>, tick: Boolean, onTick: (Boolean) -> Unit) {
+private fun NewsBody(window: NewsWindow, tick: Boolean, onTick: (Boolean) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // The tab is saved with the screen and may come back over a window with fewer versions.
+    val chosen = tab.coerceAtMost(window.entries.lastIndex)
     Column {
-        Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
-        ) {
-            entries.forEach { NewsEntryView(it) }
+        if (window.entries.size > 1) {
+            Text(
+                stringResource(
+                    if (window.missed) R.string.news_missed else R.string.news_settings_open,
+                ),
+                Modifier.semantics { heading() },
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight(750),
+            )
+            TextTabs(
+                window.entries.map { "${it.release}" },
+                chosen,
+                onChoose = { tab = it },
+                Modifier.padding(top = 12.dp, bottom = 16.dp),
+            )
+        }
+        // Each version begins at its top.
+        key(chosen) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                NewsEntryView(window.entries[chosen])
+            }
         }
         Row(
             Modifier.fillMaxWidth()
@@ -170,11 +194,6 @@ private fun NewsEntryView(entry: NewsEntry) {
 
 /** The window at its full height without a window of its own, for the picture and layout tests. */
 @Composable
-fun NewsPanel(
-    entries: List<NewsEntry>,
-    tick: Boolean,
-    onTick: (Boolean) -> Unit,
-    onClose: () -> Unit,
-) {
-    TiggidySheetSurface { NewsContent(entries, tick, onTick, onClose) }
+fun NewsPanel(window: NewsWindow) {
+    TiggidySheetSurface { NewsContent(window, window.tick, onTick = {}, onClose = {}) }
 }

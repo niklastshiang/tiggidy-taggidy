@@ -98,6 +98,6 @@ class SettingsNewsLayoutTest {
         assertWhole("Neuigkeiten nach einem Update")
         assertWhole("Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist")
         assertWhole("Was ist neu")
-        assertWhole("Zeigt die Neuigkeiten dieser Version noch einmal")
+        assertWhole("Zeigt, was jede Version gebracht hat")
     }
 }

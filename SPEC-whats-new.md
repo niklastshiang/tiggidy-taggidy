@@ -3,6 +3,8 @@
 Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with Claude's choices below. Intent: `docs/intent/release-7.md`
 (confirmed by the owner on 2026-12-15). Release 7. Changes `app-shell` only.
 
+Changed by `SPEC-update-sheet.md` (release 16.1): several versions are tabs in place of one scroll (3), and "What is new" in the settings shows every version (5).
+
 ## What changes
 
 1. **When:** the first time the app is opened with a higher version code than the one it was last opened with, after the setup

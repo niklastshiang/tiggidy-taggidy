@@ -67,7 +67,7 @@ fun ListRoute(
         }
     ComesToFrontEffect(onTop) {
         controller.cameToFront()
-        updates?.reload()
+        updates?.cameToFront()
     }
 
     val state by controller.state.collectAsState()

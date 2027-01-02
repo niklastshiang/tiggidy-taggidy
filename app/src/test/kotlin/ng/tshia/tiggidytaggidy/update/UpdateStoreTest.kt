@@ -102,6 +102,47 @@ class UpdateStoreTest {
         assertEquals(7L, store().checkedAt)
     }
 
+    private fun UpdateStore.setAll() {
+        news = "{}"
+        ready = true
+        shown = true
+        skipped = true
+        waited = true
+    }
+
+    private fun UpdateStore.all() = listOf(news != null, ready, shown, skipped, waited)
+
+    private val nothing = List(5) { false }
+
+    @Test
+    fun whatIsKeptAboutAVersionStaysWithItAndGoesWithIt() {
+        assertEquals(nothing, store().all())
+        store().checked(7L, releaseOf("14.1"))
+        store().setAll()
+        store().checked(8L, releaseOf("14.1"))
+        assertEquals(List(5) { true }, store().all())
+        store().checked(9L, releaseOf("14.2"))
+        assertEquals("another version", nothing, store().all())
+        store().setAll()
+        store().checked(9L, releaseOf("14.2", bytes = byteArrayOf(1)))
+        assertEquals("another file of the same version", nothing, store().all())
+        store().setAll()
+        store().checked(10L, null)
+        assertEquals("no version", nothing, store().all())
+        store().checked(11L, releaseOf("14.1"))
+        store().setAll()
+        store().forget()
+        assertEquals("installed", nothing, store().all())
+    }
+
+    @Test
+    fun withTheFilesGoesOnlyThatTheyAreHere() {
+        store().checked(7L, releaseOf("14.1"))
+        store().setAll()
+        store().forgetDownloads()
+        assertEquals(listOf(true, false, true, true, true), store().all())
+    }
+
     @Test
     fun whatWasWrittenByAnotherVersionAndCannotBeReadCountsAsNothing() {
         prefs.edit().putString("found.number", "x.y").putString("problem", "UNHEARD_OF").commit()
