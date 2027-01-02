@@ -92,6 +92,19 @@ class ProgressNotifierTest {
     }
 
     @Test
+    fun unfoldedItSaysWhyTheSongsAreInTheRun() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notifier.because(mapOf(RunReason.FIRST_TIME to 1, RunReason.MEASURE to 4))
+        notifier.update(2, 5)
+        val notification = posted().single()
+        assertEquals("2 of 5 songs done", extra(notification, "android.text"))
+        assertEquals(
+            "2 of 5 songs done\n1 song for the first time · 4 songs to measure",
+            extra(notification, "android.bigText"),
+        )
+    }
+
+    @Test
     fun aRunThatHandsNothingOverPostsNoNotificationWhileItLooks() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         notifier.looking(0, handsOver = false)

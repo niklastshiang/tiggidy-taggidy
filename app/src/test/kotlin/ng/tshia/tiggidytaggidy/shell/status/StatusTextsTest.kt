@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.content.res.Configuration
 import android.content.res.Resources
 import java.util.Locale
+import ng.tshia.tiggidytaggidy.library.RunReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -196,6 +197,17 @@ class StatusTextsTest {
         assertEquals(
             StatusText("Songs in the studio", "3 of 40 songs done.", null),
             en(StatusCardState.Working(3, 40)),
+        )
+        assertEquals(
+            "3 of 40 songs done.\n12 songs for the first time · 28 songs to measure",
+            en(
+                    StatusCardState.Working(
+                        3,
+                        40,
+                        mapOf(RunReason.FIRST_TIME to 12, RunReason.MEASURE to 28),
+                    ),
+                )
+                .sentence,
         )
         assertEquals("1 of 1 song done.", en(StatusCardState.Working(1, 1)).sentence)
         assertEquals(

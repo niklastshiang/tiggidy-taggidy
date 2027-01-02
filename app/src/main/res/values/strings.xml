@@ -330,6 +330,26 @@
         <item quantity="other">%1$d of %2$d songs done</item>
     </plurals>
     <string name="progress_looking">Checking which songs need studio time.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d song for the first time</item>
+        <item quantity="other">%1$d songs for the first time</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">%1$d song to look for lyrics again</item>
+        <item quantity="other">%1$d songs to look for lyrics again</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d song to measure</item>
+        <item quantity="other">%1$d songs to measure</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">%1$d song to look for tags or a cover</item>
+        <item quantity="other">%1$d songs to look for tags or covers</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d song to go through again</item>
+        <item quantity="other">%1$d songs to go through again</item>
+    </plurals>
     <string name="status_paused_title">Paused</string>
     <string name="status_paused_text">Until the permissions above are allowed, the app does no work at all, not even looking for new songs.</string>
     <string name="status_working_title">Songs in the studio</string>

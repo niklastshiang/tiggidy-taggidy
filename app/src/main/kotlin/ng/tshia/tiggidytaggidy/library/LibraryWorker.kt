@@ -492,11 +492,36 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         addAll(
             genreMoodDue(context, database).songs(withoutCharger = !plugged, withoutLookups = true),
         )
-        if (plugged) {
-            addAll(tempoDue(context, database).songs())
-            addAll(loudnessDue(context, database).songs())
-            addAll(qualityDue(database).songs())
-        }
+        if (plugged) addAll(toMeasure())
+    }
+
+    private fun toMeasure(): Set<Uri> = buildSet {
+        addAll(tempoDue(context, database).songs())
+        addAll(loudnessDue(context, database).songs())
+        addAll(qualityDue(database).songs())
+    }
+
+    /** Why the songs of a run are in it (SPEC-why-again 3); what only a charger measures, there. */
+    internal fun reasonsOf(waiting: LibraryRun.Waiting): Map<RunReason, Int> {
+        val measure =
+            if (readPluggedIn(context)) {
+                toMeasure() + genreMoodDue(context, database).songs(withoutLookups = true)
+            } else {
+                emptySet()
+            }
+        val again =
+            if (settingsStore(context).lyricsWanted) {
+                memory.missesDue(LocalDate.now().toEpochDay())
+            } else {
+                emptySet()
+            }
+        return RunReasonSets(
+                firstTime = queue.unremembered() - waiting.ended,
+                lyricsAgain = again,
+                measure = measure,
+                lookUp = waiting.due,
+            )
+            .count(waiting.songs)
     }
 
     /** One run of the job on the real dependencies; [permissions] is a parameter for tests. */
@@ -526,12 +551,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             // Other work on a song (tags, cover, names) is [moreToDo]: the run keeps those. A file
             // not yet checked for damage is read once even when it failed (SPEC-quality-check 8).
             notDue = {
-                memory.notDue(LocalDate.now().toEpochDay()) - damageCheckDue(context, database)
+                memory.notDue(
+                    LocalDate.now().toEpochDay(),
+                    settingsStore(context).lyricsWanted,
+                ) - damageCheckDue(context, database)
             },
             // The pipeline reads a failed or taken-back song for its damage check and nothing else.
             leftAlone = { memory.leftAlone() - damageCheckDue(context, database) },
             network = doors.network,
             workWithoutLookups = ::workWithoutLookups,
+            reasons = ::reasonsOf,
+            stretchReasons = RunProgress.shared::stretchReasons,
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */

@@ -326,6 +326,26 @@
         <item quantity="other">%1$d von %2$d Songs fertig</item>
     </plurals>
     <string name="progress_looking">Die App schaut, welche Songs ins Studio müssen.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d Song zum ersten Mal</item>
+        <item quantity="other">%1$d Songs zum ersten Mal</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">%1$d Songtext noch einmal suchen</item>
+        <item quantity="other">%1$d Songtexte noch einmal suchen</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d Song messen</item>
+        <item quantity="other">%1$d Songs messen</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">bei %1$d Song Tags oder Cover suchen</item>
+        <item quantity="other">bei %1$d Songs Tags oder Cover suchen</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d Song noch einmal durchgehen</item>
+        <item quantity="other">%1$d Songs noch einmal durchgehen</item>
+    </plurals>
     <string name="status_paused_title">Pausiert</string>
     <string name="status_paused_text">Bis die Berechtigungen oben erteilt sind, arbeitet die App gar nicht, sie sucht nicht einmal nach neuen Songs.</string>
     <string name="status_working_title">Songs sind im Studio</string>

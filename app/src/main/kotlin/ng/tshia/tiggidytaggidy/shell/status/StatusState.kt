@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import ng.tshia.tiggidytaggidy.library.RunPhase
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.library.RunReason
 import ng.tshia.tiggidytaggidy.shell.owner.PassState
 
 /**
@@ -119,8 +120,12 @@ sealed interface StatusCardState {
     /** State 1. */
     data object Paused : StatusCardState
 
-    /** State 2: [total] null: the bar has no value. */
-    data class Working(val done: Int, val total: Int?) : StatusCardState
+    /** State 2: [total] null: the bar has no value; [reasons]: why the songs are in the run. */
+    data class Working(
+        val done: Int,
+        val total: Int?,
+        val reasons: Map<RunReason, Int> = emptyMap(),
+    ) : StatusCardState
 
     /** State 3: the list's progress card says it, with its own numbers. */
     data object Timing : StatusCardState
@@ -316,7 +321,11 @@ object StatusResolver {
         if (!running && !gap) return null
         // Before the hand-over, and with nothing to hand over, there is no total (2b).
         val total = progress.total?.takeIf { progress.phase != RunPhase.LOOKING && it > 0 }
-        return StatusCardState.Working(progress.done, total?.coerceAtLeast(progress.done))
+        return StatusCardState.Working(
+            progress.done,
+            total?.coerceAtLeast(progress.done),
+            if (total == null) emptyMap() else progress.reasons,
+        )
     }
 
     /** State 9: the service stopped at the floor, the phone is still unplugged and at the floor. */

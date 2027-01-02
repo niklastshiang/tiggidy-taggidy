@@ -71,6 +71,8 @@ Release 16.0, the buttons (owner, 2026-12-31; in work): no new module. `SPEC-but
 
 The app opens at once (owner, 2027-01-01; in work, for 16.0): no new module. `SPEC-quick-open.md` (`app-shell`): the list's place shows its title and its bar until the songs are there.
 
+Release 16.1, a part of it (owner, 2027-01-01; in work): no new module. `SPEC-why-again.md` (`library`, `pipeline`, `app-shell`): songs the job can do nothing for are not counted, and the card says why the others are in the run.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

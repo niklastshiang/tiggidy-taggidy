@@ -39,6 +39,10 @@ enum class QueueState {
  */
 private const val TAKEABLE = "state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')"
 
+/** The tables that remember what was found or measured for a song. */
+private val MEMORIES =
+    listOf("pipeline", "identity", "cover", "tempo", "loudness", "quality_check", "genre_mood")
+
 /** The persistent song queue: new songs first, then the backlog (SPEC-library). */
 class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
@@ -534,6 +538,34 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 it.moveToFirst()
                 it.getInt(0)
             }
+
+    /** The songs [next] can still take, those [toHandOver] counts. */
+    fun takeable(includeBacklog: Boolean = true): Set<Uri> =
+        urisOf("SELECT uri FROM songs WHERE $TAKEABLE", takeableArgs(includeBacklog))
+
+    /** The songs a run has ended: done, skipped, or waiting for nothing but a network. */
+    fun ended(): Set<Uri> =
+        urisOf(
+            "SELECT uri FROM songs WHERE state IN (?, ?, ?)",
+            arrayOf(
+                QueueState.DONE.name,
+                QueueState.SKIPPED.name,
+                QueueState.WAITING_FOR_NETWORK.name,
+            ),
+        )
+
+    /** The songs no module remembers anything about, whatever their file's stamp. */
+    fun unremembered(): Set<Uri> =
+        urisOf(
+            "SELECT uri FROM songs WHERE " +
+                MEMORIES.joinToString(" AND ") { "uri NOT IN (SELECT uri FROM $it)" },
+            emptyArray(),
+        )
+
+    private fun urisOf(sql: String, args: Array<String>): Set<Uri> =
+        db.readableDatabase.rawQuery(sql, args).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+        }
 
     /**
      * How many songs are set aside: still queued, but left out of [next]; with the filter of [next]

@@ -352,6 +352,31 @@
         <item quantity="other">%1$d di %2$d brani elaborati</item>
     </plurals>
     <string name="progress_looking">L’app controlla quali brani devono passare in studio.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d brano per la prima volta</item>
+        <item quantity="many">%1$d brani per la prima volta</item>
+        <item quantity="other">%1$d brani per la prima volta</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">%1$d testo da cercare di nuovo</item>
+        <item quantity="many">%1$d testi da cercare di nuovo</item>
+        <item quantity="other">%1$d testi da cercare di nuovo</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d brano da misurare</item>
+        <item quantity="many">%1$d brani da misurare</item>
+        <item quantity="other">%1$d brani da misurare</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">tag o copertina da cercare per %1$d brano</item>
+        <item quantity="many">tag o copertina da cercare per %1$d brani</item>
+        <item quantity="other">tag o copertina da cercare per %1$d brani</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d brano da rivedere</item>
+        <item quantity="many">%1$d brani da rivedere</item>
+        <item quantity="other">%1$d brani da rivedere</item>
+    </plurals>
     <string name="status_paused_title">In pausa</string>
     <string name="status_paused_text">Finché mancano le autorizzazioni qui sopra, l’app non lavora affatto e non cerca nemmeno nuovi brani.</string>
     <string name="status_working_title">Brani in studio</string>

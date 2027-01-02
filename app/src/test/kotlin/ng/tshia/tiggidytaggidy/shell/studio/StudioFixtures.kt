@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.library.RunReason
 import ng.tshia.tiggidytaggidy.pipeline.StepState
 import ng.tshia.tiggidytaggidy.pipeline.WorkStep
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -38,7 +39,10 @@ private val everyStep: List<@Composable () -> Unit> =
     StepState.entries.map { state ->
         @Composable {
             Page(
-                StudioCard(StatusCardState.Working(7, 40), null),
+                StudioCard(
+                    StatusCardState.Working(7, 740, RunReason.entries.associateWith { 148 }),
+                    null,
+                ),
                 workingOn(WorkStep.entries.associateWith { state }),
             )
         }

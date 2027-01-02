@@ -74,36 +74,63 @@ class PipelineMemory(private val db: QueueDatabase) {
             .use { if (it.moveToFirst()) it.toMemory() else Memory.New }
 
     /**
-     * The songs whose remembered answer leaves nothing to do on [today] (epoch day): the file
-     * failed or the owner took the app's write back (both wait for the file to change), or LRCLIB
-     * found nothing and is not asked again yet or any more ([askAgainOn]). Only where the memory is
-     * for the file as the index has it now: a changed file is work again. Other work on these songs
-     * (tags, cover, names) is not weighed here; the caller sets it against its own list.
+     * The songs whose remembered answer leaves the job nothing to do on [today] (epoch day): the
+     * file failed or the owner took the app's write back (both wait for the file to change), LRCLIB
+     * found nothing and is not asked again yet or any more ([askAgainOn]), or the lyrics are found
+     * and wait for the service to time or to write them (SPEC-why-again 1). While no lyrics are
+     * wanted ([lyricsWanted]) no song has anything to do on their account, but for one whose last
+     * attempt threw (2). Only where the memory is for the file as the index has it now: a changed
+     * file is work again. Other work on these songs (tags, cover, names) is not weighed here; the
+     * caller sets it against its own list.
      */
-    fun notDue(today: Long): Set<Uri> =
+    fun notDue(today: Long, lyricsWanted: Boolean = true): Set<Uri> = buildSet {
+        current(FAILED, TAKEN_BACK, WAITING, WAITING_OTHER, ALIGNED).mapTo(this) { it.uri }
+        current(NO_LYRICS).filterNot { it.asksOn(today) }.mapTo(this) { it.uri }
+        if (!lyricsWanted) addAll(indexedWithoutAttempts())
+    }
+
+    /** The songs LRCLIB had nothing for and is to be asked for again on [today] (epoch day). */
+    fun missesDue(today: Long): Set<Uri> =
+        current(NO_LYRICS).filter { it.asksOn(today) }.mapTo(HashSet()) { it.uri }
+
+    private class Remembered(val uri: Uri, val misses: UInt, val lastDay: Long) {
+        fun asksOn(today: Long): Boolean =
+            askAgainOn(misses, lastDay)?.let { it.toEpochDay() <= today } == true
+    }
+
+    /** The rows with one of [outcomes] that are for the file as the index has it. */
+    private fun current(vararg outcomes: String): List<Remembered> =
         db.readableDatabase
             .rawQuery(
                 """
-                SELECT p.uri, p.outcome, p.misses, p.last_day FROM pipeline p
+                SELECT p.uri, p.misses, p.last_day FROM pipeline p
                 JOIN song_index i ON i.uri = p.uri AND i.size = p.size
                     AND i.date_modified = p.date_modified
                     AND i.generation_modified = p.generation_modified
-                WHERE p.outcome IN (?, ?, ?)
+                WHERE p.outcome IN (${outcomes.joinToString { "?" }})
                 """
                     .trimIndent(),
-                arrayOf(FAILED, TAKEN_BACK, NO_LYRICS),
+                outcomes,
             )
             .use { cursor ->
-                buildSet {
+                buildList {
                     while (cursor.moveToNext()) {
-                        val notDue =
-                            cursor.getString(1) != NO_LYRICS ||
-                                askAgainOn(cursor.getLong(2).toUInt(), cursor.getLong(3))?.let {
-                                    it.toEpochDay() > today
-                                } != false
-                        if (notDue) add(Uri.parse(cursor.getString(0)))
+                        val uri = Uri.parse(cursor.getString(0))
+                        add(Remembered(uri, cursor.getLong(1).toUInt(), cursor.getLong(2)))
                     }
                 }
+            }
+
+    /** The songs of the index without an attempt that threw and is to be made again. */
+    private fun indexedWithoutAttempts(): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri FROM song_index " +
+                    "WHERE uri NOT IN (SELECT uri FROM pipeline WHERE attempts > 0)",
+                null,
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
             }
 
     /**
