@@ -1,7 +1,7 @@
 # Plan: Release 16.0
 
 Asked for by the owner on 2026-12-31. Each part goes onto `main` by a pull request of its own, after 15.0 and only with the owner's yes. Task numbers: 300 to 303 are
-the review of the whole repository, 310 to 314 the buttons (`SPEC-buttons.md`, planned on their own branch), 320 to 325 the updater, 330 to 335 "Did you know?".
+the review of the whole repository, 310 to 316 the buttons (`SPEC-buttons.md`, planned on their own branch), 320 to 327 the updater, 328 the release, 330 to 335 "Did you know?".
 
 ## "Did you know?" in the Wrap-Up (`SPEC-did-you-know.md`)
 
@@ -27,7 +27,7 @@ Confirmed by the owner on 2026-12-31. Built in a cloud container without the And
 Reported by the owner on 2027-01-01. Goes into 16.0 if it is on `main` in time, else into 16.1.
 
 - [x] **app-shell-362**: the sheet opens to its place and stays there, the song in hand keeps its height, a gap between two songs lasts up to five seconds. Accept: the first reading and the next song move nothing; opening shows no old song.
-- [ ] On the phone: step 7 of the spec.
+- [x] On the phone: step 7 of the spec (Pixel 6, 2027-01-01).
 
 ## The app updates itself (`SPEC-auto-update.md`, ADR 0015)
 
@@ -71,3 +71,31 @@ spec, the tests seen red, the code.
 - [x] **app-shell-360**: the list's place until the songs are there (rules 1 to 3). Accept: title and bar stand where the list has them; no record on a quick start, and one that stands still on a slow one.
 - [x] **pipeline-62**: the timing and the hearing stood back (rule 4); taken out again before the release, because a song then took about twice as long on the phone.
 - [x] On the phone: measured on the Pixel 6 with short lists; a large list is open (the spec's last section).
+
+## The release
+
+- [x] **app-shell-326**: a full phone is a full phone whatever Android's installer calls it, so the next day tries again (found in the review). Test first.
+- [x] **app-shell-327**: an answer of Android's names its version, and one about an older version than the one found changes nothing (found in the review). Test first.
+- [x] **app-shell-328**: the release number 16.0, the news in eleven languages, the notes as a draft, the README, the version's badge (its "6" put in from the badge of release 6, scaled; the coverage is
+  that of release 12.0).
+- [x] The tests of 326 to 328 were pushed alone first (6667f43): ten of 5,961 red, those and no others. Seven for the entry or the texts that were missing, one each for the full phone, the older version
+  and the version an answer names (CI, 2027-01-01).
+- [x] The title, the owner's choice (2027-01-01): "The last update by hand" / "Das letzte Update von Hand".
+- [x] His yes to the notes' first paragraph (2027-01-01, "absatz passt").
+- [x] Versions (ADR 0003, 2027-01-01): nothing updated.
+- [x] A review of the code since 15.0 with the buttons (17c6276) by a fresh context (2027-01-01, read and not run): no crash, no loss of data, no wrong installation, nothing that holds the release up.
+  Mended: app-shell-326 and 327.
+- [ ] Found there and left for later: "Install now" can be followed by the next write of a run (the song is put back at the next start); "Install now" says it waits for internet while it waits for
+  the daily job's download; a later release with a higher `minSdk` would be said not to belong to the app (suspected).
+- [x] A review of the documents by a fresh context (2027-01-01): 14 findings, mended here.
+- [x] The buttons (pull request 56) on `main` (5abea32f), and `main` taken into this branch.
+- [x] The studio view that stands still (pull request 62, e3795082) and the app that opens at once (pull request 59, f317fb29) on `main`, and `main` taken into this branch. Both were read before.
+- [x] What the phone showed before the release: timing a song took 11:13 instead of 5:03 minutes with the background priority of pull request 59. Pull request 63 (5f63a243) takes it out; on `main`, and
+  `main` taken into this branch.
+- [x] The usage of 2027-01-01 recorded, up to the afternoon, and the figure on "About" counted up to that day.
+- [x] On the phone (Pixel 6, 2027-01-01, debug builds as a second app; the later part with 8521c3e0 without the background priority, the code of pull request 63): the update from 15.0 kept settings and songs and
+  showed "What is new" once; app-shell-334 and 335; the first run right after the permission (app-shell-325), up to the installation; the buttons; the studio view; the quick start. No crash.
+- [ ] Found there and left for later: at twice the font size the question "Songtext-Modelle löschen?" breaks inside the word; with the card "Updates by themselves?" on top, the card of a song being timed
+  comes up below it and the two change places (about 0.07 s); much empty room in the studio view's card when a song has one step or none.
+- [x] The day in `NEWS_ENTRIES` is the day it is published (2027-01-02).
+- [ ] After the owner published it: the merged branches.

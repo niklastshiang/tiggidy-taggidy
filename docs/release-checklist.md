@@ -65,7 +65,8 @@ that matters adds a line under "Tried by hand".
       asks, leaves the other group alone, and "Download" brings them back.
 - [ ] The app's connections during one run: only lrclib.net, musicbrainz.org,
       coverartarchive.org, archive.org, the models' hosts (Hugging Face for the lyrics' models, GitHub's
-      release downloads for the genre and mood models) and, with a key connected, api.acoustid.org.
+      release downloads for the genre and mood models) and, with a key connected, api.acoustid.org;
+      for updates api.github.com and this repository's release downloads, only with the switch on or after a tap.
 - [ ] Genre and mood (release 5): a song without them gets both at the charger, from MusicBrainz or heard;
       the song view says which; a genre of the file's own is kept; both are seen in another player
       (Symfonium); undo takes back only that step.
@@ -131,6 +132,10 @@ that matters adds a line under "Tried by hand".
 - [ ] The Wrap-Up (release 15; SPEC-wrap-up): the interim result from the log agrees with the list; a page shared as a story and as a post into
       another app; with the clock on 21 June the card and one notification.
 - [ ] The record (release 15; SPEC-record): the pull, a song being timed, the sign under the cover while covers are looked for; standing still without animations.
+- [ ] The updater (release 16; SPEC-auto-update), before every release that changes `update/`: a signed build with a lower number finds the published release, and
+      "Install now" and the daily run install it; songs, settings and undo data stay.
+- [ ] "Did you know?" (release 16; SPEC-did-you-know): the three pages say the fact of their own numbers.
+- [ ] The buttons (release 16; SPEC-buttons): a dialog of each weight, light, dark and with large letters.
 - [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only

@@ -72,3 +72,5 @@ reading then made it higher, and the sheet, which had found its place, went on t
 5. TalkBack: the card says "Show what is happening", each step is one line.
 6. The largest font: the sheet scrolls to "All the details".
 7. The view opens in one movement while a run works and while lyrics are timed, and "Up next" stays where it is when the next song comes (release 16).
+
+7 is right on the Pixel 6 (2027-01-01, debug build of 16.0). Left: a song with one step or none leaves much empty room in its card.

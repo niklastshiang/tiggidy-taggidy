@@ -1739,6 +1739,15 @@
     <string name="news_15_0_3_text">Every page can be a picture for your story or your feed: tap “Share picture”. The app itself sends nothing.</string>
     <string name="news_15_0_4_title">Round and round</string>
     <string name="news_15_0_4_text">When the app has to think for a moment, a record now turns. Pull your songs down, and you turn it yourself.</string>
+    <string name="news_16_0_catcher">The last update by hand</string>
+    <string name="news_16_0_1_title">Updates, hands off</string>
+    <string name="news_16_0_1_text">Turn on “Install updates by themselves” under “About” in the settings. New versions then come on Wi-Fi while the phone charges, never while you use the app.</string>
+    <string name="news_16_0_2_title">Too curious to wait?</string>
+    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and “Install now” gets it at once.</string>
+    <string name="news_16_0_3_title">Did you know?</string>
+    <string name="news_16_0_3_text">Your Wrap-Up now has something to tell about your genres, your tempo and your decades.</string>
+    <string name="news_16_0_4_title">Buttons that speak plainly</string>
+    <string name="news_16_0_4_text">What cannot be brought back is now red. And what the app suggests to you stands out.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

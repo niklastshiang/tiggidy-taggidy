@@ -36,15 +36,15 @@ Nothing new reacts to a change of state: rule 1 is what is drawn while the list 
 
 ## On the phone (Pixel 6, debug builds, 2027-01-01)
 
-One song of 203 s, screen off, on the cable, battery full, one run each:
+One song of 203 s, screen off, on the cable, battery full, one run each but for the last:
 
 | Build | Time | Niceness | CPU 4, mostly |
 |---|---|---|---|
 | 15.0 | 5:03 min | not noted | not noted |
 | 16.0 with rule 4 | 11:13 min | 10 | 910 to 1024 MHz |
-| 16.0 without rule 4 | 5:12 min | 0 | 2253 MHz |
+| 16.0 without rule 4 | 5:12 min, a second run 5:04 min | 0 | 2253 MHz |
 
-Both runs of 16.0 began at 33 to 34 °C and were not throttled (thermal status 0).
+The first run of each build of 16.0 began at 33 to 34 °C and was not throttled (thermal status 0).
 
 The notification tapped while a song is timed, three tries each, seconds until the title / the songs:
 
@@ -55,5 +55,8 @@ The notification tapped while a song is timed, three tries each, seconds until t
 | 16.0 without rule 4 | 0.58 / 0.58 | 0.39 / 0.60 | 0.33 / 0.58 |
 
 The lists were short (at most 11 songs) and not equally long.
+
+A cold start of 16.0 without rule 4, nothing being timed, three tries: the title after 1.47 to 1.49 s, the songs after 1.50 to 1.56 s. 15.0 lay anywhere between 0.73 and 3.32 s, so this says
+neither quicker nor slower.
 
 - [ ] The same with a large list: not measured.

@@ -25,7 +25,7 @@ Release 16. Changes `app-shell` (three pages of `SPEC-wrap-up.md`). Everything m
    | 160 to 210 | how fast runners step |
    | every other | the metronome |
 
-6. **Decade:** the one with most songs, the earlier one if two have as many; from the 1950s to the 2020s.
+6. **Decade:** the one with most songs among those the page shows (the last seven), the earlier one if two have as many; from the 1950s to the 2020s.
 7. The same songs give the same text: it is chosen, not drawn by lot (*Claude's choice*, so that the interim result and the picture agree).
 
 ## How it is shown
@@ -53,3 +53,6 @@ A page of its own, facts about an artist or a song (they need a source per artis
 
 1. The three pages with the owner's songs: the fact fits what is in front, and there is time to read it.
 2. TalkBack on one of them.
+
+On the Pixel 6, 2027-01-01: 1 is right. 2 in part: heading and text are one element in the accessibility tree, so they should be read in one go; nobody has heard it (the focus could not
+be moved there over adb).

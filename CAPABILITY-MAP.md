@@ -67,7 +67,9 @@ Release 16.0, a part of it (owner, 2026-12-31; in work): no new module. `SPEC-di
 
 Release 16.0 (owner, 2026-12-31; in work, after 15.0): no new module. `SPEC-auto-update.md` (`app-shell`, ADR 0015): the app installs new releases from GitHub by itself when the owner turns that on; a build for a store leaves it out.
 
-The app opens at once (owner, 2027-01-01; in work, for 16.0 or 16.1): no new module. `SPEC-quick-open.md` (`app-shell`): the list's place shows its title and its bar until the songs are there.
+Release 16.0, the buttons (owner, 2026-12-31; in work): no new module. `SPEC-buttons.md` (`app-shell`): the weight of a button decides its look.
+
+The app opens at once (owner, 2027-01-01; in work, for 16.0): no new module. `SPEC-quick-open.md` (`app-shell`): the list's place shows its title and its bar until the songs are there.
 
 ## V1
 

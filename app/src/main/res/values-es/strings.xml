@@ -1841,6 +1841,15 @@
     <string name="news_15_0_3_text">Cada página puede ser una imagen para tu historia o tu feed: toca “Compartir imagen”. La app no envía nada por su cuenta.</string>
     <string name="news_15_0_4_title">Vueltas y vueltas</string>
     <string name="news_15_0_4_text">Cuando la app tiene que pensar un momento, ahora gira un disco. Si tiras de tus canciones hacia abajo, lo giras tú.</string>
+    <string name="news_16_0_catcher">La última actualización a mano</string>
+    <string name="news_16_0_1_title">Actualizaciones sin tocar nada</string>
+    <string name="news_16_0_1_text">Activa «Instalar las actualizaciones automáticamente» en los ajustes, en «Acerca de». Las versiones nuevas llegan entonces con wifi mientras el teléfono se carga, nunca mientras usas la app.</string>
+    <string name="news_16_0_2_title">¿No puedes esperar?</string>
+    <string name="news_16_0_2_text">«Buscar actualizaciones ahora» te dice si hay algo nuevo, e «Instalar ahora» lo trae enseguida.</string>
+    <string name="news_16_0_3_title">¿Lo sabías?</string>
+    <string name="news_16_0_3_text">Tu Wrap-Up ahora tiene algo que contarte sobre tus géneros, tu tempo y tus décadas.</string>
+    <string name="news_16_0_4_title">Botones que hablan claro</string>
+    <string name="news_16_0_4_text">Lo que no se puede recuperar ahora es rojo. Y lo que la app te propone destaca.</string>
     <string name="news_8_catcher">Ahora la app dice qué está haciendo y qué ha cambiado.</string>
     <string name="news_8_1_title">Qué está haciendo la app</string>
     <string name="news_8_1_text">Arriba, en la lista, una tarjeta dice qué hace la app y a qué espera, con «x de y canciones procesadas».</string>

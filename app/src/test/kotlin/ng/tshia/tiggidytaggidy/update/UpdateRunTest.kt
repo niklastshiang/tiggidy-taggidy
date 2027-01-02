@@ -30,6 +30,7 @@ class UpdateRunTest {
     private var busy = false
     private var writing = false
     private var fault: String? = null
+    private var room = Long.MAX_VALUE
 
     private val run =
         UpdateRun(
@@ -38,7 +39,7 @@ class UpdateRunTest {
             folder,
             github,
             installer,
-            UpdateWorld({ allowed }, { busy }, { writing }, { _, _ -> fault }),
+            UpdateWorld({ allowed }, { busy }, { writing }, { _, _ -> fault }, { it > room }),
             progress,
             { at },
         )
@@ -311,6 +312,22 @@ class UpdateRunTest {
         byItself()
         assertEquals(UpdateProblem.NO_SPACE, store.problem)
         assertEquals(0, store.leftAlone)
+    }
+
+    /** Android's installer words it without ENOSPC (AOSP's PackageInstallerSession, 2027-01-01). */
+    @Test
+    fun aPhoneWithoutRoomForAndroidsCopyIsFullWhateverAndroidCallsIt() {
+        val needs = APK.size.toLong()
+        installer.failure =
+            IOException("Failed to allocate $needs because only ${needs - 1} allocatable")
+        room = needs - 1
+        byItself()
+        assertEquals(UpdateProblem.NO_SPACE, store.problem)
+        assertEquals("the next day tries again", 0, store.leftAlone)
+        room = needs
+        byItself()
+        assertEquals("there is room: it is another reason", UpdateProblem.INSTALL, store.problem)
+        assertEquals(14_001, store.leftAlone)
     }
 
     @Test

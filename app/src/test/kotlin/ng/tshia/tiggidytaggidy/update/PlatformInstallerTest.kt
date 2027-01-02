@@ -24,7 +24,12 @@ class PlatformInstallerTest {
     private val file = File(app.cacheDir, "b.apk").apply { writeBytes(APK) }
     private val installer =
         PlatformInstaller(app) {
-            PendingIntent.getBroadcast(app, 0, Intent("answer"), PendingIntent.FLAG_IMMUTABLE)
+            PendingIntent.getBroadcast(
+                    app,
+                    0,
+                    Intent("answer ${it.number}"),
+                    PendingIntent.FLAG_IMMUTABLE,
+                )
                 .intentSender
         }
 
@@ -45,7 +50,7 @@ class PlatformInstallerTest {
         assertEquals(0, shadowOf(app).broadcastIntents.size)
         prepared.commit()
         shadowOf(app.mainLooper).idle()
-        assertEquals("answer", shadowOf(app).broadcastIntents.single().action)
+        assertEquals("answer 14.1", shadowOf(app).broadcastIntents.single().action)
     }
 
     @Test

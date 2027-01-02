@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: d52e20db (2026-12-31, before release 15.0, by the subjects of the commits of its pull requests; before that 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 5f63a243 (2027-01-01, before release 16.0, by the subjects of the commits of its pull requests; before that d52e20db, 2026-12-31, before release 15.0, in the same way, 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,37 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## A switch that needs a permission starts its work before the permission is there
+
+- **Seen:** 2027-01-01, on the Pixel 6 (881400c): turning on "Install updates by themselves" started the daily job at once, a moment before anyone could give Android's permission on its own page. The job
+  ended for want of it, and the next one was a day away.
+- **What happened:** the spec had a rule for the switch and one for the permission, and no test ran the two in the order a person does.
+- **Next time:** a switch that leads to one of Android's pages has a test in that order: the switch on, the work begins, the permission comes.
+- **Became a rule:** not yet.
+
+## The sign for waiting made the wait longer
+
+- **Seen:** 2027-01-01 (#59): a turning record was put where the list loads, and in the emulator the cold start went from 8 to 10 seconds to 12 and more than 30.
+- **What happened:** every frame of an animation costs work, and at a cold start it takes the cores from the very thing it waits for. The emulator draws with the CPU, so it showed what a phone may hide.
+- **Next time:** what is shown during a start is drawn once; a change to the start has its time compared before and after.
+- **Became a rule:** not yet.
+
+## A lower priority was taken for free
+
+- **Seen:** 2027-01-01, on the Pixel 6 before release 16.0 (#59, taken out by #63): the timing of lyrics got Android's background priority so that the app opens sooner, and a song then took 11:13 minutes
+  instead of 5:03.
+- **What happened:** the cost was reasoned about and not measured. With that priority the cores stayed at a low clock even with the phone left alone, and the app opened no sooner for it.
+- **Next time:** a change to the priority or the threads of the models has the time of one song measured on the phone before and after, with the phone left alone, before it goes to `main`.
+- **Became a rule:** not yet.
+
+## The error of a full phone was made up in a test
+
+- **Seen:** 2027-01-01, in the review before release 16.0: the fake installer failed with "ENOSPC", which is what a write into a file says. Android's installer has other words, so a full phone would have
+  counted as a refusal and the version would never have been tried again.
+- **What happened:** the text was taken over from the test of the download. It is the rule "Test inputs" once more.
+- **Next time:** where the other side's words are not defined, the code asks for the fact (the free space) and does not read the words.
+- **Became a rule:** 2026-12-18, `CLAUDE.md` ("Test inputs").
 
 ## A page that counts is drawn with next to nothing, and on the day after
 
