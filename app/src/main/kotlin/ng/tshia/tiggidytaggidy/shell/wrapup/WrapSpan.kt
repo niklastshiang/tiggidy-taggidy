@@ -7,6 +7,9 @@ import java.time.MonthDay
 /** The Fête de la Musique, the day of the Wrap-Up. */
 internal val WRAP_UP_DAY: MonthDay = MonthDay.of(Month.JUNE, 21)
 
+/** How many days before the day the app begins to speak of it: from 14 June. */
+internal const val WRAP_UP_DAYS_BEFORE = 7L
+
 /** How many days after the day the finished Wrap-Up is offered: to 5 July. */
 internal const val WRAP_UP_DAYS_OFFERED = 14L
 
@@ -22,7 +25,7 @@ data class WrapSpan(val day: LocalDate, val finished: Boolean) {
         get() = day.year
 
     /** Whether the app says anything of it on [today] (SPEC-wrap-up 13). */
-    fun announcedOn(today: LocalDate): Boolean = today >= from
+    fun announcedOn(today: LocalDate): Boolean = today >= day.minusDays(WRAP_UP_DAYS_BEFORE)
 }
 
 /** The Wrap-Up offered on [today]: this year's from its day to 5 July, else the next one so far. */
