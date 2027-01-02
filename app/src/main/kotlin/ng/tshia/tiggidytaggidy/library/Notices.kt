@@ -6,6 +6,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -36,8 +38,10 @@ interface Progress {
  * the notifications of an app that posts too many ("Package enqueue rate is 6.14. Shedding"), and a
  * run that ends song after song with no work posted one after every song: the posting is limited to
  * one a second ([minGapMs], by [now]). The first value of a run and the last one (all songs ended)
- * are always posted; `clear` always removes the notification. What the run knows is not limited:
- * `RunProgress` keeps every value, only the posting skips.
+ * are always posted; a value inside the second is held, and the last one held is posted when the
+ * second is over, or the notification would stand still while a long song follows quick ones
+ * (SPEC-status, F13). `clear` always removes the notification and what is held. What the run knows
+ * is not limited: `RunProgress` keeps every value.
  */
 class ProgressNotifier(
     private val context: Context,
@@ -55,29 +59,52 @@ class ProgressNotifier(
     /** The stretch's reasons, for the unfolded notification. */
     private var reasons: Map<RunReason, Int> = emptyMap()
 
+    /** What the run said inside the second, done and total; null when nothing is held. */
+    private var held: Pair<Int, Int>? = null
+
+    /** The run speaks from its own thread, and what is held is posted from the main thread. */
+    private val lock = Any()
+    private val main = Handler(Looper.getMainLooper())
+    private val postHeld = Runnable {
+        synchronized(lock) { held?.let { (done, total) -> show(done, total) } }
+    }
+
+    private fun forgetHeld() {
+        held = null
+        main.removeCallbacks(postHeld)
+    }
+
     override fun because(reasons: Map<RunReason, Int>) {
-        this.reasons = reasons
+        synchronized(lock) { this.reasons = reasons }
     }
 
     override fun looking(done: Int, handsOver: Boolean) {
         // A run that only brings the queue up to date hands nothing over: no notification.
         if (!handsOver) return
         // Posted always (twice in a run at most) and it makes the next value the first of the run.
-        postedAt = null
-        post(context.getString(R.string.progress_looking)) { setProgress(0, 0, true) }
-    }
-
-    /** Whether a value may be posted now: the first of the run, the last, or a second later. */
-    private fun due(last: Boolean): Boolean {
-        val at = now()
-        val before = postedAt
-        if (!last && before != null && at - before < minGapMs) return false
-        postedAt = at
-        return true
+        synchronized(lock) {
+            forgetHeld()
+            postedAt = null
+            post(context.getString(R.string.progress_looking)) { setProgress(0, 0, true) }
+        }
     }
 
     override fun update(done: Int, total: Int) {
-        if (!due(last = done >= total)) return
+        synchronized(lock) {
+            val wait = postedAt?.let { it + minGapMs - now() } ?: 0L
+            if (done >= total || wait <= 0L) {
+                show(done, total)
+            } else {
+                if (held == null) main.postDelayed(postHeld, wait)
+                held = done to total
+            }
+        }
+    }
+
+    /** Posts [done] of [total] now; what was held is older and is dropped. */
+    private fun show(done: Int, total: Int) {
+        forgetHeld()
+        postedAt = now()
         val text =
             context.resources.getQuantityString(
                 R.plurals.notification_progress_text,
@@ -120,8 +147,11 @@ class ProgressNotifier(
     }
 
     override fun clear() {
-        postedAt = null
-        manager.cancel(ID)
+        synchronized(lock) {
+            forgetHeld()
+            postedAt = null
+            manager.cancel(ID)
+        }
     }
 
     companion object {

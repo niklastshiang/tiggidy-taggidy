@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Looper
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -158,6 +160,64 @@ class ProgressNotifierTest {
         clock = 1_100
         throttled.update(5, 10)
         assertEquals("4 of 10 songs done", extra(posted().single(), "android.text"))
+    }
+
+    /** The system's clock and the main thread's waiting tasks go on together. */
+    private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    @Test
+    fun theLastValueInsideTheSecondIsPostedWhenTheSecondIsOver() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val real = ProgressNotifier(context)
+        fun text() = extra(posted().single(), "android.text")
+        // Three songs end at once, and the fourth takes minutes.
+        real.update(0, 17)
+        for (done in 1..3) {
+            pass(35)
+            real.update(done, 17)
+        }
+        assertEquals("0 of 17 songs done", text())
+        pass(894)
+        assertEquals("0 of 17 songs done", text())
+        pass(1)
+        assertEquals("3 of 17 songs done", text())
+        // The value made up for counts as a posting: the next one waits for its second too.
+        pass(100)
+        real.update(4, 17)
+        assertEquals("3 of 17 songs done", text())
+        pass(900)
+        assertEquals("4 of 17 songs done", text())
+    }
+
+    @Test
+    fun aHeldValueIsNotPostedOverWhatCameAfterIt() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val real = ProgressNotifier(context)
+        real.update(0, 3)
+        real.update(1, 3)
+        real.update(3, 3)
+        pass(5_000)
+        assertEquals("3 of 3 songs done", extra(posted().single(), "android.text"))
+        real.looking(3, handsOver = true)
+        real.update(3, 9)
+        real.update(4, 9)
+        real.looking(4, handsOver = true)
+        pass(5_000)
+        assertEquals(
+            "Checking which songs need studio time.",
+            extra(posted().single(), "android.text"),
+        )
+    }
+
+    @Test
+    fun nothingHeldIsPostedAfterTheRun() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val real = ProgressNotifier(context)
+        real.update(0, 17)
+        real.update(1, 17)
+        real.clear()
+        pass(5_000)
+        assertTrue(posted().isEmpty())
     }
 
     @Test
