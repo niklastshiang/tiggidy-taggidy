@@ -16,6 +16,7 @@ Confirmed by the owner on 2027-01-01 ("Beides bauen"). Built in a cloud containe
 - [x] **library-102**: the run says why its songs are in it (rules 3, 5). Accept: one reason per song, read once per stretch; a failed read stops nothing.
 - [x] **app-shell-350**: the reasons on the card, in its view and in the notification, in eleven languages (rule 4). Accept: nothing is cut in any language, with large letters too.
 - [ ] On the phone: the two steps of the spec; the steps in full are in PR 60.
+- [x] **library-103**: the notification makes up for a value it held back (`SPEC-status.md`, review fix F13; found in the phone test of 2027-01-02). Accept: the last value inside a second is posted when the second is over; nothing is posted after the run.
 
 | Risk | What is done about it |
 |---|---|
