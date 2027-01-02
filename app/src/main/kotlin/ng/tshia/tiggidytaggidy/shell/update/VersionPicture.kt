@@ -48,6 +48,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.parts.RECORD_REACH
 import ng.tshia.tiggidytaggidy.shell.parts.ROUND_MS
 import ng.tshia.tiggidytaggidy.shell.parts.Record
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
@@ -58,8 +59,8 @@ internal data class VersionScene(
     val step: SheetStep,
     val installed: String,
     val next: String,
-    /** How much of the download is here, 0 to 1. */
-    val share: Float = 0f,
+    /** How much of the download is here, 0 to 1; null while nobody has said it. */
+    val share: Float? = null,
 )
 
 private const val WAVES = 12
@@ -136,11 +137,13 @@ private fun OneVersion(scene: VersionScene, moves: Boolean) {
             turn,
             156.dp,
             colors.primary,
-            if (loading) Modifier.fromTheRim(scene.share) else Modifier,
+            if (loading) Modifier.fromTheRim(scene.share ?: 0f) else Modifier,
         )
         if (loading) {
             val percent = NumberFormat.getPercentInstance(screenLocale)
-            Tag(percent.format(scene.share), Modifier.align(Alignment.BottomCenter))
+            scene.share?.let {
+                Tag(percent.format(it), Modifier.align(Alignment.BottomCenter))
+            }
         } else if (ready) {
             Box(
                 Modifier.align(Alignment.BottomCenter)
@@ -174,10 +177,11 @@ private fun Modifier.fromTheRim(share: Float): Modifier = graphicsLayer {
     }
 
 /**
- * How much of the radius is still empty when [share] is here: the filled part is that share of the
- * record's face, or half a download would look nearly done.
+ * How much of half the picture's side is still empty when [share] is here: the filled part is that
+ * share of the record's face, or half a download would look nearly done. It begins at the record's
+ * own rim, which lies inside the picture.
  */
-internal fun holeAt(share: Float): Float = sqrt(1 - share.coerceIn(0f, 1f))
+internal fun holeAt(share: Float): Float = RECORD_REACH * sqrt(1 - share.coerceIn(0f, 1f))
 
 /** A number under a record. Its letters keep their size: the words below say the same. */
 @Composable

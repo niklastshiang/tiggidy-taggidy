@@ -13,6 +13,7 @@ Order: the spec, the tests seen red, the code.
 - [x] **app-shell-343**: the news window with a tab per version, the overview in the settings.
 - [x] **app-shell-344**: the texts in eleven languages.
 - [x] **app-shell-345**: the sheet shows the daily run's download while the owner's job waits for it (known in release 16.0).
+- [x] **app-shell-346**: what the phone showed of the sheet: the record fills from its own rim on, the sheet keeps its height, nothing wrong is said in the first moment.
 - [x] Checkpoint: a review of the code and its security, the pull request green.
 - [ ] On the phone: the three steps of the spec.
 

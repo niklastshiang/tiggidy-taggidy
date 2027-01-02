@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import java.time.Duration
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.shell.parts.ButtonWeight
 import ng.tshia.tiggidytaggidy.shell.parts.assertWeight
@@ -40,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowSystemClock
 
 /** News with four points and a long text, for the sheet's tests and pictures. */
 internal val SHEET_NEWS =
@@ -118,10 +121,34 @@ class UpdateSheetTest {
 
     @Test
     fun theFilledPartOfTheRecordIsTheShareOfItsFace() {
-        assertEquals(1f, holeAt(0f), 0f)
-        assertEquals(0.5f, holeAt(0.75f), 0.001f)
+        assertEquals("its own rim, not the picture's", 22f / 24, holeAt(0f), 0.001f)
+        assertEquals(11f / 24, holeAt(0.75f), 0.001f)
         assertEquals(0f, holeAt(1f), 0f)
         assertEquals("more than announced", 0f, holeAt(1.2f), 0f)
+    }
+
+    /** On the phone the tabs slid under the finger, and the sheet grew when the time came. */
+    @Test
+    fun theSheetKeepsItsHeightFromTabToTabAndWhenTheTimeLeftComes() {
+        show()
+        compose.onNodeWithText("View all 3 changes").performScrollTo().performClick()
+        compose.waitForIdle()
+        val tabs = compose.onNodeWithText("Fixed 1").getBoundsInRoot()
+        tap("Fixed 1")
+        assertEquals(tabs, compose.onNodeWithText("Fixed 1").getBoundsInRoot())
+        back()
+        state = offered.copy(work = UpdateWork.Queued)
+        compose.waitForIdle()
+        val title = compose.onNodeWithText("Version 99.1 is downloading").getBoundsInRoot()
+        state = offered.copy(work = UpdateWork.Downloading(1, found.bytes))
+        compose.waitForIdle()
+        val begun = compose.onNodeWithText("Version 99.1 is downloading").getBoundsInRoot()
+        assertEquals(title, begun)
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(10))
+        state = offered.copy(work = UpdateWork.Downloading(found.bytes / 2, found.bytes))
+        says("left")
+        val later = compose.onNodeWithText("Version 99.1 is downloading").getBoundsInRoot()
+        assertEquals(title, later)
     }
 
     @Test
@@ -161,6 +188,8 @@ class UpdateSheetTest {
         tap("Download")
         state = offered.copy(work = UpdateWork.Queued)
         says("Version 99.1 is downloading")
+        saysNot("Starts as soon as there is internet")
+        compose.mainClock.advanceTimeBy(2_100)
         says("Starts as soon as there is internet")
         saysNot("Point One")
         state = offered.copy(work = UpdateWork.Downloading(50_000, found.bytes))

@@ -37,6 +37,12 @@ private val Small = 20.dp
 /** The side of the drawing the record's lengths are taken from. */
 private const val DRAWING = 48f
 
+/** The radius of the disc; around it the drawing leaves a little room. */
+private const val DISC = 22f
+
+/** How much of half its side the record reaches. */
+internal const val RECORD_REACH = DISC * 2 / DRAWING
+
 /** A groove, and the one opposite: its radius, where it begins and how far it goes in degrees. */
 private class Groove(val radius: Float, val from: Float, val sweep: Float)
 
@@ -119,7 +125,7 @@ private fun recordPath(side: Float, small: Boolean): Path {
     val grooves = AndroidPath()
     pen.getFillPath(lines, grooves)
 
-    val record = disc(22f)
+    val record = disc(DISC)
     fun cut(what: Path) = record.op(record, what, PathOperation.Difference)
     cut(grooves.asComposePath())
     if (small) {

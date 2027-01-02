@@ -167,11 +167,12 @@ class PagesInEveryLanguageTest {
                     UpdateOfferCard(UpdateOffer({}, {}))
                 }
             },
+            // By itself: it is as high as the screen.
+            { UpdatePanel(UpdateState(found = releaseOf("15.1"), news = SHEET_NEWS), all = true) },
             {
                 Column {
                     val sheet = UpdateState(found = releaseOf("15.1"), news = SHEET_NEWS)
                     UpdatePanel(sheet)
-                    UpdatePanel(sheet, all = true)
                     UpdatePanel(sheet.copy(problem = UpdateProblem.DOWNLOAD, allowed = false))
                     UpdatePanel(sheet.copy(work = UpdateWork.Downloading(12_000_000, 47_000_000)))
                     UpdatePanel(sheet.copy(ready = true))

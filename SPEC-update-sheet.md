@@ -15,15 +15,16 @@ Mornye (5.6.7, read on 2027-01-01) is LGPL-3.0 and written in Flutter: the idea 
    setup, never for a skipped version. With the switch off nothing opens by itself.
 3. **Downloading and installing are two steps.** "Download" fetches on any network, because the size stands above it. While it runs: "n of m" and about how long it still takes, "Keep going in the
    background" and "Cancel"; what is there stays for the next try.
-   If the daily run is fetching the same file just then, its progress is shown (until now: "Starts as soon as there is internet"). Then "Ready to install", with "Install" and "Later".
+   The line of the time has its place from the beginning, so that the sheet does not grow under the finger, and that the internet is missing is said only after two
+   seconds (seen on the Pixel 6, 2027-01-02). If the daily run is fetching the same file just then, its progress is shown (until now: "Starts as soon as there is internet"). Then "Ready to install", with "Install" and "Later".
 4. **What the daily run has fetched is ready too:** the sheet then offers "Install" at once.
 5. **Skip** leaves that version alone for good: it is not installed by itself and its sheet does not open by itself. The card on "About" still leads to it. A newer
    version is a new question.
 6. **Without Android's permission** the sheet's button is "Allow installing", as on the card before.
-7. **All changes** is a page in the same sheet: a tab each for "New", "Changed" and "Fixed" with their numbers (one that is empty is left out), each change with the
+7. **All changes** is a page in the same sheet: a tab each for "New", "Changed" and "Fixed" with their numbers (one that is empty is left out), as high as the screen allows for every tab, so that the tabs stay in place; each change with the
    beginning of its text and the rest after a tap on "More". Back leads to the sheet's first page.
 8. **The picture** is the app's record (`SPEC-record.md`): the installed version's behind, the new one in front of it, each with its number. During the download the new
-   one fills from the rim inwards, by its face and not by its radius, and turns at 33⅓ rounds a minute, with the percentage below; done, it gets a tick.
+   one fills from the rim inwards, by its face from its own rim on and not by its radius, and turns at 33⅓ rounds a minute, with the percentage below; done, it gets a tick.
    While Android installs it, it turns again, whole and without the tick. With Android's animations off it stands still
    and shows each state at once. A screen reader hears the words, not the picture.
 9. **The news window after an update** looks the same way: with several versions missed it is called "What you missed" and has a tab per version, newest first,

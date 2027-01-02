@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.ceil
+import kotlinx.coroutines.delay
 import ng.tshia.tiggidytaggidy.BuildConfig
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
@@ -152,7 +155,7 @@ private fun sceneOf(state: UpdateState): VersionScene {
         state.step,
         BuildConfig.VERSION_NAME,
         "${state.found?.number}",
-        if (work == null || work.total <= 0) 0f else work.done.toFloat() / work.total,
+        if (work == null || work.total <= 0) null else work.done.toFloat() / work.total,
     )
 }
 
@@ -195,7 +198,9 @@ private fun Words(state: UpdateState) {
     for (line in lines(state)) {
         Text(
             line,
-            Modifier.padding(top = 4.dp),
+            // A line without words only keeps its place, so that the sheet keeps its height.
+            Modifier.padding(top = 4.dp)
+                .then(if (line.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 15.sp,
             lineHeight = 22.sp,
@@ -231,7 +236,15 @@ private class Begun(val at: Long, val done: Long)
 
 @Composable
 private fun loadingLines(work: UpdateWork?): List<String> {
-    if (work !is UpdateWork.Downloading) return listOf(stringResource(R.string.updates_queued))
+    if (work !is UpdateWork.Downloading) {
+        // The job begins within a moment; only after that it is the internet that is missing.
+        var waits by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            delay(SURE_AFTER_MS.toLong())
+            waits = true
+        }
+        return listOf(if (waits) stringResource(R.string.updates_queued) else "", "")
+    }
     val context = LocalContext.current
     val begun = remember { Begun(SystemClock.elapsedRealtime(), work.done) }
     val left =
@@ -240,14 +253,14 @@ private fun loadingLines(work: UpdateWork?): List<String> {
             work.total - work.done,
             SystemClock.elapsedRealtime() - begun.at,
         )
-    return listOfNotNull(
+    return listOf(
         stringResource(
             R.string.settings_model_partial,
             Formatter.formatShortFileSize(context, work.done),
             Formatter.formatShortFileSize(context, work.total),
         ),
         when {
-            left == null -> null
+            left == null -> ""
             left <= MINUTE -> pluralStringResource(R.plurals.updates_left_seconds, left, left)
             else -> {
                 val minutes = ceil(left.toDouble() / MINUTE).toInt()
@@ -378,8 +391,9 @@ private fun ColumnScope.AllChanges(
         Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp),
     )
     key(chosen) {
+        // As high as it goes for every tab, so that the tabs stay where they are.
         Column(
-            Modifier.weight(1f, fill = false)
+            Modifier.weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             Arrangement.spacedBy(18.dp),
