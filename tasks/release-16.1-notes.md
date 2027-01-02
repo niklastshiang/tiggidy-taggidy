@@ -1,5 +1,5 @@
 <!-- The GitHub release notes of release 16.1 (2027-01-02). DRAFT
-Title (proposed to the owner, 2027-01-02): Release 16.1: Now with liner notes
+Title (the catcher chosen by the owner, 2027-01-02): Release 16.1: Now with liner notes
 The first paragraph is proposed to the owner; Taaada announces those two and nothing else. -->
 
 From the next release on, every update comes with liner notes: Tiggidy Taggidy shows you what a new version brings before you download it. And when songs are in the studio again, it now tells you why.

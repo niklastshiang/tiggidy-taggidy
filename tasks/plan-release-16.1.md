@@ -50,7 +50,8 @@ Confirmed by the owner on 2027-01-01 ("Beides bauen"). Built in a cloud containe
 
 - [x] **app-shell-380**: the release number 16.1, the news in eleven languages, the notes in English and German, the README, the version's badge (its second "1" is the first one, moved).
 - [x] The tests of 380 were pushed alone first (40b1413) and seven of 6,055 were red for want of the entry and its texts, those and no others (CI, 2027-01-02).
-- [ ] The title and the notes' first paragraph, with the owner.
+- [x] The title, the owner's choice (2027-01-02): "Now with liner notes" / "Jetzt mit Booklet".
+- [ ] His yes to the notes' first paragraph.
 - [x] Versions (ADR 0003, 2027-01-02): nothing updated.
 - [x] A review of the code since 16.0 with pull request 65, by a fresh context (read, not run): nothing that holds the release up.
 - [ ] Found there and left for later: `ready` can be set by the download of an older version after a newer one was found (`UpdateRun.bring`; "Install" then downloads the newer one, every check
