@@ -7,7 +7,7 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
 ## The span
 
 1. A Wrap-Up belongs to a **21 June** and covers the year before it: from 21 June to 20 June, by the phone's calendar and time zone. From that day to 5 July it is
-   finished and offered. On every other day the next one is offered as an **interim result**, up to now. The first one says "since December 2026", because it begins with the first thing it knows.
+   finished and offered. In the week before it, from 14 June, it is offered as an **interim result**, up to now (rule 13). The first one says "since December 2026", because it begins with the first thing it knows.
 2. **New songs** are those that came to the phone in the span and were not there when the app was set up (`Origin.NEW`). Artists, hours, genres, tempo and decades are theirs.
    What a song says is what the index holds today: a song that is gone is not counted.
 
@@ -62,7 +62,8 @@ own) and `app-shell` (the pages, the ways in). Nothing here asks a service or wr
 
 ## The ways in
 
-13. **The log** has a card at its top whenever there is something to show (5 new songs or 5 improvements): before the day "Your Wrap-Up comes on 21 June" with the numbers so far and "See it so far", from the day to 5 July "Your
+13. **Not before 14 June** does the app say that a Wrap-Up is coming (owner, 2027-01-02: "Die Info zum Wrap-Up sollte maximal eine Woche vorher kommen"; release 16.1, before that the
+    card was there all year). It counts all year without a word. **The log** has a card at its top from 14 June to 5 July when there is something to show (5 new songs or 5 improvements): before the day "Your Wrap-Up comes on 21 June" with the numbers so far and "See it so far", from the day to 5 July "Your
     Wrap-Up 2027 is here".
 14. **Above the songs** a card from 21 June to 5 July, until the pages were opened or "Later" was tapped. "Later" is for this year; the log still has it.
 15. **One notification** on 21 June at 10:00, in a channel of its own, quiet. A phone that was off gets it when it is on again, up to 5 July. Not before the setup is finished, not when there is too little to show, not when the pages
@@ -106,7 +107,7 @@ What was listened to; past years; the count in the backup; a switch to turn it o
 | 10 | `WrapUpClockTest`, `WrapUpStoryTest`, `WrapUpRouteTest` (TalkBack, "Remove animations", background, news over the page), `WrapUpGroundTest` (contrast) |
 | 11 | `WrapUpStoryTest`; nothing cut in any language: `WrapUpPicturesTest` |
 | 12 | `WrapUpStoryTest`, `NewsControllerTest` |
-| 13, 14 | `WrapUpControllerTest`, `WrapUpWaysInTest` |
+| 13, 14 | `WrapSpanTest`, `WrapUpControllerTest`, `WrapUpWaysInTest` |
 | 15 | `WrapUpWorkerTest`, `WrapUpControllerTest`, `WrapUpRouteTest`, `WrapUpTapTest` (the real activity), `NavigationTest` |
 | 16 | `WrapUpShareTest`, `WrapUpPicturesTest` |
 | 17 | `WrapUpLittleTest`, `WrapUpTest`, `WrapUpPicturesTest` |
@@ -115,7 +116,7 @@ The tests of rules 1 to 16 came after the code; each rule was then broken on pur
 
 ## On the phone, before the release
 
-1. The interim result with the owner's songs: the numbers agree with the list and the log; the pages run smoothly.
+1. With the date set to 14 June the interim result with the owner's songs, and no card the day before: the numbers agree with the list and the log; the pages run smoothly.
 2. The date set to 21 June: the notification and the card come once, "Later" takes the card away.
 3. "Share picture" as a story and as a post into two other apps.
 4. TalkBack through three pages; "Remove animations" on.

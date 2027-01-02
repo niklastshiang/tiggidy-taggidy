@@ -20,6 +20,9 @@ data class WrapSpan(val day: LocalDate, val finished: Boolean) {
 
     val year: Int
         get() = day.year
+
+    /** Whether the app says anything of it on [today] (SPEC-wrap-up 13). */
+    fun announcedOn(today: LocalDate): Boolean = today >= from
 }
 
 /** The Wrap-Up offered on [today]: this year's from its day to 5 July, else the next one so far. */

@@ -129,7 +129,7 @@ that matters adds a line under "Tried by hand".
       and German with large letters; animations switched off.
 - [ ] The text thickness (release 12.1; SPEC-rounder-font, 5): the three steps on the list, a song and the settings, light and dark; "Bold" with
       large letters: nothing cut off.
-- [ ] The Wrap-Up (release 15; SPEC-wrap-up): the interim result from the log agrees with the list; a page shared as a story and as a post into
+- [ ] The Wrap-Up (release 15; SPEC-wrap-up): with the clock on 14 June the interim result from the log agrees with the list, the day before there is no card; a page shared as a story and as a post into
       another app; with the clock on 21 June the card and one notification.
 - [ ] The record (release 15; SPEC-record): the pull, a song being timed, the sign under the cover while covers are looked for; standing still without animations.
 - [ ] The updater (release 16; SPEC-auto-update), before every release that changes `update/`: a signed build with a lower number finds the published release, and
