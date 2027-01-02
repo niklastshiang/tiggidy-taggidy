@@ -1,4 +1,4 @@
-<!-- What the app shows of release 16.1 in German before it is installed (ADR 0016): New, Changed and Fixed of release-16.1-notes.md, point for point. DRAFT -->
+<!-- What the app shows of release 16.1 in German before it is installed (ADR 0016): New, Changed and Fixed of release-16.1-notes.md, point for point. -->
 
 ### Neu
 
