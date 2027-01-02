@@ -94,9 +94,9 @@ class AboutPageTest {
     @Test
     fun theTokensAreShownWithTheirDayAndWhatIsMissing() {
         show()
-        compose.onNodeWithText("4.23 billion tokens").assertExists()
+        compose.onNodeWithText("4.25 billion tokens").assertExists()
         compose.onNode(hasText("versions 1 to 16", true) and hasText("97 %", true)).assertExists()
-        compose.onNode(hasText("January 1, 2027", true)).assertExists()
+        compose.onNode(hasText("January 2, 2027", true)).assertExists()
     }
 
     /** The figure is what the records say: never more, and as good as all of it (11). */

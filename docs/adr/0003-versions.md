@@ -202,6 +202,9 @@ CI, for the scaffold:
 - **2027-01-01, for release 16** (crates.io, the Rust release channel, services.gradle.org and Maven Central). Nothing is updated, and nothing came out since the day before; Rust 1.101.0,
   `rubato` 5.2.0, `serde_json` 1.0.158, Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons, because the parts of the release were tried on the phone with the pinned versions. Kotlin
   2.5.20 and Robolectric 4.19 are betas. Release 16 adds no library. **Not checked:** what lies on Google's hosts and the GitHub Actions. No open Dependabot alert.
+- **2027-01-02, for release 16.1** (crates.io, the Rust release channel, services.gradle.org and Maven Central). Nothing is updated. New since the day before: Robolectric 4.19 (pinned 4.18.1), held because it came
+  out the day before the release. Rust 1.101.0, `rubato` 5.2.0, `serde_json` 1.0.158, Gradle 9.9.4 and ONNX Runtime 1.32.0 stay held for the same reasons. Release 16.1 adds no library. **Not checked:** what lies on
+  Google's hosts, Spotless, ktfmt and the GitHub Actions. No open Dependabot alert.
 
 ## Consequences
 

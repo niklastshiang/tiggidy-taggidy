@@ -1982,6 +1982,15 @@
     <string name="news_16_0_3_text">Twój Wrap-Up ma teraz coś do opowiedzenia o twoich gatunkach, tempie i dekadach.</string>
     <string name="news_16_0_4_title">Przyciski, które mówią wprost</string>
     <string name="news_16_0_4_text">To, czego nie da się przywrócić, jest teraz czerwone. A to, co proponuje aplikacja, rzuca się w oczy.</string>
+    <string name="news_16_1_catcher">Teraz z książeczką</string>
+    <string name="news_16_1_1_title">Wiesz, co w środku</string>
+    <string name="news_16_1_1_text">Zanim pobierzesz nową wersję, aplikacja pokaże ci teraz, co wnosi i ile zajmuje. Pobierz ją, zostaw na później albo pomiń.</string>
+    <string name="news_16_1_2_title">Coś cię ominęło?</string>
+    <string name="news_16_1_2_text">„Co nowego” w ustawieniach, w części „O aplikacji”, pokazuje teraz, co przyniosła każda wersja.</string>
+    <string name="news_16_1_3_title">Znowu w studiu?</string>
+    <string name="news_16_1_3_text">„Utwory są w studiu” mówi teraz także dlaczego: nowe utwory, ponowne szukanie tekstu albo coś do zmierzenia. I liczy tylko utwory, przy których jest praca.</string>
+    <string name="news_16_1_4_title">Wrap-Up trzyma w napięciu</string>
+    <string name="news_16_1_4_text">Dotychczasowy wynik pojawia się teraz od 14 czerwca, tydzień przed wielkim dniem. Do tego czasu aplikacja po cichu liczy dalej.</string>
     <string name="news_8_catcher">Aplikacja mówi teraz, co robi i co zmieniła.</string>
     <string name="news_8_1_title">Co robi aplikacja</string>
     <string name="news_8_1_text">Karta u góry listy mówi, co robi aplikacja i na co czeka, z „gotowe utwory: x z y”.</string>

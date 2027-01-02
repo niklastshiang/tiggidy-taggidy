@@ -1768,6 +1768,15 @@
     <string name="news_16_0_3_text">Your Wrap-Up now has something to tell about your genres, your tempo and your decades.</string>
     <string name="news_16_0_4_title">Buttons that speak plainly</string>
     <string name="news_16_0_4_text">What cannot be brought back is now red. And what the app suggests to you stands out.</string>
+    <string name="news_16_1_catcher">Now with liner notes</string>
+    <string name="news_16_1_1_title">See what you get</string>
+    <string name="news_16_1_1_text">Before you download a new version, the app now shows you what it brings and how big it is. Get it, leave it for later or skip it.</string>
+    <string name="news_16_1_2_title">Missed something?</string>
+    <string name="news_16_1_2_text">“What is new” in the settings, under “About”, now shows what each version brought.</string>
+    <string name="news_16_1_3_title">Back in the studio?</string>
+    <string name="news_16_1_3_text">“Songs in the studio” now says why: new ones, lyrics to look for again, or something to measure. And it counts only songs with work to do.</string>
+    <string name="news_16_1_4_title">The Wrap-Up keeps you guessing</string>
+    <string name="news_16_1_4_text">Your interim result now comes from 14 June, a week before the big day. Until then the app keeps counting quietly.</string>
     <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
     <string name="news_8_1_title">What the app is doing</string>
     <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>

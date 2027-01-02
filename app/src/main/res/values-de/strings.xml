@@ -1754,6 +1754,15 @@
     <string name="news_16_0_3_text">Dein Wrap-Up hat jetzt etwas zu erzählen: über deine Genres, dein Tempo und deine Jahrzehnte.</string>
     <string name="news_16_0_4_title">Knöpfe, die Klartext reden</string>
     <string name="news_16_0_4_text">Was sich nicht zurückholen lässt, ist jetzt rot. Und was die App dir vorschlägt, sticht heraus.</string>
+    <string name="news_16_1_catcher">Jetzt mit Booklet</string>
+    <string name="news_16_1_1_title">Wissen, was drin ist</string>
+    <string name="news_16_1_1_text">Bevor du eine neue Version herunterlädst, zeigt dir die App jetzt, was sie bringt und wie groß sie ist. Hol sie dir, verschieb sie oder überspring sie.</string>
+    <string name="news_16_1_2_title">Was verpasst?</string>
+    <string name="news_16_1_2_text">„Was ist neu“ in den Einstellungen unter „Über die App“ zeigt jetzt, was jede Version gebracht hat.</string>
+    <string name="news_16_1_3_title">Schon wieder im Studio?</string>
+    <string name="news_16_1_3_text">„Songs sind im Studio“ sagt jetzt auch, warum: neue Songs, noch einmal nach dem Songtext suchen oder etwas messen. Und gezählt wird nur, wo es etwas zu tun gibt.</string>
+    <string name="news_16_1_4_title">Das Wrap-Up macht es spannend</string>
+    <string name="news_16_1_4_text">Deinen Zwischenstand gibt es jetzt ab dem 14. Juni, eine Woche vor dem großen Tag. Bis dahin zählt die App still mit.</string>
     <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
     <string name="news_8_1_title">Was die App gerade tut</string>
     <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>

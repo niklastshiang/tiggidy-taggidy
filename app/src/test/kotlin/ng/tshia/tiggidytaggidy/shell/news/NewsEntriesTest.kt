@@ -164,6 +164,15 @@ class NewsEntriesTest {
     }
 
     @Test
+    fun release16Point1ComesAloneAfterRelease16AndAboveTheSkippedOne() {
+        assertEquals(4, NEWS_ENTRIES.single { it.release == ReleaseNumber(16, 1) }.points.size)
+        val fromSixteen = decideNews(current = 16001, opened = 16000, true, true, NEWS_ENTRIES)
+        assertEquals(listOf("16.1"), fromSixteen.show.map { it.release.toString() })
+        val fromFifteen = decideNews(current = 16001, opened = 15000, true, true, NEWS_ENTRIES)
+        assertEquals(listOf("16.1", "16.0"), fromFifteen.show.map { it.release.toString() })
+    }
+
+    @Test
     fun noEntryIsForARelease6OrEarlierWhichStoresNoNumber() {
         assertTrue(NEWS_ENTRIES.all { it.versionCode > RELEASE_6_CODE })
     }

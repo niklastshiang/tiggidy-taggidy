@@ -133,9 +133,12 @@ that matters adds a line under "Tried by hand".
       large letters: nothing cut off.
 - [ ] The Wrap-Up (release 15; SPEC-wrap-up): with the clock on 14 June the interim result from the log agrees with the list, the day before there is no card; a page shared as a story and as a post into
       another app; with the clock on 21 June the card and one notification.
+- [ ] The sheet of a new version (release 16.1; SPEC-update-sheet), with the first release that an installed 16.1 finds: its points and "See all n changes" in German and English;
+      "Later", "Skip", "Download", "Install".
+- [ ] Why songs are queued again (release 16.1; SPEC-why-again): the line under "x of y songs done" on the card and in the unfolded notification; a second run over songs that wait for their times counts none.
 - [ ] The record (release 15; SPEC-record): the pull, a song being timed, the sign under the cover while covers are looked for; standing still without animations.
 - [ ] The updater (release 16; SPEC-auto-update), before every release that changes `update/`: a signed build with a lower number finds the published release, and
-      "Install now" and the daily run install it; songs, settings and undo data stay.
+      "Download" and then "Install", and the daily run, install it; songs, settings and undo data stay.
 - [ ] "Did you know?" (release 16; SPEC-did-you-know): the three pages say the fact of their own numbers.
 - [ ] The buttons (release 16; SPEC-buttons): a dialog of each weight, light, dark and with large letters.
 - [ ] The news after the update (release 12; SPEC-whats-new, 9): half way up, then the whole text, then away with one swipe.
@@ -149,7 +152,7 @@ that matters adds a line under "Tried by hand".
       all eleven languages (`news_<major>_<minor>_*`; releases up to 11 have `news_<major>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
       when the entry is missing once the number is bumped; the window is seen once on the phone after an update, and not
       after a fresh install.
-- [ ] The draft read once more: titled `Release <major>.<minor>: <catcher>`, the APK attached, the notes say what is new and what is known
+- [ ] The draft read once more: titled `Release <major>.<minor>: <catcher>`, the APK and `news-<major>.<minor>.json` attached, the notes say what is new and what is known
       not to work. Then the owner presses "Publish release"; not a workflow, or the announcement does not start.
 - [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.
 - [ ] Obtainium finds the release and installs it (first public release: after the repository is
