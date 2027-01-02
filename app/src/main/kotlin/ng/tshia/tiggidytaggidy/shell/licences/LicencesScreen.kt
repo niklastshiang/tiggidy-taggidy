@@ -203,5 +203,6 @@ private fun PageButton(onClick: () -> Unit) {
         onClick,
         ButtonWeight.LEVEL,
         Modifier.padding(top = 4.dp, bottom = 8.dp),
+        after = painterResource(R.drawable.ic_open_page),
     )
 }

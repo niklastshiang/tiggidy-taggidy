@@ -56,6 +56,13 @@ class UpdateProgress {
         if (!cancelled) flow.value = work
     }
 
+    /** The daily run's download, told to an owner whose own job waits for it; else to nobody. */
+    @Synchronized
+    internal fun setForWaiting(work: UpdateWork) {
+        val now = flow.value
+        if (now == UpdateWork.Queued || now is UpdateWork.Downloading) flow.value = work
+    }
+
     companion object {
         /** The process's one holder. */
         val shared = UpdateProgress()
@@ -87,6 +94,8 @@ class UpdateWorld(
     val writing: () -> Boolean,
     /** Why an APK is not the announced one of this app; null: it is. */
     val fault: (File, Release) -> String?,
+    /** Whether Android has no room for this many bytes. */
+    val full: (Long) -> Boolean,
 )
 
 /** How a run ended for the job around it. */
@@ -131,7 +140,7 @@ class UpdateRun(
         }
         // The switch and "Skip" count to the end: a run the owner ended installs nothing.
         val halted = { stopped() || !store.wanted || store.skipped }
-        return bring(release, attempt, halted, {}) { file ->
+        return bring(release, attempt, halted, progress::setForWaiting) { file ->
             handOver(file, release, { halted() || world.busy() }) {
                 // Before the commit: it may end the process, and then nobody notes it any more.
                 store.leftAlone = release.number.versionCode
@@ -274,7 +283,10 @@ class UpdateRun(
 
     private fun notTaken(release: Release, e: Exception) {
         Log.w(TAG, "Android did not take release ${release.number}: $e", e)
-        val full = e.message?.let { "ENOSPC" in it || "No space left" in it } == true
+        // Android's installer has words of its own for a full phone, so the room is read too.
+        val full =
+            e.message?.let { "ENOSPC" in it || "No space left" in it } == true ||
+                world.full(release.bytes)
         store.problem = if (full) UpdateProblem.NO_SPACE else UpdateProblem.INSTALL
         store.leftAlone = if (full) 0 else release.number.versionCode
     }

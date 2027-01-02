@@ -1841,6 +1841,15 @@
     <string name="news_15_0_3_text">Chaque page peut devenir une image pour ta story ou ton fil : touche « Partager l’image ». L’appli n’envoie rien elle-même.</string>
     <string name="news_15_0_4_title">Ça tourne rond</string>
     <string name="news_15_0_4_text">Quand l’appli doit réfléchir un instant, un disque tourne. Tire tes morceaux vers le bas, et c’est toi qui le fais tourner.</string>
+    <string name="news_16_0_catcher">La dernière mise à jour à la main</string>
+    <string name="news_16_0_1_title">Des mises à jour sans y toucher</string>
+    <string name="news_16_0_1_text">Active « Installer les mises à jour automatiquement » dans les réglages, sous « À propos ». Les nouvelles versions arrivent alors en Wi-Fi pendant la charge, jamais pendant que tu utilises l’appli.</string>
+    <string name="news_16_0_2_title">Trop curieux pour attendre ?</string>
+    <string name="news_16_0_2_text">« Chercher des mises à jour maintenant » te dit s’il y a du nouveau, et « Installer maintenant » va le chercher tout de suite.</string>
+    <string name="news_16_0_3_title">Le savais-tu ?</string>
+    <string name="news_16_0_3_text">Ton Wrap-Up a maintenant quelque chose à raconter sur tes genres, ton tempo et tes décennies.</string>
+    <string name="news_16_0_4_title">Des boutons qui parlent clair</string>
+    <string name="news_16_0_4_text">Ce qu’on ne peut pas récupérer est maintenant rouge. Et ce que l’appli te propose ressort.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

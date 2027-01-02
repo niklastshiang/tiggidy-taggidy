@@ -30,6 +30,7 @@ class UpdateRunTest {
     private var busy = false
     private var writing = false
     private var fault: String? = null
+    private var room = Long.MAX_VALUE
 
     private val run =
         UpdateRun(
@@ -38,7 +39,7 @@ class UpdateRunTest {
             folder,
             github,
             installer,
-            UpdateWorld({ allowed }, { busy }, { writing }, { _, _ -> fault }),
+            UpdateWorld({ allowed }, { busy }, { writing }, { _, _ -> fault }, { it > room }),
             progress,
             { at },
         )
@@ -317,6 +318,22 @@ class UpdateRunTest {
         assertEquals(0, store.leftAlone)
     }
 
+    /** Android's installer words it without ENOSPC (AOSP's PackageInstallerSession, 2027-01-01). */
+    @Test
+    fun aPhoneWithoutRoomForAndroidsCopyIsFullWhateverAndroidCallsIt() {
+        val needs = APK.size.toLong()
+        installer.failure =
+            IOException("Failed to allocate $needs because only ${needs - 1} allocatable")
+        room = needs - 1
+        byItself()
+        assertEquals(UpdateProblem.NO_SPACE, store.problem)
+        assertEquals("the next day tries again", 0, store.leftAlone)
+        room = needs
+        byItself()
+        assertEquals("there is room: it is another reason", UpdateProblem.INSTALL, store.problem)
+        assertEquals(14_001, store.leftAlone)
+    }
+
     @Test
     fun theProgressTellsTheDownloadAndTheInstallationAndEndsWithTheRun() {
         val seen = mutableListOf<UpdateWork?>()
@@ -334,6 +351,29 @@ class UpdateRunTest {
         fault = "x"
         byOwner()
         assertNull(progress.now.value)
+    }
+
+    /** The owner's job waits for the daily one: its download is what the sheet shows. */
+    @Test
+    fun theRunByItselfTellsItsDownloadOnlyToAnOwnerWhoWaitsForIt() {
+        busy = true
+        byItself()
+        assertNull("nobody waits", progress.now.value)
+        for (work in listOf(UpdateWork.Installing, UpdateWork.WaitsForSong)) {
+            progress.set(work)
+            byItself()
+            assertEquals(work, progress.now.value)
+        }
+        run.clear()
+        progress.begin()
+        byItself()
+        val total = APK.size.toLong()
+        assertEquals(UpdateWork.Downloading(total, total), progress.now.value)
+        run.clear()
+        progress.begin()
+        progress.cancel()
+        byItself()
+        assertNull("cancelled", progress.now.value)
     }
 
     private fun download(attempt: Int = 0) = run.download(attempt) { false }

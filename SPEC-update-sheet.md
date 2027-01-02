@@ -14,7 +14,8 @@ Mornye (5.6.7, read on 2027-01-01) is LGPL-3.0 and written in Flutter: the idea 
    itself**: when the songs come to the front, the switch is on, and the version was found but not installed yet. Never over the news window (it comes after it), never during the
    setup, never for a skipped version. With the switch off nothing opens by itself.
 3. **Downloading and installing are two steps.** "Download" fetches on any network, because the size stands above it. While it runs: "n of m" and about how long it still takes, "Keep going in the
-   background" and "Cancel"; what is there stays for the next try. Then "Ready to install", with "Install" and "Later".
+   background" and "Cancel"; what is there stays for the next try.
+   If the daily run is fetching the same file just then, its progress is shown (until now: "Starts as soon as there is internet"). Then "Ready to install", with "Install" and "Later".
 4. **What the daily run has fetched is ready too:** the sheet then offers "Install" at once.
 5. **Skip** leaves that version alone for good: it is not installed by itself and its sheet does not open by itself. The card on "About" still leads to it. A newer
    version is a new question.

@@ -218,3 +218,10 @@ The catcher ("Your year on record", German "Dein Jahr auf Platte") is the owner'
 languages say it with their word for a record. Four points, Claude's wording for the owner's eyes: the Wrap-Up, its interim result, the pictures to
 share, the turning record. The second quotes "Log" and "See it so far", the third "Share picture"; `WordingTest` holds them in every language.
 Tests: `NewsEntriesTest.release15*`, `NewsLayoutTest.release15*` (German, font scale 1 and 2); pictures `*-fifteen-*.png`.
+
+### Release 16's entry (2027-01-01)
+
+The catcher ("The last update by hand", German "Das letzte Update von Hand") is the owner's choice of 2027-01-01 from three proposals, both languages on the card.
+Four points, Claude's wording for the owner's eyes: updates by themselves, "Install now", "Did you know?" in the Wrap-Up, the buttons. They quote "About",
+"Install updates by themselves", "Look for updates now", "Install now" and "Did you know?"; `WordingTest` holds them in every language. The card above the songs asks about
+the updates on its own, after this window. Tests: `NewsEntriesTest.release16*`, `NewsLayoutTest.release16*` (German, font scale 1 and 2); pictures `*-sixteen-*.png`.

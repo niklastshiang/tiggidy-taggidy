@@ -27,12 +27,12 @@ import ng.tshia.tiggidytaggidy.shell.update.updateSwitch
 import ng.tshia.tiggidytaggidy.shell.wrapup.WrapUpOffer
 
 /**
- * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
- * carried out through [FixLauncher] ([consent] records the consent and starts the download), and
- * the index scan run again each time the list comes to the front (SPEC-app-shell, *The index*), and
- * the notices read again every second while the model download runs. [onTop] says whether the
- * screen is the one on top: the shell keeps the previous screen composed under it, and a screen
- * only comes to the front when it is on top.
+ * The list as the app shows it: [controller]'s state drawn by [ListScreen], [ListWaiting] until
+ * there is one, the notices' fixes carried out through [FixLauncher] ([consent] records the consent
+ * and starts the download), and the index scan run again each time the list comes to the front
+ * (SPEC-app-shell, *The index*), and the notices read again every second while the model download
+ * runs. [onTop] says whether the screen is the one on top: the shell keeps the previous screen
+ * composed under it, and a screen only comes to the front when it is on top.
  */
 @Composable
 fun ListRoute(
@@ -84,6 +84,18 @@ fun ListRoute(
     WatchWhileStarted(onTop && state?.onlySuggestions == false, controller::watchSongs)
     val studioView = studio?.let { rememberStudioView(it, onTop, onOpenRunning) }
     val updateState = updates?.state?.collectAsState()?.value
+    if (state == null) {
+        val suggestions by controller.showsSuggestions.collectAsState()
+        ListWaiting(
+            suggestions,
+            onShowSongs = controller::showSongs,
+            onLookThrough = controller::lookThrough,
+            onOpenLog = onOpenLog,
+            onOpenSettings = onOpenSettings,
+            onTop = onTop,
+            modifier = modifier,
+        )
+    }
     state?.let { shown ->
         ListScreen(
             shown,

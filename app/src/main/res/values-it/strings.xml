@@ -1841,6 +1841,15 @@
     <string name="news_15_0_3_text">Ogni pagina può diventare un’immagine per la tua storia o il tuo feed: tocca “Condividi immagine”. L’app da sola non invia nulla.</string>
     <string name="news_15_0_4_title">Gira che è un piacere</string>
     <string name="news_15_0_4_text">Quando l’app deve pensare un attimo, ora gira un disco. Se trascini i brani verso il basso, lo giri tu.</string>
+    <string name="news_16_0_catcher">L’ultimo aggiornamento a mano</string>
+    <string name="news_16_0_1_title">Aggiornamenti senza toccare nulla</string>
+    <string name="news_16_0_1_text">Attiva “Installa gli aggiornamenti da soli” nelle impostazioni, in “Informazioni”. Le nuove versioni arrivano allora con il Wi-Fi mentre il telefono è in carica, mai mentre usi l’app.</string>
+    <string name="news_16_0_2_title">Non vuoi aspettare?</string>
+    <string name="news_16_0_2_text">“Cerca aggiornamenti ora” ti dice se c’è qualcosa di nuovo, e “Installa ora” lo prende subito.</string>
+    <string name="news_16_0_3_title">Lo sapevi?</string>
+    <string name="news_16_0_3_text">Il tuo Wrap-Up ora ha qualcosa da raccontare sui tuoi generi, sui tuoi BPM e sui tuoi decenni.</string>
+    <string name="news_16_0_4_title">Pulsanti che parlano chiaro</string>
+    <string name="news_16_0_4_text">Ciò che non si può recuperare ora è rosso. E ciò che l’app ti propone risalta.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

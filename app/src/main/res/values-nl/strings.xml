@@ -1739,6 +1739,15 @@
     <string name="news_15_0_3_text">Elke pagina kan een afbeelding worden voor je verhaal of je feed: tik op ‘Afbeelding delen’. De app zelf verstuurt niets.</string>
     <string name="news_15_0_4_title">Lekker rond</string>
     <string name="news_15_0_4_text">Moet de app even nadenken, dan draait er nu een plaat. Trek je je nummers omlaag, dan draai je hem zelf.</string>
+    <string name="news_16_0_catcher">De laatste update met de hand</string>
+    <string name="news_16_0_1_title">Updates zonder jou</string>
+    <string name="news_16_0_1_text">Zet ‘Updates vanzelf installeren’ aan in de instellingen, onder ‘Over’. Nieuwe versies komen dan op wifi terwijl de telefoon oplaadt, nooit terwijl je de app gebruikt.</string>
+    <string name="news_16_0_2_title">Geen geduld?</string>
+    <string name="news_16_0_2_text">‘Nu naar updates zoeken’ laat zien of er iets nieuws is, en ‘Nu installeren’ haalt het meteen.</string>
+    <string name="news_16_0_3_title">Wist je dat?</string>
+    <string name="news_16_0_3_text">Je Wrap-Up heeft nu iets te vertellen over je genres, je tempo en je decennia.</string>
+    <string name="news_16_0_4_title">Knoppen die duidelijk zijn</string>
+    <string name="news_16_0_4_text">Wat je niet terug kunt halen, is nu rood. En wat de app je voorstelt, valt op.</string>
     <string name="news_8_catcher">De app zegt nu wat hij doet en wat hij heeft veranderd.</string>
     <string name="news_8_1_title">Wat de app doet</string>
     <string name="news_8_1_text">Een kaart boven de lijst zegt wat de app doet en waarop hij wacht, met ‘x van y nummers bewerkt’.</string>

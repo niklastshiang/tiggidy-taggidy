@@ -45,12 +45,23 @@ keeps song names out of the run journal, and this holds. A killed process forget
 | the turn ended with the song done or skipped, or written while its lookups wait | it is among the last five |
 | the owner opens the view, taps in it, closes it | nothing of this changes |
 
-Between two songs nothing is in hand for a moment. One reading of that kind keeps the song that was shown, or the view would blink.
+Between two songs nothing is in hand for a moment. For up to five seconds the view keeps the song that was shown, or it would blink (until release 15: for one reading).
+
+## It stands still
+
+The owner on 2027-01-01: "wenn ich darauf klicke, welche Songs im Studio sind, lädt die Anzeige sprunghaft". The view opened with the card's words alone, lower than half the screen; the first
+reading then made it higher, and the sheet, which had found its place, went on to another one. Afterwards each step that began and each new song moved everything below it.
+
+8. **Opening:** the sheet is never lower than three fifths of the window, so it comes to half the screen and stays there, whatever the first reading brings. What an earlier opening read is
+   forgotten when the view opens: no old song that is replaced at once. Until the first reading the place of what is to come is kept free; after 300 ms the turning record stands there
+   (*Claude's choice*). "All the details" and "Cancel" are there from the start, also when the reading fails.
+9. **While it is open:** the card of the song in hand keeps the height of the highest song seen since the view opened, so "Up next" stays where it is from song to song; the whole view never gets
+   lower either. Another width (the phone turned) starts anew. What does grow, grows smoothly, and at once when the system removes animations.
 
 ## Tests
 
 `SongAtWorkTest` (the table above), the tests of the steps (`TempoStepTest`, `LoudnessStepTest`, `QualityStepTest`, `GenreMoodStepTest`, `TagsAndCoverTest`, `PipelineExtrasTest`: what each tells), `StudioReaderTest` (3 to 6),
-`StudioControllerTest` (7), `StudioSheetTest` (1, 2, 6 over the real list), `PagesInEveryLanguageTest` (every text of the view in eleven languages at font scale 1 and 2, native graphics).
+`StudioControllerTest` (7, 8), `StudioSheetTest` (1, 2, 6, 8, 9 over the real list), `PagesInEveryLanguageTest` (every text of the view in eleven languages at font scale 1 and 2, native graphics).
 
 ## On the phone, before the release
 
@@ -60,3 +71,6 @@ Between two songs nothing is in hand for a moment. One reading of that kind keep
 4. The run ends while the view is open.
 5. TalkBack: the card says "Show what is happening", each step is one line.
 6. The largest font: the sheet scrolls to "All the details".
+7. The view opens in one movement while a run works and while lyrics are timed, and "Up next" stays where it is when the next song comes (release 16).
+
+7 is right on the Pixel 6 (2027-01-01, debug build of 16.0). Left: a song with one step or none leaves much empty room in its card.

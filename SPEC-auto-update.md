@@ -1,6 +1,6 @@
 # Spec: the app updates itself
 
-Delta spec to `SPEC-app-shell.md` (*Settings*, *About*, the list's cards) and to ADR 0002 (distribution). Release 16. Status: proposed.
+Delta spec to `SPEC-app-shell.md` (*Settings*, *About*, the list's cards) and to ADR 0002 (distribution). Release 16. Status: approved by the owner on 2026-12-31, built, tried in part on the Pixel 6 on 2027-01-01.
 The owner, 2026-12-31: "Bis die App im App-Store ist ein Auto-Updater"; to the drawing (`docs/drawings/release16/auto-update.png`) and the rules below: "So bauen, für v16".
 
 Changed by `SPEC-update-sheet.md` (release 16.1): "Install now" on the card is a sheet with "Download" and "Install" as two steps; a version can be skipped.
@@ -44,14 +44,14 @@ GitHub's answer and the file are untrusted until all of this holds; otherwise th
 | Only https, also after a redirect | `HttpModelSource` |
 | The number is higher than the installed one | `UpdateLook` |
 | The APK has the app's package name, the announced version code, and the certificate of the installed app | `apkFault` |
-| The bytes given to Android have the SHA-256 again | `PlatformInstaller` |
+| The bytes given to Android have the SHA-256 again (if not, the version is left alone; the file stays until the next look) | `PlatformInstaller` |
 
 Android itself refuses an APK with another certificate or a lower version code; the checks above come before, so that a wrong file never opens a question.
 
 **What this does not protect against:** someone who can publish a release of this repository *and* has the signing key (ADR 0013). Someone with only the
 repository gets nothing installed, because the certificate is not theirs.
 
-**What GitHub learns:** the phone's IP address and `TiggidyTaggidy/<version>`, at most once a day and per tap. Nothing about the owner, the phone or the songs.
+**What GitHub learns:** the phone's IP address and `TiggidyTaggidy/<version>`, about once a day (up to three more tries without an answer) and per tap. Nothing about the owner, the phone or the songs.
 
 ## What each source can answer
 
@@ -68,8 +68,9 @@ repository gets nothing installed, because the certificate is not theirs.
 | The installer | `STATUS_SUCCESS` | what was remembered goes |
 | | `STATUS_PENDING_USER_ACTION` | 8 |
 | | `STATUS_FAILURE_ABORTED` (the owner said no) | nothing is told, the version is left alone |
-| | `STATUS_FAILURE_STORAGE` | told, the next day tries again |
-| | any other failure, a throw while the file is handed over | told, the version is left alone |
+| | `STATUS_FAILURE_STORAGE`, or a throw while Android has no room for the file, whatever its words | told, the next day tries again |
+| | any other failure or throw while the file is handed over | told, the version is left alone |
+| | any of these but a success, about an older version than the one found (an old question declined, an old session dropped) | nothing: every answer names its version |
 | | nothing, because the process ended (the usual end of a success) | the next start sees its own version code and clears up |
 
 ## Who can change it, and what reacts
@@ -80,7 +81,9 @@ repository gets nothing installed, because the certificate is not theirs.
   run that ended without it leaves the note ("missed") that makes the daily job begin anew, once; turning the switch takes the note away.
 - **The app's own installation** starts the new version: that start clears up, asks for no run and finds no update by itself; the daily job goes on.
 - **Two at once** (the daily job and "Install now") wait for each other: one download writes into the file at a time. "Install now" then goes on with what the daily job has downloaded.
-- **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare.
+- **A write that is interrupted** by the installation is put back at the next start, as after any killed process (`SPEC-library.md`). The check before the last step makes that rare
+  for the daily job, which waits for a whole run. "Install now" waits only for the song in hand: in a run that writes one song after another, the next write can begin
+  in the moment before Android ends the process (found in the review before release 16.0, known).
 
 ## Facts (read on 2026-12-31)
 
@@ -104,7 +107,7 @@ Giving the permission did not end the app's process (Pixel 6, 2027-01-01); no do
 ## Tests
 
 `ReadReleaseTest`, `UpdateLookTest`, `UpdateRunTest` (the tables above), `UpdateStoreTest`, `ApkFaultTest`, `PlatformInstallerTest`, `InstallAnswerTest`, `UpdateJobsTest` (triggers),
-`UpdateControllerTest`, `UpdatesOnAboutTest`, `UpdateOfferTest`, `UpdatesManifestTest`; `scripts/release.py` refuses a release without the two permissions, and
+`UpdateControllerTest`, `UpdatesOnAboutTest`, `UpdateOfferTest`, `UpdateWiringTest`; `scripts/release.py` refuses a release without the two permissions, and
 `scripts/emulator.sh` builds without the updater and checks that the APK has neither.
 
 ## On the phone (Pixel 6, 2027-01-01)
@@ -116,5 +119,7 @@ A build of this branch as 14.9, signed like the releases, over 14.0; the release
 - [x] "Look for updates now" found 15.0 and its size; in airplane mode it said that GitHub gave no usable answer.
 - [x] Without the permission Android's page opens, and the way back shows the right state both ways.
 - [x] The card with "No thanks", and the page: light, dark and at the largest font size, nothing cut or broken inside a word. The card stays away.
-- [ ] "Install now" with the app open; the later try after a run found the app open; the run of the next day; rule 7 as mended. Each needs an older version to start
-  from: with the first release after 16.0.
+- [x] Rule 7 as mended (a debug build of 16.0 beside the real app, calling itself 14.9): the switch on, the first run ended for want of the permission; once it was given, a second run began
+  by itself and downloaded 15.0. It then refused it, rightly, because the test app has another application id: "is not installed: it is ng.tshia.tiggidytaggidy". So the start is seen, the
+  installation after it is not.
+- [ ] "Install now" with the app open; the later try after a run found the app open; the run of the next day. Each needs an older version to start from: with the first release after 16.0.

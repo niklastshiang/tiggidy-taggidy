@@ -13,7 +13,8 @@ the places in `record-places.dc.html`). What is marked *Claude's choice* is for 
 2. **Small** (20 dp and less) it has one broad groove on each side and one large hole; the fine lines would run together.
 3. **The movement:** clockwise, evenly, one round in 1.8 seconds, which is the speed of a long-playing record, 33⅓ rounds a minute
    (*Claude's choice*).
-4. **With the system's "remove animations"** it is the same record, standing still.
+4. **With the system's "remove animations"** it is the same record, standing still. So it is where the list is still being built, for the cores are needed
+   there (`SPEC-quick-open.md` 2).
 5. **Where:** everywhere the app waits without knowing how long and showed a round sign: the first scan before its count is known, a song's lyrics
    being timed, the covers being looked for (the page and the sign under it), AcoustID, "Clean up lyrics", the search of "Assign song", the running
    step in the studio view, the pull on the songs.

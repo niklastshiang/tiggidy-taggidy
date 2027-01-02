@@ -59,7 +59,7 @@ class UpdateJobsTest {
             File(app.filesDir, name),
             source,
             installer,
-            UpdateWorld({ true }, { false }, { false }, { _, _ -> null }),
+            UpdateWorld({ true }, { false }, { false }, { _, _ -> null }, { false }),
             UpdateProgress(),
             { 1L },
         )

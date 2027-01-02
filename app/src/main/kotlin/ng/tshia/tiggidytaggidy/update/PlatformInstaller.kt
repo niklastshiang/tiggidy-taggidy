@@ -22,11 +22,13 @@ internal fun copyChecked(input: InputStream, output: OutputStream, sha256: Strin
 
 /**
  * [Installer] on Android's `PackageInstaller`. Android is asked not to ask the owner, which it
- * grants an app that updates itself; [answer] gets what came of it.
+ * grants an app that updates itself; [answer] gets what came of a release.
  * https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams
  */
-class PlatformInstaller(private val context: Context, private val answer: () -> IntentSender) :
-    Installer {
+class PlatformInstaller(
+    private val context: Context,
+    private val answer: (Release) -> IntentSender,
+) : Installer {
     private val installer
         get() = context.packageManager.packageInstaller
 
@@ -52,7 +54,7 @@ class PlatformInstaller(private val context: Context, private val answer: () -> 
         } finally {
             if (!filled) installer.abandonSession(id)
         }
-        return Filled(id)
+        return Filled(id, release)
     }
 
     /** Sessions a killed process left behind: they hold the size of an APK each. */
@@ -66,8 +68,8 @@ class PlatformInstaller(private val context: Context, private val answer: () -> 
         }
     }
 
-    private inner class Filled(private val id: Int) : Prepared {
-        override fun commit() = installer.openSession(id).use { it.commit(answer()) }
+    private inner class Filled(private val id: Int, private val release: Release) : Prepared {
+        override fun commit() = installer.openSession(id).use { it.commit(answer(release)) }
 
         override fun abandon() = installer.abandonSession(id)
     }

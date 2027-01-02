@@ -1841,6 +1841,15 @@
     <string name="news_15_0_3_text">Fiecare pagină poate fi o imagine pentru story-ul sau fluxul tău: atinge „Distribuie imaginea”. Aplicația nu trimite nimic singură.</string>
     <string name="news_15_0_4_title">Se tot învârte</string>
     <string name="news_15_0_4_text">Când aplicația trebuie să se gândească puțin, se învârte acum un disc. Dacă tragi piesele în jos, îl învârți chiar tu.</string>
+    <string name="news_16_0_catcher">Ultima actualizare făcută de mână</string>
+    <string name="news_16_0_1_title">Actualizări fără să faci nimic</string>
+    <string name="news_16_0_1_text">Pornește „Instalează singură actualizările” în setări, la „Despre aplicație”. Versiunile noi vin atunci pe Wi-Fi cât telefonul se încarcă, niciodată cât folosești aplicația.</string>
+    <string name="news_16_0_2_title">Nu ai răbdare?</string>
+    <string name="news_16_0_2_text">„Caută actualizări acum” îți arată dacă e ceva nou, iar „Instalează acum” îl aduce imediat.</string>
+    <string name="news_16_0_3_title">Știai asta?</string>
+    <string name="news_16_0_3_text">Wrap-Up-ul tău are acum ceva de povestit despre genurile tale, tempoul tău și deceniile tale.</string>
+    <string name="news_16_0_4_title">Butoane care vorbesc clar</string>
+    <string name="news_16_0_4_text">Ce nu se mai poate recupera este acum roșu. Iar ce îți propune aplicația iese în evidență.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>
