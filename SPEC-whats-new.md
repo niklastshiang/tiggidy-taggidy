@@ -217,6 +217,7 @@ the notes only. Tests: `NewsEntriesTest.release14*`, `NewsLayoutTest.release14*`
 The catcher ("Your year on record", German "Dein Jahr auf Platte") is the owner's choice of 2026-12-31 from three proposals, both languages on the card. The other
 languages say it with their word for a record. Four points, Claude's wording for the owner's eyes: the Wrap-Up, its interim result, the pictures to
 share, the turning record. The second quotes "Log" and "See it so far", the third "Share picture"; `WordingTest` holds them in every language.
+Since release 16.1 the second says that the interim result comes on 14 June (`SPEC-wrap-up.md`, rule 13).
 Tests: `NewsEntriesTest.release15*`, `NewsLayoutTest.release15*` (German, font scale 1 and 2); pictures `*-fifteen-*.png`.
 
 ### Release 16's entry (2027-01-01)
