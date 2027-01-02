@@ -19,12 +19,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 
-/** The Wrap-Up as it stands, and whether its card is [aboveSongs] (SPEC-wrap-up 14). */
-data class WrapUpState(val wrapUp: WrapUp, val aboveSongs: Boolean) {
-    /** Whether the log has a card for it (SPEC-wrap-up 13). */
-    val inLog: Boolean
-        get() = wrapUp.worthALook
-}
+/** The Wrap-Up as it stands, and where its card is: [inLog], [aboveSongs] (SPEC-wrap-up 13, 14). */
+data class WrapUpState(val wrapUp: WrapUp, val inLog: Boolean, val aboveSongs: Boolean)
 
 /** The Wrap-Up of today from the facts [read] gives, with the days of [zone]. */
 internal fun wrapUpOn(today: LocalDate, zone: ZoneId, read: (WrapSpan) -> WrapFacts): WrapUp {
@@ -80,10 +76,12 @@ class WrapUpController(
         try {
             now.value =
                 withContext(io) {
-                    val wrapUp = wrapUpOn(today(), zone(), read)
+                    val day = today()
+                    val wrapUp = wrapUpOn(day, zone(), read)
                     val year = wrapUp.span.year
                     WrapUpState(
                         wrapUp,
+                        inLog = wrapUp.worthALook && wrapUp.span.announcedOn(day),
                         aboveSongs =
                             wrapUp.span.finished &&
                                 wrapUp.worthALook &&

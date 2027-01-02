@@ -17,7 +17,8 @@ The wish is his of 2026-12-28, for release 15 on 2026-12-31 ("Und für v15 bau d
   - Pages go on by themselves, a finger held on one stops it, a tap goes on or back. With "Remove animations" on nothing moves and nothing
     goes on by itself.
   - From 21 June on: one notification that day, and a card above the songs until 5 July or until it was seen or put off.
-  - Before that: a card in the log says the day, what was counted so far, and opens the pages as they stand ("Zwischenstand").
+  - Before that: a card in the log says the day, what was counted so far, and opens the pages as they stand ("Zwischenstand"). Since release 16.1 only
+    in the week before (owner, 2027-01-02).
   - The span is from one 21 June to the next; the first one begins with what the app still knows from December 2026.
   - Everything is counted and kept on the phone. Only a shared picture leaves it, by the owner's own tap.
   - Every page can be shared well on all important social media (owner, 2026-12-31): as a picture for a story and one for a post.

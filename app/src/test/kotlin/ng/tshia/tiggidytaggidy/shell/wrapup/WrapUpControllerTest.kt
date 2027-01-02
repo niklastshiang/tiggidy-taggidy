@@ -63,8 +63,18 @@ class WrapUpControllerTest {
     }
 
     @Test
-    fun anInterimResultIsInTheLogOnlyAndOpeningItRemembersNothing() {
-        today = LocalDate.of(2027, 4, 2)
+    fun moreThanAWeekBeforeTheDayItIsOfferedNowhereHoweverMuchThereIsToTell() {
+        for (day in listOf(LocalDate.of(2027, 4, 2), LocalDate.of(2027, 6, 13))) {
+            today = day
+            assertTrue("$day", shown().wrapUp.worthALook)
+            assertFalse("$day", shown().inLog)
+            assertFalse("$day", shown().aboveSongs)
+        }
+    }
+
+    @Test
+    fun inTheWeekBeforeItIsInTheLogOnlyAndOpeningItRemembersNothing() {
+        today = LocalDate.of(2027, 6, 14)
         val controller = controller()
         controller.opened()
         assertTrue(controller.state.value!!.inLog)
