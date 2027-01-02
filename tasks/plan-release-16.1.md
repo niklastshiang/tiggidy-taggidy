@@ -58,7 +58,8 @@ Confirmed by the owner on 2027-01-01 ("Beides bauen"). Built in a cloud containe
 - [ ] Found there and left for later: `ready` can be set by the download of an older version after a newer one was found (`UpdateRun.bring`; "Install" then downloads the newer one, every check
   runs); the sheet does not come back when a download ends while it closes (`UpdateController`); suspected, a sheet that closes and opens within one frame could stay invisible and take the taps (`Sheet.kt`).
 - [x] A review of the documents by a fresh context: 16 findings, mended here.
-- [ ] Pull request 65 (library-103) on `main`, and `main` taken into this branch.
+- [x] Pull request 65 (library-103, 9333c2c9) on `main`, and `main` taken into this branch.
+- [ ] On the phone with the signed draft: a run in which a few songs end at once and a long one follows; the unfolded notification shows the card's number after about a second.
 - [x] The usage of 2027-01-02 recorded, up to the afternoon, and the figure on "About" brought up to it.
 - [ ] The draft holds the APK and `news-16.1.json`.
 - [ ] After the owner published it: the merged branches.
