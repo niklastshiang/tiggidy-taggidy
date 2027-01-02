@@ -73,11 +73,18 @@ Kept in the updater's preferences, for one version, and in no backup: `news` (th
 `UpdateJobsTest`, `UpdateControllerTest` (the state table), `UpdateSheetTest`, `UpdatesOnAboutTest`, `NewsControllerTest`, `NewsWindowTest`, `NewsLayoutTest`,
 `PagesInEveryLanguageTest`; pictures in `app/build/pictures/update-sheet/`. `scripts/tests/test_release.py` for the file.
 
-## On the phone (open)
+## On the phone (Pixel 6, 2027-01-02)
 
-1. An older signed build finds a release: the sheet, all changes, download, cancel, download again, install. Light, dark, the largest letters, animations off.
-2. "Keep going in the background", leave the app, come back: the sheet says "Ready to install".
-3. An update over two versions: the tabs of "What you missed"; "What is new" in the settings.
+Tried with a second app beside the real one, and with a signed 15.9 over the real app, which then fetched release 16.0. No crash.
+
+1. **As described:** the sheet, all changes and their tabs, download, cancel and going on from where it stopped, install, "Keep going in the background" and back; light, dark,
+   the largest letters, animations off. The sheet opened by itself once, never after "Skip" and never during the setup. The real app went from 15.9 to 16.0 through the
+   sheet with its data as before, and opened again with its news window.
+2. **Mended afterwards:** the record looked empty up to a sixth of the download, the sheet changed its height, and the first half second said that the internet was missing
+   (app-shell-346, seen mended on the phone); a tapped tab at the edge stayed cut off (app-shell-347, not seen on the phone again).
+3. **Left as it is:** with the largest letters the sheet grows once when the downloaded size takes two lines. When dark mode and the size of the letters change at the same
+   moment with the sheet open, the icons of the status bar have the wrong colour. After a new version is installed, "About" says that it is current as of the last look, with that look's date.
+4. **Not seen:** the time left (each download took about two seconds), and the points and lists of a real release: 16.0 has no news file, so they were tried with a made-up one.
 
 ## What it does not do
 

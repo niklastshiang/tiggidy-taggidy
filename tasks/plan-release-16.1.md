@@ -16,7 +16,7 @@ Order: the spec, the tests seen red, the code.
 - [x] **app-shell-346**: what the phone showed of the sheet: the record fills from its own rim on, the sheet keeps its height, nothing wrong is said in the first moment.
 - [x] **app-shell-347**: a tab cut off at the edge comes into view whole when it is tapped (seen on the phone with the largest letters).
 - [x] Checkpoint: a review of the code and its security, the pull request green.
-- [ ] On the phone: the three steps of the spec.
+- [x] On the phone (Pixel 6, 2027-01-02): see the spec.
 
 | Risk | What is done about it |
 |---|---|
