@@ -1845,7 +1845,7 @@
     <string name="news_16_0_1_title">Actualizaciones sin tocar nada</string>
     <string name="news_16_0_1_text">Activa «Instalar las actualizaciones automáticamente» en los ajustes, en «Acerca de». Las versiones nuevas llegan entonces con wifi mientras el teléfono se carga, nunca mientras usas la app.</string>
     <string name="news_16_0_2_title">¿No puedes esperar?</string>
-    <string name="news_16_0_2_text">«Buscar actualizaciones ahora» te dice si hay algo nuevo, e «Instalar ahora» lo trae enseguida.</string>
+    <string name="news_16_0_2_text">«Buscar actualizaciones ahora» te dice si hay algo nuevo y, si quieres, lo trae enseguida.</string>
     <string name="news_16_0_3_title">¿Lo sabías?</string>
     <string name="news_16_0_3_text">Tu Wrap-Up ahora tiene algo que contarte sobre tus géneros, tu tempo y tus décadas.</string>
     <string name="news_16_0_4_title">Botones que hablan claro</string>

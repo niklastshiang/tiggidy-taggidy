@@ -1947,7 +1947,7 @@
     <string name="news_16_0_1_title">Aktualizacje bez twojego udziału</string>
     <string name="news_16_0_1_text">Włącz „Instaluj aktualizacje samodzielnie” w ustawieniach, w części „O aplikacji”. Nowe wersje pojawią się wtedy przez Wi-Fi podczas ładowania, nigdy, gdy używasz aplikacji.</string>
     <string name="news_16_0_2_title">Nie chcesz czekać?</string>
-    <string name="news_16_0_2_text">„Szukaj aktualizacji teraz” pokaże, czy jest coś nowego, a „Zainstaluj teraz” od razu to pobierze.</string>
+    <string name="news_16_0_2_text">„Szukaj aktualizacji teraz” pokaże, czy jest coś nowego, i jeśli chcesz, od razu to pobierze.</string>
     <string name="news_16_0_3_title">Czy wiesz?</string>
     <string name="news_16_0_3_text">Twój Wrap-Up ma teraz coś do opowiedzenia o twoich gatunkach, tempie i dekadach.</string>
     <string name="news_16_0_4_title">Przyciski, które mówią wprost</string>

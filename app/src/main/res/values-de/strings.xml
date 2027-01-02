@@ -1729,7 +1729,7 @@
     <string name="news_16_0_1_title">Updates ganz ohne dich</string>
     <string name="news_16_0_1_text">Schalte „Updates von selbst installieren“ ein, in den Einstellungen unter „Über die App“. Neue Versionen kommen dann im WLAN am Ladegerät, nie während du die App benutzt.</string>
     <string name="news_16_0_2_title">Keine Geduld?</string>
-    <string name="news_16_0_2_text">„Jetzt nach Updates suchen“ zeigt dir, ob es etwas Neues gibt, und „Jetzt installieren“ holt es sofort.</string>
+    <string name="news_16_0_2_text">„Jetzt nach Updates suchen“ zeigt dir, ob es etwas Neues gibt, und holt es auf Wunsch sofort.</string>
     <string name="news_16_0_3_title">Schon gewusst?</string>
     <string name="news_16_0_3_text">Dein Wrap-Up hat jetzt etwas zu erzählen: über deine Genres, dein Tempo und deine Jahrzehnte.</string>
     <string name="news_16_0_4_title">Knöpfe, die Klartext reden</string>

@@ -1743,7 +1743,7 @@
     <string name="news_16_0_1_title">Sen uğraşmadan güncelleme</string>
     <string name="news_16_0_1_text">Ayarlarda “Hakkında” altında “Güncellemeleri kendiliğinden yükle” seçeneğini aç. Yeni sürümler o zaman telefon Wi-Fi’da şarj olurken gelir, sen uygulamayı kullanırken asla.</string>
     <string name="news_16_0_2_title">Beklemek istemiyor musun?</string>
-    <string name="news_16_0_2_text">“Güncellemeleri şimdi ara” yeni bir şey olup olmadığını gösterir, “Şimdi yükle” ise onu hemen getirir.</string>
+    <string name="news_16_0_2_text">“Güncellemeleri şimdi ara” yeni bir şey olup olmadığını gösterir ve istersen onu hemen getirir.</string>
     <string name="news_16_0_3_title">Biliyor muydun?</string>
     <string name="news_16_0_3_text">Wrap-Up’ının artık türlerin, tempon ve on yılların hakkında anlatacak bir şeyi var.</string>
     <string name="news_16_0_4_title">Açık konuşan düğmeler</string>

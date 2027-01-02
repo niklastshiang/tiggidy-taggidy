@@ -1743,7 +1743,7 @@
     <string name="news_16_0_1_title">Updates, hands off</string>
     <string name="news_16_0_1_text">Turn on “Install updates by themselves” under “About” in the settings. New versions then come on Wi-Fi while the phone charges, never while you use the app.</string>
     <string name="news_16_0_2_title">Too curious to wait?</string>
-    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and “Install now” gets it at once.</string>
+    <string name="news_16_0_2_text">“Look for updates now” shows whether there is something new, and gets it at once if you like.</string>
     <string name="news_16_0_3_title">Did you know?</string>
     <string name="news_16_0_3_text">Your Wrap-Up now has something to tell about your genres, your tempo and your decades.</string>
     <string name="news_16_0_4_title">Buttons that speak plainly</string>

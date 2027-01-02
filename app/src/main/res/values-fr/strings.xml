@@ -1845,7 +1845,7 @@
     <string name="news_16_0_1_title">Des mises à jour sans y toucher</string>
     <string name="news_16_0_1_text">Active « Installer les mises à jour automatiquement » dans les réglages, sous « À propos ». Les nouvelles versions arrivent alors en Wi-Fi pendant la charge, jamais pendant que tu utilises l’appli.</string>
     <string name="news_16_0_2_title">Trop curieux pour attendre ?</string>
-    <string name="news_16_0_2_text">« Chercher des mises à jour maintenant » te dit s’il y a du nouveau, et « Installer maintenant » va le chercher tout de suite.</string>
+    <string name="news_16_0_2_text">« Chercher des mises à jour maintenant » te dit s’il y a du nouveau et, si tu veux, va le chercher tout de suite.</string>
     <string name="news_16_0_3_title">Le savais-tu ?</string>
     <string name="news_16_0_3_text">Ton Wrap-Up a maintenant quelque chose à raconter sur tes genres, ton tempo et tes décennies.</string>
     <string name="news_16_0_4_title">Des boutons qui parlent clair</string>
