@@ -28,5 +28,5 @@ The wish is his of 2026-12-28, for release 15 on 2026-12-31 ("Und für v15 bau d
 - **Success:** the interim result opens on the phone with the owner's songs and its numbers agree with the list and the log; with the date set
   to 21 June the notification and the card come once.
 - **Out of scope:** what was listened to and how often; a Wrap-Up for past years.
-- **Open:** whether the count goes into the backup, for a new phone (not in 15.0). Settled since: the interim result is shown before June (owner,
+- **Open:** whether the count goes into the backup, for a new phone (not in 15.0). Settled since: the interim result is shown before June (since release 16.1 from 14 June) (owner,
   2026-12-31); the tempo is the median (owner, 2026-12-31); a change that is undone is taken out of the count (Claude's choice, spec rule 4).

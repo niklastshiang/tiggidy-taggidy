@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v16.0"><strong>The last update by hand</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v16.1"><strong>Now with liner notes</strong></a>
 </p>
 
 <p align="center">
@@ -58,8 +58,8 @@ from there.
 It measures the tempo on the phone and writes the BPM where the file has none.
 
 On 21 June it looks back: the Wrap-Up shows what came to your collection in a year and what the app did for it, page by page, and each
-page can be shared as a picture. Three of the pages also tell something worth knowing about your genres, your tempo and your decades. The log has
-an interim result until then. All of it is worked out on the phone.
+page can be shared as a picture. Three of the pages also tell something worth knowing about your genres, your tempo and your decades. From
+14 June the log has an interim result. All of it is worked out on the phone.
 
 If you switch them on, it also fills the album artist and the disc number, and measures how loud a song is and writes that
 as ReplayGain, so that players that know it play all songs equally loud. The music itself is not changed. All three are off
@@ -197,6 +197,9 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 16.1 was tried on one phone**, a Pixel 6, on 2027-01-02, in its parts: the sheet of a new version with a second app, and with a signed build that called itself 15.9 and fetched release 16.0 through
+  it, in light, dark, with the largest letters and without animations; why songs are in the studio again, on the card, in its view and in the notification. Not tried: the Wrap-Up's card on 13 and 14 June, the time a
+  download still takes, the sheet with the list of a real release (this is the first that has one), a cut-off tab that comes into view, and the notification that no longer stands behind the card.
 - **Release 16.0 was tried on one phone**, a Pixel 6, on 2027-01-01, in its parts: a build with the updater that called itself 14.9 updated itself to release 15.0 without a question, and songs,
   settings, log and undo data stayed; "Did you know?" in the Wrap-Up and its pictures; the buttons in light, dark and with the largest letters. Then the whole as a second app with a debug build: the update from release 15.0
   with "What is new", the look for an update right after the permission is given, the view into the studio, the start from a notification while lyrics are timed, and a backup without access to the music. Not tried:
@@ -261,7 +264,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 16.0" below).
+  limits of the check were measured on a PC (see "Known in release 16.1" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -294,14 +297,16 @@ Read this before you install it.
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Covers on COV (browser)" |
 | Hugging Face | the download of the lyrics' alignment model (MMS) | once, after you agree |
 | GitHub (`niklastshiang/models`) | the download of the lyrics' vocal separator (HTD_16k) and of the genre and mood models | once each, after you agree to them; the separator also after the update to release 10, if you had agreed to the lyrics' models |
-| GitHub (this repository) | which release is the newest, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Install now" (from release 16.0 on; from 16.1 on "Download", and a small file with what the release brings) |
+| GitHub (this repository) | which release is the newest, a small file with what it brings, and its download; the request names the app and its version | once a day while "Install updates by themselves" is on, and when you tap "Look for updates now" or "Download" |
 
 <details>
-<summary><b>Known in release 16.0</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 16.1</b>: smaller things that are not fixed yet</summary>
 
-- "Install now" waits only for the song that is being written. In a run that writes one song after another Android can end the app in the middle of the next one;
+- "Install" waits only for the song that is being written. In a run that writes one song after another Android can end the app in the middle of the next one;
   that song is put back when the app is opened again.
-- "Install now" says "Starts as soon as there is internet" while it waits for a download the app has begun by itself.
+- When you look for updates while a version is downloading, and a still newer one is found, the sheet can say "Ready to install" although that one has to be downloaded first. "Install" then does both.
+- When a download ends in the very moment you close its sheet, the sheet does not come back to say so; "View" under "About" leads to it.
+- With the largest letters the sheet of a new version grows once when the size takes two lines.
 - When Android folds the Wrap-Up's notification into a group with others of the app, a tap on the group opens the app and not the Wrap-Up.
 - In landscape the lines of the Wrap-Up's page about the app's releases are low, about half as high as a finger needs.
 - The phone can switch its screen off while the Wrap-Up's pages go on by themselves, if it is set to do so after less than about a minute and a half.
@@ -511,9 +516,11 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 16.1:** a new version says what it brings before you download it; the news of every version, a tab each; the app says why songs are
+  in the studio again; the Wrap-Up's interim result from 14 June
 - [x] **Release 16.0:** the app installs its own updates if you turn that on; something worth knowing on three pages of the Wrap-Up; buttons
   whose look says what they do; the app opens without a white screen while it times lyrics
-- [x] **Release 15.0:** the Wrap-Up, a look back at your collection on 21 June with pictures to share, and an interim result until then; a
+- [x] **Release 15.0:** the Wrap-Up, a look back at your collection on 21 June with pictures to share, and an interim result before it; a
   turning record in place of the loading sign
 - [x] **Release 14.0:** lyrics you paste yourself, timed on the phone; a wider search for lyrics; "Start now" with a short dialog; the text
   thickness shows how it looks; a week opens at once; waiting times in hours or days

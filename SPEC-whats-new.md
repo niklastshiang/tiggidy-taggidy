@@ -3,7 +3,7 @@
 Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with Claude's choices below. Intent: `docs/intent/release-7.md`
 (confirmed by the owner on 2026-12-15). Release 7. Changes `app-shell` only.
 
-Changed by `SPEC-update-sheet.md` (release 16.1): several versions are tabs in place of one scroll (3), and "What is new" in the settings shows every version (5).
+Changed by `SPEC-update-sheet.md` (release 16.1): several versions are tabs in place of one scroll (3), and "What is new" in the settings shows every version (5). What is said below of the newest entry alone and of one long scroll held until then.
 
 ## What changes
 
@@ -226,3 +226,11 @@ The catcher ("The last update by hand", German "Das letzte Update von Hand") is 
 Four points, Claude's wording for the owner's eyes: updates by themselves, "Install now", "Did you know?" in the Wrap-Up, the buttons. They quote "About",
 "Install updates by themselves", "Look for updates now", "Install now" and "Did you know?"; `WordingTest` holds them in every language. The card above the songs asks about
 the updates on its own, after this window. Tests: `NewsEntriesTest.release16*`, `NewsLayoutTest.release16*` (German, font scale 1 and 2); pictures `*-sixteen-*.png`.
+Since release 16.1 the second point no longer names "Install now", which is gone.
+
+### Release 16.1's entry (2027-01-02)
+
+The catcher ("Now with liner notes", German "Jetzt mit Booklet") is the owner's choice of 2027-01-02 from three proposals. Four points, Claude's wording for the owner's
+eyes: what a new version brings, the news of every version, why songs are in the studio again, the interim result from 14 June. They quote "What is new", "About" and
+"Songs in the studio"; `WordingTest` holds them in every language.
+Tests: `NewsEntriesTest.release16Point1*`, `NewsLayoutTest.release16Point1*` (German, font scale 1 and 2); pictures `*-sixteen-one-*.png`.

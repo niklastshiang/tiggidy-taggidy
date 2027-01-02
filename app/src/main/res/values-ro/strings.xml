@@ -1875,6 +1875,15 @@
     <string name="news_16_0_3_text">Wrap-Up-ul tău are acum ceva de povestit despre genurile tale, tempoul tău și deceniile tale.</string>
     <string name="news_16_0_4_title">Butoane care vorbesc clar</string>
     <string name="news_16_0_4_text">Ce nu se mai poate recupera este acum roșu. Iar ce îți propune aplicația iese în evidență.</string>
+    <string name="news_16_1_catcher">Acum cu broșură</string>
+    <string name="news_16_1_1_title">Afli ce primești</string>
+    <string name="news_16_1_1_text">Înainte să descarci o versiune nouă, aplicația îți arată acum ce aduce și cât de mare este. Ia-o, las-o pe mai târziu sau sari peste ea.</string>
+    <string name="news_16_1_2_title">Ai ratat ceva?</string>
+    <string name="news_16_1_2_text">„Ce e nou” din setări, la „Despre aplicație”, arată acum ce a adus fiecare versiune.</string>
+    <string name="news_16_1_3_title">Din nou în studio?</string>
+    <string name="news_16_1_3_text">„Piesele sunt în studio” spune acum și de ce: piese noi, versuri de căutat din nou sau ceva de măsurat. Și numără doar piesele la care e de lucru.</string>
+    <string name="news_16_1_4_title">Wrap-Up-ul păstrează suspansul</string>
+    <string name="news_16_1_4_text">Rezultatul de până acum vine de acum din 14 iunie, cu o săptămână înainte de ziua cea mare. Până atunci aplicația numără mai departe în liniște.</string>
     <string name="news_8_catcher">Aplicația spune acum ce face și ce a schimbat.</string>
     <string name="news_8_1_title">Ce face aplicația</string>
     <string name="news_8_1_text">Un card în capul listei spune ce face aplicația și ce așteaptă, cu „piese prelucrate: x din y”.</string>

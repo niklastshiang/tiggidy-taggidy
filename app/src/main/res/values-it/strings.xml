@@ -1875,6 +1875,15 @@
     <string name="news_16_0_3_text">Il tuo Wrap-Up ora ha qualcosa da raccontare sui tuoi generi, sui tuoi BPM e sui tuoi decenni.</string>
     <string name="news_16_0_4_title">Pulsanti che parlano chiaro</string>
     <string name="news_16_0_4_text">Ciò che non si può recuperare ora è rosso. E ciò che l’app ti propone risalta.</string>
+    <string name="news_16_1_catcher">Ora con libretto</string>
+    <string name="news_16_1_1_title">Sapere cosa c’è dentro</string>
+    <string name="news_16_1_1_text">Prima di scaricare una nuova versione, l’app ora ti mostra che cosa porta e quanto è grande. Prendila, lasciala per dopo o saltala.</string>
+    <string name="news_16_1_2_title">Ti sei perso qualcosa?</string>
+    <string name="news_16_1_2_text">“Cosa c’è di nuovo” nelle impostazioni, in “Informazioni”, ora mostra che cosa ha portato ogni versione.</string>
+    <string name="news_16_1_3_title">Di nuovo in studio?</string>
+    <string name="news_16_1_3_text">“Brani in studio” ora dice perché: brani nuovi, testi da cercare ancora o qualcosa da misurare. E conta solo i brani che hanno del lavoro.</string>
+    <string name="news_16_1_4_title">Il Wrap-Up tiene in sospeso</string>
+    <string name="news_16_1_4_text">Il risultato provvisorio arriva ora dal 14 giugno, una settimana prima del grande giorno. Fino ad allora l’app continua a contare in silenzio.</string>
     <string name="news_8_catcher">Ora l’app dice cosa sta facendo e cosa ha cambiato.</string>
     <string name="news_8_1_title">Cosa sta facendo l’app</string>
     <string name="news_8_1_text">In cima all’elenco, una scheda dice cosa sta facendo l’app e cosa aspetta, con “x di y brani elaborati”.</string>

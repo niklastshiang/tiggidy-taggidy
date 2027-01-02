@@ -45,7 +45,7 @@ and the lists New, Changed and Fixed of the release notes in English and German 
 | a language that is missing | English |
 | a list that is empty | no tab for it |
 
-The file is text from outside: it is shown as plain text, never as links or markup, and no more than 100 changes of 2,000 characters each. What fails here never stops the
+The file is text from outside: it is shown as plain text, never as links or markup, and no more than 100 changes of 2,000 characters in each list. What fails here never stops the
 update itself. It is asked for in the same look that finds the release, and again at the next look if it was missing.
 
 ## State, and who can change it

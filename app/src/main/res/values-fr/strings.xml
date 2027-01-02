@@ -1875,6 +1875,15 @@
     <string name="news_16_0_3_text">Ton Wrap-Up a maintenant quelque chose à raconter sur tes genres, ton tempo et tes décennies.</string>
     <string name="news_16_0_4_title">Des boutons qui parlent clair</string>
     <string name="news_16_0_4_text">Ce qu’on ne peut pas récupérer est maintenant rouge. Et ce que l’appli te propose ressort.</string>
+    <string name="news_16_1_catcher">Maintenant avec livret</string>
+    <string name="news_16_1_1_title">Savoir ce qu’il y a dedans</string>
+    <string name="news_16_1_1_text">Avant que tu télécharges une nouvelle version, l’appli te montre maintenant ce qu’elle apporte et sa taille. Prends-la, garde-la pour plus tard ou ignore-la.</string>
+    <string name="news_16_1_2_title">Tu as raté quelque chose ?</string>
+    <string name="news_16_1_2_text">« Quoi de neuf », dans les réglages, sous « À propos », montre maintenant ce que chaque version a apporté.</string>
+    <string name="news_16_1_3_title">Encore au studio ?</string>
+    <string name="news_16_1_3_text">« Morceaux au studio » dit maintenant pourquoi : de nouveaux morceaux, des paroles à chercher encore une fois ou quelque chose à mesurer. Et seuls les morceaux qui ont du travail sont comptés.</string>
+    <string name="news_16_1_4_title">Le Wrap-Up garde le suspense</string>
+    <string name="news_16_1_4_text">Ton bilan provisoire arrive maintenant à partir du 14 juin, une semaine avant le grand jour. D’ici là, l’appli continue de compter en silence.</string>
     <string name="news_8_catcher">L’appli dit maintenant ce qu’elle fait et ce qu’elle a changé.</string>
     <string name="news_8_1_title">Ce que fait l’appli</string>
     <string name="news_8_1_text">En haut de la liste, une carte dit ce que fait l’appli et ce qu’elle attend, avec « x sur y morceaux traités ».</string>

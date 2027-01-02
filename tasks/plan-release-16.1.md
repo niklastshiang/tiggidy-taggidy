@@ -20,7 +20,7 @@ Order: the spec, the tests seen red, the code.
 
 | Risk | What is done about it |
 |---|---|
-| The release workflow changes | its trial on the pull request runs the new step as well |
+| The release workflow changes | its trial on the pull request signs and checks the APK as before; writing the news and attaching them first runs with the tag of 16.1, so the draft is checked for both files |
 | The sheet closes itself when its height changes | a test walks through every state of the open sheet |
 | 16.0 changes after its phone test | its branch is merged in before the review |
 
@@ -29,7 +29,7 @@ Order: the spec, the tests seen red, the code.
 Asked for by the owner on 2027-01-02: "Die Info zum Wrap-Up sollte maximal eine Woche vorher kommen".
 
 - [x] **app-shell-370**: no card in the log before 14 June; the news of release 15.0 no longer sends anybody to it. Accept: 13 June nothing, 14 June the card, 5 July still, 6 July nothing; eleven languages.
-- [ ] With the release: the README ("The log has an interim result until then") and, if it is worth a point, "What is new".
+- [x] With the release: the README ("The log has an interim result until then") and, if it is worth a point, "What is new".
 - [ ] Step 1 of the spec was **not tried on a phone**: it needs the clock on 13 and 14 June, and the clock of the shared test phone must not be moved (2027-01-02). `WrapSpanTest` and `WrapUpControllerTest` hold both days.
 
 ## Why songs are queued again (`SPEC-why-again.md`)
@@ -45,3 +45,18 @@ Confirmed by the owner on 2027-01-01 ("Beides bauen"). Built in a cloud containe
 |---|---|
 | A song that is kept out never comes back | the table of the ways back, with tests; other work queues it as before |
 | A translation reads oddly | nobody who grew up with the nine younger languages has read them; corrections come as issues |
+
+## The release
+
+- [x] **app-shell-380**: the release number 16.1, the news in eleven languages, the notes in English and German, the README, the version's badge (its second "1" is the first one, moved).
+- [ ] The tests of 380 were pushed alone first (40b1413).
+- [ ] The title and the notes' first paragraph, with the owner.
+- [x] Versions (ADR 0003, 2027-01-02): nothing updated.
+- [x] A review of the code since 16.0 with pull request 65, by a fresh context (read, not run): nothing that holds the release up.
+- [ ] Found there and left for later: `ready` can be set by the download of an older version after a newer one was found (`UpdateRun.bring`; "Install" then downloads the newer one, every check
+  runs); the sheet does not come back when a download ends while it closes (`UpdateController`); suspected, a sheet that closes and opens within one frame could stay invisible and take the taps (`Sheet.kt`).
+- [x] A review of the documents by a fresh context: 16 findings, mended here.
+- [ ] Pull request 65 (library-103) on `main`, and `main` taken into this branch.
+- [ ] The usage of 2027-01-02 recorded, and the figure on "About" brought up to it.
+- [ ] The draft holds the APK and `news-16.1.json`.
+- [ ] After the owner published it: the merged branches.

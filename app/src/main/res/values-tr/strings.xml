@@ -1768,6 +1768,15 @@
     <string name="news_16_0_3_text">Wrap-Up’ının artık türlerin, tempon ve on yılların hakkında anlatacak bir şeyi var.</string>
     <string name="news_16_0_4_title">Açık konuşan düğmeler</string>
     <string name="news_16_0_4_text">Geri getirilemeyecek olan artık kırmızı. Uygulamanın sana önerdiği ise öne çıkıyor.</string>
+    <string name="news_16_1_catcher">Artık kitapçığıyla</string>
+    <string name="news_16_1_1_title">İçinde ne var, bil</string>
+    <string name="news_16_1_1_text">Yeni bir sürümü indirmeden önce uygulama artık sana ne getirdiğini ve boyutunu gösteriyor. İndir, sonraya bırak veya atla.</string>
+    <string name="news_16_1_2_title">Bir şey mi kaçırdın?</string>
+    <string name="news_16_1_2_text">Ayarlarda “Hakkında” altındaki “Neler yeni” artık her sürümün ne getirdiğini gösteriyor.</string>
+    <string name="news_16_1_3_title">Yine mi stüdyoda?</string>
+    <string name="news_16_1_3_text">“Şarkılar stüdyoda” artık nedenini de söylüyor: yeni şarkılar, yeniden aranacak sözler veya ölçülecek bir şey. Ve yalnızca işi olan şarkıları sayıyor.</string>
+    <string name="news_16_1_4_title">Wrap-Up merakta bırakıyor</string>
+    <string name="news_16_1_4_text">Ara sonuç artık 14 Haziran’dan itibaren, büyük günden bir hafta önce geliyor. O zamana kadar uygulama sessizce saymaya devam ediyor.</string>
     <string name="news_8_catcher">Uygulama artık ne yaptığını ve neyi değiştirdiğini söylüyor.</string>
     <string name="news_8_1_title">Uygulama ne yapıyor</string>
     <string name="news_8_1_text">Listenin üstündeki kart, uygulamanın ne yaptığını ve neyi beklediğini söyler: “y şarkıdan x tanesi işlendi”.</string>

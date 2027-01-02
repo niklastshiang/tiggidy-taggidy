@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 5f63a243 (2027-01-01, before release 16.0, by the subjects of the commits of its pull requests; before that d52e20db, 2026-12-31, before release 15.0, in the same way, 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 7a4309d1 (2027-01-02, before release 16.1, with pull request 65, by the subjects of the commits of its pull requests; before that 5f63a243, 2027-01-01, before release 16.0, in the same way, d52e20db, 2026-12-31, before release 15.0, in the same way, 7caead0, 2026-12-30, before release 14.0, by the subjects and the messages of the fixes, 76f5b554, the same day, before release 13.0, f379484c, the same day, before release 12.1, bd9f2a16, the same day, before release 12.0, by the subjects and the messages of the fixes; before that 66376675, 2026-12-29, d7a887bd, the same day, before release 11, 2b5d7655, the same day, before release 10, cf870484, 2026-12-28, f0c4f98, the same day, before release 9, 15da14c, 2026-12-23, read on 2026-12-28 by the subjects and, for the fixes of 2026-12-23, their sections in the specs, 80e448c, 2026-12-20, 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -8,6 +8,13 @@ was done twice: a fix of a fix, a check that was red for a reason seen before, a
 the owner. Write one entry per finding, then move the line above to the newest commit read.
 A lesson seen a second time becomes a rule in CLAUDE.md, and its entry says so. A lesson that
 names nothing of this project is proposed to the owner for `house-rules`. -->
+
+## What is held back for being too soon is the last word when nothing follows
+
+- **Seen:** 2027-01-02, on the Pixel 6 (#65): the notification said "0 of 17" for minutes while the card said "3 of 17".
+- **What happened:** at most one posting a second was kept by dropping what came inside the second. Three quick songs were followed by a long one, so the dropped value was the newest for as long as that song took.
+- **Next time:** whatever limits how often something is shown keeps the last value and shows it when the time is over; its test ends with a pause, not with a next value.
+- **Became a rule:** not yet.
 
 ## A switch that needs a permission starts its work before the permission is there
 
@@ -731,13 +738,13 @@ with the old way run on the same computer. A spike's program is built at the com
 ## A count of work holds only what the run can do now
 
 - **Seen:** 2026-12-23, 9c8037f and, the same day, 2911ffc (after the first fix the run still counted songs it leaves
-  alone when their tags or cover were due: "0 of 3 songs done").
+  alone when their tags or cover were due: "0 of 3 songs done"). Again 2027-01-01 (#60): songs whose lyrics wait for the service, and every song with lyrics off the bar.
 - **What happened:** "x of y songs done" counted every queued song. The first fix took out the songs whose day to ask
   again had not come; songs that failed or whose write was undone stayed in as soon as other work was due for them,
   though the pipeline never does that work. Close to "A step that waits for the charger is counted as work left".
 - **Next time:** the number shown and the choice of the next song come from one condition, and the test runs over every
   way a song can end without work being done.
-- **Became a rule:** not yet.
+- **Became a rule:** 2027-01-02, `CLAUDE.md` ("Counts of work").
 
 ## What a new feature takes out of a store is missed by whoever looks it up there
 

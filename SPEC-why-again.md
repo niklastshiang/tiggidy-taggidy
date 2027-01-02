@@ -1,7 +1,7 @@
 # Delta spec: why songs are queued again
 
 Status: the owner's irritation of 2027-01-01 ("Es ist dem Nutzer nicht so klar, warum wieder so viele Songs anstehen, obwohl es doch schon einige Läufe gab"). He read the
-cause and the proposal the same day and chose "Beides bauen": the count is corrected, and the card says why the songs are there. Proposed for release 16.1. What is marked
+cause and the proposal the same day and chose "Beides bauen": the count is corrected, and the card says why the songs are there. Release 16.1, tried on the Pixel 6 on 2027-01-02. What is marked
 *Claude's choice* is for his eyes. Changes `library` (the run), `pipeline` (its memory) and `app-shell` (the card's words). Builds on `SPEC-status.md` (2a, F10, F15).
 
 ## What was wrong
