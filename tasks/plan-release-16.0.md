@@ -97,5 +97,5 @@ spec, the tests seen red, the code.
   showed "What is new" once; app-shell-334 and 335; the first run right after the permission (app-shell-325), up to the installation; the buttons; the studio view; the quick start. No crash.
 - [ ] Found there and left for later: at twice the font size the question "Songtext-Modelle löschen?" breaks inside the word; with the card "Updates by themselves?" on top, the card of a song being timed
   comes up below it and the two change places (about 0.07 s); much empty room in the studio view's card when a song has one step or none.
-- [ ] The day in `NEWS_ENTRIES` is the day it is published (now 2027-01-01).
+- [x] The day in `NEWS_ENTRIES` is the day it is published (2027-01-02).
 - [ ] After the owner published it: the merged branches.

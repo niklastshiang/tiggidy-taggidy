@@ -343,7 +343,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
         // The catcher is the owner's choice from three proposals (2027-01-01).
         NewsEntry(
             release = ReleaseNumber(16, 0),
-            day = LocalDate.of(2027, 1, 1),
+            day = LocalDate.of(2027, 1, 2),
             catcher = R.string.news_16_0_catcher,
             points =
                 listOf(

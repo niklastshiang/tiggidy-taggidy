@@ -1,4 +1,4 @@
-<!-- The GitHub release notes of release 16.0 (2027-01-01).
+<!-- The GitHub release notes of release 16.0 (2027-01-02).
 Title (the catcher chosen by the owner, 2027-01-01): Release 16.0: The last update by hand
 The first paragraph was approved by the owner on 2027-01-01 ("absatz passt"); Taaada announces those two and nothing else. -->
 
