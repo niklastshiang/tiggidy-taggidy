@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import android.content.res.Resources
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.reasonsText
 import ng.tshia.tiggidytaggidy.pipeline.Service
 
 /** The one button a card may have (SPEC-status 1). */
@@ -34,14 +35,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
         is StatusCardState.Working ->
             StatusText(
                 resources.getString(R.string.status_working_title),
-                if (state.total == null) resources.getString(R.string.progress_looking)
-                else
-                    resources.getQuantityString(
-                        R.plurals.status_working_text,
-                        state.total,
-                        state.done,
-                        state.total,
-                    ),
+                workingSentence(resources, state),
                 button = null,
             )
         StatusCardState.Timing,
@@ -153,6 +147,13 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                 button = null,
             )
     }
+
+/** "3 of 40 songs done." and, on a line of its own, why they are in the run (SPEC-why-again 4). */
+private fun workingSentence(resources: Resources, state: StatusCardState.Working): String {
+    val total = state.total ?: return resources.getString(R.string.progress_looking)
+    val count = resources.getQuantityString(R.plurals.status_working_text, total, state.done, total)
+    return listOfNotNull(count, reasonsText(resources, state.reasons)).joinToString("\n")
+}
 
 /**
  * A service as the owner reads it: its own name, which is a name and stays as it is, except the

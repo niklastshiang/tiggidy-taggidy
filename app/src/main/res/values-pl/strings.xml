@@ -374,6 +374,36 @@
         <item quantity="other">Gotowe utwory: %1$d z %2$d</item>
     </plurals>
     <string name="progress_looking">Aplikacja sprawdza, które utwory muszą trafić do studia.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">po raz pierwszy: %1$d</item>
+        <item quantity="few">po raz pierwszy: %1$d</item>
+        <item quantity="many">po raz pierwszy: %1$d</item>
+        <item quantity="other">po raz pierwszy: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">ponowne szukanie tekstu: %1$d</item>
+        <item quantity="few">ponowne szukanie tekstu: %1$d</item>
+        <item quantity="many">ponowne szukanie tekstu: %1$d</item>
+        <item quantity="other">ponowne szukanie tekstu: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">do zmierzenia: %1$d</item>
+        <item quantity="few">do zmierzenia: %1$d</item>
+        <item quantity="many">do zmierzenia: %1$d</item>
+        <item quantity="other">do zmierzenia: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">szukanie tagów lub okładki: %1$d</item>
+        <item quantity="few">szukanie tagów lub okładki: %1$d</item>
+        <item quantity="many">szukanie tagów lub okładki: %1$d</item>
+        <item quantity="other">szukanie tagów lub okładki: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">do ponownego przejrzenia: %1$d</item>
+        <item quantity="few">do ponownego przejrzenia: %1$d</item>
+        <item quantity="many">do ponownego przejrzenia: %1$d</item>
+        <item quantity="other">do ponownego przejrzenia: %1$d</item>
+    </plurals>
     <string name="status_paused_title">Wstrzymano</string>
     <string name="status_paused_text">Dopóki brakuje uprawnień wymienionych wyżej, aplikacja w ogóle nie pracuje, nie szuka nawet nowych utworów.</string>
     <string name="status_working_title">Utwory są w studiu</string>

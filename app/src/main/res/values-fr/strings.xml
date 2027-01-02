@@ -352,6 +352,31 @@
         <item quantity="other">%1$d sur %2$d morceaux traités</item>
     </plurals>
     <string name="progress_looking">L’appli regarde quels morceaux doivent passer au studio.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d morceau pour la première fois</item>
+        <item quantity="many">%1$d morceaux pour la première fois</item>
+        <item quantity="other">%1$d morceaux pour la première fois</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">paroles à rechercher de nouveau pour %1$d morceau</item>
+        <item quantity="many">paroles à rechercher de nouveau pour %1$d morceaux</item>
+        <item quantity="other">paroles à rechercher de nouveau pour %1$d morceaux</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d morceau à mesurer</item>
+        <item quantity="many">%1$d morceaux à mesurer</item>
+        <item quantity="other">%1$d morceaux à mesurer</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">tags ou pochette à chercher pour %1$d morceau</item>
+        <item quantity="many">tags ou pochette à chercher pour %1$d morceaux</item>
+        <item quantity="other">tags ou pochette à chercher pour %1$d morceaux</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d morceau à revoir</item>
+        <item quantity="many">%1$d morceaux à revoir</item>
+        <item quantity="other">%1$d morceaux à revoir</item>
+    </plurals>
     <string name="status_paused_title">En pause</string>
     <string name="status_paused_text">Tant que les autorisations ci-dessus manquent, l’appli ne fait rien du tout, elle ne cherche même pas les nouveaux morceaux.</string>
     <string name="status_working_title">Morceaux au studio</string>

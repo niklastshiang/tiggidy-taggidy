@@ -330,6 +330,26 @@
         <item quantity="other">%1$d van %2$d nummers bewerkt</item>
     </plurals>
     <string name="progress_looking">De app kijkt welke nummers de studio in moeten.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">%1$d nummer voor het eerst</item>
+        <item quantity="other">%1$d nummers voor het eerst</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">%1$d songtekst opnieuw zoeken</item>
+        <item quantity="other">%1$d songteksten opnieuw zoeken</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">%1$d nummer meten</item>
+        <item quantity="other">%1$d nummers meten</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">tags of hoes zoeken voor %1$d nummer</item>
+        <item quantity="other">tags of hoes zoeken voor %1$d nummers</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">%1$d nummer opnieuw nalopen</item>
+        <item quantity="other">%1$d nummers opnieuw nalopen</item>
+    </plurals>
     <string name="status_paused_title">Gepauzeerd</string>
     <string name="status_paused_text">Tot de rechten hierboven zijn gegeven, doet de app niets, ook geen nieuwe nummers zoeken.</string>
     <string name="status_working_title">Nummers zijn in de studio</string>

@@ -21,6 +21,9 @@ interface Progress {
      */
     fun looking(done: Int, handsOver: Boolean) = Unit
 
+    /** Why the songs of the stretch are in it, told before the first [update] (SPEC-why-again). */
+    fun because(reasons: Map<RunReason, Int>) = Unit
+
     /** [done] songs of the stretch are finished; [total] is [done] plus what can still be taken. */
     fun update(done: Int, total: Int)
 
@@ -49,6 +52,13 @@ class ProgressNotifier(
     /** When the notification was last posted in this run; null before the first post. */
     private var postedAt: Long? = null
 
+    /** The stretch's reasons, for the unfolded notification. */
+    private var reasons: Map<RunReason, Int> = emptyMap()
+
+    override fun because(reasons: Map<RunReason, Int>) {
+        this.reasons = reasons
+    }
+
     override fun looking(done: Int, handsOver: Boolean) {
         // A run that only brings the queue up to date hands nothing over: no notification.
         if (!handsOver) return
@@ -75,7 +85,13 @@ class ProgressNotifier(
                 done,
                 total,
             )
-        post(text) { setProgress(total, done, false) }
+        val why = reasonsText(context.resources, reasons)
+        post(text) {
+            setProgress(total, done, false)
+            if (why != null) {
+                setStyle(NotificationCompat.BigTextStyle().bigText("$text\n$why"))
+            }
+        }
     }
 
     private fun post(text: String, bar: NotificationCompat.Builder.() -> Unit) {

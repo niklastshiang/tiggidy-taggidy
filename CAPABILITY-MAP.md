@@ -73,6 +73,8 @@ The app opens at once (owner, 2027-01-01; in work, for 16.0): no new module. `SP
 
 Release 16.1 (owner, 2027-01-01; in work): no new module. `SPEC-update-sheet.md` (`app-shell`, ADR 0016): a sheet says what a new version brings, downloads and installs it; the news have a tab per version.
 
+Release 16.1, a part of it (owner, 2027-01-01; in work): no new module. `SPEC-why-again.md` (`library`, `pipeline`, `app-shell`): songs the job can do nothing for are not counted, and the card says why the others are in the run.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

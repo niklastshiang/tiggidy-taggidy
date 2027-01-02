@@ -352,6 +352,31 @@
         <item quantity="other">Piese prelucrate: %1$d din %2$d</item>
     </plurals>
     <string name="progress_looking">Aplicația verifică ce piese trebuie să intre în studio.</string>
+    <plurals name="run_reason_first">
+        <item quantity="one">pentru prima dată: %1$d</item>
+        <item quantity="few">pentru prima dată: %1$d</item>
+        <item quantity="other">pentru prima dată: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_lyrics">
+        <item quantity="one">versuri de căutat din nou: %1$d</item>
+        <item quantity="few">versuri de căutat din nou: %1$d</item>
+        <item quantity="other">versuri de căutat din nou: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_measure">
+        <item quantity="one">de măsurat: %1$d</item>
+        <item quantity="few">de măsurat: %1$d</item>
+        <item quantity="other">de măsurat: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_look_up">
+        <item quantity="one">etichete sau copertă de căutat: %1$d</item>
+        <item quantity="few">etichete sau copertă de căutat: %1$d</item>
+        <item quantity="other">etichete sau copertă de căutat: %1$d</item>
+    </plurals>
+    <plurals name="run_reason_again">
+        <item quantity="one">de verificat din nou: %1$d</item>
+        <item quantity="few">de verificat din nou: %1$d</item>
+        <item quantity="other">de verificat din nou: %1$d</item>
+    </plurals>
     <string name="status_paused_title">În pauză</string>
     <string name="status_paused_text">Până când sunt acordate permisiunile de mai sus, aplicația nu lucrează deloc, nici măcar nu caută piese noi.</string>
     <string name="status_working_title">Piesele sunt în studio</string>

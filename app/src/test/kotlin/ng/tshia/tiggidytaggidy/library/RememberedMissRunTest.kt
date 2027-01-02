@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
@@ -107,6 +108,7 @@ class RememberedMissRunTest {
             memory,
             readTags = { details.tags },
             today = { today },
+            lyricsWanted = { lyrics },
         )
     }
 
@@ -130,11 +132,13 @@ class RememberedMissRunTest {
             { WorkBudget({ 0L }, 60_000L) },
             progress,
             moreToDo = { more },
-            notDue = { memory.notDue(today) },
+            notDue = { memory.notDue(today, lyrics) },
             leftAlone = { memory.leftAlone() },
         )
 
     private var today = 20_000L
+
+    private var lyrics = true
 
     private val index = SongIndex(db)
 
@@ -189,6 +193,71 @@ class RememberedMissRunTest {
         val outcome = runWith(moreToDo = listOf(TestRows.uri(1))).run()
         assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), outcome)
         assertEquals(1, progress.events.count { it == "update(1,1)" })
+    }
+
+    private fun updates() = progress.events.filter { it.startsWith("update") }
+
+    /** Every song has lyrics that only the service can go on with (SPEC-why-again 1). */
+    private fun lyricsWaitForTheService() {
+        remember(1, 2, 3, 6, 7, 8, memory = Memory.Waiting("la la"))
+        remember(4, 5, memory = Memory.WaitingOther("la la", 1u))
+        for (id in listOf(5, 6)) {
+            val lines = listOf(TimedLine(1_000u, "la la"))
+            assertTrue(memory.keepAligned(TestRows.uri(id), TestRows.stamp, lines))
+        }
+    }
+
+    @Test
+    fun songsWhoseLyricsWaitForTheirTimesAreNoPartOfAnyRun() = runBlocking {
+        run().run()
+        lyricsWaitForTheService()
+        progress.events.clear()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), run().run())
+        assertEquals("no song is taken or counted", emptyList<String>(), updates())
+        assertEquals(0, queue.toHandOver())
+        assertEquals("the service still has them all", 8, memory.toAlign())
+    }
+
+    @Test
+    fun aSongThatWaitsForItsTimesIsWorkAgainWithOtherWorkOrWhenItsFileChanged() = runBlocking {
+        run().run()
+        lyricsWaitForTheService()
+        index.put(TestRows.bare(2).copy(stamp = TestRows.stamp.copy(size = 7)))
+        progress.events.clear()
+        runWith(moreToDo = listOf(TestRows.uri(1))).run()
+        assertEquals("update(0,2)", updates().first())
+        assertEquals("update(2,2)", updates().last())
+    }
+
+    @Test
+    fun withoutLyricsOnTheBarNoSongComesBackForThemAndEveryOneDoesOnceTheyAre() = runBlocking {
+        lyrics = false
+        run().run()
+        progress.events.clear()
+        run().run()
+        assertEquals(emptyList<String>(), updates())
+        lyrics = true
+        run().run()
+        assertEquals(8, asked.size)
+    }
+
+    @Test
+    fun anAttemptThatThrewIsMadeAgainWithoutLyricsOnTheBar() {
+        memory.beginAttempt(TestRows.uri(1), TestRows.stamp)
+        assertEquals(
+            (2..8).map(TestRows::uri).toSet(),
+            memory.notDue(today, lyricsWanted = false),
+        )
+    }
+
+    @Test
+    fun aMissIsDueOnItsDayAndNotBeforeNorAfterTheThird() {
+        remember(1, memory = Memory.NoLyrics(1u, today - 7))
+        remember(2, memory = Memory.NoLyrics(1u, today - 6))
+        remember(3, memory = Memory.NoLyrics(2u, today - 30))
+        remember(4, memory = Memory.NoLyrics(3u, today - 300))
+        remember(5, memory = Memory.Failed)
+        assertEquals(setOf(TestRows.uri(1), TestRows.uri(3)), memory.missesDue(today))
     }
 }
 
